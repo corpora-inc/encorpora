@@ -38,6 +38,7 @@ function busy(): State {
   s.run.ot = [6, 5, 4, 0, 0]
   s.run.pearls = 0
   s.life.goals = 3
+  s.goals = []
   startSession(s)
   return s
 }
@@ -302,6 +303,7 @@ test("goals come in many kinds, each said in a few words, and each can be met wh
       s.run.gl = [2, 0, 0]
       s.run.wl = s.run.wl.map((_, w) => (w + 2 <= m && seed % 2 ? 4 : 0))
       s.wish = seed % 3 === 0
+      s.goals = []
       startSession(s)
       assert.equal(s.goals.length, 3)
       for (const g of s.goals) {

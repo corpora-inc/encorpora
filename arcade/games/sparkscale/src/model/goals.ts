@@ -13,7 +13,8 @@ export type SessionCounts = { taps: number; otters: number; levels: number; open
 
 export const emptyCounts = (): SessionCounts => ({ taps: 0, otters: 0, levels: 0, opened: 0, bursts: 0, greeted: 0, nested: 0, earned: 0, dragons: 0, fireworks: 0, wishes: 0, scrubs: 0, pips: 0, sets: 1 })
 
-export type GoalKind = "splash" | "otters" | "levels" | "earn" | "open" | "milestone" | "crew" | "bursts" | "greet" | "nest" | "geyser" | "wash" | "fireworks" | "wish" | "scrub" | "pip" | "look" | "garden" | "grow"
+export const GOAL_KINDS = ["splash", "otters", "levels", "earn", "open", "milestone", "crew", "bursts", "greet", "nest", "geyser", "wash", "fireworks", "wish", "scrub", "pip", "look", "garden", "grow"] as const
+export type GoalKind = (typeof GOAL_KINDS)[number]
 
 export type Goal = {
   kind: GoalKind

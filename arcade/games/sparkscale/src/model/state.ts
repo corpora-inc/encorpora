@@ -9,6 +9,7 @@ import {
   AWAY_HOURS,
   AWAY_SECONDS,
   charmChoices,
+  climb,
   GEYSER_TAP,
   GEYSERS,
   geyserLevelCost,
@@ -82,7 +83,7 @@ export type Run = {
   wl: number[]
   /** What everything costs here on top of the mountain's own prices, weighed when the springs moved in (`tollFor`). */
   toll: number
-  /** Seconds played on this mountain, and the part of the toll that keeps the mountains to a child's own pace. */
+  /** Seconds played on this mountain, and the part of the toll that makes the next one easier after a slow one (never above 1). */
   played: number
   pace: number
 }
@@ -225,6 +226,11 @@ export type Mults = {
   tea: number
 }
 
+/** Seconds on one mountain after which the springs quietly begin to pay more, twice as much with each HELP_DOUBLES: nobody is stuck on one. */
+export const HELP_AFTER = 1600
+export const HELP_DOUBLES = 500
+export const helpAfter = (played: number): number => 2 ** Math.min(200, Math.max(0, played - HELP_AFTER) / HELP_DOUBLES)
+
 /** What is different about the mountain the springs are on. */
 export const twistOf = (s: State): Twist => placeAt(s.mountain, s.moon).twist
 
@@ -243,6 +249,7 @@ export function mults(s: State): Mults {
     visitors: 2 ** charm(s, "lantern") * (t.visitors ?? 1),
     tea: 1,
   }
+  m.all *= helpAfter(s.run.played)
   // The garden's places on this mountain.
   const wl = s.run.wl
   for (let w = 0; w < WING_COUNT; w++) {
@@ -650,7 +657,30 @@ function onSale(s: State, b: BuyId): boolean {
 function costOf(s: State, b: BuyId, n: number): number {
   const t = twistOf(s)
   const twist = (b.kind === "level" ? t.levelPrice : b.kind === "otter" ? t.otterPrice : b.kind === "wing" ? t.wingPrice : 1) ?? 1
+  if (b.kind === "otter") {
+    const { crew, each } = crewOf(s)
+    let sum = 0
+    for (let k = 0; k < n; k++) sum += Math.ceil(otterCost(STATIONS[b.station] as (typeof STATIONS)[number], crew + k * each) * twist)
+    return sum * priceScale(s.mountain) * s.run.toll ** Math.min(1, crew / 12)
+  }
   return sumOf(b, countOf(s, b), n, twist) * priceScale(s.mountain) * s.run.toll ** tollShare(b, countOf(s, b))
+}
+
+/**
+ * The whole place's crew, as if it were shared out just as the line needs, and
+ * how much one more otter adds to it. Every otter costs by this, wherever it
+ * goes to work: so the price never says where, and one hired where nobody
+ * waits makes the next one dearer all the same.
+ */
+export function crewOf(s: State): { crew: number; each: number } {
+  let otters = 0
+  let need = 0
+  for (let i = 0; i < STATION_COUNT; i++) {
+    if ((s.run.lv[i] ?? 0) <= 0) continue
+    otters += s.run.ot[i] ?? 0
+    need += (STATIONS[i] as (typeof STATIONS)[number]).need
+  }
+  return { crew: otters / Math.max(1, need), each: 1 / Math.max(1, need) }
 }
 
 /** How much of the toll a purchase carries: none for the first of anything, all of it once the place is half grown, so rebuilding is quick. */
@@ -954,9 +984,11 @@ export const PACE_LEAST = 0.2
 
 /** Seconds of play a mountain is meant to last: two or three visits. */
 export const MOVE_SECONDS = 1150
+/** A mountain that took longer than this makes the next one easier. */
+export const SLOW_SECONDS = 2000
 
 /** How much of what a child brings the next mountain's prices take in: the rest stays in the child's paws, mountain after mountain. */
-export const TOLL_SHARE = 0.7
+export const TOLL_SHARE = 0.9
 
 /** Move: a fresh run on the next mountain, keeping scales, charms, the book, friends and records. */
 export function move(s: State, charmId: string): boolean {
@@ -965,13 +997,13 @@ export function move(s: State, charmId: string): boolean {
   if (choices.length > 0 ? !choices.some((c) => c.id === charmId) : charmId !== "") return false
   s.scales += scalesNow(s)
   s.mountain += 1
-  // Quick on this mountain: the next asks more. Slow: it asks less. A few visits each, for every child.
-  const pace = Math.max(PACE_LEAST, Math.min(1e40, s.run.pace * Math.max(1 / 30, Math.min(30, (MOVE_SECONDS / Math.max(60, s.run.played)) ** 1.1))))
+  // Slow on this mountain: the next asks less. Quick: it asks what it asks of everyone, and never more.
+  const pace = Math.max(PACE_LEAST, Math.min(1, s.run.pace * Math.max(1 / 30, Math.min(30, (SLOW_SECONDS / Math.max(60, s.run.played)) ** 1.1))))
   s.run = newRun()
   s.run.pace = pace
   // One otter comes along, so the new springs run from the first moment.
   s.run.ot[0] = 1
-  s.run.toll = tollFor(s) ** TOLL_SHARE * pace
+  s.run.toll = tollFor(s) ** TOLL_SHARE * climb(s.mountain) * pace
   if (charmId !== "") s.charms[charmId] = charm(s, charmId) + 1
   s.visitor = null
   s.visitorIn = 40
@@ -1012,8 +1044,13 @@ export function collectAway(s: State, away: { pearls: number; dragons: number },
   return pearls
 }
 
-/** A new session: fresh goals, counts from zero. */
+/** A new session: the goals under way go on where they were; with none, new ones and counts from zero. */
 export function startSession(s: State): void {
+  if (s.goals.length > 0 && s.goals.some((g) => !g.done)) {
+    // As many sets again as any visit has.
+    s.counts.sets = 1
+    return
+  }
   s.counts = emptyCounts()
   s.goals = makeGoals(s)
 }

@@ -6,10 +6,12 @@
 //
 // All three buy as a hand can: one thing at a time, seconds apart.
 //
-//   careless: a young child. Taps a lot, buys the cheapest thing it can, greets
-//             visitors only now and then, takes the first charm.
-//   middle:   taps in bursts, buys what the game points at, or something else
-//             it can afford after waiting a while.
+//   careless: a young child. Taps a lot, looks for what the springs need one
+//             time in three and else buys the cheapest thing (any one, when
+//             they cost the same), greets visitors only now and then, takes
+//             the first charm.
+//   middle:   taps in bursts, two times in three buys what the springs need,
+//             and else whatever takes its fancy.
 //   careful:  buys by payback and saves for the best, greets every visitor,
 //             puts the best friends in the nests, picks the strongest charm.
 
@@ -82,6 +84,9 @@ export const AWAY_PATTERN = [2, 5, 3, 14, 1.5, 6, 20, 4] as const
 /** Seconds between one purchase and the next: a hand that finds the button, and an eye that reads it. */
 export const HAND: Readonly<Record<Kind, number>> = { careless: 1.5, middle: 2, careful: 1.5 }
 
+/** How often each looks for what the springs need before it buys. */
+export const CARE: Readonly<Record<Kind, number>> = { careless: 0.35, middle: 0.65, careful: 1 }
+
 export type SimOptions = { sessions?: number; minutes?: number; step?: number; seed?: number; hand?: number }
 
 /** The save written and read back: what a child finds after closing the game. */
@@ -121,6 +126,12 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
   let clock = 1_000_000_000_000
   let playMinute = 0
   let rngTap = 0
+  // The hand's own dice, apart from the springs'.
+  let dice = ((options.seed ?? 12345) * 7919 + 1) >>> 0
+  const roll = () => {
+    dice = (Math.imul(dice, 1664525) + 1013904223) >>> 0
+    return dice / 4294967296
+  }
   const mark = (key: string, session: number) => {
     if (!firsts[key]) firsts[key] = { session, minute: Math.round(playMinute * 10) / 10 }
   }
@@ -168,7 +179,7 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
     let bought = 0
     let goalsDone = 0
     let since = hand
-    let waited = 0
+    let thinks = roll() < CARE[kind]
     const steps = Math.round((minutes * 60) / step)
     for (let i = 0; i < steps; i++) {
       const t = i * step
@@ -201,18 +212,20 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
       if (canTop) bestOk++
       if (since >= hand && affordable.length > 0) {
         let pick: BuyId | null = null
-        if (kind === "careless") pick = affordable.reduce((a, b) => (b.price < a.price ? b : a)).id
-        else if (canTop) pick = top.id
+        if (!thinks) {
+          const least = Math.min(...affordable.map((p) => p.price))
+          const fancy = kind === "careless" ? affordable.filter((p) => p.price <= least) : affordable
+          pick = (fancy[Math.floor(roll() * fancy.length)] as { id: BuyId }).id
+        } else if (canTop) pick = top.id
         else {
-          waited += step
-          // Tired of waiting (middle), or something cheap that pays itself back soon (careful).
-          const other = advise(s).find((a) => a.price <= s.run.pearls && a.gain > 0 && (kind === "middle" ? waited >= 12 : a.price <= 0.2 * s.run.pearls))
+          // Saving for it; something cheap that pays itself back soon does no harm.
+          const other = advise(s).find((a) => a.price <= s.run.pearls && a.gain > 0 && a.price <= 0.2 * s.run.pearls)
           if (other) pick = other.id
         }
         if (pick && buy(s, pick)) {
           bought++
           since = 0
-          waited = 0
+          thinks = roll() < CARE[kind]
         }
       }
       if (roomCount(s) > 0 && i % 40 === 0) fillNests(s, kind)
@@ -251,7 +264,8 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
   return { kind, sessions: reports, firsts, state: s }
 }
 
-function fillNests(s: State, kind: Kind): void {
+/** Friends into the nests: the careful child the ones that help most, the others whoever comes first. */
+export function fillNests(s: State, kind: Kind): void {
   const met = metSpecies(s).map((sp) => sp.id)
   const rooms = roomCount(s)
   if (kind === "careful") {
