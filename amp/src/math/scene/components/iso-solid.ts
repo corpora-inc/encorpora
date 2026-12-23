@@ -351,10 +351,13 @@ function draw(c: IsoSolid): Prim[] {
       center,
       cm(a.length),
     ),
+    // Along the shorter prism's own top edge, as the taller one's length is.
+    // On the bottom edge it sat under a line that runs the whole length of
+    // the solid, and read as that length or as the taller prism's.
     edgeLabel(
       "label.rightLength",
-      [a.length, w, 0],
-      [l, w, 0],
+      [a.length, 0, b.height],
+      [l, 0, b.height],
       center,
       cm(b.length),
     ),
