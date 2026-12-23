@@ -33,6 +33,7 @@ import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
 import { fullSave } from "../src/full.ts"
+import { JAR_IDS, JARS } from "../src/sim/jars.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -188,6 +189,25 @@ function measure(rules: { minTarget: number; slack: number; grow: number }): str
     const owner = el.closest("button") as Element
     const rect = boxOf(el.getBoundingClientRect())
     if (!inside(rect, boxOf(owner.getBoundingClientRect()))) problems.push(`spills  ${el.className.toString() || el.tagName.toLowerCase()} out of "${name(owner)}" at ${at(rect)}`)
+  }
+  // The way out is always in the same corner, on the first row, level with what stands beside it.
+  const close = document.querySelector(".screen .close-x")
+  if (close && shown(close)) {
+    const c = boxOf(close.getBoundingClientRect())
+    const first = boxOf((close.parentElement?.firstElementChild ?? close).getBoundingClientRect())
+    if (W - c.r > 40 || c.t > 40) problems.push(`corner   Close is at ${at(c)}, not at the top right`)
+    if ((c.t + c.b) / 2 < first.t || (c.t + c.b) / 2 > first.b) problems.push(`row      Close at ${at(c)} has left the row that begins at ${at(first)}`)
+  }
+  // The title's dragon: nothing lies over any place it flies to.
+  const flown = document.querySelector<HTMLElement>(".screen.home")?.dataset["dragon"]
+  if (document.querySelector(".screen.home") && !flown) problems.push("title    no word of where the dragon flies")
+  if (flown) {
+    const [l = 0, t = 0, r = 0, b = 0] = flown.split(",").map(Number)
+    const dragon = { l, t, r, b }
+    if (r - l < 40) problems.push(`small    the title's dragon has ${px(r - l)}x${px(b - t)}`)
+    if (!inside(dragon, { l: 0, t: 0, r: W, b: H })) problems.push(`off      the title's dragon flies to ${at(dragon)}`)
+    for (const run of runs) if (overlap(dragon, run.box)) problems.push(`covered  the title's dragon (${at(dragon)}) by "${run.text}" (${at(run.box)})`)
+    for (const c of controls) if (overlap(dragon, boxOf(c.getBoundingClientRect()))) problems.push(`covered  the title's dragon by "${name(c)}"`)
   }
   // A hint points at what it is about, and never lies over its picture.
   for (const hint of document.querySelectorAll(".coach-dot")) {
@@ -375,6 +395,16 @@ async function main(): Promise<void> {
       await game().waitForSelector(screen)
     }
     await sweep("title, late")
+    // Each jar's own dragon on the title: a child with all the jars open, who has played this one longest ago.
+    for (const [i, jar] of JAR_IDS.entries()) {
+      await host$(`seedSave(${JSON.stringify({ ...LATE, kept: {}, last: { ...Object.fromEntries(JAR_IDS.map((id, n) => [id, n + 10])), [jar]: 1, daily: 30 }, stars: Object.fromEntries(JAR_IDS.map((id) => [id, 4095])) })})`)
+      await game().waitForSelector(`.screen.home .play[aria-label="Play ${JARS[i]?.name}"]`)
+      await page.waitForTimeout(700)
+      await sweep(`title, ${jar}`)
+    }
+    await host$(`seedSave(${JSON.stringify(LATE)})`)
+    await game().waitForSelector(`.screen.home .play:not([aria-label="Play ${JARS.at(-1)?.name}"])`)
+    await page.waitForTimeout(1500)
     await enter(tile(1), ".screen.jars")
     await sweep("jars, late")
     await back()
