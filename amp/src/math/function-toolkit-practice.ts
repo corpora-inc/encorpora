@@ -7,6 +7,7 @@ import {
   pick,
   rat,
   seeded,
+  shuffle,
   type Case,
   type Choice,
   type Random,
@@ -23,6 +24,7 @@ import {
   shiftedTableAxis,
 } from "./shift-recovery-variants";
 import { missingTargets } from "./scene/timeline";
+import { defineAxis } from "./variation/axes";
 import {
   inPiece,
   machineScene,
@@ -85,12 +87,12 @@ export const functionToolkitTemplates: readonly TemplateMetadata[] = [
   {
     ...hs,
     id: "transform-point",
-    version: 2,
+    version: 3,
     reprintsFrom: 1,
     title: "Where a point goes",
     skillId: "function-transformations",
     description:
-      "Follow one point of a graph through a shift, stretch or reflection, and use even and odd symmetry. Also choose the value table of a factored polynomial after a vertical shift. A client without single choice still receives the numeric point task.",
+      "Follow one point of a graph through a shift, stretch or reflection, and use even and odd symmetry. Also choose the value table of a factored polynomial after a vertical shift, find a value after a chain of described dilations and a shift from a table, and choose where a maximum or minimum moves. A client without single choice still receives a numeric task.",
     ...scenes,
   },
   {
@@ -1077,6 +1079,203 @@ function transformPoint(r: Random): Case {
       ? `An even function's graph mirrors in the ${M("y")}-axis: compare ${M(`f(${tn(-sign * x)})`)} with ${M(`f(${tn(sign * x)})`)}.`
       : `An odd function's graph turns a half turn about the origin: compare ${M(`f(${tn(-sign * x)})`)} with ${M(`f(${tn(sign * x)})`)}.`,
     tags: ["symmetry", even ? "even" : "odd"],
+  };
+}
+
+// ------------------------------------- transform-point, tasks added at version 3
+/** Two tasks added at template version 3: a value of g after a chain of
+ * described dilations and a shift, read from a table of f, and the point a
+ * maximum or minimum moves to. The axis is silent on its stored value and
+ * draws from its own stream, so a stored version-1 or version-2 problem is
+ * unchanged. The saved record uses the `task` key, as the version-2 task does:
+ * a client without single choice is then served the stored numeric task. */
+export const transformPointAddedAxis = defineAxis(
+  "added",
+  ["legacy", "described-chain", "moved-extreme"] as const,
+  { legacy: "legacy", silentLegacy: true, since: 3, weights: [3, 1, 1] },
+);
+
+/** g(x0) for g made from f by a horizontal dilation, a vertical dilation, at
+ * times a reflection, and a vertical shift, all given in words. The table
+ * holds f at the input the answer needs and at the inputs the two usual
+ * misreadings of the horizontal dilation need. */
+function describedChain(r: Random): Case {
+  for (;;) {
+    const k = pick(r, [2, 2, 3, 3, 4, 0.5]);
+    const half = k === 0.5;
+    const reach = half || k === 2 ? 4 : k === 3 ? 3 : 2;
+    const a = nonzero(r, -reach, reach);
+    // x0 is asked. `source` is the input of f the answer uses; `scaled` is the
+    // input a learner reaches by applying the factor the wrong way round.
+    const x0 = half ? 2 * a : k * a;
+    const source = half ? 4 * a : a;
+    const scaled = half ? a : k * k * a;
+    const keys = [source, x0, scaled];
+    const lo = Math.min(0, ...keys) - 2,
+      hi = Math.max(0, ...keys) + 2;
+    const inputs = new Set(keys);
+    while (inputs.size < 6) inputs.add(r(lo, hi));
+    const xs = [...inputs].sort((p, q) => p - q);
+    const outputs = new Set<number>();
+    while (outputs.size < 6) outputs.add(r(-9, 9));
+    const ys = shuffle(r, [...outputs]);
+    const fAt = (x: number) => ys[xs.indexOf(x)]!;
+    const m = r(2, 5),
+      reflect = r(0, 3) === 0,
+      c = nonzero(r, -6, 6);
+    const sign = reflect ? -1 : 1;
+    const v = fAt(source);
+    const answer = sign * m * v + c;
+    // Every misreading must give another number: the factor applied the wrong
+    // way, no horizontal step, the shift before the stretch, no stretch, and
+    // no reflection. A height of 0 would make the last two agree with the key.
+    const misread = [
+      sign * m * fAt(scaled) + c,
+      sign * m * fAt(x0) + c,
+      sign * m * (v + c),
+      v + c,
+      m * v + c,
+      -answer,
+    ];
+    if (v === 0 || misread.slice(0, 4).includes(answer)) continue;
+    if (reflect && misread.slice(4).includes(answer)) continue;
+    // The answer is not already an entry of the table, nor the asked input,
+    // nor a value that a guess reaches (0 or 1).
+    if (ys.includes(answer) || Math.abs(answer) === Math.abs(x0)) continue;
+    if (answer === 0 || answer === 1) continue;
+    const K = half ? M("\\frac{1}{2}") : String(k);
+    const gTex = `${coef(sign * m)}${half ? "f(2x)" : `f\\left(\\frac{x}{${k}}\\right)`}${plus(c)}`;
+    const shift = `a shift ${c > 0 ? "up" : "down"} ${units(c)}`;
+    const stretched = m * v;
+    const afterFlip = sign * stretched;
+    return {
+      prompt: `The table gives values of the function ${M("f")}. The graph of ${M("g")} is made from the graph of ${M("f")} in ${reflect ? "four" : "three"} steps, in this order: a horizontal dilation by a factor of ${K}, a vertical dilation by a factor of ${m}, ${reflect ? `a reflection across the ${M("x")}-axis, ` : ""}and ${shift}. What is ${M(`g(${tn(x0)})`)}?`,
+      answer: rat(answer),
+      scene: valueTable([
+        ["x", ...xs],
+        ["f(x)", ...ys],
+      ]),
+      explanation: [
+        `A dilation by a factor stretches or squeezes a graph. A horizontal dilation by a factor of ${K} makes the graph ${half ? "half as wide" : k === 2 ? "twice as wide" : `${k} times as wide`}: every ${M("x")}-coordinate is multiplied by ${K}, and the heights stay the same.`,
+        `So the point of the graph of ${M("g")} at ${M(`x = ${tn(x0)}`)} came from the point of the graph of ${M("f")} whose ${M("x")}-coordinate, multiplied by ${K}, is ${mn(x0)}. That is ${M(`x = ${tn(source)}`)}, because ${M(`${half ? "\\frac{1}{2}" : k} \\cdot ${tp(source)} = ${tn(x0)}`)}.`,
+        `From the table, ${M(`f(${tn(source)}) = ${tn(v)}`)}.`,
+        `A vertical dilation by a factor of ${m} multiplies that height by ${m}: ${M(`${m} \\cdot ${tp(v)} = ${tn(stretched)}`)}.`,
+        ...(reflect
+          ? [
+              `A reflection across the ${M("x")}-axis changes the sign of the height: ${mn(stretched)} becomes ${mn(afterFlip)}.`,
+            ]
+          : []),
+        `A shift ${c > 0 ? "up" : "down"} ${units(c)} ${c > 0 ? "adds" : "subtracts"} ${Math.abs(c)}: ${M(`${tn(afterFlip)}${plus(c)} = ${tn(answer)}`)}.`,
+        `As one rule, ${M(`g(x) = ${gTex}`)}. So ${M(`g(${tn(x0)}) = ${tn(answer)}`)}.`,
+      ],
+      hint: `Start with the horizontal dilation. The point of the graph of ${M("g")} at ${M(`x = ${tn(x0)}`)} came from a point of the graph of ${M("f")} whose ${M("x")}-coordinate was multiplied by ${K}. Find that point in the table first.`,
+      tags: [
+        "described-chain",
+        half ? "factor-half" : `factor-${k}`,
+        reflect ? "reflected" : "upright",
+      ],
+    };
+  }
+}
+
+/** The point a maximum or minimum moves to under a shift inside f, outside f,
+ * or both. The wrong points come in mirrored pairs, so no coordinate of the
+ * key is the one most choices share. */
+function movedExtreme(r: Random): Case {
+  const kind = pick(r, ["maximum", "minimum"] as const);
+  const form = pick(r, ["inside", "outside", "both"] as const);
+  const x0 = nonzero(r, -6, 6),
+    y0 = nonzero(r, -6, 6);
+  const h = nonzero(r, -5, 5),
+    k = nonzero(r, -5, 5);
+  const top = kind === "maximum" ? "highest" : "lowest";
+  // y = f(x - h) moves every point h to the right; + k moves it k up.
+  const sideways = `${units(h)} ${h > 0 ? "right" : "left"}`;
+  const upward = `${units(k)} ${k > 0 ? "up" : "down"}`;
+  const insideTex = shifted(h);
+  const rule =
+    form === "inside"
+      ? `f(${insideTex})`
+      : form === "outside"
+        ? `f(x)${plus(k)}`
+        : `f(${insideTex})${plus(k)}`;
+  const label = (x: number, y: number) => M(pt(x, y));
+  const solveX = `${M(`${insideTex} = ${tn(x0)}`)} when ${M(`x = ${tn(x0)}${plus(h)} = ${tn(x0 + h)}`)}`;
+  const addY = M(`${tn(y0)}${plus(k)} = ${tn(y0 + k)}`);
+  const insideWhy = `The number inside ${M("f")} changes the input. ${M(insideTex)} must equal the old input, ${mn(x0)}, and ${solveX}.`;
+  const outsideWhy = `The number outside ${M("f")} ${k > 0 ? "is added to" : "is taken from"} every height: ${addY}.`;
+  let correct: [number, number], choices: Choice[];
+  if (form === "inside") {
+    correct = [x0 + h, y0];
+    choices = [
+      {
+        label: label(x0 - h, y0),
+        feedback: `This moves the point ${units(h)} ${h > 0 ? "left" : "right"}. ${insideWhy}`,
+      },
+      {
+        label: label(x0, y0 - h),
+        feedback: `This moves the point ${units(h)} ${h < 0 ? "up" : "down"}. The number is inside ${M("f")}, so it changes the input, and the height stays ${mn(y0)}.`,
+      },
+      {
+        label: label(x0, y0 + h),
+        feedback: `This moves the point ${units(h)} ${h > 0 ? "up" : "down"}. The number is inside ${M("f")}, so it changes the input, and the height stays ${mn(y0)}.`,
+      },
+    ];
+  } else if (form === "outside") {
+    correct = [x0, y0 + k];
+    choices = [
+      {
+        label: label(x0, y0 - k),
+        feedback: `This moves the point ${units(k)} ${k > 0 ? "down" : "up"}. ${outsideWhy}`,
+      },
+      {
+        label: label(x0 + k, y0),
+        feedback: `This moves the point ${units(k)} ${k > 0 ? "right" : "left"}. The number is outside ${M("f")}, so it changes the height, and the ${M("x")}-coordinate stays ${mn(x0)}.`,
+      },
+      {
+        label: label(x0 - k, y0),
+        feedback: `This moves the point ${units(k)} ${k > 0 ? "left" : "right"}. The number is outside ${M("f")}, so it changes the height, and the ${M("x")}-coordinate stays ${mn(x0)}.`,
+      },
+    ];
+  } else {
+    correct = [x0 + h, y0 + k];
+    choices = [
+      {
+        label: label(x0 - h, y0 + k),
+        feedback: `The height is right, but the point moved ${units(h)} ${h > 0 ? "left" : "right"}. ${insideWhy}`,
+      },
+      {
+        label: label(x0 + h, y0 - k),
+        feedback: `The ${M("x")}-coordinate is right, but the point moved ${units(k)} ${k > 0 ? "down" : "up"}. ${outsideWhy}`,
+      },
+      {
+        label: label(x0 - h, y0 - k),
+        feedback: `Both moves are reversed. ${insideWhy} ${outsideWhy}`,
+      },
+    ];
+  }
+  const answer = label(...correct);
+  return {
+    prompt: `The graph of ${M("y = f(x)")} has a ${kind} at the point ${M(pt(x0, y0))}. At which point does the graph of ${M(`y = ${rule}`)} have its ${kind}?`,
+    choices: [{ label: answer, correct: true }, ...choices],
+    explanation: [
+      `A ${kind} is the ${top} point of a graph. A shift moves every point of the graph the same way, so the ${top} point stays the ${top} point.`,
+      ...(form === "outside"
+        ? []
+        : [`${insideWhy} So the point moves ${sideways}.`]),
+      ...(form === "inside"
+        ? [`No number is outside ${M("f")}, so the height stays ${mn(y0)}.`]
+        : [`${outsideWhy} So the point moves ${upward}.`]),
+      ...(form === "outside"
+        ? [`The input of ${M("f")} is still ${M("x")}, so the ${M("x")}-coordinate stays ${mn(x0)}.`]
+        : []),
+      `So the ${kind} is at ${M(pt(...correct))}.`,
+    ],
+    hint:
+      form === "outside"
+        ? `The number outside ${M("f")} changes every height. What does it do to the height ${mn(y0)}?`
+        : `${form === "both" ? "Work on one coordinate at a time. " : ""}The input of ${M("f")} is now ${M(insideTex)}. Which ${M("x")} makes ${M(insideTex)} equal the old input, ${mn(x0)}?`,
+    tags: ["moved-extreme", form, kind],
   };
 }
 
@@ -2133,6 +2332,26 @@ export function functionToolkitPrintCase(id: string, seed: string) {
   if (!meta) throw new Error(`Unknown function-toolkit template ${id}`);
   if (typeof seed !== "string" || !seed.length || seed.length > 128)
     throw new Error("Seed must contain 1–128 characters");
+  if (id === "transform-point") {
+    const added = addedTask(id, seed, transformPointAddedAxis, "legacy");
+    if (added !== "legacy") {
+      const r = seeded(id, seed);
+      const c = added === "described-chain" ? describedChain(r) : movedExtreme(r);
+      const built = assemble(
+        meta,
+        seed,
+        c,
+        r,
+        c.choices ? "Choose one" : labels[id]!,
+        "fraction",
+      );
+      built.problem = {
+        ...built.problem,
+        variant: { id: added, axes: { task: added } },
+      };
+      return built;
+    }
+  }
   if (id === "transform-equation" || id === "transform-point") {
     const axis =
       id === "transform-equation" ? recoverExponentialAxis : shiftedTableAxis;

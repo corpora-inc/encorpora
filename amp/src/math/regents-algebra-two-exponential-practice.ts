@@ -9,6 +9,7 @@ import {
   numberSurface,
   pick,
 } from "./chain-kit";
+import { shuffle } from "./distribution-practice";
 import { frac, par } from "./regents-kit";
 import { gcd, roundDiv, withCommas } from "./regents-algebra-two-kit";
 
@@ -61,13 +62,18 @@ export const exponentialTargetTimeTemplate = meta(
   "Solve $A\\,b^t=T$ or $A\\,e^{rt}=T$ for $t$ with logarithms and a calculator, rounded to the nearest hundredth.",
   false,
 );
-export const growthModelRewriteTemplate = meta(
-  "growth-model-rewrite",
-  "Choose a monthly growth form or a half-life decay model",
-  "exponential-models",
-  0.5,
-  "Rewrite an annual growth or decay factor as a monthly factor raised to $12t$, or choose the decay model from a half-life in hours.",
-);
+export const growthModelRewriteTemplate: TemplateMetadata = {
+  ...meta(
+    "growth-model-rewrite",
+    "Choose a monthly growth form or a half-life decay model",
+    "exponential-models",
+    0.5,
+    "Rewrite an annual growth or decay factor as a monthly factor raised to $12t$, or choose the decay model from a half-life in hours. Also rewrite a halving, doubling or tripling model in a smaller time unit with one factor per unit, and choose the hourly decay factor for a decimal half-life.",
+  ),
+  // Version 2 adds the `form` axis. Version 1 is still drawn exactly.
+  version: 2,
+  reprintsFrom: 1,
+};
 export const depreciationRecursionTemplate = meta(
   "depreciation-recursion",
   "Choose the recursive rule for a percent change each year",
@@ -517,25 +523,260 @@ export const exponentialTargetTime = chainFamily({
 const growthAxes = {
   kind: defineAxis("kind", ["monthly-from-annual", "half-life"] as const),
   direction: defineAxis("direction", ["growth", "decay"] as const),
+  /** Forms added at template version 2, drawn from this axis's own stream.
+   * Below that version it is forced to `legacy` and left out of the record,
+   * so a stored version-1 problem is unchanged. */
+  form: defineAxis(
+    "form",
+    ["legacy", "new-unit", "half-life-decimal"] as const,
+    { legacy: "legacy", silentLegacy: true, since: 2, weights: [3, 1, 1] },
+  ),
 };
+/** A model given in a large time unit, to rewrite with one factor per small
+ * unit. `b` is the factor for one period of `period` large units. */
+const unitSettings = [
+  {
+    lead: (h: number) =>
+      `A weed killer breaks down in soil. The amount left halves every ${h} days.`,
+    b: "0.5",
+    verb: "halving",
+    does: "halves",
+    what: "the amount of weed killer left",
+    measure: "in grams",
+    large: ["day", "d"],
+    small: "hour",
+    per: 24,
+    starts: [20, 40, 50, 80, 120],
+  },
+  {
+    lead: (h: number) =>
+      `A medicine leaves the body so that the amount left halves every ${h} hours.`,
+    b: "0.5",
+    verb: "halving",
+    does: "halves",
+    what: "the amount of medicine left",
+    measure: "in milligrams",
+    large: ["hour", "h"],
+    small: "minute",
+    per: 60,
+    starts: [100, 200, 250, 400, 500],
+  },
+  {
+    lead: (h: number) =>
+      `The number of bacteria in a dish doubles every ${h} hours.`,
+    b: "2",
+    verb: "doubling",
+    does: "doubles",
+    what: "the number of bacteria",
+    measure: "",
+    large: ["hour", "h"],
+    small: "minute",
+    per: 60,
+    starts: [50, 80, 120, 300, 500],
+  },
+  {
+    lead: (h: number) =>
+      `A patch of algae on a pond triples in area every ${h} weeks.`,
+    b: "3",
+    verb: "tripling",
+    does: "triples",
+    what: "the area of the patch",
+    measure: "in square meters",
+    large: ["week", "w"],
+    small: "day",
+    per: 7,
+    starts: [2, 4, 5, 8, 10],
+  },
+  {
+    lead: (h: number) =>
+      `The number of visits a website gets each day doubles every ${h} years.`,
+    b: "2",
+    verb: "doubling",
+    does: "doubles",
+    what: "the number of visits each day",
+    measure: "",
+    large: ["year", "y"],
+    small: "month",
+    per: 12,
+    starts: [150, 200, 400, 600, 900],
+  },
+] as const;
+/** "21st", "42nd", "63rd", "120th". */
+function ordinal(n: number): string {
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+}
 interface GrowthModel {
   pct: number;
   hours: number;
   start: number;
+  /** `new-unit`: which setting, and the number of large units in one period. */
+  unit?: { setting: number; period: number };
+  /** `half-life-decimal`: the half-life in tenths of an hour. */
+  tenths?: number;
 }
-function growthModel(r: (lo: number, hi: number) => number): GrowthModel {
+function growthModel(
+  r: (lo: number, hi: number) => number,
+  ax: { form: "legacy" | "new-unit" | "half-life-decimal" },
+): GrowthModel {
+  if (ax.form === "new-unit") {
+    const setting = r(0, unitSettings.length - 1);
+    const start = pick(r, unitSettings[setting]!.starts);
+    // A period equal to the unit number (7 weeks of 7 days) would put the
+    // same number in two places of a choice.
+    let period: number;
+    do period = r(3, 12);
+    while (period === unitSettings[setting]!.per);
+    return { pct: 0, hours: 0, start, unit: { setting, period } };
+  }
+  if (ax.form === "half-life-decimal") {
+    // 2.5 to 17.9 hours with a tenths digit. Past that the straight-line
+    // factor and the true one are less than a hundredth apart.
+    let tenths: number;
+    do tenths = r(25, 179);
+    while (tenths % 10 === 0);
+    return {
+      pct: 0,
+      hours: 0,
+      start: pick(r, [20, 40, 50, 80, 100, 120, 200, 250, 400] as const),
+      tenths,
+    };
+  }
   return {
     pct: r(2, 9),
     hours: pick(r, [3, 4, 5, 6, 8, 12, 14, 18, 24] as const),
     start: pick(r, [20, 40, 50, 80, 100, 120, 250, 400] as const),
   };
 }
+/** A base to four decimal places, or null when it sits so near a rounding
+ * boundary that the last digit could differ between machines. */
+function fourPlaces(value: number): string | null {
+  const scaled = value * 10000;
+  if (Math.abs(scaled - Math.floor(scaled) - 0.5) < 1e-4) return null;
+  return (Math.round(scaled) / 10000).toFixed(4);
+}
+function newUnitSurface(
+  m: GrowthModel,
+  r: (lo: number, hi: number) => number,
+) {
+  const s = unitSettings[m.unit!.setting]!;
+  const H = m.unit!.period;
+  const A = m.start;
+  const [large, v] = s.large;
+  const total = s.per * H;
+  const fn = (body: string) => `$g(t)=${A}${body}$`;
+  const key = fn(`\\left(${s.b}^{1/${total}}\\right)^{t}`);
+  const quantity = `${s.what}${s.measure ? `, ${s.measure},` : ""}`;
+  const lost = {
+    label: fn(`(${s.b})^{t/${s.per}}`),
+    feedback: `This changes ${s.small}s to ${large}s and then drops the ${H}. It reaches one ${s.verb} after ${s.per} ${s.small}s, which is one ${large}. One ${s.verb} takes ${H} ${large}s.`,
+  };
+  const timesPeriod = {
+    label: fn(`\\left(${s.b}^{1/${s.per}}\\right)^{${H}t}`),
+    feedback: `This multiplies the time by ${H}. One ${s.verb} takes ${H} ${large}s, so the time in ${large}s is divided by ${H}.`,
+  };
+  const timesUnit = {
+    label: fn(`\\left(${s.b}^{${s.per}}\\right)^{t/${H}}`),
+    feedback: `This multiplies by ${s.per} where it must divide. $t$ ${s.small}s are $\\frac{t}{${s.per}}$ ${large}s, fewer ${large}s than ${s.small}s.`,
+  };
+  const upsideDown = {
+    label: fn(`\\left(${s.b}^{${s.per}/${H}}\\right)^{t}`),
+    feedback: `The power $\\frac{${s.per}}{${H}}$ multiplies by ${s.per} where it must divide. $t$ ${s.small}s are $\\frac{t}{${s.per}}$ ${large}s, fewer ${large}s than ${s.small}s.`,
+  };
+  const unchanged = {
+    label: fn(`\\left(${s.b}^{1/${H}}\\right)^{t}`),
+    feedback: `This keeps the ${H} and only renames the time. It reaches one ${s.verb} after ${H} ${s.small}s. One ${s.verb} takes ${H} ${large}s, which is $${H}\\times${s.per}=${total}$ ${s.small}s.`,
+  };
+  // One wrong choice is also a single factor to the power t, so that form
+  // does not mark the key. `timesUnit` and `upsideDown` are one function, so
+  // they are never shown together, and the power of `upsideDown` is shown
+  // only when it is in lowest terms.
+  const single =
+    gcd(s.per, H) === 1 ? pick(r, [upsideDown, unchanged]) : unchanged;
+  const rest = shuffle(
+    r,
+    single === upsideDown
+      ? [lost, timesPeriod]
+      : [lost, timesPeriod, timesUnit],
+  ).slice(0, 2);
+  return choiceSurface(r, {
+    prompt: `${s.lead(H)} After $${v}$ ${large}s, ${quantity} is $f(${v})=${A}(${s.b})^{${v}/${H}}$. One ${large} is ${s.per} ${s.small}s. Which function gives ${quantity} after $t$ ${s.small}s?`,
+    options: [{ label: key, correct: true }, single, ...rest],
+    hint: `One ${s.verb} takes ${H} ${large}s. How many ${s.small}s is that, at ${s.per} ${s.small}s in a ${large}? The factor ${s.b} must be spread over that many ${s.small}s.`,
+    explanation: [
+      `The model $f(${v})=${A}(${s.b})^{${v}/${H}}$ multiplies by ${s.b} once every ${H} ${large}s. That time is one ${s.verb}.`,
+      `One ${large} is ${s.per} ${s.small}s, so one ${s.verb} takes $${H}\\times${s.per}=${total}$ ${s.small}s.`,
+      `So ${total} equal factors, one for each ${s.small}, must multiply to ${s.b}. Each one is the ${ordinal(total)} root of ${s.b}, written $${s.b}^{1/${total}}$.`,
+      `After $t$ ${s.small}s that factor has been used $t$ times, starting from ${A}.`,
+      `Check at $t=${total}$: $\\left(${s.b}^{1/${total}}\\right)^{${total}}=${s.b}$, one ${s.verb}, as the first model gives at $${v}=${H}$.`,
+      `The function is ${key}.`,
+    ],
+  });
+}
+function decimalHalfLifeSurface(
+  m: GrowthModel,
+  r: (lo: number, hi: number) => number,
+) {
+  const h = m.tenths! / 10;
+  const A = m.start;
+  const hs = h.toFixed(1);
+  const base = fourPlaces(0.5 ** (1 / h));
+  if (!base) throw new Error("Need three retries");
+  const fn = (b: string) => `$A(t)=${A}(${b})^{t}$`;
+  const wrong = shuffle(r, [
+    {
+      value: 1 - 0.5 / h,
+      feedback: `This takes away the same amount each hour: half of the sample spread evenly over ${hs} hours. Decay multiplies by the same factor each hour, and ${hs} of those factors must multiply to $\\frac12$.`,
+    },
+    {
+      value: 1 / h,
+      feedback: `This uses 1 divided by the half-life as the hourly factor. ${hs} is a time. The factor for one hour is the number whose power ${hs} is $\\frac12$.`,
+    },
+    {
+      value: 2 ** (1 / h),
+      feedback: `This base is greater than 1, so the amount would grow. It is the hourly factor for an amount that doubles every ${hs} hours.`,
+    },
+    {
+      value: 0.5 ** h,
+      feedback: `This raises $\\frac12$ to the power ${hs}, the factor for ${hs} half-lives. One hour is only $\\frac{1}{${hs}}$ of a half-life, so the power is $\\frac{1}{${hs}}$.`,
+    },
+  ]);
+  // Keep every shown base a hundredth or more from the others, and readable.
+  const shown: { label: string; feedback: string; value: number }[] = [];
+  for (const w of wrong) {
+    const text = fourPlaces(w.value);
+    if (!text || w.value < 0.01) continue;
+    if (
+      [Number(base), ...shown.map((x) => x.value)].some(
+        (v) => Math.abs(v - w.value) < 0.01,
+      )
+    )
+      continue;
+    shown.push({ label: fn(text), feedback: w.feedback, value: w.value });
+  }
+  return choiceSurface(r, {
+    prompt: `A sample of ${A} grams of a substance has a half-life of ${hs} hours. Which function best models the number of grams $A(t)$ remaining after $t$ hours? Each base is rounded to four decimal places.`,
+    options: [{ label: fn(base), correct: true }, ...shown],
+    hint: `After ${hs} hours the amount has been multiplied by $\\frac12$. Call the factor for one hour $b$. Which equation says that ${hs} of those hourly factors make $\\frac12$?`,
+    explanation: [
+      `The half-life is the time it takes for half the substance to remain. Here it is ${hs} hours.`,
+      `Let $b$ be the factor for one hour. Over ${hs} hours the hourly factors multiply to $\\frac12$, so $b^{${hs}}=\\frac12$.`,
+      `Undo the power ${hs} with the power $\\frac{1}{${hs}}$: $b=\\left(\\frac12\\right)^{1/${hs}}\\approx ${base}$. A calculator gives the decimal.`,
+      `The start, at $t=0$, is ${A} grams, and each hour multiplies the amount by about ${base}.`,
+      `The function is ${fn(base)}.`,
+    ],
+  });
+}
 export const growthModelRewrite = chainFamily({
   template: growthModelRewriteTemplate,
   axes: growthAxes,
   model: growthModel,
-  variant: (m) => "rewrite",
+  variant: (m) =>
+    m.unit ? "new-unit" : m.tenths ? "half-life-decimal" : "rewrite",
   render: (m, ax, r) => {
+    if (m.unit) return newUnitSurface(m, r);
+    if (m.tenths) return decimalHalfLifeSurface(m, r);
     if (ax.kind === "half-life") {
       const h = m.hours;
       const A = m.start;
@@ -773,7 +1014,16 @@ export const regentsAlgebraTwoExponentialGenerate = dispatch(
     "exponential-parameter-log": (s) =>
       exponentialParameterLog.generate(s).problem,
     "exponential-target-time": (s) => exponentialTargetTime.generate(s).problem,
-    "growth-model-rewrite": (s) => growthModelRewrite.generate(s).problem,
+    "growth-model-rewrite": (s) => {
+      const { problem, axes } = growthModelRewrite.generate(s);
+      // An added form is its own task: the stored axes do not describe it.
+      return axes.form === "legacy"
+        ? problem
+        : {
+            ...problem,
+            variant: { id: axes.form, axes: { form: axes.form } },
+          };
+    },
     "depreciation-recursion": (s) => depreciationRecursion.generate(s).problem,
     "nonlinear-recursion-term": (s) => nonlinearRecursion.generate(s).problem,
   },

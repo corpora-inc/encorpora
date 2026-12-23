@@ -386,8 +386,79 @@ def same_base(prompt):
     return (e2 * c2 - e1 * c1) / slope
 
 
+LN_TERM = re.compile(r'(\d*)\\ln(?: x|\((\d*)x(?:\^\{(\d+)\})?\))')
+LN_VALUE = r'x = (-?)(?:e\^\{(\d+)\}|(\d+))'
+
+
+def ln_terms(left):
+    """(multiple, factor, power) of each natural logarithm in a sum or a
+    difference of two: 3\\ln x is (3, 1, 1) and -\\ln(2x^{5}) is (-1, 2, 5)."""
+    parts = re.split(r' ([+-]) ', left)
+    require(len(parts) == 3, f'Two logarithms expected: {left}')
+    terms = []
+    for sign, text in ((1, parts[0]), (1 if parts[1] == '+' else -1, parts[2])):
+        t = LN_TERM.fullmatch(text)
+        require(t is not None, f'Unknown logarithm term: {text}')
+        terms.append((sign * int(t[1] or 1), int(t[2] or 1), int(t[3] or 1)))
+    return terms
+
+
+def ln_left(terms, x):
+    """The left side at x, or None where one of its logarithms has no value."""
+    total = 0.0
+    for multiple, inner, power in terms:
+        inside = inner * x ** power
+        if inside <= 0:
+            return None
+        total += multiple * math.log(inside)
+    return total
+
+
+def ln_combine(left, total, options):
+    """Every real solution of a two-logarithm equation, by bisection.
+
+    For x > 0 the left side is slope * ln x + constant, so it crosses the
+    total once. The mirror value -x is a solution only where every logarithm
+    still has a positive input there. A choice is right when it lists exactly
+    those solutions; values are compared as (sign, ln|x|).
+    """
+    terms = ln_terms(left)
+    slope = sum(multiple * power for multiple, _, power in terms)
+    require(slope > 0, 'The left side must grow with x')
+    lo, hi = -40.0, 40.0
+    require(ln_left(terms, math.exp(lo)) < total < ln_left(terms, math.exp(hi)), 'No crossing in range')
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if ln_left(terms, math.exp(mid)) < total:
+            lo = mid
+        else:
+            hi = mid
+    crossing = (lo + hi) / 2
+    truth = [(1, crossing)]
+    mirrored = ln_left(terms, -math.exp(crossing))
+    if mirrored is not None and close(mirrored, total):
+        truth.append((-1, crossing))
+
+    def listed(label):
+        body = label.replace('$', '')
+        m = re.fullmatch(LN_VALUE + r'(?: only| and ' + LN_VALUE + r')', body)
+        require(m is not None, f'Unknown solution list: {label}')
+        groups = [m.group(1, 2, 3)] + ([m.group(4, 5, 6)] if m[5] or m[6] else [])
+        return [(-1 if sign else 1, float(power) if power else math.log(int(plain))) for sign, power, plain in groups]
+
+    def right(label):
+        values = listed(label)
+        return len(values) == len(truth) and all(
+            any(sign == s and close(size, t) for s, t in truth) for sign, size in values
+        ) and len({sign for sign, _ in values}) == len(values)
+    return only(options, right, 'Logarithm equation')
+
+
 def log_solution(prompt, public):
     options = public['response']['options']
+    m = re.fullmatch(r'Which choice gives every solution of \$(.+) = (\d+)\$\?', prompt)
+    if m:
+        return ln_combine(m[1], int(m[2]), options)
     m = re.search(r'solution of \$(\d+) \\cdot (\d+)\^\{x\} = (\d+)\$', prompt)
     if m:
         a, b, c = map(int, m.groups())
@@ -667,4 +738,17 @@ def review_exponential_fixtures():
     require(series('Find the sum $3 + 6 + 12 + \\cdots + 96$.', None) == 189, 'series')
     require(first_exceed(10, 10, 2) == 7, 'overtake')
     require(classify([Fraction(v) for v in (1, 4, 9, 16)]) == 'neither', 'squares')
-    return {'fixtures': 12}
+    lists = [{'id': f'option-{c}', 'label': label} for c, label in zip('abcd', [
+        '$x = e^{2}$ and $x = -e^{2}$', '$x = e^{8}$ only', '$x = e^{2}$ only', '$x = 2$ only'])]
+    require(ln_combine('\\ln(3x^{5}) - \\ln(3x)', 8, lists) == 'option-c', 'ln(3x) keeps x positive')
+    require(ln_combine('\\ln(x^{3}) + \\ln x', 8, lists) == 'option-c', 'a sum of logarithms')
+    require(ln_combine('\\ln(x^{6}) - 2\\ln x', 8, lists) == 'option-c', 'ln x keeps x positive')
+    require(ln_combine('\\ln(x^{7}) - \\ln(x^{5})', 4, lists) == 'option-c', 'an odd power keeps x positive')
+    require(ln_combine('\\ln(x^{6}) - \\ln(x^{2})', 8, lists) == 'option-a', 'two even powers allow a negative x')
+    for left, total in (('\\ln(x^{5}) - \\ln x', 12), ('\\ln(x^{5}) - \\ln(x^{5})', 8), ('\\ln(x^{5}) - \\log x', 8)):
+        try:
+            ln_combine(left, total, lists)
+        except ValueError:
+            continue
+        raise ValueError(f'A broken logarithm equation passed: {left} = {total}')
+    return {'fixtures': 20}

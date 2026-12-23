@@ -520,6 +520,53 @@ def solve_transform_point(public):
             return all(poly(x) == 0 for x in xs) and all(y == k for y in ys)
 
         return only(public, table_ok)
+    # A chain of described steps. Every point of the table of f is carried
+    # forward through the steps, and the image above the asked input is read.
+    m = re.fullmatch(
+        r'The table gives values of the function \$f\$\. The graph of \$g\$ is made from the graph of \$f\$ in (three|four) steps, in this order: '
+        r'a horizontal dilation by a factor of (\d+|\$\\frac\{1\}\{2\}\$), a vertical dilation by a factor of (\d+), '
+        r'(a reflection across the \$x\$-axis, )?and a shift (up|down) (\d+) (units?)\. What is \$g\((-?\d+)\)\$\?',
+        p,
+    )
+    if m:
+        require((m[1] == 'four') == bool(m[4]), 'The number of steps matches the list')
+        wide = Fraction(1, 2) if m[2].startswith('$') else Fraction(int(m[2]))
+        tall = Fraction(int(m[3]))
+        shift = int(m[6]) * (1 if m[5] == 'up' else -1)
+        require(wide not in (0, 1) and tall > 1 and shift != 0, 'Every step changes the graph')
+        require((m[7] == 'unit') == (m[6] == '1'), 'Unit agrees with its number')
+        rows = table_rows(public)
+        require(set(rows) == {'x', 'f(x)'}, 'One table of f')
+        table = table_fn(rows, 'f(x)')
+        require(len(table) == 6, 'Six inputs')
+        image = {}
+        for x, y in table.items():
+            y = y * tall
+            if m[4]:
+                y = -y
+            image[x * wide] = y + shift
+        asked = Fraction(int(m[8]))
+        require(asked in image, 'The asked point of g comes from an entry of the table')
+        return image[asked]
+    # A maximum or minimum under a shift: an option is right when the shifted
+    # graph reaches the old point there, input and height both undone.
+    m = re.fullmatch(
+        r'The graph of \$y = f\(x\)\$ has a (maximum|minimum) at the point \$\((-?\d+), (-?\d+)\)\$\. '
+        r'At which point does the graph of \$y = f\(([^()]+)\)(?: ([+-]) (\d+))?\$ have its \1\?',
+        p,
+    )
+    if m:
+        x_old, y_old = Fraction(int(m[2])), Fraction(int(m[3]))
+        inner = fn_of(m[4])
+        require(inner(1) - inner(0) == 1 and inner(5) - inner(2) == 3, 'A pure shift inside f keeps the kind of extreme')
+        up = 0 if not m[5] else int(m[6]) * (1 if m[5] == '+' else -1)
+        require(inner(0) != 0 or up != 0, 'The graph moves')
+
+        def reaches(label):
+            px, py = (number(v) for v in point(label_tex(label)))
+            return inner(px) == x_old and py - up == y_old
+
+        return only(public, reaches)
     # The standalone lesson asks directly for the moved input. A horizontal
     # shift keeps the old function input: new_x + shift = old_x.
     moved = re.fullmatch(
@@ -876,6 +923,9 @@ PIECES = {'type': 'graph', 'x': [-6, 6], 'y': [-6, 10], 'curves': [
 ]}
 
 
+CHAIN_TABLE = {'type': 'lineTable', 'rows': [['x', '-1', '1', '2', '4', '8', '9'], ['f(x)', '5', '-4', '6', '-2', '7', '0']]}
+
+
 def review_function_toolkit_fixtures():
     fixtures = [
         (case('piecewise-evaluate', f'Let $f(x) = {TWO}$. What is $f(2)$?'), 5),
@@ -898,6 +948,14 @@ def review_function_toolkit_fixtures():
         (case('transform-point', '$f$ is an odd function and $f(3) = 7$. What is $f(-3)$?'), -7),
         (case('transform-point', 'The point $(2,5)$ is on the graph of $y=f(x)$. Where does this point move on the graph of $y=f(x+3)$? Give its new $x$-coordinate.'), -1),
         (case('transform-point', 'The point $(-2,7)$ is on the graph of $y = f(x)$. Where does this point move on the graph of $y = f(x - 4)$? Give its new x-coordinate.'), 2),
+        (case('transform-point', 'The table gives values of the function $f$. The graph of $g$ is made from the graph of $f$ in three steps, in this order: a horizontal dilation by a factor of 2, a vertical dilation by a factor of 3, and a shift down 5 units. What is $g(8)$?',
+              figure=scene(CHAIN_TABLE)), -11),
+        (case('transform-point', 'The table gives values of the function $f$. The graph of $g$ is made from the graph of $f$ in four steps, in this order: a horizontal dilation by a factor of $\\frac{1}{2}$, a vertical dilation by a factor of 4, a reflection across the $x$-axis, and a shift up 1 unit. What is $g(4)$?',
+              figure=scene(CHAIN_TABLE)), -27),
+        (case('transform-point', 'The graph of $y = f(x)$ has a maximum at the point $(3, -2)$. At which point does the graph of $y = f(x - 4) + 5$ have its maximum?',
+              choice('$(-1, 3)$', '$(7, -7)$', '$(7, 3)$', '$(-1, -7)$')), 'option-c'),
+        (case('transform-point', 'The graph of $y = f(x)$ has a minimum at the point $(-6, 1)$. At which point does the graph of $y = f(x + 2)$ have its minimum?',
+              choice('$(-4, 1)$', '$(-6, 3)$', '$(-6, -1)$', '$(-8, 1)$')), 'option-d'),
         (case('composition-value', 'Let $f(x) = 2x - 3$ and $g(x) = x^2 + 1$. What is $f(g(3))$?'), 17),
         (case('composition-value', 'Let $f(x) = 2x - 3$ and $g(x) = x^2 + 1$. What is $(g \\circ f)(3)$?'), 10),
         (case('composition-value', 'Let $f(x) = \\frac{1}{x - 5}$ and $g(x) = 2x - 1$. Which value of $x$ is not in the domain of $f(g(x))$?'), 3),
@@ -937,6 +995,20 @@ def review_function_toolkit_fixtures():
         # The horizontal-shift question does not cover nonlinear inputs or ask for y.
         case('transform-point', 'The point $(2,5)$ is on the graph of $y=f(x)$. Where does this point move on the graph of $y=f(x^2+3)$? Give its new $x$-coordinate.'),
         case('transform-point', 'The point $(2,5)$ is on the graph of $y=f(x)$. Where does this point move on the graph of $y=f(x+3)$? Give its new $y$-coordinate.'),
+        # No entry of the table is carried to the asked input (6 is not twice an input).
+        case('transform-point', 'The table gives values of the function $f$. The graph of $g$ is made from the graph of $f$ in three steps, in this order: a horizontal dilation by a factor of 2, a vertical dilation by a factor of 3, and a shift down 5 units. What is $g(6)$?',
+             figure=scene(CHAIN_TABLE)),
+        # Four steps are announced and three are listed.
+        case('transform-point', 'The table gives values of the function $f$. The graph of $g$ is made from the graph of $f$ in four steps, in this order: a horizontal dilation by a factor of 2, a vertical dilation by a factor of 3, and a shift down 5 units. What is $g(8)$?',
+             figure=scene(CHAIN_TABLE)),
+        # The right point is not offered; then it is offered twice.
+        case('transform-point', 'The graph of $y = f(x)$ has a maximum at the point $(3, -2)$. At which point does the graph of $y = f(x - 4) + 5$ have its maximum?',
+             choice('$(-1, 3)$', '$(7, -7)$', '$(3, 3)$', '$(-1, -7)$')),
+        case('transform-point', 'The graph of $y = f(x)$ has a maximum at the point $(3, -2)$. At which point does the graph of $y = f(x - 4) + 5$ have its maximum?',
+             choice('$(7, 3)$', '$(7, -7)$', '$(7, 3)$', '$(-1, -7)$')),
+        # A stretch inside f is not a shift.
+        case('transform-point', 'The graph of $y = f(x)$ has a minimum at the point $(-6, 1)$. At which point does the graph of $y = f(2x)$ have its minimum?',
+             choice('$(-3, 1)$', '$(-6, 3)$', '$(-12, 1)$', '$(-8, 1)$')),
         # The inner output is not in the table.
         case('composition-value', 'The table gives values of $f$ and $g$. What is $f(g(1))$?', figure=scene({'type': 'lineTable', 'rows': [['x', '0', '1', '2'], ['f(x)', '3', '4', '5'], ['g(x)', '1', '7', '0']]})),
         # A table that is not one-to-one.

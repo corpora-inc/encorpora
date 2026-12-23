@@ -20,6 +20,7 @@ import { act, step } from "./scene/author.js";
 import { defineAxis, generatingVersion } from "./variation/axes.js";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import { generateWithAxes } from "./variation/legacy.js";
+import { addedTask } from "./shift-recovery-variants";
 
 /** Surface axes. A model value can be exact (the legacy frames) or a
  * calculator value rounded to the nearest cent, from a percent rate. */
@@ -154,6 +155,17 @@ const definitions: [string, string, string, string, boolean, boolean][] = [
     true,
   ],
 ];
+/** Types whose draw grew after version 1. Every older version is still
+ * generated exactly (tests/widened-draws.test.ts). */
+const widened: Record<string, Partial<TemplateMetadata>> = {
+  // Version 2 adds the `ln-combine` task (`lnCombineAxis`).
+  "exponential-log-solution": {
+    version: 2,
+    reprintsFrom: 1,
+    description:
+      "Choose the exact logarithmic solution of an exponential equation, or every solution of an equation in natural logarithms of powers of $x$.",
+  },
+};
 export const exponentialTemplates: readonly TemplateMetadata[] =
   definitions.map(([id, title, skillId, description, choice, scene]) => ({
     id,
@@ -166,6 +178,7 @@ export const exponentialTemplates: readonly TemplateMetadata[] =
     ...(choice
       ? { requiredResponseCapability: "single-choice-v1" as const }
       : {}),
+    ...widened[id],
   }));
 
 // ------------------------------------------------------------------ helpers
@@ -914,6 +927,123 @@ function logSolution(r: Rand): Draft {
   };
 }
 
+/** The task exponential-log-solution gained at template version 2. It draws
+ * from its own stream, is silent on the stored task and is forced to it below
+ * version 2, so a stored version-1 problem is unchanged. */
+export const lnCombineAxis = defineAxis(
+  "task",
+  ["legacy", "ln-combine"] as const,
+  { legacy: "legacy", silentLegacy: true, since: 2, weights: [2, 1] },
+);
+
+/** An equation in natural logarithms of powers of x. The logarithms combine
+ * to p ln x = k. One of them holds an odd power of x, so the domain is
+ * x > 0 and the negative candidate of an even p is not a solution. */
+function lnCombine(r: Rand): Draft {
+  const pw = (n: number) => (n === 1 ? "x" : `x^{${n}}`);
+  const times = (n: number) => (n === 1 ? "" : `${n}`);
+  // An even p in two draws of three: those have a candidate to reject.
+  const wantEven = r(0, 2) < 2;
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const form = pick(r, [
+      "minus-multiple",
+      "plus",
+      "two-powers",
+      "factor",
+    ] as const);
+    const a = r(2, 5);
+    const c = form === "factor" ? r(2, 6) : 1;
+    const m =
+      form === "plus" ? r(2, 6) : form === "two-powers" ? r(4, 9) : r(3, 8);
+    const j =
+      form === "plus" ? 1 : form === "two-powers" ? r(2, m - 2) : r(1, m - 2);
+    const sign = form === "plus" ? 1 : -1;
+    const multiple = form === "minus-multiple";
+    const p = m + sign * j;
+    if ((p % 2 === 0) !== wantEven) continue;
+    // Two even powers would let a negative x into the domain.
+    if (!multiple && m % 2 === 0 && j % 2 === 0) continue;
+    const k = p * a;
+    // Kept out so that no draw repeats a widely printed example.
+    if (form === "two-powers" && m === 7 && j === 3 && k === 12) continue;
+    const first = `\\ln(${times(c)}${pw(m)})`;
+    const second = multiple
+      ? `${times(j)}\\ln x`
+      : j === 1 && c === 1
+        ? "\\ln x"
+        : `\\ln(${times(c)}${pw(j)})`;
+    const op = sign > 0 ? "+" : "-";
+    const equation = `${first} ${op} ${second} = ${k}`;
+    // The logarithm that keeps every negative x out.
+    const guard =
+      multiple || j === 1
+        ? second.replace(/^\d+/, "")
+        : j % 2
+          ? second
+          : first;
+    const guardPower = multiple || j === 1 ? 1 : j % 2 ? j : m;
+    const inside = `${times(c)}${pw(guardPower)}`;
+    const domain =
+      guardPower === 1
+        ? c === 1
+          ? `A logarithm needs a positive input. $\\ln x$ is in the equation, so $x > 0$.`
+          : `A logarithm needs a positive input. $${guard}$ needs $${inside} > 0$, so $x > 0$.`
+        : `A logarithm needs a positive input. $${guard}$ needs $${inside} > 0$. An odd power of a negative number is negative, so $x > 0$.`;
+    const mLn = `${m}\\ln x`;
+    const jLn = `${times(j)}\\ln x`;
+    const rules =
+      c > 1
+        ? `For $x > 0$, the product rule and the power rule give $${first} = \\ln ${c} + ${mLn}$ and $${second} = \\ln ${c} + ${jLn}$.`
+        : multiple || j === 1
+          ? `For $x > 0$, the power rule moves an exponent to the front: $${first} = ${mLn}$.`
+          : `For $x > 0$, the power rule moves an exponent to the front: $${first} = ${mLn}$ and $${second} = ${jLn}$.`;
+    const combined = `$${mLn} ${op} ${jLn} = ${k}$, which is $${p}\\ln x = ${k}$`;
+    const key = `$x = e^{${a}}$ only`;
+    const extra = pick(r, [
+      {
+        label: `$x = ${a}$ only`,
+        feedback: `${a} is the value of $\\ln x$, not of $x$. $\\ln x = ${a}$ means $x = e^{${a}}$.`,
+      },
+      {
+        label: `$x = e^{${k * p}}$ only`,
+        feedback: `This multiplies ${k} by ${p}. The left side is $${p}\\ln x$, so divide: $\\ln x = \\frac{${k}}{${p}} = ${a}$.`,
+      },
+    ]);
+    return {
+      prompt: `Which choice gives every solution of $${equation}$?`,
+      hint: `Use the rules of logarithms to write the left side as a multiple of $\\ln x$. Then check which values of $x$ every logarithm in the equation allows.`,
+      explanation: [
+        domain,
+        rules,
+        c > 1
+          ? `Subtract. The two $\\ln ${c}$ cancel: ${combined}.`
+          : `So the equation is ${combined}.`,
+        `Divide both sides by ${p}: $\\ln x = ${a}$.`,
+        `$\\ln$ is the logarithm with base $e$, so $\\ln x = ${a}$ means $x = e^{${a}}$.`,
+        ...(p % 2 === 0
+          ? [
+              `As one logarithm, the equation is $\\ln(x^{${p}}) = ${k}$, and $x^{${p}} = e^{${k}}$ is also true for $x = -e^{${a}}$. But that value is negative, so the first step rules it out.`,
+            ]
+          : []),
+        `The only solution is $x = e^{${a}}$.`,
+      ],
+      choices: [
+        { label: key, correct: true },
+        {
+          label: `$x = e^{${a}}$ and $x = -e^{${a}}$`,
+          feedback: `A logarithm needs a positive input. $${guard}$ is not defined for $x = -e^{${a}}$, so that value is not a solution.`,
+        },
+        {
+          label: `$x = e^{${k}}$ only`,
+          feedback: `This undoes the logarithm but leaves out the power of $x$. The left side is $${p}\\ln x$, so first divide ${k} by ${p}: $\\ln x = ${a}$.`,
+        },
+        extra,
+      ],
+    };
+  }
+  throw new Error("Could not draw a logarithm equation");
+}
+
 function logEquation(r: Rand): Draft {
   const frame = r(0, 2);
   if (frame === 0) {
@@ -1651,7 +1781,13 @@ function exponentialProblem(
   axes: Record<string, string>,
 ): GeneratedProblem {
   const r = random(templateId, seed);
-  const d = generators[templateId]!(r, axes);
+  // A print call has no template version and stays on the stored tasks.
+  const added =
+    templateId === "exponential-log-solution"
+      ? addedTask(templateId, seed, lnCombineAxis, "legacy")
+      : "legacy";
+  const d =
+    added === "ln-combine" ? lnCombine(r) : generators[templateId]!(r, axes);
   let answer = d.answer ?? "";
   let response: GeneratedProblem["public"]["response"] = {
     kind: d.kind ?? "number",
@@ -1695,5 +1831,8 @@ function exponentialProblem(
     hint: d.hint,
     explanation: d.explanation,
     ...(choiceFeedback ? { choiceFeedback } : {}),
+    ...(added === "legacy"
+      ? {}
+      : { variant: { id: added, axes: { task: added } } }),
   };
 }

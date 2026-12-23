@@ -758,9 +758,10 @@ export const exponentialMethods: Record<string, ProblemMethod> = {
       "Get the power alone. If a number is added to it, subtract that number from both sides, meaning the left and the right of the equals sign. Then divide both sides by the number multiplying it, which is never 0 here.",
       "Name the exponent with a logarithm in the same base: $b^x = k$ gives $x = \\log_b k$.",
       "If the exponent is more than just $x$, such as $x + 2$, set it equal to that logarithm and solve for $x$.",
+      "For an equation in $\\ln$ of powers of $x$, first find which values of $x$ every logarithm allows. Then use the power rule, $\\ln(x^n) = n\\ln x$ for $x > 0$, to write the left side as a number times $\\ln x$. Solve for $\\ln x$, and write $x$ as a power of $e$: $\\ln x = 3$ means $x = e^3$.",
     ],
     watch:
-      "Divide by the number in front before you take the logarithm. The base of the power is the base of the logarithm.",
+      "Divide by the number in front before you take the logarithm. The base of the power is the base of the logarithm. In an equation of logarithms, a negative value can fit the combined equation and still make a logarithm undefined. Such a value is not a solution.",
   },
   "log-equation": {
     goal: "Given a logarithmic equation, find the solution that keeps every logarithm defined.",

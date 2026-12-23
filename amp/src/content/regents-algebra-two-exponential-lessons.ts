@@ -150,9 +150,9 @@ export const regentsAlgebraTwoExponentialMethods: Record<
       "Divide by the starting amount before you take the logarithm. Do not round the logarithms before you divide.",
   },
   "growth-model-rewrite": {
-    goal: "Rewrite a yearly growth factor as a monthly one, or build a decay model from a half-life.",
+    goal: "Rewrite a yearly growth factor as a monthly one, build a decay model from a half-life, or rewrite a model with one factor for each smaller unit of time.",
     intuition:
-      "A growth factor is the number an amount is multiplied by in each time step. If a value is multiplied by 1.06 each year, twelve equal monthly steps must multiply together to make 1.06. So each month multiplies by $1.06^{1/12}$, the number that, multiplied by itself 12 times, gives 1.06. That number is called the twelfth root of 1.06. A half-life is the time it takes an amount to halve. After time $t$, an amount with half-life $h$ has halved $\\frac{t}{h}$ times.",
+      "A growth factor is the number an amount is multiplied by in each time step. If a value is multiplied by 1.06 each year, twelve equal monthly steps must multiply together to make 1.06. So each month multiplies by $1.06^{1/12}$, the number that, multiplied by itself 12 times, gives 1.06. That number is called the twelfth root of 1.06. A half-life is the time it takes an amount to halve. After time $t$, an amount with half-life $h$ has halved $\\frac{t}{h}$ times. To change the time unit, first find how long one halving takes in the new unit. A half-life of 5 days is $5 \\times 24 = 120$ hours, so each hour multiplies the amount by $0.5^{1/120}$.",
     terms: [
       "half-life",
       [
@@ -583,12 +583,14 @@ export const regentsAlgebraTwoExponentialLessons = [
       objectives: [
         "Write a yearly growth or decay factor as a monthly factor, using the exponent $12t$.",
         "Model an amount with a half-life using the exponent $\\frac{t}{h}$.",
+        "Rewrite a halving or doubling model in a smaller time unit, with one factor for each unit.",
       ],
       openingTitle: "Match the time unit to the exponent",
       opening: [
         "A growth factor is the number an amount is multiplied by in each time step. In $V(t) = 50(1.06)^t$, the value starts at 50 and is multiplied by 1.06 each year. The raised $t$, called an exponent, counts the years.",
         "To describe it month by month, we need a monthly factor $m$ that, used 12 times, gives the same yearly growth: $m \\times m \\times \\ldots \\times m = m^{12} = 1.06$. That number is called the twelfth root of 1.06, written $1.06^{1/12}$. It is about 1.00487.",
         "A half-life is the time it takes an amount to halve. If the half-life is $h$ hours, the amount halves every $h$ hours. After $t$ hours it has halved $\\frac{t}{h}$ times. For example, with $h = 5$, after 15 hours it has halved 3 times.",
+        "A model can also be moved to a smaller time unit. If an amount halves every 5 days, it halves every $5 \\times 24 = 120$ hours. So 120 equal hourly factors multiply to 0.5, and each hour multiplies the amount by $0.5^{1/120}$, which is about 0.9942. After $t$ hours the amount is the start times $\\left(0.5^{1/120}\\right)^t$. In the same way, a half-life of 8.5 hours gives the hourly factor $0.5^{1/8.5}$, about 0.9217.",
       ],
       example: {
         prompt: "Write $V(t)=50(1.06)^t$ with a monthly factor, $t$ in years.",
@@ -604,6 +606,7 @@ export const regentsAlgebraTwoExponentialLessons = [
         "Take the matching root of the factor for the smaller time step, such as the 12th root for months.",
         "Count how many of the smaller steps fit in the time given, such as $12t$ months in $t$ years.",
         "Check by simplifying: the exponents should multiply back to $t$.",
+        "When the time itself is counted in a smaller unit, find how many of those units one halving or doubling takes. Take that root of the factor, and raise it to the power $t$.",
       ],
       formalTitle: "Equivalent forms",
       formal: [
@@ -613,6 +616,7 @@ export const regentsAlgebraTwoExponentialLessons = [
       pitfalls: [
         "Do not divide the factor by 12 or raise it to the 12th power. Take the 12th root.",
         "Count the number of half-lives as $\\frac{t}{h}$, not $h \\times t$.",
+        "The hourly factor for a half-life of $h$ hours is not $1 - \\frac{0.5}{h}$. Decay multiplies by the same factor each hour. It does not take away the same amount each hour.",
       ],
       parentGuide:
         "Ask your learner to test a choice with $t = 1$ year. The monthly form should give the same value as the yearly form: $50 \\times 1.06 = 53$.",

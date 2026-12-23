@@ -411,6 +411,9 @@ export const functionToolkitMethods: Record<string, ProblemMethod> = {
     method: [
       "A change outside $f$ acts on the $y$-coordinate, the height. $y = af(x) + k$ sends height $v$ to $av + k$: multiply by $a$, then add $k$.",
       "A change inside $f$ acts on the $x$-coordinate. Solve for the $x$ that makes the new input equal the old $x$-coordinate, because there $f$ gives the old height.",
+      "A dilation stretches or squeezes a graph. A horizontal dilation by a factor of 3 makes the graph 3 times as wide, so every $x$-coordinate is multiplied by 3. The new graph at $x = 6$ has the height the old graph had at $x = 2$.",
+      "When the steps are given in words, follow one point through them in order: first its $x$-coordinate, then its height.",
+      "A shift moves every point the same way. So the highest point (a maximum) or the lowest point (a minimum) moves like any other point.",
       "An even function has $f(-x) = f(x)$ for every allowed $x$, so $(-x, y)$ is on its graph whenever $(x, y)$ is. An odd function has $f(-x) = -f(x)$, so $(-x, -y)$ is on its graph whenever $(x, y)$ is.",
     ],
     watch:
