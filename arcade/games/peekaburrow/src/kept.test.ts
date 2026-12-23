@@ -77,6 +77,33 @@ test("no way of dealing drifts: every hill of each, from its seed, has the doors
   assert.deepEqual([mark(), mark(true), mark(GENTLE)], [1098175894, 3374728404, 2590618662])
 })
 
+/** Hills dealt gently as now, half done, each once read and stored by the code from before their mark (main at 8e0467eb4), as a page still open from then does. */
+const THROUGH_OLD = JSON.parse(readFileSync(new URL("./kept-through-old.json", import.meta.url), "utf8")) as { ref: { mode: "hill"; index: number; moon: boolean; seed: number }; game: GameData }[]
+
+test("a hill dealt gently comes back as it was though a page from before its mark has stored the save since", () => {
+  assert.equal(THROUGH_OLD.length, 128)
+  for (const kept of THROUGH_OLD) {
+    const hill = hillAt(kept.ref.index, kept.ref.moon) as Hill
+    assert.ok(!("gentle" in kept.ref), "that page drops the mark")
+    const { resume, game, restored } = open(saveOf(kept))
+    assert.ok(restored, `${hill.name} is lost`)
+    const was = new Game(setupFor(hill, kept.ref.seed, GENTLE))
+    assert.deepEqual([game.pics, game.at, game.done], [was.pics, kept.game.at, kept.game.done], hill.name)
+    assert.deepEqual(resume.ref, { ...kept.ref, gentle: GENTLE })
+    // Without what the game itself says, its doors still tell, where no other way of dealing has so many.
+    const { gentle: _, ...bare } = kept.game
+    if (was.setup.cells !== hill.setup.cells) assert.ok(open(saveOf({ ...kept, game: bare })).restored, `${hill.name}, by its doors`)
+  }
+})
+
+test("a plain hill is never taken for a gentle one", () => {
+  for (const hill of [...HILLS, ...MOON_HILLS]) {
+    const game = new Game(setupFor(hill, 77)).toData()
+    const { resume, restored } = open(saveOf({ ref: { mode: "hill", index: hill.index, moon: hill.moon, seed: 77 }, game, mind: null }))
+    assert.ok(restored && !("gentle" in resume.ref), hill.name)
+  }
+})
+
 test("a mark no one knows is a hill dealt as ever", () => {
   const ref = { mode: "hill", index: 40, moon: false, seed: 5, gentle: 9 }
   const kept = readSave(JSON.parse(JSON.stringify(saveOf({ ref, game: new Game(setupFor(HILLS[40] as Hill, 5)).toData(), mind: null })))).kept[0]
