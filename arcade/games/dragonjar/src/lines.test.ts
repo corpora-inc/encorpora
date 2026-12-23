@@ -9,7 +9,7 @@ import { Rng } from "./sim/rng.ts"
 
 test("a dozen lines or more for every moment that comes often, all different, all short", () => {
   for (const [moment, lines] of Object.entries(LINES)) {
-    assert.ok(lines.length >= (moment === "keep" ? 6 : 12), `${moment}: ${lines.length}`)
+    assert.ok(lines.length >= 12, `${moment}: ${lines.length}`)
     assert.equal(new Set(lines).size, lines.length, moment)
     for (const line of lines) assert.ok(line.length <= 24, `"${line}" is long`)
   }

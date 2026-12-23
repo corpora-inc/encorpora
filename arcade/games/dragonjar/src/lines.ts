@@ -24,7 +24,7 @@ export const LINES = {
   /** The same, with a jar left in the middle. */
   byeKept: ["Lovely jar!", "Sleep tight, jar!", "The jar will wait!", "Everyone's napping!", "Kept just as it is!", "All tucked in!", "Shh, they're asleep!", "Your jar is safe!", "It stays right here!", "Snug till next time!", "Not a drop will move!", "The jar's all yours!"],
   /** Grace: play time is nearly over. */
-  keep: ["Your jar will keep", "The jar stays yours", "It'll be here", "Safe on the shelf", "Kept for you", "The jar will wait"],
+  keep: ["Your jar will keep", "The jar stays yours", "It'll be here", "Safe on the shelf", "Kept for you", "The jar will wait", "Nobody will move", "Lid on, all snug", "It stays as it is", "Yours next time too", "They'll nap till then", "No need to rush"],
   nest: ["The nest's egg!", "The egg is here!", "Someone's inside!", "It's warm enough!", "Shh, it's moving!", "An egg from the nest!", "Tap tap, says the egg!", "It wants a rainbow!", "Did it just wobble?", "Warm as toast!", "Listen, a heartbeat!", "An egg moved in!"],
   back: ["Welcome back!", "Just as you left it!", "Here we are again!", "Everyone's here!", "Where were we?", "Still snug!", "All here!", "Your jar!", "They saved your spot!", "Nobody moved!", "Lid off!", "Good to see you!"],
   /** Magic has brought a power: what it does, in a word or three. */
