@@ -1,0 +1,16 @@
+{
+  "product": "fixture",
+  "screens": [
+    {
+      "name": "notes",
+      "path": "/fine.html",
+      "ready": "#note",
+      "states": [
+        { "name": "a note added", "steps": [{ "fill": "#note", "text": "Buy milk" }, { "click": ".composer button" }] }
+      ],
+      "overlays": [
+        { "name": "Rename", "open": [{ "click": "#rename" }] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@corpora/ui-check",
+  "version": "0.1.0",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "The interface conformance check: one command against a running product and a list of its screens, a clear list of what fails.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "ui-check": "./bin/check.ts"
+  },
+  "exports": "./src/index.ts",
+  "scripts": {
+    "lint": "biome lint .",
+    "test": "node --test --test-concurrency=1 \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "nx": {
+    "includedScripts": []
+  },
+  "dependencies": {
+    "playwright": "1.66.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}

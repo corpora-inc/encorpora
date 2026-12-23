@@ -1,0 +1,693 @@
+// @ts-nocheck
+// The part of the check that runs inside the page. It is added to every page
+// before the page's own code runs, and answers the questions the rules ask:
+// where things are, what is under a point, what moved. It changes nothing the
+// page can see except the visual viewport's reported height and place, which is
+// how a keyboard that covers the page (rather than resizing it) is stood in for.
+(() => {
+  if (window.__ui) return;
+
+  const view = window.visualViewport;
+  const proto = Object.getPrototypeOf(view);
+  const real = {};
+  for (const key of ["height", "offsetTop", "pageTop"]) real[key] = Object.getOwnPropertyDescriptor(proto, key).get;
+  let keys = 0;
+  let pan = 0;
+  Object.defineProperty(proto, "height", { configurable: true, get() { return real.height.call(this) - keys; } });
+  Object.defineProperty(proto, "offsetTop", { configurable: true, get() { return real.offsetTop.call(this) + pan; } });
+  Object.defineProperty(proto, "pageTop", { configurable: true, get() { return real.pageTop.call(this) + pan; } });
+
+  /** A keyboard `height` px tall over the page, the visual viewport moved `by` px down the layout viewport. */
+  function keyboard(height, by = 0) {
+    keys = height;
+    pan = by;
+    view.dispatchEvent(new Event("resize"));
+    view.dispatchEvent(new Event("scroll"));
+  }
+
+  // Some browsers count their own bars in the window's height, so it disagrees with the visual viewport.
+  const inner = Object.getOwnPropertyDescriptor(window, "innerHeight");
+  let taller = 0;
+  if (inner && inner.get) Object.defineProperty(window, "innerHeight", { configurable: true, get() { return inner.get.call(window) + taller; }, set: inner.set });
+
+  /** The window says it is `by` px taller than the visual viewport, though nothing on the screen changed. */
+  function tall(by) {
+    taller = by;
+    window.dispatchEvent(new Event("resize"));
+    view.dispatchEvent(new Event("resize"));
+  }
+
+  function box() {
+    return { top: view.offsetTop, left: view.offsetLeft, width: view.width, height: view.height, bottom: view.offsetTop + view.height, right: view.offsetLeft + view.width };
+  }
+
+  /** A few words a person can find the element by. */
+  function describe(el) {
+    if (!(el instanceof Element)) return "nothing";
+    let out = el.tagName.toLowerCase();
+    if (el.id) out += `#${el.id}`;
+    const classes = typeof el.className === "string" ? el.className.trim().split(/\s+/).filter(Boolean).slice(0, 2) : [];
+    for (const c of classes) out += `.${c}`;
+    const mark = el.getAttribute("data-ui");
+    if (mark) out += `[data-ui="${mark}"]`;
+    const label = (el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.textContent || "").replace(/\s+/g, " ").trim();
+    if (label) out += ` "${label.length > 32 ? `${label.slice(0, 31)}…` : label}"`;
+    return out;
+  }
+
+  const styles = new WeakMap();
+  function style(el) {
+    let s = styles.get(el);
+    if (!s) {
+      s = getComputedStyle(el);
+      styles.set(el, s);
+    }
+    return s;
+  }
+
+  function shown(el) {
+    if (!el.isConnected) return false;
+    if (el.checkVisibility && !el.checkVisibility({ visibilityProperty: true, opacityProperty: true, contentVisibilityAuto: true })) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function excused(el, selectors) {
+    for (const selector of selectors || []) {
+      try {
+        if (el.closest(selector)) return true;
+      } catch {
+        // A selector the page cannot read excuses nothing.
+      }
+    }
+    return false;
+  }
+
+  function all(selector, root = document) {
+    try {
+      return [...root.querySelectorAll(selector)];
+    } catch {
+      return [];
+    }
+  }
+
+  /** What a finger at (x, y) lands on, or null outside the visual viewport. */
+  function under(x, y) {
+    const v = box();
+    if (x < v.left || x >= v.right || y < v.top || y >= v.bottom) return null;
+    return document.elementFromPoint(x, y);
+  }
+
+  function owns(el, hit) {
+    if (!hit) return false;
+    if (el === hit || el.contains(hit)) return true;
+    const label = hit.closest("label");
+    return Boolean(label && el.labels && [...el.labels].includes(label));
+  }
+
+  // --- bars -----------------------------------------------------------------
+
+  // What stands on the bottom edge. A composer is not one of itself: it may be in a sheet, or have padding under it.
+  const BARS = '[data-ui~="bar"]';
+
+  /** Held in place while the page scrolls: fixed or sticky itself, or inside something that is. */
+  function held(el) {
+    for (let at = el; at && at !== document.documentElement; at = at.parentElement) {
+      const p = style(at).position;
+      if (p === "fixed" || p === "sticky") return true;
+    }
+    return false;
+  }
+
+  /** Each bottom bar that is shown, how far its bottom edge is from the visual viewport's, and whether the page holds it
+   *  (`held`: one that is neither fixed nor sticky scrolls away with the page). */
+  function bars(extra) {
+    const found = new Set(all(BARS));
+    for (const selector of extra || []) for (const el of all(selector)) found.add(el);
+    const v = box();
+    return [...found].filter(shown).map((el) => {
+      const r = el.getBoundingClientRect();
+      const x = Math.min(Math.max(r.left + r.width / 2, v.left + 1), v.right - 1);
+      const hit = under(x, v.bottom - 3);
+      return {
+        what: describe(el),
+        held: held(el),
+        off: Math.round((r.bottom - v.bottom) * 10) / 10,
+        x,
+        y: Math.min(Math.max(r.top + r.height / 2, v.top + 1), v.bottom - 1),
+        typing: el.contains(document.activeElement),
+        under: hit && !owns(el, hit) ? describe(hit) : "",
+      };
+    });
+  }
+
+  // --- scrolling ------------------------------------------------------------
+
+  function scrollers() {
+    const out = [];
+    const page = document.scrollingElement;
+    if (page && page.scrollHeight - page.clientHeight > 1) out.push(page);
+    for (const el of document.body.querySelectorAll("*")) {
+      if (el.scrollHeight - el.clientHeight <= 1) continue;
+      const o = style(el).overflowY;
+      if ((o === "auto" || o === "scroll") && shown(el)) out.push(el);
+    }
+    return out;
+  }
+
+  /** Every scrolling region put at its start, middle or end. */
+  function scrollAll(where) {
+    for (const el of scrollers()) {
+      const most = el.scrollHeight - el.clientHeight;
+      el.scrollTop = where === "end" ? most : where === "middle" ? most / 2 : 0;
+    }
+  }
+
+  // Where each scrolling region outside the open overlay stood, and the farthest it has been from there since: a region
+  // that is dragged away and springs back has still scrolled.
+  let watched = null;
+  const page = () => document.scrollingElement || document.documentElement;
+  function noteScroll(event) {
+    if (!watched) return;
+    const el = event.target === document || event.target === window ? page() : event.target;
+    const was = watched.get(el);
+    if (was) was.most = Math.max(was.most, Math.abs(el.scrollTop - was.from), Math.abs(el.scrollLeft - was.left));
+  }
+  document.addEventListener("scroll", noteScroll, { capture: true, passive: true });
+
+  /** Start watching every region outside `root` that can scroll, up or sideways. */
+  function scrollWatch(rootSelector) {
+    const root = rootSelector ? document.querySelector(rootSelector) : null;
+    watched = new Map();
+    for (const el of new Set([page(), ...regions()])) {
+      if (root && (root === el || root.contains(el))) continue;
+      // A wrapper the overlay is drawn in (a portal that scrolls a tall dialog) is the overlay's own.
+      if (root && el !== page() && el.contains(root) && el !== document.body) continue;
+      watched.set(el, { from: el.scrollTop, left: el.scrollLeft, most: 0 });
+    }
+  }
+
+  /** What moved since `scrollWatch`, and by how much at the most. */
+  function scrollMoved() {
+    const out = [];
+    for (const [el, was] of watched || []) {
+      const most = Math.max(was.most, Math.abs(el.scrollTop - was.from), Math.abs(el.scrollLeft - was.left));
+      if (most > 1) out.push({ what: el === page() ? "the page" : describe(el), by: Math.round(most) });
+    }
+    watched = null;
+    return out;
+  }
+
+  /** The middle of each scrolling region that is in view, for a finger to drag. */
+  function grips() {
+    const v = box();
+    const out = [];
+    for (const el of scrollers()) {
+      const r = el === document.scrollingElement ? { left: 0, right: v.width, top: v.top, bottom: v.bottom } : el.getBoundingClientRect();
+      const x = (Math.max(r.left, v.left) + Math.min(r.right, v.right)) / 2;
+      const y = (Math.max(r.top, v.top) + Math.min(r.bottom, v.bottom)) / 2;
+      if (x > v.left && x < v.right && y > v.top && y < v.bottom) out.push({ what: el === document.scrollingElement ? "the page" : describe(el), x, y });
+    }
+    return out;
+  }
+
+  // --- fields ---------------------------------------------------------------
+
+  const FIELDS =
+    'textarea, select, [contenteditable]:not([contenteditable="false"]), [role=textbox], [role=searchbox], [role=combobox], input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]):not([type=file]):not([type=color]):not([type=image])';
+
+  /** The fields in view of a person, each given a number the check can ask about. */
+  function fields(rootSelector, excuses) {
+    const root = rootSelector ? document.querySelector(rootSelector) : document;
+    if (!root) return [];
+    for (const el of all("[data-ui-check-field]")) el.removeAttribute("data-ui-check-field");
+    let n = 0;
+    return all(FIELDS, root)
+      .filter((el) => shown(el) && !el.disabled && !el.readOnly && !el.closest("[inert]") && !(el.parentElement && el.parentElement.closest("[contenteditable]:not([contenteditable='false'])")))
+      .map((el) => {
+        el.setAttribute("data-ui-check-field", String(n));
+        return {
+          id: n++,
+          what: describe(el),
+          size: Number.parseFloat(style(el).fontSize),
+          typed: el.tagName !== "SELECT",
+          excused: excused(el, excuses),
+        };
+      });
+  }
+
+  function within(r, v, slack) {
+    return r.top >= v.top - slack && r.bottom <= v.bottom + slack && r.left >= v.left - slack && r.right <= v.right + slack;
+  }
+
+  /** As a browser does when a keyboard comes up: bring the focused field into view. Returns the pan it would add. */
+  function reveal(id) {
+    const el = document.querySelector(`[data-ui-check-field="${id}"]`);
+    if (!el) return 0;
+    el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (held(el)) return 0;
+    const r = el.getBoundingClientRect();
+    const v = box();
+    return Math.max(0, Math.min(keys, Math.ceil(r.bottom + 8 - v.bottom)));
+  }
+
+  /** Whether a field and its form's submit button are whole and uncovered in the visual viewport. */
+  function fieldStands(id, slack) {
+    const el = document.querySelector(`[data-ui-check-field="${id}"]`);
+    if (!el || !shown(el)) return { gone: true };
+    const v = box();
+    const r = el.getBoundingClientRect();
+    const out = { what: describe(el), focused: document.activeElement === el, size: Number.parseFloat(getComputedStyle(el).fontSize), whole: within(r, v, slack), covered: "", submit: null };
+    out.cut = Math.max(0, Math.round(r.bottom - v.bottom), Math.round(v.top - r.top));
+    if (out.whole) out.covered = coveredAnywhere(el, r);
+    // The form's submit button, wherever it is drawn: inside the form, or tied to it by its `form` attribute.
+    const form = el.form || el.closest("form");
+    const tied = form ? [...form.querySelectorAll("button, input[type=submit]"), ...(form.id ? document.querySelectorAll(`[form="${CSS.escape(form.id)}"]`) : [])] : [];
+    const button = tied.find((b) => shown(b) && (b.tagName === "INPUT" ? b.type === "submit" : (b.getAttribute("type") || "submit") === "submit"));
+    if (button) {
+      const b = button.getBoundingClientRect();
+      out.submit = {
+        what: describe(button),
+        whole: within(b, v, slack),
+        cut: Math.max(0, Math.round(b.bottom - v.bottom), Math.round(v.top - b.top)),
+        covered: within(b, v, slack) ? coveredAnywhere(button, b) : "",
+      };
+    }
+    return out;
+  }
+
+  /** What lies over an element at its middle or just inside any of its corners: "" when nothing does. */
+  function coveredAnywhere(el, r) {
+    const dx = Math.min(6, r.width / 4);
+    const dy = Math.min(6, r.height / 4);
+    const points = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + dx, r.top + dy], [r.right - dx, r.top + dy], [r.left + dx, r.bottom - dy], [r.right - dx, r.bottom - dy]];
+    for (const [x, y] of points) {
+      const hit = under(x, y);
+      if (hit && !owns(el, hit) && !hit.contains(el)) return describe(hit);
+    }
+    return "";
+  }
+
+  // --- controls -------------------------------------------------------------
+
+  const CONTROLS =
+    'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=tab], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option], [role=checkbox], [role=radio], [role=switch], [role=slider], [tabindex]:not([tabindex="-1"])';
+
+  /** A link or a mark set in a line of words: its size is the line's, and it is not judged for size. Only what is laid
+   *  out as text (`display: inline`) counts: a button beside a word is a button. */
+  function inSentence(el) {
+    if (style(el).display !== "inline") return false;
+    const parent = el.parentElement;
+    if (!parent) return false;
+    for (const node of parent.childNodes) if (node.nodeType === 3 && node.textContent.trim().length > 1) return true;
+    return false;
+  }
+
+  /** Every region that scrolls either way, the page among them. */
+  function regions() {
+    const out = new Set(scrollers());
+    for (const el of document.body.querySelectorAll("*")) {
+      if (el.scrollWidth - el.clientWidth <= 1) continue;
+      const o = style(el).overflowX;
+      if ((o === "auto" || o === "scroll") && shown(el)) out.add(el);
+    }
+    return [...out];
+  }
+
+  /** Does `work` with the element scrolled to the middle of its region, where a person would bring it, then puts everything back. */
+  function brought(el, work) {
+    const kept = regions().map((s) => [s, s.scrollTop, s.scrollLeft]);
+    const x = window.scrollX;
+    const y = window.scrollY;
+    el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    try {
+      return work();
+    } finally {
+      for (const [s, top, left] of kept) {
+        s.scrollTop = top;
+        s.scrollLeft = left;
+      }
+      window.scrollTo({ left: x, top: y, behavior: "instant" });
+    }
+  }
+
+  /** What an element moves with when something scrolls: the nearest thing that is held (fixed or sticky), or else the nearest region that scrolls. */
+  function frame(el) {
+    for (let at = el; at && at !== document.documentElement; at = at.parentElement) {
+      const s = style(at);
+      if (s.position === "fixed" || s.position === "sticky") return at;
+      if (at !== el && /auto|scroll/.test(`${s.overflowY} ${s.overflowX}`)) return at;
+    }
+    return document.documentElement;
+  }
+
+  function controls(root = document) {
+    return all(CONTROLS, root).filter((el) => {
+      if (!shown(el) || el.disabled || el.getAttribute("aria-disabled") === "true") return false;
+      if (el.closest("[inert], [aria-hidden=true]")) return false;
+      if (style(el).pointerEvents === "none") return false;
+      const r = el.getBoundingClientRect();
+      // A box drawn in place of its own input is judged by its label.
+      return r.width > 2 && r.height > 2;
+    });
+  }
+
+  /** A clip that hides part of the element where it is now: the nearest box that scrolls or cuts. */
+  function clipOf(el) {
+    for (let at = el.parentElement; at && at !== document.documentElement; at = at.parentElement) {
+      const s = style(at);
+      if (s.overflowX !== "visible" || s.overflowY !== "visible") return at;
+    }
+    return null;
+  }
+
+  function inSight(el) {
+    const r = el.getBoundingClientRect();
+    const v = box();
+    if (!within(r, v, 0.5)) return false;
+    for (let clip = clipOf(el); clip; clip = clipOf(clip)) {
+      const c = clip.getBoundingClientRect();
+      if (r.top < c.top - 0.5 || r.bottom > c.bottom + 0.5 || r.left < c.left - 0.5 || r.right > c.right + 0.5) return false;
+    }
+    return true;
+  }
+
+  /** What the still rules judge: the whole page, or only an open modal overlay, since what is behind one cannot be used. */
+  function scope(modal) {
+    return (modal && document.querySelector("[data-ui-check-overlay]")) || document.body;
+  }
+
+  /** Controls a finger cannot press well: small, covered, or on top of each other. */
+  function targets(least, excuses, modal) {
+    const out = [];
+    const judged = controls(scope(modal)).filter((el) => !excused(el, excuses));
+    for (const el of judged) {
+      const label = el.labels && el.labels.length > 0 && (el.type === "checkbox" || el.type === "radio") ? el.labels[0] : null;
+      const covering = () => {
+        const r = el.getBoundingClientRect();
+        const hit = under(r.left + r.width / 2, r.top + r.height / 2);
+        return hit && !owns(el, hit) && !hit.contains(el) ? hit : null;
+      };
+      const judge = () => {
+        const over = covering();
+        if (over) out.push({ what: describe(el), fault: `stays covered at its middle by ${describe(over)}, wherever the page is scrolled` });
+        if (inSentence(el)) return;
+        const r = el.getBoundingClientRect();
+        const rect = label ? label.getBoundingClientRect() : r;
+        let w = rect.width;
+        let h = rect.height;
+        if (w < least - 0.5 || h < least - 0.5) {
+          // Padding drawn by a pseudo-element counts: ask what is under a finger's edge.
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          const reach = least / 2 - 0.5;
+          if (owns(el, under(cx - reach, cy)) && owns(el, under(cx + reach, cy))) w = Math.max(w, least);
+          if (owns(el, under(cx, cy - reach)) && owns(el, under(cx, cy + reach))) h = Math.max(h, least);
+        }
+        if (w < least - 0.5 || h < least - 0.5) out.push({ what: describe(el), fault: `answers a finger over ${Math.round(w)} by ${Math.round(h)} px, under ${least}` });
+      };
+      // Under a bar, or out of sight, where it stands now is no fault if scrolling frees it: it is judged where a person would bring it.
+      if (inSight(el) && !covering()) judge();
+      else brought(el, judge);
+    }
+    for (let i = 0; i < judged.length; i++) {
+      for (let j = i + 1; j < judged.length; j++) {
+        const a = judged[i];
+        const b = judged[j];
+        if (a.contains(b) || b.contains(a)) continue;
+        if ((a.labels && [...a.labels].some((l) => l.contains(b))) || (b.labels && [...b.labels].some((l) => l.contains(a)))) continue;
+        if (!inSight(a) || !inSight(b)) continue;
+        // What scrolls passes under what is held: that is covering, judged above, not crowding.
+        if (frame(a) !== frame(b)) continue;
+        const p = a.getBoundingClientRect();
+        const q = b.getBoundingClientRect();
+        const w = Math.min(p.right, q.right) - Math.max(p.left, q.left);
+        const h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
+        if (w > 2 && h > 2) out.push({ what: describe(a), fault: `overlaps ${describe(b)} by ${Math.round(w)} by ${Math.round(h)} px` });
+      }
+    }
+    return out;
+  }
+
+  // --- clipping -------------------------------------------------------------
+
+  function ownText(el) {
+    for (const node of el.childNodes) if (node.nodeType === 3 && node.textContent.trim() !== "") return true;
+    return false;
+  }
+
+  function scrollsAcross(el) {
+    for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) {
+      const o = style(at).overflowX;
+      if ((o === "auto" || o === "scroll") && at.scrollWidth > at.clientWidth) return true;
+    }
+    return false;
+  }
+
+  /** Text and controls partly cut off, and a page that scrolls sideways. */
+  function clipping(mobile, excuses, modal) {
+    const out = [];
+    const inside = scope(modal);
+    const root = document.documentElement;
+    const wide = root.clientWidth;
+    if (mobile) {
+      const meta = document.querySelector('meta[name="viewport"]');
+      if (!meta || !/width\s*=\s*device-width/.test(meta.getAttribute("content") || "")) {
+        out.push({ what: "the page", fault: "has no viewport of the device's width (meta name=viewport, width=device-width)" });
+      }
+    }
+    const across = Math.max(root.scrollWidth, document.body ? document.body.scrollWidth : 0) - wide;
+    if (across > 1) out.push({ what: "the page", fault: `scrolls sideways by ${Math.round(across)} px` });
+    const set = new Set(controls(inside));
+    for (const el of [inside, ...inside.querySelectorAll("*")]) {
+      const media = el.tagName === "IMG" || el.tagName === "VIDEO" || el.tagName === "CANVAS" || el.tagName === "svg";
+      if (!set.has(el) && !media && !ownText(el)) continue;
+      if (!shown(el) || excused(el, excuses) || el.closest("[aria-hidden=true]")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 2 || r.height <= 2) continue;
+      // Wholly off the screen is put away on purpose; partly off is cut.
+      if (r.right > wide + 1 && r.left < wide - 1 && !scrollsAcross(el)) {
+        out.push({ what: describe(el), fault: `runs ${Math.round(r.right - wide)} px past the right edge` });
+        continue;
+      }
+      if (r.left < -1 && r.right > 1 && !scrollsAcross(el)) {
+        out.push({ what: describe(el), fault: `runs ${Math.round(-r.left)} px past the left edge` });
+        continue;
+      }
+      const s = style(el);
+      if (ownText(el) && s.display !== "inline") {
+        const cutX = (s.overflowX === "hidden" || s.overflowX === "clip") && el.scrollWidth - el.clientWidth > 1;
+        const cutY = (s.overflowY === "hidden" || s.overflowY === "clip") && el.scrollHeight - el.clientHeight > 2;
+        if (cutX || cutY) {
+          out.push({ what: describe(el), fault: cutX ? `its text is cut: ${el.scrollWidth} px in a box ${el.clientWidth} px wide` : `its text is cut: ${el.scrollHeight} px in a box ${el.clientHeight} px high` });
+          continue;
+        }
+      }
+      for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) {
+        const a = style(at);
+        const x = a.overflowX;
+        const y = a.overflowY;
+        if (x === "visible" && y === "visible") continue;
+        const c = at.getBoundingClientRect();
+        const left = c.left + at.clientLeft;
+        const top = c.top + at.clientTop;
+        const right = left + at.clientWidth;
+        const bottom = top + at.clientHeight;
+        const partX = (x === "hidden" || x === "clip") && ((r.right > right + 1 && r.left < right - 1) || (r.left < left - 1 && r.right > left + 1));
+        const partY = (y === "hidden" || y === "clip") && ((r.bottom > bottom + 1 && r.top < bottom - 1) || (r.top < top - 1 && r.bottom > top + 1));
+        if (partX || partY) out.push({ what: describe(el), fault: `is partly cut off by ${describe(at)}` });
+        // A box that scrolls shows the rest when scrolled; a box that cuts has been judged.
+        break;
+      }
+    }
+    return out;
+  }
+
+  // --- shifts ---------------------------------------------------------------
+
+  let shifts = [];
+  let watcher = null;
+  try {
+    watcher = new PerformanceObserver((list) => noteShifts(list.getEntries()));
+    watcher.observe({ type: "layout-shift", buffered: true });
+  } catch {
+    shifts = null;
+  }
+
+  function noteShifts(entries) {
+    for (const entry of entries) {
+      const moved = (entry.sources || [])
+        .filter((source) => source.node && source.node.nodeType === 1)
+        .slice(0, 3)
+        .map((source) => `${describe(source.node)} ${Math.round(source.currentRect.y - source.previousRect.y) || Math.round(source.currentRect.x - source.previousRect.x)} px`);
+      shifts.push({ value: entry.value, moved });
+    }
+  }
+
+  /** The shift since the last call, and what moved. `null` where the browser does not report shifts. */
+  function shifted() {
+    if (shifts === null) return null;
+    // What the browser has measured and not yet told of.
+    noteShifts(watcher.takeRecords());
+    const taken = shifts;
+    shifts = [];
+    return { value: taken.reduce((sum, s) => sum + s.value, 0), moved: [...new Set(taken.flatMap((s) => s.moved))].slice(0, 4) };
+  }
+
+  /** Resolves when nothing is animating and two frames have been drawn, or after `most` ms. */
+  function settled(most) {
+    const frames = new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const still = Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {})));
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    return Promise.race([Promise.all([frames, still, fonts]).then(() => new Promise((done) => requestAnimationFrame(done))), new Promise((done) => setTimeout(done, most))]).then(() => true);
+  }
+
+  /** Resolves when the page has not changed and nothing has moved for `still` ms, or after `most` ms: an answer that
+   *  comes back from a server a moment after the press is part of the state it made. */
+  function quiet(still, most) {
+    return new Promise((done) => {
+      let timer = 0;
+      const end = () => {
+        clearTimeout(timer);
+        clearTimeout(limit);
+        clearInterval(moving);
+        changes.disconnect();
+        done(true);
+      };
+      const again = () => {
+        clearTimeout(timer);
+        timer = setTimeout(end, still);
+      };
+      const changes = new MutationObserver(again);
+      changes.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+      let seen = shifts ? shifts.length : 0;
+      const moving = setInterval(() => {
+        if (!shifts) return;
+        noteShifts(watcher.takeRecords());
+        if (shifts.length !== seen) {
+          seen = shifts.length;
+          again();
+        }
+      }, 50);
+      const limit = setTimeout(end, most);
+      again();
+    });
+  }
+
+  // --- overlays -------------------------------------------------------------
+
+  const OVERLAYS = '[role=dialog], [role=alertdialog], dialog[open], [data-ui~="sheet"], [data-ui~="dialog"]';
+  const SCRIMS = '[data-ui~="scrim"]';
+
+  /** Marks the overlay the rules will judge: the one named, or the last one showing. */
+  function overlay(selector) {
+    for (const el of all("[data-ui-check-overlay]")) el.removeAttribute("data-ui-check-overlay");
+    const found = all(selector || OVERLAYS).filter(shown);
+    const el = found[found.length - 1];
+    if (!el) return null;
+    el.setAttribute("data-ui-check-overlay", "");
+    return describe(el);
+  }
+
+  /** How a transform turns what it is on: "" when it does not. Upside down and tipped out of the plane are turns too. */
+  function turnBy(transform) {
+    let m;
+    try {
+      m = new DOMMatrix(transform);
+    } catch {
+      return "turned by a transform";
+    }
+    if (Math.abs(m.m13) > 0.01 || Math.abs(m.m23) > 0.01 || Math.abs(m.m31) > 0.01 || Math.abs(m.m32) > 0.01) return "tipped out of the plane of the screen by a transform";
+    // The first column is where the x axis goes, the second where the y axis goes. Upright, x still runs right and y still runs down.
+    if (Math.abs(m.b) > 0.01 || Math.abs(m.c) > 0.01 || m.a < 0 || m.d < 0) {
+      const by = Math.round((Math.atan2(m.b, m.a) * 180) / Math.PI);
+      return by === 0 ? "skewed or mirrored by a transform" : `turned ${by}° by a transform`;
+    }
+    return "";
+  }
+
+  function turnOf(el) {
+    // What the browser draws in its top layer (a modal dialog, an open popover) is not turned by what it sits inside.
+    let top = false;
+    try {
+      top = el.matches(":modal, :popover-open");
+    } catch {
+      top = false;
+    }
+    for (let at = el; at && at.nodeType === 1; at = top ? null : at.parentElement) {
+      const s = style(at);
+      const who = at === el ? "is" : `is inside ${describe(at)}, which is`;
+      if (s.rotate && s.rotate !== "none") {
+        // `rotate: 90deg` is a turn in the plane; `rotate: x 30deg` or `1 0 0 30deg` names an axis.
+        const how = /^-?[\d.]+(deg|rad|grad|turn)$/.test(s.rotate.trim()) ? turnBy(`rotate(${s.rotate})`) : "tipped out of the plane of the screen by `rotate`";
+        if (how) return `${who} ${how}`;
+      }
+      if (s.transform && s.transform !== "none") {
+        const how = turnBy(s.transform);
+        if (how) return `${who} ${how}`;
+      }
+    }
+    return "";
+  }
+
+  /** The open overlay: is it whole in the visual viewport, does the page show through, is it turned, where is focus. */
+  function overlayStands(scrimSelector, slack) {
+    const root = document.querySelector("[data-ui-check-overlay]");
+    if (!root || !shown(root)) return { gone: true };
+    const trigger = document.querySelector("[data-ui-check-trigger]");
+    const v = box();
+    const r = root.getBoundingClientRect();
+    const out = { what: describe(root), whole: within(r, v, slack), rect: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], view: [Math.round(v.left), Math.round(v.top), Math.round(v.right), Math.round(v.bottom)], through: [], outside: null, turned: turnOf(root) };
+    // The app is whatever holds the control that opened the overlay.
+    let app = trigger;
+    while (app && app.parentElement && app.parentElement !== document.body) app = app.parentElement;
+    const scrims = [SCRIMS, scrimSelector].filter(Boolean).join(", ");
+    // What covers the page for the overlay: the overlay itself, a named scrim, what the overlay is drawn inside (a
+    // portal), or a layer of its own, outside the app, that covers all that is seen. Anything else is the page showing.
+    const layer = (el) => {
+      let at = el;
+      while (at && at.parentElement && at.parentElement !== document.body) at = at.parentElement;
+      return at;
+    };
+    const ofOverlay = (hit) => {
+      if (!hit || hit === document.body || hit === document.documentElement) return false;
+      if (root.contains(hit) || hit.contains(root)) return !(trigger && hit.contains(trigger));
+      if (hit.closest(scrims)) return true;
+      const own = layer(hit);
+      if (!own || own === app || (trigger && own.contains(trigger))) return false;
+      if (own.contains(root)) return true;
+      const c = hit.getBoundingClientRect();
+      return c.left <= v.left + 1 && c.top <= v.top + 1 && c.right >= v.right - 1 && c.bottom >= v.bottom - 1;
+    };
+    const rows = ["top", "upper", "middle", "lower", "bottom"];
+    const columns = ["left", "left of middle", "middle", "right of middle", "right"];
+    for (const [i, row] of rows.entries()) {
+      for (const [j, column] of columns.entries()) {
+        const x = v.left + 2 + (j / 4) * (v.width - 4);
+        const y = v.top + 2 + (i / 4) * (v.height - 4);
+        const hit = under(x, y);
+        if (!ofOverlay(hit)) out.through.push(`${row} ${column} (${describe(hit)})`);
+        else if (!out.outside && !root.contains(hit)) out.outside = { x, y };
+      }
+    }
+    const active = document.activeElement;
+    out.focusIn = Boolean(active && root.contains(active));
+    out.focus = describe(active);
+    out.middle = { x: Math.min(Math.max(r.left + r.width / 2, v.left + 2), v.right - 2), y: Math.min(Math.max(r.top + r.height / 2, v.top + 2), v.bottom - 2) };
+    return out;
+  }
+
+  /** How many places in the open overlay the Tab key stops at. */
+  function stops() {
+    const root = document.querySelector("[data-ui-check-overlay]");
+    return root ? controls(root).filter((el) => el.tabIndex >= 0).length : 0;
+  }
+
+  function focusAt() {
+    const root = document.querySelector("[data-ui-check-overlay]");
+    const active = document.activeElement;
+    return { inside: Boolean(root && active && root.contains(active)), onTrigger: Boolean(active && active.hasAttribute("data-ui-check-trigger")), what: describe(active), open: Boolean(root && shown(root)) };
+  }
+
+  window.__ui = { keyboard, tall, box, bars, scrollAll, scrollWatch, scrollMoved, stops, grips, fields, reveal, fieldStands, targets, clipping, shifted, settled, quiet, overlay, overlayStands, focusAt, describe };
+})();

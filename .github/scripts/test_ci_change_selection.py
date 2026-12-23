@@ -163,6 +163,14 @@ def test_an_arcade_change_runs_only_the_arcade_job(tmp_path, repo, event):
 
 
 @pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
+def test_a_shared_interface_change_runs_only_its_own_job(tmp_path, repo, event):
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit(['ui/check/src/rules.ts', 'ui/check/fixtures/fine.html', 'ui/README.md'])
+    values = repo.select(tmp_path, event, base, head)
+    assert on(values) == {'ui'}
+
+
+@pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
 def test_a_change_to_one_game_accepts_that_game_and_a_shared_one_accepts_all(tmp_path, repo, event):
     base = repo.git('rev-parse', 'HEAD')
     game = repo.commit(['arcade/games/plumrow/src/main.ts'])
