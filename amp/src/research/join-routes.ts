@@ -1,3 +1,4 @@
+import { signedUpFromGames } from "../parent-followup/repository.js";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
@@ -99,12 +100,14 @@ export async function registerResearchJoinRoutes(
       async (request) => {
         const account = await options.authenticate(request);
         // The ad click this join came from, if any; none under Global
-        // Privacy Control (docs/signup-conversions.md).
+        // Privacy Control (docs/signup-conversions.md), and none for an
+        // account made from the children's games.
         const joined = await joinStudy(
           options.families,
           account,
           request.body,
-          advertisingOptOut(request.headers)
+          advertisingOptOut(request.headers) ||
+            (await signedUpFromGames(options.pool, account))
             ? null
             : acquisitionToken(request.headers),
         );

@@ -67,8 +67,8 @@ export const hubPage: ArcadePage = {
   path: GAMES_PATH,
   title: "Free Online Games for Kids: Play Now, No Account",
   heading: "Games",
-  lead: "Pick one and play. No account, no ads.",
-  description: `${publicGames.length} free games for kids and an avatar maker, in your browser. No account, no ads: ${freePlayWords} of play a day.`,
+  lead: "Pick one and play. No account needed.",
+  description: `${publicGames.length} free games for kids and an avatar maker, in your browser. No account needed: ${freePlayWords} of play a day.`,
   image: { ...cardOf(publicGames[0]!), alt: `${publicGames[0]!.title}, one of AMP's games` },
 };
 

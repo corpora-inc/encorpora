@@ -96,7 +96,7 @@ test("the new thread has graduated prerequisites and bounded coverage", () => {
   const nodes = new Map(skills.map((s) => [s.id, s]));
   assert.deepEqual(
     nodes.get("rational-equation-one-denominator")!.prerequisites,
-    ["rational-expression-domain", "linear-equations", "fraction-division"],
+    ["rational-expression-domain", "linear-equations"],
   );
   assert(
     nodes

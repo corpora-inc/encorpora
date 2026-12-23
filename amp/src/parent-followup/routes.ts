@@ -40,19 +40,23 @@ export async function registerParentFollowupRoutes(
         const intent = signupIntentSchema.safeParse(request.body);
         if (!intent.success)
           return reply.code(400).send({ error: "invalid_signup_intent" });
-        if (advertisingOptOut(request.headers)) {
+        const optedOut = advertisingOptOut(request.headers);
+        if (optedOut || intent.data.fromGames) {
           delete intent.data.campaign;
           // The arcade's is no measurement: it is what turns rewards on in
-          // the family it makes (family/family-class.ts).
-          if (intent.data.entry !== "pitch-arcade") delete intent.data.entry;
+          // the family it makes (family/family-class.ts). From the games, so
+          // is a plain free start.
+          if (
+            intent.data.entry !== "pitch-arcade" &&
+            !(intent.data.entry === "pitch-try" && !optedOut)
+          )
+            delete intent.data.entry;
           delete intent.data.analytics;
         }
         const token = await createSignupIntent(
           options.pool,
           intent.data,
-          advertisingOptOut(request.headers)
-            ? undefined
-            : request.headers.cookie,
+          optedOut ? undefined : request.headers.cookie,
         );
         reply.header(
           "Set-Cookie",
