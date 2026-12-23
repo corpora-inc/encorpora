@@ -2,7 +2,7 @@
 // stroke really rolled, the save stored and loaded between (arcade/parts/career).
 
 import { type Career, simulateVisits } from "../../../parts/career/index.ts"
-import { holeAt, ROUND } from "./core/gardens.ts"
+import { holeAt, roundOf } from "./core/gardens.ts"
 import { type Child, nudgeAfter, playHole } from "./core/mind.ts"
 import { play } from "./core/sim.ts"
 import { Seam } from "./game/seam.ts"
@@ -23,7 +23,8 @@ export async function visits(sessions: number, child: Child): Promise<Played> {
       for (let r = 0; r < ROUNDS_A_VISIT; r++) {
         seam.beginRound()
         const before: number[] = []
-        for (let i = 0; i < ROUND; i++) {
+        const { holes: many } = roundOf(seam.save.way)
+        for (let i = 0; i < many; i++) {
           const at = seam.save.way
           const { hole, par } = holeAt(at)
           const done = playHole(hole, child, n * 1000 + r * 10 + i, { ease: seam.save.ease, nudge: true })
@@ -49,7 +50,7 @@ export async function visits(sessions: number, child: Child): Promise<Played> {
       }
     },
     // Only what a card has shown is news to the child.
-    had: ({ save }) => ({ plant: save.told.filter((k) => k.startsWith("plant")), look: save.told.filter((k) => k.startsWith("acorn") || k.startsWith("shell")), garden: save.told.filter((k) => k.startsWith("garden")), way: save.told.filter((k) => k.startsWith("way")), holes: save.holes }),
+    had: ({ save }) => ({ plant: save.told.filter((k) => k.startsWith("plant")), look: save.told.filter((k) => k.startsWith("acorn") || k.startsWith("shell")), garden: save.told.filter((k) => k.startsWith("garden")), way: save.told.filter((k) => k.startsWith("way")), today: save.told.filter((k) => k.startsWith("today")), holes: save.holes }),
     notNews: ["holes"],
   })
   return { career, strokes, holes, nudges, aces, blooms }

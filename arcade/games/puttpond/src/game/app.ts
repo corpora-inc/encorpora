@@ -11,16 +11,17 @@ import { FixedStep, Governor, runLoop, Waits } from "../../../../parts/loop/inde
 import { dayKey, Rng } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { cardActions, cardTitle, type Child, clockText, closeButton, collection, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, pager, playButton, playRooms, points, type Rect, resultCard, Shell, syncOffer, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
-import { GARDENS, gardenName, gardenOf, holeAt, holeOf, NINE, type Played, readyDay, readyHole, ROUND, type WayId, WAYS } from "../core/gardens.ts"
+import { GARDENS, gardenName, gardenOf, holeAt, holeOf, NINE, type Played, readyDay, readyHole, roundOf, TODAY_FROM, type WayId, WAYS } from "../core/gardens.ts"
 import { beside, CHILDREN, childShot, keysFrom, LINE_AFTER, nudgeAfter, opensNow, remaining, straight, wayOn } from "../core/mind.ts"
 import { PLANTS, plantsAfter } from "../core/plants.ts"
-import { allDone, foresee, FULL, type Happening, type Hole, HZ, play, R, Roll, type Shot, type Spot, size, withLog } from "../core/sim.ts"
+import { allDone, foresee, FULL, type Happening, type Hole, HZ, R, Roll, type Shot, type Spot, size, withLog } from "../core/sim.ts"
 import { gardensOpen, leftAt } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { type AcornId, dot, drawAcorn, drawBanks, drawBloom, drawBud, drawCap, drawCup, drawFlag, drawFrog, drawGate, drawGround, drawLamp, drawLanding, drawLily, drawLog, drawMark, drawPlant, drawOffer, drawPost, drawShell, drawSmall, drawSmallCup, drawSnail, drawWater, INK, type Mark, type ShellId, themeOf } from "./art.ts"
+import { type AcornId, dot, drawAcorn, drawBanks, drawBloom, drawBud, drawCap, drawCup, drawFlag, drawFrog, drawGate, drawGround, drawLamp, drawLanding, drawLily, drawLog, drawMark, drawPlant, drawOffer, drawPost, drawShell, drawSmall, drawSmallCup, drawSnail, drawTrip, drawWater, INK, type Mark, type ShellId, themeOf } from "./art.ts"
+import { ACES, type Ending, ENDINGS, Endings, lasts, TOGETHER } from "./endings.ts"
 import { type BasketAnswer, type Blooms, Seam } from "./seam.ts"
 import { Sound } from "./sound.ts"
-import { fitHole, longPull, pulled, roomFor, swing, toCourse, toScreen, upright, type View } from "./table.ts"
+import { besideCup, fitHole, longPull, pulled, roomFor, snailBox, swing, toCourse, toScreen, upright, type View } from "./table.ts"
 import { momentOf, TITLES, Words } from "./words.ts"
 
 type Screen = "home" | "gardens" | "looks" | "plants" | "play" | "result" | "moment" | "end"
@@ -64,6 +65,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let opens = true
   /** The snail is taking it there. */
   let carry: { readonly from: Spot; readonly to: Spot; t: number } | null = null
+  /** The holes of this round as they were played, for its card. */
+  let trips: { readonly n: number; readonly hole: Hole; readonly paths: (readonly Spot[])[] }[] = []
+  /** It is in: what the garden does about it. */
+  let finish: { readonly how: Ending; t: number; readonly s: number } | null = null
+  const endings = new Endings()
+  /** The snail draws in, for a moment. */
+  let shy = 0
   let tick = 0
   let time = 0
   let turn = 0
@@ -104,6 +112,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!now || !ready()) return
     roll = new Roll(now.live, now.at, shot, tick, now.ease, now.did)
     taken(now, shot)
+    if (aim?.by === "hold") seam.see(2)
     aim = hint = press = null
     squash.hit(0.25 + shot.power * 0.25)
     sound.putt(shot.power)
@@ -112,7 +121,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   /** Where it will end is known as it is hit: the stroke is kept now, and then shown. */
   function taken(it: Playing, shot: Shot): void {
-    const end = play(it.live, it.at, shot, tick, it.ease, it.did)
+    const end = new Roll(it.live, it.at, shot, tick, it.ease, it.did)
+    const path: Spot[] = [it.at]
+    while (!end.done) {
+      end.step()
+      if (end.age % 5 === 0) path.push([end.x, end.y])
+    }
+    trips.at(-1)?.paths.push([...path, [end.x, end.y]])
     it.strokes += 1
     it.last = shot
     if (end.hopped) it.hops += 1
@@ -167,6 +182,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       case "over":
         // Too fast for the cup, and it is seen to be: the flag shakes and a ring runs out.
         knocks.set("cup", 1)
+        shy = 1
         break
       default:
         break
@@ -190,12 +206,18 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!won) return
     it.done = true
     const all = [...it.before, won.blooms]
-    const [x, y] = toScreen(view, it.hole.cup)
     const moment = momentOf(it.strokes, it.par, it.nudged, it.strokes > nudgeAfter(it.hole))
-    pops.add(words.hole(moment), x, y - 26, Math.min(40, frame.w * 0.1), POP, { big: true, life: 1.5 })
-    burst("petal", it.hole.cup, moment === "ace" ? 34 : 10 + won.blooms * 5, moment === "ace" ? 460 : 300)
+    const did = { hole: it.hole, strokes: it.strokes, nudged: it.nudged }
+    finish = { how: endings.pick(did), t: 0, s: lasts(did) }
+    const px = Math.min(moment === "ace" ? 52 : 38, frame.w * (moment === "ace" ? 0.125 : 0.095))
+    const said = words.hole(moment)
+    const by = seat(it)
+    const [x, y] = besideCup(view, it.hole.cup, px, said.length, { w: frame.w, top: area.y, bottom: frame.h }, by && snailBox(view, by, snailSize(it.hole)))
+    pops.add(said, x, y, px, POP, { big: true, life: finish.s })
+    burst("petal", it.hole.cup, moment === "ace" ? 40 : 4 + won.blooms * 3, moment === "ace" ? 520 : 240)
+    if (moment === "ace") sound.gift()
     refreshHud(won.blooms)
-    waits.after(1.5, () => (won.over ? showCard(all, it) : begin(it.n + 1, "", all)), "next")
+    waits.after(finish.s, () => (won.over ? showCard(all, it) : begin(it.n + 1, "", all)), "next")
   }
   const keep = (at: Spot = now?.at ?? [0, 0], did = now?.did ?? 0) => {
     if (now) seam.leave({ n: now.n, day: now.day, x: Math.round(at[0] * 10), y: Math.round(at[1] * 10), strokes: now.strokes, nudged: now.nudged, hops: now.hops, did, log: now.laid + 1, blooms: now.before })
@@ -225,6 +247,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const d = size(to[0] - from[0], to[1] - from[1]) || 1
     return { look: [(to[0] - from[0]) / d, (to[1] - from[1]) / d] as Spot, blink: time > blinkAt && time < blinkAt + 0.14, glad, time: calm() ? 0 : time }
   }
+  const snailSize = (hole: Hole) => (hole.cells[0] && hole.cells[0][2] > 40 ? 0.8 : 0.56)
   /** The bed nearest the cup that the way leaves empty: the snail watches from there. */
   function seat(it: Playing): Spot | null {
     const [, , w, hh] = it.hole.cells[0] as readonly [number, number, number, number]
@@ -263,13 +286,22 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       drawLily(g, l.x, l.y, l.r, leaves[i] ?? 0, l.spin)
     })
     const s = seat(it)
+    // With reduced motion the garden shows what it does, and holds it.
+    const ft = finish ? (calm() ? 0.6 : Math.min(1, finish.t / finish.s)) : 0
+    const how = finish?.how
     if (s) {
       g.save()
       g.translate(s[0], s[1])
       g.rotate(up)
-      g.translate(0, 8)
+      const pose = how?.snail?.(ft)
+      g.translate(0, 8 - (pose?.up ?? 0))
+      if (pose?.turn) {
+        g.translate(0, -9)
+        g.rotate(pose.turn)
+        g.translate(0, 9)
+      }
       const [a, b] = [toScreen(view, s), toScreen(view, ball)]
-      drawSnail(g, shellId(), hole.cells[0] && hole.cells[0][2] > 40 ? 0.8 : 0.56, mood(a, b, it.done ? Math.abs(Math.sin(time * 9)) : 0))
+      drawSnail(g, shellId(), snailSize(hole), { ...mood(a, b, it.done ? Math.abs(Math.sin(time * 9)) : 0), hide: Math.max(pose?.hide ?? 0, calm() ? 0 : Math.sin(Math.min(1, shy * 1.6) * Math.PI * 0.5)) })
       if (it.strokes >= nudgeAfter(it.hole) && ready()) {
         const beat = calm() ? 1 : 1 + Math.sin(time * 5) * 0.08
         g.translate(-3, -7)
@@ -286,6 +318,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (i === it.laid || (it.strokes === 0 && it.laid < 0)) drawLog(g, l, i === it.laid, calm() ? 0 : Math.sin(time * 4) * 0.6)
     })
     drawBanks(g, hole, theme)
+    const path = trips.at(-1)?.paths.at(-1) ?? []
+    how?.under?.(g, ft, hole, up, path)
     if (!shut) {
       const shake = knocks.get("cup") ?? 0
       if (shake > 0) {
@@ -295,7 +329,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         g.lineWidth = 1.6 * shake + 0.4
         g.stroke()
       }
-      drawFlag(g, hole.cup, up, calm() ? 0 : Math.sin(time * 3) + Math.sin(shake * 30) * 3 * shake)
+      if (how?.flag !== null) drawFlag(g, hole.cup, up, calm() ? 0 : Math.sin(time * 3) + Math.sin(shake * 30) * 3 * shake, how?.flag?.(ft) ?? 1)
     }
     hole.stops.forEach((s, i) => {
       const done = (did & (1 << i)) !== 0
@@ -314,21 +348,22 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       } else drawSmallCup(g, done, up)
       g.restore()
     })
-    drawGate(g, hole, tick, up)
+    drawGate(g, hole, tick + (how?.mill?.(ft) ?? 0), up)
     hole.posts.forEach((p, i) => {
-      drawPost(g, p.kind, p.x, p.y, p.r, calm() ? 0 : Math.sin((1 - (knocks.get(`post${i}`) ?? 0)) * 14) * 0.2 * (knocks.get(`post${i}`) ?? 0))
+      drawPost(g, p.kind, p.x, p.y, p.r, calm() ? 0 : (how?.post?.(ft, i) ?? 0) + Math.sin((1 - (knocks.get(`post${i}`) ?? 0)) * 14) * 0.2 * (knocks.get(`post${i}`) ?? 0))
     })
     hole.frogs.forEach((f, i) => {
       g.save()
       g.translate(f.x, f.y)
       g.rotate(up)
       const k = knocks.get(`frog${i}`) ?? 0
-      drawFrog(g, k > 0 ? Math.sin(k * Math.PI) : calm() ? 0 : Math.max(0, Math.sin(time * 1.7 + i)) * 0.12, time > blinkAt && time < blinkAt + 0.14)
+      drawFrog(g, how?.frog ? how.frog(ft, i) : k > 0 ? Math.sin(k * Math.PI) : calm() ? 0 : Math.max(0, Math.sin(time * 1.7 + i)) * 0.12, time > blinkAt && time < blinkAt + 0.14)
       g.restore()
     })
+    how?.over?.(g, ft, hole, up, path)
     if (ready()) drawAim(it, ball)
-    if (!it.done || (roll && !roll.done)) {
-      const air = roll && roll.hop >= 0 ? Math.sin(roll.hop * Math.PI) : carry ? Math.sin(carry.t * Math.PI) * 0.4 : 0
+    if (!it.done || (roll && !roll.done) || how?.acorn) {
+      const air = it.done ? (how?.acorn?.(ft) ?? 0) * 1.6 : roll && roll.hop >= 0 ? Math.sin(roll.hop * Math.PI) : carry ? Math.sin(carry.t * Math.PI) * 0.4 : 0
       g.save()
       g.translate(ball[0], ball[1])
       g.rotate(up)
@@ -405,6 +440,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!aim) drawHand(show)
     // It stands, and waits for a tap here.
     if (aim && aim.by === "hold" && !press) {
+      // Until that has been done once, a finger shows it.
+      if (!seam.seen(2)) {
+        const down = calm() ? 1 : Math.max(0, Math.sin(time * 5))
+        drawFinger(at[0] + 1 * (view.turned ? -1 : 1), at[1], 5 - down * 4)
+      }
       const wave = calm() ? 0.5 : (Math.sin(time * 6) + 1) / 2
       g.beginPath()
       g.arc(at[0], at[1], R + 1.6 + wave * 1.6, 0, 7)
@@ -434,9 +474,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.lineWidth = 1.2
     g.stroke()
     g.setLineDash([])
+    drawFinger(x, y, 0)
+  }
+  /** A hand, the tip of its finger at a place, or so far under it. */
+  function drawFinger(x: number, y: number, under: number): void {
     g.save()
     g.translate(x, y)
     g.rotate(upright(view))
+    g.translate(0, under)
     g.lineJoin = "round"
     g.beginPath()
     g.roundRect(-1.7, -1, 3.4, 9, 1.7)
@@ -595,7 +640,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           holdAim(press.px, press.py, press.held)
         }
         if (hint && ready()) opens = opensNow(now.live, now.at, hint, tick, now.did)
-        sound.feel(roll ? roll.speed / FULL : 0, (now.before.length + (now.done ? 1 : 0)) / ROUND)
+        sound.feel(roll ? roll.speed / FULL : 0, (now.before.length + (now.done ? 1 : 0)) / (now.n < 0 ? 1 : roundOf(now.n).holes))
+        if (finish) finish.t += dt
+        shy = Math.max(0, shy - dt / 0.9)
       }
       for (const [k, v] of knocks) {
         const next = v - dt / 0.55
@@ -629,7 +676,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       wordmark("Puttpond"),
       homeFoot(playButton(shell, { art: mark("play", 26, "#fff6dc"), text: "Play", sub: gardenName(gardenOf(s.way)), on: playNext }), [
         tile(shell, { id: "gardens", art: mark("gate", 32), name: "Gardens", on: () => seam.whenLoaded(showGardens) }),
-        tile(shell, { id: "today", art: mark(done ? "check" : "sun", 32), name: "Today", sub: null, on: () => seam.whenLoaded(() => go(-1, dayKey())) }),
+        tile(shell, { id: "today", art: mark(s.way < TODAY_FROM ? "lock" : done ? "check" : "sun", 32), name: "Today", sub: null, locked: s.way < TODAY_FROM ? { art: null, text: gardenName(gardenOf(TODAY_FROM)), said: `opens in ${gardenName(gardenOf(TODAY_FROM))}` } : null, on: () => seam.whenLoaded(() => go(-1, dayKey())) }),
         tile(shell, { id: "looks", art: icon(36, (c, z) => {
           c.scale(z / 32, z / 32)
           c.translate(20, 29)
@@ -646,7 +693,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const playNext = () => seam.whenLoaded(() => go(seam.save.way, ""))
   const go = (n: number, day: string) => seam.startRound(() => {
     seam.dropOffer()
-    begin(n, day, leftAt(seam.save, n, day)?.blooms ?? [])
+    trips = []
+    begin(n, day, (leftAt(seam.save, n, day)?.blooms ?? []).slice(0, n < 0 ? 0 : n - roundOf(n).first))
   })
   /** A hole, where it was left. */
   function begin(n: number, day: string, before: readonly number[]): void {
@@ -662,6 +710,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     leaves = []
     steps.clear()
     arrived = 0
+    finish = null
+    shy = 0
+    // Played again from its tee: only the last way is kept.
+    trips = [...trips.filter((t) => t.n !== n), { n, hole: played.hole, paths: [] }]
     const laid = (was?.log ?? 0) - 1
     now = { ...played, n, day, garden: n < 0 ? played.hole.seed % 16 : gardenOf(n), night: played.hole.stops.some((s) => s.kind === "lamp"), live: withLog(played.hole, laid), laid, did: was?.did ?? 0, at: was ? [was.x / 10, was.y / 10] : played.hole.tee, strokes: was?.strokes ?? 0, hops: was?.hops ?? 0, nudged: was?.nudged ?? false, before, last: null, won: null, ease: seam.save.ease, done: false }
     shell.hud.replaceChildren(h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 22)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title", text: n < 0 ? "Today's hole" : gardenName(gardenOf(n)) }), row), played.hole.logs.length > 0 ? logButton : null, snailButton))
@@ -697,7 +749,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const over = Math.max(0, strokes - par)
     // Many caps are small ones: they stay clear of the buttons beside them.
     const cap = par > (now.hole.logs.length > 0 ? 3 : 4) ? 17 : 24
-    const pips = now.n < 0 ? [] : Array.from({ length: ROUND }, (_, i) => h("i", { class: `pip${i < (now?.n ?? 0) % ROUND || (i === (now?.n ?? 0) % ROUND && now?.done) ? " done" : i === (now?.n ?? 0) % ROUND ? " here" : ""}` }))
+    const pips = now.n < 0 ? [] : Array.from({ length: roundOf(now.n).holes }, (_, i) => {
+      const here = now ? now.n - roundOf(now.n).first : 0
+      return h("i", { class: `pip${i < here || (i === here && now?.done) ? " done" : i === here ? " here" : ""}` })
+    })
     // The host's bar shows the time; a host that does not, gets it here.
     const clock = arcade.settings.hostClock || arcade.clock.remaining === null ? null : h("span", { text: clockText(arcade.clock.remaining) })
     row.replaceChildren(
@@ -713,21 +768,24 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     snailButton.classList.toggle("ride", ride)
     snailButton.setAttribute("aria-label", ride ? "Let the snail carry it to the cup's edge" : "Ask the snail for a line")
   }
+  /** The blossoms of this round, with a hole just won. */
+  const soFar = () => (now ? now.before.reduce((a, b) => a + b, 0) + (now.won?.blooms ?? 0) : 0)
   function openMenu(): void {
-    if (!now || now.done || now.won || arcade.over) return
+    if (!now || arcade.over) return
     aim = press = null
     const it = now
     shell.openSheet(
       menuSheet(
         it.n < 0 ? "Today's hole" : gardenName(gardenOf(it.n)),
         shell.button("primary", { on: () => shell.closeSheet() }, h("span", { text: "Keep going" })),
-        shell.button("secondary", { on: () => {
+        // Won: it is in the save, and there is nothing to start over.
+        it.won ? null : shell.button("secondary", { on: () => {
           shell.closeSheet()
           seam.leave({ n: it.n, day: it.day, x: Math.round(it.hole.tee[0] * 10), y: Math.round(it.hole.tee[1] * 10), strokes: 0, nudged: false, hops: 0, did: 0, log: 0, blooms: it.before })
           begin(it.n, it.day, it.before)
         } }, h("span", { text: "This hole again" })),
         shell.button("secondary", { on: () => {
-          seam.endRound(it.before.reduce((a, b) => a + b, 0))
+          seam.endRound(soFar())
           showHome()
         } }, h("span", { text: "Home" })),
       ),
@@ -747,16 +805,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   function drawCard(still: boolean): void {
     if (!last) return
-    const { all, n, title, news } = last
+    const { all, n, day, title, news } = last
     shell.show(
       "result",
       resultCard(
         "round-card",
-        [cardTitle(title), h("div", { class: "won" }, ...all.map((c) => blooms(c, all.length > 1 ? 26 : 44))), news.length > 0 ? h("div", { class: "news" }, ...news.map(newThing)) : null],
+        [cardTitle(title), h("div", { class: `won of${all.length}` }, ...all.map((c, i) => h("div", { class: "trip" }, tripArt(n < 0 ? n : n - all.length + 1 + i, day), blooms(c, 22)))), news.length > 0 ? h("div", { class: "news" }, ...news.map(newThing)) : null],
         [
           cardActions(
             shell.button("secondary round", { label: "Home", on: showHome }, mark("home", 24)),
-            n >= 0 ? shell.button("secondary round", { label: "These holes again", on: () => go(Math.floor(n / ROUND) * ROUND, "") }, mark("again", 24)) : null,
+            n >= 0 ? shell.button("secondary round", { label: "These holes again", on: () => go(roundOf(n).first, "") }, mark("again", 24)) : null,
             shell.button("primary", { on: playNext }, h("span", { text: "Next" })),
           ),
         ],
@@ -784,6 +842,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const id = key.slice(4) as WayId
       return h("div", { class: "new-thing" }, holeArt(GARDENS.findIndex((x) => x.first === id) * NINE, 84), h("span", { text: WAYS[id] }))
     }
+    if (key === "today:hole") return h("div", { class: "new-thing" }, mark("sun", 60), h("span", { text: "A hole a day" }))
     const [kind = "", id = ""] = key.split(":")
     const garden = GARDENS.findIndex((x) => x.id === id)
     const [art, name] = kind === "plant" ? [plantArt(id, 60), PLANTS.find((p) => p.id === id)?.name] : kind === "garden" ? [holeArt(garden * NINE, 60), GARDENS[garden]?.name] : [lookArt(kind, id, 60), WARDROBE.find(kind as "acorn" | "shell", id)?.name]
@@ -806,6 +865,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.moment("moment", (skip) => momentCard({ good, word: gift ? `${gift.name}!` : good ? "Right!" : "The basket stays shut", art, secondsAdded, clock: () => mark("clock", 18), skip }), 1.8, () => drawCard(true))
   }
 
+  /** A hole of this round, with the child's own way through it. */
+  const tripArt = (n: number, day: string): Child => icon(132, (c, z) => {
+    c.translate(z / 6, 0)
+    c.scale(z / 150, z / 150)
+    const { hole } = n < 0 ? holeOf(day) : holeAt(n)
+    drawTrip(c, hole, themeOf(n < 0 ? hole.seed % 16 : gardenOf(n), hole.stops.some((s) => s.kind === "lamp")), trips.find((t) => t.n === n)?.paths ?? [])
+  }, "trip-art")
   const holeArt = (n: number, size: number, cls = "icon"): Child => icon(size, (c, z) => {
     c.translate(z / 6, 0)
     c.scale(z / 150, z / 150)
@@ -1018,7 +1084,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     timeUp: () => {
       waits.cancel()
       // A round cut short still counts for what it reached; the acorn lies where it is.
-      seam.endRound(now?.before.reduce((a, b) => a + b, 0) ?? 0)
+      seam.endRound(soFar())
       // Stored once more as it stands: a store the host did not keep has this last chance.
       void seam.store()
       showEnd()
@@ -1036,7 +1102,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const r = 22
       return [{ name: "the acorn", x: Math.max(area.x, Math.min(area.x + area.w - r * 2, x - r)), y: Math.max(area.y, Math.min(area.y + area.h - r * 2, y - r)), w: r * 2, h: r * 2 }]
     },
-    state: () => ({ now, roll, aim, hint, carry, view, tick, opens }),
+    state: () => ({ finish: finish?.how.id ?? null, now, roll, aim, hint, carry, view, tick, opens }),
     go: (n: number) => go(n, ""),
     strokes: (n: number) => {
       if (now) now.strokes = n
@@ -1057,13 +1123,28 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     /** The fullest card there can be: the longest words, and two things new. */
     fullCard: () => {
       const longest = (list: readonly string[]) => list.reduce((a, b) => (b.length > a.length ? b : a))
-      last = { all: [3, 3, 3], n: 0, day: "", title: longest(Object.values(TITLES).flat()), news: ["way:relay-night", "garden:ring-night"] }
+      last = { all: [3, 3, 3], n: 2, day: "", title: longest(Object.values(TITLES).flat()), news: ["way:relay-night", "garden:ring-night"] }
       drawCard(true)
     },
     /** Where the hole may be drawn: what is said round it stays out of here. */
     room: () => ({ ...area, wide: area.x > frame.w * 0.15 }),
+    /** Whether the hole has come in and lies still; and where it is drawn. */
+    arrived: () => arrived === 1,
+    course: () => ({ x: view.x, y: view.y, w: (view.turned ? 150 : 100) * view.s, h: (view.turned ? 100 : 150) * view.s }),
+    /** A line stands, held and let go of. */
+    stand: () => {
+      if (now) setAim({ angle: straight(now.hole, now.at).angle, power: 0.5 }, "hold")
+    },
+    /** In the cup, with this many strokes: `ending` names what the garden does. */
+    finish: (strokes: number, ending?: string) => {
+      if (!now) return
+      now.strokes = strokes - 1
+      test.sink()
+      const how = [...ENDINGS, ...ACES, TOGETHER].find((e) => e.id === ending)
+      if (how && finish) finish = { ...finish, how }
+    },
     win: () => {
-      for (let i = 0; i < ROUND && now && shell.name === "play"; i++) {
+      for (let i = 0; i < 3 && now && shell.name === "play"; i++) {
         test.sink()
         waits.hurry("next")
         waits.run(0.001)

@@ -3,8 +3,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { GARDENS, gardenName, GROWN_HOLES, holeAt, holeOf, NINE, type Played, readyDay, readyHole, WAYS, waysMet } from "./gardens.ts"
-import { ASKER, beside, CHILDREN, clear, FLINGER, LINE_AFTER, nudgeAfter, opensNow, type Player, playHole, PRESSER, proveQuickly, remaining, replays, straight, wayOn } from "./mind.ts"
+import { GARDENS, gardenName, GROWN_HOLES, holeAt, holeOf, NINE, type Played, readyDay, readyHole, ROUND, roundOf, TODAY_FROM, WAYS, waysMet } from "./gardens.ts"
+import { ASKER, beside, carefully, CHILDREN, clear, FLINGER, LINE_AFTER, metBy, nudgeAfter, opensNow, parFrom, type Player, playHole, PRESSER, proveQuickly, remaining, replays, straight, wayOn } from "./mind.ts"
+import { crowded, type Thing } from "./maker.ts"
 import { allDone, L, play, R, size, W, withLog } from "./sim.ts"
 
 const GROWN = Array.from({ length: GROWN_HOLES }, (_, n) => holeAt(n))
@@ -28,7 +29,7 @@ test("every hole of the gardens is proved: its strokes, played again, end in the
     const { hole, best, par } = one
     assert.ok(proved(one), `hole ${n + 1}`)
     const cups = hole.stops.filter((s) => s.kind === "cup").length
-    assert.ok(best >= 1 + cups && best <= 4 + cups && par === Math.max(2, best + 1), `hole ${n + 1}: best ${best}, par ${par}`)
+    assert.ok(best >= 1 + cups && best <= 4 + cups && par >= Math.max(2, best), `hole ${n + 1}: best ${best}, par ${par}`)
   }
 })
 
@@ -42,10 +43,10 @@ test("no two holes have the same lanes and banks (wherever the cup is), and ever
   }
 })
 
-test("each garden's own thing is in all its holes but the very first", () => {
+test("each garden's own thing is in all its holes but the first round of all", () => {
   const count = { stone: "posts", toadstool: "posts", sand: "sand", stream: "streams", lily: "lilies", frog: "frogs", gate: "gates" } as const
   GARDENS.slice(0, 16).forEach((garden, g) => {
-    for (let i = g === 0 ? 1 : 0; i < NINE; i++) assert.ok((holeAt(g * NINE + i).hole[count[garden.has]] as readonly unknown[]).length > 0, `${garden.id} ${i + 1}`)
+    for (let i = g === 0 ? ROUND : 0; i < NINE; i++) assert.ok((holeAt(g * NINE + i).hole[count[garden.has]] as readonly unknown[]).length > 0, `${garden.id} ${i + 1}`)
   })
 })
 
@@ -211,7 +212,7 @@ test("the wild gardens go on for ever, each hole proved as it is made; and a hol
     const one = holeAt(n)
     const { hole } = one
     assert.ok(proved(one), `hole ${n + 1}`)
-    assert.ok(one.par <= 3 + hole.stops.length, `hole ${n + 1}: par ${one.par}`)
+    assert.ok(one.par >= one.best && one.par <= nudgeAfter(hole), `hole ${n + 1}: par ${one.par}`)
     seen.add(hole.seed)
   }
   for (let d = 0; d < 120; d++) {
@@ -254,4 +255,78 @@ test("a hole made a little at a time is the very hole that is come to, and no on
   while (!readyDay("2027-05-05")) steps += 1
   assert.ok(proved(holeOf("2027-05-05")))
   assert.equal(readyHole(3), true)
+})
+
+const drain = <T>(on: Generator<void, T>): T => {
+  for (;;) {
+    const next = on.next()
+    if (next.done) return next.value
+  }
+}
+const mid = (list: readonly number[]) => list.reduce((a, b) => a + b, 0) / list.length
+
+test("par is a careful child's: within reach on every hole, and made more often than not, in every garden and far beyond", () => {
+  const share = (n: number, times = 40) => {
+    const { hole, par } = holeAt(n)
+    // Other tries than the ones par was set from.
+    return Array.from({ length: times }, (_, k) => Number(playHole(hole, CHILDREN.careful, k * 41 + 7, { most: 24 }).strokes.length <= par)).reduce((a, b) => a + b, 0) / times
+  }
+  for (let g = 0; g < GARDENS.length + 12; g++) {
+    const made = Array.from({ length: NINE }, (_, i) => share(g * NINE + i))
+    for (const [i, m] of made.entries()) assert.ok(m >= 0.25, `hole ${g * NINE + i + 1}: ${m}`)
+    // The first garden of all is a gift: par is never under two.
+    assert.ok(mid(made) >= 0.5 && mid(made) <= (g === 0 ? 0.97 : 0.85), `${GARDENS[g]?.id ?? g}: ${mid(made)}`)
+  }
+  assert.equal(parFrom([1, 1, 1, 1]), 2)
+  assert.equal(parFrom([3, 3, 4, 4, 4, 6]), 4)
+  assert.ok(drain(carefully(holeAt(9).hole, 5)).length === 5)
+})
+
+test("the wild grows harder, slowly, and is never easier than the gardens before it", () => {
+  const strokes = (from: number) => mid(Array.from({ length: 60 }, (_, k) => mid(Array.from({ length: 12 }, (_, i) => playHole(holeAt(from + k).hole, CHILDREN.careful, i * 17 + 1, { most: 24 }).strokes.length))))
+  const [near, on, deep] = [strokes(GROWN_HOLES), strokes(GROWN_HOLES + 130), strokes(GROWN_HOLES + 300)]
+  assert.ok(near < on && on < deep, `${near} ${on} ${deep}`)
+  assert.ok(near > strokes(0) + 1)
+})
+
+test("what a garden is about lies in the way: most who play it meet it, and all on its first hole", () => {
+  GARDENS.slice(0, 16).forEach((garden, g) => {
+    const met = Array.from({ length: NINE }, (_, i) => i).filter((i) => g > 0 || i >= ROUND).map((i) => metBy(holeAt(g * NINE + i).hole, garden.has, 60))
+    assert.ok(met[0] as number >= 0.95, `${garden.id}, its first hole: ${met[0]}`)
+    assert.ok(mid(met) >= 0.6, `${garden.id}: ${mid(met)}`)
+  })
+})
+
+test("nothing is drawn on anything else, in the gardens, the wild and the days; and each new way to play begins with nothing else in it", () => {
+  for (let n = 0; n < GROWN_HOLES + 100; n++) assert.equal(crowded(holeAt(n).hole), null, `hole ${n + 1}`)
+  GARDENS.forEach((garden, g) => {
+    if (!garden.first) return
+    const { hole, log } = holeAt(g * NINE)
+    assert.equal(hole.posts.length + hole.lilies.length + hole.frogs.length + hole.gates.length + hole.streams.length + hole.sand.length, 0, garden.id)
+    // And where there is a log to lay, laying it is worth it.
+    if (garden.log) assert.ok(log >= 0, garden.id)
+  })
+})
+
+test("the day's hole has only what a child has met when Today opens, and is a short one", () => {
+  const met = new Set<Thing>(GARDENS.slice(0, Math.floor(TODAY_FROM / NINE) + 1).map((g) => g.has))
+  assert.deepEqual([...met], ["stone", "sand", "stream"])
+  let sum = 0
+  for (let d = 0; d < 120; d++) {
+    const { hole, par } = holeOf(new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10))
+    assert.equal(hole.stops.length + hole.logs.length + hole.lilies.length + hole.frogs.length + hole.gates.length, 0)
+    assert.ok(hole.posts.every((p) => p.kind === "stone"))
+    assert.ok(par <= 4)
+    sum += mid(Array.from({ length: 10 }, (_, k) => playHole(hole, CHILDREN.careless, k * 13 + 5, { most: 24 }).strokes.length))
+  }
+  assert.ok(sum / 120 < 3.5, `careless: ${sum / 120}`)
+})
+
+test("a round is over in two minutes in every garden, for the careless child too", () => {
+  assert.deepEqual([roundOf(0), roundOf(5), roundOf(143), roundOf(144), roundOf(147)], [{ first: 0, holes: 3 }, { first: 3, holes: 3 }, { first: 141, holes: 3 }, { first: 144, holes: 2 }, { first: 146, holes: 2 }])
+  for (let g = 0; g < GARDENS.length + 8; g++) {
+    const each = mid(Array.from({ length: NINE }, (_, i) => mid(Array.from({ length: 24 }, (_, k) => playHole(holeAt(g * NINE + i).hole, CHILDREN.careless, k * 7 + 3, { nudge: true }).strokes.length))))
+    // A stroke rolls for 1.1 s (measured), and five to look and pull (a guess), as in career.test.ts.
+    assert.ok(each * roundOf(g * NINE).holes * 6.1 < 120, `${GARDENS[g]?.id ?? g}: ${each} strokes a hole`)
+  }
 })

@@ -5,7 +5,7 @@ import { dayBefore } from "../../../../parts/rng/index.ts"
 import { playedToday } from "../../../../parts/save/index.ts"
 import { type Granted, type NamesOf, Seam as HostSeam, type SeamOptions } from "../../../../parts/seam/index.ts"
 import { type Item, itemKey, Rack } from "../../../../parts/wardrobe/index.ts"
-import { GARDENS, GROWN_HOLES, ROUND, waysMet } from "../core/gardens.ts"
+import { GARDENS, GROWN_HOLES, roundOf, TODAY_FROM, waysMet } from "../core/gardens.ts"
 import { PLANTS, plantsAfter } from "../core/plants.ts"
 import { gardensOpen, type Left, left, SAVE, type SaveData } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
@@ -58,7 +58,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     if (done.n === s.way) s.way += 1
     const here: Left = { n: done.n, day: done.day, x: 0, y: 0, strokes: 0, nudged: false, hops: 0, did: 0, log: 0, blooms: [] }
     s.left = left.drop(s.left, here)
-    const over = done.n < 0 || (done.n + 1) % ROUND === 0
+    const over = done.n < 0 || roundOf(done.n + 1).first === done.n + 1
     if (done.n < 0) playedToday(s.day, done.day, dayBefore(done.day), blooms)
     if (over) {
       const all = [...done.before, blooms]
@@ -74,7 +74,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
 
   /** Everything come by so far, by name. */
   had(): string[] {
-    return [...PLANTS.slice(0, plantsAfter(this.save.rounds)).map((p) => `plant:${p.id}`), ...[...WARDROBE.keys(this.save, this.owned())].filter((k) => k !== "acorn:plain" && k !== "shell:amber"), ...GARDENS.slice(1, Math.min(16, gardensOpen(this.save))).map((g) => `garden:${g.id}`), ...waysMet(this.save.way).map((id) => `way:${id}`)]
+    return [...PLANTS.slice(0, plantsAfter(this.save.rounds)).map((p) => `plant:${p.id}`), ...[...WARDROBE.keys(this.save, this.owned())].filter((k) => k !== "acorn:plain" && k !== "shell:amber"), ...GARDENS.slice(1, Math.min(16, gardensOpen(this.save))).map((g) => `garden:${g.id}`), ...waysMet(this.save.way).map((id) => `way:${id}`), ...(this.save.way >= TODAY_FROM ? ["today:hole"] : [])]
   }
   /** New since a card last said so: a way to play before anything else. */
   news(): string[] {

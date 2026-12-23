@@ -13,6 +13,8 @@ export type Plan = {
   /** Cells from the tee to the cup, both counted. */
   readonly long: number
   readonly things: readonly Thing[]
+  /** Of those, the one the garden is about: it lies in the way, not beside it. */
+  readonly own: Thing | null
   /** How often two cells of the way that touch are one room: a shorter way for who sees it. */
   readonly rooms: number
   /** Before the cup opens: lanterns to roll through, small cups to go into. */
@@ -128,9 +130,12 @@ export function makeHole(seed: number, plan: Plan): Hole {
   const frogs: Frog[] = []
   const gates: Gate[] = []
   const free = rng.shuffle(path.map((_, i) => i).slice(1, -1))
+  /** Cells with a thing in them that nothing else may share. Sand is only ground. */
+  const taken = new Set<number>()
   for (const thing of plan.things) {
     // Sand may lie beside the cup: for who comes in too hard.
-    const i = thing === "sand" && sand.length === 0 && rng.chance(0.4) ? undefined : free.pop()
+    const mine = thing === plan.own
+    const i = thing === "sand" && !mine && sand.length === 0 && rng.chance(0.4) ? undefined : free.pop()
     if (i === undefined) {
       if (thing === "sand") sand.push(drift())
       continue
@@ -143,15 +148,30 @@ export function makeHole(seed: number, plan: Plan): Hole {
     const ox = to[0] - c[0]
     const oy = to[1] - c[1]
     const s = signOf(rng)
+    if (thing !== "sand") taken.add(i)
     const beside = (share: number): Spot => [mx + (oy !== 0 ? s * cw * share : 0), my + (ox !== 0 ? s * ch * share : 0)]
     switch (thing) {
       case "stone":
       case "toadstool": {
+        const wide = thing === "stone" ? 4 + rng.next() * 1.4 : 4.6
+        const half = (oy !== 0 ? cw : ch) / 2 - 2
+        const r = mine ? Math.min(wide, (half - R - 0.6) / 2) : wide
+        if (mine) {
+          // Two of them, one to each side, and the way between: a little off, and it is met.
+          const d = Math.min(half - r, r + R + 0.6 + rng.next() * 1.8)
+          for (const q of [-1, 1]) posts.push({ kind: thing, x: mx + (oy !== 0 ? q * d : 0), y: my + (ox !== 0 ? q * d : 0), r })
+          break
+        }
         const [x, y] = beside(0.17)
-        posts.push({ kind: thing, x, y, r: thing === "stone" ? 4 + rng.next() * 1.4 : 4.6 })
+        posts.push({ kind: thing, x, y, r })
         break
       }
       case "sand": {
+        if (mine) {
+          // From bank to bank.
+          sand.push(oy !== 0 ? { x: mx, y: my, rx: cw * 0.5 - 1, ry: ch * 0.27 } : { x: mx, y: my, rx: cw * 0.27, ry: ch * 0.5 - 1 })
+          break
+        }
         const [x, y] = beside(0.2)
         sand.push({ x, y, rx: cw * 0.26, ry: ch * 0.24 })
         break
@@ -170,7 +190,9 @@ export function makeHole(seed: number, plan: Plan): Hole {
         break
       case "frog": {
         const j = Math.min(path.length - 1, i + 2 + rng.int(2))
-        const [x, y] = beside(0.2)
+        // Where it sets the acorn down stays clear too.
+        if (j < path.length - 1) taken.add(j)
+        const [x, y] = beside(mine ? 0.03 : 0.2)
         const [tx, ty] = j === path.length - 1 ? [cup[0] + roomy * 9, cup[1]] : mid(path[j] as Cell)
         frogs.push({ x, y, tx, ty })
         break
@@ -206,7 +228,7 @@ export function makeHole(seed: number, plan: Plan): Hole {
     // A lantern stands out of the way, so that it must be gone for; a small cup nearer the middle.
     const share = kind === "lamp" ? 0.26 : 0.12
     search: for (const i of cells) {
-      if (stops.some((s) => s.i === i)) continue
+      if (taken.has(i) || stops.some((s) => s.i === i)) continue
       const [mx, my] = mid(path[i] as Cell)
       for (const [dx, dy] of rng.shuffle([[1, 1], [1, -1], [-1, 1], [-1, -1]] as [number, number][])) {
         const [x, y] = [mx + dx * cw * share, my + dy * ch * share]
@@ -220,9 +242,35 @@ export function makeHole(seed: number, plan: Plan): Hole {
   // Every place a log could lie, both ways round; `threeLogs` in gardens.ts keeps three of them.
   const logs: Seg[] = []
   if (plan.log) for (const i of cells) {
+    if (taken.has(i) || stops.some((s) => s.i === i)) continue
     const [x, y] = mid(path[i] as Cell)
     const q = Math.min(cw, ch) * 0.24
     if (posts.every((p) => size(p.x - x, p.y - y) > p.r + q + R) && stops.every((s) => size(s.x - x, s.y - y) > q + 5) && frogs.every((f) => size(f.x - x, f.y - y) > q + 5)) logs.push([x - q, y - q, x + q, y + q], [x - q, y + q, x + q, y - q])
   }
   return { seed, way, stops, logs, cells: path.map((c) => [x0(c[0]), y0(c[1]), cw, ch] as const), tee, cup, walls, slants, posts, sand, streams, lilies, frogs: frogs.map(softly), gates }
+}
+
+/** What stands up from the ground or is drawn on it, as circles that hold all of each, whichever way the hole is turned. */
+function things(hole: Hole): { readonly name: string; readonly x: number; readonly y: number; readonly r: number }[] {
+  return [
+    ...hole.posts.map((p) => ({ name: "post", x: p.x, y: p.y, r: p.r })),
+    ...hole.lilies.map((l) => ({ name: "leaf", x: l.x, y: l.y, r: l.r + 1 })),
+    ...hole.frogs.flatMap((f) => [{ name: "frog", x: f.x, y: f.y, r: 6 }, { name: "landing", x: f.tx, y: f.ty, r: 5 }]),
+    ...hole.stops.map((s) => ({ name: s.kind === "cup" ? "small cup" : "lantern", x: s.x, y: s.y, r: 11 })),
+    ...hole.logs.map(([a, b, c, d]) => ({ name: "log", x: (a + c) / 2, y: (b + d) / 2, r: size(c - a, d - b) / 2 + 1 })),
+    { name: "cup", x: hole.cup[0], y: hole.cup[1], r: 8 },
+    { name: "tee", x: hole.tee[0], y: hole.tee[1], r: 4 },
+  ]
+}
+/** Two things drawn on one another, by name; or null. A frog may set the acorn down by the cup, and logs share a place: only one is ever offered there. */
+export function crowded(hole: Hole): string | null {
+  const all = things(hole)
+  for (const [i, a] of all.entries()) for (const b of all.slice(i + 1)) {
+    const d = size(a.x - b.x, a.y - b.y)
+    if ((a.name === "log" && b.name === "log" && d < 0.01) || (a.name === "landing" && b.name === "cup") || (a.name === "post" && b.name === "post")) continue
+    if (d < a.r + b.r) return `${a.name} and ${b.name}`
+  }
+  if (hole.posts.some((p) => hole.walls.some((w) => fromLine(w, p.x, p.y) < p.r + 1.4))) return "post and bank"
+  for (const s of hole.stops) if (hole.streams.some((q) => s.x > q.x && s.x < q.x + q.w && s.y > q.y && s.y < q.y + q.h)) return `${s.kind} in the water`
+  return null
 }

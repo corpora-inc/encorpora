@@ -31,7 +31,7 @@ export function fullSave(): SaveData {
     left: [halfway(WAY, { did: allDone(holeAt(WAY).hole), hops: 1, blooms: [2, 3] }), halfway(LOG, { log: 2, nudged: true }), { ...halfway(0, {}), n: -1, day: "2026-12-20", strokes: 1 }],
     rests: 2,
     told: ["plant:moon-daisy", "garden:sand"],
-    seen: 1,
+    seen: 3,
     own: ["acorn-moon"],
     gifts: ["shell:mint"],
     acorn: "bee",

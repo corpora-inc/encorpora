@@ -20,6 +20,29 @@ export const courseAngle = (v: View, angle: number): number => (v.turned ? angle
 /** What stands upright is drawn turned by this much. */
 export const upright = (v: View): number => (v.turned ? -Math.PI / 2 : 0)
 
+/** The snail's own room, in pixels: it sits at `seat`, so large. */
+export function snailBox(v: View, seat: Spot, large: number): Rect {
+  const [x, y] = toScreen(v, seat)
+  const s = v.s * large
+  return { x: x - 23 * s, y: y + 8 * v.s - 35 * s, w: 46 * s, h: 36 * s }
+}
+/** Where the words of a finished hole begin, so that they are over neither the cup nor its flag while they rise, nor over the snail if that can be: over the flag, under the cup, or further off. `px`: their size; `letters`: how many. */
+export function besideCup(v: View, cup: Spot, px: number, letters: number, frame: { readonly w: number; readonly top: number; readonly bottom: number }, snail: Rect | null): Spot {
+  const [x, y] = toScreen(v, cup)
+  const half = Math.min(frame.w / 2 - 4, px * 0.31 * letters)
+  const [least, most] = [half + 4, frame.w - half - 4]
+  const mid = Math.max(least, Math.min(most, x))
+  // They rise by four fifths of their size, and stand half of it each way.
+  const [up, down] = [px * 1.4, px * 0.6]
+  const over = y - 18.5 * v.s - down
+  const under = y + 7 * v.s + up
+  const fits = (at: number) => at - up >= frame.top && at + down <= frame.bottom
+  const clear = (at: number, about: number) => !snail || at + down <= snail.y || at - up >= snail.y + snail.h || about + half <= snail.x || about - half >= snail.x + snail.w
+  const places = [over, under, ...(snail ? [snail.y + snail.h + up, snail.y - down] : [])].filter((at) => fits(at) && (at <= over || at >= under))
+  // Over or under the cup itself, and then to one side of it.
+  for (const about of [mid, ...[least, most].sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))]) for (const at of places) if (clear(at, about)) return [about, at]
+  return [mid, places[0] ?? Math.min(frame.bottom - down, under)]
+}
 /** A pull shorter than this is let go of, and nothing is hit. */
 export const LEAST_PULL = 16
 /** A pull this long is as hard as it gets: within a thumb's reach on a phone. */

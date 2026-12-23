@@ -7,7 +7,7 @@ import { test } from "node:test"
 import type { Json, LoadResult } from "../../../../kit/src/index.ts"
 import { fakeArcade } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
-import { GROWN_HOLES, holeAt } from "../core/gardens.ts"
+import { GROWN_HOLES, holeAt, roundOf, TODAY_FROM } from "../core/gardens.ts"
 import { foresee, type Roll, type Shot, size, type Spot } from "../core/sim.ts"
 import { fullSave } from "../full.ts"
 import { SAVE, type SaveData } from "../save.ts"
@@ -383,13 +383,18 @@ test("every page opens and comes back, on a full save, with every hole and look 
 })
 
 test("the day's hole is one hole, and a round of its own", async () => {
-  const { page, hook, s, settle, kept, of } = await open()
+  // Until its things have been met, it is shut.
+  const early = await open({ save: { ...SAVE.empty(), way: TODAY_FROM - 1 } })
+  assert.equal((early.page.one(".tile.today") as unknown as { disabled: boolean }).disabled, true)
+  early.page.one(".tile.today")?.click()
+  assert.equal(early.s().now, null)
+  const { page, hook, s, settle, kept, of } = await open({ save: { ...SAVE.empty(), way: TODAY_FROM } })
   page.one(".tile.today")?.click()
   assert.equal(s().now?.n, -1)
   hook.sink()
   await settle()
   assert.equal(kept()?.day.best, 3)
-  assert.equal(kept()?.way, 0)
+  assert.equal(kept()?.way, TODAY_FROM)
   assert.equal(of("round.end").length, 1)
 })
 
@@ -453,4 +458,54 @@ test("past par the bar says how many strokes more, and keeps one line however ma
   hook.strokes(holeAt(0).par + 12)
   assert.equal(caps().children.length, 2)
   assert.equal(caps().textContent, "+12")
+})
+
+test("time up just after a win: what the host is told counts that hole", async () => {
+  const { play, hook, emit, of } = await open()
+  play()
+  hook.sink()
+  emit("time-up")
+  assert.deepEqual(of("round.end").map((c) => c.input), [3])
+})
+
+test("the menu opens from the winning stroke on, and Home from there keeps the hole and counts it", async () => {
+  const { play, hook, page, frames, kept, settle, of } = await open()
+  play()
+  hook.sink()
+  frames(0.4)
+  page.one(".menu-btn")?.click()
+  assert.ok(page.one(".sheet-card"))
+  // Nothing to start over: it is won.
+  assert.equal(page.all(".secondary").length, 1)
+  ahead += 600
+  page.one(".secondary")?.click()
+  await settle()
+  assert.ok(page.one(".play"))
+  assert.equal(kept()?.way, 1)
+  assert.deepEqual(of("round.end").map((c) => c.input), [3])
+})
+
+test("a line that stands is shown how to be hit, until a child has done it once", async () => {
+  const { at, play, s, frames, kept, settle } = await open()
+  play()
+  frames(0.6)
+  const [x, y] = toScreen(s().view, holeAt(0).hole.cup)
+  at("pointerdown", x, y)
+  frames(0.8)
+  at("pointerup", x, y)
+  assert.equal((kept()?.seen ?? 0) & 2, 0)
+  const [bx, by] = toScreen(s().view, s().now?.at as Spot)
+  at("pointerdown", bx, by)
+  at("pointerup", bx, by)
+  await settle()
+  assert.equal((kept()?.seen ?? 0) & 2, 2)
+})
+
+test("from the far gardens on a round is two holes, and its card shows both", async () => {
+  const { page, hook, of } = await open({ save: { ...SAVE.empty(), way: 146 } })
+  assert.equal(roundOf(146).first, 146)
+  page.one(".play")?.click()
+  hook.win()
+  assert.equal(page.all(".trip").length, 2)
+  assert.equal(of("round.end").length, 1)
 })

@@ -37,13 +37,13 @@ export function dot(g: G, x: number, y: number, r: number, color: string): void 
   g.fillStyle = color
   g.fill()
 }
-function oval(g: G, x: number, y: number, rx: number, ry: number, color: string, turn = 0): void {
+export function oval(g: G, x: number, y: number, rx: number, ry: number, color: string, turn = 0): void {
   g.beginPath()
   g.ellipse(x, y, rx, ry, turn, 0, TAU)
   g.fillStyle = color
   g.fill()
 }
-function line(g: G, color: string, width: number, ...pts: readonly Spot[]): void {
+export function line(g: G, color: string, width: number, ...pts: readonly Spot[]): void {
   g.beginPath()
   pts.forEach(([x, y], i) => {
     if (i === 0) g.moveTo(x, y)
@@ -53,7 +53,7 @@ function line(g: G, color: string, width: number, ...pts: readonly Spot[]): void
   g.lineWidth = width
   g.stroke()
 }
-function edge(g: G, width: number, color = INK): void {
+export function edge(g: G, width: number, color = INK): void {
   g.strokeStyle = color
   g.lineWidth = width
   g.stroke()
@@ -339,10 +339,12 @@ export function drawLog(g: G, [a, b, c, d]: Seg, laid: boolean, wave: number): v
   edge(g, 0.7)
 }
 /** Drawn over the banks, so that it is always whole. */
-export function drawFlag(g: G, [x, y]: Spot, up: number, wave: number): void {
+/** `about`: 1 as it stands, 0 edge on, -1 the other way round. */
+export function drawFlag(g: G, [x, y]: Spot, up: number, wave: number, about = 1): void {
   g.save()
   g.translate(x, y)
   g.rotate(up)
+  g.scale(about, 1)
   // A petal on a stalk, so the cup is seen from across the garden.
   line(g, INK, 1.5, [0, 0], [0, -15])
   g.beginPath()
@@ -474,13 +476,18 @@ export function drawAcorn(g: G, id: AcornId, r: number, turn: number): void {
 // ─── The snail ───────────────────────────────────────────────────────────────
 
 export type ShellId = "amber" | "mint" | "stripe" | "teapot" | "cone" | "cake" | "house" | "star"
-export type Mood = { /** Where the eyes look, -1 to 1 each way. */ readonly look: Spot; readonly blink: boolean; readonly glad: number; readonly time: number }
+export type Mood = { /** Where the eyes look, -1 to 1 each way. */ readonly look: Spot; readonly blink: boolean; readonly glad: number; readonly time: number; /** 1: all of it in the shell. */ readonly hide?: number }
 /** The snail, its foot along the ground at 0, 0; about 40 wide and 34 high at `s` = 1. It faces right. */
 export function drawSnail(g: G, id: ShellId, s: number, m: Mood): void {
   g.save()
   g.scale(s, s)
   g.lineCap = g.lineJoin = "round"
   const nod = Math.sin(m.time * 2.1) * 0.6 - m.glad * 3
+  const hide = m.hide ?? 0
+  g.save()
+  // Drawn in: all of it goes toward the shell.
+  g.translate(-4 * hide, -6 * hide)
+  g.scale(1 - hide * 0.9, 1 - hide * 0.9)
   // The foot, and the neck that comes up out of it.
   g.beginPath()
   g.moveTo(-21, 0)
@@ -507,6 +514,7 @@ export function drawSnail(g: G, id: ShellId, s: number, m: Mood): void {
   g.arc(16, -13 + nod, 2.6, 0.2, 2.6)
   edge(g, 1.3)
   oval(g, 19, -12 + nod, 1.4, 1, "#f08f7e")
+  g.restore()
   drawShell(g, id)
   g.restore()
 }
@@ -968,9 +976,17 @@ export function drawMark(g: G, name: Mark, s: number, color: string): void {
       for (const y of [6, 12, 18]) path([5, y], [y === 18 ? 13 : 19, y])
       break
     case "home":
-      // The shell is the snail's home.
+      // A little house, its door open.
       g.beginPath()
-      for (let i = 0; i <= 30; i++) g.lineTo(12 + Math.cos(i * 0.36) * (8.6 - i * 0.25), 12 + Math.sin(i * 0.36) * (8.6 - i * 0.25))
+      g.moveTo(3, 11.6)
+      g.lineTo(12, 3.4)
+      g.lineTo(21, 11.6)
+      g.moveTo(5.6, 10)
+      g.lineTo(5.6, 20.4)
+      g.lineTo(18.4, 20.4)
+      g.lineTo(18.4, 10)
+      g.moveTo(12, 20.4)
+      g.lineTo(12, 15)
       edge(g, 2.4, color)
       break
     case "again":
@@ -1043,4 +1059,26 @@ export function drawSmall(g: G, hole: Hole, t: Theme): void {
   drawFlag(g, hole.cup, 0, 0)
   dot(g, hole.tee[0], hole.tee[1], 4, "#e8a94f")
   edge(g, 1.2)
+}
+
+/** A hole as it was played: the child's own strokes over it, one after another. */
+export function drawTrip(g: G, hole: Hole, t: Theme, paths: readonly (readonly Spot[])[]): void {
+  drawSmall(g, hole, t)
+  for (const [color, wide] of [[INK, 5.4], ["#fff6dc", 2.8]] as const) for (const path of paths) {
+    g.beginPath()
+    path.forEach(([x, y], i) => {
+      if (i === 0) g.moveTo(x, y)
+      else g.lineTo(x, y)
+    })
+    g.lineCap = g.lineJoin = "round"
+    g.strokeStyle = color
+    g.lineWidth = wide
+    g.stroke()
+  }
+  for (const path of paths) {
+    const at = path[0]
+    if (!at) continue
+    dot(g, at[0], at[1], 3.6, "#ff7d5c")
+    edge(g, 1.4)
+  }
 }

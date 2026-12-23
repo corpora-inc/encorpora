@@ -7,6 +7,7 @@
 
 import { SIZES, type Walk, walkGame } from "../../../parts/layout-tool/index.ts"
 import { GARDENS, GROWN_HOLES, holeAt, NINE } from "../src/core/gardens.ts"
+import { ACES, ENDINGS, TOGETHER } from "../src/game/endings.ts"
 import { SAVE } from "../src/save.ts"
 
 const later = SAVE.empty()
@@ -27,6 +28,11 @@ const fullest = Array.from({ length: GROWN_HOLES + 60 }, (_, n) => n).reduce((be
   const worth = (k: number) => holeAt(k).par * 2 + Number(holeAt(k).hole.logs.length > 0)
   return worth(n) > worth(best) ? n : best
 }, 0)
+/** Until the hole has come in and lies still: what is measured and photographed is what a child plays on. */
+const settled = async (w: Walk) => {
+  for (let i = 0; i < 50 && !(await w.read<boolean>("globalThis.arcadeTest.arrived()")); i++) await w.rest(100)
+  w.check("the hole has come in", await w.read<boolean>("globalThis.arcadeTest.arrived()"))
+}
 const query = "remaining=3000&balance=99999"
 const dir = new URL("..", import.meta.url)
 
@@ -35,8 +41,14 @@ await walkGame({ dir, name: "layout", query }, async (w) => {
   await w.sweep("title, first")
   await w.tap(".screen.home .play")
   await w.see(".hud:not([hidden])")
+  await settled(w)
   await w.host("pause()")
   await w.sweep("in play")
+  await w.host("resume()")
+  await w.test("T.stand()")
+  await w.rest(300)
+  await w.host("pause()")
+  await w.sweep("in play, a line stands")
   await w.test("T.strokes(9)")
   await w.sweep("in play, the snail offers")
   await w.host("resume()")
@@ -81,9 +93,10 @@ await walkGame({ dir, name: "layout", query }, async (w) => {
   await w.see(".screen.plants")
   await w.sweep("plants")
   await w.key("Escape")
-  for (const garden of [1, 2, 3, 4, 5, 6, 7, 13, 15, 16, 19, 36]) {
+  for (const garden of [1, 2, 3, 4, 5, 6, 7, 13, 15, 16, 18, 27, 36]) {
     await w.test(`T.go(${garden * 9 + 6})`)
     await w.see(".hud:not([hidden])")
+    await settled(w)
     await w.host("pause()")
     await w.sweep(`in play, garden ${garden + 1}`)
     await w.host("resume()")
@@ -114,6 +127,9 @@ const BAR = `(() => {
   const mine = [...document.querySelectorAll(".hud-title, .hud-left canvas, .hud-left i, .hud-left span")].filter((el) => box(el).width > 0)
   const buttons = [...document.querySelectorAll(".hud button")].filter((el) => box(el).width > 0)
   const wrong = []
+  const c = T.course()
+  if (c.x < room.x - 0.5 || c.y < room.y - 0.5 || c.x + c.w > room.x + room.w + 0.5 || c.y + c.h > room.y + room.h + 0.5) wrong.push("the hole is outside its room")
+  if (room.x < -0.5 || room.y < -0.5 || room.x + room.w > innerWidth + 0.5 || room.y + room.h > innerHeight + 0.5) wrong.push("its room is outside the screen")
   for (const el of mine) {
     const r = box(el)
     const name = el.tagName + "." + el.className + " " + (el.textContent ?? "")
@@ -145,9 +161,26 @@ for (const size of SIZES) {
     for (const [name, n] of [["most caps", fullest], ["longest name", named.way]] as const) {
       await w.test(`T.go(${n})`)
       await w.see(".hud:not([hidden])")
+      await settled(w)
       await nothing(w, `the bar, ${name}, ${size.w}x${size.h}`, BAR)
       await w.test("T.strokes(38)")
       await nothing(w, `the bar, ${name}, far past par, ${size.w}x${size.h}`, BAR)
     }
   })
 }
+
+// Every ending, in the middle of it, on a tall phone and on its side: pictures to look at.
+await walkGame({ dir, name: "endings", query, sizes: SIZES.filter((s) => s.w === 390 || s.w === 568) }, async (w) => {
+  await w.seed(later)
+  for (const { id, when } of [...ENDINGS, ...ACES, TOGETHER]) {
+    const at = Array.from({ length: 16 * NINE }, (_, n) => n + 3).find((n) => when?.({ hole: holeAt(n).hole, strokes: 2, nudged: false }) ?? true) ?? 0
+    await w.test(`T.go(${at})`)
+    await w.see(".hud:not([hidden])")
+    await settled(w)
+    await w.test(`T.finish(${ACES.some((a) => a.id === id) ? 1 : 2}, ${JSON.stringify(id)})`)
+    await w.rest(950)
+    await w.host("pause()")
+    await w.sweep(`ending ${id}`)
+    await w.host("resume()")
+  }
+})

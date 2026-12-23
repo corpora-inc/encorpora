@@ -10,25 +10,33 @@ into a cup: mini golf with nothing to lose.
   they are the roll itself, run ahead. A small pull is let go of.
   From near an edge a shorter pull is as strong.
 - **Press and hold** still: a line toward the finger, its strength swinging on
-  ten beads. Lifting stops it there and hits nothing; a tap on the acorn hits it,
-  a tap beside puts it down. A finger that rests and then moves is a pull.
+  ten beads. Lifting stops it there and hits nothing; a tap on the acorn hits it
+  (a finger shows that, until it has been done once), a tap beside puts it down. A finger that rests and then moves is a pull.
   **Keys**: the first shows a soft line up the garden (after that, the way of the
   last stroke), left and right turn it, up and down change the strength, Space
   hits.
-- A round is three holes. Par is a row of acorn caps, one spent with each
-  stroke; past par, the bar says how many more. A hole gives one to three blossoms: all three at par, one always.
+- A round is three holes, and two from the far gardens on, where each is longer.
+  Its card shows each hole with the child's own way through it. Par is a row of acorn caps, one spent with each
+  stroke; past par, the bar says how many more. Par is what a careful
+  simulated child makes about two times in three (`parFrom`), and never under
+  two. A hole gives one to three blossoms: all three at par, one always.
 - There is no limit of strokes. After two on a hole the snail will show the way
   along the lane, and not how hard (`wayOn`): it searches nothing and knows no
   bank shot. At a mill its line is hollow until the gate would let the acorn by.
   After six strokes (two more for each lantern or small cup) it offers to carry
   the acorn to a short straight roll from the cup.
 - A stroke is kept as it is hit, with where it will end; then it is shown.
+- When the acorn drops the garden does something about it (`src/game/endings.ts`):
+  the cup blooms, the snail tumbles or hides, the frog leaps, the lanterns flare,
+  flowers come up along the last stroke. Fifteen forms, each only where it is
+  true, and none again until most of the others have been. A hole in one has two
+  of its own, and one the snail helped with has its own too.
 - A child who is carried, or takes more than that, meets a slightly wider cup
   next time, and three blossoms take one step of that back.
 
 | Garden | What is in it |
 |---|---|
-| Moss Steps | banks, slanted corners, stones |
+| Moss Steps | banks and slanted corners; stones from the second round on |
 | Sandy Nook | sand holds it |
 | Brook Bend | a stream carries it |
 | Lily Turn | a leaf turns, and turns it |
@@ -47,24 +55,26 @@ Then 24 far gardens with two new ways to play, first alone and then together:
 - **Lay a log**: before the first stroke a child may lay one bank in one of
   three places, by a tap or with the log button, and play off it.
 
-After those, wild gardens made from a seed as they are come to, for ever; and
-one hole for each day, the same for everyone. Both are proved as they are made
+After those, wild gardens made from a seed as they are come to, for ever; growing
+harder slowly; and one hole for each day, the same for everyone. That one is a
+short hole of stones, sand and water, and opens when a child has met those
+(`TODAY_FROM`). Both are proved as they are made
 (`find` in `src/core/gardens.ts`): a seed that careful play does not finish in a
 few strokes, or where a middling child would often need the snail, is passed
 over. The next one is made a little at a time while nothing rolls.
 
 ## The rolling
 
-`src/core/sim.ts` is a pure simulation in steps of 1/120 s, with a sine of its
-own, so that a path does not depend on the device. Its tests hold, on all 360
+`src/core/sim.ts` is a pure simulation in steps of 1/120 s, with a sine, a
+logarithm and an arc of its own, so that no path, and no choice of a hole, depends on the device. Its tests hold, on all 360
 holes: the same shot gives the same path, step for step; every dot is a place
 the acorn passes; it always comes to rest; at full strength it crosses no bank,
 stone or shut gate; a bank gives back the angle it was given.
 
 `tools/grow.ts` chose the 360 holes: each has the strokes that prove it, kept in
-`src/core/holes.json` and played again by a test. "Best" is the fewest strokes
-the search found, not a proof that there are none fewer. Par is one more. No two have
-the same lanes and banks. **A change to the rolling, the maker or `planFor` needs
+`src/core/holes.json` and played again by a test. No two have the same lanes and
+banks. What a garden is about lies in the way: 6 in 10 of those who play it meet
+it, and all on its first hole. Nothing is drawn on anything else (`crowded`). **A change to the rolling, the maker or `planFor` needs
 `node tools/grow.ts mend` after it.**
 
 ## How children fare
@@ -74,84 +84,84 @@ off by about 10 degrees and the strength by a third.
 
 | Child, 30 visits | Strokes a hole | 3 blossoms | 2 | 1 | In one | Carried by the snail |
 | --- | --- | --- | --- | --- | --- | --- |
-| careless | 4.8 | 17% | 47% | 37% | 0% | 3% |
-| middling | 3.9 | 36% | 48% | 16% | 2% | 3% |
-| careful | 3.5 | 48% | 45% | 7% | 7% | 2% |
+| careless | 4.8 | 34% | 41% | 25% | 1% | 10% |
+| middling | 3.9 | 58% | 36% | 6% | 2% | 2% |
+| careful | 3.6 | 71% | 27% | 1% | 2% | 1% |
 
 Strokes a hole, with no snail to carry them, stopped at 24:
 
 | Player | By day | By lantern | Far gardens |
 | --- | --- | --- | --- |
-| careful | 2.4 | 4.3 | 4.8 |
-| middling | 2.6 | 4.8 | 5.2 |
-| careless | 3.3 | 5.9 | 6.8 |
-| careless, taking every line the snail gives | 3.1 | 5.3 | 5.9 |
-| careful, taking every line | 2.3 | 4.2 | 4.7 |
-| only takes the snail's line, never aims | 6.7 | 9.5 | 10.2 |
-| flings at full strength, any way | 8.7 | 13.0 | 16.4 |
-| Space, Space, and nothing else | 22.9 | 24.0 | 24.0 |
+| careful | 2.7 | 4.0 | 4.8 |
+| middling | 3.0 | 4.6 | 5.5 |
+| careless | 3.9 | 5.5 | 7.0 |
+| careless, taking every line the snail gives | 3.5 | 4.9 | 6.0 |
+| careful, taking every line | 2.7 | 4.0 | 4.8 |
+| only takes the snail's line, never aims | 7.0 | 9.2 | 10.5 |
+| flings at full strength, any way | 9.7 | 13.5 | 16.6 |
+| Space, Space, and nothing else | 23.4 | 24.0 | 24.0 |
 
 The arcade's own children (`arcade/parts/children`), a hole each, on a coarse
 grid of strokes. A win: in before the snail carries it. Rewards: blossoms.
 
 | The first round, 216 games | Wins | Progress | Rewards | Moves | Never ended |
 | --- | --- | --- | --- | --- | --- |
-| tapper | 42% | 98% | 1.34 | 10.96 | 2% |
+| tapper | 37% | 98% | 1.32 | 11.64 | 2% |
 | key-holder | 33% | 33% | 0.33 | 28.33 | 67% |
 | sweeper | 0% | 0% | 0 | 40 | 100% |
-| hint-taker | 90% | 98% | 1.81 | 4.71 | 2% |
-| careless | 94% | 100% | 2.35 | 2.94 | 0% |
-| careful | 100% | 100% | 2.96 | 1.6 | 0% |
+| hint-taker | 87% | 97% | 1.78 | 5.28 | 3% |
+| careless | 94% | 100% | 2.3 | 3.14 | 0% |
+| careful | 100% | 100% | 2.91 | 1.74 | 0% |
 
 | By day, 216 games | Wins | Progress | Rewards | Moves | Never ended |
 | --- | --- | --- | --- | --- | --- |
-| tapper | 34% | 96% | 1.22 | 12.78 | 4% |
-| key-holder | 6% | 6% | 0.07 | 38.04 | 94% |
-| sweeper | 8% | 46% | 0.5 | 29.95 | 54% |
-| hint-taker | 83% | 93% | 1.63 | 6.98 | 7% |
-| careless | 82% | 100% | 1.91 | 4.58 | 0% |
-| careful | 100% | 100% | 2.56 | 2.71 | 0% |
+| tapper | 28% | 96% | 1.21 | 14.28 | 4% |
+| key-holder | 1% | 4% | 0.04 | 38.69 | 96% |
+| sweeper | 3% | 38% | 0.4 | 32.47 | 62% |
+| hint-taker | 84% | 95% | 1.78 | 6.56 | 5% |
+| careless | 73% | 100% | 1.92 | 5.13 | 0% |
+| careful | 99% | 100% | 2.54 | 3.08 | 0% |
 
 | By lantern, 216 games | Wins | Progress | Rewards | Moves | Never ended |
 | --- | --- | --- | --- | --- | --- |
-| tapper | 19% | 84% | 0.95 | 21.06 | 16% |
+| tapper | 18% | 84% | 0.93 | 20.39 | 16% |
 | key-holder | 0% | 0% | 0 | 40 | 100% |
-| sweeper | 0% | 31% | 0.31 | 34.76 | 69% |
-| hint-taker | 84% | 89% | 1.32 | 9.76 | 11% |
-| careless | 77% | 100% | 1.4 | 7.19 | 0% |
-| careful | 100% | 100% | 1.92 | 4.6 | 0% |
+| sweeper | 1% | 24% | 0.27 | 36.2 | 76% |
+| hint-taker | 84% | 91% | 1.72 | 9.11 | 9% |
+| careless | 73% | 100% | 1.62 | 7.58 | 0% |
+| careful | 100% | 100% | 2.38 | 4.56 | 0% |
 
 | Far gardens, 216 games | Wins | Progress | Rewards | Moves | Never ended |
 | --- | --- | --- | --- | --- | --- |
-| tapper | 11% | 72% | 0.77 | 24.76 | 28% |
+| tapper | 13% | 71% | 0.79 | 24.97 | 29% |
 | key-holder | 0% | 0% | 0 | 40 | 100% |
-| sweeper | 0% | 20% | 0.2 | 36.35 | 80% |
-| hint-taker | 73% | 81% | 1.19 | 13.19 | 19% |
-| careless | 63% | 100% | 1.33 | 8.89 | 0% |
-| careful | 96% | 100% | 1.89 | 5.51 | 0% |
+| sweeper | 0% | 19% | 0.19 | 36.94 | 81% |
+| hint-taker | 71% | 84% | 1.47 | 12.52 | 16% |
+| careless | 60% | 100% | 1.52 | 9.07 | 0% |
+| careful | 98% | 100% | 2.27 | 5.57 | 0% |
 
 | Wild gardens, 216 games | Wins | Progress | Rewards | Moves | Never ended |
 | --- | --- | --- | --- | --- | --- |
-| tapper | 23% | 85% | 1.07 | 20.41 | 15% |
-| key-holder | 11% | 11% | 0.26 | 35.89 | 89% |
-| sweeper | 0% | 17% | 0.17 | 37.56 | 83% |
-| hint-taker | 81% | 90% | 1.8 | 9.78 | 10% |
-| careless | 72% | 100% | 1.78 | 7.71 | 0% |
-| careful | 98% | 100% | 2.63 | 4.57 | 0% |
+| tapper | 15% | 82% | 0.89 | 22.85 | 18% |
+| key-holder | 0% | 0% | 0 | 40 | 100% |
+| sweeper | 0% | 11% | 0.11 | 38.18 | 89% |
+| hint-taker | 70% | 88% | 1.43 | 11.25 | 12% |
+| careless | 62% | 100% | 1.45 | 8.93 | 0% |
+| careful | 98% | 100% | 2.24 | 5.17 | 0% |
 
 ## What is new, and when
 
 The middling child, with no points and no problems. Only what a card has shown
 is counted.
 
-| Session | plant | look | garden | way | holes | New since |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 1 | 0 | 0 | 6 | 3 |
-| 5 | 8 | 4 | 3 | 0 | 30 | 12 |
-| 10 | 15 | 7 | 6 | 0 | 60 | 13 |
-| 20 | 25 | 10 | 13 | 0 | 120 | 20 |
-| 50 | 47 | 14 | 15 | 5 | 300 | 33 |
-| 100 | 60 | 16 | 15 | 6 | 600 | 16 |
+| Session | plant | look | garden | way | today | holes | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 1 | 0 | 0 | 0 | 6 | 3 |
+| 5 | 8 | 4 | 3 | 0 | 1 | 30 | 13 |
+| 10 | 15 | 7 | 6 | 0 | 1 | 60 | 13 |
+| 20 | 25 | 11 | 13 | 0 | 1 | 120 | 21 |
+| 50 | 47 | 14 | 15 | 5 | 1 | 248 | 32 |
+| 100 | 60 | 16 | 15 | 6 | 1 | 448 | 16 |
 
 The longest wait for something new: 7 sessions.
 
@@ -180,6 +190,7 @@ higher.
 | `src/core/mind.ts` | The simulated children, the snail's line and its carrying, the search. |
 | `src/core/plants.ts` | What grows. |
 | `src/save.ts`, `src/wardrobe.ts`, `src/career.ts` | What is kept, the looks, a child's visits. |
+| `src/game/endings.ts` | What the garden does when the acorn drops. |
 | `src/game/table.ts` | Where a hole goes on a screen; what a pull means. |
 | `src/game/app.ts`, `art.ts`, `words.ts`, `sound.ts`, `seam.ts` | The screens, what is drawn, said, heard and earned. |
 | `src/full.ts` | A save with every field set, for the tests and the check. |

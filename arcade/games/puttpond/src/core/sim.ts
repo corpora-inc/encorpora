@@ -80,13 +80,44 @@ export function sin(a: number): number {
   return x * (1 - (q / 6) * (1 - (q / 20) * (1 - (q / 42) * (1 - (q / 72) * (1 - (q / 110) * (1 - q / 156))))))
 }
 export const cos = (a: number): number => sin(a + Math.PI / 2)
+/** The natural logarithm, by sums and products only. */
+export function ln(x: number): number {
+  let k = 0
+  let m = x
+  for (; m >= 2; k++) m /= 2
+  for (; m < 1; k--) m *= 2
+  const y = (m - 1) / (m + 1)
+  const q = y * y
+  let sum = 0
+  for (let n = 23; n >= 1; n -= 2) sum = sum * q + 1 / n
+  return 2 * y * sum + k * Math.LN2
+}
+/** The way to `x`, `y`, by sums, products and roots only. */
+export function toward(y: number, x: number): number {
+  const [ax, ay] = [Math.abs(x), Math.abs(y)]
+  if (ax === 0 && ay === 0) return 0
+  let a = Math.min(ax, ay) / Math.max(ax, ay)
+  let more = 0
+  if (a > 0.268) {
+    const root = Math.sqrt(3)
+    a = (root * a - 1) / (root + a)
+    more = Math.PI / 6
+  }
+  const q = a * a
+  let sum = 0
+  for (let n = 23; n >= 1; n -= 2) sum = 1 / n - sum * q
+  let angle = a * sum + more
+  if (ay > ax) angle = Math.PI / 2 - angle
+  if (x < 0) angle = Math.PI - angle
+  return y < 0 ? -angle : angle
+}
 export const size = (x: number, y: number): number => Math.sqrt(x * x + y * y)
 
 export const speedOf = (power: number): number => SOFTEST + (FULL - SOFTEST) * Math.max(0, Math.min(1, power))
 /** How far a shot rolls on grass with nothing in its way. */
 export function reach(power: number): number {
   const v = speedOf(power)
-  return v / AIR - (GRASS / AIR ** 2) * Math.log(1 + (AIR * v) / GRASS)
+  return v / AIR - (GRASS / AIR ** 2) * ln(1 + (AIR * v) / GRASS)
 }
 /** The power that rolls so far. */
 export function powerFor(distance: number): number {

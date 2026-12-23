@@ -4,7 +4,8 @@
 
 import { Rng } from "../../../../parts/rng/index.ts"
 import { fromLine } from "./maker.ts"
-import { allDone, type Hole, play, powerFor, R, Roll, type Seg, type Shot, size, type Spot } from "./sim.ts"
+import type { Thing } from "./maker.ts"
+import { allDone, type Hole, play, powerFor, R, Roll, type Seg, type Shot, size, type Spot, toward } from "./sim.ts"
 
 export type Stroke = Shot & { readonly tick: number }
 
@@ -89,7 +90,7 @@ export function childShot(hole: Hole, from: Spot, child: Player, rng: Rng, stuck
   if (child === FLINGER) return { angle: rng.next() * Math.PI * 2, power: 1 }
   const { at, cup, lamp } = rng.chance(child.hasty) ? { at: hole.cup, cup: true, lamp: false } : target(hole, from, did)
   const d = size(at[0] - from[0], at[1] - from[1]) + (cup ? 7 : lamp ? 12 : 0)
-  return { angle: Math.atan2(at[1] - from[1], at[0] - from[0]) + rng.normal() * (child.aim + stuck * 0.35), power: powerFor(d * (1 + rng.normal() * child.strength)) }
+  return { angle: toward(at[1] - from[1], at[0] - from[0]) + rng.normal() * (child.aim + stuck * 0.35), power: powerFor(d * (1 + rng.normal() * child.strength)) }
 }
 
 const handled = (shot: Shot, child: Child, rng: Rng): Shot => ({ angle: shot.angle + rng.normal() * child.aim * 0.5, power: Math.max(0, Math.min(1, shot.power * (1 + rng.normal() * child.strength))) })
@@ -135,7 +136,7 @@ export function beside(hole: Hole): Spot {
     for (let k = 0; k < 16; k++) {
       // From the side the way comes in at, round.
       const [px, py] = hole.way.at(-2) ?? hole.tee
-      const a = Math.atan2(py - hole.cup[1], px - hole.cup[0]) + ((k % 2 === 0 ? 1 : -1) * Math.ceil(k / 2) * Math.PI) / 8
+      const a = toward(py - hole.cup[1], px - hole.cup[0]) + ((k % 2 === 0 ? 1 : -1) * Math.ceil(k / 2) * Math.PI) / 8
       const at: Spot = [hole.cup[0] + Math.cos(a) * far, hole.cup[1] + Math.sin(a) * far]
       const inside = hole.cells.some(([x, y, w, h]) => at[0] > x + R && at[0] < x + w - R && at[1] > y + R && at[1] < y + h - R)
       if (!inside || !clear(hole, at, hole.cup)) continue
@@ -152,7 +153,7 @@ export function beside(hole: Hole): Spot {
   }
   return best
 }
-export const straight = (hole: Hole, at: Spot): Shot => ({ angle: Math.atan2(hole.cup[1] - at[1], hole.cup[0] - at[0]), power: powerFor(size(hole.cup[0] - at[0], hole.cup[1] - at[1]) + 7) })
+export const straight = (hole: Hole, at: Spot): Shot => ({ angle: toward(hole.cup[1] - at[1], hole.cup[0] - at[0]), power: powerFor(size(hole.cup[0] - at[0], hole.cup[1] - at[1]) + 7) })
 
 /** Every way of hitting it, `turns` round by `powers` strong, and where each leaves it. */
 function* tries(hole: Hole, from: Spot, tick: number, turns: number, powers: number, ease: number, did: number): Generator<{ readonly shot: Stroke; readonly roll: Roll }> {
@@ -184,7 +185,7 @@ export const LINE_AFTER = 2
 export function wayOn(hole: Hole, from: Spot, did = 0): Shot {
   const { at, cup, lamp } = target(hole, from, did)
   const [dx, dy] = [at[0] - from[0], at[1] - from[1]]
-  return { angle: Math.atan2(dy, dx), power: powerFor(size(dx, dy) + (cup ? 7 : lamp ? 12 : 0)) }
+  return { angle: toward(dy, dx), power: powerFor(size(dx, dy) + (cup ? 7 : lamp ? 12 : 0)) }
 }
 
 export type Proof = readonly Stroke[]
@@ -226,6 +227,51 @@ export function proveQuickly(hole: Hole, times?: number): Proof | null {
     const next = on.next()
     if (next.done) return next.value
   }
+}
+/** What a careful child does here, many times over: the strokes of each try. It rests after each. */
+export function* carefully(hole: Hole, times = PAR_TRIES): Generator<void, readonly number[]> {
+  const took: number[] = []
+  for (let i = 0; i < times; i++) {
+    took.push(playHole(hole, CHILDREN.careful, hole.seed + 1000 + i, { most: 24 }).strokes.length)
+    yield
+  }
+  return took
+}
+export const PAR_TRIES = 30
+/** Made by a careful child about two times in three: neither a gift nor out of reach. Never under two. */
+const PAR_SHARE = 0.68
+export function parFrom(took: readonly number[]): number {
+  const share = (p: number) => took.filter((n) => n <= p).length / took.length
+  let best = 2
+  for (let p = 3; p <= 24; p++) if (Math.abs(share(p) - PAR_SHARE) < Math.abs(share(best) - PAR_SHARE)) best = p
+  return best
+}
+/** Whether these strokes, one after another, ever met a thing of this kind. A gate is met by going through it, too. */
+export function meets(hole: Hole, thing: Thing, strokes: readonly Stroke[]): boolean {
+  const kind = thing === "frog" ? "hop" : thing
+  let at = hole.tee
+  let did = 0
+  let met = false
+  for (const s of strokes) {
+    const roll = new Roll(hole, at, s, s.tick, 0, did)
+    while (!roll.done && !met) {
+      const [x, y] = [roll.x, roll.y]
+      roll.step((what) => {
+        if (what.kind === kind) met = true
+      })
+      if (thing === "gate" && roll.hop < 0 && hole.gates.some((g) => apart(g.at, [x, y, roll.x, roll.y]) === 0)) met = true
+    }
+    if (met) return true
+    did = roll.did
+    at = [roll.x, roll.y]
+  }
+  return false
+}
+/** How often a middling child meets it, on the way to the cup. */
+export function metBy(hole: Hole, thing: Thing, times: number): number {
+  let n = 0
+  for (let i = 0; i < times; i++) n += Number(meets(hole, thing, playHole(hole, CHILDREN.middling, i * 53 + 11).strokes))
+  return n / times
 }
 /** Whether these strokes, one after another, end in the cup. */
 export function replays(hole: Hole, proof: Proof): boolean {
