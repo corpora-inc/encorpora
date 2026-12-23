@@ -334,7 +334,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.beginPath()
     g.rect(-50, -50, view.w + 100, py(0) + 50)
     g.clip()
-    at(g, view, CHILD_X + Math.sin(empty * 40) * empty * 2, -crouch * 13 * big, () => drawChild(g, shape(), hat(), { back, after: threw < 0.22 ? 1 : 0, snowy: Math.min(1, s.snowy * 2), t: time, ball: s.packing && s.pile >= 1 ? RADIUS[size] * (1 + 0.08 * Math.sin(time * 9)) : 0, look: 1, blink: blinks(7) }), big)
+    at(g, view, CHILD_X + Math.sin(empty * 40) * empty * 2, -crouch * 9.5 * big, () => drawChild(g, shape(), hat(), { back, after: threw < 0.22 ? 1 : 0, snowy: Math.min(1, s.snowy * 2), t: time, ball: s.packing && s.pile >= 1 ? RADIUS[size] * (1 + 0.08 * Math.sin(time * 9)) : 0, look: 1, blink: blinks(7) }), big)
     g.restore()
     at(g, view, 15.5, 0, () => {
       drawWall(g, 15, 9, light)
@@ -372,7 +372,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
     // No snow in hand, no dots.
     if (s.packing && aim && s.pile >= 1 && s.over === null) drawDots(s, pilot ? aim : given(s, aim), size)
-    else if (keys && !keys.down && s.pile >= 1 && s.over === null) drawDots(s, given(s, keyThrow(s, keys)), 1)
+    else if (keys && !keys.down && !s.ducking && s.pile >= 1 && s.over === null) drawDots(s, given(s, keyThrow(s, keys)), 1)
     if (look) {
       const [x, y, r] = look.what === "sock" ? [42, 18, 10] : look.what === "bough" ? [SPOTS[1].x, SPOTS[1].y + BOUGH.up, 9] : [s.sled?.x ?? -50, RIDGE_Y + 5, 10]
       g.beginPath()
@@ -643,14 +643,23 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const text = arcade.settings.hostClock || arcade.clock.remaining === null ? "" : clockText(arcade.clock.remaining)
     if (left.textContent !== text) left.textContent = text
   }
-  /** Hits so far: a round pip for each of the child's, a square one for each of theirs, and the number. */
+  /** A row to fill: a place for each hit it takes, and as much of it full as there are. */
+  const shown = new Map<HTMLElement, number>()
+  const track = (n: number, of: number, more: boolean): HTMLElement => {
+    const el = h("i", { class: more ? "track more" : "track" }, h("i", { class: "full" }))
+    el.style.setProperty("--n", String(n))
+    el.style.setProperty("--of", String(of))
+    return el
+  }
+  /** Hits so far: a row for the child's and one for theirs, and the number. */
   function scored(): void {
     const s = round
     if (!s) return
     const row = (el: HTMLElement, n: number, art: Mark, who: string) => {
       el.setAttribute("role", "img")
       el.setAttribute("aria-label", `${who}: ${n} of ${s.setup.goal}`)
-      el.replaceChildren(mark(art, 20, INK), ...Array.from({ length: s.setup.goal }, (_, i) => h("i", { class: i < n ? "on" : "" })), h("b", { text: String(n) }), h("small", { text: `/${s.setup.goal}` }))
+      el.replaceChildren(mark(art, 20, INK), track(n, s.setup.goal, n > (shown.get(el) ?? 0)), h("b", { text: String(n) }), h("small", { text: `/${s.setup.goal}` }))
+      shown.set(el, n)
     }
     row(mine, s.score, "ball", "You")
     row(theirs, s.against, "mitt", "They")

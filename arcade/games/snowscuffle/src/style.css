@@ -201,28 +201,47 @@ body {
   color: #1f2a44;
   font-size: 16px;
 }
-.pips i {
+/* The child's row is round and green, theirs square and slanted: not told apart by colour alone. */
+.track {
+  position: relative;
   box-sizing: border-box;
-  /* In the column beside a small wide yard eleven of them have to be smaller. */
-  width: 11px;
+  width: 104px;
+  height: 14px;
   flex: 0 1 auto;
   min-width: 0;
-  aspect-ratio: 1;
-  border: 1.6px solid #1f2a44;
-  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #1f2a44;
+  border-radius: 8px;
+  background: #ffffff;
 }
-.pips.theirs i {
-  border-radius: 1px;
-  rotate: 45deg;
-  width: 9px;
-  margin: 0 1px;
+.track .full {
+  position: absolute;
+  inset: 0;
+  width: calc(100% * var(--n) / var(--of));
+  background: #2f8f6b;
+}
+.track.more .full {
+  animation: plop 340ms ease-out;
+}
+.track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to right, transparent 0 calc(100% / var(--of) - 1px), rgba(31, 42, 68, 0.45) calc(100% / var(--of) - 1px) calc(100% / var(--of)));
+}
+.theirs .track {
+  border-radius: 2px;
+}
+.theirs .track .full {
+  background: repeating-linear-gradient(115deg, #e2542f 0 4px, #f59a7e 4px 6px);
+}
+@keyframes plop {
+  0% {
+    filter: brightness(1.7);
+  }
 }
 .wide .pips {
-  gap: clamp(1px, 0.25vw, 3px);
   padding: 0 6px 0 3px;
-}
-.wide .pips.theirs i {
-  margin: 0;
 }
 /* How many fill the row. */
 .pips small,
@@ -235,21 +254,6 @@ body {
 .pips small,
 .pips b {
   flex: none;
-}
-.pips.mine i.on {
-  background: #2f8f6b;
-}
-.pips.theirs i.on {
-  background: #e2542f;
-}
-.pips i.on:last-of-type,
-.pips i.on:has(+ i:not(.on)) {
-  animation: plop 340ms ease-out;
-}
-@keyframes plop {
-  0% {
-    scale: 2.4;
-  }
 }
 .pips b {
   margin-left: 3px;

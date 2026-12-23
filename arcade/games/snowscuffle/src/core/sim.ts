@@ -18,7 +18,7 @@ export const HAND = { x: 15, y: 17 } as const
 export const CHILD_X = 13
 export const WALL = { x: 21, w: 4, h: 9 } as const
 /** Where the friend on the child's side throws from. */
-export const ALLY = { x: 1.5, y: 14, hand: { x: 5, y: 31 } } as const
+export const ALLY = { x: 4, y: 14, hand: { x: 7.5, y: 31 } } as const
 /** The three of a ball that opens: how much of its way across each keeps. */
 export const OPENS = [0.8, 1, 1.2] as const
 /** The bell rings then, if nobody has got there first: no round can stall. */

@@ -6,7 +6,7 @@ import type { Rect } from "../../../../parts/shell/index.ts"
 import type { View } from "./scene.ts"
 
 /** What of the yard is always in the frame: from here to there, and this high. */
-export const SEEN = { left: -4, right: 101, up: 62, down: 8 } as const
+export const SEEN = { left: -1, right: 104, up: 62, down: 8 } as const
 
 export function viewOf(area: Rect, w: number, h: number): View {
   const k = Math.min(area.w / (SEEN.right - SEEN.left), area.h / (SEEN.up + SEEN.down))
