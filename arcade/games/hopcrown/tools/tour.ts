@@ -45,7 +45,10 @@ try {
       await page.screenshot({ path: join(out, `${tag}-${name}.png`) })
     }
     const run = (f: (arg: never) => unknown, arg?: unknown) => game().evaluate(f, arg)
-    const click = (s: string) => game().click(s, { force: true })
+    const click = async (s: string) => {
+      await page.waitForTimeout(500)
+      await game().click(s, { force: true })
+    }
     const want = (n: string) => only === null || only.includes(n)
     const seed = async (save: SaveData) => {
       await hostDo(`seedSave(${JSON.stringify(save)})`)

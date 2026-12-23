@@ -28,6 +28,7 @@ import { drawCaptain, type Mood, STILL } from "./captains.ts"
 import { h, icon, living } from "./dom.ts"
 import { CALM, drawCrown, drawFrog, FROG_SKINS, type Skin, TOAD_SKINS } from "./frogs.ts"
 import { Fx } from "./fx.ts"
+import { endSeen, Guard, STUCK_SHOWN } from "./guard.ts"
 import { FEAT_ICONS, type IconName, svg } from "./icons.ts"
 import { type Insets, type Layout, computeLayout, type Rect } from "./layout.ts"
 import { paintBackdrop, paintLog, paintPad, reeds } from "./scenery.ts"
@@ -62,7 +63,7 @@ const SLICE = 4
 
 const SEEN_TAUGHT = 1
 /** Seconds the end is shown (who is stuck, and by what) before the frogs sing. */
-const WHY = 1.25
+const WHY = STUCK_SHOWN
 /** The picture for each turn of the river that has one. */
 const TWIST_PICTURE: Partial<Record<Bend["twist"], Picture>> = { rocks: "boulder", leaps: "leaps", dash: "dash", few: "little" }
 
@@ -77,6 +78,9 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   const g: CanvasRenderingContext2D = context
 
   const sound = Sound.of(arcade)
+  const guard = new Guard()
+  /** The end has been shown: a press may bring the card. */
+  const mayEnd = () => endSeen(clock - endedAt, match?.over?.why === "stuck")
   const seam = new Seam(arcade)
   const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
   const dice = new Rng(Date.now() % 1_000_000_007)
@@ -131,8 +135,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     (event) => {
       const b = event.target instanceof Element ? event.target.closest("button") : null
       if (!b || b.disabled || arcade.over || arcade.paused) return
-      // The card has only just come: this tap was meant for the pond.
-      if (event instanceof MouseEvent && event.detail > 0 && screen === "result" && performance.now() - cardAt < 350) {
+      // The screen has only just come: this press was meant for what was there before. (A script's own click is let by.)
+      if (event.isTrusted && !guard.takes(performance.now())) {
         event.stopImmediatePropagation()
         event.preventDefault()
         return
@@ -477,6 +481,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     closeSheet()
     seam.dropOffer()
     screen = "play"
+    guard.played()
     screenEl.replaceChildren()
     screenEl.hidden = true
     hud.hidden = false
@@ -922,7 +927,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   }
 
   function takeBack(): void {
-    if (screen !== "play" || ending) return
+    // The last move is made and written: there is nothing to take back.
+    if (screen !== "play" || ending || brought) return
     if (view.forked) {
       // Only the hop half made goes back: the turn is still the child's.
       if (view.busy) view.finish()
@@ -1037,8 +1043,6 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
 
   /** When the last game ended, on the loop's clock. */
   let endedAt = 0
-  /** When the card came up, and whether it came of itself. */
-  let cardAt = 0
   type Card = { words: string; line: string; why: { text: string; picture: Picture; lost: boolean } | null; haul: Haul; answer: OfferAnswer | null }
   let card: Card | null = null
 
@@ -1204,6 +1208,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   // ─── Screens ───────────────────────────────────────────────────────────────
 
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
+    guard.drawn(next, performance.now())
     screen = next
     screenEl.hidden = false
     screenEl.className = `screen ${next}`
@@ -1695,7 +1700,6 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     const shown = card
     const c = current
     if (!shown || !c || arcade.over) return
-    if (fresh) cardAt = performance.now()
     ending = false
     queue = []
     const still = !fresh || arcade.settings.reducedMotion
@@ -1804,6 +1808,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     if (arcade.over || arcade.paused) return
     if (event.pointerType === "mouse" && event.button !== 0) return
     if (screen === "home") {
+      if (!guard.takes(performance.now())) return
       title.poke()
       playNext()
       return
@@ -1812,7 +1817,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     // The song is over when the child says so.
     if (ending) {
       // A tap meant for the pond does not hide how it ended.
-      if (clock - endedAt > (match?.over?.why === "stuck" ? WHY : 0.6)) showCard(true)
+      if (mayEnd()) showCard(true)
       return
     }
     const r = canvas.getBoundingClientRect()
@@ -1847,7 +1852,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       if (onButton && go) return
       if (ending && go) {
         event.preventDefault()
-        showCard(true)
+        if (mayEnd()) showCard(true)
       } else if (!ending && view.key(event)) {
         event.preventDefault()
         idle = 0
@@ -1865,7 +1870,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       const primary = screenEl.querySelector<HTMLButtonElement>("button.primary, .moment-card")
       if (primary) {
         event.preventDefault()
-        primary.click()
+        if (guard.takes(performance.now())) primary.click()
       }
     }
   })

@@ -222,7 +222,11 @@ async function main(): Promise<void> {
       else t[name] = args[0]
     }, call)
     const call = (...parts: unknown[]) => hook(JSON.stringify(parts))
-    const click = (selector: string) => game().click(selector, { force: true })
+    const click = async (selector: string) => {
+      // A screen that has just come takes no press (src/game/guard.ts).
+      await page.waitForTimeout(500)
+      await game().click(selector, { force: true })
+    }
     const insets = (inset: Insets) =>
       game().evaluate((v: Insets) => {
         ;(globalThis as { hopcrownInsets?: Insets }).hopcrownInsets = v
@@ -253,9 +257,9 @@ async function main(): Promise<void> {
     /** Press it, and hear it. Returns the pond the sound belonged to. */
     const sounds = async (selector: string) => {
       const listen = () => game().evaluate(() => (globalThis as unknown as { hopcrownTest: { heard(): string[] } }).hopcrownTest.heard())
-      await page.waitForTimeout(80)
+      await page.waitForTimeout(500)
       await listen()
-      await click(selector)
+      await game().click(selector, { force: true })
       const heard = await listen()
       if (heard.length === 0) failures.push(`${selector} makes no sound`)
       await page.waitForTimeout(80)

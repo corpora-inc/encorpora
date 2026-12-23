@@ -85,6 +85,8 @@ export class Seam {
   /** Looks and switches chosen by hand since: only these stand over what the save holds. */
   private readonly chosen = new Set<"must" | "look" | Shelf>()
   private readonly loading: Promise<void>
+  /** One wait for the visit. */
+  private patience: Promise<void> | null = null
   private markLoaded: () => void = () => {}
   private dirty = false
   private draining: Promise<void> | null = null
@@ -157,7 +159,8 @@ export class Seam {
 
   /** When the save is here (or is not coming): nothing begins before. A host that takes very long is not waited for. */
   whenLoaded(): Promise<void> {
-    return Promise.race([this.loading, this.wait(LOAD_WAITS_MS)])
+    this.patience ??= Promise.race([this.loading, this.wait(LOAD_WAITS_MS)])
+    return this.patience
   }
 
   get isLoaded(): boolean {
