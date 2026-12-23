@@ -19,10 +19,12 @@ export type Facts = {
   readonly ducks: number
   readonly roof: number
   readonly gates: number
+  /** Lands run in for the first time ever. */
+  readonly newLands: number
   readonly pals: number
   readonly planes: number
 }
-export const noFacts = (animal: AnimalId = "fox"): Facts => ({ animal, metres: 0, stars: 0, streak: 0, folds: 0, smashes: 0, boings: 0, near: 0, hops: 0, ducks: 0, roof: 0, gates: 0, pals: 0, planes: 0 })
+export const noFacts = (animal: AnimalId = "fox"): Facts => ({ animal, metres: 0, stars: 0, streak: 0, folds: 0, smashes: 0, boings: 0, near: 0, hops: 0, ducks: 0, roof: 0, gates: 0, newLands: 0, pals: 0, planes: 0 })
 
 type Line = { readonly text: string; readonly when?: (f: Facts) => boolean }
 const line = (text: string, when?: (f: Facts) => boolean): Line => (when ? { text, when } : { text })
@@ -100,7 +102,7 @@ const LINES = {
     line("Over the hedges you went!", (f) => f.hops >= 3),
     line("Low under the arches!", (f) => f.ducks >= 3),
     line("Along the rooftops!", (f) => f.roof >= 25),
-    line("Into a new land!", (f) => f.gates === 1),
+    line("Into a new land!", (f) => f.newLands > 0),
     line("From land to land to land!", (f) => f.gates >= 2),
     line("You found a pal piece!", (f) => f.pals > 0),
   ],
@@ -115,7 +117,7 @@ const LINES = {
     line("Time’s up. The road will wait!"),
     line("Time’s up. Thanks for running!"),
     line("Time’s up. Fold up for now!"),
-    line("Time’s up. All safe and kept!"),
+    line("Time’s up. The wind drops!"),
     line("Time’s up. The lanterns stay lit!"),
     line("Time’s up. Goodbye, road!"),
     line("Time’s up. Rest a while!"),
@@ -138,20 +140,23 @@ export const allLines = (occasion: Occasion): readonly string[] => (LINES[occasi
 /** Lines that say what happened, among those that fit. */
 const telling = (occasion: Occasion, facts: Facts): readonly string[] => (LINES[occasion] as readonly Line[]).filter((l) => l.when !== undefined && l.when(facts)).map((l) => l.text)
 
-/** Says a line that fits, the longest unsaid first; two times in three one about what happened, when there is one. */
+/** Says a line that fits, none again until every other that fits has been said; two times in three one about what happened, when there is one unsaid. */
 export function createWords(random: () => number = Math.random): (occasion: Occasion, facts?: Facts) => string {
-  const said = new Map<string, number>()
+  const said = new Map<Occasion, Set<string>>()
   const last = new Map<Occasion, string>()
-  let n = 0
   return (occasion, facts = noFacts()) => {
+    const round = said.get(occasion) ?? new Set<string>()
+    said.set(occasion, round)
     const fits = linesFor(occasion, facts)
-    const about = occasion === "run" ? telling(occasion, facts).filter((l) => !said.has(`run:${l}`)) : []
-    const from = (about.length > 0 && random() < 0.67 ? about : fits).filter((l) => l !== last.get(occasion))
-    const age = (l: string) => said.get(`${occasion}:${l}`) ?? -1
-    const oldest = Math.min(...from.map(age))
-    const pick = from.filter((l) => age(l) === oldest)
-    const text = pick[Math.floor(random() * pick.length)] as string
-    said.set(`${occasion}:${text}`, n++)
+    let left = fits.filter((l) => !round.has(l))
+    if (left.length === 0) {
+      for (const l of fits) round.delete(l)
+      left = fits.filter((l) => l !== last.get(occasion))
+    }
+    const about = occasion === "run" ? telling(occasion, facts).filter((l) => left.includes(l)) : []
+    const from = about.length > 0 && random() < 0.67 ? about : left
+    const text = from[Math.floor(random() * from.length)] as string
+    round.add(text)
     last.set(occasion, text)
     return text
   }

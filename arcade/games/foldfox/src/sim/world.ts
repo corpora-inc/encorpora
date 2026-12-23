@@ -6,7 +6,9 @@ import {
   act,
   airTime,
   BLOCK_H,
+  gravity,
   HALF_D,
+  HEDGE_H,
   jumpSpeed,
   laneX,
   type Move,
@@ -80,6 +82,8 @@ export type WorldEvent =
   | { readonly type: "jump" }
   | { readonly type: "land"; readonly hard: boolean }
   | { readonly type: "slide" }
+  /** A slide asked for in the air: down at once, and a slide on landing. */
+  | { readonly type: "dive" }
   | { readonly type: "lane"; readonly dir: -1 | 1 }
   | { readonly type: "star"; readonly streak: number; readonly x: number; readonly y: number; readonly z: number; readonly pulled: boolean }
   | { readonly type: "power"; readonly kind: PowerKind; readonly x: number; readonly y: number; readonly z: number }
@@ -139,6 +143,8 @@ export const POWER_TIME: Record<Timed, number> = { plane: 6.5, boat: 8, hopper: 
 export const SPRING = 1.72
 /** Stars a smash or a boing shakes loose. */
 export const LOOSE = 2
+/** Seconds before the last moment a hedge can be jumped at: two slow frames. */
+const LAST = 0.06
 /** Seconds without a star that end a chain of them. */
 export const CHAIN = 1.1
 export const FLY_Y = 4.3
@@ -181,6 +187,8 @@ export class World {
   readonly multiplier: number
   readonly counts: RunCounts = emptyCounts()
   status: "running" | "crashed" = "running"
+  /** Somebody has made a move in it. */
+  moved = false
   /** The obstacle it crashed into. */
   crashedInto: Obstacle | null = null
   /** Seconds of play, unscaled by teaching. */
@@ -288,6 +296,7 @@ export class World {
   /** A move from the child. Held a moment if it cannot happen yet. */
   input(action: Action): void {
     if (this.status !== "running") return
+    this.moved = true
     if (this.folding) {
       this.fold(action)
       return
@@ -295,8 +304,36 @@ export class World {
     // The newest move wins: one still waiting never comes back to undo it. A step off the road's edge is not kept.
     this.buffered = null
     if (this.apply(action)) return
-    this.events.push({ type: "nudge", action })
+    // A jump in the air is kept a moment for the landing: it is answered then, or when the moment has gone.
     if (action === "jump") this.buffered = { action, until: this.time + BUFFER }
+    else this.events.push({ type: "nudge", action })
+  }
+
+  /**
+   * What a jump would do now, for a thumb that rests on the glass and may yet
+   * swipe. "good": it clears the hedge ahead, or a lesson asks for it. "last":
+   * a moment later it would not. null: nothing here to jump.
+   */
+  get jump(): "good" | "last" | null {
+    const r = this.runner
+    if (this.status !== "running" || this.folding || this.flyY !== null || this.held) return null
+    if (this.teaching) return this.teaching.move === "jump" ? "good" : null
+    if ((!r.grounded && r.coyote <= 0) || this.power.boat > 0) return null
+    const speed = this.speed
+    const g = gravity(speed)
+    const v = jumpSpeed(speed) * (this.power.hopper > 0 ? SPRING : 1)
+    const root = Math.sqrt(Math.max(0, v * v - 2 * g * Math.max(0, HEDGE_H - r.y)))
+    // Seconds from the jump until its feet are over a hedge, and until they are not.
+    const up = (v - root) / g
+    const down = (v + root) / g
+    for (const o of this.track.near(r.z, r.z + speed * down + 1)) {
+      if (o.kind !== "hedge" || o.broken || o.lane !== r.lane) continue
+      const d = o.z - (r.z + HALF_D)
+      if (d <= 0) continue
+      if (d <= speed * (up + LAST)) return "last"
+      return d + o.len + HALF_D * 2 <= speed * down ? "good" : null
+    }
+    return null
   }
 
   /** One swipe of a fold: the right one creases the paper, any other is a wobble. */
@@ -364,7 +401,7 @@ export class World {
       this.counts.lanes += 1
       this.events.push({ type: "lane", dir: action === "left" ? -1 : 1 })
     } else if (action === "jump") this.events.push({ type: "jump" })
-    else if (action === "slide") this.events.push(grounded ? { type: "slide" } : { type: "nudge", action })
+    else if (action === "slide") this.events.push({ type: grounded ? "slide" : "dive" })
     this.answerTeaching(action)
     return true
   }
@@ -387,7 +424,10 @@ export class World {
     this.track.extend(r.z + 160)
 
     if (this.buffered) {
-      if (this.time > this.buffered.until) this.buffered = null
+      if (this.time > this.buffered.until) {
+        this.events.push({ type: "nudge", action: this.buffered.action })
+        this.buffered = null
+      }
       else if (this.apply(this.buffered.action)) this.buffered = null
     }
     if (this.held) {

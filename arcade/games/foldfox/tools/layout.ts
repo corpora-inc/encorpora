@@ -2,6 +2,7 @@
 // Every screen fits every frame: a phone held either way, a tablet, a laptop.
 //
 //     node tools/layout.ts          (after npm run build)
+//     node tools/layout.ts --wide   the same, in a wide font: Linux runners'
 //
 // Mounts the built game in the development host, as AMP mounts it, in the
 // check's Chromium. Walks the screens a child sees (the title, the missions,
@@ -326,6 +327,15 @@ async function main(): Promise<void> {
 
     /** Measure the screen as it is now at every size. */
     const sweep = async (screen: string) => {
+      if (process.argv.includes("--wide")) {
+        await game().evaluate(() => {
+          if (document.getElementById("wide")) return
+          const style = document.createElement("style")
+          style.id = "wide"
+          style.textContent = "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }"
+          document.head.append(style)
+        })
+      }
       for (const [width, height, insets] of SIZES) {
         // The insets first, as a host sends them: the game lays itself out as the size arrives.
         await game().evaluate((i: Insets) => {
@@ -394,6 +404,11 @@ async function main(): Promise<void> {
     await page.waitForTimeout(300)
     await host$("pause()")
     await sweep("run, paused")
+    // Late in the longest run there is: six digits, and four of stars.
+    await game().evaluate(() => {
+      for (const [where, text] of [[".score-num", "155,000"], [".mult", "×31"], [".stars-num", "1,250"]] as const) (document.querySelector(where) as HTMLElement).textContent = text
+    })
+    await sweep("run, long score")
     await host$("resume()")
     await runTo(".screen.revive .carry")
     await host$("pause()")
@@ -445,6 +460,30 @@ async function main(): Promise<void> {
     await page.waitForTimeout(700)
     await sweep("results, one prize")
 
+    // A child who comes back to many at once, with the gift on the card too: one row of them, the widest names first, and the rest on the cards after.
+    const lands = ["land:5", "land:6", "land:7"]
+    const many = [...lands, ...three, "papers:marble", "papers:stripes", "animals:raccoon", "animals:penguin", "trails:snow", "trails:bubbles", "pals:dragonlet", "form:hopper"]
+    const [wideW, wideH] = SIZES[1] as readonly [number, number, Insets]
+    for (const [n, word, rank] of [[5, "five", false], [6, "six", true], [8, "eight", false], [14, "fourteen", true]] as const) {
+      const tell = many.slice(0, n)
+      // With a rank won by the same run: a tile of its own.
+      const missions = rank ? [{ k: "runs", t: 3, p: 2 }, { k: "stars", t: 900, p: 10 }, { k: "folds", t: 9, p: 1 }] : []
+      await seed({ ...won, done: rank ? 5 : 3, got: [...new Set([...got, ...tell])], tell, fresh: [], missions })
+      await game().click(".screen.title .play")
+      await runTo(".screen.revive .done")
+      await page.waitForTimeout(700)
+      // Four tiles fit all but the narrowest phones: won on a wider one, and turned to every size after.
+      await page.setViewportSize({ width: wideW, height: wideH })
+      await page.waitForTimeout(250)
+      await game().click(".screen.revive .done")
+      await game().waitForSelector(".result-card .prizes")
+      await game().waitForSelector(".result-card .offer")
+      await page.waitForTimeout(700)
+      const tiles = await game().evaluate(() => document.querySelectorAll(".result-card .prize").length)
+      if (tiles !== 4) failures.push(`results, ${word} prizes: ${tiles} tiles`)
+      await sweep(`results, ${word} prizes`)
+    }
+
     // The fullest save there is, page by page, and every animal in one dark paper.
     await seed({ ...fullSave(), rank: 30, runs: 300, pals: 900, folds: 900, tell: [], look: { a: "fox", p: "galaxy", t: "comet", l: "kit" } })
     await page.waitForTimeout(400)
@@ -474,6 +513,14 @@ async function main(): Promise<void> {
     await host$("timeUp()")
     await game().waitForSelector(".end-card")
     await sweep("end, prizes")
+
+    await seed({ ...won, got: [...new Set([...got, ...many])], tell: many, fresh: [] })
+    await game().click(".screen.title .play")
+    await game().waitForSelector(".hud:not([hidden])")
+    await page.waitForTimeout(1500)
+    await host$("timeUp()")
+    await game().waitForSelector(".end-card")
+    await sweep("end, fourteen prizes")
   } finally {
     await browser.close()
     await host.close()

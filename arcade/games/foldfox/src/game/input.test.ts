@@ -17,20 +17,24 @@ function hand(width = 390, height = 844) {
   ;(globalThis as { window?: unknown }).window = { innerWidth: width, innerHeight: height, addEventListener: (type: string, f: Handler) => (keys[type] = f) }
   const target = { addEventListener: (type: string, f: Handler) => (on[type] = f), setPointerCapture: () => {} }
   const sent: Action[] = []
+  const holds: number[] = []
   let now = 1000
-  let waiting: { run: () => void; at: number }[] = []
-  const later = (run: () => void, ms: number) => void waiting.push({ run, at: now + ms })
-  /** Time passes, and what was to happen in it happens. */
+  /** What a jump would do now, for the thumb that rests. */
+  const ahead: { jump: "good" | "last" | null } = { jump: null }
+  /** Time passes, a frame of the game at a time. */
   const pass = (ms: number) => {
-    now += ms
-    const due = waiting.filter((w) => w.at <= now)
-    waiting = waiting.filter((w) => w.at > now)
-    for (const w of due) w.run()
+    const end = now + ms
+    while (now < end) {
+      now = Math.min(end, now + 1000 / 60)
+      controls.step()
+    }
   }
-  createControls(target as unknown as HTMLElement, () => true, (action) => sent.push(action), () => now, later)
+  const controls = createControls(target as unknown as HTMLElement, () => true, (action) => sent.push(action), () => now, () => ahead.jump, () => holds.push(now))
   const at = (type: string, x: number, y: number) => on[type]?.({ pointerId: 1, pointerType: "touch", button: 0, clientX: x, clientY: y })
   return {
     sent,
+    holds,
+    ahead,
     down: (x = 180, y = 500) => at("pointerdown", x, y),
     up: (x: number, y: number) => at("pointerup", x, y),
     /** Move from one place to another over `ms`, easing out. */
@@ -154,12 +158,13 @@ test("keys: one press is one move, and holding a key is not two", () => {
   assert.deepEqual(f.sent, ["left", "right", "jump", "slide"])
 })
 
-test("a press of any length is one jump, and a slow one does not wait for the finger to lift", () => {
+test("a press of any length is one jump when it is lifted, and a slow one is seen before that", () => {
   for (const ms of [30, 60, 100, 170, 200, 350, 400, 600, 1000, 3000]) {
     const f = hand()
     f.down()
     f.wait(ms)
-    if (ms >= 200) assert.deepEqual(f.sent, ["jump"], `${ms} ms, still down`)
+    assert.deepEqual(f.sent, [], "it may yet be a swipe")
+    assert.equal(f.holds.length, ms >= 200 ? 1 : 0, `${ms} ms: wound up`)
     f.up(180, 500)
     f.wait(500)
     assert.deepEqual(f.sent, ["jump"], `${ms} ms`)
@@ -172,11 +177,59 @@ test("a press of any length is one jump, and a slow one does not wait for the fi
   assert.deepEqual(f.sent, ["jump"])
 })
 
-test("a press held, and then a swipe: the jump, and the one move", () => {
+test("a thumb that rests before it swipes makes the one move, and no jump", () => {
+  for (const rest of [100, 180, 260, 600, 2000]) {
+    for (const [action, dx, dy] of WAYS) {
+      const f = hand()
+      f.down()
+      f.wait(rest)
+      f.move(180, 500, 180 + dx * 100, 500 + dy * 100, 120)
+      f.up(180 + dx * 100, 500 + dy * 100)
+      f.wait(400)
+      assert.deepEqual(f.sent, [action], `${rest} ms, then ${action}`)
+    }
+  }
+})
+
+test("a still thumb with a hedge ahead jumps at the time a slow press always did, or at the last moment, and once", () => {
   const f = hand()
+  f.ahead.jump = "good"
   f.down()
-  f.wait(260)
-  f.move(180, 500, 280, 500, 120)
-  f.up(280, 500)
-  assert.deepEqual(f.sent, ["jump", "right"])
+  f.wait(160)
+  assert.deepEqual(f.sent, [])
+  f.wait(40)
+  assert.deepEqual(f.sent, ["jump"], "before it is lifted")
+  f.wait(4000)
+  f.ahead.jump = "last"
+  f.wait(4000)
+  f.up(180, 500)
+  assert.deepEqual(f.sent, ["jump"], "one press, one jump, however long and whatever comes")
+  // It rested before the hedge came: the last moment to clear it is taken.
+  const late = hand()
+  late.down()
+  late.wait(130)
+  late.ahead.jump = "last"
+  late.wait(20)
+  assert.deepEqual(late.sent, ["jump"])
+  // A thumb that trembles rests too.
+  const shaky = hand()
+  shaky.ahead.jump = "good"
+  shaky.down()
+  shaky.move(180, 500, 184, 502, 210)
+  assert.deepEqual(shaky.sent, ["jump"])
+})
+
+test("a swipe under way with a hedge ahead is its own move, and no jump comes before it", () => {
+  for (const ahead of ["good", "last"] as const) {
+    for (const [action, dx, dy] of WAYS) {
+      for (const ms of [50, 90, 160, 280, 450]) {
+        const f = hand()
+        f.ahead.jump = ahead
+        f.down()
+        f.move(180, 500, 180 + dx * 90, 500 + dy * 90, ms)
+        f.up(180 + dx * 90, 500 + dy * 90)
+        assert.deepEqual(f.sent, [action], `${ahead}, ${action} in ${ms} ms`)
+      }
+    }
+  }
 })

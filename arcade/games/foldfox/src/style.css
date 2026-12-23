@@ -768,8 +768,6 @@ button:focus-visible {
   min-height: 26px;
   object-fit: contain;
 }
-/* A long name takes a second line before it leaves its tile: "Little dragon" is 95 px in a Linux
-   font and a tile is 93 px on the narrowest phone. The picture above it gives up the room. */
 .swatch-name {
   flex: none;
   max-width: 100%;
@@ -1194,6 +1192,9 @@ button:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  /* When the numbers are long the stars go below the score, never off the screen. */
+  flex-wrap: wrap;
+  gap: 4px 8px;
   pointer-events: none;
   font-weight: 900;
   color: #ffffff;
@@ -2039,6 +2040,48 @@ button:focus-visible {
   text-align: center;
   white-space: nowrap;
 }
+/* One row on a run's card: a long name takes two lines, and the row never does. */
+.result-card .prizes {
+  flex-wrap: nowrap;
+}
+.result-card .prize {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 96px;
+  padding-inline: 2px;
+}
+/* The name takes the lines it needs, and the picture has what is left of its tile. */
+.result-card .prize-name {
+  flex: none;
+  white-space: normal;
+}
+.result-card .prize canvas,
+.result-card .prize .prize-rank,
+.result-card .prize .paper-chip,
+.result-card .prize .trail-chip {
+  flex-shrink: 1;
+  min-height: 0;
+}
+.result-card .prize canvas {
+  object-fit: contain;
+}
+@media (max-width: 380px) and (min-height: 461px) {
+  .result-card .prize {
+    height: 82px;
+    padding: 3px 2px;
+  }
+  .result-card .prize canvas,
+  .result-card .prize-rank {
+    width: 40px;
+    height: 40px;
+  }
+  .result-card .prize .paper-chip,
+  .result-card .prize .trail-chip {
+    width: 32px;
+    height: 32px;
+    margin: 4px 0;
+  }
+}
 .prize-rank {
   display: grid;
   place-items: center;
@@ -2144,18 +2187,29 @@ button:focus-visible {
     width: min(100%, 520px);
     gap: 3px;
   }
-  /* The goal alone on a short tile; the price is one tap or one turn of the screen away. */
+  /* The goal alone on a short tile. */
   .swatch .price {
     display: none;
   }
+  /* One the points can buy now: its price over its goal, in the place of its name. */
   .swatch.shop.sale .price {
     display: inline-flex;
   }
-  .swatch.shop.sale .earn {
+  .swatch.shop.sale .swatch-name {
     display: none;
+  }
+  .swatch.shop.sale .deal {
+    flex-direction: column;
+    gap: 0;
   }
 }
 @media (max-width: 380px) and (min-height: 461px) {
+  .hud-score {
+    font-size: 26px;
+  }
+  .hud-stars {
+    font-size: 22px;
+  }
   /* Three across a small phone: the price over the goal, each on its own line. */
   .deal {
     flex-direction: column;
@@ -2176,4 +2230,33 @@ button:focus-visible {
 }
 .paper-chip.comic {
   background: linear-gradient(-28deg, transparent 44%, #2b6fe0 45% 52%, transparent 53%), radial-gradient(circle, #ff5a4a 0 2.6px, transparent 3px) 0 0 / 9px 9px, #ffd84a;
+}
+.paper-chip.picnic {
+  background: linear-gradient(90deg, rgba(226, 60, 72, 0.5) 50%, transparent 50%) 0 0 / 14px 14px, linear-gradient(rgba(226, 60, 72, 0.5) 50%, transparent 50%) 0 0 / 14px 14px, #fff4ea;
+}
+.paper-chip.waves {
+  background: radial-gradient(circle at 50% 100%, #1f8fa8 0 3px, #bdeef5 3.5px 5px, #1f8fa8 5.5px 7px, #e8fbff 7.5px 9px, transparent 9.5px) 0 0 / 18px 10px, #1f8fa8;
+}
+.paper-chip.aurora {
+  background: linear-gradient(170deg, transparent 18%, #5affbe 26% 34%, transparent 42% 46%, #78c8ff 54% 60%, transparent 66% 70%, #d282ff 78% 84%, transparent 92%), #123a4a;
+}
+.earn .gift-icon.tiny {
+  box-sizing: border-box;
+  border-width: 1.5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent 3.5px, var(--sun) 3.5px 6.5px, transparent 6.5px), linear-gradient(transparent 3.5px, var(--sun) 3.5px 5.5px, transparent 5.5px), var(--rose);
+}
+.paper-chip.pebbles {
+  background: radial-gradient(ellipse 6px 4px at 30% 28%, #e2725b 96%, transparent), radial-gradient(ellipse 5px 4px at 70% 24%, #4a7c86 96%, transparent), radial-gradient(ellipse 5px 4px at 50% 52%, #e9b44c 96%, transparent), radial-gradient(ellipse 5px 4px at 24% 74%, #7a9e7e 96%, transparent), radial-gradient(ellipse 6px 4px at 74% 76%, #8a6f9e 96%, transparent), #f3ead9;
+}
+.paper-chip.window {
+  background: conic-gradient(from 45deg, #9b5de5 0 23%, #2a2f45 0 25%, #3f8fd2 0 48%, #2a2f45 0 50%, #14b1ab 0 73%, #2a2f45 0 75%, #e8505b 0 86%, #2a2f45 0 88%, #f9d56e 0 98%, #2a2f45 0) 0 0 / 22px 22px;
+}
+@media (max-height: 460px) {
+  .result-card .prize {
+    gap: 0;
+  }
+  .result-card .prize-name {
+    line-height: 11px;
+  }
 }
