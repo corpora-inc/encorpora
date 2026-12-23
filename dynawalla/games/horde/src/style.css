@@ -1118,6 +1118,11 @@
 }
 .hz-root[data-hz-host="arcade"] .hz-overbtns { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
 
+/* The first picture: dark water, then the sea comes up out of it. */
+.hz-root[data-hz-host="arcade"] { background: linear-gradient(#0a4a62, #052236); }
+.hz-root[data-hz-host="arcade"] .hz-canvas { transition: opacity 360ms ease-out; }
+.hz-root.hz-settling .hz-canvas { opacity: 0; }
+
 /* ---- the title: the sea itself, alive, with the name over it ---- */
 .hz-root.hz-attitle .hz-hud { display: none; }
 .hz-modal.hz-tapstart {

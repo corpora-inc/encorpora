@@ -65,6 +65,8 @@ const PILOT_HARM = 6
 const CARD_GUARD_SECONDS = 0.4
 /** The longest a first dive waits for the save. */
 const SAVE_WAIT_SECONDS = 5
+/** The longest the first picture stays dark while its look is chosen. */
+const SETTLE_SECONDS = 1.2
 
 /**
  * The arcade's runs, against Dynawalla's. A child there has five to twenty
@@ -195,6 +197,8 @@ export class Game {
   private loaded = false
   /** DIVE was pressed before it did. */
   private eager = false
+  /** The sea is still dark, while the governor sees what this device can draw. */
+  private settling = false
   /** When the diver fell, on the game's clock. */
   private fellAt = 0
   /** What time-up said, for the card that follows to say again. */
@@ -361,6 +365,10 @@ export class Game {
     this.canvas = document.createElement("canvas")
     this.canvas.className = "hz-canvas"
     root.appendChild(this.canvas)
+    if (play) {
+      this.settling = true
+      root.classList.add("hz-settling")
+    }
 
     const name: TierName = detectTier()
     this.T = tier(name)
@@ -682,6 +690,7 @@ export class Game {
     // One frame at a time: the next begins when the last is on the screen, so
     // `frame` is what drawing really costs, and a pause never waits for a queue.
     if (this.play && this.r.busy()) return
+    const began = performance.now()
 
     let frame = (now - this.lastT) / 1000
     this.lastT = now
@@ -707,8 +716,14 @@ export class Game {
     // child sees: a device that cannot hold it steps down there, before the
     // first dive. Menus and level-ups pause the swarm and are not judged.
     if (this.mode === "play" || this.mode === "title") {
-      const t = this.gov.sample(this.play ? took : frameMs)
+      const t = this.play ? this.gov.sample(took, this.r.work) : this.gov.sample(frameMs)
       if (t) this.retier(t)
+    }
+    // The first picture comes up out of the dark once its look is chosen, so no
+    // child sees a plain sea change into a rich one.
+    if (this.settling && (this.gov.settled || this.wallT > SETTLE_SECONDS)) {
+      this.settling = false
+      this.root.classList.remove("hz-settling")
     }
 
     this.wallT += frame
@@ -767,7 +782,7 @@ export class Game {
 
     this.tellMood()
     this.draw(frame)
-    if (this.play) this.r.send()
+    if (this.play) this.r.send(began)
   }
 
   /** How far the escalation clock has run: the run's time, at the host's pace. */
