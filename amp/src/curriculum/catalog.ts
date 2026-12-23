@@ -1057,7 +1057,7 @@ const skillTitles: Record<string, string> = {
   "complementary-trigonometry": "Sine and cosine of complementary angles",
   "trigonometric-area": "Area from two sides and the included angle",
   "triangle-law-proofs": "Deriving the laws of sines and cosines",
-  "event-sets": "Unions, intersections, and complements",
+  "event-sets": "Unions, intersections, and complements of events",
   "probability-addition": "The addition rule for probability",
   "probability-multiplication": "The multiplication rule for probability",
   "permutations-combinations": "Permutations and combinations",
