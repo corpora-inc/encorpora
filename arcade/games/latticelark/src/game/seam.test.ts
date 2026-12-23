@@ -3,10 +3,11 @@
 // points and problems.
 
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
-import { GIFT_ORDER, SKUS } from "../catalog.ts"
+import { GIFT_ORDER, ITEMS, SKUS } from "../catalog.ts"
 import type { Kind } from "../core/bank.ts"
 import { Play } from "../core/play.ts"
 import { deal } from "../core/scramble.ts"
@@ -681,4 +682,43 @@ test("every puzzle that waits can be reached, and with sixteen the child is aske
   }
   assert.equal(seam.allWaiting().length, 16)
   await seam.settled()
+})
+
+/** Saves written by the game as it was before the visitors were counted anew, by its own code: `tools/live.json`. */
+const live = JSON.parse(readFileSync(new URL("../../tools/live.json", import.meta.url), "utf8")) as { saves: { seeds: number; visitors: string[]; save: SaveData }[] }
+test("whoever lives in the garden stays: every visitor of a kept save is there when it is opened, and after that whatever the seeds say", async () => {
+  assert.deepEqual(live.saves.map((s) => s.seeds), [30, 46, 100, 174, 300])
+  for (const { seeds, visitors, save } of live.saves) {
+    const fake = fakeArcade()
+    fake.answers.load.push({ ok: true, save: { data: save as unknown as Json, revision: 4 } })
+    const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), salt: 7 })
+    await seam.load()
+    const here = () => ITEMS.filter((i) => i.shelf === "visitor" && seam.has(i)).map((i) => i.id)
+    for (const id of visitors) assert.ok(here().includes(id), `${id}, at ${seeds} seeds`)
+    assert.deepEqual([seam.save.seeds, seam.save.wins], [save.seeds, save.wins])
+    const met = here()
+    seam.save.seeds = 0
+    seam.save.met = { date: "", n: 0 }
+    assert.deepEqual(here(), met, "met once, met for good")
+    await seam.store()
+    assert.deepEqual(readSave(JSON.parse(JSON.stringify(lastStored(fake.of)))).guests, seam.save.guests)
+  }
+})
+
+test("any finished one of today's marks its day, with whatever help, and never twice", async () => {
+  for (const seconds of [1, 900]) {
+    const seam = new Seam(fakeArcade().arcade, { wait: () => Promise.resolve(), salt: 7 })
+    await seam.load()
+    const d = dailyPuzzle(today(), slotOf(4))
+    for (const again of [false, true]) {
+      const play = new Play(d.shape, d.givens, d.solution)
+      for (let h = play.hint(); h && !play.won; h = play.hint()) play.follow(h)
+      play.seconds = seconds
+      const r = seam.win("d4", d.kind, today(), play, 1)
+      assert.equal(r.firstToday, !again)
+      assert.equal(r.clover > 0, seconds === 1)
+    }
+    assert.deepEqual([seam.save.daily.days, seam.save.daily.done, seam.save.wins["day"]], [1, 1, 1])
+    assert.equal(seam.save.daily.months[today().slice(0, 7)], 1 << (Number(today().slice(8)) - 1))
+  }
 })

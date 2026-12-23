@@ -75,7 +75,9 @@ export type SaveData = {
   toEgg: number
   /** Days of play on which a visitor called, and the last of them. */
   met: { date: string; n: number }
-  /** Clovers, by kind of puzzle: boards finished with a great deal of help. */
+  /** Everyone who has come to live in the garden. Whatever is changed later, they stay. */
+  guests: string[]
+  /** Clovers, by kind of puzzle: boards tapped through, by hints or by trying keys. */
   clover: Record<string, number>
   /** The last day on which such a board grew its bed. */
   shared: string
@@ -109,6 +111,7 @@ export const emptySave = (salt = 0): SaveData => ({
   unnamed: [],
   toEgg: 0,
   met: { date: "", n: 0 },
+  guests: [],
   clover: {},
   shared: "",
   ease: { size: 4, n: 0 },
@@ -174,6 +177,7 @@ export function readSave(data: unknown): SaveData {
   save.toEgg = int(d["toEgg"], 1000)
   const met = obj(d["met"])
   save.met = { date: day(met["date"]), n: int(met["n"], 9999) }
+  save.guests = words(d["guests"])
   const clover = obj(d["clover"])
   for (const p of PLANTS) if (int(clover[p.key]) > 0) save.clover[p.key] = int(clover[p.key], 1e6)
   save.shared = day(d["shared"])
@@ -203,6 +207,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.seen = mine.seen | theirs.seen
   out.unnamed = [...new Set([...mine.unnamed, ...theirs.unnamed])]
   out.toEgg = Math.max(mine.toEgg, theirs.toEgg)
+  out.guests = [...new Set([...mine.guests, ...theirs.guests])]
   out.clover = {}
   for (const key of new Set([...Object.keys(mine.clover), ...Object.keys(theirs.clover)])) out.clover[key] = Math.max(mine.clover[key] ?? 0, theirs.clover[key] ?? 0)
   out.shared = mine.shared > theirs.shared ? mine.shared : theirs.shared
@@ -252,37 +257,55 @@ export function leaned(save: SaveData, helped: number, squares: number): void {
 /** How many squares the bird plants before the start of the next puzzle, of `open` empty ones. */
 export const plantedFor = (save: SaveData, open: number): number => (save.lean < 2 ? 0 : Math.round(open * 0.14 * (save.lean - 1)))
 
-/** What a win brings in seeds: more for a larger and a deeper puzzle, by the share of the squares the child found. Any other finished board brings a clover (`plantClover`). */
-export const paid = (kind: Kind, play: Pick<Play, "helped" | "own" | "theirs">, daily: boolean): number => (play.theirs ? Math.max(1, Math.round(seedsFor(kind, play.helped === 0, daily) * play.own)) : 0)
+/** The share of a win's seeds that are the child's: all, where the bird told nothing; and at least one seed always. */
+export const shareOf = (play: Pick<Play, "helped" | "own">): number => (play.helped > 0 ? play.own : 1)
+/** What a board brings in seeds. One that was only tapped through brings a clover instead (`plantClover`). */
+export const paid = (kind: Kind, play: Pick<Play, "helped" | "own" | "worked">, daily: boolean): number => (play.worked ? Math.max(1, Math.round(seedsFor(kind, play.helped === 0, daily) * shareOf(play))) : 0)
 
 /** Seconds a square, by size, under which a board went quickly. */
 export const QUICK: Readonly<Record<Size, number>> = { 4: 6, 6: 6, 9: 10 }
 /** This much ease, and Next leads on. */
 export const EASY = 4
 /** After a win: how easily this size goes. A clean board (no help, nothing wrong) is one, a quick clean one two. A slip or two changes nothing; a board that was hard work begins the count again, and so does having been led on. */
-export function eased(save: SaveData, kind: Kind, play: Pick<Play, "helped" | "wrongs" | "seconds" | "open" | "planted" | "own">): void {
+export function eased(save: SaveData, kind: Kind, play: Pick<Play, "helped" | "wrongs" | "seconds" | "open" | "planted" | "firstTry">): void {
   const so = save.ease.size === kind.size && save.ease.n < EASY ? save.ease.n : 0
-  const clean = play.helped === 0 && play.wrongs === 0 && play.planted === 0 && play.own === 1
+  const clean = play.helped === 0 && play.wrongs === 0 && play.planted === 0 && play.firstTry === 1
   const quick = play.seconds <= QUICK[kind.size] * play.open
   const hard = play.helped >= 3 || play.wrongs >= 3 || play.planted > 0
   save.ease = { size: kind.size, n: hard ? 0 : so + (clean ? (quick ? 2 : 1) : 0) }
 }
 
 /**
- * A board finished with most of it found by the bird, or by trying keys. It
- * always leaves something to see and keep: a clover in that kind's bed. The
- * first such board of a day of play grows the bed as well, and brings a seed;
- * so a child who needs a great deal of help has a garden that grows every day,
- * and doing it over and over is worth no more than a row of clovers.
+ * A board that was tapped through, by hints or by trying keys, faster than it
+ * could be looked at. It leaves something to see and keep all the same: a clover
+ * in that kind's bed. The first such board of a day of play grows the bed as
+ * well, and brings a seed; doing it over and over is worth no more than a row
+ * of clovers. One of today's marks its day, as any finished one does.
  */
-export function plantClover(save: SaveData, kind: Kind, date: string): { readonly grew: boolean } {
+export function plantClover(save: SaveData, kind: Kind, date: string, daily = ""): { readonly grew: boolean; readonly firstToday: boolean } {
+  const firstToday = markDay(save, kind, daily)
   const key = kindKey(kind)
   save.clover[key] = (save.clover[key] ?? 0) + 1
-  if (save.shared === date) return { grew: false }
+  if (save.shared === date) return { grew: false, firstToday }
   save.shared = date
   save.wins[key] = winsOf(save, key) + 1
   save.seeds += 1
-  return { grew: true }
+  return { grew: true, firstToday }
+}
+
+/** One of today's is finished: its flower on the calendar, and the day counted once. True for the first of the day. */
+function markDay(save: SaveData, kind: Kind, date: string): boolean {
+  if (!date) return false
+  const first = save.daily.date !== date
+  if (first) {
+    save.daily = { date, done: 0, days: save.daily.days + 1, months: { ...save.daily.months } }
+    save.wins[DAY_PLANT] = winsOf(save, DAY_PLANT) + 1
+    const month = date.slice(0, 7)
+    save.daily.months[month] = (save.daily.months[month] ?? 0) | (1 << (Number(date.slice(8)) - 1))
+    for (const m of Object.keys(save.daily.months).sort().slice(0, -3)) delete save.daily.months[m]
+  }
+  save.daily.done |= 1 << SIZES.indexOf(kind.size)
+  return first
 }
 
 export type Won = { readonly seeds: number; readonly wins: number; readonly firstToday: boolean }
@@ -296,19 +319,7 @@ export function recordWin(save: SaveData, kind: Kind, solo: boolean, date: strin
   const again = date !== "" && save.daily.date === date && (save.daily.done & (1 << SIZES.indexOf(kind.size))) !== 0
   const seeds = Math.max(1, Math.round(seedsFor(kind, solo, date !== "" && !again) * own))
   save.seeds += seeds
-  let firstToday = false
-  if (date) {
-    const bitOf = 1 << SIZES.indexOf(kind.size)
-    if (save.daily.date !== date) {
-      firstToday = true
-      save.daily = { date, done: 0, days: save.daily.days + 1, months: { ...save.daily.months } }
-      save.wins[DAY_PLANT] = winsOf(save, DAY_PLANT) + 1
-      const month = date.slice(0, 7)
-      save.daily.months[month] = (save.daily.months[month] ?? 0) | (1 << (Number(date.slice(8)) - 1))
-      for (const m of Object.keys(save.daily.months).sort().slice(0, -3)) delete save.daily.months[m]
-    }
-    save.daily.done |= bitOf
-  }
+  const firstToday = markDay(save, kind, date)
   return { seeds, wins: save.wins[key] as number, firstToday }
 }
 

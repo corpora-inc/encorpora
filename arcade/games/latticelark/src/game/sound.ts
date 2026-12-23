@@ -18,7 +18,7 @@ type States = keyof typeof SCORE.states & string
 type Cues = keyof typeof SCORE.cues & string
 type Sounds = keyof typeof SCORE.sounds & string
 /** The score, playing: what this file asks of it. */
-export type Band = Pick<Music<States, Cues, Sounds>, "to" | "set" | "cue" | "sound" | "stop">
+export type Band = Pick<Music<States, Cues, Sounds>, "to" | "set" | "cue" | "sound" | "stop" | "dispose">
 
 /** One step of the score, in seconds: the bird sings on the music's own grid. */
 export const STEP = 0.25
@@ -65,7 +65,8 @@ export class Sound {
     if (garden === this.garden) return
     this.garden = garden
     if (!this.band || this.score.mood === "end") return
-    this.band.stop()
+    // Stopped, and let go: its sounds and its player with it.
+    this.band.dispose()
     this.band = this.make(garden)
     this.go(this.score.mood)
   }

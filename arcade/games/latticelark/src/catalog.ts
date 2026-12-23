@@ -70,7 +70,7 @@ export const nearness = (save: SaveData, earn: Earn): number => {
   return Math.min(1, have / need)
 }
 
-export const has = (save: SaveData, i: Item, owned: ReadonlySet<string>): boolean => earned(save, i.earn) || save.gifts.includes(itemKey(i)) || (i.sku !== null && owned.has(i.sku))
+export const has = (save: SaveData, i: Item, owned: ReadonlySet<string>): boolean => earned(save, i.earn) || (i.shelf === "visitor" && save.guests.includes(i.id)) || save.gifts.includes(itemKey(i)) || (i.sku !== null && owned.has(i.sku))
 export const haveKeys = (save: SaveData, owned: ReadonlySet<string>): Set<string> => new Set(ITEMS.filter((i) => has(save, i, owned)).map(itemKey))
 
 export function nextGift(save: SaveData, owned: ReadonlySet<string>): Item | null {

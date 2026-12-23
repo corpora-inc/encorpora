@@ -42,16 +42,18 @@ export const LEANING: readonly Solver[] = [
 export type Played = { readonly won: boolean; readonly hints: number; readonly seconds: number; readonly slips: number; readonly play: Play }
 
 /** One puzzle, played to its end (or for an hour of looking, which no test allows to happen). */
-export function playOut(child: Solver, kind: Kind, turn: number, seed: number, planted = 0): Played {
+export function playOut(child: Solver, kind: Kind, turn: number, seed: number, planted = 0, notes = false): Played {
   const d = deal(kind, turn, seed)
   const p = new Play(d.shape, d.givens, d.solution)
   p.plant(toPlant(d, planted))
-  return playOn(child, kind, p, new Rng(seed), 3600 * 3)
+  if (notes) p.fillNotes()
+  return playOn(child, kind, p, new Rng(seed), 3600 * 3, notes)
 }
 
 /** A board as it stands, played on for so many seconds or until it is won. */
-export function playOn(child: Solver, kind: Kind, p: Play, rng: Rng, most: number): Played {
+export function playOn(child: Solver, kind: Kind, p: Play, rng: Rng, most: number, notes = false): Played {
   const look = child.look[kind.size] as number
+  const before = p.seconds
   let seconds = 0
   let vain = 0
   let slips = 0
@@ -59,11 +61,12 @@ export function playOn(child: Solver, kind: Kind, p: Play, rng: Rng, most: numbe
   let hints = 0
   while (!p.won && seconds < most) {
     seconds += look
+    p.seconds = before + seconds
     // Twins are plain to see: they are marked.
     const twins = p.clashes().flatMap((yes, c) => (yes && !p.isGiven(c) && p.val[c] !== 0 ? [c] : []))
     if (twins.length > 0 && rng.next() < 0.6) {
       const wrong = twins.find((c) => p.val[c] !== p.solution[c]) ?? (twins[0] as number)
-      p.erase(rng.next() < 0.7 ? wrong : rng.pick(twins))
+      p.erase(rng.next() < 0.7 ? wrong : rng.pick(twins), notes)
       // What was worked out beside a wrong number is worked out again.
       p.removed.fill(0)
       continue
@@ -81,7 +84,7 @@ export function playOn(child: Solver, kind: Kind, p: Play, rng: Rng, most: numbe
             slips++
           }
         }
-        p.put(cell, digit)
+        p.put(cell, digit, notes)
       }
       for (const o of step.out) p.removed[o.cell] = (p.removed[o.cell] as number) | o.bits
       continue
@@ -91,15 +94,15 @@ export function playOn(child: Solver, kind: Kind, p: Play, rng: Rng, most: numbe
     const hint = p.hint()
     if (!hint) break
     seconds += 12
+    p.seconds = before + seconds
     if (hint.clear < 0) hints++
     if (hint.step?.put) {
       // Shown, and then put in by the child.
       p.reveal(hint)
-      p.put(hint.step.put.cell, hint.step.put.digit)
+      p.put(hint.step.put.cell, hint.step.put.digit, notes)
     } else p.follow(hint)
     if (hint.clear >= 0) p.removed.fill(0)
   }
-  p.seconds += seconds
   return { won: p.won, hints, seconds, slips, play: p }
 }
 
@@ -136,6 +139,10 @@ export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { 
   const bulb = new Hinting()
   const auto = how === "takes the lone notes"
   let taps = 0
+  const enter = (c: number, n: number, notes = false) => {
+    p.seconds = taps / TAPS_A_SECOND
+    p.put(c, n, notes)
+  }
   const holes = () => p.val.flatMap((v, c) => (v ? [] : [c]))
   const marked = (c: number) => p.val[c] !== 0 && (p.shape.peers[c] as readonly number[]).some((q) => p.val[q] === p.val[c])
   if (auto) {
@@ -146,7 +153,7 @@ export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { 
     for (let n = 1; n <= kind.size && !p.won; n++) {
       taps++
       for (const c of holes()) {
-        p.put(c, n)
+        enter(c, n)
         taps++
       }
       const hint = p.won ? null : p.hint()
@@ -168,7 +175,7 @@ export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { 
     const free: number[] = []
     taps++
     for (let n = 1; n <= kind.size; n++) {
-      p.put(c, n)
+      enter(c, n)
       taps++
       if (!marked(c)) free.push(n)
     }
@@ -188,7 +195,7 @@ export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { 
         taps++
         for (const c of told.hint.look.cells) {
           if (p.val[c]) continue
-          p.put(c, put.digit)
+          enter(c, put.digit)
           taps++
           if (!marked(c) && c === put.cell) break
           p.erase(c)
@@ -197,7 +204,7 @@ export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { 
       } else {
         taps++
         for (let n = 1; n <= kind.size; n++) {
-          p.put(put.cell, n)
+          enter(put.cell, n)
           taps++
           if (!marked(put.cell) && (n === put.digit || told.hint.tech !== "last")) break
         }
@@ -209,7 +216,7 @@ export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { 
       const t = bulb.tap(p)
       taps++
       if (t?.stage === "why" && t.hint.step?.put) {
-        p.put(t.hint.step.put.cell, t.hint.step.put.digit)
+        enter(t.hint.step.put.cell, t.hint.step.put.digit)
         taps++
         bulb.drop()
       }
@@ -220,7 +227,7 @@ export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { 
       const told = bulb.tap(p)
       taps++
       if (how === "taps the bulb" || told?.stage !== "why" || !told.hint.step?.put) continue
-      p.put(told.hint.step.put.cell, told.hint.step.put.digit)
+      enter(told.hint.step.put.cell, told.hint.step.put.digit)
       bulb.drop()
       taps++
       continue
@@ -233,7 +240,7 @@ export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { 
       const lone = holes().find((c) => bitCount(p.note[c] as number) === 1)
       if (lone === undefined) lit()
       else {
-        p.put(lone, digitsOf(p.note[lone] as number)[0] as number, true)
+        enter(lone, digitsOf(p.note[lone] as number)[0] as number, true)
         taps += 2
       }
       continue
@@ -242,7 +249,7 @@ export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { 
       for (const c of holes()) {
         taps++
         for (let n = 1; n <= kind.size; n++) {
-          p.put(c, n)
+          enter(c, n)
           taps++
           if (!marked(c)) break
         }
@@ -256,7 +263,7 @@ export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { 
     for (const c of holes()) {
       const free = probe(c)
       if (free.length !== 1) continue
-      p.put(c, free[0] as number)
+      enter(c, free[0] as number)
       taps++
       moved = true
     }
@@ -278,10 +285,11 @@ export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { 
     const c = rng.pick(open)
     const free = probe(c)
     if (free.length > 0) {
-      p.put(c, rng.pick(free))
+      enter(c, rng.pick(free))
       taps++
     }
   }
+  p.seconds = taps / TAPS_A_SECOND
   return { play: p, taps }
 }
 
@@ -329,7 +337,7 @@ export function asChild(kind: Kind, seed: number): ChildPlay<Move> {
         p.put(cell, digit)
       }
     },
-    outcome: () => ({ wins: p.won && p.theirs ? 1 : 0, progress: p.own, rewards: p.won ? paid(kind, p, false) : 0 }),
+    outcome: () => ({ wins: p.won && p.worked ? 1 : 0, progress: p.own, rewards: p.won ? paid(kind, p, false) : 0 }),
     // The easiest step to be seen. Where a wrong number has left none, it looks for a place where some number still goes.
     think: (rng) => {
       if (p.left === 0) return "sort"

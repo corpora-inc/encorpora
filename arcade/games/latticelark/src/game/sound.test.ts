@@ -37,6 +37,9 @@ function listening() {
         stop: () => {
           told.push("stop")
         },
+        dispose: () => {
+          told.push("dispose")
+        },
       } satisfies Band
     },
   )
@@ -76,7 +79,7 @@ test("every garden there is has a dawn of its own, and putting one on goes on fr
     sound.score.setMood("shelf")
     told.length = 0
     sound.wear(item.id)
-    assert.deepEqual(told, item.id === "morning" ? [] : ["stop", `garden ${item.id}`, "to shelf"])
+    assert.deepEqual(told, item.id === "morning" ? [] : ["dispose", `garden ${item.id}`, "to shelf"])
     sound.wear(item.id)
     assert.equal(told.length, item.id === "morning" ? 0 : 3, "worn already")
   }

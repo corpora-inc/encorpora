@@ -19,7 +19,7 @@ import { type Kind, kindKey } from "../core/bank.ts"
 import { dailyPuzzle, slotOf } from "../core/daily.ts"
 import { Play } from "../core/play.ts"
 import type { Pattern } from "../core/shape.ts"
-import { ASIDE_MAX, called, eased, emptySave, GONE_MAX, kept, LEAN_MAX, leaned, mergeSaves, type Open, openId, plantClover, readSave, recordWin, type SaveData, type Slot, today, type Won, winsOf } from "../save.ts"
+import { ASIDE_MAX, called, eased, emptySave, GONE_MAX, kept, LEAN_MAX, leaned, mergeSaves, type Open, openId, plantClover, readSave, recordWin, type SaveData, shareOf, type Slot, today, type Won, winsOf } from "../save.ts"
 
 /** Work done between eggs, counted in seeds: about three small puzzles or one large one. */
 export const EGG_EVERY = 8
@@ -86,6 +86,7 @@ export class Seam {
         const theirs = readSave(loaded.save.data)
         // Nothing has been done yet: the kept save is the save, whole. The screens wait for it (`whenLoaded`).
         this.save = this.touched ? mergeSaves(this.save, theirs) : { ...theirs, salt: theirs.salt || this.save.salt }
+        this.greet()
         this.turnDay()
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
@@ -114,7 +115,12 @@ export class Seam {
     return this.loaded
   }
 
+  /** Everyone who has come is written down: a visitor once met never leaves. */
+  private greet(): void {
+    for (const i of ITEMS) if (i.shelf === "visitor" && !this.save.guests.includes(i.id) && has(this.save, i, this.owned())) this.save.guests.push(i.id)
+  }
   store(): Promise<void> {
+    this.greet()
     this.touched = true
     if (!this.arcade.saves.available) return Promise.resolve()
     this.dirty = true
@@ -288,10 +294,9 @@ export class Seam {
     const solo = play.helped === 0
     leaned(this.save, play.helped, play.open)
     eased(this.save, kind, play)
-    const full = play.theirs
-    const grew = full || plantClover(this.save, kind, this.today()).grew
-    if (grew) called(this.save, this.today())
-    const won = full ? recordWin(this.save, kind, solo, date, play.own) : { seeds: grew ? 1 : 0, wins: winsOf(this.save, kindKey(kind)), firstToday: false }
+    const full = play.worked
+    called(this.save, this.today())
+    const won = full ? recordWin(this.save, kind, solo, date, shareOf(play)) : this.clover(kind, date)
     const open = this.save.open[slot]
     delete this.save.open[slot]
     if (open?.late) this.finished(open)
@@ -305,7 +310,11 @@ export class Seam {
     void this.store()
     if (!this.arcade.over) this.arcade.report("puzzle-finished", { size: kind.size, pattern: kind.pattern, strength: kind.tier, helped: Math.min(81, play.helped), daily: date ? "yes" : "no" })
     this.endRound(squares)
-    return { ...won, fresh, clover: full ? 0 : (this.save.clover[kindKey(kind)] ?? 0), together: !full && play.helped > 0 }
+    return { ...won, fresh, clover: full ? 0 : (this.save.clover[kindKey(kind)] ?? 0), together: play.helped > 0 && !play.theirs }
+  }
+  private clover(kind: Kind, date: string): Won {
+    const { grew, firstToday } = plantClover(this.save, kind, this.today(), date)
+    return { seeds: grew ? 1 : 0, wins: winsOf(this.save, kindKey(kind)), firstToday }
   }
 
   /** Two things earned that no card has named, a visitor first; asked for by the card that draws them, and kept in the save until then. */

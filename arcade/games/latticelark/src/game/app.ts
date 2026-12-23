@@ -863,7 +863,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (result.clover === 0) seam.see(SEEN.taught)
     seam.offerEgg()
     won = { result, kind: puzzle.kind, date, answer: null, up: date ? null : stepUp(seam.save, puzzle.kind), line: (result.together ? deck.together : !stage.calm && rng.int(3) === 0 ? deck.flew : deck.won).draw(rng), named: [] }
-    if (result.clover > 0) sound.together()
+    if (result.clover > 0 || result.together) sound.together()
     else sound.won()
     const seconds = sound.sing(song, true, 0.5)
     stage.finale(arcade.settings.reducedMotion ? 0.6 : 2.1)

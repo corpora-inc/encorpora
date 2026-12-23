@@ -45,8 +45,7 @@ shown, for this and for the hints.
   reach for each other. A group filled wrongly stays quiet: no flower opens.
   Nothing else is said unless "Point out slips" is on. A slip costs nothing.
 - **The hint** teaches, and never plays (`src/core/hinting.ts`). The first tap
-  says where to look; the square it is about is the bird's finding from then on.
-  The second says why, drawn as well as
+  says where to look, and costs no seed. The second says why, drawn as well as
   said: the numbers that are there step forward, or a number reaches along its
   lines and strikes out the squares it keeps for itself; one square is ringed.
   Then it is the child's turn, however often the bulb is tapped, and the
@@ -54,14 +53,19 @@ shown, for this and for the hints.
   speaks of a slip first, and lifts out with it every number that was worked out
   from it. A step that only rules numbers out shows the notes that prove it and
   writes them in. The commonest hints are each said in twelve ways.
-- **What counts**: a square put in right at the first try. One the bulb has lit,
-  one where a wrong number went first, and one where filled-in notes left a single
-  number are not the child's finding. Seeds follow the share that is. With enough
-  of it (45% of a 4×4, 28% of a 6×6, 20% of a 9×9, all above what trying keys
-  finds) the win is full.
-- **Every finished board leaves something**: any other board plants a clover in
-  that kind's bed, and the first of a day grows the bed too and brings a seed.
-  The song and the flight are the same.
+- **What counts**: every board that was thought about, or worked at with the
+  bird, is a win and grows its bed. Seeds follow the share of the squares the bird
+  did not tell, and are never fewer than one. "Notes fill in" costs nothing.
+- **Tapping through** hints or keys is not play. A board is a win when a good part of it
+  went in right at the first try with no light on it (45% of a 4×4, 28% of a
+  6×6, 20% of a 9×9), or when it was worked at for as long as looking takes (8
+  seconds a square on a 4×4, 12 on the others; `Play.worked`). Any other finished board plants a
+  clover, and the first of a day grows the bed too and brings a seed. The song and
+  the flight are the same, and nothing is said about time.
+- **What a child has stays**: a visitor once met is written in the save
+  (`guests`) and never leaves. `tools/live.json` holds what the game first
+  published paid for the same boards, and saves it wrote; the tests hold that no child
+  gets less for the same play, and that nobody in those gardens is gone.
 - **Next leads on**: a child who only ever taps Next is taken to the next size as
   soon as a size goes easily (two quick clean boards, or four clean ones), and
   now and then to a pattern newly open, the next strength, or the kind they have
@@ -157,22 +161,22 @@ on the first board; a win is one that counts:
 
 | 4×4 Seed, 60 games | Wins | Progress | Seeds |
 |---|---|---|---|
-| taps anything | 18% | 26% | 0.18 |
-| sweeps along | 12% | 26% | 0.12 |
+| taps anything | 18% | 15% | 0.18 |
+| sweeps along | 12% | 14% | 0.12 |
 | takes every hint | 0% | 0% | 0 |
-| careless | 63% | 52% | 0.67 |
+| careless | 63% | 47% | 0.67 |
 | careful | 100% | 100% | 2 |
 
-On every strength, by the minute, nine tricks (with the bulb, by trying keys,
-with notes that fill themselves, by sweeping a number over the board) bring less
-than half the full wins and half the seeds of the five-year-old, and of the
-eight-year-old; and tapping only the bulb fills
+On every strength, nine tricks (with the bulb, by trying keys, with notes that
+fill themselves, by sweeping a number over the board) bring no win and no seed.
+Tapping through the hints and waiting, so that the board seems worked at, brings
+fewer seeds by the minute than the eight-year-old has; and tapping only the bulb fills
 no square at all (`players.test.ts`).
 
 ## What is new, and when
 
-Seeds come with every full win: more for a larger and a deeper puzzle, one more for
-a pattern, one more when the bird put nothing in, two more for one of today's. They follow
+Seeds come with every win: more for a larger and a deeper puzzle, one more for
+a pattern, one more when the bird told nothing, two more for one of today's. They follow
 the share of the squares the child found.
 Each kind of puzzle has a bed in the garden: one win for a sprout, 4 for a
 bloom, 12 for a grand plant, 30 for a golden one.

@@ -161,7 +161,7 @@ test("leaning on the bird brings gentler starts, and a win alone takes them away
 test("a save from the first version loads whole, and nothing in it is lost", () => {
   const old = { v: 1, salt: 991, turn: { 4: 5 }, wins: { "4-plain-1": 31, day: 11 }, solo: 40, seeds: 245, daily: { date: "", done: 0, days: 11, months: { "2026-12": 5 } }, own: ["bird-owl"], gifts: ["bird:finch"], eggs: 2, seen: 1, bird: "finch", garden: "orchard", pics: "fruit", prefs: { size: 6, tier: { 6: 2 }, pattern: {}, pics: true, tell: false, auto: false }, open: { 4: openOf(small, 5, 9) }, aside: [], gone: ["9-7-1"] }
   const s = readSave(old)
-  assert.deepEqual(JSON.parse(JSON.stringify(s)), { ...old, unnamed: [], toEgg: 0, met: { date: "", n: 0 }, clover: {}, shared: "", ease: { size: 4, n: 0 }, lean: 0 })
+  assert.deepEqual(JSON.parse(JSON.stringify(s)), { ...old, unnamed: [], toEgg: 0, met: { date: "", n: 0 }, guests: [], clover: {}, shared: "", ease: { size: 4, n: 0 }, lean: 0 })
 })
 
 test("every name on a shelf has words short enough for a card on the smallest phone", () => {
@@ -188,7 +188,7 @@ test("four buttons on the win card fit the narrowest card", () => {
 
 test("two easy wins in a row lead on to the next size; one that took help, slips or a planted start does not", () => {
   const all = () => true
-  const easy = { helped: 0, wrongs: 0, seconds: 30, open: 9, planted: 0, own: 1 }
+  const easy = { helped: 0, wrongs: 0, seconds: 30, open: 9, planted: 0, firstTry: 1 }
   const s = emptySave()
   recordWin(s, small, true, "")
   eased(s, small, easy)
@@ -196,7 +196,7 @@ test("two easy wins in a row lead on to the next size; one that took help, slips
   recordWin(s, small, true, "")
   eased(s, small, easy)
   assert.deepEqual(leadOn(s, small, all), { size: 6, pattern: "plain", tier: 1 })
-  for (const not of [{ helped: 1 }, { wrongs: 1 }, { helped: 3 }, { wrongs: 4 }, { seconds: 90 }, { planted: 2 }, { own: 0.5 }]) {
+  for (const not of [{ helped: 1 }, { wrongs: 1 }, { helped: 3 }, { wrongs: 4 }, { seconds: 90 }, { planted: 2 }, { firstTry: 0.5 }]) {
     const t = emptySave()
     for (let i = 0; i < 2; i++) {
       recordWin(t, small, true, "")
