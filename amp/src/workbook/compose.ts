@@ -794,9 +794,19 @@ export function composeWorkbook(options: {
   // the more accessible problems even if a strong strand came first.
   if (fixedMinutes() > minutes * 0.75)
     warmUpSection.items.sort((a, b) => a.grade - b.grade);
+  // Easier review promises more review: only its extra review gives way with
+  // the rest. The warm-up and guided problems go down to one each before it
+  // drops below the review an ordinary workbook asks for.
   const giveWay: [WorkbookItem[], number][] = [
     [warmUpSection.items, Math.ceil(budget.warmUp / 2)],
     [lessonSection?.items ?? [], 2],
+    ...(choices.lean === "easier"
+      ? ([
+          [reviewSection.items, budgets[minutes].review],
+          [warmUpSection.items, 1],
+          [lessonSection?.items ?? [], 1],
+        ] as [WorkbookItem[], number][])
+      : []),
     [reviewSection.items, 2],
     [warmUpSection.items, 1],
     [lessonSection?.items ?? [], 1],

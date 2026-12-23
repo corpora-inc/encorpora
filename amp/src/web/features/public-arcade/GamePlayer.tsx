@@ -5,10 +5,11 @@ import {
   type ArcadeSession,
   type HostServices,
 } from "../../../arcade-kit/host";
-import { DEFAULT_GRACE_SECONDS } from "../../../arcade-kit/contract";
 import type { GameManifest } from "../../../arcade-kit/manifest";
+import { lineDue, type BarAsk as BarAskShown } from "../../../public-arcade/asks";
 import { count } from "../../../public-arcade/count";
-import { FREE_PLAY_SECONDS } from "../../../public-arcade/free-play";
+import { localDay } from "../../../public-arcade/free-play";
+import { SCHEDULE, type Schedule } from "../../../public-arcade/schedule";
 import { Button } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
 import { scrimRef } from "../../ui/scrim";
@@ -24,6 +25,7 @@ import game from "../games/Game.module.css";
 import { useGameSound } from "../games/sound";
 import { Countdown } from "../market/Countdown";
 import { Ask, signedInHere } from "./Ask";
+import { BarAsk } from "./BarAsk";
 import styles from "./PublicArcade.module.css";
 import { freeLeftNow, keepSave, keptSave, playedFree } from "./kept";
 
@@ -31,10 +33,9 @@ import { freeLeftNow, keepSave, keptSave, playedFree } from "./kept";
  * arcade (rewards/variables.ts `games.idleSeconds`): a tab left open spends
  * no free play. */
 const IDLE_SECONDS = 120;
-/** After a round, long enough to see how it went before anything is asked. */
+/** After a round, or play cut off inside one, long enough to see how it went
+ * before anything covers it. */
 const AFTER_ROUND_MS = 2500;
-/** Halfway through the free play: the one ask before the last. */
-const HALFWAY_LEFT = FREE_PLAY_SECONDS / 2;
 
 /**
  * Signed out, a game has no bank, no problems and no rooms: those are a
@@ -53,14 +54,6 @@ const services = (id: string, onEnded: () => void): HostServices => ({
   ended: onEnded,
 });
 
-/**
- * A round open when the free play runs out always finishes: the kit's grace
- * has no end here. An idle game is one round for as long as it is open, with
- * nothing to cut short, so it gets the kit's own grace.
- */
-export const graceFor = (play: GameManifest["play"]) =>
-  play === "idle" ? DEFAULT_GRACE_SECONDS : Number.POSITIVE_INFINITY;
-
 type Phase = "loading" | "playing" | "failed";
 type AskNow = { kind: "halfway"; left: number } | { kind: "limit" } | null;
 
@@ -68,8 +61,12 @@ type AskNow = { kind: "halfway"; left: number } | { kind: "limit" } | null;
  * A game, signed out (docs/public-arcade.md): the frame, the bar and the
  * session are the ones a child's arcade uses (features/games/GameScreen.tsx,
  * the kit's `mountGame` and `createSession`), on the same file. Only the
- * host differs: the time is this browser's free play for the day, and the
- * ask comes between rounds.
+ * host differs: the time is this browser's free play for the day, and what
+ * asks when is the schedule's (public-arcade/schedule.ts). The bar has a line
+ * for the grown-up; one ask pauses play, between rounds; and when the time is
+ * gone the kit ends play as it does for a child whose time runs out: an open
+ * round gets its last seconds, then `time-up`, on which a game ends its round
+ * and saves.
  */
 export function GamePlayer({
   manifest,
@@ -77,6 +74,7 @@ export function GamePlayer({
   picture,
   earns,
   onClose,
+  schedule = SCHEDULE,
 }: {
   manifest: GameManifest;
   entry: string;
@@ -84,6 +82,7 @@ export function GamePlayer({
   picture: string;
   earns: boolean;
   onClose: () => void;
+  schedule?: Schedule;
 }) {
   const { id } = manifest;
   // Read once: a day already played out asks at once, and loads no game.
@@ -94,6 +93,11 @@ export function GamePlayer({
   const [left, setLeft] = useState(() => freeLeftNow());
   const [lastRound, setLastRound] = useState(false);
   const [ask, setAsk] = useState<AskNow>(spent ? { kind: "limit" } : null);
+  // A browser signed in to AMP has what the lines are about.
+  const [member] = useState(signedInHere);
+  const [line, setLine] = useState<BarAskShown | null>(() =>
+    member || spent ? null : lineDue(schedule, null, 0, localDay(new Date()), earns),
+  );
   const sound = useGameSound("web");
   const frame = useRef<HTMLDivElement>(null);
   const kit = useRef<ArcadeSession | null>(null);
@@ -105,8 +109,10 @@ export function GamePlayer({
     if (!container || spent) return;
     let remaining: number = freeLeftNow();
     let rounds = 0;
-    let asked = remaining <= HALFWAY_LEFT || signedInHere();
+    const pauseLeft = schedule.stopAtSeconds - schedule.pauseAtSeconds;
+    let asked = remaining <= pauseLeft || member;
     let started = false;
+    let ending = false;
     let waiting: ReturnType<typeof setTimeout> | null = null;
     const later = (put: () => void) => {
       if (waiting !== null) clearTimeout(waiting);
@@ -126,26 +132,36 @@ export function GamePlayer({
       // whatever another tab played.
       const shown = now.clock.remaining ?? 0;
       if (shown < remaining) {
+        const before = schedule.stopAtSeconds - remaining;
         const total = playedFree(remaining - shown);
         remaining = shown;
         if (total < shown - 1) {
           remaining = total;
           session.setRemaining(total);
         }
+        const due = lineDue(
+          schedule,
+          before,
+          schedule.stopAtSeconds - remaining,
+          localDay(new Date()),
+          earns,
+        );
+        if (due && !member) setLine(due);
       }
       setLeft(remaining);
       if (now.over) {
-        // Time ran out: at once with no round to finish, else once the
-        // round that finished has been seen.
+        // Play is over: at once where no round was open, else once the
+        // game's own ending has been seen.
+        if (ending) return;
+        ending = true;
         const put = () => setAsk({ kind: "limit" });
-        if (now.round.ended > rounds) later(put);
-        else if (waiting === null) put();
-        rounds = now.round.ended;
+        if (now.round.open || now.round.ended > rounds || waiting !== null) later(put);
+        else put();
         return;
       }
       if (now.round.ended > rounds) {
         rounds = now.round.ended;
-        if (!asked && remaining <= HALFWAY_LEFT)
+        if (!asked && remaining <= pauseLeft)
           later(() => {
             waiting = null;
             const then = session.state();
@@ -177,7 +193,7 @@ export function GamePlayer({
       saves: manifest.saves,
       problems: { enabled: false, cap: null },
       rooms: [],
-      graceSeconds: graceFor(manifest.play),
+      graceSeconds: schedule.lastRoundSeconds,
       idleSeconds: IDLE_SECONDS,
       onChange: changed,
     });
@@ -239,13 +255,25 @@ export function GamePlayer({
       data-orientation={manifest.orientation}
     >
       <div className={game.screen} data-game-screen>
-        <div className={game.bar} role="group" aria-label="Game" data-game-bar>
+        <div
+          className={`${game.bar} ${member ? "" : styles.askingBar}`}
+          role="group"
+          aria-label="Game"
+          data-game-bar
+        >
           <div className={game.time}>
             <Countdown
               seconds={left}
               label={lastRound ? "Last round" : "Free today"}
             />
           </div>
+          {member ? null : (
+            <BarAsk
+              page={id}
+              ask={ask?.kind === "limit" ? null : line}
+              earns={earns}
+            />
+          )}
           <div className={game.controls}>
             <button
               type="button"
@@ -335,9 +363,9 @@ export function GamePlayer({
             <Ask
               page={id}
               kind="limit"
-              title="That’s today’s free play"
+              title="Great playing! That’s all for today."
               earns={earns ? "right answers in math earn more play" : null}
-              after="Free play comes back tomorrow."
+              after="The games are back tomorrow."
               on="Done"
               onOn={onClose}
             />

@@ -1,3 +1,4 @@
+import { finishSetup } from "../account/first-run.js";
 import { adultNameSql } from "../account/profile.js";
 import { randomUUID, createHash, createHmac } from "node:crypto";
 import type { PoolClient } from "pg";
@@ -201,6 +202,10 @@ export async function startSchoolClass(
         personId,
       );
     }
+    // The class is this teacher's place: their first run is done with it,
+    // in the one transaction, so "What brings you to AMP?" is never asked
+    // again of someone whose class is saved.
+    await finishSetup(client, accountId, "teacher");
     await client.query(
       "INSERT INTO amp_school_starts(account_id,request_id,org_id,class_id,created_school) VALUES($1,$2,$3,$4,$5)",
       [accountId, input.requestId, orgId, klass.id, createdSchool],
@@ -290,6 +295,8 @@ export async function startSchool(
       "UPDATE amp_data_agreements SET signer_account_id=$2 WHERE id=$1",
       [agreement, accountId],
     );
+    // The school is this leader's place: their first run is done with it.
+    await finishSetup(client, accountId, "school");
     await client.query(
       "INSERT INTO amp_school_starts(account_id,request_id,org_id,class_id,created_school) VALUES($1,$2,$3,NULL,true)",
       [accountId, input.requestId, orgId],

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LIBRARY_CLASS } from "../library/contract";
+import { FUNDS_URL } from "../library/pitch";
 import { TITLE_SUFFIX, TRY_PATH, absoluteUrl } from "../library/catalog";
 import {
   Breadcrumbs,
@@ -11,6 +12,7 @@ import {
   SiteHeader,
 } from "../library/shell";
 import { ORGANIZATION_ID } from "../library/structured-data";
+import { FROM_GAMES } from "../web/lib/clean-arrival";
 import {
   avatarPage,
   avatarPieces,
@@ -24,6 +26,7 @@ import {
   type ArcadePage,
   type PublicGame,
 } from "./catalog";
+import type { Way } from "./asks";
 import { GAMES_PATH } from "./contracts";
 import { freePlayWords } from "./free-play";
 import { ARCADE } from "./page-contract";
@@ -154,8 +157,17 @@ function Document({
   );
 }
 
+const HERE = new RegExp(`^${GAMES_PATH}(?:/|$)`);
+/** Every link from here to a page of ours outside the arcade carries the word
+ * that says so, and that page measures no one who brings it
+ * (web/lib/clean-arrival.ts). All of them, the header's and the footer's
+ * too, so no way out is missed. */
 const render = (document: ReactNode) =>
-  `<!doctype html>${renderToStaticMarkup(document)}`;
+  `<!doctype html>${renderToStaticMarkup(document)}`.replace(
+    /(<a\b[^>]*\shref=")((?:https:\/\/corpora\.inc)?\/[^"#]*)"/g,
+    (whole, before: string, href: string) =>
+      HERE.test(href) ? whole : `${before}${href}${FROM_GAMES}"`,
+  );
 
 /** The picture with the way in over it. A student's device is not offered
  * it: there an adult has said, in AMP, whether and when games open. */
@@ -270,17 +282,40 @@ function MoreGames({
   );
 }
 
+/** Where the asks lead, besides AMP's own sign-up and sign-in: links on the
+ * page, which the player reads (web/features/public-arcade/ways.ts). Each
+ * page is for the grown-up, and loads nothing until its link is followed. */
+export const WAYS: readonly { way: Way; href: string; words: string }[] = [
+  { way: "plans", href: "https://corpora.inc/plans/", words: "Plans and prices" },
+  { way: "funds", href: FUNDS_URL, words: "Pay with ESA or school-choice funds" },
+  { way: "study", href: "/research/pilot", words: "Join the study and use AMP free" },
+];
+
 function GrownUps() {
   return (
     <section className="library-section">
       <h2>For grown-ups</h2>
       <ul>
-        <li>No ads, nothing to buy and no chat in any game here.</li>
+        <li>
+          No other company’s ads, no chat, and nothing for sale inside a game.
+        </li>
         <li>
           Nothing asks for a name, an age or an email. Best scores and avatars
           stay in this browser.
         </li>
-        <li>Games play free for {freePlayWords} a day.</li>
+        <li>
+          Games play free for {freePlayWords} a day. As one plays, a line above
+          it tells you about AMP.
+        </li>
+      </ul>
+      <ul className="arcade-ways">
+        {WAYS.map(({ way, href, words }) => (
+          <li key={way}>
+            <a className="arcade-link" href={href} {...{ [ARCADE.way]: way }}>
+              {words}
+            </a>
+          </li>
+        ))}
       </ul>
       <p>
         <a className="arcade-link" href="https://corpora.inc/legal/privacy/">

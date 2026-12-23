@@ -36,14 +36,4 @@ export const family = {
     "compare-symbol-blanks": ["place.compare-whole"],
     "digit-value-blanks": ["place.digit-value", "number.place-value-ratio"],
   },
-  connections: [
-    {
-      from: "large-place-value",
-      to: "decimal-place-value",
-      kind: "extension",
-      explanation:
-        "Rounding a whole number looks at the digit just right of the rounding place. The same rule rounds a decimal to the nearest tenth or hundredth, with places that are worth one tenth as much each step to the right.",
-      templateIds: ["round-decimal-blanks"],
-    },
-  ],
 } satisfies ContentFamily;

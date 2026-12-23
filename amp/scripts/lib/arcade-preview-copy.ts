@@ -6,6 +6,7 @@
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { SCHEDULE } from "../../src/public-arcade/schedule";
 
 export type PreviewWords = {
   /** Every game a shelf may carry, or only those whose `game.json` says
@@ -33,9 +34,11 @@ export function previewWords(env: Record<string, string | undefined>): PreviewWo
 /** `free-play.ts` with another amount. What the pages say of it stays the
  * real amount's words, so a page reads as it will in production. */
 export function withFreeSeconds(source: string, seconds: number): string {
-  const amount = /(export const FREE_PLAY_SECONDS(?:: number)? = )(\d+);/;
+  // The real amount is a number, or the schedule's hard stop (src/public-arcade/schedule.ts).
+  const amount = /(export const FREE_PLAY_SECONDS(?:: number)? = )(\d+|SCHEDULE\.stopAtSeconds);/;
   const words = /(export const freePlayWords = )[^;]*FREE_PLAY_SECONDS[^;]*;/;
-  const real = amount.exec(source)?.[2];
+  const found = amount.exec(source)?.[2];
+  const real = found === "SCHEDULE.stopAtSeconds" ? String(SCHEDULE.stopAtSeconds) : found;
   if (!real || !words.test(source))
     throw new Error("free-play.ts has changed: scripts/lib/arcade-preview-copy.ts no longer finds the free amount in it");
   return source

@@ -129,8 +129,13 @@ const budget = {
    * over the limit: the `landing_view` event and `research_join`'s `stop`
    * step with the name of the question left open, in the one event
    * vocabulary (analytics/events.ts), and the signed-out landing that
-   * sends `landing_view` once a tab (lib/SignedOutLanding.tsx). */
-  entryJs: 302.5 * KB + 836 + 12,
+   * sends `landing_view` once a tab (lib/SignedOutLanding.tsx).
+   * 2026-12-22: 303.7 KB, about +0.4 KB: whether this tab came from the
+   * children's games (lib/clean-arrival.ts, docs/public-arcade.md "Clean
+   * arrival"). It is what keeps the Google tag and the visitor id off, so
+   * it must run before either could start, and it puts the word on links to
+   * corpora.inc. */
+  entryJs: 302.5 * KB + 836 + 12 + 388,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:
@@ -157,8 +162,10 @@ const budget = {
    * 2026-12-22: +64 B: the arcade's manifest reader learns the optional
    * `pilot` and `smallTargets` fields, and the host's messages that go
    * with them. CI measured 160.6 KB to one decimal, so at most 60 B over;
-   * the line below now prints bytes, so the next entry can be exact. */
-  pitchJs: 160.5 * KB + 64 + 29 + 64,
+   * the line below now prints bytes, so the next entry can be exact.
+   * 2026-12-22: about +0.4 KB: whether this tab came from the
+   * children's games (lib/clean-arrival.ts), read before anything measures. */
+  pitchJs: 160.5 * KB + 64 + 29 + 428 + 64,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
   /** Pathways' own code; the 3D map (three.js) loads only when chosen. */

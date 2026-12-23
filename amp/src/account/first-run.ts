@@ -11,7 +11,9 @@ export type Setup = { persona: SetupPersona | null; done: boolean };
 /* One owner for first-run progress (docs/product-model.md, "First run"). An
    answer is recorded when it is chosen, and can change until the first run
    is done. It is done when a parent goes to Today from setup, when a child of
-   the account first practices here, or when an adult's own practice starts.
+   the account first practices here, when an adult's own practice starts,
+   when a teacher's class is made, or when a school leader's school is
+   (`startSchoolClass` and `startSchool`, in the transaction that makes it).
    An account from before this record (no row) that already has a place
    finished its first run then. */
 

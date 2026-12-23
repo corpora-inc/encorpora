@@ -307,50 +307,50 @@ count-to-20|K|number|Count objects with one count per object and state the total
 count-to-100|K|number|Continue the counting sequence by ones and tens|count-to-20|K.CC.A.1,K.CC.A.2
 write-numerals|K|number|Match numerals from zero through twenty to quantities|count-to-20|K.CC.A.3,K.CC.B.5
 compare-small-groups|K|number|Compare two groups by pairing their objects|count-to-20|K.CC.C.6
-compare-numerals|K|number|Order two written numbers through ten|write-numerals|K.CC.C.7
+compare-numerals|K|number|Order two written numbers through ten|write-numerals,compare-small-groups|K.CC.C.7
 addition-within-10|K|operations|Represent joining and solve sums within ten|count-to-20|K.OA.A.1,K.OA.A.2
 subtraction-within-10|K|operations|Represent separating and solve differences within ten|addition-within-10|K.OA.A.1,K.OA.A.2
 number-bonds|K|operations|Decompose quantities through ten in multiple ways|addition-within-10|K.OA.A.3,1.OA.D.8,K.OA.A.2
 make-ten|K|operations|Find the missing part that completes ten|number-bonds|K.OA.A.4
-facts-within-5|K|operations|Recall addition and subtraction facts through five|subtraction-within-10|K.OA.A.5
-teen-place-value|K|number|Compose teen numbers from a ten and extra ones|make-ten|K.NBT.A.1,1.NBT.B.2
+facts-within-5|K|operations|Recall addition and subtraction facts through five|subtraction-within-10,represent-join-separate|K.OA.A.5
+teen-place-value|K|number|Compose teen numbers from a ten and extra ones|make-ten,write-numerals|K.NBT.A.1,1.NBT.B.2
 compare-attributes|K|measurement|Compare objects by length, weight, or capacity||K.MD.A.1,K.MD.A.2
-sort-and-count|K|data|Sort objects by an attribute and count each category|count-to-20|K.MD.B.3
+sort-and-count|K|data|Sort objects by an attribute and count each category|count-to-20,name-shapes,compare-small-groups|K.MD.B.3
 name-shapes|K|geometry|Identify flat and solid shapes across orientations||K.G.A.1,K.G.A.2,K.G.A.3
 compose-shapes|K|geometry|Build and describe shapes using smaller shapes|name-shapes|K.G.B.6,K.G.A.2
-addition-within-20|1|operations|Add through twenty using decomposition and making ten|make-ten,facts-within-5|1.OA.C.6
+addition-within-20|1|operations|Add through twenty using decomposition and making ten|make-ten,facts-within-5,teen-place-value|1.OA.C.6
 subtraction-within-20|1|operations|Subtract through twenty using related addition facts|addition-within-20,subtraction-within-10|1.OA.C.6
-addition-stories|1|modeling|Choose an equation for joining, comparing, or part-whole stories|addition-within-20,subtraction-within-20,represent-join-separate|1.OA.A.1,3.OA.D.8
+addition-stories|1|modeling|Choose an equation for joining, comparing, or part-whole stories|addition-within-20,subtraction-within-20,represent-join-separate,missing-addend|1.OA.A.1,3.OA.D.8
 three-addends|1|operations|Combine three quantities using useful grouping|addition-within-20|1.OA.A.2,1.OA.B.3
-equality|1|algebra|Decide whether both sides of an equation have equal value|addition-within-20|1.OA.D.7,1.OA.D.8,2.NBT.B.5
+equality|1|algebra|Decide whether both sides of an equation have equal value|addition-within-20,subtraction-within-20|1.OA.D.7,1.OA.D.8,2.NBT.B.5
 missing-addend|1|algebra|Find an unknown in an addition or subtraction equation|equality,subtraction-within-20|1.OA.D.8,1.OA.A.1
-tens-and-ones|1|number|Read, write, and decompose two-digit quantities|teen-place-value|1.NBT.A.1,1.NBT.B.2,K.CC.A.2
+tens-and-ones|1|number|Read, write, and decompose two-digit quantities|teen-place-value,count-to-100|1.NBT.A.1,1.NBT.B.2,K.CC.A.2
 compare-two-digit|1|number|Compare two-digit values using tens and ones|tens-and-ones,compare-numerals|1.NBT.B.3,2.MD.B.6
 add-two-digit|1|operations|Add a two-digit number using tens and ones|tens-and-ones,addition-within-20|1.NBT.C.4
 ten-more-less|1|operations|Find ten more or less without recounting|tens-and-ones|1.NBT.C.5,1.NBT.C.6
 measure-equal-units|1|measurement|Measure length with repeated equal units without gaps|compare-attributes|1.MD.A.1,1.MD.A.2,2.MD.A.2
 clock-half-hours|1|measurement|Read clocks to the hour and half hour|count-to-100|1.MD.B.3
-categorical-data|1|data|Compare category counts and answer questions about a display|sort-and-count,compare-small-groups|1.MD.C.4,6.RP.A.3,8.SP.A.4
+categorical-data|1|data|Compare category counts and answer questions about a display|sort-and-count,compare-small-groups,three-addends|1.MD.C.4,6.RP.A.3,8.SP.A.4
 halves-and-quarters|1|fractions|Partition a whole into equal halves and quarters|compose-shapes|1.G.A.3
 shape-attributes|1|geometry|Classify shapes by defining attributes|name-shapes|1.G.A.1,K.G.B.4
 hundreds-place-value|2|number|Compose and read hundreds, tens, and ones|tens-and-ones|2.NBT.A.1,2.NBT.A.3,1.NBT.B.2,2.MD.B.6
 skip-counting|2|number|Count by fives, tens, and hundreds|count-to-100,ten-more-less,hundreds-place-value|2.NBT.A.2
-compare-three-digit|2|number|Compare three-digit numbers using place value|hundreds-place-value|2.NBT.A.4
+compare-three-digit|2|number|Compare three-digit numbers using place value|hundreds-place-value,compare-two-digit|2.NBT.A.4
 addition-within-100|2|operations|Add within one hundred with regrouping|add-two-digit|2.NBT.B.5,1.OA.D.8
 subtraction-within-100|2|operations|Subtract within one hundred with regrouping|addition-within-100,subtraction-within-20|2.NBT.B.5
 regroup-hundreds|2|operations|Add and subtract through one thousand using place value|hundreds-place-value,subtraction-within-100|2.NBT.B.7
-multiple-addends|2|operations|Combine several two-digit addends|addition-within-100,three-addends|2.NBT.B.6
+multiple-addends|2|operations|Combine several two-digit addends|addition-within-100,three-addends,hundreds-place-value|2.NBT.B.6
 two-step-stories|2|modeling|Represent and solve two-step addition and subtraction stories|addition-stories,subtraction-within-100|2.OA.A.1,3.MD.A.1,3.OA.D.8
 addition-facts|2|operations|Recall addition and subtraction facts within twenty|subtraction-within-20,turn-around-facts|2.OA.B.2,1.OA.B.4,1.OA.C.6
 odd-and-even|2|number|Determine parity by pairing or grouping|count-to-20,skip-counting,addition-facts|2.OA.C.3
-arrays|2|operations|Count rectangular arrays using equal rows|skip-counting|2.OA.C.4,2.G.A.2
-ruler-measurement|2|measurement|Measure and estimate lengths with appropriate units and tools|measure-equal-units|2.MD.A.1,2.MD.A.3,2.MD.A.4,3.MD.B.4,3.OA.A.3
-number-line-arithmetic|2|number|Represent sums and differences as number-line moves|subtraction-within-100,counting-arithmetic|2.MD.B.6,2.NBT.B.5,2.OA.A.1
+arrays|2|operations|Count rectangular arrays using equal rows|three-addends|2.OA.C.4,2.G.A.2
+ruler-measurement|2|measurement|Measure and estimate lengths with appropriate units and tools|measure-equal-units,subtraction-within-20|2.MD.A.1,2.MD.A.3,2.MD.A.4,3.MD.B.4,3.OA.A.3
+number-line-arithmetic|2|number|Represent sums and differences as number-line moves|subtraction-within-100,counting-arithmetic,ten-more-less|2.MD.B.6,2.NBT.B.5,2.OA.A.1
 clock-five-minutes|2|measurement|Read analog and digital clocks in five-minute intervals|clock-half-hours,skip-counting|2.MD.C.7
-clock-minutes|2|measurement|Read analog and digital clocks to the minute|clock-five-minutes|3.MD.A.1
+clock-minutes|3|measurement|Read analog and digital clocks to the minute|clock-five-minutes|3.MD.A.1
 money-values|2|measurement|Calculate amounts with common coins and bills|addition-within-100,skip-counting,subtraction-within-100|2.MD.C.8,2.OA.A.1,3.OA.D.8,4.MD.A.2,5.NBT.B.7
-line-plots|2|data|Display measured lengths on a line plot|ruler-measurement|2.MD.D.9,2.MD.B.5
-picture-bar-graphs|2|data|Build and interpret picture and bar graphs|categorical-data|2.MD.D.10
+line-plots|2|data|Display measured lengths on a line plot|ruler-measurement,categorical-data|2.MD.D.9,2.MD.B.5
+picture-bar-graphs|2|data|Build and interpret picture and bar graphs|categorical-data,subtraction-within-20|2.MD.D.10
 thirds-and-partitions|2|fractions|Recognize equal halves, thirds, and quarters in varied wholes|halves-and-quarters|2.G.A.3,1.G.A.3
 polygon-properties|2|geometry|Identify polygons and solids by sides, angles, and faces|shape-attributes|2.G.A.1,K.G.A.2,K.G.B.4
 multiplication-meaning|3|operations|Represent equal groups with multiplication|arrays|3.OA.A.1,3.OA.A.3
@@ -360,65 +360,65 @@ division-facts|3|operations|Use related multiplication facts to find quotients|d
 missing-factor|3|algebra|Find missing factors and quotients|division-facts|3.OA.A.4,3.OA.A.2,3.OA.A.3,3.OA.B.6,3.OA.C.7
 multiplication-division-equality|3|algebra|Decide whether multiplication and division equations have equal values on both sides|equality,multiplication-facts,division-facts|3.NBT.A.3,3.OA.C.7,4.NBT.B.5,4.NBT.B.6
 whole-number-equality|4|algebra|Decide whether whole-number equations with the four operations have equal values on both sides|multiplication-division-equality,add-subtract-thousands|3.NBT.A.2,3.OA.C.7,4.NBT.B.5,4.NBT.B.6
-operation-properties|3|operations|Use associative, commutative, and distributive structure|multiplication-meaning|3.OA.B.5,3.OA.A.3,3.OA.D.8
+operation-properties|3|operations|Use associative, commutative, and distributive structure|multiplication-meaning,multiplication-facts|3.OA.B.5,3.OA.A.3,3.OA.D.8
 multiplicative-stories|3|modeling|Select multiplication or division to model a story|division-meaning,division-facts|3.OA.A.3,3.MD.A.2,3.OA.A.1,3.OA.A.2,3.OA.D.8
 multi-operation-stories|3|modeling|Solve two-step stories and assess reasonableness|multiplicative-stories,two-step-stories|3.OA.D.8,1.OA.A.1,3.OA.A.3,3.OA.B.6,4.MD.A.2,4.OA.A.3
-arithmetic-patterns|3|algebra|Explain patterns in arithmetic tables|multiplication-facts|3.OA.D.9,2.OA.A.1,3.OA.A.3,4.OA.C.5
+arithmetic-patterns|3|algebra|Explain patterns in arithmetic tables|multiplication-facts,operation-properties|3.OA.D.9,2.OA.A.1,3.OA.A.3,4.OA.C.5
 round-whole-numbers|3|number|Round whole numbers to nearby tens and hundreds|hundreds-place-value,compare-three-digit|3.NBT.A.1,4.NBT.A.3
 add-subtract-thousands|3|operations|Add and subtract through one thousand efficiently|regroup-hundreds|3.NBT.A.2,3.OA.D.8
-multiply-tens|3|operations|Multiply a one-digit factor by a multiple of ten|multiplication-facts,tens-and-ones|3.NBT.A.3
+multiply-tens|3|operations|Multiply a one-digit factor by a multiple of ten|multiplication-facts,tens-and-ones,hundreds-place-value|3.NBT.A.3
 unit-fractions|3|fractions|Interpret a unit fraction as one equal part of a whole|thirds-and-partitions|3.NF.A.1,2.G.A.3,3.G.A.2
 fraction-model|3|fractions|Identify the fraction represented by equal shaded parts|unit-fractions|3.NF.A.1
-fractions-number-line|3|fractions|Locate fractions on a number line|unit-fractions,number-line-arithmetic|3.NF.A.2,3.NF.A.3
+fractions-number-line|3|fractions|Locate fractions on a number line|unit-fractions,number-line-arithmetic,fraction-model|3.NF.A.2,3.NF.A.3
 equivalent-fractions|3|fractions|Recognize and justify equivalent fractions|fractions-number-line,fraction-model|3.NF.A.3
 compare-fractions|3|fractions|Compare fractions with a common numerator or denominator|fraction-model|3.NF.A.3
 elapsed-time|3|measurement|Solve elapsed-time problems to the nearest minute|clock-five-minutes,clock-minutes,number-line-arithmetic|3.MD.A.1,4.MD.A.2
-mass-volume|3|measurement|Solve measurement problems involving mass and liquid volume|multiplicative-stories|3.MD.A.2
+mass-volume|3|measurement|Solve measurement problems involving mass and liquid volume|multiplicative-stories,scaled-graphs|3.MD.A.2
 scaled-graphs|3|data|Read scaled picture and bar graphs|picture-bar-graphs,multiplication-facts|3.MD.B.3
-fraction-line-plots|3|data|Display and interpret fractional length measurements|line-plots,unit-fractions|3.MD.B.4
+fraction-line-plots|3|data|Display and interpret fractional length measurements|line-plots,unit-fractions,fractions-number-line|3.MD.B.4
 rectangle-area|3|geometry|Find rectangular area by counting unit squares or multiplying sides|arrays,multiplication-facts,area-by-counting-squares|3.MD.C.5,3.MD.C.6,3.MD.C.7,3.OA.B.5
 perimeter|3|geometry|Find perimeter and missing side lengths|addition-within-100|3.MD.D.8
 quadrilateral-categories|3|geometry|Classify quadrilaterals by shared attributes|polygon-properties|3.G.A.1
 partition-area|3|fractions|Relate equal-area partitions to fractions of a whole|rectangle-area,unit-fractions|3.G.A.2,3.NF.A.1,3.OA.A.3
 multiplicative-comparison|4|modeling|Distinguish additive and multiplicative comparisons|multiplicative-stories|4.OA.A.1,4.OA.A.2,2.OA.A.1,4.NBT.B.6
 multistep-whole-stories|4|modeling|Solve multistep stories with remainders and estimates|multi-operation-stories,round-whole-numbers,whole-division,whole-multiplication|4.OA.A.3,3.NBT.A.1,3.OA.D.8,4.MD.A.1,4.MD.A.2,4.NBT.B.6,5.MD.A.1,5.NBT.B.7
-factors-multiples|4|number|Identify factor pairs, multiples, primes, and composites|division-facts|4.OA.B.4
+factors-multiples|4|number|Identify factor pairs, multiples, primes, and composites|division-facts,whole-division|4.OA.B.4
 rule-patterns|4|algebra|Generate and describe number or shape patterns from a rule|arithmetic-patterns|4.OA.C.5,3.OA.D.9,6.EE.A.2
 large-place-value|4|number|Read, compare, and round multidigit whole numbers|round-whole-numbers|4.NBT.A.1,4.NBT.A.2,4.NBT.A.3,5.NBT.A.1
-whole-add-subtract|4|operations|Use place-value algorithms to add and subtract multidigit numbers|add-subtract-thousands|4.NBT.B.4
+whole-add-subtract|4|operations|Use place-value algorithms to add and subtract multidigit numbers|add-subtract-thousands,large-place-value|4.NBT.B.4
 whole-multiplication|4|operations|Multiply multidigit values using partial products|multiply-tens,operation-properties|4.NBT.B.5,3.NBT.A.3,3.OA.A.3,3.OA.C.7
 whole-division|4|operations|Divide multidigit values by a one-digit divisor|division-facts,large-place-value,whole-multiplication|4.NBT.B.6,4.MD.A.3,5.NF.B.3
-fraction-equivalence|4|fractions|Generate equivalent fractions by scaling numerator and denominator|equivalent-fractions,multiplication-facts|4.NF.A.1,3.NF.A.3
+fraction-equivalence|4|fractions|Generate equivalent fractions by scaling numerator and denominator|equivalent-fractions,multiplication-facts,missing-factor|4.NF.A.1,3.NF.A.3
 fraction-comparison|4|fractions|Compare fractions using benchmarks or common units|fraction-equivalence,compare-fractions|4.NF.A.2,3.NF.A.3
-like-fraction-addition|4|fractions|Add and subtract fractions with a shared denominator|unit-fractions,addition-within-20|4.NF.B.3,4.MD.A.2,5.NF.A.2
-mixed-numbers|4|fractions|Compose, decompose, and operate on mixed numbers with like denominators|like-fraction-addition|4.NF.B.3,4.MD.A.2
-fraction-times-whole|4|fractions|Multiply a fraction by a whole number|multiplication-meaning,unit-fractions,division-facts|4.NF.B.4,5.NF.B.4
-decimal-fractions|4|decimals|Connect tenths, hundredths, fractions, and decimal notation|fraction-equivalence|4.NF.C.5,4.NF.C.6,5.NBT.B.7
+like-fraction-addition|4|fractions|Add and subtract fractions with a shared denominator|unit-fractions,fraction-model|4.NF.B.3,4.MD.A.2,5.NF.A.2
+mixed-numbers|4|fractions|Compose, decompose, and operate on mixed numbers with like denominators|like-fraction-addition,equivalent-fractions|4.NF.B.3,4.MD.A.2
+fraction-times-whole|4|fractions|Multiply a fraction by a whole number|multiplication-meaning,unit-fractions,division-facts,like-fraction-addition|4.NF.B.4,5.NF.B.4
+decimal-fractions|4|decimals|Connect tenths, hundredths, fractions, and decimal notation|fraction-equivalence,fractions-number-line|4.NF.C.5,4.NF.C.6,5.NBT.B.7
 compare-decimals|4|decimals|Compare decimals through hundredths|decimal-fractions|4.NF.C.7
 decimal-money-operations|4|decimals|Add, subtract, multiply, and divide decimal money and make change|decimal-fractions,whole-add-subtract,money-values|4.MD.A.2,2.MD.C.8,4.NF.C.6,5.NBT.B.7
 unit-conversion|4|measurement|Convert larger measurement units to smaller units|whole-multiplication,whole-division,elapsed-time,mass-volume|4.MD.A.1,4.MD.A.2,2.MD.A.3,3.MD.A.1,3.MD.A.2,5.MD.A.1,5.NF.B.6
 area-perimeter-models|4|geometry|Use rectangle area and perimeter formulas in context|rectangle-area,perimeter,missing-factor,whole-division|4.MD.A.3,3.MD.C.7,3.MD.D.8,5.NBT.B.7
-angle-measure|4|geometry|Measure angles and find sums of adjacent angles|polygon-properties,lines-symmetry,fraction-times-whole|4.MD.C.5,4.MD.C.6,4.MD.C.7
+angle-measure|4|geometry|Measure angles and find sums of adjacent angles|lines-symmetry,fraction-times-whole|4.MD.C.5,4.MD.C.6,4.MD.C.7
 lines-symmetry|4|geometry|Identify parallel, perpendicular, and symmetric features|quadrilateral-categories|4.G.A.1,4.G.A.2,4.G.A.3,5.G.B.4
 powers-of-ten|5|number|Explain place-value shifts when multiplying by powers of ten|large-place-value,decimal-fractions|5.NBT.A.1,5.NBT.A.2,5.NBT.B.7
-decimal-place-value|5|decimals|Read, compare, and round decimals through thousandths|compare-decimals,round-whole-numbers|5.NBT.A.3,5.NBT.A.4,4.NBT.A.2
+decimal-place-value|5|decimals|Read, compare, and round decimals through thousandths|compare-decimals,round-whole-numbers,large-place-value|5.NBT.A.3,5.NBT.A.4,4.NBT.A.2
 multidigit-products|5|operations|Multiply multidigit whole numbers using a standard algorithm|whole-multiplication|5.NBT.B.5
 multidigit-quotients|5|operations|Divide whole numbers with two-digit divisors|whole-division,multidigit-products|5.NBT.B.6,6.NS.B.2
 decimal-arithmetic|5|decimals|Add, subtract, multiply, and divide decimals through hundredths|decimal-place-value,multidigit-quotients,powers-of-ten,decimal-money-operations|5.NBT.B.7,3.OA.D.8,4.MD.A.2,4.MD.A.3
 fraction-addition|5|fractions|Add and subtract unlike-denominator fractions|fraction-equivalence,like-fraction-addition,mixed-numbers,fraction-comparison|5.NF.A.1,5.NF.A.2,4.MD.A.2,5.NBT.B.7
 fraction-as-division|5|fractions|Interpret a fraction as the quotient of two whole numbers|division-meaning,unit-fractions,whole-division,mixed-numbers|5.NF.B.3
 fraction-multiplication|5|fractions|Multiply fractions and interpret scaling|fraction-times-whole,fraction-equivalence,mixed-numbers,multiplicative-comparison|5.NF.B.4,5.NF.B.5,5.NF.B.6
-unit-fraction-division|5|fractions|Divide unit fractions by whole numbers and whole numbers by unit fractions|fraction-as-division|5.NF.B.7
+unit-fraction-division|5|fractions|Divide unit fractions by whole numbers and whole numbers by unit fractions|fraction-as-division,fraction-equivalence|5.NF.B.7
 numerical-expressions|5|algebra|Interpret and evaluate grouped numerical expressions|operation-properties,whole-number-equality,multistep-whole-stories|5.OA.A.1,5.OA.A.2,5.NBT.B.7
 coordinate-first-quadrant|5|geometry|Plot ordered pairs and interpret first-quadrant graphs|number-line-arithmetic,scaled-graphs,frequency-bar-graphs|5.G.A.1,5.G.A.2
-related-patterns|5|algebra|Compare two numerical patterns using tables and coordinate pairs|rule-patterns,coordinate-first-quadrant|5.OA.B.3,6.EE.A.2
+related-patterns|5|algebra|Compare two numerical patterns using tables and coordinate pairs|rule-patterns,coordinate-first-quadrant,multiplicative-comparison|5.OA.B.3,6.EE.A.2
 volume-cubes|5|geometry|Interpret volume as a count of unit cubes|rectangle-area|5.MD.C.3,5.MD.C.4
 prism-volume|5|geometry|Calculate volume of rectangular prisms and composite solids|volume-cubes,multidigit-products|5.MD.C.5,5.MD.C.4
 shape-hierarchy|5|geometry|Organize shapes into categories and subcategories|quadrilateral-categories,lines-symmetry|5.G.B.3,5.G.B.4,2.G.A.1
-ratios|6|ratio|Represent a ratio and explain the quantities being compared|fraction-as-division|6.RP.A.1,6.RP.A.2,6.RP.A.3
+ratios|6|ratio|Represent a ratio and explain the quantities being compared|fraction-as-division,fraction-equivalence|6.RP.A.1,6.RP.A.2,6.RP.A.3
 unit-rates|6|ratio|Compute and interpret a unit rate|ratios,decimal-arithmetic|6.RP.A.2,6.RP.A.3
 ratio-tables|6|ratio|Solve equivalent-ratio problems using tables and double number lines|unit-rates|6.RP.A.3
-percentages|6|ratio|Find a percentage of a quantity and recover a missing part or whole|ratio-tables,decimal-algorithms|6.RP.A.3,4.NF.C.6,4.OA.A.3,5.NF.B.6,7.EE.B.3,7.NS.A.2,7.RP.A.3
+percentages|6|ratio|Find a percentage of a quantity and recover a missing part or whole|ratio-tables,decimal-algorithms,fraction-multiplication|6.RP.A.3,4.NF.C.6,4.OA.A.3,5.NF.B.6,7.EE.B.3,7.NS.A.2,7.RP.A.3
 fraction-division|6|fractions|Divide fractions and interpret quotients in context|fraction-multiplication,unit-fraction-division|6.NS.A.1,5.NF.B.7
 integer-division|6|operations|Divide multidigit whole numbers efficiently|multidigit-quotients|6.NS.B.2,4.OA.A.3,5.NBT.B.6
 decimal-algorithms|6|decimals|Compute accurately with multidigit decimal operations|decimal-arithmetic,integer-division|6.NS.B.3,4.MD.A.2,4.OA.A.3,5.NBT.B.5,7.EE.B.3,7.NS.A.2,7.NS.A.3
@@ -428,135 +428,135 @@ absolute-value|6|number|Order signed values and interpret absolute value|signed-
 coordinate-four-quadrants|6|geometry|Plot signed coordinate pairs and find aligned distances|signed-numbers,coordinate-first-quadrant|6.NS.C.6
 integer-powers|6|algebra|Evaluate whole-number powers|powers-of-ten,factors-multiples|6.EE.A.1,7.NS.A.3
 variable-expressions|6|algebra|Translate and evaluate expressions with variables|numerical-expressions,integer-powers|6.EE.A.2,6.EE.B.6,7.EE.B.4
-expression-properties|6|algebra|Generate equivalent expressions using algebraic properties|variable-expressions|6.EE.A.3,6.EE.A.4,7.EE.A.1
-one-step-equations|6|algebra|Solve one-operation equations and check the solution|missing-addend,variable-expressions|6.EE.B.6,6.EE.B.7
-simple-inequalities|6|algebra|Represent inequality solutions on a number line|signed-numbers,one-step-equations|6.EE.B.8,6.EE.B.5,7.EE.B.4
-dependent-variables|6|algebra|Connect two related quantities in equations, tables, and graphs|coordinate-first-quadrant,variable-expressions|6.EE.C.9,6.EE.A.2,6.EE.B.7,7.RP.A.2
+expression-properties|6|algebra|Generate equivalent expressions using algebraic properties|variable-expressions,operation-properties|6.EE.A.3,6.EE.A.4,7.EE.A.1
+one-step-equations|6|algebra|Solve one-operation equations and check the solution|missing-addend,variable-expressions,missing-factor|6.EE.B.6,6.EE.B.7
+simple-inequalities|6|algebra|Represent inequality solutions on a number line|signed-numbers,one-step-equations,absolute-value|6.EE.B.8,6.EE.B.5,7.EE.B.4
+dependent-variables|6|algebra|Connect two related quantities in equations, tables, and graphs|coordinate-first-quadrant,variable-expressions,related-patterns|6.EE.C.9,6.EE.A.2,6.EE.B.7,7.RP.A.2
 triangle-area|6|geometry|Find triangle and polygon areas by decomposition|rectangle-area,fraction-multiplication|6.G.A.1,4.MD.A.3,6.EE.B.7,6.G.A.2
-fractional-prism-volume|6|geometry|Calculate prism volume with fractional side lengths|prism-volume,fraction-multiplication|6.G.A.2
+fractional-prism-volume|6|geometry|Calculate prism volume with fractional side lengths|prism-volume,fraction-multiplication,fraction-division|6.G.A.2
 coordinate-polygons|6|geometry|Find polygon side lengths from coordinates|coordinate-four-quadrants,absolute-value|6.G.A.3,6.NS.C.8
-surface-area|6|geometry|Use nets to calculate surface area of prisms and pyramids|triangle-area,prism-volume|6.G.A.4,7.G.B.6
+surface-area|6|geometry|Use nets to calculate surface area of prisms and pyramids|triangle-area|6.G.A.4,7.G.B.6
 statistical-questions|6|data|Identify statistical questions and sources of variation|frequency-bar-graphs|6.SP.A.1
 statistics-mean|6|data|Calculate the arithmetic mean of a finite dataset|decimal-arithmetic|6.SP.B.5
 mean-median|6|data|Calculate and interpret mean, median, and range|decimal-arithmetic,statistics-mean|6.SP.A.3,6.SP.B.5
 distribution-plots|6|data|Interpret dot plots, histograms, and box plots|line-plots,mean-median,frequency-bar-graphs|6.SP.B.4,6.SP.B.5
-variability|6|data|Describe spread, shape, outliers, and appropriate summaries|distribution-plots,absolute-value|6.SP.B.5
+variability|6|data|Describe spread, shape, outliers, and appropriate summaries|distribution-plots,absolute-value,mean-median|6.SP.B.5
 rational-unit-rates|7|ratio|Calculate unit rates involving fractional quantities|unit-rates,fraction-division|7.RP.A.1
 proportional-relationships|7|ratio|Identify and represent proportional relationships|ratio-tables,dependent-variables,rational-unit-rates|7.RP.A.2,6.RP.A.3,7.RP.A.1
 percent-change|7|ratio|Solve percent increase, decrease, markup, and interest problems|percentages,fraction-division,decimal-arithmetic|7.RP.A.3,6.RP.A.3
 financial-literacy-elementary|5|modeling|Work out profit, cost and break-even from fixed and variable costs and tell the kinds of taxes apart|decimal-arithmetic,multistep-whole-stories|4.MD.A.2,4.OA.A.3
 financial-literacy-middle|7|modeling|Compute bracket income tax, payroll and property tax, budget percents, net worth and the lowest final cost among discounts|percent-change,financial-literacy-elementary,signed-addition|7.RP.A.3,7.NS.A.3,6.RP.A.3,7.NS.A.1
-signed-addition|7|number|Add and subtract signed rational numbers|signed-numbers,fraction-addition|7.NS.A.1,7.NS.A.3
+signed-addition|7|number|Add and subtract signed rational numbers|signed-numbers,fraction-addition,absolute-value|7.NS.A.1,7.NS.A.3
 signed-multiplication|7|number|Multiply and divide signed rational numbers|signed-addition,fraction-division|7.NS.A.2,6.NS.A.1
 rational-stories|7|modeling|Solve contextual problems using signed rational arithmetic|signed-multiplication|7.NS.A.3,7.EE.B.3,7.NS.A.1
 complex-fractions|7|fractions|Simplify complex fractions by dividing a simplified numerator by a simplified denominator|fraction-division,signed-multiplication|7.NS.A.3,6.NS.A.1
-linear-expressions|7|algebra|Expand and factor linear expressions with rational coefficients|expression-properties,signed-multiplication,percentages|7.EE.A.1,7.EE.A.2,6.EE.A.2
+linear-expressions|7|algebra|Expand and factor linear expressions with rational coefficients|expression-properties,percentages,signed-addition|7.EE.A.1,7.EE.A.2,6.EE.A.2
 two-step-equations|7|algebra|Construct and solve two-step equations|one-step-equations,signed-addition,signed-multiplication|7.EE.B.4
-absolute-value-equations|algebra-1|algebra|Solve absolute-value equations and interpret complete real solution sets|absolute-value,two-step-equations,signed-multiplication,linear-equations,function-notation|SAT.advanced-math
+absolute-value-equations|algebra-1|algebra|Solve absolute-value equations and interpret complete real solution sets|absolute-value,two-step-equations,signed-multiplication,linear-equations,function-evaluation|SAT.advanced-math
 linear-inequalities|7|algebra|Solve inequalities and interpret direction changes|simple-inequalities,signed-multiplication,linear-expressions,two-step-equations|7.EE.B.4
-scale-drawings|7|geometry|Use scale factors to recover lengths and areas|proportional-relationships,triangle-area|7.G.A.1
+scale-drawings|7|geometry|Use scale factors to recover lengths and areas|proportional-relationships,area-perimeter-models|7.G.A.1
 triangle-construction|7|geometry|Determine whether side and angle conditions define a triangle|angle-measure,simple-inequalities|7.G.A.2
 solid-cross-sections|7|geometry|Identify plane cross-sections of solids|surface-area|7.G.A.3
 circle-measurement|7|geometry|Calculate circle area and circumference|decimal-arithmetic,integer-powers,fraction-multiplication|7.G.B.4
 angle-relationships|7|geometry|Solve unknown angles using supplementary, vertical, and adjacent relationships|angle-measure,two-step-equations|7.G.B.5,4.MD.C.7,7.EE.A.1,8.EE.C.7
 composite-measurement|7|geometry|Find area, surface area, and volume of compound figures|surface-area,fractional-prism-volume,circle-measurement|7.G.B.6,6.G.A.1,7.G.B.4
 signed-data-summaries|7|data|Calculate exact median, range, and interquartile range of signed numerical data|mean-median,decimal-arithmetic,signed-addition,absolute-value|6.SP.B.5,SAT.data,7.NS.A.1
-sampling|7|data|Explain why sample selection affects population conclusions|statistical-questions|7.SP.A.1,7.SP.A.2
+sampling|7|data|Explain why sample selection affects population conclusions|statistical-questions,ratio-tables|7.SP.A.1,7.SP.A.2
 compare-distributions|7|data|Compare centers and spread of two distributions|variability|7.SP.B.3,7.SP.B.4
 probability|7|probability|Calculate simple event probabilities and compare observed frequencies|ratios|7.SP.C.5,7.SP.C.6,7.SP.C.7,7.SP.C.8
 compound-probability|7|probability|Enumerate compound outcomes with tables, trees, and simulations|probability|7.SP.C.8,7.SP.C.7
-irrational-numbers|8|number|Distinguish rational numbers from irrational numbers|fraction-as-division,decimal-algorithms,integer-powers|8.NS.A.1,8.EE.A.2
-approximate-roots|8|number|Approximate roots and compare irrational values|irrational-numbers,integer-powers|8.NS.A.2,8.EE.A.2,6.NS.C.7
+irrational-numbers|8|number|Distinguish rational numbers from irrational numbers|fraction-as-division,decimal-algorithms,integer-powers,approximate-roots|8.NS.A.1,8.EE.A.2
+approximate-roots|8|number|Approximate roots and compare irrational values|integer-powers,decimal-algorithms|8.NS.A.2,8.EE.A.2,6.NS.C.7
 exponent-laws|8|algebra|Simplify expressions with integer exponents|integer-powers,signed-multiplication,signed-addition,fraction-division|8.EE.A.1
-scientific-notation|8|number|Represent, compare, and calculate very large or small quantities|exponent-laws|8.EE.A.3,8.EE.A.4
+scientific-notation|8|number|Represent, compare, and calculate very large or small quantities|exponent-laws,powers-of-ten|8.EE.A.3,8.EE.A.4
 slope|8|algebra|Find and interpret slope from points, tables, and graphs|proportional-relationships,coordinate-four-quadrants,signed-multiplication|8.EE.B.5,8.EE.B.6,8.F.B.4
 linear-equations|8|algebra|Solve linear equations with variables on both sides|two-step-equations,linear-expressions|8.EE.C.7,6.EE.B.5,7.EE.B.4
 linear-systems|8|algebra|Solve a pair of linear equations and interpret intersections|linear-equations,slope|8.EE.C.8,8.EE.C.7
 function-notation|8|functions|Determine whether a relation assigns one output per input|dependent-variables|8.F.A.1
 compare-functions|8|functions|Compare function behavior across tables, graphs, and equations|function-notation,slope|8.F.A.2,8.F.A.3,8.F.B.4
 linear-models|8|modeling|Construct a linear function and interpret its rate and initial value|slope,compare-functions,linear-equations|8.F.B.4,4.OA.A.3,7.EE.B.4,8.EE.C.7,8.EE.C.8,8.F.A.3
-qualitative-graphs|8|functions|Describe increase, decrease, and linearity in graphs|function-notation|8.F.B.5
-rigid-motions|8|geometry|Describe translations, rotations, and reflections on coordinates|coordinate-four-quadrants|8.G.A.1,8.G.A.2,8.G.A.3
+qualitative-graphs|8|functions|Describe increase, decrease, and linearity in graphs|coordinate-first-quadrant|8.F.B.5
+rigid-motions|8|geometry|Describe translations, rotations, and reflections on coordinates|coordinate-four-quadrants,signed-addition|8.G.A.1,8.G.A.2,8.G.A.3
 dilations-similarity|8|geometry|Use dilations and rigid motions to establish similarity|rigid-motions,scale-drawings|8.G.A.4,8.G.A.3
 triangle-angle-theorems|8|geometry|Reason about triangle sums, exterior angles, and parallel lines|angle-relationships,linear-equations|8.G.A.5,7.G.B.5,8.EE.C.7
 pythagorean-theorem|8|geometry|Explain and apply the Pythagorean relationship|approximate-roots,triangle-area|8.G.B.6,8.G.B.7
 coordinate-distance|8|geometry|Find distance between two coordinate points|pythagorean-theorem,coordinate-polygons|8.G.B.8
-curved-solid-volume|8|geometry|Find volumes of cylinders, cones, and spheres|circle-measurement,prism-volume|8.G.C.9
+curved-solid-volume|8|geometry|Find volumes of cylinders, cones, and spheres|circle-measurement,prism-volume,approximate-roots|8.G.C.9
 scatterplots|8|data|Interpret associations and fit an informal trend line|coordinate-four-quadrants,linear-models|8.SP.A.1,8.SP.A.2,8.SP.A.3,8.F.B.4
 two-way-tables|8|data|Use relative frequencies to investigate association|probability,percentages|8.SP.A.4
-units-and-precision|algebra-1|modeling|Choose units and justify precision in quantitative models|measurement-conversions,rational-unit-rates,percentages|HSN,HSM,SAT.data,6.RP.A.3,7.RP.A.3
+units-and-precision|algebra-1|modeling|Choose units and justify precision in quantitative models|measurement-conversions,rational-unit-rates,percentages,decimal-place-value|HSN,HSM,SAT.data,6.RP.A.3,7.RP.A.3
 expression-structure|algebra-1|algebra|Interpret terms, factors, and equivalent forms in context|linear-expressions,factor-quadratics|HSA,SAT.advanced-math,8.F.B.4
 formula-rearrangement|algebra-1|algebra|Rearrange formulas to isolate a chosen variable|linear-equations|HSA,SAT.algebra,7.EE.B.4,8.EE.C.7
 linear-equation-modeling|algebra-1|modeling|Construct linear equations from constraints and explain solutions|linear-models,linear-equations|HSA,HSM,SAT.algebra,6.RP.A.3,7.EE.B.3,7.EE.B.4,8.F.B.4
-systems-modeling|algebra-1|modeling|Model simultaneous constraints with equations and inequalities|linear-systems,linear-inequalities|HSA,SAT.algebra,8.EE.C.8
-function-domain-range|algebra-1|functions|Identify valid inputs and outputs including contextual restrictions|function-notation|HSF,8.F.A.1
+systems-modeling|algebra-1|modeling|Model simultaneous constraints with equations and inequalities|linear-systems,linear-inequalities,linear-equation-modeling,inequality-regions|HSA,SAT.algebra,8.EE.C.8
+function-domain-range|algebra-1|functions|Identify valid inputs and outputs including contextual restrictions|function-notation,simple-inequalities|HSF,8.F.A.1
 function-evaluation|algebra-1|functions|Evaluate and interpret function notation|variable-expressions,function-notation|HSF,SAT.algebra
 piecewise-functions|algebra-1|functions|Interpret piecewise and absolute-value functions|function-domain-range,function-evaluation|HSF,SAT.advanced-math
-arithmetic-sequences|algebra-1|functions|Translate arithmetic sequences between recursive and explicit rules|related-patterns,linear-models|HSF
-geometric-sequences|algebra-1|functions|Translate geometric sequences between recursive and explicit rules|exponent-laws,percent-change,function-notation|HSF
+arithmetic-sequences|algebra-1|functions|Translate arithmetic sequences between recursive and explicit rules|linear-models,function-evaluation|HSF
+geometric-sequences|algebra-1|functions|Translate geometric sequences between recursive and explicit rules|exponent-laws,percent-change,arithmetic-sequences|HSF
 polynomial-arithmetic|algebra-1|algebra|Add, subtract, and multiply polynomials|expression-properties,exponent-laws|HSA,SAT.advanced-math,6.EE.A.2
 factor-quadratics|algebra-1|algebra|Factor quadratic expressions using structure and products|polynomial-arithmetic,gcf-lcm|HSA,SAT.advanced-math
-quadratic-equations|algebra-1|algebra|Solve quadratic equations and check their real solutions|factor-quadratics,approximate-roots|HSA,SAT.advanced-math
-complete-square|algebra-1|algebra|Rewrite quadratics by completing the square|quadratic-equations|HSA,SAT.advanced-math
+quadratic-equations|algebra-1|algebra|Solve quadratic equations and check their real solutions|factor-quadratics,approximate-roots,two-step-equations|HSA,SAT.advanced-math
+complete-square|algebra-1|algebra|Rewrite quadratics by completing the square|quadratic-equations,polynomial-arithmetic|HSA,SAT.advanced-math
 quadratic-formula|algebra-1|algebra|Use the quadratic formula and interpret the discriminant|complete-square|HSA,SAT.advanced-math
-quadratic-graphs|algebra-1|functions|Relate zeros, vertex, symmetry, and intercepts to quadratic forms|quadratic-equations,function-domain-range|HSF,SAT.advanced-math
+quadratic-graphs|algebra-1|functions|Relate zeros, vertex, symmetry, and intercepts to quadratic forms|quadratic-equations,function-domain-range,function-evaluation|HSF,SAT.advanced-math
 quadratic-minimum|algebra-1|functions|Find the minimum value of an upward-opening quadratic|quadratic-graphs|HSF,SAT.advanced-math
 exponential-models|algebra-1|functions|Build exponential models and compare them with linear models|geometric-sequences,percent-change,function-evaluation,function-domain-range|HSF,SAT.advanced-math
 residuals-correlation|algebra-1|data|Interpret residuals, association, and limits of correlation|scatterplots|HSS,SAT.data
 geometric-definitions|geometry|geometry|Use precise definitions of geometric objects and relations|angle-relationships,triangle-angle-theorems|HSG
 geometric-proof|geometry|reasoning|Construct and critique deductive geometric arguments|geometric-definitions,triangle-angle-theorems|HSG
-congruence-criteria|geometry|geometry|Justify triangle congruence with transformations and criteria|rigid-motions,geometric-proof|HSG
-similarity-proofs|geometry|geometry|Justify triangle similarity and proportional side relationships|dilations-similarity,geometric-proof|HSG,SAT.geometry,8.G.A.4
+congruence-criteria|geometry|geometry|Justify triangle congruence with transformations and criteria|rigid-motions,geometric-proof,transformation-invariants|HSG
+similarity-proofs|geometry|geometry|Justify triangle similarity and proportional side relationships|dilations-similarity,geometric-proof,congruence-criteria|HSG,SAT.geometry,8.G.A.4
 geometric-constructions|geometry|geometry|Construct bisectors, perpendiculars, and parallel lines with justified steps|geometric-definitions|HSG
 right-triangle-trigonometry|geometry|trigonometry|Use sine, cosine, and tangent ratios to solve right triangles|similarity-proofs,pythagorean-theorem|HSG,SAT.geometry
-special-right-triangles|geometry|trigonometry|Derive and use special right-triangle side ratios|right-triangle-trigonometry|HSG,SAT.geometry,8.G.B.7
-circle-theorems|geometry|geometry|Relate chords, tangents, arcs, and inscribed angles|angle-relationships,geometric-proof,similarity-proofs,slope-proofs,pythagorean-theorem|HSG,SAT.geometry,8.G.B.7
+special-right-triangles|geometry|trigonometry|Derive and use special right-triangle side ratios|pythagorean-theorem,similarity-proofs|HSG,SAT.geometry,8.G.B.7
+circle-theorems|geometry|geometry|Relate chords, tangents, arcs, and inscribed angles|geometric-proof,similarity-proofs,slope-proofs,pythagorean-theorem,triangle-angle-theorems|HSG,SAT.geometry,8.G.B.7
 arc-sector-measure|geometry|geometry|Calculate arc length and sector area|circle-measurement,circle-similarity,circle-theorems|HSG,SAT.geometry,7.G.B.4
 circle-equations|geometry|geometry|Interpret and construct coordinate equations of circles|coordinate-distance,complete-square|HSG,SAT.geometry
-coordinate-proofs|geometry|geometry|Use slopes, distances, and midpoints to prove geometric claims|slope,coordinate-distance,geometric-proof|HSG
+coordinate-proofs|geometry|geometry|Use slopes, distances, and midpoints to prove geometric claims|slope,coordinate-distance,geometric-proof,slope-proofs,parallelogram-proofs|HSG
 geometric-modeling|geometry|modeling|Choose geometric models for design, density, and measurement problems|composite-measurement,curved-solid-volume,special-right-triangles,pythagorean-theorem|HSG,HSM,7.G.B.6,8.G.B.7
 conditional-probability|geometry|probability|Calculate conditional probabilities from tables and sample spaces|compound-probability,two-way-tables,event-sets|HSS,SAT.data
 independent-events|geometry|probability|Distinguish independence from mutually exclusive outcomes|conditional-probability,probability-addition|HSS,SAT.data
 rational-exponents|algebra-2|algebra|Connect rational exponents and radicals|exponent-laws,approximate-roots,factors-multiples|HSN,SAT.advanced-math
 square-root-equations|algebra-2|algebra|Isolate a square root and solve an equation with a constant right side|rational-exponents,linear-equations|HSA,SAT.advanced-math
-radical-equations|algebra-2|algebra|Solve radical equations and reject extraneous candidates|square-root-equations,quadratic-equations|HSA,SAT.advanced-math
-complex-numbers|algebra-2|number|Calculate with complex numbers and solve quadratics over them|quadratic-formula|HSN
-polynomial-division|algebra-2|algebra|Divide polynomials and interpret quotient and remainder|polynomial-arithmetic|HSA
-polynomial-zeros|algebra-2|algebra|Connect factors, zeros, and polynomial graphs|polynomial-division,complex-numbers|HSA,HSF,SAT.advanced-math
-rational-expression-domain|algebra-1|algebra|Find inputs excluded by a rational expression’s denominator|linear-equations,function-domain-range|HSA
+radical-equations|algebra-2|algebra|Solve radical equations and reject extraneous candidates|square-root-equations,quadratic-equations,polynomial-arithmetic|HSA,SAT.advanced-math
+complex-numbers|algebra-2|number|Calculate with complex numbers and solve quadratics over them|quadratic-formula,polynomial-arithmetic|HSN
+polynomial-division|algebra-2|algebra|Divide polynomials and interpret quotient and remainder|polynomial-arithmetic,function-evaluation|HSA
+polynomial-zeros|algebra-2|algebra|Connect factors, zeros, and polynomial graphs|polynomial-division,quadratic-equations,quadratic-graphs|HSA,HSF,SAT.advanced-math
+rational-expression-domain|algebra-1|algebra|Find inputs excluded by a rational expression’s denominator|linear-equations,function-domain-range,quadratic-equations|HSA
 rational-expressions|algebra-2|algebra|Operate on rational expressions while retaining domain restrictions|rational-expression-domain,factor-quadratics,polynomial-division|HSA,SAT.advanced-math
-rational-equation-one-denominator|algebra-2|algebra|Solve a rational equation with one variable denominator|rational-expression-domain,linear-equations,fraction-division|HSA,SAT.advanced-math
+rational-equation-one-denominator|algebra-2|algebra|Solve a rational equation with one variable denominator|rational-expression-domain,linear-equations|HSA,SAT.advanced-math
 rational-equations|algebra-2|algebra|Solve rational equations and check excluded values|rational-expressions,rational-equation-one-denominator,quadratic-equations|HSA,SAT.advanced-math
-nonlinear-intersection-reading|algebra-2|algebra|Read shared points of a line and parabola as simultaneous solutions|graph-solution-sets,quadratic-graphs|HSA
+nonlinear-intersection-reading|algebra-2|algebra|Read shared points of a line and parabola as simultaneous solutions|graph-solution-sets,quadratic-graphs,linear-systems|HSA
 nonlinear-systems|algebra-2|algebra|Solve systems involving linear and nonlinear relations|nonlinear-intersection-reading,linear-systems,quadratic-equations,circle-equations|HSA,SAT.advanced-math
 nonlinear-intersection-count|algebra-2|algebra|Count distinct real intersections by reducing a system to a quadratic|nonlinear-systems,quadratic-formula|HSA
 function-transformations|algebra-2|functions|Describe shifts, scales, reflections, and symmetry of functions|quadratic-graphs,piecewise-functions|HSF,SAT.advanced-math
 function-composition|algebra-2|functions|Compose functions and determine valid inputs|function-domain-range,function-evaluation,polynomial-arithmetic|HSF
 inverse-functions|algebra-2|functions|Find inverses and restrict domains where needed|function-composition,formula-rearrangement|HSF
 logarithms|algebra-2|functions|Use logarithms as inverses of exponential functions|exponential-models,inverse-functions,rational-exponents,function-transformations|HSF
-logarithm-properties|algebra-2|functions|Rewrite and evaluate logarithms with the product, quotient, and power rules and change of base|logarithms|
-exponential-equations|algebra-2|algebra|Solve exponential and logarithmic equations with domain checks|logarithms,logarithm-properties|HSF
+logarithm-properties|algebra-2|functions|Rewrite and evaluate logarithms with the product, quotient, and power rules and change of base|logarithms,exponent-laws|
+exponential-equations|algebra-2|algebra|Solve exponential and logarithmic equations with domain checks|logarithms,logarithm-properties,exponent-laws|HSF
 sequence-sums|algebra-2|functions|Calculate finite geometric sums and interpret them in context|geometric-sequences,arithmetic-sequences|HSA
-radians-unit-circle|algebra-2|trigonometry|Connect radians, arc length, and unit-circle coordinates|arc-sector-measure,special-right-triangles|HSF,SAT.geometry
+radians-unit-circle|algebra-2|trigonometry|Connect radians, arc length, and unit-circle coordinates|arc-sector-measure,special-right-triangles,right-triangle-trigonometry|HSF,SAT.geometry
 trigonometric-graphs|algebra-2|trigonometry|Interpret period, amplitude, phase, and midline|radians-unit-circle,function-transformations|HSF
 normal-distributions|algebra-2|data|Use mean and standard deviation to interpret normal models|statistical-summary-comparison|HSS
 study-design|algebra-2|data|Distinguish observational studies, experiments, and sampling designs|causal-claims|HSS,SAT.data
-statistical-inference|algebra-2|data|Interpret sampling variability, margin of error, and supported claims|study-design,compare-distributions|HSS,SAT.data,7.SP.A.2
+statistical-inference|algebra-2|data|Interpret sampling variability, margin of error, and supported claims|study-design,sampling,simulation-model-checks|HSS,SAT.data,7.SP.A.2
 expected-value|algebra-2|probability|Use weighted outcomes to compare decisions|statistics-mean,probability|HSS
-polynomial-behavior|precalculus|functions|Analyze polynomial end behavior, multiplicities, and turning behavior|polynomial-zeros|HSF
+polynomial-behavior|precalculus|functions|Analyze polynomial end behavior, multiplicities, and turning behavior|polynomial-zeros,qualitative-graphs|HSF
 rational-function-behavior|precalculus|functions|Analyze holes, asymptotes, intercepts, and domain of rational functions|rational-expressions,function-domain-range|HSF
-inverse-trigonometry|precalculus|trigonometry|Interpret inverse trigonometric functions with restricted domains|inverse-functions,trigonometric-graphs|HSF
-trigonometric-identities|precalculus|trigonometry|Establish and use Pythagorean and angle-sum identities|radians-unit-circle,geometric-proof|HSF
-trigonometric-equations|precalculus|trigonometry|Solve trigonometric equations on specified intervals|inverse-trigonometry,trigonometric-identities|HSF
-oblique-triangles|precalculus|trigonometry|Use the laws of sines and cosines with ambiguity checks|right-triangle-trigonometry|HSG
+inverse-trigonometry|precalculus|trigonometry|Interpret inverse trigonometric functions with restricted domains|inverse-functions,trigonometric-graphs,special-angle-values|HSF
+trigonometric-identities|precalculus|trigonometry|Establish and use Pythagorean and angle-sum identities|radians-unit-circle,special-angle-values,pythagorean-theorem|HSF
+trigonometric-equations|precalculus|trigonometry|Solve trigonometric equations on specified intervals|inverse-trigonometry,trigonometric-symmetry,periodic-modeling|HSF
+oblique-triangles|precalculus|trigonometry|Use the laws of sines and cosines with ambiguity checks|right-triangle-trigonometry,triangle-law-proofs|HSG
 vectors|precalculus|number|Represent, add, and scale vectors and interpret components|coordinate-distance,right-triangle-trigonometry|HSN
-matrices|precalculus|number|Perform matrix operations and represent linear transformations|linear-systems,vectors|HSN
+matrices|precalculus|number|Perform matrix operations and represent linear transformations|matrix-data|HSN
 complex-plane|precalculus|number|Represent complex values geometrically and interpret operations|complex-numbers,radians-unit-circle|HSN
 conic-sections|precalculus|geometry|Connect conic equations to geometric definitions|circle-equations,complete-square|HSG
-parametric-models|precalculus|modeling|Describe motion using paired functions of a parameter|function-composition,vectors|HSM
-polar-coordinates|precalculus|trigonometry|Translate between polar and Cartesian coordinates|radians-unit-circle,coordinate-distance|
-model-validation|precalculus|modeling|Compare model predictions to evidence and communicate limitations|exponential-models,statistical-inference|HSM
-counting-arithmetic|1|operations|Connect counting forward and backward to addition and subtraction|count-to-100,addition-within-20|1.OA.C.5,1.OA.C.6
+parametric-models|precalculus|modeling|Describe motion using paired functions of a parameter|function-composition,vectors,formula-rearrangement|HSM
+polar-coordinates|precalculus|trigonometry|Translate between polar and Cartesian coordinates|radians-unit-circle,coordinate-distance,circle-equations,special-angle-values|
+model-validation|precalculus|modeling|Compare model predictions to evidence and communicate limitations|regression-interpretation,linear-models|HSM
+counting-arithmetic|1|operations|Connect counting forward and backward to addition and subtraction|count-to-100,addition-within-10|1.OA.C.5,1.OA.C.6
 mental-tens-hundreds|2|operations|Mentally add or subtract ten or one hundred within one thousand|hundreds-place-value,ten-more-less|2.NBT.B.8
 fraction-plot-arithmetic|4|data|Solve addition and subtraction questions from fractional measurement plots|fraction-line-plots,like-fraction-addition|4.MD.B.4,3.MD.B.4,4.NF.B.3,5.MD.B.2,6.SP.B.5
 frequency-bar-graphs|4|data|Build frequency tables and answer multi-step questions from frequency tables and scaled bar graphs|picture-bar-graphs,scaled-graphs|3.MD.B.3
@@ -565,32 +565,32 @@ fraction-plot-computation|5|data|Use fraction operations to solve problems from 
 complex-conjugates|precalculus|number|Use conjugates to compute complex quotients and moduli|complex-numbers|
 complex-distance|precalculus|number|Find complex-plane distances and midpoints using differences and averages|complex-plane|
 complex-factorization|precalculus|algebra|Extend factorization identities to complex coefficients|complex-numbers,polynomial-arithmetic|
-fundamental-theorem-algebra|precalculus|algebra|Explain polynomial root existence and verify the quadratic case|complex-factorization|
-model-quantities|algebra-1|modeling|Define measurable quantities and their roles before constructing a model|units-and-precision|
-number-system-closure|algebra-2|reasoning|Justify rational and irrational sums and products including nonzero restrictions|irrational-numbers|
+fundamental-theorem-algebra|precalculus|algebra|Explain polynomial root existence and verify the quadratic case|complex-factorization,polynomial-zeros|
+model-quantities|algebra-1|modeling|Define measurable quantities and their roles before constructing a model|units-and-precision,dependent-variables|
+number-system-closure|algebra-1|reasoning|Justify rational and irrational sums and products including nonzero restrictions|irrational-numbers|
 vector-modeling|precalculus|modeling|Resolve and combine velocity or force quantities with vectors|vectors|8.G.B.7
-matrix-data|precalculus|number|Organize quantities in matrices and interpret rows, columns, and entries|two-way-tables|
+matrix-data|algebra-2|number|Organize quantities in matrices and interpret rows, columns, and entries|two-way-tables|
 matrix-properties|precalculus|reasoning|Demonstrate matrix noncommutativity and justify associative and distributive operations|matrices|
 matrix-inverses|precalculus|algebra|Use identity matrices and determinants to determine and compute inverses|matrices|
-matrix-transformations|precalculus|geometry|Apply matrices to vectors and connect determinants with area changes|matrices,vectors|
+matrix-transformations|precalculus|geometry|Apply matrices to vectors and connect determinants with area changes|matrices,vectors,rigid-motions|
 polynomial-identities|algebra-2|reasoning|Prove polynomial identities and use them to establish numerical relationships|polynomial-arithmetic|
-binomial-theorem|precalculus|algebra|Expand integer powers of binomials using combinatorial coefficients|polynomial-arithmetic|
+binomial-theorem|precalculus|algebra|Expand integer powers of binomials using combinatorial coefficients|polynomial-arithmetic,permutations-combinations|
 nonlinear-equation-modeling|algebra-2|modeling|Construct quadratic, rational, and exponential constraints with valid contextual domains|quadratic-equations,exponential-models,quadratic-graphs|
 equation-reasoning|algebra-1|reasoning|Justify each equation transformation by equality-preserving operations|linear-equations|8.EE.C.7
-symbolic-linear-constraints|algebra-1|algebra|Solve linear equations and inequalities with literal coefficients and state exceptional cases|linear-equations,linear-inequalities,linear-systems|8.EE.C.7
+symbolic-linear-constraints|algebra-1|algebra|Solve linear equations and inequalities with literal coefficients and state exceptional cases|linear-equations,linear-inequalities,linear-systems,formula-rearrangement|8.EE.C.7
 elimination-proof|algebra-1|reasoning|Prove that elimination preserves a linear system's solution set|linear-systems,equation-reasoning|
 matrix-systems|precalculus|algebra|Represent systems as matrix equations and solve using inverses where possible|matrix-inverses,linear-systems|
 graph-solution-sets|algebra-1|algebra|Interpret equation graphs as all ordered pairs satisfying the equation|coordinate-four-quadrants,linear-equations|
-graphical-equation-solving|algebra-2|algebra|Approximate intersections using graphs, tables, and successive refinement|graph-solution-sets,quadratic-graphs,piecewise-functions,rational-expression-domain,logarithms|
+graphical-equation-solving|algebra-2|algebra|Approximate intersections using graphs, tables, and successive refinement|graph-solution-sets,quadratic-graphs,piecewise-functions,rational-expression-domain,logarithms,nonlinear-intersection-reading|
 inequality-regions|algebra-1|algebra|Graph intersecting half-planes with correct boundary inclusion|linear-inequalities,slope,graph-solution-sets|
 average-rate-change|algebra-1|functions|Calculate and interpret interval-average rates from graphs, tables, and formulas|slope,function-evaluation|
 cross-representation-comparison|algebra-2|functions|Compare nonlinear functions given by different representations|compare-functions,quadratic-graphs,average-rate-change,exponential-models,rational-expression-domain|
-growth-comparison|algebra-2|functions|Justify linear versus exponential growth and compare eventual polynomial growth|exponential-models,linear-models|
+growth-comparison|algebra-1|functions|Justify linear versus exponential growth and compare eventual polynomial growth|exponential-models,linear-models|
 special-angle-values|precalculus|trigonometry|Derive exact special-angle values and related quadrant values geometrically|special-right-triangles,radians-unit-circle|
 trigonometric-symmetry|precalculus|trigonometry|Explain odd, even, and periodic trigonometric relationships using the unit circle|radians-unit-circle|
 periodic-modeling|algebra-2|modeling|Choose trigonometric models with appropriate amplitude, frequency, and midline|trigonometric-graphs|
-circle-similarity|geometry|reasoning|Prove circle similarity using translations and dilation|similarity-proofs|8.G.A.3,8.G.A.4
-triangle-circles|geometry|geometry|Construct triangle incircles and circumcircles and prove cyclic angle properties|geometric-constructions,circle-theorems|8.G.B.7
+circle-similarity|geometry|reasoning|Prove circle similarity using translations and dilation|similarity-proofs,dilation-properties|8.G.A.3,8.G.A.4
+triangle-circles|geometry|geometry|Construct triangle incircles and circumcircles and prove cyclic angle properties|geometric-constructions,circle-theorems,triangle-proofs|8.G.B.7
 tangent-construction|geometry|geometry|Construct tangents from an exterior point and justify perpendicular radii|geometric-constructions,circle-theorems,pythagorean-theorem|8.G.B.7
 transformation-invariants|geometry|geometry|Define plane motions and compare distance and angle preservation|rigid-motions,geometric-definitions,rigid-motion-properties|8.G.A.3
 polygon-symmetries|geometry|geometry|Describe rotations and reflections preserving a polygon|rigid-motions|
@@ -598,91 +598,91 @@ transformation-constructions|geometry|geometry|Construct transformed figures and
 line-angle-proofs|geometry|reasoning|Prove vertical-angle, parallel-line, and perpendicular-bisector relationships|geometric-proof|
 triangle-proofs|geometry|reasoning|Prove triangle-angle, base-angle, midsegment, and median relationships|geometric-proof,congruence-criteria,line-angle-proofs,parallelogram-proofs|
 parallelogram-proofs|geometry|reasoning|Prove parallelogram and rectangle side, angle, and diagonal properties|geometric-proof,congruence-criteria,line-angle-proofs|7.G.B.5
-inscribed-polygons|geometry|geometry|Construct equilateral triangles, squares, and regular hexagons in circles|geometric-constructions|
+inscribed-polygons|geometry|geometry|Construct equilateral triangles, squares, and regular hexagons in circles|geometric-constructions,circle-theorems|
 measurement-formula-proofs|geometry|reasoning|Justify circle, cylinder, cone, and pyramid formulas using dissection and comparison|geometric-proof,circle-measurement,curved-solid-volume|7.G.B.4
 cavalieri-principle|geometry|reasoning|Use equal cross-sectional areas to justify solid volumes including spheres|measurement-formula-proofs,pythagorean-theorem|
-solid-volume-models|geometry|modeling|Solve contextual cylinder, pyramid, cone, and sphere volume problems|curved-solid-volume,surface-area,units-and-precision|7.G.B.6,8.G.C.9
+solid-volume-models|geometry|modeling|Solve contextual cylinder, pyramid, cone, and sphere volume problems|curved-solid-volume,units-and-precision,density-modeling|7.G.B.6,8.G.C.9
 sections-and-revolutions|geometry|geometry|Relate plane slices and rotations of plane figures to three-dimensional solids|solid-cross-sections,curved-solid-volume|8.G.C.9
 parabola-locus|geometry|geometry|Derive a parabola equation from equal focus and directrix distances|coordinate-distance,quadratic-graphs|
-slope-proofs|geometry|reasoning|Prove parallel and perpendicular slope criteria and construct corresponding lines|coordinate-proofs,linear-equation-modeling,congruence-criteria|
+slope-proofs|geometry|reasoning|Prove parallel and perpendicular slope criteria and construct corresponding lines|linear-equation-modeling,congruence-criteria,slope|
 segment-division|geometry|geometry|Find a directed segment's internal or external proportional division point|ratios,slope,signed-multiplication|
 coordinate-measurement|geometry|geometry|Use coordinates to compute polygon perimeters and areas|coordinate-distance,triangle-area|
 density-modeling|geometry|modeling|Model density using area or volume with consistent units|units-and-precision,geometric-modeling|
-geometric-design|geometry|modeling|Construct and compare geometric designs under stated constraints|geometric-modeling|7.G.B.6
+geometric-design|geometry|modeling|Construct and compare geometric designs under stated constraints|geometric-modeling,area-perimeter-models|7.G.B.6
 dilation-properties|geometry|geometry|Investigate how dilation changes lengths, lines, and parallelism|dilations-similarity,linear-models|8.G.A.3
 similarity-theorems|geometry|reasoning|Prove proportional-side and Pythagorean results using triangle similarity|similarity-proofs|
-complementary-trigonometry|geometry|trigonometry|Explain and use sine cosine relationships for complementary angles|right-triangle-trigonometry|
+complementary-trigonometry|geometry|trigonometry|Explain and use sine cosine relationships for complementary angles|right-triangle-trigonometry,triangle-angle-theorems|
 trigonometric-area|precalculus|trigonometry|Derive and apply the two-sides-and-included-angle triangle area formula|right-triangle-trigonometry,triangle-area|
 triangle-law-proofs|precalculus|reasoning|Derive sine and cosine laws and justify their applicability|trigonometric-area,pythagorean-theorem|
-event-sets|geometry|probability|Represent unions, intersections, and complements within a sample space|compound-probability|
+event-sets|geometry|probability|Represent unions, intersections, and complements within a sample space|compound-probability,two-way-tables,set-operations|
 probability-addition|geometry|probability|Calculate unions using addition with an overlap correction|event-sets|
 probability-multiplication|precalculus|probability|Apply conditional product rules and interpret joint-event probabilities|conditional-probability,fraction-multiplication|
-permutations-combinations|precalculus|probability|Count ordered and unordered selections to compute compound probabilities|compound-probability|
-simulation-model-checks|algebra-2|data|Simulate a proposed random process and assess consistency with observations|probability,sampling|
+permutations-combinations|precalculus|probability|Count ordered and unordered selections to compute compound probabilities|compound-probability,discrete-counting|
+simulation-model-checks|algebra-2|data|Simulate a proposed random process and assess consistency with observations|probability,sampling,distribution-plots|
 sampling-margin-error|algebra-2|data|Estimate population means or proportions and simulate sampling margins of error|statistical-inference,simulation-model-checks|
 randomization-tests|algebra-2|data|Use randomization simulations to compare treatments and assess observed differences|study-design,simulation-model-checks|
 statistical-report-critique|algebra-2|reasoning|Evaluate reports for sampling bias, uncertainty, and unsupported causal claims|statistical-inference,study-design|
 statistical-summary-comparison|algebra-1|data|Compare distribution shapes, center, IQR, and standard deviation with outlier context|compare-distributions|
 categorical-association|algebra-1|data|Interpret joint, marginal, and conditional relative frequencies in two-way tables|two-way-tables|
 regression-interpretation|algebra-1|data|Interpret fitted slopes and intercepts using quantities and units in context|linear-models,scatterplots,residuals-correlation|
-causal-claims|algebra-1|reasoning|Distinguish association from evidence that supports a causal explanation|residuals-correlation,sampling|
-random-variables|precalculus|probability|Define a numerical random variable and graph its probability distribution|compound-probability,distribution-plots|
-theoretical-distributions|precalculus|probability|Construct theoretical discrete distributions and compute their expectations|random-variables,expected-value|
+causal-claims|algebra-1|reasoning|Distinguish association from evidence that supports a causal explanation|sampling,scatterplots|
+random-variables|precalculus|probability|Define a numerical random variable and graph its probability distribution|compound-probability,distribution-plots,probability-addition|
+theoretical-distributions|precalculus|probability|Construct theoretical discrete distributions and compute their expectations|random-variables,expected-value,probability-multiplication|
 empirical-distributions|precalculus|probability|Estimate distributions from observed frequencies and compute expectations|random-variables,expected-value|
-fair-random-decisions|precalculus|probability|Design random selection procedures and justify fairness|probability|7.SP.C.7
-decision-strategies|precalculus|modeling|Compare uncertain strategies using probabilities, payoffs, and model assumptions|expected-value,conditional-probability|
+fair-random-decisions|precalculus|probability|Design random selection procedures and justify fairness|probability,compound-probability|7.SP.C.7
+decision-strategies|precalculus|modeling|Compare uncertain strategies using probabilities, payoffs, and model assumptions|expected-value|
 build-and-draw-shapes|K|geometry|Build shapes from sticks for sides and balls for corners and judge whether a drawing is a closed straight-sided shape|name-shapes|K.G.B.5
 represent-join-separate|K|operations|Show joining and taking away with pictures, expressions and equations, and read a picture or story as a number sentence|addition-within-10,subtraction-within-10|K.OA.A.1
 composite-shapes|1|geometry|Put flat and solid shapes together and name the composite shape they make|compose-shapes,shape-attributes|1.G.A.2
-turn-around-facts|1|operations|Use a known addition fact to know its turnaround and see that subtraction does not turn around|addition-within-20|1.OA.B.3
+turn-around-facts|1|operations|Use a known addition fact to know its turnaround and see that subtraction does not turn around|addition-within-20,number-bonds|1.OA.B.3
 explain-strategies|2|operations|Explain why addition and subtraction strategies work using place value and properties of operations|regroup-hundreds,mental-tens-hundreds|2.NBT.B.9
-area-by-counting-squares|3|geometry|Measure area by counting unit squares in standard and improvised units|arrays|3.MD.C.5,3.MD.C.6
+area-by-counting-squares|3|geometry|Measure area by counting unit squares in standard and improvised units|arrays,measure-equal-units|3.MD.C.5,3.MD.C.6
 describe-distributions|6|data|Describe a data distribution by its measured attribute, collection procedure, units, center, spread and overall shape|statistical-questions,line-plots,mean-median|6.SP.A.2,6.SP.B.5
 rigid-motion-properties|8|geometry|Verify by measuring that slides, flips and turns keep lengths, angles and parallel lines|rigid-motions,slope,coordinate-distance|8.G.A.1
 paired-records|4|data|Count direct neighbors from a list of paired names|categorical-data|
 graph-links|7|geometry|Identify the endpoints and direction of an edge|paired-records|
 graph-components|8|geometry|Trace links in either direction and distinguish reachable vertices from separate components|graph-links|
 graph-cycles|algebra-1|geometry|Test whether the next link closes a cycle or connects separate components|graph-components|
-graph-traversal|geometry|geometry|Distinguish a tour of vertices from a tour of edges|graph-components,odd-and-even|
+graph-traversal|geometry|geometry|Distinguish a tour of vertices from a tour of edges|graph-components,discrete-counting|
 graph-coloring|geometry|geometry|Assign colors or times under pairwise conflicts and justify a minimum|graph-components,odd-and-even|
 tree-counting|algebra-2|geometry|Count the sets of links that preserve connectivity without cycles|graph-cycles,discrete-counting|
-rooted-trees|algebra-2|geometry|Count decision points and outcomes in rooted trees|graph-links,integer-powers|
-route-length|algebra-1|geometry|Calculate total length along a path and compare alternatives|graph-links,addition-within-100|
-tour-algorithms|algebra-2|geometry|Compare a nearest-neighbor tour with the least-cost circuit through all vertices|graph-components,route-length|
-graph-matrix|algebra-2|geometry|Use rows and columns of directed link counts to calculate degrees|graph-links,two-way-tables|
+rooted-trees|algebra-2|geometry|Count decision points and outcomes in rooted trees|integer-powers,discrete-counting|
+route-length|algebra-1|geometry|Calculate total length along a path and compare alternatives|graph-links,addition-within-100,multiple-addends|
+tour-algorithms|algebra-2|geometry|Compare a nearest-neighbor tour with the least-cost circuit through all vertices|route-length,graph-traversal|
+graph-matrix|algebra-2|geometry|Use rows and columns of directed link counts to calculate degrees|graph-links,two-way-tables,matrix-data|
 discrete-sorting|algebra-1|algebra|Track comparisons and swaps as adjacent entries are sorted|discrete-iteration,compare-two-digit|
-discrete-packing|algebra-1|algebra|Assign whole items to containers in order and check capacity bounds|discrete-iteration,division-meaning|
+discrete-packing|algebra-1|algebra|Assign whole items to containers in order and check capacity bounds|discrete-iteration,multistep-whole-stories|
 spanning-trees|algebra-2|geometry|Connect all vertices at minimum total cost while avoiding cycles|graph-cycles,route-length|
 project-timing|algebra-1|algebra|Compute earliest times for dependent tasks with parallel branches|graph-links,elapsed-time|
 critical-paths|algebra-2|algebra|Find the critical path and allowable delays in parallel work|project-timing|
-logic-statements|8|algebra|Translate propositions, evaluate logical operations and negate quantified claims|sort-and-count|
+logic-statements|8|algebra|Translate propositions, evaluate logical operations and negate quantified claims|finite-sets,two-way-tables|
 logic-equivalence|algebra-1|algebra|Use truth assignments to compare implications and other statements|logic-statements|
 logic-inference|geometry|algebra|Distinguish valid conclusions from fallacies|logic-equivalence|
 logic-proof|precalculus|algebra|Construct and check a chain of justifications|logic-inference|
-logic-induction|precalculus|algebra|Connect an initial case to a general inductive step|logic-proof,discrete-sequences|
-finite-sets|7|data|Check containment, compare finite sets and count subsets|sort-and-count|
+logic-induction|precalculus|algebra|Connect an initial case to a general inductive step|logic-proof,discrete-sequences,polynomial-arithmetic|
+finite-sets|7|data|Check containment, compare finite sets and count subsets|compound-probability|
 set-operations|algebra-1|data|Combine sets, interpret events and reason from overlaps|finite-sets|
-set-relations|algebra-2|algebra|Analyze finite mappings, uniqueness and inverse images|finite-sets,function-notation|
-set-equivalence|geometry|algebra|Partition a set into nonempty disjoint classes|finite-sets,factors-multiples|
+set-relations|algebra-2|algebra|Analyze finite mappings, uniqueness and inverse images|finite-sets,function-notation,function-domain-range|
+set-equivalence|geometry|algebra|Partition a set into nonempty disjoint classes|finite-sets,integer-division|
 set-identities|precalculus|algebra|Use membership reasoning to verify identities and properties of relations|set-operations,logic-inference,set-equivalence|
-discrete-counting|algebra-1|probability|Count disjoint cases, successive choices and restricted arrangements|multiplication-meaning,addition-within-100|
-discrete-feasibility|algebra-2|algebra|Model limits and test whole-number solutions against all constraints|linear-inequalities|
-discrete-optimization|precalculus|algebra|Compare objective values on a two-variable feasible region|discrete-feasibility,inequality-regions|
+discrete-counting|algebra-1|probability|Count disjoint cases, successive choices and restricted arrangements|compound-probability|
+discrete-feasibility|algebra-2|algebra|Model limits and test whole-number solutions against all constraints|linear-inequalities,systems-modeling|
+discrete-optimization|precalculus|algebra|Compare objective values on a two-variable feasible region|discrete-feasibility,inequality-regions,systems-modeling|
 discrete-sequences|algebra-2|functions|Build arithmetic and geometric models and determine their allowed indices|arithmetic-sequences,geometric-sequences|
 discrete-recursion|precalculus|functions|Use initial conditions, recursive rules and finite differences|discrete-sequences|
-discrete-iteration|algebra-1|algebra|Track successive states and identify a stopping point|numerical-expressions|
-discrete-symmetry|geometry|geometry|Analyze the effects of rotations, reflections and translations|rigid-motions|
-election-tallies|algebra-1|data|Read preferences, approval totals and majority thresholds|addition-within-100|
+discrete-iteration|algebra-1|algebra|Track successive states and identify a stopping point|numerical-expressions,gcf-lcm,integer-division|
+discrete-symmetry|geometry|geometry|Analyze the effects of rotations, reflections and translations|rigid-motions,polygon-symmetries|
+election-tallies|algebra-1|data|Read preferences, approval totals and majority thresholds|frequency-bar-graphs|
 election-fairness|precalculus|data|Compare outcomes under different rules and analyze majority cycles|voting-methods|
 voting-power|algebra-2|data|Find pivotal voters, winning coalitions and dummy voters|election-tallies,finite-sets|
-allocation-bounds|algebra-2|number|Balance compensation for indivisible goods and test caps on shares|unit-rates,percentages|
-graph-structure|precalculus|reasoning|Read edges, compare degrees, analyze regions and partition edges into trails|graph-components|
+allocation-bounds|algebra-2|number|Balance compensation for indivisible goods and test caps on shares|discrete-feasibility,fa-budget,statistics-mean|
+graph-structure|precalculus|reasoning|Read edges, compare degrees, analyze regions and partition edges into trails|graph-components,graph-cycles,graph-traversal|
 network-optimization|precalculus|modeling|Minimize total travel between two stops|route-length|
-finite-algorithms|precalculus|reasoning|Count recursive possibilities, bound binary search and test greedy strategies|discrete-iteration|
-logical-arguments|precalculus|reasoning|Evaluate compound statements and test implications and universal claims|logic-statements|
+finite-algorithms|precalculus|reasoning|Count recursive possibilities, bound binary search and test greedy strategies|discrete-iteration,discrete-recursion|
+logical-arguments|precalculus|reasoning|Evaluate compound statements and test implications and universal claims|logic-statements,logic-equivalence|
 voting-methods|precalculus|data|Interpret ranked votes under point scoring, elimination and pairwise comparison|election-tallies|
-seat-allocation|precalculus|number|Compare quotas, largest remainders and divisor methods|unit-rates|
-fair-division|precalculus|modeling|Test fairness and calculate equal-value cuts and cash settlements|unit-rates,percentages|
+seat-allocation|precalculus|number|Compare quotas, largest remainders and divisor methods|proportional-relationships,allocation-bounds|
+fair-division|precalculus|modeling|Test fairness and calculate equal-value cuts and cash settlements|unit-rates,allocation-bounds|
 `;
 
 /** Words the humanized id keeps capitalised. Titles below are the
