@@ -36,17 +36,21 @@ export type Played = { readonly won: boolean; readonly hints: number; readonly s
 
 /** One puzzle, played to its end (or for an hour of looking, which no test allows to happen). */
 export function playOut(child: Solver, kind: Kind, turn: number, seed: number, planted = 0): Played {
-  const rng = new Rng(seed)
   const d = deal(kind, turn, seed)
   const p = new Play(d.shape, d.givens, d.solution)
   p.plant(toPlant(d, planted))
+  return playOn(child, kind, p, new Rng(seed), 3600 * 3)
+}
+
+/** A board as it stands, played on for so many seconds or until it is won. */
+export function playOn(child: Solver, kind: Kind, p: Play, rng: Rng, most: number): Played {
   const look = child.look[kind.size] as number
   let seconds = 0
   let vain = 0
   let slips = 0
   /** Steps the bird gave. Being shown a slip is counted by the game as help too, but teaches no step. */
   let hints = 0
-  while (!p.won && seconds < 3600 * 3) {
+  while (!p.won && seconds < most) {
     seconds += look
     // Twins are plain to see: they are marked.
     const twins = p.clashes().flatMap((yes, c) => (yes && !p.isGiven(c) && p.val[c] !== 0 ? [c] : []))
@@ -88,6 +92,7 @@ export function playOut(child: Solver, kind: Kind, turn: number, seed: number, p
     } else p.follow(hint)
     if (hint.clear >= 0) p.removed.fill(0)
   }
+  p.seconds += seconds
   return { won: p.won, hints, seconds, slips, play: p }
 }
 

@@ -186,7 +186,7 @@ test("four buttons on the win card fit the narrowest card", () => {
   assert.ok(50 + 50 + upWide + nextWide + 3 * gap <= 250, `${50 + 50 + upWide + nextWide + 3 * gap}`)
 })
 
-test("two easy wins in a row lead on to the next size; one with help, a slip or a long look does not", () => {
+test("two easy wins in a row lead on to the next size; one that took help, slips or a planted start does not", () => {
   const all = () => true
   const easy = { helped: 0, wrongs: 0, seconds: 30, open: 9, planted: 0 }
   const s = emptySave()
@@ -196,7 +196,7 @@ test("two easy wins in a row lead on to the next size; one with help, a slip or 
   recordWin(s, small, true, "")
   eased(s, small, easy)
   assert.deepEqual(leadOn(s, small, all), { size: 6, pattern: "plain", tier: 1 })
-  for (const not of [{ helped: 1 }, { wrongs: 1 }, { seconds: 90 }, { planted: 2 }]) {
+  for (const not of [{ helped: 1 }, { wrongs: 1 }, { helped: 3 }, { wrongs: 4 }, { seconds: 90 }, { planted: 2 }]) {
     const t = emptySave()
     for (let i = 0; i < 2; i++) {
       recordWin(t, small, true, "")
@@ -204,6 +204,15 @@ test("two easy wins in a row lead on to the next size; one with help, a slip or 
     }
     assert.equal(leadOn(t, small, all), null, JSON.stringify(not))
   }
+  // Slow and clean does it as well, in four; and having been led on, the count begins again.
+  const slow = emptySave()
+  const led: boolean[] = []
+  for (let i = 0; i < 6; i++) {
+    recordWin(slow, small, true, "")
+    eased(slow, small, { ...easy, seconds: 200 })
+    led.push(leadOn(slow, small, (p) => p === "plain")?.size === 6)
+  }
+  assert.deepEqual(led, [false, false, false, true, false, false])
   const big = { size: 9, pattern: "plain", tier: 2 } as const
   for (let i = 0; i < 2; i++) eased(s, big, { ...easy, open: 50, seconds: 300 })
   assert.deepEqual(leadOn(s, big, all), { ...big, tier: 3 }, "on the largest board, the next strength")

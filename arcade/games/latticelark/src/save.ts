@@ -4,6 +4,7 @@
 // devices both saved.
 
 import { KINDS, type Kind, kindKey, tiersOf } from "./core/bank.ts"
+import { BY_DAY, VISITORS } from "./core/visitors.ts"
 import { DAY_PLANT, PLANTS } from "./core/plants.ts"
 import type { GameData, Play } from "./core/play.ts"
 import { PATTERNS, type Pattern, SIZES, type Size } from "./core/shape.ts"
@@ -60,7 +61,7 @@ export type SaveData = {
   toEgg: number
   /** Days of play on which a visitor called, and the last of them. */
   met: { date: string; n: number }
-  /** Wins in a row, at one size, that went easily: quick, with no help and nothing wrong. */
+  /** How easily one size has been going (`eased`). */
   ease: { size: Size; n: number }
   /** 0 to 4: how much the child has lately leaned on the bird. From 2, puzzles begin with a few squares planted. */
   lean: number
@@ -210,7 +211,10 @@ export function seedsFor(kind: Kind, solo: boolean, daily: boolean): number {
 /** The first win of a day of play: a visitor calls. */
 export function called(save: SaveData, date: string): void {
   if (save.met.date === date) return
-  save.met = { date, n: save.met.n + 1 }
+  let n = save.met.n + 1
+  // Whom seeds have brought already does not call again: the next one does.
+  while (n < BY_DAY && (VISITORS[n - 1]?.seeds ?? 0) <= save.seeds) n++
+  save.met = { date, n }
 }
 
 export const LEAN_MAX = 4
@@ -226,11 +230,16 @@ export const plantedFor = (save: SaveData, open: number): number => (save.lean <
 export const paid = (kind: Kind, play: Pick<Play, "helped" | "own" | "theirs">, daily: boolean): number => (play.theirs ? Math.max(1, Math.round(seedsFor(kind, play.helped === 0, daily) * (play.helped > 0 ? play.own : 1))) : 0)
 
 /** Seconds a square, by size, under which a board went quickly. */
-export const QUICK: Readonly<Record<Size, number>> = { 4: 6, 6: 9, 9: 11 }
-/** After a win: whether it went easily, and how many such there have been in a row at this size. */
+export const QUICK: Readonly<Record<Size, number>> = { 4: 6, 6: 6, 9: 10 }
+/** This much ease, and Next leads on. */
+export const EASY = 4
+/** After a win: how easily this size goes. A clean board (no help, nothing wrong) is one, a quick clean one two. A slip or two changes nothing; a board that was hard work begins the count again, and so does having been led on. */
 export function eased(save: SaveData, kind: Kind, play: Pick<Play, "helped" | "wrongs" | "seconds" | "open" | "planted">): void {
-  const easy = play.helped === 0 && play.wrongs === 0 && play.planted === 0 && play.seconds <= QUICK[kind.size] * play.open
-  save.ease = { size: kind.size, n: easy ? (save.ease.size === kind.size ? save.ease.n + 1 : 1) : 0 }
+  const so = save.ease.size === kind.size && save.ease.n < EASY ? save.ease.n : 0
+  const clean = play.helped === 0 && play.wrongs === 0 && play.planted === 0
+  const quick = play.seconds <= QUICK[kind.size] * play.open
+  const hard = play.helped >= 3 || play.wrongs >= 3 || play.planted > 0
+  save.ease = { size: kind.size, n: hard ? 0 : so + (clean ? (quick ? 2 : 1) : 0) }
 }
 
 export type Won = { readonly seeds: number; readonly wins: number; readonly firstToday: boolean }
@@ -283,7 +292,8 @@ export function stepUp(save: SaveData, kind: Kind): Kind | null {
 
 /**
  * Where Next leads a child who only ever taps Next. Most often the same again
- * (null). After two easy wins in a row (`eased`), the next size at once, or on
+ * (null). When a size goes easily (`eased`: two quick clean boards, or four clean ones),
+ * the next size, whatever else is still unseen at this one; or on
  * the largest board the next strength; so an old hand is not kept on small
  * boards. For the rest: after three wins, a pattern newly open; after five, the next
  * strength; after eight, with no help lately, the next size; and every third
@@ -293,8 +303,7 @@ export function stepUp(save: SaveData, kind: Kind): Kind | null {
 export function leadOn(save: SaveData, kind: Kind, open: (p: Pattern) => boolean): Kind | null {
   const wins = winsOf(save, kindKey(kind))
   if (save.lean >= 2) return null
-  // Now and then again, if they went back down and it is still easy there.
-  if (save.ease.size === kind.size && save.ease.n % 4 === 2) {
+  if (save.ease.size === kind.size && save.ease.n >= EASY) {
     if (kind.size < 9) return { size: kind.size === 4 ? 6 : 9, pattern: "plain", tier: 1 }
     const harder = tiersOf(9, kind.pattern).find((t) => t > kind.tier)
     if (harder) return { ...kind, tier: harder }

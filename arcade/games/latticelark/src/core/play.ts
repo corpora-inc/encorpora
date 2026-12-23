@@ -65,6 +65,7 @@ export class Play {
   /** Such squares in a board kept by an earlier version, which counted them and did not say which. */
   private uncounted = 0
   private shown: Hint | null = null
+  private readonly rightly = new Set<number>()
   private past: Change[][] = []
   private future: Change[][] = []
 
@@ -90,6 +91,10 @@ export class Play {
   get filled(): number {
     const n = this.val.reduce((sum, v, c) => sum + (v !== 0 && this.givens[c] === 0 && v === this.solution[c] && !this.notOwn.has(c) ? 1 : 0), 0)
     return Math.max(0, n - this.uncounted)
+  }
+  /** Squares put right since this board was opened, whatever became of them. */
+  get found(): number {
+    return this.rightly.size
   }
   get won(): boolean {
     return this.val.every((v, i) => v === this.solution[i])
@@ -187,6 +192,7 @@ export class Play {
     const before = this.val[cell] as number
     const out = this.run("put", cell, digit, this.putting(cell, digit))
     if (digit !== this.solution[cell]) this.wrongs++
+    else if (!this.notOwn.has(cell)) this.rightly.add(cell)
     // The latest last.
     this.since.delete(cell)
     this.since.add(cell)
@@ -391,6 +397,7 @@ export class Play {
     this.notOwn.clear()
     this.since.clear()
     this.shown = null
+    this.rightly.clear()
     for (const c of squares(d["k"])) this.notOwn.add(c)
     for (const c of squares(d["w"])) this.since.add(c)
     this.uncounted = Array.isArray(d["k"]) ? 0 : this.helped + this.planted

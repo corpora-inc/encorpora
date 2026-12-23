@@ -1,23 +1,24 @@
 // Who comes to live in the garden: thirty of them, one to a bed. The first ten
-// come one with the first win of each new day of play (days need not follow
-// one another, and none is ever missed), or sooner with seeds; the rest come
-// with seeds, all the way to the hundredth session, for the smallest boards as
-// for the largest. They are never sold and never hatched: they come because
+// come one on each new day of play, for a few squares found (days need not
+// follow one another, and none is ever missed); the rest at least one in every
+// five such days, all the way to the hundredth; and any of them sooner with
+// seeds. So it is the same for a child on the smallest boards and one who
+// takes three visits over a large one. They are never sold and never hatched: they come because
 // the garden grows.
 
 export type Visitor = { readonly id: string; readonly name: string; /** Seeds in the garden when it comes. */ readonly seeds: number }
 
 export const VISITORS: readonly Visitor[] = [
-  { id: "snail", name: "Snail", seeds: 30 },
-  { id: "hedgehog", name: "Hedgehog", seeds: 46 },
-  { id: "frog", name: "Frog", seeds: 62 },
-  { id: "ladybird", name: "Ladybird", seeds: 78 },
-  { id: "rabbit", name: "Rabbit", seeds: 94 },
-  { id: "mouse", name: "Mouse", seeds: 110 },
-  { id: "tortoise", name: "Tortoise", seeds: 126 },
-  { id: "bee", name: "Bumblebee", seeds: 142 },
-  { id: "duckling", name: "Duckling", seeds: 158 },
-  { id: "worm", name: "Earthworm", seeds: 174 },
+  { id: "snail", name: "Snail", seeds: 70 },
+  { id: "hedgehog", name: "Hedgehog", seeds: 92 },
+  { id: "frog", name: "Frog", seeds: 114 },
+  { id: "ladybird", name: "Ladybird", seeds: 136 },
+  { id: "rabbit", name: "Rabbit", seeds: 158 },
+  { id: "mouse", name: "Mouse", seeds: 180 },
+  { id: "tortoise", name: "Tortoise", seeds: 202 },
+  { id: "bee", name: "Bumblebee", seeds: 224 },
+  { id: "duckling", name: "Duckling", seeds: 246 },
+  { id: "worm", name: "Earthworm", seeds: 268 },
   { id: "squirrel", name: "Squirrel", seeds: 118 },
   { id: "mole", name: "Mole", seeds: 153 },
   { id: "cat", name: "Garden cat", seeds: 195 },
@@ -39,7 +40,8 @@ export const VISITORS: readonly Visitor[] = [
   { id: "moth", name: "Moon moth", seeds: 1171 },
   { id: "unicorn", name: "Small unicorn", seeds: 1275 },
 ]
-/** So many come one to a day of play. */
+/** The first ten come one to a day of play; the others at least one in every five. */
 export const BY_DAY = 10
+export const callOf = (i: number): number => (i < BY_DAY ? i + 1 : BY_DAY + Math.ceil((i - BY_DAY + 1) * 4.5))
 /** The bed each stands by, spread about so no two are neighbours early on. */
 export const bedOf = (index: number, beds: number): number => (index * 11 + 1) % beds

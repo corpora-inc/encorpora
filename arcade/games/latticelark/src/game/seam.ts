@@ -26,6 +26,9 @@ export const EGG_EVERY = 8
 /** An egg with nothing left to give holds seeds. */
 export const EGG_SEEDS = 5
 
+/** Squares found on a board in a visit that bring the day's visitor, won or not. */
+export const CALLS_AT = 3
+
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
 
 export type ShopItem = {
@@ -49,6 +52,7 @@ export class Seam {
 
   private readonly arcade: Arcade
   private readonly wait: (ms: number) => Promise<void>
+  private readonly today: () => string
   private revision = 0
   private loaded = false
   private readonly loading: Promise<void>
@@ -60,9 +64,10 @@ export class Seam {
   private asking = false
   private buying = false
 
-  constructor(arcade: Arcade, options: { readonly wait?: (ms: number) => Promise<void>; readonly salt?: number } = {}) {
+  constructor(arcade: Arcade, options: { readonly wait?: (ms: number) => Promise<void>; readonly salt?: number; /** The day it is: a simulated child lives many. */ readonly today?: () => string } = {}) {
     this.arcade = arcade
     this.wait = options.wait ?? sleep
+    this.today = options.today ?? (() => today())
     this.save = emptySave(options.salt ?? 1 + Math.floor(Math.random() * 0xfffffffe))
     this.loading = new Promise<void>((resolve) => {
       this.markLoaded = resolve
@@ -169,6 +174,8 @@ export class Seam {
 
   keep(slot: Slot, puzzle: Pick<Open, "kind" | "turn" | "salt" | "date">, play: Play): void {
     this.save.open[slot] = { ...puzzle, at: Date.now(), game: play.toData(), ...(this.save.open[slot]?.late ? { late: true } : {}) }
+    // A long puzzle is not won in a day; whoever has been busy in the garden is called on all the same.
+    if (play.found >= CALLS_AT) this.call()
     void this.store()
   }
   /** Give a puzzle up for another: the next of its size. */
@@ -196,18 +203,18 @@ export class Seam {
   }
   /** Today's of this size, if it had to make room for an earlier day's. */
   waitingToday(size: number): Open | undefined {
-    return this.save.aside.find((o) => o.date === today() && o.kind.size === size)
+    return this.save.aside.find((o) => o.date === this.today() && o.kind.size === size)
   }
   /** Those of earlier days that were begun and not finished, the latest first. */
   earlier(): readonly Open[] {
     this.turnDay()
-    return this.save.aside.filter((o) => o.date !== "" && o.date !== today()).sort((a, b) => (a.date < b.date ? 1 : -1))
+    return this.save.aside.filter((o) => o.date !== "" && o.date !== this.today()).sort((a, b) => (a.date < b.date ? 1 : -1))
   }
   /** A new day: what was begun yesterday waits, every square of it; what was only looked at goes. */
   private turnDay(): void {
     for (const slot of ["d4", "d6", "d9"] as const) {
       const open = this.save.open[slot]
-      if (!open || open.date === today()) continue
+      if (!open || open.date === this.today()) continue
       const d = dailyPuzzle(open.date, slotOf(open.kind.size))
       const play = new Play(d.shape, d.givens, d.solution)
       if (kindKey(d.kind) === kindKey(open.kind) && play.restore(open.game) && play.begun) this.setAside(slot)
@@ -248,6 +255,14 @@ export class Seam {
     this.visit.squares += score
     this.roundOpen = false
   }
+  /** The day's visitor. What it brings waits to be named, as all news does. */
+  private call(): void {
+    if (this.save.met.date === this.today()) return
+    const before = haveKeys(this.save, this.owned())
+    called(this.save, this.today())
+    this.save.unnamed.push(...ITEMS.filter((i) => !before.has(itemKey(i)) && this.has(i)).map(itemKey))
+    void this.store()
+  }
   get inRound(): boolean {
     return this.roundOpen
   }
@@ -259,7 +274,7 @@ export class Seam {
     leaned(this.save, play.helped, play.open)
     eased(this.save, kind, play)
     const together = !play.theirs
-    if (!together) called(this.save, today())
+    if (!together) called(this.save, this.today())
     const won = together ? { seeds: 0, wins: winsOf(this.save, kindKey(kind)), firstToday: false } : recordWin(this.save, kind, solo, date, play.helped > 0 ? play.own : 1)
     const open = this.save.open[slot]
     delete this.save.open[slot]
