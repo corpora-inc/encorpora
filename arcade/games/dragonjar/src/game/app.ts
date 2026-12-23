@@ -208,6 +208,12 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     draw()
   }
 
+  /** Play has the whole frame: no screen lies over it, and no title's dragon is anywhere. */
+  const clearScreen = () => {
+    screenEl.hidden = true
+    delete screenEl.dataset["dragon"]
+  }
+
   /** Where the title's dragon flies: clear of the name, of Play and of the tiles, whatever their size. */
   const placeTitle = () => {
     if (!attract || screen !== "home") return
@@ -358,7 +364,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     settle.beganSettled(performance.now())
     still = null
     screenEl.replaceChildren()
-    screenEl.hidden = true
+    clearScreen()
     resize()
     hud.show(before.best, format)
     // Stars won earlier in a kept run are in the save already.
@@ -550,7 +556,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
         screen = "play"
         still = null
         screenEl.replaceChildren()
-        screenEl.hidden = true
+        clearScreen()
         hud.show(r.before.best, format)
         hud.renderGoals(r.shownGoals)
         aim.release()

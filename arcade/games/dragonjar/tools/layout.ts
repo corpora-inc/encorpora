@@ -199,9 +199,12 @@ function measure(rules: { minTarget: number; slack: number; grow: number }): str
     if ((c.t + c.b) / 2 < first.t || (c.t + c.b) / 2 > first.b) problems.push(`row      Close at ${at(c)} has left the row that begins at ${at(first)}`)
   }
   // The title's dragon: nothing lies over any place it flies to.
-  const flown = document.querySelector<HTMLElement>(".screen.home")?.dataset["dragon"]
-  if (document.querySelector(".screen.home") && !flown) problems.push("title    no word of where the dragon flies")
-  if (flown) {
+  const home = document.querySelector(".screen.home")
+  const title = home !== null && shown(home)
+  const flown = document.querySelector<HTMLElement>("[data-dragon]")?.dataset["dragon"]
+  if (title && !flown) problems.push("title    no word of where the dragon flies")
+  if (!title && flown) problems.push(`title    its dragon is still about (${flown}), and this is not the title`)
+  if (title && flown) {
     const [l = 0, t = 0, r = 0, b = 0] = flown.split(",").map(Number)
     const dragon = { l, t, r, b }
     if (r - l < 40) problems.push(`small    the title's dragon has ${px(r - l)}x${px(b - t)}`)
