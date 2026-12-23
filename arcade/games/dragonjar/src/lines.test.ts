@@ -4,12 +4,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { LINES, type Moment, Speaker } from "./lines.ts"
+import { byeScore, LINES, type Moment, Speaker } from "./lines.ts"
 import { Rng } from "./sim/rng.ts"
 
 test("a dozen lines or more for every moment that comes often, all different, all short", () => {
   for (const [moment, lines] of Object.entries(LINES)) {
-    assert.ok(lines.length >= (["keep", "nest", "back"].includes(moment) ? 6 : 12), `${moment}: ${lines.length}`)
+    assert.ok(lines.length >= (moment === "keep" ? 6 : 12), `${moment}: ${lines.length}`)
     assert.equal(new Set(lines).size, lines.length, moment)
     for (const line of lines) assert.ok(line.length <= 24, `"${line}" is long`)
   }
@@ -32,4 +32,10 @@ test("no line comes again until the others have been, nor twice running", () => 
       before = said.at(-1) as string
     }
   }
+})
+
+test("the goodbye calls a score a best only when it is one", () => {
+  assert.equal(byeScore({ best: 322, record: 0 }), "This time")
+  assert.equal(byeScore({ best: 5400, record: 5400 }), "New best!")
+  assert.equal(byeScore({ best: 900, record: 300 }), "This time", "a best in one jar, and a higher score in another that is none")
 })

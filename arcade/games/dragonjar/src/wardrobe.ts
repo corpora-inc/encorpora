@@ -111,8 +111,3 @@ export function nextGift(save: SaveData, owned: ReadonlySet<string>): Item | nul
   }
   return null
 }
-
-/** Everything the child has beyond what every child starts with, by key. */
-export function had(save: SaveData, owned: ReadonlySet<string>): Set<string> {
-  return new Set(ITEMS.filter((i) => i.earn !== null && has(save, i, owned)).map(itemKey))
-}

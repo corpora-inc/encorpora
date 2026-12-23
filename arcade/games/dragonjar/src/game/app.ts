@@ -6,7 +6,7 @@
 // tested against a fake Arcade; this file draws them.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
-import { Speaker } from "../lines.ts"
+import { byeScore, Speaker } from "../lines.ts"
 import { BOOK_SIZE, bookCount, daysMet, easeOf, goalSet, type JarKey, jarOpen, type Kept, keptJar, starsOf, totalDragons, totalStars } from "../save.ts"
 import { type Daily, dailyFor } from "../sim/daily.ts"
 import { Game, isTrick, type PowerKind } from "../sim/game.ts"
@@ -14,6 +14,7 @@ import { type Goal, goalCount, goalsOf, goalText, met, metBits, PER_SET, SETS, s
 import { type Jar, type JarId, JARS, jarById } from "../sim/jars.ts"
 import { DRAGON, EGG, KINDS, nameOf } from "../sim/kinds.ts"
 import { type Age, AGE_NAMES, ageOf, growth, TRICK_OF, TRICK_TEXT } from "../sim/mates.ts"
+import { suggest, type Stop } from "../tour.ts"
 import { NEST_FULL } from "../sim/nest.ts"
 import { Pilot, type Style } from "../sim/pilot.ts"
 import { type Earn, type Item, nearness, type Shelf } from "../wardrobe.ts"
@@ -22,6 +23,7 @@ import { dragonOf, drawDragon, type HatId, SPRITE_SPAN, shadowOf } from "./creat
 import { h, onPress, picture, starRow } from "./dom.ts"
 import { Guard } from "./guard.ts"
 import { type GoalShown, Hud } from "./hud.ts"
+import { Settle } from "../../../../parts/input/index.ts"
 import { createAim } from "./input.ts"
 import { type Layout, layoutFor } from "./layout.ts"
 import { type Look, quietHooks, Scene, type SceneHooks } from "./scene.ts"
@@ -123,6 +125,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   const seam = new Seam(arcade)
   const speaker = new Speaker()
   const guard = new Guard()
+  /** A second tap, or a key still down, was for the screen before: it does nothing on the one that has just come. */
+  const settle = new Settle()
   /** The game plays itself, for the check (`settings.pilot`). */
   const selfPlay = arcade.settings.pilot === true
   const calm = () => arcade.settings.reducedMotion
@@ -141,10 +145,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
 
   const look = (): Look => ({ hat: seam.wearing("hat") as HatId, glass: seam.wearing("glass") as GlassId, trail: seam.wearing("trail") as TrailId })
   const openJar = (id: JarId) => jarOpen(seam.save, id)
-  const playJar = (): JarId => {
-    const id = seam.save.jar as JarId
-    return JARS.some((j) => j.id === id) && openJar(id) ? id : "pantry"
-  }
+  /** Where Play leads now (tour.ts). */
+  const next = (): Stop => suggest(seam.save, today)
 
   // ─── Quality: a slow device draws fewer pixels, then fewer particles ───────
 
@@ -250,16 +252,26 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     },
   })
 
+  /** The save says what the child has and where it was: a child quicker than the save waits for it, and what it pressed is done then. */
+  const whenReady = (then: () => void): boolean => {
+    if (seam.ready || !arcade.saves.available || stress || selfPlay || performance.now() >= openedAt + 10_000) return true
+    waiting = then
+    screenEl.toggleAttribute("data-waiting", true)
+    // A host that never answers does not keep a child from playing.
+    setTimeout(() => waiting?.(), openedAt + 10_050 - performance.now())
+    return false
+  }
+
+  /** Play: wherever the tour leads. Asked of the save, so never before it has come. */
+  const play = () => {
+    if (arcade.over || !whenReady(play)) return
+    const stop = next()
+    begin(stop.jar, stop.daily ? today : null)
+  }
+
   const begin = (jarId: JarId, daily: Daily | null = null, fresh = false) => {
     if (arcade.over) return
-    // The kept jar comes with the save: a child quicker than the save waits for it.
-    if (!seam.ready && arcade.saves.available && !stress && !selfPlay && performance.now() < openedAt + 10_000) {
-      waiting = () => begin(jarId, daily, fresh)
-      screenEl.toggleAttribute("data-waiting", true)
-      // A host that never answers does not keep a child from playing.
-      setTimeout(() => waiting?.(), openedAt + 10_050 - performance.now())
-      return
-    }
+    if (!whenReady(() => begin(jarId, daily, fresh))) return
     waiting = null
     screenEl.toggleAttribute("data-waiting", false)
     seam.dropOffer()
@@ -326,6 +338,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     attract = null
     attractPilot = null
     screen = "play"
+    settle.beganSettled(performance.now())
     still = null
     screenEl.replaceChildren()
     screenEl.hidden = true
@@ -431,7 +444,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
 
   function onPowerReady(power: PowerKind): void {
     if (!run || stress) return
-    if (!isTrick(power)) hud.shout(power === "pop" ? "Pop!" : power === "rainbow" ? "Rainbow!" : "Shrink!", performance.now())
+    if (!isTrick(power)) hud.shout(speaker.say(power), performance.now())
   }
 
   function onOverflow(): void {
@@ -450,16 +463,11 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     else hud.refuse()
   }
 
-  /** News from a jar the child threw over for a new one, not told yet. */
-  let carried: News[] = []
-
   /** Bank the run: its card, its round ended with its score. */
   function finishRun(r: Run): Summary {
     r.banked = true
     const result = seam.finishRun({ jar: r.jar.id, stats: r.game.stats, seconds: r.game.seconds, daily: r.daily, before: r.before, mate: r.mate, full: r.game.over })
-    const news = [...carried, ...result.news]
-    carried = []
-    return { run: r, ...result, news, dailyFirst: result.dailyFirst || r.dailyWon, answer: null }
+    return { run: r, ...result, dailyFirst: result.dailyFirst || r.dailyWon, answer: null }
   }
 
   /** Leave the jar as it is, to come back to; a jar that is full is finished. */
@@ -687,6 +695,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       waiting = null
       screenEl.toggleAttribute("data-waiting", false)
     }
+    // From play a tap may have been meant for anywhere, and on the title a tap anywhere plays.
+    if (next !== was) settle.turned(performance.now(), was === "play" || next === "home")
     screen = next
     still = null
     score.enter(STATES[next] ?? "shelf")
@@ -725,6 +735,16 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       true,
     )
   }
+  const refuse = (event: Event) => {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+  window.addEventListener("pointerdown", (event) => void (settle.press(event.clientX, event.clientY, performance.now(), event.pointerId) && refuse(event)), true)
+  for (const type of ["pointerup", "pointercancel"] as const) window.addEventListener(type, (event) => settle.release(event.pointerId), true)
+  window.addEventListener("click", (event) => void (event.detail > 0 && settle.click(event instanceof PointerEvent ? event.pointerId : undefined) && refuse(event)), true)
+  window.addEventListener("keydown", (event) => void ((event.key === " " || event.key === "Enter") && settle.key(event.repeat, performance.now()) && refuse(event)), true)
+  window.addEventListener("keyup", (event) => void ((event.key === " " || event.key === "Enter") && settle.keyUp(performance.now())), true)
+
   window.addEventListener(
     "click",
     (event) => {
@@ -763,17 +783,18 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
 
   function showHome(): void {
     today = dailyFor(new Date())
-    const jarId = playJar()
+    const stop = next()
+    const jarId = stop.jar
     showAttract(jarId)
     const jar = jarById(jarId)
-    const kept = keptJar(seam.save, jarId, today.day)
-    const play = h("button", { class: "primary play", label: `Play ${jar.name}`, on: () => begin(jarId) }, h("span", { class: "play-icon" }), h("span", { class: "play-label", text: "Play" }))
+    const kept = keptJar(seam.save, stop.daily ? "daily" : jarId, today.day)
+    const playButton = h("button", { class: "primary play", label: `Play ${jar.name}`, on: play }, h("span", { class: "play-icon" }), h("span", { class: "play-label", text: "Play" }))
     const dailyDone = seam.save.daily.day === today.day && seam.save.daily.done
     setScreen(
       "home",
       h("div", { class: "home-top" }, starBadge(), dragonBadge(), nestBadge()),
       h("div", { class: "logo", attrs: { role: "img", "aria-label": "Dragonjar" } }, h("span", { class: "logo-word", text: "Dragonjar" })),
-      h("div", { class: "home-play" }, play, h("div", { class: "home-jar" }, h("span", { text: jar.name }), kept ? h("span", { class: "kept", label: "Your jar is waiting" }, h("span", { text: format(kept.game.stats.score) })) : null)),
+      h("div", { class: "home-play" }, playButton, h("div", { class: "home-jar" }, stop.daily ? h("span", { class: "sun-mark", label: "Today" }) : null, h("span", { text: jar.name }), kept ? h("span", { class: "kept", label: "Your jar is waiting" }, h("span", { text: format(kept.game.stats.score) })) : null)),
       h(
         "div",
         { class: "home-row" },
@@ -1116,6 +1137,9 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     return line
   }
 
+  /** Pieces of news a card has room for: a phone held sideways, one. */
+  const newsRoom = () => (canvas.clientHeight <= 460 ? 1 : 2)
+
   /** What a run brought that is new: a look, a place, a dragon grown. */
   const newsChip = (n: News) => {
     const [text, paint]: [string, (g: CanvasRenderingContext2D) => void] =
@@ -1179,6 +1203,11 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       nest.ready ? h("span", { class: "nest-word", text: "Egg ready!" }) : null,
     )
     const gift = answer?.gift ?? null
+    // As much as there is room for; the rest waits for the next card.
+    const told = shown.news.slice(0, gift ? 1 : newsRoom())
+    seam.tell(told)
+    const after = next()
+    const onward = after.jar !== r.jar.id || after.daily !== (r.daily !== null)
     const card = h(
       "div",
       { class: `result-card${still ? " still" : ""}` },
@@ -1215,16 +1244,20 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-side" },
-        ...shown.news.slice(0, 2).map(newsChip),
-        shown.news.length > 2 ? h("div", { class: "reward more", text: `+${shown.news.length - 2}` }) : null,
+        ...told.map(newsChip),
         !r.daily && haveBits === 7 && freshBits !== 0 && r.before.set < SETS - 1 ? h("div", { class: "reward", text: "New goals next time!" }) : null,
         gift ? newsChip({ item: gift }) : answer?.power ? h("div", { class: "reward", text: "Magic for next time!" }) : null,
         h(
           "div",
           { class: "result-actions" },
           h("button", { class: "secondary round", on: () => leaveRun("home"), label: "Home" }, h("span", { class: "icon home-icon small" })),
-          h("button", { class: "secondary round", on: () => leaveRun("jars"), label: "Jars" }, h("span", { class: "icon jar-icon small" })),
-          h("button", { class: "primary again", on: () => begin(r.jar.id, r.daily), label: "Again" }, h("span", { class: "again-icon dark" }), h("span", { text: "Again" })),
+          onward
+            ? h("button", { class: "secondary round", on: () => begin(r.jar.id, r.daily), label: "Again" }, h("span", { class: "again-icon" }))
+            : h("button", { class: "secondary round", on: () => leaveRun("jars"), label: "Jars" }, h("span", { class: "icon jar-icon small" })),
+          onward
+            ? // The jar that comes next, by its picture.
+              h("button", { class: "primary again next", on: play, label: `Next: ${jarById(after.jar).name}` }, picture("next-jar", 34, 38, (g) => void drawJarScene(g, jarById(after.jar), 34, 38, {})), h("span", { text: "Next" }))
+            : h("button", { class: "primary again", on: () => begin(r.jar.id, r.daily), label: "Again" }, h("span", { class: "again-icon dark" }), h("span", { text: "Again" })),
         ),
         offer ? h("button", { class: "offer", on: () => void takeChest() }, h("span", { class: "gift-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Open the gift" })) : null,
       ),
@@ -1245,8 +1278,11 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const v = seam.visit
     const row = (icon: string, label: string, value: string) =>
       h("div", { class: "end-row" }, h("span", { class: icon, attrs: { "aria-hidden": "true" } }), h("span", { class: "end-label", text: label }), h("strong", { text: value }))
+    // Won in a jar that waits, or not told yet: told now.
+    const told = seam.untold().slice(0, newsRoom())
+    seam.tell(told)
     const lines: HTMLElement[] = []
-    if (v.best > 0) lines.push(row("trophy", "Best score", format(v.best)))
+    if (v.best > 0) lines.push(row("trophy", byeScore(v), format(v.best)))
     if (v.stars > 0) lines.push(row("star on", "Stars", `+${v.stars}`))
     if (v.met > 0) lines.push(row("book-mark", "New in the Book", `+${v.met}`))
     if (v.dragons > 0) lines.push(row("egg-mark", "Dragons", `+${v.dragons}`))
@@ -1257,6 +1293,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
         { class: "result-card end-card" },
         h("div", { class: "end-title", text: speaker.say(jarWaits ? "byeKept" : "bye") }),
         lines.length > 0 ? h("div", { class: "end-rows" }, ...lines) : null,
+        ...told.map(newsChip),
         h("div", { class: "end-next" }, h("span", { text: "Book:" }), h("strong", { text: `${bookCount(seam.save)}/${BOOK_SIZE}` })),
       ),
     )
@@ -1267,6 +1304,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   function openMenu(): void {
     if (screen !== "play" || !run || arcade.over || menuOpen || run.game.over) return
     menuOpen = true
+    settle.turned(performance.now(), true)
     aim.release()
     keepRun(run)
     // The menu is the whole screen: the run's numbers step out from under it.
@@ -1285,8 +1323,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
               const r = run
               if (!r) return
               closeMenu()
-              // What it earned is told on the next card.
-              if (!r.banked) carried = [...finishRun(r).news]
+              if (!r.banked) finishRun(r)
               begin(r.jar.id, r.daily, true)
             },
           },
@@ -1309,6 +1346,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   })
 
   function closeMenu(): void {
+    if (menuOpen) settle.beganSettled(performance.now())
     menuOpen = false
     hud.root.style.visibility = ""
     menuEl.hidden = true
@@ -1363,7 +1401,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   canvas.addEventListener("pointerdown", (event) => {
     if (screen !== "home" || arcade.over) return
     if (event.pointerType === "mouse" && event.button !== 0) return
-    begin(playJar())
+    play()
   })
 
   window.addEventListener("keydown", (event) => {
@@ -1384,10 +1422,10 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       }
       if (screen === "home") {
         event.preventDefault()
-        begin(playJar())
+        play()
       } else if (screen === "summary" && summary) {
         event.preventDefault()
-        begin(summary.run.jar.id, summary.run.daily)
+        play()
       }
     }
   })

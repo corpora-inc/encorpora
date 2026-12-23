@@ -28,12 +28,12 @@ const streak = (n: number): Goal => ({ kind: "streak", n })
 const match = (n: number): Goal => ({ kind: "match", n })
 const dragons = (n: number): Goal => ({ kind: "dragons", n })
 
-/** Every jar's goals, set after set. The first set of the first four jars has never changed: stars already won stay won. */
+/** Every jar's goals, set after set. A star is kept by its goal's place here: move one, and move the stars won with it (`stormMoved` in save.ts). */
 export const GOALS: Readonly<Record<JarId, readonly Goal[]>> = {
   pantry: [make(4), chain(3), make(7), match(4), make(8), chain(6), many(7, 3), score(9000), make(9), chain(10), make(DRAGON), score(18000)],
   teacup: [streak(4), make(6), score(3000), chain(5), make(8), match(5), many(6, 6), streak(9), make(9), score(12000), chain(9), make(DRAGON)],
   moon: [chain(4), make(8), score(3500), match(5), many(6, 6), chain(7), make(9), streak(10), score(11000), many(8, 3), chain(11), make(DRAGON)],
-  storm: [streak(6), make(9), make(DRAGON), chain(6), many(7, 3), score(8000), match(7), many(8, 3), chain(9), many(9, 2), score(18000), dragons(2)],
+  storm: [streak(6), make(8), chain(6), many(7, 3), score(8000), make(9), match(7), many(8, 3), make(DRAGON), chain(9), score(18000), dragons(2)],
   honey: [make(7), match(5), chain(5), make(8), score(6000), streak(9), many(7, 4), make(9), match(8), score(14000), chain(9), make(DRAGON)],
   globe: [chain(5), make(8), streak(7), match(6), many(7, 3), score(7000), make(9), chain(9), many(8, 3), make(DRAGON), score(16000), dragons(2)],
 }

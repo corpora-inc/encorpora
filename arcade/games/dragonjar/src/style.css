@@ -1095,6 +1095,13 @@ button.page.along {
   font-size: 11px;
   color: var(--gold);
 }
+/* How many, beside the creature and never on it. */
+@media (max-width: 380px) {
+  .page-count {
+    position: static;
+    line-height: 1;
+  }
+}
 @media (max-width: 380px) {
   .book-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1134,8 +1141,34 @@ button.page.along {
 
 @media (max-height: 300px) {
   .jar-name {
+    /* Two short lines before one that touches the card's edge. */
+    max-width: 68px;
     font-size: 12px;
     letter-spacing: -0.02em;
+  }
+}
+
+/* An upright tablet: room for everything to be big. */
+@media (min-width: 700px) and (min-height: 900px) {
+  .wardrobe-hero canvas {
+    --pic-w: 300px;
+    --pic-h: 317px;
+  }
+  .wardrobe-body .shelf-side .shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .shelf-side .shelf .swatch {
+    min-height: 170px;
+    font-size: 17px;
+  }
+  .shelf-side .swatch .swatch-art {
+    --pic-w: 112px;
+    --pic-h: 112px;
+  }
+  .shelf-side .swatch .earn {
+    font-size: 16px;
+    padding: 3px 10px;
   }
 }
 
@@ -1338,8 +1371,9 @@ button.page.along {
     min-height: 60px;
   }
   .swatch .swatch-art {
-    --pic-w: 34px;
-    --pic-h: 34px;
+    --pic-w: 50px;
+    --pic-h: 50px;
+    margin: -3px 0;
   }
 }
 
@@ -2006,6 +2040,16 @@ button.page.along {
 .coach[data-what="aim"] .coach-ring,
 .coach[data-what="aim"] .coach-dot {
   animation: slide 2.4s ease-in-out infinite;
+}
+/* Round the power, never over it: the child must see what it won. */
+.coach[data-what="power"] .coach-dot {
+  display: none;
+}
+.coach[data-what="power"] .coach-ring {
+  left: -40px;
+  top: -40px;
+  width: 80px;
+  height: 80px;
 }
 .coach[data-what="power"] .coach-ring {
   animation: press 1s ease-in-out infinite;
