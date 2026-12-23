@@ -172,3 +172,11 @@ test("a word never runs off a phone, and stays put with reduced motion", () => {
   pops.draw(g, 320)
   assert.equal(words[0]?.y, 100)
 })
+
+test("every curve begins at exactly 0 and ends at exactly 1, so a size made from one is never below 0", () => {
+  for (const curve of [ease.in, ease.out, ease.inOut, ease.over, (t: number) => ease.over(t, 2.5)]) {
+    assert.equal(curve(0), 0)
+    assert.equal(curve(1), 1)
+    for (let t = 0; t <= 1; t += 0.01) assert.ok(curve(t) >= 0)
+  }
+})
