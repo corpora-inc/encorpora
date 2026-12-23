@@ -9,7 +9,7 @@ import type { Arcade } from "../../../../kit/src/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
 import { SCORE } from "../../../../parts/music/scores/glowvine.ts"
 import { LEVELS, LEVELS_PER_WORLD, type LevelRef, waysOf, WORLDS } from "../levels.ts"
-import { ENDLESS_AFTER, endlessOpen, levelOpen, nextLevelIndex, type Place, tonightOpen, TONIGHT_AFTER, totalDrops, totalGold } from "../save.ts"
+import { ENDLESS_AFTER, endlessOpen, levelOpen, nextLevelIndex, nextPlay, type Place, tonightOpen, TONIGHT_AFTER, totalDrops, totalGold } from "../save.ts"
 import { SWEET_MAX_DEG, SWEET_MIN_DEG, SWEET_MIN_SPEED, TICK_HZ } from "../sim/sim.ts"
 import { dayKey } from "../sim/tonight.ts"
 import { buildWorld } from "../sim/world.ts"
@@ -216,7 +216,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     berriesBanked = r.sim.berriesTaken
     seam.bank(more)
   }
-  const placeOf = (r: Run, level: LevelRef, perch: number): Place => ({ level: level.index, perch, drops: r.sim.dropsTaken, berries: r.sim.berriesTaken, ticks: r.sim.tick - r.sim.startTick, falls: r.sim.falls + fallsBefore })
+  const placeOf = (r: Run, level: LevelRef, perch: number): Place => ({ level: level.index, perch, drops: r.sim.dropsTaken, berries: r.sim.berriesTaken, ticks: r.sim.tick - r.sim.startTick, falls: r.sim.falls + fallsBefore, stuck: r.sim.stuck, helped: [...r.sim.helped] })
   /** The falls and the time since the last pad count too, when the level is gone on with. */
   const keepPlace = (r: Run) => {
     if (r.kind.kind !== "level" || r.sim.mode === "done") return
@@ -231,7 +231,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     run = new Run(kind, heroLook(), glowLook(), hooks, sound, settings, trailLook())
     berriesBanked = from?.berries ?? 0
     fallsBefore = from?.falls ?? 0
-    if (from) run.sim.resumeAt(from.perch, from.drops, from.berries, from.ticks)
+    if (from) run.sim.resumeAt(from.perch, from.drops, from.berries, from.ticks, from.stuck, from.helped)
     if (arcade.settings.pilot) run.flySelf(++pilotRuns * 7, pilotRuns <= 2)
     run.particles.budget = effects
     if (kind.kind === "endless") run.best = seam.save.best
@@ -545,12 +545,19 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   /** What Play plays: the level left part way, else the next one. */
   const nextUp = (): LevelRef => LEVELS[nextLevelIndex(seam.save)] as LevelRef
 
+  /** How far round the tour Play has gone this visit, once every level is done. */
+  let tour = 0
+
   /** Play, from the title: once the child's save is here, so it is the child's own level and Bobbin as dressed. The button glows while it waits. */
   const playNext = (held: () => void = () => {}) => {
     screenEl.querySelector(".play")?.classList.add("asked")
     seam.whenLoaded(() => {
       if (screen !== "home" || arcade.over) return
-      startLevel(nextUp())
+      const next = nextPlay(seam.save, dayKey(new Date()), tour)
+      if (next.play !== "night") tour += 1
+      if (next.play === "night") startNight()
+      else if (next.play === "endless") startEndless()
+      else startLevel(LEVELS[next.index] as LevelRef)
       held()
     })
   }
@@ -561,6 +568,9 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     showAttract(next.worldData.look)
     const day = dayKey(new Date())
     const nightOpen = tonightOpen(seam.save)
+    const coming = nextPlay(seam.save, day, tour)
+    const comingLevel = coming.play === "level" ? (LEVELS[coming.index] as LevelRef) : null
+    const playName = comingLevel ? `${comingLevel.number} · ${comingLevel.data.name}` : coming.play === "night" ? "Tonight’s garden" : "Endless"
     const flown = seam.save.night.day === day && seam.save.night.done
     const isNew = seam.news().length > 0
     const openEndless = endlessOpen(seam.save)
@@ -574,7 +584,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
         h("span", { class: "logo-word", text: "Glowvine" }),
         h("span", { class: "logo-vine", attrs: { "aria-hidden": "true" } }),
       ),
-      h("div", { class: "home-play" }, play, h("div", { class: "home-level", text: `${next.number} · ${next.data.name}` })),
+      h("div", { class: "home-play" }, play, h("div", { class: "home-level", text: playName })),
       h(
         "div",
         { class: "home-row" },

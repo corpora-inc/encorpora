@@ -168,7 +168,9 @@ export class Sim {
   /** The last vine was let go of before it swung: the next catch is no new swing. */
   private slipped = false
   /** Falls since the last new pad. */
-  private stuck = 0
+  stuck = 0
+  /** What was done to be kind, where: a mushroom grown at x, a bramble put to sleep at -x. Kept with the child's place. */
+  readonly helped: number[] = []
   /** In an updraft, or in moonlight, now. */
   inDraft = false
   inMoon = false
@@ -220,9 +222,14 @@ export class Sim {
   }
 
   /** Go on from a pad reached before, with what was taken on the way there. */
-  resumeAt(perch: number, drops: number, berries: number, ticks: number): void {
+  resumeAt(perch: number, drops: number, berries: number, ticks: number, stuck = 0, helped: readonly number[] = []): void {
     const p = this.world.perches[perch]
     if (!p) return
+    this.stuck = stuck
+    for (const x of helped) {
+      if (x > 0) this.grow(x)
+      else this.lull(-x, 0.5)
+    }
     for (let i = 0; i <= perch; i++) (this.world.perches[i] as Perch).lit = true
     this.perch = perch
     for (const d of this.world.drops) if ((drops >> d.index) & 1) d.taken = true
@@ -577,20 +584,30 @@ export class Sim {
     }
   }
 
+  private lull(x: number, near: number): void {
+    for (const o of this.world.thorns) if (Math.abs(o.bx - x) < near) o.asleep = true
+    this.helped.push(-x)
+  }
+
+  private grow(x: number): void {
+    this.world.caps.push({ x, y: 2.4, rx: 2.8, ry: 1.5, squash: 1 })
+    this.helped.push(x)
+  }
+
   /** Every third fall from one pad, the place that keeps catching Bobbin turns kind. */
   private help(why: "thorn" | "mist", th: Thorn | null): void {
     this.stuck += 1
     if (!this.kind || !this.respawns || this.stuck % HELP_EVERY !== 0) return
     if (why === "thorn" && th) {
-      for (const o of this.world.thorns) if (Math.abs(o.bx - th.bx) < 0.5) o.asleep = true
+      this.lull(th.bx, 0.5)
       this.events.push({ k: "help", what: "sleep", x: this.x, y: this.y })
       return
     }
     const p = this.world.perches[this.perch]
     const x = Math.max(this.x, (p?.x ?? 0) + 3)
-    for (const o of this.world.thorns) if (Math.abs(o.bx - x) < 4 && o.by < 8) o.asleep = true
+    for (const o of [...this.world.thorns]) if (!o.asleep && Math.abs(o.bx - x) < 4 && o.by < 8) this.lull(o.bx, 0.5)
     if (this.world.caps.some((c) => Math.abs(c.x - x) < 2.6)) return
-    this.world.caps.push({ x, y: 2.4, rx: 2.8, ry: 1.5, squash: 1 })
+    this.grow(x)
     this.events.push({ k: "help", what: "cap", x, y: 2.4 })
   }
 

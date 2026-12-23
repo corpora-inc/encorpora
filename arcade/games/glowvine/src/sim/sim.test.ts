@@ -215,3 +215,17 @@ test("thorn touch and segment distance", () => {
   assert.ok(touchesThorn(bar, 5, 1, 0.6))
   assert.ok(!touchesThorn(bar, 5, 2, 0.6))
 })
+
+test("what the garden did for a stuck child is still so when the level is gone on with", () => {
+  const data = course({ thorns: [[9, 8, 2]] })
+  const first = new Sim(buildWorld(data), { respawn: true })
+  // A tap now and then: a hop, and down into the mist or the bramble.
+  for (let i = 0; i < 120 * TICK_HZ && first.falls < 4; i++) first.step(i % 300 < 3)
+  assert.ok(first.falls >= 4)
+  assert.ok(first.helped.length > 0, "helped after the third fall")
+  const next = new Sim(buildWorld(data), { respawn: true })
+  next.resumeAt(first.perch, 0, 0, 0, first.stuck, first.helped)
+  assert.equal(next.stuck, first.stuck)
+  assert.deepEqual(next.world.thorns.map((t) => t.asleep), first.world.thorns.map((t) => t.asleep))
+  assert.deepEqual(next.world.caps.map((c) => c.x), first.world.caps.map((c) => c.x))
+})

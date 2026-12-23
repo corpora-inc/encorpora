@@ -5,7 +5,7 @@ import { test } from "node:test"
 
 import { LEVELS } from "./levels.ts"
 import { has, ITEMS, knowOld, fresh } from "./wardrobe.ts"
-import { bitCount, emptySave, ENDLESS_AFTER, endlessOpen, keepDrop, levelOpen, mergeSaves, nextLevelIndex, readSave, recordFinish, totalDrops, totalGold } from "./save.ts"
+import { bitCount, emptySave, ENDLESS_AFTER, endlessOpen, keepDrop, levelOpen, mergeSaves, nextLevelIndex, nextPlay, readSave, recordFinish, totalDrops, totalGold } from "./save.ts"
 
 test("anything unreadable reads as a fresh save, never a throw", () => {
   for (const junk of [null, undefined, 3, "x", [], { lv: 5 }, { lv: { 99: { d: 1 } } }]) {
@@ -106,7 +106,7 @@ test("a drop is kept the moment it is taken; a place is kept, and a nonsense one
   assert.equal(keepDrop(save, 3, 1), false)
   assert.equal(totalDrops(save), 1)
   assert.equal(nextLevelIndex(save), 0, "a drop is not a finish")
-  save.at = { 0: { level: 0, perch: 2, drops: 1, berries: 30, ticks: 900, falls: 0 } }
+  save.at = { 0: { level: 0, perch: 2, drops: 1, berries: 30, ticks: 900, falls: 0, stuck: 4, helped: [40.5, -61] } }
   assert.deepEqual(readSave(JSON.parse(JSON.stringify(save))), save)
   assert.deepEqual(readSave({ at: { level: 0, perch: 40 } }).at, {})
   assert.equal(readSave({ at: { level: 0, perch: 1 } }).at["0"]?.perch, 1, "the one place of an earlier save")
@@ -119,4 +119,14 @@ test("a level flown without a fall lights its golden lantern, and it stays lit",
   assert.equal(recordFinish(save, 0, 0, 0, 900, 0).gold, true)
   assert.equal(recordFinish(save, 0, 0, 0, 900, 5).gold, false)
   assert.equal(totalGold(save), 1)
+})
+
+test("Play leads on when every level is done: the night's garden, what is still to find, Endless, and never one level for ever", () => {
+  const save = emptySave()
+  assert.deepEqual(nextPlay(save, "2030-01-01", 0), { play: "level", index: 0 })
+  for (let i = 0; i < LEVELS.length; i++) recordFinish(save, i, i === 6 || i === 20 ? 0b001 : 0b111, 0, 600, 0)
+  assert.deepEqual(nextPlay(save, "2030-01-01", 0), { play: "night" })
+  save.night = { day: "2030-01-01", d: 0, done: true }
+  assert.deepEqual([0, 1, 2, 3, 4].map((turn) => nextPlay(save, "2030-01-01", turn)), [{ play: "level", index: 6 }, { play: "endless" }, { play: "level", index: 20 }, { play: "endless" }, { play: "level", index: 6 }])
+  assert.deepEqual(nextPlay(save, "2030-01-02", 3), { play: "night" })
 })

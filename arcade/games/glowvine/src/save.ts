@@ -8,7 +8,7 @@ import { LEVELS } from "./levels.ts"
 export type LevelRecord = { d: number; b: number; t: number; g: number }
 
 /** A level left part way: the pad to go on from, and what was gathered up to there. */
-export type Place = { level: number; perch: number; drops: number; berries: number; ticks: number; falls: number }
+export type Place = { level: number; perch: number; drops: number; berries: number; ticks: number; falls: number; /** Falls from this pad so far, and what the garden did about them (`Sim.helped`). */ stuck?: number; helped?: number[] }
 
 export type SaveData = {
   v: 2
@@ -103,7 +103,7 @@ function readPlace(v: unknown): Place | null {
   const pads = LEVELS[level]?.data.perches.length ?? 0
   const perch = int(p["perch"], 1e4)
   if (perch >= pads) return null
-  return { level, perch, drops: int(p["drops"], 7), berries: int(p["berries"], 999), ticks: int(p["ticks"], 1e7), falls: int(p["falls"], 1e4) }
+  return { level, perch, drops: int(p["drops"], 7), berries: int(p["berries"], 999), ticks: int(p["ticks"], 1e7), falls: int(p["falls"], 1e4), stuck: int(p["stuck"], 1e4), helped: Array.isArray(p["helped"]) ? p["helped"].filter((x): x is number => typeof x === "number" && Number.isFinite(x) && Math.abs(x) < 1e4).slice(0, 40) : [] }
 }
 
 /** A drop is the child's the moment it is taken, whether or not the level is ever finished. */
@@ -182,3 +182,16 @@ export const endlessOpen = (save: SaveData) => finished(save, ENDLESS_AFTER - 1)
 /** Tonight's garden opens after the first world. */
 export const TONIGHT_AFTER = 5
 export const tonightOpen = (save: SaveData) => finished(save, TONIGHT_AFTER - 1)
+
+/** What Play plays: the next level; and when every level is done, a tour: tonight's garden, then by turns a level with something still to find and an endless flight. */
+export type Next = { readonly play: "level"; readonly index: number } | { readonly play: "night" } | { readonly play: "endless" }
+
+export function nextPlay(save: SaveData, day: string, turn: number): Next {
+  const index = nextLevelIndex(save)
+  if (!finished(save, index)) return { play: "level", index }
+  if (save.night.day !== day || !save.night.done) return { play: "night" }
+  if (turn % 2 === 1) return { play: "endless" }
+  const left = LEVELS.map((l) => l.index).filter((i) => save.lv[String(i)]?.d !== 7 || save.lv[String(i)]?.g !== 1)
+  const from = left.length > 0 ? left : LEVELS.map((l) => l.index)
+  return { play: "level", index: from[(turn >> 1) % from.length] as number }
+}

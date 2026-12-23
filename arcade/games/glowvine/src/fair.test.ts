@@ -14,7 +14,7 @@ const LIMIT = 130
 const BEATS = BLIND
 
 for (const level of LEVELS) {
-  test(`${level.number} ${level.data.name}: a steady child beats every blind finger; a learner gets home`, () => {
+  test(`${level.number} ${level.data.name}: no blind finger is as quick and as sure as a steady child; a learner gets home`, () => {
     const child = levelTime(level.index, steady, 3, LIMIT)
     assert.ok(child.seconds <= 75, `steady: ${child.seconds.toFixed(0)} s`)
     assert.ok(child.falls <= 2, `steady falls ${child.falls}`)

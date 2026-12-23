@@ -33,7 +33,9 @@ holds it.
   sank, or the bramble that caught Bobbin falls asleep.
 - **What is kept**: a moon drop is the child's the moment it is taken. A level
   left, or stopped by the clock, goes on from the last lily pad next time. Each
-  level keeps its own place. Play waits for the child's save to come.
+  level keeps its own place. Play waits for the child's save to come. When every
+  level is done, Play goes on to tonight's garden, then by turns to a level
+  with something still to find and to Endless.
   A level flown without a fall lights its golden lantern.
 - **The lantern**: at the end Bobbin settles into the light in full view and
   the last catches of the flight come back as a quick run of notes; on an
@@ -75,8 +77,8 @@ without something new before the fiftieth.
 ## Its sound
 
 The score is `Moonvine` (`arcade/parts/music/scores/glowvine.ts`), played by the
-arcade's music engine: a night garden on the harmonics of one low string, its
-own mode for each place. It thickens with a run of sweet releases, thins after
+arcade's music engine: a night garden on the harmonics of one low string, in
+four modes, each shared by two places. It thickens with a run of sweet releases, thins after
 a fall, and darkens low over the mist. Each catch plays the next step of a tune.
 A sweet release slides up to a note that hangs in the air, and the next catch
 answers it: that is the sound of this game. `src/game/score.test.ts` holds what

@@ -457,7 +457,7 @@ test("play asked for before the save has come waits for it: the child's own leve
     seam.whenLoaded(() => played.push(`level ${nextLevelIndex(seam.save) + 1} in ${seam.wearing("fur")}, pad ${seam.placeIn(12)?.perch ?? "none"}`))
     seam.bank(9)
     await Promise.resolve()
-    assert.deepEqual(played, [], "nothing yet")
+    assert.equal(played.length, 0, "nothing yet")
     answer({ ok: true, save: { data: old as unknown as Json, revision: 3 } })
     await loading
     await new Promise((resolve) => setTimeout(resolve, 0))
