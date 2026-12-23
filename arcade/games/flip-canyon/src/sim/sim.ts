@@ -541,7 +541,7 @@ function collideCircle(sim: Sim, cx: number, cy: number, r: number, who: number,
   const hi = Math.floor((cx + r + MARGIN) / CELL) - track.cellBase
   for (let c = lo; c <= hi; c++) {
     const cell = track.cells[c]
-    if (!cell) continue
+    if (!cell || cy - r - MARGIN > (track.cellTops[c] as number)) continue
     for (let k = 0; k < cell.length; k++) {
       const index = cell[k] as number
       const s = track.segments[index] as Segment
@@ -563,6 +563,8 @@ function collideCircle(sim: Sim, cx: number, cy: number, r: number, who: number,
   const movers = track.movers
   for (let i = 0; i < movers.length; i++) {
     const m = movers[i] as Track["movers"][number]
+    // Nowhere on its way.
+    if (cx + r < Math.min(m.x, m.x + m.dx) - 0.2 || cx - r > Math.max(m.x, m.x + m.dx) + m.width + 0.2) continue
     const at = moverAt(sim, i)
     const x0 = at.x
     const y0 = at.y

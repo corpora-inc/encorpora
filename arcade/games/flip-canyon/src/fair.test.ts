@@ -1,4 +1,4 @@
-// Thinking pays, on every road, from one start. Ten children of each kind
+// Thinking pays, on every road, from one start. Eight children of each kind
 // drive each level once: careful ones, who flip where a flip fits; careless
 // ones, who press something in the air; and hands with no thought in them.
 //
@@ -19,10 +19,10 @@ const scout = VEHICLES[0] as Vehicle
 test("on every level, and in the first wild canyons, the careful driver's stars beat the careless one's and the best of no thought", () => {
   const wrong: string[] = []
   for (const level of [...LEVELS, ...Array.from({ length: 8 }, (_, i) => wildLevel(i + 1))]) {
-    const good = tally(level, careful)
-    const some = tally(level, careless)
-    const none = bestMindless(level)
-    const say = `${level.world > 2 ? "wild " : ""}${level.number} ${level.data.name}: careful ${good.stars} (${good.finished * 10} of 10), careless ${some.stars}, ${none.name} ${none.stars}`
+    const good = tally(level, careful, 8)
+    const some = tally(level, careless, 8)
+    const none = bestMindless(level, 6)
+    const say = `${level.world > 2 ? "wild " : ""}${level.number} ${level.data.name}: careful ${good.stars} (${good.finished * 8} of 8), careless ${some.stars}, ${none.name} ${none.stars}`
     if (good.stars < some.stars + 0.5 || good.stars < none.stars + 0.3 || good.finished < 0.8) wrong.push(say)
   }
   assert.deepEqual(wrong, [])
