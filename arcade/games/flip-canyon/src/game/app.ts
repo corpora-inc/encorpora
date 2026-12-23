@@ -287,7 +287,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     onStart: () => {},
     onGate: (open: boolean, help: boolean) => {
       if (open) hud.say("↺  Open!  ↻", performance.now(), 1400)
-      else hud.say(help ? "↺  Any lean will do!  ↻" : "↺  Flip to open!  ↻", performance.now(), 2600)
+      else hud.say(help ? "In the air: let go, then press ↺" : "↺  Flip to open!  ↻", performance.now(), 2600)
     },
     others: () => roomRiders(),
   }
