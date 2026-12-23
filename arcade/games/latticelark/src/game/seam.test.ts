@@ -10,7 +10,9 @@ import { GIFT_ORDER, SKUS } from "../catalog.ts"
 import type { Kind } from "../core/bank.ts"
 import { Play } from "../core/play.ts"
 import { deal } from "../core/scramble.ts"
-import { emptySave, recordWin, type SaveData, today } from "../save.ts"
+import { dailyPuzzle, slotOf } from "../core/daily.ts"
+import { fullSave } from "../full.ts"
+import { emptySave, mergeSaves, type Open, readSave, recordWin, type SaveData, today } from "../save.ts"
 import { EGG_SEEDS, Seam } from "./seam.ts"
 
 type Call = { method: string; input: unknown }
@@ -312,14 +314,8 @@ test("a start asked for before the save has come waits for it, and nothing kept 
 })
 
 test("every field of a save survives a load, a store and another load", async () => {
-  const theirs = emptySave(5)
-  for (let i = 0; i < 6; i++) recordWin(theirs, small, i % 2 === 0, i < 2 ? "2027-01-05" : "")
-  Object.assign(theirs, { own: ["bird-owl"], gifts: ["bird:wren"], eggs: 3, seen: 1, bird: "wren", garden: "orchard", pics: "fruit", lean: 2, toEgg: 5, met: { date: "2027-01-05", n: 4 }, gone: ["9-5-1"], turn: { 4: 6, 9: 2 } })
-  Object.assign(theirs.prefs, { size: 9, tier: { 9: 3 }, pattern: { 9: "cross" }, pics: false, tell: true, auto: true })
-  const board = deal(large, 1, 5)
-  const half = { kind: large, turn: 1, salt: 5, date: "", at: 9, game: new Play(board.shape, board.givens, board.solution).toData() }
-  Object.assign(theirs, { unnamed: ["bird:owl"], open: { 9: half }, aside: [{ ...half, turn: 0, late: true }] })
-  for (const [key, empty] of Object.entries(emptySave(5))) if (key !== "v" && key !== "salt") assert.notDeepEqual((theirs as unknown as Record<string, unknown>)[key], empty, `the test sets ${key}`)
+  const theirs = fullSave()
+  for (const [key, empty] of Object.entries(emptySave(1))) if (key !== "v") assert.notDeepEqual((theirs as unknown as Record<string, unknown>)[key], empty, `the full save sets ${key}`)
   const first = fakeArcade()
   first.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(theirs)) as Json, revision: 4 } })
   const seam = new Seam(first.arcade, { wait: () => Promise.resolve(), salt: 7 })
@@ -378,6 +374,46 @@ test("one of today's, won and half way through again, is still there after a rel
   assert.equal(seam.save.open["d6"], undefined, "one from another day is not promised")
 })
 
+test("one of today's, half done, is there the next day with every square, and is won as a puzzle like any other", async () => {
+  const yesterday = "2027-03-02"
+  const size = 9
+  const d = dailyPuzzle(yesterday, slotOf(size))
+  const play = new Play(d.shape, d.givens, d.solution)
+  let n = 0
+  for (const [c, v] of d.solution.entries()) if (!play.val[c] && n++ < 30) play.put(c, v)
+  const theirs = emptySave(5)
+  theirs.open["d9"] = { kind: d.kind, turn: 0, salt: 0, date: yesterday, at: 9, game: play.toData() }
+  // Only looked at: nothing to keep.
+  const small4 = dailyPuzzle(yesterday, slotOf(4))
+  theirs.open["d4"] = { kind: small4.kind, turn: 0, salt: 0, date: yesterday, at: 9, game: new Play(small4.shape, small4.givens, small4.solution).toData() }
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(theirs)) as Json, revision: 4 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), salt: 7 })
+  await seam.load()
+  assert.deepEqual(seam.earlier().map((o) => [o.date, o.kind.size]), [[yesterday, 9]])
+  // Today's own of that size has the place now; the earlier one is taken up, and today's waits in its turn.
+  const now = dailyPuzzle(today(), slotOf(size))
+  const other = new Play(now.shape, now.givens, now.solution)
+  other.put(other.val.indexOf(0), now.solution[other.val.indexOf(0)] as number)
+  seam.keep("d9", { kind: now.kind, turn: 0, salt: 0, date: today() }, other)
+  seam.setAside("d9")
+  assert.equal(seam.waitingToday(9)?.date, today())
+  assert.equal(seam.earlier().length, 1, "today's is not an earlier day's")
+  seam.takeUp(seam.earlier()[0] as Open)
+  const back = new Play(d.shape, d.givens, d.solution)
+  assert.ok(back.restore(seam.save.open["d9"]?.game))
+  assert.deepEqual(back.val, play.val, "every square")
+  assert.equal(back.filled, 30)
+  for (const [c, v] of d.solution.entries()) if (!back.val[c]) back.put(c, v)
+  const won = seam.win("d9", d.kind, "", back, 30)
+  assert.ok(won.wins === 1 && won.seeds > 0)
+  assert.equal(seam.save.daily.days, 0, "no day is marked for it")
+  assert.deepEqual(seam.earlier(), [])
+  // A save from another device does not bring it back.
+  assert.deepEqual(mergeSaves(seam.save, readSave(JSON.parse(JSON.stringify(theirs)))).open["d9"], undefined)
+  await seam.settled()
+})
+
 test("the egg is reached over several visits, and waits through one that time ran out on", async () => {
   let kept: SaveData = emptySave(5)
   const visit = async (wins: number) => {
@@ -410,7 +446,7 @@ test("a child who was leaning on the bird yesterday finds a gentle start today, 
   assert.equal(seam.save.met.n, 4)
 })
 
-test("a puzzle the bird worked out brings a seed; one the child did, all of them; and either is worth keeping half done", async () => {
+test("a puzzle the bird worked out is one they did together, and counts for nothing; one the child did, all of them; and either is worth keeping half done", async () => {
   const { seam } = await ready()
   const alone = playOf(large)
   const led = playOf(large)
@@ -420,7 +456,10 @@ test("a puzzle the bird worked out brings a seed; one the child did, all of them
   assert.equal(led.own, 0)
   for (const [c, v] of alone.solution.entries()) if (!alone.val[c]) alone.put(c, v)
   assert.equal(alone.own, 1)
-  assert.equal(seam.win("9", large, "", led, 1).seeds, 1)
+  const none = seam.win("9", large, "", led, 1)
+  assert.deepEqual([none.together, none.seeds, none.wins, none.fresh], [true, 0, 0, []])
+  assert.deepEqual([seam.save.wins, seam.save.seeds, seam.save.met.n, seam.save.toEgg], [{}, 0, 0, 0], "no bed grows, nobody calls, no egg comes nearer")
+  assert.equal(seam.turn(9), 1, "but the next puzzle is another")
   assert.equal(seam.win("9", large, "", alone, 50).seeds, 10)
 })
 

@@ -16,14 +16,18 @@
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, patternOpen, type Shelf, type Worn } from "../catalog.ts"
 import { type Kind, kindKey } from "../core/bank.ts"
-import type { Play } from "../core/play.ts"
+import { dailyPuzzle, slotOf } from "../core/daily.ts"
+import { Play } from "../core/play.ts"
 import type { Pattern } from "../core/shape.ts"
-import { ASIDE_MAX, called, emptySave, GONE_MAX, LEAN_MAX, leaned, mergeSaves, type Open, openId, readSave, recordWin, type SaveData, type Slot, today, type Won } from "../save.ts"
+import { ASIDE_MAX, called, eased, emptySave, GONE_MAX, LEAN_MAX, leaned, mergeSaves, type Open, openId, readSave, recordWin, type SaveData, type Slot, today, type Won, winsOf } from "../save.ts"
 
 /** Work done between eggs, counted in seeds: about three small puzzles or one large one. */
 export const EGG_EVERY = 8
 /** An egg with nothing left to give holds seeds. */
 export const EGG_SEEDS = 5
+
+/** Squares found on a board in a visit that bring the day's visitor, won or not. */
+export const CALLS_AT = 3
 
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
 
@@ -35,7 +39,7 @@ export type ShopItem = {
   readonly action: "wear" | "buy" | null
 }
 export type EggAnswer = { readonly outcome: ProblemOutcome; readonly secondsAdded: number; readonly gift: Item | null; readonly seeds: number }
-export type WinResult = Won & { readonly fresh: readonly Item[] }
+export type WinResult = Won & { readonly fresh: readonly Item[]; /** The bird found most of it: a finale, and nothing counted. */ readonly together: boolean }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -48,6 +52,7 @@ export class Seam {
 
   private readonly arcade: Arcade
   private readonly wait: (ms: number) => Promise<void>
+  private readonly today: () => string
   private revision = 0
   private loaded = false
   private readonly loading: Promise<void>
@@ -59,9 +64,10 @@ export class Seam {
   private asking = false
   private buying = false
 
-  constructor(arcade: Arcade, options: { readonly wait?: (ms: number) => Promise<void>; readonly salt?: number } = {}) {
+  constructor(arcade: Arcade, options: { readonly wait?: (ms: number) => Promise<void>; readonly salt?: number; /** The day it is: a simulated child lives many. */ readonly today?: () => string } = {}) {
     this.arcade = arcade
     this.wait = options.wait ?? sleep
+    this.today = options.today ?? (() => today())
     this.save = emptySave(options.salt ?? 1 + Math.floor(Math.random() * 0xfffffffe))
     this.loading = new Promise<void>((resolve) => {
       this.markLoaded = resolve
@@ -80,8 +86,7 @@ export class Seam {
         const theirs = readSave(loaded.save.data)
         // Nothing has been done yet: the kept save is the save, whole. The screens wait for it (`whenLoaded`).
         this.save = this.touched ? mergeSaves(this.save, theirs) : { ...theirs, salt: theirs.salt || this.save.salt }
-        // One of today's from another day has no place to come back to.
-        for (const slot of ["d4", "d6", "d9"] as const) if (this.save.open[slot] && this.save.open[slot].date !== today()) delete this.save.open[slot]
+        this.turnDay()
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -169,6 +174,8 @@ export class Seam {
 
   keep(slot: Slot, puzzle: Pick<Open, "kind" | "turn" | "salt" | "date">, play: Play): void {
     this.save.open[slot] = { ...puzzle, at: Date.now(), game: play.toData(), ...(this.save.open[slot]?.late ? { late: true } : {}) }
+    // A long puzzle is not won in a day; whoever has been busy in the garden is called on all the same.
+    if (play.found >= CALLS_AT) this.call()
     void this.store()
   }
   /** Give a puzzle up for another: the next of its size. */
@@ -182,22 +189,47 @@ export class Seam {
   /** Half done, and another is wanted: it waits. */
   setAside(slot: Slot, sameKind = false): void {
     const open = this.save.open[slot]
-    if (!open || open.date) return
+    if (!open) return
     // Another of the very same: this one was a hard nut.
     if (sameKind) this.save.lean = Math.min(LEAN_MAX, this.save.lean + 1)
     delete this.save.open[slot]
-    if (!open.late) this.nextTurn(slot)
+    if (!open.late && !open.date) this.nextTurn(slot)
     this.save.aside = [{ ...open, late: true }, ...this.save.aside].slice(0, ASIDE_MAX)
     void this.store()
   }
-  /** The latest puzzle of this kind that waits. */
+  /** The latest puzzle of this kind that waits. One of Today's waits under Today. */
   waiting(kind: Kind): Open | undefined {
-    return this.save.aside.find((o) => kindKey(o.kind) === kindKey(kind))
+    return this.save.aside.find((o) => !o.date && kindKey(o.kind) === kindKey(kind))
+  }
+  /** Today's of this size, if it had to make room for an earlier day's. */
+  waitingToday(size: number): Open | undefined {
+    return this.save.aside.find((o) => o.date === this.today() && o.kind.size === size)
+  }
+  /** Those of earlier days that were begun and not finished, the latest first. */
+  earlier(): readonly Open[] {
+    this.turnDay()
+    return this.save.aside.filter((o) => o.date !== "" && o.date !== this.today()).sort((a, b) => (a.date < b.date ? 1 : -1))
+  }
+  /** A new day: what was begun yesterday waits, every square of it; what was only looked at goes. */
+  private turnDay(): void {
+    for (const slot of ["d4", "d6", "d9"] as const) {
+      const open = this.save.open[slot]
+      if (!open || open.date === this.today()) continue
+      const d = dailyPuzzle(open.date, slotOf(open.kind.size))
+      const play = new Play(d.shape, d.givens, d.solution)
+      if (kindKey(d.kind) === kindKey(open.kind) && play.restore(open.game) && play.begun) this.setAside(slot)
+      else this.drop(slot)
+    }
+  }
+  /** One that no longer fits the bank. */
+  forget(o: Open): void {
+    this.save.aside = this.save.aside.filter((x) => x !== o)
+    void this.store()
   }
   /** Put it back where its size is played. */
   takeUp(o: Open): void {
     this.save.aside = this.save.aside.filter((x) => x !== o)
-    this.save.open[String(o.kind.size) as Slot] = o
+    this.save.open[`${o.date ? "d" : ""}${o.kind.size}` as Slot] = o
     void this.store()
   }
   private finished(o: Open): void {
@@ -223,6 +255,14 @@ export class Seam {
     this.visit.squares += score
     this.roundOpen = false
   }
+  /** The day's visitor. What it brings waits to be named, as all news does. */
+  private call(): void {
+    if (this.save.met.date === this.today()) return
+    const before = haveKeys(this.save, this.owned())
+    called(this.save, this.today())
+    this.save.unnamed.push(...ITEMS.filter((i) => !before.has(itemKey(i)) && this.has(i)).map(itemKey))
+    void this.store()
+  }
   get inRound(): boolean {
     return this.roundOpen
   }
@@ -232,12 +272,14 @@ export class Seam {
     const before = haveKeys(this.save, this.owned())
     const solo = play.helped === 0
     leaned(this.save, play.helped, play.open)
-    called(this.save, today())
-    const won = recordWin(this.save, kind, solo, date, play.helped > 0 ? play.own : 1)
+    eased(this.save, kind, play)
+    const together = !play.theirs
+    if (!together) called(this.save, this.today())
+    const won = together ? { seeds: 0, wins: winsOf(this.save, kindKey(kind)), firstToday: false } : recordWin(this.save, kind, solo, date, play.helped > 0 ? play.own : 1)
     const open = this.save.open[slot]
     delete this.save.open[slot]
     if (open?.late) this.finished(open)
-    else if (!date) this.nextTurn(slot)
+    else if (!slot.startsWith("d")) this.nextTurn(slot)
     const after = haveKeys(this.save, this.owned())
     const fresh = ITEMS.filter((i) => after.has(itemKey(i)) && !before.has(itemKey(i)))
     this.save.unnamed.push(...fresh.map(itemKey))
@@ -247,7 +289,7 @@ export class Seam {
     void this.store()
     if (!this.arcade.over) this.arcade.report("puzzle-finished", { size: kind.size, pattern: kind.pattern, strength: kind.tier, helped: Math.min(81, play.helped), daily: date ? "yes" : "no" })
     this.endRound(squares)
-    return { ...won, fresh }
+    return { ...won, fresh, together }
   }
 
   /** Two things earned that no card has named, a visitor first; asked for by the card that draws them, and kept in the save until then. */
@@ -308,8 +350,8 @@ export class Seam {
       gift = nextGift(this.save, this.owned())
       if (gift) {
         this.save.gifts.push(itemKey(gift))
-        // A bird, a garden or a picture set is worn at once: the next puzzle shows it.
-        if (gift.shelf !== "pattern" && gift.shelf !== "visitor") this.save[gift.shelf] = gift.id
+        // Worn at once by a child who has chosen nothing yet. Over a choice of theirs it is only offered, on the card.
+        if (gift.shelf !== "pattern" && gift.shelf !== "visitor" && findItem(gift.shelf, this.wearing(gift.shelf))?.earn === null) this.save[gift.shelf] = gift.id
       } else {
         seeds = EGG_SEEDS
         this.save.seeds += seeds

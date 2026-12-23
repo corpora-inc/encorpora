@@ -29,7 +29,7 @@ shown, for this and for the hints.
 - **Sizes**: 4×4, 6×6 and 9×9, one tap on the title. Each keeps its own puzzle
   open, so a 9×9 waits while a 4×4 is played; a puzzle survives a reload and
   the end of time. One left half done for another of its size waits too (the
-  last six): Choose marks its strength with a dot, and playing that kind again
+  last sixteen): Choose marks its strength with a dot, and playing that kind again
   brings it back.
 - **Strengths**: Seed, Sprout, Bud, Bloom, Briar. A strength is the hardest
   technique the puzzle needs (below), not a guess from the number of givens.
@@ -43,16 +43,24 @@ shown, for this and for the hints.
 - **Slips**: two of a number that see each other are tinted and underlined, and
   reach for each other. A group filled wrongly stays quiet: no flower opens.
   Nothing else is said unless "Point out slips" is on. A slip costs nothing.
-- **The hint** teaches, in three taps: where to look; why; then the bird does
-  it. The why is drawn as well as said: the numbers that are there step forward,
-  or a number reaches along its lines and strikes out the squares it keeps for
-  itself. It speaks of a slip first, and lifts out with it every number that was
-  worked out from it. A step that only rules numbers out shows the notes that
-  prove it and writes them in.
-- **Next leads on**: a child who only ever taps Next is taken, now and then, to a
-  pattern newly open, the next strength, the next size, or the kind they have won
-  least (`leadOn`; `career.test.ts` plays that child for a hundred sessions). What
-  they were playing stays a tap away on the card.
+- **The hint** teaches, and never plays (`src/core/hinting.ts`). The first tap
+  says where to look, and costs nothing. The second says why, drawn as well as
+  said: the numbers that are there step forward, or a number reaches along its
+  lines and strikes out the squares it keeps for itself; one square is ringed.
+  From then on it is the child's turn, however often the bulb is tapped. It
+  speaks of a slip first, and lifts out with it every number that was worked out
+  from it. A step that only rules numbers out shows the notes that prove it and
+  writes them in. The commonest hints are each said in five ways.
+- **What counts**: a square whose reason the bird drew, or that was sorted out of
+  a board of guesses, is the bird's finding. When most of a board is the bird's
+  (half of a 4×4, two thirds of a larger one), the child still has the song and
+  the flight, and the card says they did it together; no bed grows, and there are
+  no seeds.
+- **Next leads on**: a child who only ever taps Next is taken to the next size as
+  soon as a size goes easily (two quick clean boards, or four clean ones), and
+  now and then to a pattern newly open, the next strength, or the kind they have
+  won least (`eased`, `leadOn`). What they were playing stays a tap away on the
+  card.
 - **A gentle start**: a child who has lately needed a good deal of help, or
   given puzzles up for others of the same kind, finds a few squares already
   planted (`leaned`, `planting.ts`). Wins alone take that away again. Today's
@@ -61,7 +69,9 @@ shown, for this and for the hints.
   after the screen has changed, does nothing on the new one (`turning.ts`).
 - **Today**: a small, a middle and a large puzzle made from the date, the same
   for everyone, turning with the week. The month fills with flowers; a missed
-  day takes nothing away. Played again, one of today's is a puzzle like any other.
+  day takes nothing away. One begun and not finished waits under Today, with its
+  day on it, and is won as a puzzle like any other; so is one of today's played
+  again.
 
 ## Touch, on a square smaller than a finger
 
@@ -136,42 +146,64 @@ puzzle, and in brackets the same with the gentlest start.
 | 9×9 Bloom | 8% alone, 4.8 helps (0.3), 46.5 min | 30% alone, 1.2 helps (0.0), 19.0 min | 85% alone, 0.1 helps (0.0), 6.6 min |
 | 9×9 Briar | 13% alone, 5.2 helps (0.3), 46.9 min | 49% alone, 1.1 helps (0.0), 19.0 min | 61% alone, 0.5 helps (0.0), 7.2 min |
 
+Thinking pays, and the hint does not play. The arcade's own simulated children,
+on the first board; a win is one that counts:
+
+| 4×4 Seed, 60 games | Wins | Progress | Seeds |
+|---|---|---|---|
+| taps anything | 7% | 17% | 0.07 |
+| sweeps along | 5% | 14% | 0.05 |
+| takes every hint | 0% | 0% | 0 |
+| careless | 38% | 46% | 0.42 |
+| careful | 100% | 100% | 2 |
+
+On every strength, by the minute, four tricks with the bulb bring less than half
+the wins and half the seeds of the five-year-old, and tapping only the bulb fills
+no square at all (`players.test.ts`).
+
 ## What is new, and when
 
 Seeds come with every win: more for a larger and a deeper puzzle, one more for
 a pattern, one more when the bird put nothing in, two more for one of today's. They follow
-the share of the squares the child found, and never fall under one. A square the
-bird put in, or sorted out from a board of guesses, is not one of them, and to be
-shown which numbers are wrong is help: a player who sweeps the board with one
-number at a time is in `players.test.ts`, and earns less than half.
+the share of the squares the child found.
 Each kind of puzzle has a bed in the garden: one win for a sprout, 4 for a
 bloom, 12 for a grand plant, 30 for a golden one.
 
 Thirty **visitors** come to live there, one to a bed: a snail, a hedgehog, a
-frog, up to a small unicorn. The first ten come one with the first win of each
-new day of play (days need not follow one another), or sooner with seeds; the
-rest with seeds. They stand in the grass under the keys, hop when a group is
-finished, and are never for sale.
+frog, up to a small unicorn. They call on days of play (days need not follow one
+another), for a few squares found, whether a puzzle is won that day or not: the
+first ten one a day, the others at least one in every five; or sooner, with
+seeds. They stand in the grass under the keys, hop when a group is finished, and
+are never for sale.
 
-`npm run career` prints the nine-year-old's hundred sessions for the
-acceptance check; `node tools/career.ts --all` all three children's.
-`career.test.ts` holds, for twelve seeds each: something new in every one of
-the first ten sessions, never more than five without to the fiftieth, never
-more than eight to the hundredth.
+`npm run career` plays the eight-year-old of the table above for a hundred visits
+of ten minutes, for the acceptance check: only Play and Next, every square really
+looked for, a long puzzle waiting from one visit to the next, and each visit
+opened from the save the last one stored. `node tools/career.ts --all` plays all
+three. `career.test.ts` holds, for each of them: something new in every one of
+the first ten visits, and never more than eight without.
 
-For the nine-year-old (longest with nothing new: 4 sessions):
-
-| By session | New things so far | Some of what came since |
+| Only tapping Play | First 6×6 | First 9×9 |
 |---|---|---|
-| 1 | 3 | fruit pictures, the snail, Button daisy sprouts |
-| 5 | 19 | the wren (a bird), the cross pattern, the orchard garden, the glasshouse garden, the hedgehog, the frog, the ladybird |
-| 10 | 34 | the finch (a bird), the patch pattern, the kingfisher (a bird), night pictures, the mouse, the tortoise, the bee |
-| 20 | 47 | bugs pictures, the owl (a bird), the panes pattern, the squirrel, the mole, the cat, Patch rose sprouts |
-| 50 | 71 | the frost garden, the hummingbird (a bird), the caterpillar, the piglet, the fox, the lamb, the badger |
-| 100 | 98 | the lantern garden, the nightingale (a bird), the rose garden, the sunbird (a bird), the hen, the otter, the kid |
+| Five, just beginning | visit 1, after 10 minutes | visit 87 |
+| Eight, getting the hang of it | visit 1, after 2 minutes | visit 4, after 38 minutes |
+| Twelve, an old hand | visit 1, after 1 minute | visit 1, after 3 minutes |
 
-Thirty beds of four stages, thirty visitors, eight birds (each with a voice and
-five notes of its own), six gardens (each a day and an evening), four picture
+(The middle one of twelve seeds.) For the eight-year-old, how much there is by
+each visit:
+
+| Visit | Birds | Gardens | Pictures | Patterns | Visitors | Beds' stages | New since |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | 0 | 1 | 1 | 1 | 2 | 6 |
+| 5 | 1 | 1 | 1 | 1 | 5 | 4 | 7 |
+| 10 | 1 | 1 | 1 | 1 | 10 | 6 | 7 |
+| 20 | 2 | 2 | 1 | 2 | 12 | 9 | 8 |
+| 50 | 3 | 2 | 2 | 2 | 18 | 14 | 13 |
+| 100 | 3 | 3 | 2 | 3 | 29 | 21 | 20 |
+
+Thirty beds of four stages, thirty visitors, eight birds (each with a voice,
+five notes, a build and a habit of its own; no two of them, and no two visitors,
+share four fifths of their shape: `tools/shapes.ts` draws them all), six gardens (each a day and an evening), four picture
 sets, four patterns. Points buy a bird, a garden, a picture set or a pattern
 sooner (`skus`, priced by the host).
 
@@ -195,8 +227,8 @@ pitch or weight, and the puzzle's **tune**. `src/game/sound.ts` tells the score;
   Leaving a puzzle ends the round and keeps the puzzle.
 - **Problems**: `chest` is an egg on the card after a puzzle, after about four
   small ones (four, won alone) or one large one. Solved, it hatches the next thing on the shelf,
-  worn at once, or seeds when all are given. Missed: "Still asleep. Next
-  time!" Either answer shows for under two seconds, a tap skips it, and the
+  put on at once by a child who has chosen nothing of its kind yet, otherwise
+  offered on the card; or seeds when all are given. Missed, it sleeps on. Either answer shows for under two seconds, a tap skips it, and the
   card comes back with every choice live. Declined or unavailable, the card is
   not even drawn again, and the egg is still on it. Nothing is asked inside a puzzle.
 - **Clock**: none when `settings.hostClock`; otherwise a small one.

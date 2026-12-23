@@ -53,7 +53,8 @@ export class Pilot {
       return
     }
     if (view.screen !== "play" || !play || view.locked) return
-    if (view.hinting) {
+    // The bulb has shown the square and the number: the hand does the rest.
+    if (view.hinting && !(view.chosen >= 0 && !play.val[view.chosen])) {
       this.wait = 1.1
       hands.button(".tool.hint")
       return

@@ -27,13 +27,16 @@ export function paintPattern(g: G, pattern: Pattern, s: number, t: Theme): void 
   paintLattice(g, { x: edge * 2, y: edge * 2, size, cell: size / shape.n, n: shape.n, edge }, shape, t)
 }
 
+/** Where a bird and a visitor stand in a square picture, and how large: the whole of each is inside it (`visitor-art.test.ts`). */
+export const CARD = { bird: [0.52, 0.92, 0.77], visitor: [0.505, 0.93, 0.79] } as const
+
 export function paintItem(g: G, item: Item, s: number, scheme: Scheme, now: Theme, pose: Pose = { t: 0.6 }): void {
   if (item.shelf === "bird") {
-    drawBird(g, (BIRDS[item.id] ?? BIRDS["lark"]) as BirdLook, s * 0.48, s * 0.94, s * 0.86, pose)
+    drawBird(g, (BIRDS[item.id] ?? BIRDS["lark"]) as BirdLook, s * CARD.bird[0], s * CARD.bird[1], s * CARD.bird[2], pose)
     return
   }
   if (item.shelf === "visitor") {
-    drawVisitor(g, item.id, s * 0.5, s * 0.94, s * 0.96, { t: pose.t, look: 0.4 })
+    drawVisitor(g, item.id, s * CARD.visitor[0], s * CARD.visitor[1], s * CARD.visitor[2], { t: pose.t, look: 0.4 })
     return
   }
   if (item.shelf === "pics") {

@@ -426,7 +426,7 @@ export class Stage {
           g.stroke()
         }
         // Not here: struck out, in a shape and not only a colour.
-        if (e > 0.95 && !play.val[c]) {
+        if (reason.strike && e > 0.95 && !play.val[c]) {
           const k = cell * 0.17
           for (const [w, color] of [[Math.max(4.5, cell * 0.13), t.pane], [Math.max(2.4, cell * 0.075), t.clashInk]] as const) {
             g.strokeStyle = color

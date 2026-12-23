@@ -83,7 +83,8 @@ export function theme(id: string, scheme: Scheme): Theme {
   const base = (GARDENS[id] ?? GARDENS["morning"])?.[scheme] as Base
   const dark = scheme === "dark"
   const k = dark ? 0.8 : 1
-  const tints = TINTS.map((c) => mix(base.pane, c, dark ? 0.17 : 0.2)) as [string, string, string, string]
+  // Of different depths, so that they differ in grey as well.
+  const tints = TINTS.map((c, i) => mix(base.pane, c, ([0.14, 0.3, 0.2, 0.26][i] as number) * (dark ? 0.8 : 1))) as [string, string, string, string]
   return {
     ...base,
     id,
