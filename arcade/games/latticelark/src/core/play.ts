@@ -1,7 +1,7 @@
 // A puzzle in play: the numbers and notes on the board, every way back, the
 // groups finished, and the hint. No DOM and no clock.
 
-import { bit, bitCount, digitsOf, type Shape, type UnitKind } from "./shape.ts"
+import { bit, bitCount, digitsOf, type Shape, type Size, type UnitKind } from "./shape.ts"
 import { candidates, nextStep, type Step, type Technique } from "./teach.ts"
 
 type Change = { readonly cell: number; readonly val: number; readonly note: number; readonly removed: number }
@@ -21,19 +21,23 @@ export type Outcome = {
   readonly won: boolean
 }
 
-export type GameData = { readonly v: string; readonly n: string; readonly r: string; readonly b: number[]; readonly h: number; readonly s: number; /** Squares not the child's own finding, and those filled since the bird last sorted them. */ readonly k?: readonly number[]; readonly w?: readonly number[]; /** Squares the bird planted before the start. */ readonly p?: number }
+export type GameData = { readonly v: string; readonly n: string; readonly r: string; readonly b: number[]; readonly h: number; readonly s: number; /** Squares not the child's own finding, and those filled since the bird last sorted them. */ readonly k?: readonly number[]; readonly w?: readonly number[]; /** Seconds, and wrong numbers. */ readonly t?: number; readonly x?: number; /** Squares the bird planted before the start. */ readonly p?: number }
 
 /** What the lark says: words, with {1} to {9} where a number (or its picture) goes. */
 export type Hint = {
   readonly tech: Technique | "slip"
   /** First, where to look; then, why. */
-  readonly look: { readonly say: string; readonly cells: readonly number[] }
+  readonly look: { readonly say: string; /** The row, column, box it is about, in a word. */ readonly where: string; readonly cells: readonly number[] }
   readonly why: { readonly say: string; readonly cells: readonly number[]; readonly digits: number; readonly targets: readonly number[] }
   readonly step: Step | null
+  /** Numbers on this board: 4, 6 or 9. */
+  readonly size: Size
   /** For a slip: the square to look at. All of `why.targets` are cleared. */
   readonly clear: number
 }
 
+/** The least share of the squares a child must have found for the win to grow a bed. */
+export const ownLeast = (n: Size): number => (n === 4 ? 0.5 : 0.35)
 const KEEP_UNDO = 400
 const WORD: Readonly<Record<UnitKind, string>> = { row: "row", col: "column", box: "box", diag: "diagonal", pane: "window" }
 
@@ -49,6 +53,9 @@ export class Play {
   readonly bloomed = new Set<number>()
   /** Times the bird helped: it put a number in, or showed which were wrong. */
   helped = 0
+  /** Seconds the board has been before the child, and wrong numbers put in: how easily it went. */
+  seconds = 0
+  wrongs = 0
   /** Squares the bird planted before the child began. */
   planted = 0
   /** Squares that are not the child's own finding: planted, put in by the bird, or guessed and then sorted out by it. */
@@ -101,6 +108,10 @@ export class Play {
   /** 0 to 1: how full the fullest group round a square is. */
   fullness(cell: number): number {
     return Math.max(0, ...this.round(cell).map((cells) => cells.filter((c) => this.val[c]).length / this.shape.n))
+  }
+  /** Most of the squares are the child's own finding: a win that counts. Otherwise the two of them did it together. */
+  get theirs(): boolean {
+    return this.helped === 0 || this.own >= ownLeast(this.shape.n)
   }
   /** Whether anything stands on the board that the bird did not plant before the start: worth keeping. */
   get begun(): boolean {
@@ -175,6 +186,9 @@ export class Play {
     if (this.val[cell] === digit) return this.erase(cell, autoNotes)
     const before = this.val[cell] as number
     const out = this.run("put", cell, digit, this.putting(cell, digit))
+    if (digit !== this.solution[cell]) this.wrongs++
+    // The latest last.
+    this.since.delete(cell)
     this.since.add(cell)
     if (autoNotes && before !== 0) this.refresh(cell, before)
     return out
@@ -278,10 +292,11 @@ export class Play {
     const d = this.val[slip] as number
     return {
       tech: "slip",
-      look: { say: `Something in this ${this.word(unit.kind)} wants another look.`, cells: unit.cells },
+      look: { say: `Something in this ${this.word(unit.kind)} wants another look.`, where: this.word(unit.kind), cells: unit.cells },
       // A number worked out from a wrong one is wrong too: they all come out together, or the child is led round to the same place.
       why: { say: slips.length > 1 ? "These have lost their places. Out they come." : twins.length > 0 ? `There are two {${d}} here.` : `{${d}} belongs somewhere else.`, cells: [slip, ...twins], digits: bit(d), targets: slips },
       step: null,
+      size: this.shape.n,
       clear: slip,
     }
   }
@@ -291,16 +306,27 @@ export class Play {
   }
 
   /**
-   * The bird has shown which numbers are wrong: that is help. If a third or more
+   * The bird has said why. The square it names is its own finding from then on.
+   * Or it has shown which numbers are wrong: that is help too. If a third or more
    * of what went in since it last did so was wrong, those were guesses, and
    * the right ones among them are not the child's finding either. A slip or
    * two among many good numbers takes nothing from the good ones.
    */
-  sorted(hint: Hint): void {
-    if (hint.clear < 0 || hint === this.shown) return
+  reveal(hint: Hint): void {
+    if (hint === this.shown) return
     this.shown = hint
+    const put = hint.step?.put
+    if (put) {
+      // Which square and which number: whoever puts it in now, the bird found it.
+      if (!this.notOwn.has(put.cell)) this.helped++
+      this.notOwn.add(put.cell)
+    }
+    if (hint.clear < 0) return
     this.helped++
-    const right = [...this.since].filter((c) => this.val[c] !== 0 && this.val[c] === this.solution[c])
+    // In the order they went in. A group's worth or more, all right, before the first wrong one: those were found, whatever came after.
+    const order = [...this.since]
+    const first = order.findIndex((c) => this.val[c] !== 0 && this.val[c] !== this.solution[c])
+    const right = order.slice(first >= this.shape.n ? first : 0).filter((c) => this.val[c] !== 0 && this.val[c] === this.solution[c])
     if (hint.why.targets.length * 2 >= right.length) for (const c of right) this.notOwn.add(c)
     this.since.clear()
   }
@@ -310,15 +336,13 @@ export class Play {
     this.notOwn.add(cell)
   }
 
-  /** The hint's last touch: the lark does the step. */
+  /** Do the whole step: lift out what is wrong, note what is ruled out, or put the number in. The bulb never asks for the last (`hinting.ts`); the title, where the bird plays by itself, does. */
   follow(hint: Hint): Outcome {
-    this.sorted(hint)
+    this.reveal(hint)
     if (hint.clear >= 0) return this.run("erase", hint.clear, this.val[hint.clear] as number, hint.why.targets.map((cell) => ({ cell, val: 0, note: 0 })))
     const step = hint.step
     if (!step) return this.report("none", -1, 0, [])
     if (step.put) {
-      this.helped++
-      this.notOwn.add(step.put.cell)
       return this.run("hint", step.put.cell, step.put.digit, this.putting(step.put.cell, step.put.digit))
     }
     // The squares it is about get their notes written in, less what was just ruled out.
@@ -333,7 +357,7 @@ export class Play {
 
   toData(): GameData {
     const pack36 = (list: readonly number[]) => (list.some((x) => x) ? list.map((x) => (x ? x.toString(36) : "")).join(".") : "")
-    return { v: this.val.join(""), n: pack36(this.note), r: pack36(this.removed), b: [...this.bloomed], h: this.helped, s: this.filled, k: [...this.notOwn], w: [...this.since], ...(this.planted > 0 ? { p: this.planted } : {}) }
+    return { v: this.val.join(""), n: pack36(this.note), r: pack36(this.removed), b: [...this.bloomed], h: this.helped, s: this.filled, k: [...this.notOwn], w: [...this.since], t: Math.round(this.seconds), x: this.wrongs, ...(this.planted > 0 ? { p: this.planted } : {}) }
   }
 
   /** Put a kept game back. False, and untouched, if it is not this puzzle's. */
@@ -361,6 +385,8 @@ export class Play {
     const count = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.min(9999, Math.floor(x))) : 0)
     this.helped = count(d["h"])
     this.planted = count(d["p"])
+    this.seconds = typeof d["t"] === "number" && Number.isFinite(d["t"]) ? Math.max(0, Math.min(1e6, d["t"])) : 0
+    this.wrongs = count(d["x"])
     const squares = (x: unknown) => (Array.isArray(x) ? x.filter((c): c is number => Number.isInteger(c) && c >= 0 && c < this.shape.cells) : [])
     this.notOwn.clear()
     this.since.clear()
@@ -386,9 +412,10 @@ export function explain(shape: Shape, val: readonly number[], step: Step): Hint 
   const d = names(step.digits)
   const hint = (look: string, cells: readonly number[], why: string, because: readonly number[]): Hint => ({
     tech: step.tech,
-    look: { say: look, cells },
+    look: { say: look, where: step.units.length > 0 ? word(0) : "box", cells },
     why: { say: why, cells: because, digits: step.digits, targets: step.put ? [step.put.cell] : step.out.map((o) => o.cell) },
     step,
+    size: shape.n,
     clear: -1,
   })
   switch (step.tech) {

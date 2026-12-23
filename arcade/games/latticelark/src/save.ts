@@ -5,7 +5,7 @@
 
 import { KINDS, type Kind, kindKey, tiersOf } from "./core/bank.ts"
 import { DAY_PLANT, PLANTS } from "./core/plants.ts"
-import type { GameData } from "./core/play.ts"
+import type { GameData, Play } from "./core/play.ts"
 import { PATTERNS, type Pattern, SIZES, type Size } from "./core/shape.ts"
 import type { Tier } from "./core/teach.ts"
 
@@ -16,9 +16,9 @@ export const SLOTS: readonly Slot[] = ["4", "6", "9", "d4", "d6", "d9"]
 /** A puzzle left open: what names it, and the board. */
 export type Open = { kind: Kind; turn: number; salt: number; date: string; at: number; game: GameData; /** It was put aside once: its turn has passed. */ late?: boolean }
 /** What names one puzzle of the child's own walk. */
-export const openId = (o: Pick<Open, "kind" | "turn" | "salt">): string => `${o.kind.size}-${o.salt}-${o.turn}`
+export const openId = (o: Pick<Open, "kind" | "turn" | "salt" | "date">): string => (o.date ? `${o.date}-${o.kind.size}` : `${o.kind.size}-${o.salt}-${o.turn}`)
 /** Puzzles left half done for another kind wait here, the latest first. */
-export const ASIDE_MAX = 6
+export const ASIDE_MAX = 16
 export const GONE_MAX = 24
 
 export type Prefs = {
@@ -60,6 +60,8 @@ export type SaveData = {
   toEgg: number
   /** Days of play on which a visitor called, and the last of them. */
   met: { date: string; n: number }
+  /** Wins in a row, at one size, that went easily: quick, with no help and nothing wrong. */
+  ease: { size: Size; n: number }
   /** 0 to 4: how much the child has lately leaned on the bird. From 2, puzzles begin with a few squares planted. */
   lean: number
   /** Puzzles that waited and were then won or given up: they do not come back from another device. */
@@ -88,6 +90,7 @@ export const emptySave = (salt = 0): SaveData => ({
   unnamed: [],
   toEgg: 0,
   met: { date: "", n: 0 },
+  ease: { size: 4, n: 0 },
   lean: 0,
 })
 
@@ -113,7 +116,7 @@ export function readSave(data: unknown): SaveData {
   const d = obj(data)
   const save = emptySave(int(d["salt"], 0xffffffff))
   const turn = obj(d["turn"])
-  for (const n of SIZES) if (turn[n]) save.turn[n] = int(turn[n])
+  for (const n of SIZES) if (turn[n] !== undefined) save.turn[n] = int(turn[n])
   const wins = obj(d["wins"])
   for (const p of PLANTS) if (int(wins[p.key]) > 0) save.wins[p.key] = int(wins[p.key], 1e6)
   save.solo = int(d["solo"])
@@ -145,11 +148,13 @@ export function readSave(data: unknown): SaveData {
     const o = readOpen(open[slot])
     if (o && `${o.date ? "d" : ""}${o.kind.size}` === slot) save.open[slot] = o
   }
-  if (Array.isArray(d["aside"])) save.aside = d["aside"].map(readOpen).filter((o): o is Open => o !== null && !o.date).slice(0, ASIDE_MAX)
+  if (Array.isArray(d["aside"])) save.aside = d["aside"].map(readOpen).filter((o): o is Open => o !== null).slice(0, ASIDE_MAX)
   save.unnamed = words(d["unnamed"])
   save.toEgg = int(d["toEgg"], 1000)
   const met = obj(d["met"])
   save.met = { date: day(met["date"]), n: int(met["n"], 9999) }
+  const ease = obj(d["ease"])
+  if (isSize(ease["size"])) save.ease = { size: ease["size"], n: int(ease["n"], 9999) }
   save.lean = int(d["lean"], LEAN_MAX)
   save.gone = words(d["gone"]).slice(-GONE_MAX)
   return save
@@ -178,7 +183,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.met = { date: mine.met.date > theirs.met.date ? mine.met.date : theirs.met.date, n: Math.max(mine.met.n, theirs.met.n) }
   for (const slot of SLOTS) {
     // The later of the two, unless a newer puzzle has been started or it has since been won.
-    const list = [mine.open[slot], theirs.open[slot]].filter((o): o is Open => o !== undefined && (o.date ? o.date === out.daily.date || o.date > out.daily.date : o.late ? !out.gone.includes(openId(o)) : o.turn === (out.turn[o.kind.size] ?? 0)))
+    const list = [mine.open[slot], theirs.open[slot]].filter((o): o is Open => o !== undefined && (o.date || o.late ? !out.gone.includes(openId(o)) : o.turn === (out.turn[o.kind.size] ?? 0)))
     const latest = list.sort((x, y) => y.at - x.at)[0]
     if (latest && !(latest.date && latest.date === out.daily.date && out.daily.done & (1 << SIZES.indexOf(latest.kind.size)))) out.open[slot] = latest
   }
@@ -216,6 +221,17 @@ export function leaned(save: SaveData, helped: number, squares: number): void {
 }
 /** How many squares the bird plants before the start of the next puzzle, of `open` empty ones. */
 export const plantedFor = (save: SaveData, open: number): number => (save.lean < 2 ? 0 : Math.round(open * 0.14 * (save.lean - 1)))
+
+/** What a win brings in seeds: more for a larger and a deeper puzzle, by the share of the squares the child found. One the bird mostly found brings none: they did it together. */
+export const paid = (kind: Kind, play: Pick<Play, "helped" | "own" | "theirs">, daily: boolean): number => (play.theirs ? Math.max(1, Math.round(seedsFor(kind, play.helped === 0, daily) * (play.helped > 0 ? play.own : 1))) : 0)
+
+/** Seconds a square, by size, under which a board went quickly. */
+export const QUICK: Readonly<Record<Size, number>> = { 4: 6, 6: 9, 9: 11 }
+/** After a win: whether it went easily, and how many such there have been in a row at this size. */
+export function eased(save: SaveData, kind: Kind, play: Pick<Play, "helped" | "wrongs" | "seconds" | "open" | "planted">): void {
+  const easy = play.helped === 0 && play.wrongs === 0 && play.planted === 0 && play.seconds <= QUICK[kind.size] * play.open
+  save.ease = { size: kind.size, n: easy ? (save.ease.size === kind.size ? save.ease.n + 1 : 1) : 0 }
+}
 
 export type Won = { readonly seeds: number; readonly wins: number; readonly firstToday: boolean }
 
@@ -267,14 +283,23 @@ export function stepUp(save: SaveData, kind: Kind): Kind | null {
 
 /**
  * Where Next leads a child who only ever taps Next. Most often the same again
- * (null). After three wins, a pattern newly open; after five, the next
+ * (null). After two easy wins in a row (`eased`), the next size at once, or on
+ * the largest board the next strength; so an old hand is not kept on small
+ * boards. For the rest: after three wins, a pattern newly open; after five, the next
  * strength; after eight, with no help lately, the next size; and every third
  * win, the kind at this size they have won least. Never while they lean on the
  * bird. The kind they come from stays a tap away.
  */
 export function leadOn(save: SaveData, kind: Kind, open: (p: Pattern) => boolean): Kind | null {
   const wins = winsOf(save, kindKey(kind))
-  if (wins < READY || save.lean >= 2) return null
+  if (save.lean >= 2) return null
+  // Now and then again, if they went back down and it is still easy there.
+  if (save.ease.size === kind.size && save.ease.n % 4 === 2) {
+    if (kind.size < 9) return { size: kind.size === 4 ? 6 : 9, pattern: "plain", tier: 1 }
+    const harder = tiersOf(9, kind.pattern).find((t) => t > kind.tier)
+    if (harder) return { ...kind, tier: harder }
+  }
+  if (wins < READY) return null
   const here = KINDS.filter((k) => k.size === kind.size && open(k.pattern))
   const met = (k: Kind) => winsOf(save, kindKey(k))
   const fresh = here.find((k) => k.pattern !== kind.pattern && here.filter((x) => x.pattern === k.pattern).every((x) => met(x) === 0))

@@ -16,9 +16,10 @@
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, patternOpen, type Shelf, type Worn } from "../catalog.ts"
 import { type Kind, kindKey } from "../core/bank.ts"
-import type { Play } from "../core/play.ts"
+import { dailyPuzzle, slotOf } from "../core/daily.ts"
+import { Play } from "../core/play.ts"
 import type { Pattern } from "../core/shape.ts"
-import { ASIDE_MAX, called, emptySave, GONE_MAX, LEAN_MAX, leaned, mergeSaves, type Open, openId, readSave, recordWin, type SaveData, type Slot, today, type Won } from "../save.ts"
+import { ASIDE_MAX, called, eased, emptySave, GONE_MAX, LEAN_MAX, leaned, mergeSaves, type Open, openId, readSave, recordWin, type SaveData, type Slot, today, type Won, winsOf } from "../save.ts"
 
 /** Work done between eggs, counted in seeds: about three small puzzles or one large one. */
 export const EGG_EVERY = 8
@@ -35,7 +36,7 @@ export type ShopItem = {
   readonly action: "wear" | "buy" | null
 }
 export type EggAnswer = { readonly outcome: ProblemOutcome; readonly secondsAdded: number; readonly gift: Item | null; readonly seeds: number }
-export type WinResult = Won & { readonly fresh: readonly Item[] }
+export type WinResult = Won & { readonly fresh: readonly Item[]; /** The bird found most of it: a finale, and nothing counted. */ readonly together: boolean }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -80,8 +81,7 @@ export class Seam {
         const theirs = readSave(loaded.save.data)
         // Nothing has been done yet: the kept save is the save, whole. The screens wait for it (`whenLoaded`).
         this.save = this.touched ? mergeSaves(this.save, theirs) : { ...theirs, salt: theirs.salt || this.save.salt }
-        // One of today's from another day has no place to come back to.
-        for (const slot of ["d4", "d6", "d9"] as const) if (this.save.open[slot] && this.save.open[slot].date !== today()) delete this.save.open[slot]
+        this.turnDay()
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -182,22 +182,47 @@ export class Seam {
   /** Half done, and another is wanted: it waits. */
   setAside(slot: Slot, sameKind = false): void {
     const open = this.save.open[slot]
-    if (!open || open.date) return
+    if (!open) return
     // Another of the very same: this one was a hard nut.
     if (sameKind) this.save.lean = Math.min(LEAN_MAX, this.save.lean + 1)
     delete this.save.open[slot]
-    if (!open.late) this.nextTurn(slot)
+    if (!open.late && !open.date) this.nextTurn(slot)
     this.save.aside = [{ ...open, late: true }, ...this.save.aside].slice(0, ASIDE_MAX)
     void this.store()
   }
-  /** The latest puzzle of this kind that waits. */
+  /** The latest puzzle of this kind that waits. One of Today's waits under Today. */
   waiting(kind: Kind): Open | undefined {
-    return this.save.aside.find((o) => kindKey(o.kind) === kindKey(kind))
+    return this.save.aside.find((o) => !o.date && kindKey(o.kind) === kindKey(kind))
+  }
+  /** Today's of this size, if it had to make room for an earlier day's. */
+  waitingToday(size: number): Open | undefined {
+    return this.save.aside.find((o) => o.date === today() && o.kind.size === size)
+  }
+  /** Those of earlier days that were begun and not finished, the latest first. */
+  earlier(): readonly Open[] {
+    this.turnDay()
+    return this.save.aside.filter((o) => o.date !== "" && o.date !== today()).sort((a, b) => (a.date < b.date ? 1 : -1))
+  }
+  /** A new day: what was begun yesterday waits, every square of it; what was only looked at goes. */
+  private turnDay(): void {
+    for (const slot of ["d4", "d6", "d9"] as const) {
+      const open = this.save.open[slot]
+      if (!open || open.date === today()) continue
+      const d = dailyPuzzle(open.date, slotOf(open.kind.size))
+      const play = new Play(d.shape, d.givens, d.solution)
+      if (kindKey(d.kind) === kindKey(open.kind) && play.restore(open.game) && play.begun) this.setAside(slot)
+      else this.drop(slot)
+    }
+  }
+  /** One that no longer fits the bank. */
+  forget(o: Open): void {
+    this.save.aside = this.save.aside.filter((x) => x !== o)
+    void this.store()
   }
   /** Put it back where its size is played. */
   takeUp(o: Open): void {
     this.save.aside = this.save.aside.filter((x) => x !== o)
-    this.save.open[String(o.kind.size) as Slot] = o
+    this.save.open[`${o.date ? "d" : ""}${o.kind.size}` as Slot] = o
     void this.store()
   }
   private finished(o: Open): void {
@@ -232,12 +257,14 @@ export class Seam {
     const before = haveKeys(this.save, this.owned())
     const solo = play.helped === 0
     leaned(this.save, play.helped, play.open)
-    called(this.save, today())
-    const won = recordWin(this.save, kind, solo, date, play.helped > 0 ? play.own : 1)
+    eased(this.save, kind, play)
+    const together = !play.theirs
+    if (!together) called(this.save, today())
+    const won = together ? { seeds: 0, wins: winsOf(this.save, kindKey(kind)), firstToday: false } : recordWin(this.save, kind, solo, date, play.helped > 0 ? play.own : 1)
     const open = this.save.open[slot]
     delete this.save.open[slot]
     if (open?.late) this.finished(open)
-    else if (!date) this.nextTurn(slot)
+    else if (!slot.startsWith("d")) this.nextTurn(slot)
     const after = haveKeys(this.save, this.owned())
     const fresh = ITEMS.filter((i) => after.has(itemKey(i)) && !before.has(itemKey(i)))
     this.save.unnamed.push(...fresh.map(itemKey))
@@ -247,7 +274,7 @@ export class Seam {
     void this.store()
     if (!this.arcade.over) this.arcade.report("puzzle-finished", { size: kind.size, pattern: kind.pattern, strength: kind.tier, helped: Math.min(81, play.helped), daily: date ? "yes" : "no" })
     this.endRound(squares)
-    return { ...won, fresh }
+    return { ...won, fresh, together }
   }
 
   /** Two things earned that no card has named, a visitor first; asked for by the card that draws them, and kept in the save until then. */

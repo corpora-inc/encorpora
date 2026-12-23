@@ -959,6 +959,34 @@ canvas.said {
   background: color-mix(in srgb, var(--vine) 22%, transparent);
 }
 
+/* Begun on an earlier day: a row of its own under today's. */
+.earlier {
+  display: flex;
+  gap: 8px;
+}
+.earlier-day {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--vine) 20%, var(--ui));
+  box-shadow:
+    inset 0 0 0 1.5px var(--vine),
+    0 3px 0 color-mix(in srgb, var(--wood2) 82%, #203030);
+  white-space: nowrap;
+}
+.earlier-size {
+  font-size: 16px;
+  font-weight: 900;
+}
+.earlier-on {
+  font-size: 13px;
+}
+
 /* The garden */
 .bar .bar-title {
   flex: 0 1 auto;

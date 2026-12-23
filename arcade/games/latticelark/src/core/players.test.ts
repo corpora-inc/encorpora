@@ -5,11 +5,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import type { Kind } from "./bank.ts"
+import { firstIsKind, hintDoesNotPlay, playChildren, thinkingPays } from "../../../../parts/children/index.ts"
+import { paid } from "../save.ts"
+import { type Kind, KINDS, kindKey } from "./bank.ts"
 import { Play } from "./play.ts"
 import { toPlant } from "./planting.ts"
-import { mindless, rate, SOLVERS, type Solver } from "./players.ts"
-import { emptySave, recordWin, seedsFor } from "../save.ts"
+import { asChild, CARD_SECONDS, mindless, playOut, rate, SOLVERS, type Solver, TAPS_A_SECOND, TRICKS } from "./players.ts"
 import { deal } from "./scramble.ts"
 
 const [five, eight, twelve] = SOLVERS as [Solver, Solver, Solver]
@@ -22,22 +23,48 @@ test("the youngest wins the first puzzles, most of them alone, in a few minutes 
   assert.ok(r.minutes < 4, `${r.minutes}`)
 })
 
-test("filling the board with one number at a time, or tapping Hint, never counts as alone and earns less than half of thinking", () => {
-  for (const how of ["sweeper", "peeker", "tapper"] as const) {
-    for (const k of [kind(4, 1), kind(6, 3), kind(9, 1), kind(9, 4)]) {
-      let mine = 0
-      let own = 0
-      for (let i = 0; i < 30; i++) {
-        const p = mindless(how, k, i, 700 + i)
-        const at = `${how}, ${k.size}-${k.tier}, ${i}`
-        assert.ok(p.won, at)
-        assert.ok(p.helped > 0, `${at}: counted as alone`)
-        mine += recordWin(emptySave(), k, p.helped === 0, "", p.own).seeds
-        own += p.own
-      }
-      assert.ok(mine / 30 <= seedsFor(k, true, false) / 2, `${how}, ${k.size}-${k.tier}: ${mine / 30} seeds of ${seedsFor(k, true, false)}`)
-      assert.ok(own / 30 < 0.35, `${how}, ${k.size}-${k.tier}: ${own / 30} called their own`)
+test("no trick with the bulb, on any strength, comes near the youngest child by the minute: in wins that count, or in seeds", () => {
+  for (const k of KINDS) {
+    let wins = 0
+    let seeds = 0
+    let seconds = 0
+    for (let i = 0; i < 16; i++) {
+      const r = playOut(five, k, i, 50 + i)
+      wins += r.play.theirs ? 1 : 0
+      seeds += paid(k, r.play, false)
+      seconds += r.seconds + CARD_SECONDS
     }
+    for (const how of TRICKS) {
+      const mine = { wins: 0, seeds: 0, seconds: 0 }
+      for (let i = 0; i < 30; i++) {
+        const { play, taps } = mindless(how, k, i, 700 + i)
+        assert.ok(play.helped > 0, `${how}, ${kindKey(k)}: counted as alone`)
+        mine.wins += play.won && play.theirs ? 1 : 0
+        mine.seeds += play.won ? paid(k, play, false) : 0
+        mine.seconds += taps / TAPS_A_SECOND + CARD_SECONDS
+      }
+      const at = `${how}, ${kindKey(k)}`
+      assert.ok(mine.wins / mine.seconds < wins / seconds / 2, `${at}: ${((mine.wins / mine.seconds) * 60).toFixed(2)} wins a minute, the five-year-old ${((wins / seconds) * 60).toFixed(2)}`)
+      assert.ok(mine.seeds / mine.seconds < seeds / seconds / 2, `${at}: ${((mine.seeds / mine.seconds) * 60).toFixed(2)} seeds a minute, the five-year-old ${((seeds / seconds) * 60).toFixed(2)}`)
+    }
+  }
+})
+
+test("the bulb alone, however often it is tapped, never fills a square", () => {
+  for (const k of KINDS) {
+    const { play } = mindless("taps the bulb", k, 1, 5)
+    assert.equal(play.won, false, kindKey(k))
+    assert.deepEqual(play.val, play.givens, kindKey(k))
+  }
+})
+
+test("thinking pays and the hint does not play, by the arcade's own children", () => {
+  for (const [k, games, name] of [[kind(4, 1), 60, "the first board"], [kind(6, 3), 40, "6x6 Bud"], [kind(9, 2), 30, "9x9 Sprout"]] as const) {
+    const table = playChildren({ name: `Latticelark, ${name}`, games, most: 900, start: (seed) => asChild(k, seed) })
+    hintDoesNotPlay(table, { below: 0.9, measure: "wins" })
+    hintDoesNotPlay(table, { below: 1, measure: "rewards" })
+    thinkingPays(table, { by: 0.5, measure: "wins" })
+    if (k.size === 4) firstIsKind(table, { least: 0.2, measure: "wins" })
   }
 })
 
