@@ -8,7 +8,7 @@
  * arcade on is one line here. `AMP_PUBLIC_ARCADE` (`on` or `off`) says
  * otherwise for one build or one server: a preview, a test.
  */
-export const PUBLIC_ARCADE: boolean = false;
+export const PUBLIC_ARCADE: boolean = true;
 
 export function publicArcadeOn(
   env: Record<string, string | undefined>,
