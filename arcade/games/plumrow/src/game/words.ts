@@ -4,6 +4,7 @@
 // animal that wins talks about the game, or about itself.
 
 import type { AnimalId } from "../core/animals.ts"
+import { CLOSE, FLOOR, LONG, QUICK, SLANTS, type Tale, TRAP, type When } from "./tale.ts"
 
 export type Moment =
   | "hello" // a game begins
@@ -94,7 +95,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
     two: ["I only have one nut for two holes.", "You've been gathering, too."],
     near: ["I put three away for later.", "It's nearly winter for this row."],
     stopped: ["I had one saved for that.", "In the cheek it goes."],
-    won: ["Patience and acorns. Works every time.", "Saved the best one till last.", "Four, all put away."],
+    won: ["Patience and acorns. That is the trick.", "Saved the best one till last.", "Four, all put away."],
     lost: ["You found my hiding place!", "I'll bury that memory somewhere.", "That's going in my diary.", "Nibbles! What a neat row."],
     wait: ["I'll just count these again.", "Think. I've got snacks."],
   },
@@ -107,7 +108,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
     near: ["It'll be ripe in a while.", "That space up there is mine, I think."],
     stopped: ["Thought you might.", "Steady on."],
     won: ["It all filled up just so.", "Every place gets its plum in the end.", "Good long game, that."],
-    lost: ["Well I'll be. Best row this year.", "You out-waited a badger.", "I'll take my hat off to that.", "Fine work. Fine work."],
+    lost: ["Well I'll be. What a row.", "You out-waited a badger.", "I'll take my hat off to that.", "Fine work. Fine work."],
     wait: ["Take the whole evening.", "Good thinking sounds like this."],
   },
   russetail: {
@@ -131,7 +132,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
     near: ["This was written ten plums ago.", "Listen. It is almost over."],
     stopped: ["As the wind foretold.", "I was there before you were."],
     won: ["You lasted long into the night.", "Few see so far. Look again.", "A good game sounds like wings."],
-    lost: ["The owl… bows.", "In a hundred autumns, never better.", "Tonight the stars are yours.", "I shall tell the moon about this."],
+    lost: ["The owl… bows.", "I shall remember this a hundred autumns.", "Tonight the stars are yours.", "I shall tell the moon about this."],
     wait: ["Stillness is a move, too.", "I have all night. I always do."],
   },
 }
@@ -150,10 +151,27 @@ const ANY: Record<Moment, readonly string[]> = {
   wait: ["Whenever you like.", "Lovely breeze.", "I'm not going anywhere.", "Hum de dum."],
   pull: ["Hey! They all moved!", "Rumble, rumble.", "Careful under there!", "Everything's shuffled!"],
   dew: ["Ooh, shiny.", "That one's mine too, you know.", "Sparkly!"],
-  won: ["That made my day.", "I'll put these in a pie.", "You kept me guessing.", "What fun that was.", "I had to look twice.", "The plums liked me today.", "Ooh, a whole row!", "That was a close one.", "What a game!", "Want another go?"],
-  lost: ["Hooray for you!", "What a row!", "You did it!", "I didn't see that coming.", "That one goes in the cellar.", "Look at it bloom!", "Oh, well picked!", "The whole orchard saw that."],
+  won: ["That made my day.", "I'll put these in a pie.", "You kept me guessing.", "What fun that was.", "I had to look twice.", "The plums liked me today.", "Ooh, a whole row!", "That was a close one.", "What a game!", "Want another go?", "Jam for tea!", "My row! Look, look!", "I'm as surprised as you are.", "I shall tell my cousins."],
+  lost: ["Hooray for you!", "What a row!", "You did it!", "I didn't see that coming.", "That one goes in the cellar.", "Look at it bloom!", "Oh, well picked!", "The whole orchard saw that.", "Petals everywhere!", "I'm beaten, and I don't mind a bit.", "Show me how that went again.", "Your row! Listen to it hum.", "Now that is a row."],
   shared: ["Not a place left! Let's share.", "Nobody wins, everybody has jam.", "Full to the top! Well, well.", "A whole trellis, and not one row. Wow."],
   second: ["Shake the branch! Let's see…", "Look, they're coming back out!", "Go on, then. Let's try that bit again."],
+}
+
+/** Lines that claim something about the game that has ended, and when it is so. */
+export const ONLY_WHEN: Readonly<Record<string, When>> = {
+  "Low and steady, that's my way.": FLOOR,
+  "Sideways AND up? My poor glasses.": SLANTS,
+  "Oh, it slants! They always slant.": SLANTS,
+  "Phew! I nearly tripped on the last one.": CLOSE,
+  "You were faster! My ears are spinning.": QUICK,
+  "It all filled up just so.": LONG,
+  "Every place gets its plum in the end.": LONG,
+  "Good long game, that.": LONG,
+  "You out-waited a badger.": LONG,
+  "One paw here, one paw there. Voilà.": TRAP,
+  "You nearly had my tail.": CLOSE,
+  "You lasted long into the night.": LONG,
+  "That was a close one.": CLOSE,
 }
 
 const COUNTS = /\b(three|four)\b/i
@@ -168,9 +186,15 @@ export class Words {
     this.random = random
   }
 
-  /** `n` is how many make a row: a line that counts to four is not said where it takes five. */
-  say(who: AnimalId, moment: Moment, n = 4): string {
-    const fits = (line: string) => n === 4 || !COUNTS.test(line)
+  /**
+   * `n` is how many make a row: a line that counts to four is not said where it
+   * takes five. `tale` is the game that has ended: with none, nothing is claimed of it.
+   */
+  say(who: AnimalId, moment: Moment, n = 4, tale: Tale | null = null): string {
+    const fits = (line: string) => {
+      const when = ONLY_WHEN[line]
+      return (n === 4 || !COUNTS.test(line)) && (!when || (tale !== null && when(tale)))
+    }
     const own = (OWN[who][moment] ?? []).filter(fits)
     // Its own lines twice as likely as anybody's.
     const all = [...own, ...own, ...ANY[moment].filter(fits)]

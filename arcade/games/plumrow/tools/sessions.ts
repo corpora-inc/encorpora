@@ -1,4 +1,5 @@
-// A hundred sessions, simulated, with no points and no problems. How often each
+// A hundred sessions of a child who picks from the menus, simulated, with no
+// points and no problems. (One who only taps Play: rounds.ts.) How often each
 // game is won comes from the measured ladder (src/core/measured.json): as good
 // at the hundredth session as at the first, with each animal easing only as it
 // does in play. What each game was like comes from real games played out here.
@@ -8,12 +9,15 @@ import { ANIMALS, type AnimalId } from "../src/core/animals.ts"
 import { Position } from "../src/core/board.ts"
 import { type Facts, factsOf, JARS } from "../src/core/jars.ts"
 import measured from "../src/core/measured.json" with { type: "json" }
-import { CHILDREN, type ChildId, playOut } from "../src/core/players.ts"
+import { CHILDREN, type ChildId as AnyChild, playOut } from "../src/core/players.ts"
 import { Rng } from "../src/core/rng.ts"
 import { rulesFor, TWISTS, type TwistId } from "../src/core/twists.ts"
 import { blossoms, dayBefore, emptySave, goldLids, goldRibbons, jarsFilled, nextAnimal, nextPuzzle, puzzlesSolved, readSave, ribbons, runOpen, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../src/save.ts"
 import { ITEMS } from "../src/wardrobe.ts"
 import { type News, Seam } from "../src/game/seam.ts"
+
+/** The three the ladder has measured. */
+type ChildId = Exclude<AnyChild, "young">
 
 /** An Arcade with nothing: no points, no problems, no saves. All of it must come from play. */
 const bare = (): Arcade => ({
@@ -110,6 +114,8 @@ export function career(child: ChildId, sessions: number, seed: number): { at: Ma
       return won
     }
     const next = ANIMALS.findIndex((a) => a.id === nextAnimal(save))
+    // On the first day there is one animal and nothing else: it is played until it is beaten, or the time is up.
+    if (s === 1) for (let n = 0; n < 3 && !(save.animals.nodkin.b & WON); n++) game(next, "classic", "game")
     game(next, "classic", "game")
     if (rng.next() < 0.6) game(next, "classic", "game")
     // An old friend, for the blossoms it still has.

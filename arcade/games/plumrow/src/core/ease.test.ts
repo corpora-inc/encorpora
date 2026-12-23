@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { ANIMALS, type Animal, EASIEST, eased, type Mind, Thinker } from "./animals.ts"
+import { ANIMALS, type Animal, DROWSY, EASIEST, eased, type Mind, Thinker } from "./animals.ts"
 import { CLASSIC, Position } from "./board.ts"
 import { CHILDREN, type ChildId } from "./players.ts"
 
@@ -24,6 +24,9 @@ test("every animal grows sleepier for a child who keeps losing to it, and none f
     for (const key of ["win", "stop", "care"] as const satisfies readonly (keyof Mind)[]) assert.ok(end[key] <= a.mind[key], `${a.name} ${key}`)
     assert.ok(end.stop < a.mind.stop, a.name)
     assert.deepEqual(eased(a.mind, 99), end)
+    const drowsy = eased(a.mind, DROWSY)
+    for (const key of ["win", "stop", "slant"] as const) assert.ok(drowsy[key] <= end[key] && drowsy[key] >= 0, `${a.name} ${key}`)
+    assert.equal(drowsy.tower, a.mind.tower, "and a tower is seen even so")
   }
 })
 
