@@ -20,7 +20,7 @@ import { digitsOf, PATTERNS, type Pattern, SIZES, type Size } from "../core/shap
 import { makeSong, type Note, singBack } from "../core/song.ts"
 import type { Tier } from "../core/teach.ts"
 import { VISITORS, bedOf, type Visitor } from "../core/visitors.ts"
-import { bloomsFound, doneToday, kindFor, type Open, plantedFor, type Slot, stepUp, today, winsOf } from "../save.ts"
+import { bloomsFound, doneToday, kindFor, leadOn, type Open, plantedFor, type Slot, stepUp, today, winsOf } from "../save.ts"
 import { h, icon } from "./dom.ts"
 import { ic, type IconName, numeral } from "./icons.ts"
 import { paintEgg, paintItem } from "./item-art.ts"
@@ -1275,7 +1275,10 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     const gift = answer?.gift
     const chips = [...won.named.map((i) => ["New", i] as const), ...(gift ? [["Hatched", gift] as const] : [])].slice(-2)
     const nextDay = date ? SIZES.find((n) => !(doneToday(seam.save, date) & (1 << SIZES.indexOf(n)))) : undefined
-    const go = date && nextDay ? h("button", { class: "primary next", on: () => playToday(nextDay) }, h("span", { text: sizeText(nextDay) }), ic("next")) : h("button", { class: "primary next", on: () => playSize(date ? seam.save.prefs.size : kind.size) }, h("span", { text: "Next" }), ic("next"))
+    // Next leads on now and then; what was just played is then the other button.
+    const lead = date ? null : leadOn(seam.save, kind, (p) => seam.patternOpen(p))
+    const other = lead ? kind : up
+    const go = lead ? h("button", { class: "primary next", label: `Next, ${sizeText(lead.size)}, ${say2(lead)}`, on: () => fresh(lead) }, h("span", { text: "Next" }), ic("next")) : date && nextDay ? h("button", { class: "primary next", on: () => playToday(nextDay) }, h("span", { text: sizeText(nextDay) }), ic("next")) : h("button", { class: "primary next", on: () => playSize(date ? seam.save.prefs.size : kind.size) }, h("span", { text: "Next" }), ic("next"))
     setScreen(
       "result",
       h(
@@ -1314,7 +1317,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
           { class: "card-actions" },
           h("button", { class: "secondary round", label: "Home", on: () => leave(() => showHome()) }, ic("home")),
           h("button", { class: "secondary round", label: "Garden", on: () => leave(() => showGarden()) }, ic("flower")),
-          up ? h("button", { class: "secondary up", on: () => fresh(up) }, h("span", { text: up.size === kind.size ? (STRENGTH[up.tier] as string) : sizeText(up.size) }), up.size === kind.size ? buds(up.tier) : null) : null,
+          other ? h("button", { class: "secondary up", label: `${sizeText(other.size)}, ${say2(other)}`, on: () => fresh(other) }, h("span", { text: (lead ?? other).size === kind.size ? (STRENGTH[other.tier] as string) : sizeText(other.size) }), (lead ?? other).size === kind.size ? buds(other.tier) : null) : null,
           go,
         ),
       ),

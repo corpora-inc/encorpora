@@ -49,6 +49,10 @@ shown, for this and for the hints.
   itself. It speaks of a slip first, and lifts out with it every number that was
   worked out from it. A step that only rules numbers out shows the notes that
   prove it and writes them in.
+- **Next leads on**: a child who only ever taps Next is taken, now and then, to a
+  pattern newly open, the next strength, the next size, or the kind they have won
+  least (`leadOn`; `career.test.ts` plays that child for a hundred sessions). What
+  they were playing stays a tap away on the card.
 - **A gentle start**: a child who has lately needed a good deal of help, or
   given puzzles up for others of the same kind, finds a few squares already
   planted (`leaned`, `planting.ts`). Wins alone take that away again. Today's

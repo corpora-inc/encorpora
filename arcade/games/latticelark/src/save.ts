@@ -260,6 +260,29 @@ export function stepUp(save: SaveData, kind: Kind): Kind | null {
   return up && winsOf(save, kindKey(up)) === 0 ? up : null
 }
 
+/**
+ * Where Next leads a child who only ever taps Next. Most often the same again
+ * (null). After three wins, a pattern newly open; after five, the next
+ * strength; after eight, with no help lately, the next size; and every third
+ * win, the kind at this size they have won least. Never while they lean on the
+ * bird. The kind they come from stays a tap away.
+ */
+export function leadOn(save: SaveData, kind: Kind, open: (p: Pattern) => boolean): Kind | null {
+  const wins = winsOf(save, kindKey(kind))
+  if (wins < READY || save.lean >= 2) return null
+  const here = KINDS.filter((k) => k.size === kind.size && open(k.pattern))
+  const met = (k: Kind) => winsOf(save, kindKey(k))
+  const fresh = here.find((k) => k.pattern !== kind.pattern && here.filter((x) => x.pattern === k.pattern).every((x) => met(x) === 0))
+  if (fresh) return fresh
+  const up = stepUp(save, kind)
+  if (up && up.size === kind.size && wins >= 5) return up
+  if (up && up.size !== kind.size && wins >= 8 && save.lean === 0) return up
+  if (wins % 3 !== 0) return null
+  const top = Math.max(...here.filter((k) => met(k) > 0).map((k) => k.tier))
+  const least = here.filter((k) => k.tier <= top).sort((a, b) => met(a) - met(b))[0]
+  return least && met(least) < wins ? least : null
+}
+
 /** A local calendar day. */
 export function today(now = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`

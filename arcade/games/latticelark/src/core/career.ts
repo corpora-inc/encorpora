@@ -3,8 +3,8 @@
 // career.test.ts holds all three to the bar. The game never loads it.
 
 import { ITEMS, itemKey, has } from "../catalog.ts"
-import { called, emptySave, kindFor, recordWin, type SaveData, stepUp } from "../save.ts"
-import { KINDS } from "./bank.ts"
+import { called, emptySave, kindFor, leadOn, readSave, recordWin, type SaveData, stepUp } from "../save.ts"
+import { type Kind, KINDS, kindKey } from "./bank.ts"
 import { dailyKinds } from "./daily.ts"
 import { PLANTS, stageOf } from "./plants.ts"
 import { Rng } from "./rng.ts"
@@ -61,3 +61,32 @@ export function career(child: Child, sessions: number, seed = 1): { readonly log
   return { log, save }
 }
 
+
+/** A child who only ever taps Play and Next, `rate` puzzles a sitting, for so many sittings, the save put away and read back between them. */
+export function nextOnly(sessions: number, rate: number, seed: number, solo: number): { readonly news: string[][]; readonly kinds: ReadonlySet<string> } {
+  const rng = new Rng(seed)
+  const none = new Set<string>()
+  let save = emptySave(seed)
+  const news: string[][] = []
+  const kinds = new Set<string>()
+  const open = (p: Kind["pattern"]) => has(save, ITEMS.find((i) => i.shelf === "pattern" && i.id === p) as (typeof ITEMS)[number], none)
+  const all = () => [...ITEMS.filter((i) => has(save, i, none)).map(itemKey), ...PLANTS.flatMap((p) => Array.from({ length: stageOf(save.wins[p.key] ?? 0) }, (_, s) => `${p.key} ${s + 1}`)), ...kinds]
+  for (let n = 1; n <= sessions; n++) {
+    save = readSave(JSON.parse(JSON.stringify(save)))
+    const before = new Set(all())
+    called(save, `2027-${String(1 + Math.floor((n - 1) / 28)).padStart(2, "0")}-${String(1 + ((n - 1) % 28)).padStart(2, "0")}`)
+    for (let i = 0; i < rate; i++) {
+      const kind = kindFor(save, save.prefs.size, open)
+      kinds.add(kindKey(kind))
+      recordWin(save, kind, rng.next() < solo, "")
+      const next = leadOn(save, kind, open)
+      if (next) {
+        save.prefs.size = next.size
+        save.prefs.tier[next.size] = next.tier
+        save.prefs.pattern[next.size] = next.pattern
+      }
+    }
+    news.push(all().filter((x) => !before.has(x)))
+  }
+  return { news, kinds }
+}
