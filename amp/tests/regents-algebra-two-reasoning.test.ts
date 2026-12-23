@@ -157,7 +157,8 @@ test("rational abs count", () => {
     const { model: m, problem } = rationalAbsCount.generate(`r:${i}`);
     seen.add(m.count);
     // Independent scan: sign changes of f - g on each side of the asymptote, avoiding the pole.
-    const d = (x: number) => m.a / (x - m.h) + m.k - (Math.abs(x - m.p) + m.q);
+    const d = (x: number) =>
+      m.a / (x - m.h) ** m.power! + m.k - (Math.abs(x - m.p) + m.q);
     let n = 0;
     for (const [lo, hi] of [
       [-60, m.h - 1e-4],
@@ -171,13 +172,16 @@ test("rational abs count", () => {
       }
     }
     assert.equal(n, m.count, JSON.stringify(m));
-    assert.equal(countRationalAbs(m.a, m.h, m.k, m.p, m.q)!.count, m.count);
+    // The version 1 count, by quadratics, declines a meeting at the corner.
+    const quadratics =
+      m.power === 1 ? countRationalAbs(m.a, m.h, m.k, m.p, m.q) : null;
+    if (quadratics) assert.equal(quadratics.count, m.count);
     assert.equal(
       options(problem).find((o) => o.id === problem.answer)!.label,
       String(m.count),
     );
   }
-  assert.ok(seen.has(1) && seen.has(3));
+  assert.deepEqual([...seen].sort(), [0, 1, 2, 3]);
 });
 
 test("cubic quotient: the factoring sentence names numbers that add to the middle coefficient", () => {

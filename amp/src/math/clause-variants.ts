@@ -11,7 +11,12 @@ import {
   generateTransformationClause,
   transformationClauseFamilies,
 } from "./clause-transformation-practice";
-import { chooseAxes, defineAxis, versionGatedAxes } from "./variation/axes";
+import {
+  chooseAxes,
+  defineAxis,
+  versionGatedAxes,
+  wordingSince,
+} from "./variation/axes";
 import { random } from "./clause-support";
 
 import { finish, rng } from "./number-geometry-clause-kit";
@@ -195,7 +200,7 @@ export const clauseEntries: Record<string, Entry> = {
     ["complementary-split", "vertical-then-adjacent"],
     [2, 1, 1],
     [],
-    "Solve complementary-angle equations and follow vertical angles to an adjacent unknown.",
+    "Solve complementary-angle equations, and use neighboring and vertical angles where two lines cross.",
   ),
   "angle-pair-measure": entry(
     "geometry",
@@ -233,6 +238,15 @@ export const clauseEntries: Record<string, Entry> = {
     "Build a circle equation from coordinate differences and a radius using the Pythagorean theorem.",
   ),
 };
+/** Families whose own problem, not only its clause tasks, was revised after
+ * the clause revision. A lesson's example is drawn from the revised problem,
+ * never from the version before the clause. */
+export const revisedBases: ReadonlySet<string> = new Set([
+  "integer-addition",
+  "signed-fraction-sum",
+  "angle-equation",
+  "angle-pair-measure",
+]);
 export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
   const e = clauseEntries[meta.id];
   if (!e) return meta;
@@ -455,9 +469,12 @@ export const clauseRevisions: Readonly<Record<string, number>> = {
   "complementary-trig": 1,
   // 3: a circle in tenths, and the sum of two grid sets.
   // 4: those tasks agree with a count of 1.
-  "decimal-grid-read": 2,
+  // 5: a length to convert is drawn less often than a shaded decimal.
+  "decimal-grid-read": 3,
   // 4: coordinate labels are typeset. The clause family itself arrived earlier.
   "transformation-image": 1,
+  // 3: a number-line choice is described with its fraction.
+  "measurement-line-fraction-story": 1,
 };
 
 /** Problem-id version when clauseRevisions must not change a stored clause.
@@ -467,6 +484,7 @@ const clauseIdVersion: Readonly<Record<string, number>> = {
   // Saved transformation-image problems, including the translation-image
   // clause, keep the version-2 id.
   "transformation-image": 2,
+  "measurement-line-fraction-story": 2,
 };
 
 /** Catalog revision only. Original generator metadata stays untouched so
@@ -542,7 +560,10 @@ export function withClauseVariants(
     const selected = chooseAxes(id, seed, {
       clause: defineAxis("clause", values, {
         legacy: "legacy",
-        weights: [2, ...families.map(() => 3)],
+        weights:
+          id === "decimal-grid-read" && wordingSince(5)
+            ? [4, 1]
+            : [2, ...families.map(() => 3)],
         since: meta.version - (clauseRevisions[id] ?? 0),
         needs: Object.fromEntries(
           values.slice(1).map((v) => [v, "scenes-v1" as const]),

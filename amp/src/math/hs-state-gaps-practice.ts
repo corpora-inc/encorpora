@@ -8,7 +8,7 @@ import {
   type Draft,
   type Random,
 } from "./distribution-practice";
-import { chooseAxes, defineAxis } from "./variation/axes";
+import { chooseAxes, defineAxis, wordingSince } from "./variation/axes";
 
 /**
  * High-school state-standard gaps: three-variable systems, quadratic
@@ -110,7 +110,7 @@ export const hsStateGapTemplates: readonly TemplateMetadata[] = [
   t.id === "quadratic-inequality-interval"
     ? {
         ...t,
-        version: 2,
+        version: 3,
         reprintsFrom: 1,
         description:
           "Write a quadratic inequality's solution in interval notation, or read where a quadratic graph is rising, falling, positive or negative, including a table.",
@@ -1737,7 +1737,14 @@ function featureIntervals(r: Random): Draft {
           : ask === "negative"
             ? negative
             : increasing;
-    const expr = `${a === 1 ? "" : a === -1 ? "-" : a}(x${p < 0 ? "+" : "-"}${Math.abs(p)})(x${q < 0 ? "+" : "-"}${Math.abs(q)})`;
+    const factor = (zero: number) =>
+      `(x${zero < 0 ? "+" : "-"}${Math.abs(zero)})`;
+    // From version 3 a zero at 0 gives the factor x, not (x-0).
+    const product =
+      wordingSince(3) && p * q === 0
+        ? `x${factor(p + q)}`
+        : `${factor(p)}${factor(q)}`;
+    const expr = `${a === 1 ? "" : a === -1 ? "-" : a}${product}`;
     const word =
       ask === "falling"
         ? "decreasing"

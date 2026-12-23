@@ -1,5 +1,5 @@
 import type { TemplateMetadata } from "./contracts";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import {
   cardTray,
   defineGenerate,
@@ -54,13 +54,15 @@ export const formBlanksTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "conversion-proportion-blanks",
-    version: 1,
+    // 2: many unit pairs, either unit first, either amount unknown.
+    version: 2,
+    reprintsFrom: 1,
     title: "Set up a unit conversion proportion",
     skillId: "ratios",
     gradeBand: "6–8",
     ...multiPartCapability,
     description:
-      "Complete the proportion that converts a number of yards to meters from the conversion factor by choosing each of its four parts from the factor, the amount and the unknown.",
+      "Complete the proportion that converts one unit to another, such as yards to meters or pounds to kilograms, by choosing each of its four parts from the conversion factor, the amount, the unknown and a card that does not belong.",
   },
   {
     id: "exponential-parameters-blanks",
@@ -143,7 +145,81 @@ export const inequalityAxes = {
 /* ---------- conversion ---------- */
 export const conversionAxes = {
   amount: defineAxis("amount", ["tens", "hundreds"] as const),
+  /** Which amount is unknown: the unit the factor gives, or the one it counts. */
+  find: defineAxis("find", ["given-unit", "one-unit"] as const, {
+    since: 2,
+    silentLegacy: true,
+  }),
+  /** Which unit both ratios put first. */
+  first: defineAxis("first", ["one-unit", "given-unit"] as const, {
+    since: 2,
+    silentLegacy: true,
+  }),
 } as const;
+/** One `one` is about `factor` of the `given` unit. `inverse` is the factor
+ * the other way round: the card that does not belong. */
+const CONVERSIONS = [
+  {
+    one: ["yard", "yards"],
+    given: ["meter", "meters"],
+    factor: 0.91,
+    inverse: 1.1,
+  },
+  {
+    one: ["inch", "inches"],
+    given: ["centimeter", "centimeters"],
+    factor: 2.54,
+    inverse: 0.39,
+  },
+  {
+    one: ["foot", "feet"],
+    given: ["centimeter", "centimeters"],
+    factor: 30.5,
+    inverse: 0.033,
+  },
+  {
+    one: ["mile", "miles"],
+    given: ["kilometer", "kilometers"],
+    factor: 1.6,
+    inverse: 0.63,
+  },
+  {
+    one: ["kilometer", "kilometers"],
+    given: ["mile", "miles"],
+    factor: 0.62,
+    inverse: 1.61,
+  },
+  {
+    one: ["kilogram", "kilograms"],
+    given: ["pound", "pounds"],
+    factor: 2.2,
+    inverse: 0.45,
+  },
+  {
+    one: ["pound", "pounds"],
+    given: ["kilogram", "kilograms"],
+    factor: 0.45,
+    inverse: 2.22,
+  },
+  {
+    one: ["ounce", "ounces"],
+    given: ["gram", "grams"],
+    factor: 28.4,
+    inverse: 0.035,
+  },
+  {
+    one: ["gallon", "gallons"],
+    given: ["liter", "liters"],
+    factor: 3.8,
+    inverse: 0.26,
+  },
+  {
+    one: ["liter", "liters"],
+    given: ["quart", "quarts"],
+    factor: 1.06,
+    inverse: 0.94,
+  },
+] as const;
 
 /* ---------- exponential ---------- */
 export const exponentialAxes = {
@@ -354,6 +430,89 @@ export const formBlanksGenerate = defineGenerate(formBlanksTemplates, {
   "conversion-proportion-blanks": entry(
     conversionAxes,
     ({ meta, seed, r, axes }) => {
+      if (wordingSince(2)) {
+        const c = pick(r, CONVERSIONS);
+        const count = r(2, 9) * (axes.amount === "tens" ? 10 : 100);
+        const product = count * c.factor;
+        const other =
+          product >= 1000 ? grouped(Math.round(product)) : dec(product);
+        need(
+          product < 1000 || Math.abs(product - Math.round(product)) < 1e-6,
+          "a whole number above 1,000",
+        );
+        const factor = dec(c.factor);
+        const [one, ones] = c.one;
+        const givens = c.given[1];
+        const factorText = `${factor} ${c.factor <= 1 ? c.given[0] : givens}`;
+        // What the learner knows and what $x$ stands for.
+        const findOne = axes.find === "one-unit";
+        const known = findOne ? other : dec(count);
+        const [knownUnit, wantedUnit] = findOne
+          ? [givens, ones]
+          : [ones, givens];
+        const [left, right] =
+          axes.first === "one-unit" ? [ones, givens] : [givens, ones];
+        const cards = ["1", factor, known, "$x$", dec(c.inverse)];
+        need(new Set(cards).size === 5, "five different cards");
+        const bank = cardTray(cards);
+        const part = (
+          id: string,
+          unit: string,
+          ratio: "factor" | "amount",
+        ): Slot => ({
+          id,
+          label:
+            ratio === "factor"
+              ? `The ${unit} in the conversion factor`
+              : `The ${unit} to ${unit === knownUnit ? "convert" : "find"}`,
+          correct:
+            ratio === "factor"
+              ? unit === ones
+                ? "1"
+                : factor
+              : unit === knownUnit
+                ? known
+                : "$x$",
+          fixed: bank,
+        });
+        const slots = [
+          part("a", left, "factor"),
+          part("b", right, "factor"),
+          part("c", left, "amount"),
+          part("d", right, "amount"),
+        ] as const;
+        const built = inlineSentence([
+          `${left[0]!.toUpperCase()}${left.slice(1)} to ${right}:\n`,
+          slots[0],
+          " : ",
+          slots[1],
+          " = ",
+          slots[2],
+          " : ",
+          slots[3],
+        ]);
+        const ratioText = slots
+          .map((s) => s.correct.replaceAll("$", ""))
+          .join(" ");
+        const [p, q, s, t] = ratioText.split(" ");
+        return multiPartProblem(meta, seed, r, {
+          prompt: `One ${one} is about ${factorText}. The first ratio in the proportion is the conversion factor, ${left} to ${right}. Complete the proportion that finds $x$, the number of ${wantedUnit} in ${known} ${knownUnit}. One card is not used.`,
+          layout: "cards",
+          label: "Put a card in each box",
+          slots: built.slots,
+          sentence: built.sentence,
+          hint: `A proportion says two ratios are equal. Both ratios compare ${left} to ${right}, so ${left} go on the left of each colon. The conversion factor is 1 ${one} to ${factorText}; the other ratio uses ${known} ${knownUnit} and the unknown $x$.`,
+          explanation: [
+            `A ratio compares two amounts, such as ${left} to ${right}. A proportion says two ratios are equal.`,
+            `The conversion factor says 1 ${one} is about ${factorText}. With ${left} first, that ratio is $${p} : ${q}$.`,
+            `The amount to convert is ${known} ${knownUnit}, and $x$ is the number of ${wantedUnit}. Keep ${left} first here too: $${s} : ${t}$.`,
+            `So the proportion is $${p} : ${q} = ${s} : ${t}$.`,
+            findOne
+              ? `Each ${one} is ${factorText}, so $x = ${other}\\div ${factor} = ${count}$. So ${other} ${givens} is about ${count} ${ones}.`
+              : `${count} ${ones} is ${count} times 1 ${one}, so $x = ${count}\\times ${factor} = ${other}$. So ${count} ${ones} is about ${other} ${givens}.`,
+          ],
+        });
+      }
       const factor = pick(r, [0.9, 0.91]);
       const amount = axes.amount === "tens" ? r(2, 9) * 10 : r(2, 9) * 100;
       const bank = cardTray(["1", dec(factor), String(amount), "$x$"]);

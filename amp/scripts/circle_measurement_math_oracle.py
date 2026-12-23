@@ -65,7 +65,31 @@ def solve_approximate_area(public):
     return Fraction(314, 100) * radius * radius
 
 
+FROM_MEASURE = re.compile(r'A circle has an? (area|circumference) of (?:\$([1-9][0-9]*)\\pi\$|([1-9][0-9]*(?:\.[0-9]+)?)) (square )?centimeters\. (Use 3\.14 for \$\\pi\$\. )?What is its (radius|diameter), in centimeters\?')
+
+
+def solve_length_from_measure(public):
+    """A radius or diameter, found by trying whole lengths in the measure's own formula."""
+    template = public.get('templateId')
+    found = FROM_MEASURE.fullmatch(public.get('prompt', ''))
+    require(found is not None, 'Malformed inverse circle statement')
+    measure, multiple, decimal, squared, approximate, wanted = found.groups()
+    require(public['prompt'].startswith('A circle has an ') == (measure == 'area'), 'Wrong article before the measure')
+    require(template == {'area': 'circle-area-coefficient', 'circumference': 'circle-circumference-coefficient'}[measure], 'Measure belongs to the other family')
+    require((measure == 'area') == bool(squared), 'Wrong units for the measure')
+    require(bool(decimal) == bool(approximate), 'A decimal measure must state 3.14, and an exact one must not')
+    require(public.get('figure') is None, 'Unexpected runtime circle figure')
+    require(public.get('response') == {'kind': 'number', 'label': f'{wanted.capitalize()} in centimeters'}, 'Length response must be numeric')
+    pi, value = (Fraction(314, 100), Fraction(decimal)) if decimal else (Fraction(1), Fraction(multiple))
+    lengths = [d for d in range(1, 101) if (pi * Fraction(d, 2) ** 2 if measure == 'area' else pi * d) == value]
+    require(len(lengths) == 1, 'The measure must come from one whole diameter')
+    require(lengths[0] % 2 == 0, 'The radius must be whole')
+    return Fraction(lengths[0]) / (2 if wanted == 'radius' else 1)
+
+
 def solve_circle(public):
+    if FROM_MEASURE.fullmatch(public.get('prompt', '')):
+        return solve_length_from_measure(public)
     import congruence_arc_math_oracle
     if congruence_arc_math_oracle.handles(public):
         return congruence_arc_math_oracle.solve(public)
@@ -187,7 +211,109 @@ def review_circle_fixtures():
         except (ValueError, ZeroDivisionError):
             continue
         raise ValueError(f'Circle parser accepted invalid fixture: {altered}')
-    return {'handwritten': len(cases), 'rejectedMutations': len(mutants)}
+    return {'handwritten': len(cases), 'rejectedMutations': len(mutants), **review_length_fixtures()}
+
+
+def length_fixture(measure, shown, wanted):
+    approximate = '\\pi' not in shown
+    return {'templateId': f'circle-{measure}-coefficient',
+            'prompt': f'A circle has {"an" if measure == "area" else "a"} {measure} of {shown} '
+                      f'{"square " if measure == "area" else ""}centimeters. '
+                      f'{"Use 3.14 for $" + chr(92) + "pi$. " if approximate else ""}What is its {wanted}, in centimeters?',
+            'response': {'kind': 'number', 'label': f'{wanted.capitalize()} in centimeters'}}
+
+
+def review_length_fixtures():
+    """A radius or diameter from a measure: handwritten answers, then statements and worked steps that must fail."""
+    cases = [
+        ('area', '$36\\pi$', 'radius', '6'), ('area', '$36\\pi$', 'diameter', '12'),
+        ('area', '78.5', 'diameter', '10'), ('area', '314', 'radius', '10'),
+        ('circumference', '$12\\pi$', 'radius', '6'), ('circumference', '62.8', 'radius', '10'),
+        ('circumference', '50.24', 'diameter', '16'),
+    ]
+    for measure, shown, wanted, answer in cases:
+        require(solve_circle(length_fixture(measure, shown, wanted)) == Fraction(answer),
+                'Circle length handwritten fixture mismatch')
+    statements = []
+    def restate(source, change):
+        altered = copy.deepcopy(source); change(altered); statements.append(altered)
+        require(altered != source, 'A circle length statement mutation changed nothing')
+    area, around = length_fixture('area', '78.5', 'radius'), length_fixture('circumference', '$12\\pi$', 'radius')
+    for old, new in [('square centimeters', 'centimeters'), ('Use 3.14 for $\\pi$. ', ''), ('78.5', '80'),
+                     ('78.5', '$25\\pi$'), ('an area', 'a area'), ('3.14', '3.1'), ('radius, in', 'radius, in square')]:
+        restate(area, lambda p: p.__setitem__('prompt', p['prompt'].replace(old, new)))
+    for old, new in [('centimeters. What', 'square centimeters. What'), ('$12\\pi$', '$7\\pi$'), ('$12\\pi$', '12'),
+                     ('a circumference', 'an circumference'), ('$12\\pi$', '$0\\pi$')]:
+        restate(around, lambda p: p.__setitem__('prompt', p['prompt'].replace(old, new)))
+    restate(area, lambda p: p['response'].__setitem__('label', 'Diameter in centimeters'))
+    restate(area, lambda p: p['response'].__setitem__('kind', 'fraction'))
+    restate(area, lambda p: p.__setitem__('templateId', 'circle-circumference-coefficient'))
+    restate(around, lambda p: p.__setitem__('templateId', 'circle-area-coefficient'))
+    restate(around, lambda p: p.__setitem__('figure', {}))
+    for altered in statements:
+        try:
+            solve_circle(altered)
+        except (ValueError, ZeroDivisionError):
+            continue
+        raise ValueError(f'Circle length parser accepted an invalid statement: {altered}')
+
+    def worked(public, answer, hint, steps):
+        return {'public': {'id': 'x', 'templateVersion': 2, 'seed': 's', 'skillId': 'circle-measurement', **public},
+                'answer': answer, 'hint': hint, 'explanation': steps}
+    from_area = worked(length_fixture('area', '78.5', 'diameter'), '10',
+                       'The area is $A = \\pi r^2$. Divide 78.5 by 3.14 to get $r^2$.',
+                       ['The area is $A = \\pi r^2$. The area is known, so work backward.',
+                        'Undo the multiplying by $\\pi$: $78.5 \\div 3.14 = 25$. So $r^2 = 25$.',
+                        'Since $5 \\times 5 = 25$, the radius is 5 centimeters.',
+                        'The diameter is two radii: $2 \\times 5 = 10$ centimeters.',
+                        'Check: a radius of 5 centimeters gives an area of $3.14 \\times 25 = 78.5$ square centimeters.'])
+    from_around = worked(length_fixture('circumference', '$12\\pi$', 'radius'), '6',
+                         'The circumference is $C = \\pi d$. Divide $12\\pi$ by $\\pi$ to undo the multiplying.',
+                         ['The circumference is $\\pi$ times the diameter, $C = \\pi d$.',
+                          'Undo the multiplying by $\\pi$: $12\\pi \\div \\pi = 12$. So the diameter is 12 centimeters.',
+                          'The radius is half the diameter: $12 \\div 2 = 6$ centimeters.',
+                          'Check: a diameter of 12 centimeters gives a circumference of $12\\pi$ centimeters.'])
+    require(check_length_from_measure_problem(from_area) == ('area', 'diameter', True) and
+            check_length_from_measure_problem(from_around) == ('circumference', 'radius', False),
+            'Circle length worked fixture mismatch')
+    corrupted = []
+    def corrupt(source, change):
+        altered = copy.deepcopy(source); change(altered); corrupted.append(altered)
+    def step(index, old, new):
+        return lambda w: w['explanation'].__setitem__(index, w['explanation'][index].replace(old, new))
+    corrupt(from_area, lambda w: w.__setitem__('answer', '5'))
+    corrupt(from_area, lambda w: w['public'].__setitem__('answer', '10'))
+    corrupt(from_area, lambda w: w['public'].__setitem__('templateVersion', 1))
+    corrupt(from_area, lambda w: w.__setitem__('hint', ' '))
+    corrupt(from_area, lambda w: w.__setitem__('hint', w['hint'].replace('by 3.14', 'by $\\pi$')))
+    corrupt(from_area, lambda w: w.__setitem__('hint', w['hint'].replace('78.5', '87.5')))
+    corrupt(from_area, lambda w: w['explanation'].pop(1))
+    for index, old, new in [(1, '= 25$. So', '= 24$. So'), (1, '$r^2 = 25$', '$r^2 = 24$'), (1, '78.5', '314'),
+                            (1, '3.14', '3.1'), (2, '$5 \\times 5 = 25$', '$6 \\times 6 = 36$'),
+                            (2, 'radius is 5', 'radius is 6'), (3, '= 10$', '= 11$'),
+                            (3, '$2 \\times 5 = 10$', '$2 \\times 6 = 12$'), (4, 'radius of 5', 'radius of 10'),
+                            (4, 'square centimeters', 'centimeters'), (4, 'an area', 'a circumference'),
+                            (4, '\\times 25 = 78.5$', '\\times 25 = 78$'), (4, '\\times 25 = 78.5$', '\\times 26 = 81.64$')]:
+        corrupt(from_area, step(index, old, new))
+    corrupt(from_around, lambda w: w.__setitem__('answer', '12'))
+    corrupt(from_around, lambda w: w['explanation'].pop(2))
+    for index, old, new in [(1, '= 12$', '= 6$'), (1, 'diameter is 12', 'diameter is 6'), (1, '\\div \\pi', '\\div 3.14'),
+                            (2, '$12 \\div 2 = 6$', '$6 \\div 2 = 3$'), (2, '= 6$', '= 7$'),
+                            (3, 'diameter of 12', 'diameter of 6'), (3, '$12\\pi$', '$6\\pi$'),
+                            (3, '$12\\pi$ centimeters', '$12\\pi$ square centimeters')]:
+        corrupt(from_around, step(index, old, new))
+    shows_diameter = worked(length_fixture('circumference', '$12\\pi$', 'diameter'), '12', from_around['hint'],
+                            from_around['explanation'][:2] + from_around['explanation'][3:])
+    corrupted.append(shows_diameter)
+    for altered in corrupted:
+        require(altered not in (from_area, from_around), 'A circle length mutation changed nothing')
+        try:
+            check_length_from_measure_problem(altered)
+        except (ValueError, KeyError, ZeroDivisionError):
+            continue
+        raise ValueError(f'Circle length checker accepted a corrupted problem: {altered}')
+    return {'lengthHandwritten': len(cases), 'lengthRejectedStatements': len(statements),
+            'lengthRejectedSteps': len(corrupted)}
 
 
 def numeric_exercises(html):
@@ -230,8 +356,7 @@ def check_problem(problem):
     require(set(public) == {'id', 'templateId', 'templateVersion', 'seed', 'skillId', 'prompt', 'response'},
             'Unexpected public circle data or answer leakage')
     expected_skill = 'circle-measurement' if public['templateId'].startswith('circle-') else 'arc-sector-measure'
-    versions = {1, 2} if public['templateId'] in {'arc-length-coefficient', 'sector-area-coefficient'} else {1}
-    require(public['templateVersion'] in versions and public['skillId'] == expected_skill,
+    require(public['templateVersion'] in {1, 2} and public['skillId'] == expected_skill,
             'Wrong circle version or skill')
     answer = solve_circle(public)
     require(Fraction(problem['answer']) == answer, 'Mismatch in exact circle coefficient')
@@ -247,7 +372,7 @@ def check_approximate_problem(problem):
     public = problem['public']
     require(set(public) == {'id', 'templateId', 'templateVersion', 'seed', 'skillId', 'prompt', 'response'},
             'Unexpected public circle data or answer leakage')
-    require(public['templateVersion'] == 1 and public['skillId'] == 'circle-measurement', 'Wrong circle version or skill')
+    require(public['templateVersion'] in {1, 2} and public['skillId'] == 'circle-measurement', 'Wrong circle version or skill')
     answer = solve_approximate_area(public)
     require(Fraction(problem['answer']) == answer, 'Mismatch in approximate circle area')
     require(isinstance(problem['hint'], str) and problem['hint'].strip(), 'Missing circle hint')
@@ -301,6 +426,8 @@ def exact_expression(source, bindings):
         if isinstance(node.op, ast.Mult):
             require(b*d == 0, 'Nonlinear π expression'); return a*c, a*d+b*c
         if isinstance(node.op, ast.Div):
+            if a == 0 and c == 0 and d != 0:
+                return b/d, Fraction(0)  # a multiple of π over a multiple of π
             require(d == 0 and c != 0, 'Invalid exact division'); return a/c, b/c
         if isinstance(node.op, ast.Pow):
             require(b == d == 0 and c.denominator == 1 and 0 <= c <= 2, 'Unsupported exact power')
@@ -343,6 +470,82 @@ def check_steps(public, steps):
     require(checked >= 3, 'Missing checked circle worked equalities')
 
 
+def exact_decimals(source):
+    """Each decimal written as an exact quotient of whole numbers."""
+    return re.sub(r'(?<![\w.])(\d+)\.(\d+)(?![\w.])',
+                  lambda found: f'({int(found[1] + found[2])}/{10 ** len(found[2])})', source)
+
+
+def check_length_from_measure_problem(problem):
+    """A radius or diameter from a known circumference or area: the public shape, the exact answer,
+    the hint's division, and every equality and every length or measure the worked steps state."""
+    public = problem['public']
+    require(set(public) == {'id', 'templateId', 'templateVersion', 'seed', 'skillId', 'prompt', 'response'},
+            'Unexpected public circle data or answer leakage')
+    # The form exists from version 2 on.
+    require(public['templateVersion'] == 2 and public['skillId'] == 'circle-measurement', 'Wrong circle version or skill')
+    answer = solve_length_from_measure(public)
+    require(Fraction(problem['answer']) == answer, 'Mismatch in circle length')
+    measure, multiple, decimal, _, _, wanted = FROM_MEASURE.fullmatch(public['prompt']).groups()
+    require(not (measure == 'circumference' and multiple and wanted == 'diameter'),
+            'An exact circumference already shows its diameter')
+    diameter = answer * (2 if wanted == 'radius' else 1)
+    radius = diameter / 2
+    lengths = {'radius': radius, 'diameter': diameter}
+    coefficient = radius * radius if measure == 'area' else diameter
+    zero = Fraction(0)
+    pi = (Fraction(314, 100), zero) if decimal else (zero, Fraction(1))
+    times_pi = lambda value: (pi[0] * value, pi[1] * value)
+    given = times_pi(coefficient)
+    bindings = {'p': pi, 'r': (radius, zero), 'd': (diameter, zero),
+                'A': times_pi(radius * radius), 'C': times_pi(diameter)}
+    value_of = lambda source: exact_expression(exact_decimals(source), bindings)
+    shown, by = (decimal, '3.14') if decimal else (f'{multiple}\\pi', '\\pi')
+    hint = problem['hint']
+    require(isinstance(hint, str) and hint.strip(), 'Missing circle hint')
+    require(all(pair == (shown, by) for pair in re.findall(r'Divide \$?([^ $]+)\$? by \$?([^ $]+)\$? ', hint)),
+            'The hint divides the wrong quantities')
+    steps = problem['explanation']
+    require(len(steps) >= 3 and all(isinstance(step, str) and step.strip() for step in steps),
+            'Missing explicit circle solution')
+    checked = divided = stated = 0
+    for step in steps:
+        require(step.count('$') % 2 == 0, 'Unbalanced circle math delimiters')
+        for expression in re.findall(r'\$([^$]+)\$', step):
+            parts = expression.split('=')
+            if len(parts) > 1:
+                values = [value_of(part) for part in parts]
+                require(all(value == values[0] for value in values), 'False circle equality: ' + expression)
+                checked += len(values) - 1
+            # True arithmetic about some other circle is still a false step.
+            for a, b, _ in re.findall(r'(?<![\d.])(\d+) \\times (\d+) = (\d+)', expression):
+                require(int(b) == radius and int(a) in (radius, 2), 'A product that is not this radius: ' + expression)
+            for a, _ in re.findall(r'(?<![\d.])(\d+) \\div 2 = (\d+)', expression):
+                require(int(a) == diameter, 'A half that is not of this diameter: ' + expression)
+            if re.search(r'\\div (?:3\.14|\\pi)', expression):
+                division = re.fullmatch(r'(\S+) \\div (\S+) = (\d+)', expression)
+                require(division is not None and (division[1], division[2]) == (shown, by) and int(division[3]) == coefficient,
+                        'The measure is not divided by its own multiplier: ' + expression)
+                divided += 1
+            if re.search(r'3\.14 \\times', expression):
+                product = re.fullmatch(r'3\.14 \\times (\d+) = (\d+(?:\.\d+)?)', expression)
+                require(decimal and product is not None and int(product[1]) == coefficient and product[2] == decimal,
+                        'False 3.14 product for this measure: ' + expression)
+        for name, value in re.findall(r'\b(radius|diameter) (?:is|of) (\d+(?:\.\d+)?) centimeters', step):
+            require(Fraction(value) == lengths[name], f'False {name} in a worked step: ' + step)
+            stated += name == wanted
+        for name, value in re.findall(r'The (radius|diameter) is [a-z ]+: \$[^$]*= (\d+)\$ centimeters', step):
+            require(int(value) == lengths[name], f'False {name} in a worked step: ' + step)
+            stated += name == wanted
+        for name, value, squared in re.findall(r'gives an? (area|circumference) of \$?([^$]+)\$? (square )?centimeters', step):
+            require(name == measure and (name == 'area') == bool(squared) and value_of(value.split('=')[-1]) == given,
+                    'False measure or units in the check: ' + step)
+    require(checked >= 3, 'Missing checked circle worked equalities')
+    require(divided == 1, 'The measure must be divided by its multiplier exactly once')
+    require(stated >= 1, f'The worked steps never state the {wanted}')
+    return measure, wanted, bool(decimal)
+
+
 def check_worksheet(record):
     problems = record['problems']
     require(len(problems) == 12 and len({p['public']['prompt'] for p in problems}) == 12,
@@ -381,8 +584,7 @@ def check_manifest(record):
             'Missing circle template registration')
     for template in record['templates']:
         circle = template['id'].startswith('circle-')
-        expected_version = 2 if not circle else 1
-        require(template['version'] == expected_version and template['skillId'] == ('circle-measurement' if circle else 'arc-sector-measure') and
+        require(template['version'] == 2 and template['skillId'] == ('circle-measurement' if circle else 'arc-sector-measure') and
                 template['gradeBand'] == ('6–8' if circle else '9–12'), 'Wrong circle template placement')
     # Each template may assess several facets; every circle template needs at least one partial mapping.
     require(record['coverageValid'] and len(record['mappings']) >= 4 and
@@ -506,6 +708,7 @@ def review_circle_content():
     check_manifest(records[0])
     seen, sheets, lessons = set(), set(), set()
     approximate = 0
+    inverse = Counter()
     values = {template: [] for template in CIRCLE}
     for record in records[1:]:
         template = record['templateId']; require(template in CIRCLE, 'Unknown circle export family')
@@ -519,6 +722,16 @@ def review_circle_content():
             import congruence_arc_math_oracle
             if congruence_arc_math_oracle.handles(problem['public']):
                 congruence_arc_math_oracle.review_problem(problem)
+                continue
+            if FROM_MEASURE.fullmatch(problem['public']['prompt']):
+                # Back from a circumference or an area to a radius or diameter.
+                try:
+                    inverse[check_length_from_measure_problem(problem)] += 1
+                except ValueError as error:
+                    public = problem['public']
+                    raise ValueError(f'Circle length {template} seed={public["seed"]!r} '
+                                     f'prompt={public["prompt"]!r}: {error}; '
+                                     f'explanation={problem["explanation"]!r}') from error
                 continue
             if 'Use 3.14' in problem['public']['prompt']:
                 # The pi-3-14 surface of the area family: numeric, decimal, not a coefficient.
@@ -544,26 +757,39 @@ def review_circle_content():
             raise ValueError('Unknown circle review record')
     require(len(seen) == 4096 and len(sheets) == 64 and lessons == CIRCLE, 'Incomplete circle review inventory')
     require(approximate >= 100, 'The 3.14 area surface is not reached')
+    # Every way back to a length is reached; an exact circumference shows its diameter, so it asks for the radius.
+    reached = {(measure, wanted, decimal) for measure in ('area', 'circumference') for wanted in ('radius', 'diameter')
+               for decimal in (True, False)} - {('circumference', 'diameter', False)}
+    require(set(inverse) == reached and min(inverse.values()) >= 40, 'A way back from a measure to a length is not reached')
     for template, rows in values.items():
         require({row[0] for row in rows} == {'radius', 'diameter'} and
                 any(row[1].denominator > 1 for row in rows) and len(set(rows)) >= 30,
                 'Missing circle runtime variety')
         if not template.startswith('circle-'):
             require({row[2] for row in rows} == ANGLES, 'Circle runtime misses a central angle')
-    return {'runtimeCases': len(seen), 'approximateAreas': approximate, 'worksheetEditions': len(sheets), 'lessons': len(lessons),
+    return {'runtimeCases': len(seen), 'approximateAreas': approximate, 'lengthsFromMeasures': sum(inverse.values()),
+            'worksheetEditions': len(sheets), 'lessons': len(lessons),
             'exactFigures': 4, 'rejectedContentMutations': review_content_mutations(records)}
 
 
 def review_content_mutations(records):
-    problem = next(r['problem'] for r in records if r['kind'] == 'circle-measurement-runtime')
+    runtime = [r['problem'] for r in records if r['kind'] == 'circle-measurement-runtime']
+    # The first coefficient problem and the first that goes back to a length.
+    problem = next(p for p in runtime if p['public']['response'].get('kind') == 'fraction')
+    length = next(p for p in runtime if FROM_MEASURE.fullmatch(p['public']['prompt']))
     worksheet = next(r for r in records if r['kind'] == 'circle-measurement-worksheet')
     lesson = next(r for r in records if r['kind'] == 'circle-measurement-lesson')
     probes = []
     def probe(source, checker, change):
+        # A mutation proves something only if the checker accepts what it started from.
+        checker(source)
         value = copy.deepcopy(source); change(value); probes.append((checker, value))
     probe(problem, check_problem, lambda p:p.__setitem__('answer', '999'))
     probe(problem, check_problem, lambda p:p['explanation'].__setitem__(2, 'Therefore $a = 999$.'))
     probe(problem, check_problem, lambda p:p['public'].__setitem__('answer', p['answer']))
+    probe(length, check_length_from_measure_problem, lambda p:p.__setitem__('answer', '999'))
+    probe(length, check_length_from_measure_problem, lambda p:p['explanation'].__setitem__(1, 'So the radius is 999 centimeters.'))
+    probe(length, check_length_from_measure_problem, lambda p:p['public'].__setitem__('answer', p['answer']))
     probe(worksheet, check_worksheet, lambda r:r['problems'].__setitem__(1, r['problems'][0]))
     probe(worksheet, check_worksheet, lambda r:r.__setitem__('solutionsHtml', r['solutionsHtml'].replace('Answer: ', 'Answer: 999 ', 1)))
     probe(worksheet, check_worksheet, lambda r:r.__setitem__('workbookHtml', r['solutionsHtml']))

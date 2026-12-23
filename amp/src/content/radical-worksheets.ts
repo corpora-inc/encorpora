@@ -36,6 +36,7 @@ const quotas: Record<string, Record<string, number>> = {
     "fraction-coefficient": 6,
     "integer-coefficient": 1,
     "reduce-fraction": 3,
+    "binomial-denominator": 3,
   },
 };
 export function radicalWorksheet(

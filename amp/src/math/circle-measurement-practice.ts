@@ -3,23 +3,25 @@ import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import {
   exactDecimal,
+  forcingLegacySurfaces,
   sweepChoose,
   sweepVariant,
   type SweepAxes,
 } from "./number-domain-axes";
+import { chooseAxes, defineAxis } from "./variation/axes";
 
 export const circleMeasurementTemplates: readonly TemplateMetadata[] = [
   [
     "circle-circumference-coefficient",
     "Circle circumference",
     "circle-measurement",
-    "Find an exact circumference from a radius or diameter.",
+    "Find an exact circumference from a radius or diameter, or go back from a circumference to a radius or diameter.",
   ],
   [
     "circle-area-coefficient",
     "Circle area",
     "circle-measurement",
-    "Find an exact circle area from a radius or diameter.",
+    "Find an exact circle area from a radius or diameter, or go back from an area to a radius or diameter.",
   ],
   [
     "arc-length-coefficient",
@@ -38,7 +40,9 @@ export const circleMeasurementTemplates: readonly TemplateMetadata[] = [
   title: title!,
   skillId: skillId!,
   description: description!,
-  version: 1,
+  // 2: some circle items go back from the measure to the length.
+  version: skillId === "circle-measurement" ? 2 : 1,
+  ...(skillId === "circle-measurement" ? { reprintsFrom: 1 } : {}),
   gradeBand: skillId === "circle-measurement" ? "6–8" : "9–12",
 }));
 
@@ -235,10 +239,94 @@ export function circleMeasurementPrintCase(
   };
 }
 
+/** From a length to its circumference or area, or back. */
+export const circleDirectionAxes = {
+  task: defineAxis("task", ["to-measure", "to-length"] as const, {
+    weights: [2, 1],
+    since: 2,
+    silentLegacy: true,
+  }),
+} as const;
+/** A radius or diameter from a circumference or an area, given as a multiple
+ * of pi or as a decimal found with 3.14. */
+function lengthFromMeasure(
+  metadata: TemplateMetadata,
+  seed: string,
+): GeneratedProblem {
+  const r = random(`${metadata.id}#to-length`, seed);
+  const isArea = metadata.id === "circle-area-coefficient";
+  const radius = r(3, isArea ? 12 : 20),
+    diameter = 2 * radius;
+  const approximate = r(0, 1) === 0,
+    // A circumference of 12π shows its diameter, so ask for the radius there.
+    wantsRadius = r(0, 1) === 0 || (!isArea && !approximate);
+  const wanted = wantsRadius ? "radius" : "diameter",
+    answer = wantsRadius ? radius : diameter;
+  const coefficient = isArea ? radius * radius : diameter;
+  const decimal = exactDecimal(314 * coefficient, 100);
+  const unit = isArea ? "square centimeters" : "centimeters",
+    measure = isArea ? "area" : "circumference";
+  const shown = approximate ? decimal : `$${coefficient}\\pi$`;
+  const divided = approximate
+    ? `$${decimal} \\div 3.14 = ${coefficient}$`
+    : `$${coefficient}\\pi \\div \\pi = ${coefficient}$`;
+  const by = approximate ? "3.14" : "$\\pi$";
+  return {
+    public: {
+      id: createHash("sha256")
+        .update(JSON.stringify([metadata.id, 1, seed]))
+        .digest("hex"),
+      templateId: metadata.id,
+      templateVersion: 1,
+      seed,
+      skillId: metadata.skillId,
+      prompt: `A circle has ${withArticle(measure)} of ${shown} ${unit}. ${approximate ? "Use 3.14 for $\\pi$. " : ""}What is its ${wanted}, in centimeters?`,
+      response: {
+        kind: "number",
+        label: `${wantsRadius ? "Radius" : "Diameter"} in centimeters`,
+      },
+    },
+    answer: `${answer}`,
+    hint: isArea
+      ? `The area is $A = \\pi r^2$. Divide ${shown} by ${by} to get $r^2$, the radius times itself. Then ask which number times itself gives that.`
+      : `The circumference is $C = \\pi d$, where $d$ is the diameter. Divide ${shown} by ${by} to undo the multiplying.${wantsRadius ? " Then think about how a radius compares with a diameter." : ""}`,
+    explanation: isArea
+      ? [
+          `A circle's area is $\\pi$ times the radius times itself: $A = \\pi r^2$. The area is known, so work backward.`,
+          `Undo the multiplying by $\\pi$: ${divided}. So $r^2 = ${coefficient}$.`,
+          `$r^2$ means $r$ times $r$. Since $${radius} \\times ${radius} = ${coefficient}$, the radius is ${radius} centimeters.`,
+          ...(wantsRadius
+            ? []
+            : [
+                `The diameter is two radii: $2 \\times ${radius} = ${diameter}$ centimeters.`,
+              ]),
+          `Check: a radius of ${radius} centimeters gives an area of ${approximate ? `$3.14 \\times ${coefficient} = ${decimal}$` : `$${coefficient}\\pi$`} square centimeters.`,
+        ]
+      : [
+          `The circumference is the distance around a circle: $\\pi$ times the diameter, $C = \\pi d$. The circumference is known, so work backward.`,
+          `Undo the multiplying by $\\pi$: ${divided}. So the diameter is ${diameter} centimeters.`,
+          ...(wantsRadius
+            ? [
+                `The radius is half the diameter: $${diameter} \\div 2 = ${radius}$ centimeters.`,
+              ]
+            : []),
+          `Check: a diameter of ${diameter} centimeters gives a circumference of ${approximate ? `$3.14 \\times ${diameter} = ${decimal}$` : `$${diameter}\\pi$`} centimeters.`,
+        ],
+    variant: { id: "to-length", axes: { task: "to-length" } },
+  };
+}
+
 export function generateCircleMeasurementProblem(
   id: string,
   seed: string,
 ): GeneratedProblem {
+  const metadata = circleMeasurementTemplates.find((t) => t.id === id);
+  if (
+    metadata?.skillId === "circle-measurement" &&
+    !forcingLegacySurfaces() &&
+    chooseAxes(id, seed, circleDirectionAxes).task === "to-length"
+  )
+    return lengthFromMeasure(metadata, seed);
   return circleMeasurementPrintCase(
     id,
     seed,

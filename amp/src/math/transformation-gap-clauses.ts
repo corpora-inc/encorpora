@@ -25,12 +25,15 @@ const named = (pts: Pt[], names: string[]) =>
   pts
     .map(([x, y], i) => `$${names[i]!.replaceAll("′", "'")}(${x},${y})$`)
     .join(", ");
+/** A coefficient's size before a letter: 3 in 3u, nothing in u. */
+const times = (coefficient: number) =>
+  Math.abs(coefficient) === 1 ? "" : `${Math.abs(coefficient)}`;
 const affine = (base: number, coefficient: number) =>
   coefficient === 0
     ? String(base)
     : base === 0
-      ? `${coefficient > 0 ? "" : "-"}u`
-      : `${base}${coefficient > 0 ? "+" : "-"}u`;
+      ? `${coefficient > 0 ? "" : "-"}${times(coefficient)}u`
+      : `${base}${coefficient > 0 ? "+" : "-"}${times(coefficient)}u`;
 /** A translation in the words released tests print: "3 units right and 2 units down". */
 const units = (n: number, positive: string, negative: string) =>
   n
@@ -689,12 +692,91 @@ export function parameterCoordinateAngles(r: Random): ClauseSurface {
   return p;
 }
 
+/** A right triangle with unequal legs, dilated from its right angle by a factor
+ * that depends on u. Either acute angle of the image is asked, and both
+ * questions offer the same four expressions. */
+export function dilatedTriangleAngles(r: Random): ClauseSurface {
+  const center: Pt = [r(-9, 9), r(-9, 9)];
+  const [p, q] = pick(r, [
+      [1, 2],
+      [2, 1],
+      [1, 3],
+      [3, 1],
+      [2, 3],
+      [3, 2],
+      [3, 4],
+      [4, 3],
+    ] as Pt[]),
+    part = r(2, 4),
+    quarter = r(0, 3),
+    legs = [p * part, q * part];
+  const directions = [turn([0, 1], quarter), turn([1, 0], quarter)];
+  const ends = directions.map(([x, y], i) =>
+    add(center, [legs[i]! * x, legs[i]! * y]),
+  );
+  const symbolic = ends.map(([x, y], i) => {
+    const step = [p, q][i]!;
+    return `$${["D", "E"][i]}(${affine(x, step * directions[i]![0])},${affine(y, step * directions[i]![1])})$`;
+  });
+  const same = r(0, 1) === 0;
+  const asked = same ? "ADE" : "AED";
+  const image = (leg: number, step: number) => `${leg}+${times(step)}u`;
+  /** Image leg over leg, then reduced when the leg has a common factor. */
+  const growth = (leg: number, step: number) =>
+    `\\frac{${image(leg, step)}}{${leg}}${step === 1 ? "" : `=\\frac{${part}+u}{${part}}`}`;
+  const labels = {
+    kept: "$t^\\circ$",
+    other: "$(90-t)^\\circ$",
+    keptPlus: "$(t+u)^\\circ$",
+    otherPlus: "$(90-(t+u))^\\circ$",
+  };
+  const correct = same ? labels.kept : labels.other;
+  const surface = choice(
+    r,
+    `Triangles $ABC$ and $ADE$ have coordinates ${named([center, ...ends], ["A", "B", "C"])}, ${symbolic.join(" and ")}, where $u>0$. If $\\angle ABC=t^\\circ$, which expression gives $\\angle ${asked}$?`,
+    correct,
+    Object.values(labels).filter((label) => label !== correct),
+    [
+      `Subtract the coordinates of $A$ to find the legs: $AB=${legs[0]}$ and $AC=${legs[1]}$, at a right angle. In the same directions, $AD=${image(legs[0]!, p)}$ and $AE=${image(legs[1]!, q)}$.`,
+      `Compare the matching legs: $\\frac{AD}{AB}=${growth(legs[0]!, p)}$ and $\\frac{AE}{AC}=${growth(legs[1]!, q)}$. The ratios are equal.`,
+      "Both legs are multiplied by one number, so triangle $ADE$ is a dilation of triangle $ABC$ with center $A$. A dilation keeps every angle: $D$ matches $B$, and $E$ matches $C$.",
+      same
+        ? "So $\\angle ADE=\\angle ABC=t^\\circ$. The number $u$ changes lengths, not angles."
+        : "So $\\angle ADE=t^\\circ$. The two acute angles of a right triangle add to $90^\\circ$, so $\\angle AED=(90-t)^\\circ$. The number $u$ changes lengths, not angles.",
+    ],
+    `Compare $AD$ with $AB$, which is ${legs[0]} units long, and $AE$ with $AC$, which is ${legs[1]} units long. Is each leg multiplied by the same number?`,
+  );
+  if (surface.response.kind === "choice") {
+    const why: Record<string, string> = {
+      [labels.kept]:
+        "This is the angle at $D$, which matches $B$. The question asks for the other acute angle.",
+      [labels.other]:
+        "This is the angle at $E$, which matches $C$. The question asks for the angle that matches $B$.",
+      [labels.keptPlus]:
+        "Adding to the lengths does not add degrees to an angle. Both legs are multiplied by one number, so the angles stay the same.",
+      [labels.otherPlus]:
+        "The number $u$ is part of a length. It cannot be added to an angle, and a dilation keeps every angle.",
+    };
+    surface.choiceFeedback = Object.fromEntries(
+      surface.response.options
+        .filter((o) => o.id !== surface.answer)
+        .map((o) => [o.id, why[o.label]!]),
+    );
+  }
+  return surface;
+}
+
 export const transformationGapExtensions: Record<string, ClauseExtension> = {
   "dilation-measure": {
     axisId: "task",
     variants: ["parameter-coordinate-angles"],
     capability: "single-choice-v1",
-    build: parameterCoordinateAngles,
+    // 4: unequal legs, either acute angle, and a tenth of the draws.
+    since: 3,
+    wording: 1,
+    revised: { since: 4, weights: [9, 1] },
+    build: (r) =>
+      wordingSince(4) ? dilatedTriangleAngles(r) : parameterCoordinateAngles(r),
   },
   "transformation-image": {
     axisId: "task",

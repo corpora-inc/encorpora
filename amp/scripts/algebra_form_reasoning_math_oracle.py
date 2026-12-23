@@ -423,7 +423,7 @@ def solve_rewrite(public):
     options_distinct(options)
     story = percent_story(prompt)
     if story is not None:
-        why = re.fullmatch(r"(.+?) can be written as \$(.+?)\$ or as \$(.+?)\$\. Why are these two expressions equal\?", story.rest)
+        why = re.fullmatch(r"(.+?) can be written as \$(.+?)\$ or as \$(.+?)\$\. (?:Why are these two expressions equal|Which choice explains fully why these two expressions are equal)\?", story.rest)
         if why:
             left, right = why.group(2), why.group(3)
             require(same(story, left) and same(story, right), "Both forms equal the story")

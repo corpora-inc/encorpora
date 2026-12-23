@@ -50,7 +50,7 @@ export const regentsAlgebraTwoGraphMethods: Record<string, ProblemMethod> = {
     "A greater period means a smaller frequency. The maximum is $A$, not $B$.",
   ),
   "tide-cosine-equation": m(
-    "Write $y=A\\cos(Bx)+D$ from the maximum, minimum and period of a graph.",
+    "Write $y=A\\cos(Bt)+D$ from the maximum, minimum and period of a graph.",
     "The midline is halfway between the minimum and the maximum, and the amplitude is half their distance. The period gives $B=\\frac{2\\pi}{\\text{period}}$. A graph that starts at a maximum is a cosine, and one that starts at a minimum is a negative cosine.",
     ["midline", "period"],
     [
@@ -84,7 +84,7 @@ export const regentsAlgebraTwoGraphPrinciples: Record<string, string> = {
   "sinusoid-compare-rule":
     "The function $A\\sin(Bx)$ with $A,B>0$ has maximum $A$, period $\\frac{2\\pi}{B}$ and frequency $\\frac{B}{2\\pi}$, the reciprocal of the period.",
   "tide-cosine-equation":
-    "A sinusoid with maximum $M$, minimum $m$ and period $P$ that starts at its maximum is $y=\\frac{M-m}{2}\\cos\\left(\\frac{2\\pi}{P}x\\right)+\\frac{M+m}{2}$; one that starts at its minimum has the negative amplitude.",
+    "A sinusoid with maximum $M$, minimum $m$ and period $P$ that starts at its maximum is $y=\\frac{M-m}{2}\\cos\\left(\\frac{2\\pi}{P}t\\right)+\\frac{M+m}{2}$; one that starts at its minimum has the negative amplitude.",
   "cubic-graph-statement":
     "For different numbers $a$ and $b$ and $k\\ne0$, the cubic $k(x-a)^2(x-b)$ has a zero of multiplicity 2 at $a$ and of multiplicity 1 at $b$. If $k>0$ then $f\\to\\infty$ as $x\\to\\infty$ and $f\\to-\\infty$ as $x\\to-\\infty$, and the reverse if $k<0$. Its turning points are where the graph changes between rising and falling.",
 };

@@ -1,5 +1,5 @@
 import type { TemplateMetadata } from "./contracts";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import {
   chainFamily,
   choiceSurface,
@@ -57,13 +57,17 @@ export const circleLineSystemTemplate = meta(
   0.6,
   "Find the lattice-point solutions of a circle centered at the origin and a line, or classify the solutions of a circle and a vertical line as rational, irrational or nonreal.",
 );
-export const rationalTwoDenominatorsTemplate = meta(
-  "rational-two-denominators",
-  "Solve a rational equation with two denominators and reject an excluded value",
-  "rational-equations",
-  0.65,
-  "Multiply through by the common denominator $(x+p)(x-r)$ of an equation with two variable denominators, solve the resulting quadratic and reject the root that makes a denominator zero.",
-);
+export const rationalTwoDenominatorsTemplate: TemplateMetadata = {
+  ...meta(
+    "rational-two-denominators",
+    "Solve a rational equation with two denominators and reject an excluded value",
+    "rational-equations",
+    0.65,
+    "Multiply through by the common denominator $(x+p)(x-r)$, sometimes written as a trinomial, solve the resulting quadratic and reject any root that makes a denominator zero. Both roots, one or neither may remain.",
+  ),
+  version: 2,
+  reprintsFrom: 1,
+};
 export const trinomialProductTemplate = meta(
   "trinomial-product",
   "Multiply two trinomials and combine like terms",
@@ -78,13 +82,17 @@ export const cubicQuotientRemainderTemplate = meta(
   0.5,
   "Divide a cubic by $x+k$ or $x-k$ and choose the result written as a quadratic plus the remainder over the divisor.",
 );
-export const powersOfISumTemplate = meta(
-  "powers-of-i-sum",
-  "Simplify a sum of imaginary powers with variable coefficients",
-  "complex-numbers",
-  0.45,
-  "Reduce powers of $i$ in a sum of three or four terms with a letter or number as coefficient and write the result as a real part plus an imaginary part.",
-);
+export const powersOfISumTemplate: TemplateMetadata = {
+  ...meta(
+    "powers-of-i-sum",
+    "Simplify a sum of imaginary powers with variable coefficients",
+    "complex-numbers",
+    0.45,
+    "Reduce powers of $i$ in a sum of three or four terms with a letter or number as coefficient and write the result as a real part plus an imaginary part.",
+  ),
+  version: 2,
+  reprintsFrom: 1,
+};
 export const twoRadicalEquationTemplate = meta(
   "two-radical-equation",
   "Solve an equation with two square roots and reject the extraneous value",
@@ -585,12 +593,119 @@ function rationalModel(rnd: (lo: number, hi: number) => number): RationalModel {
     throw new Error("Need three retries");
   return { p, r, s, M: -s * (p + r) };
 }
+/** Version 2: x/(x + p) + c/(x − r) = M/((x + p)(x − r)), where the cleared
+ * quadratic has the roots u < v and `kept` are the ones the denominators allow.
+ * The right denominator may be written multiplied out. */
+interface RootsModel extends RationalModel {
+  c: number;
+  roots: [number, number];
+  kept: number[];
+  expanded: boolean;
+}
+function rootsModel(
+  rnd: (lo: number, hi: number) => number,
+  outcome: "one" | "both" | "none",
+): RootsModel {
+  const p = rnd(-6, 6);
+  const r = rnd(-6, 6);
+  const other = rnd(-8, 8);
+  const second = rnd(-8, 8);
+  const rejected = rnd(0, 1) ? r : -p;
+  const expanded = rnd(0, 1) === 1;
+  if (!p || !r || p + r === 0) throw new Error("Need three retries");
+  const excluded = [-p, r];
+  const drawn =
+    outcome === "none"
+      ? [-p, r]
+      : [other, outcome === "one" ? rejected : second];
+  const roots = [...drawn].sort((a, b) => a - b) as [number, number];
+  const kept = roots.filter((x) => !excluded.includes(x));
+  const c = r - roots[0] - roots[1];
+  const M = c * p - roots[0] * roots[1];
+  if (
+    roots[0] === roots[1] ||
+    kept.length !== { one: 1, both: 2, none: 0 }[outcome] ||
+    !c ||
+    Math.abs(c) > 12 ||
+    !M ||
+    Math.abs(M) > 60
+  )
+    throw new Error("Need three retries");
+  return { p, r, s: kept[0] ?? roots[0], M, c, roots, kept, expanded };
+}
+function rootsSurface(
+  m: RootsModel,
+  swapped: boolean,
+  rnd: (lo: number, hi: number) => number,
+) {
+  const F1 = fac(m.p);
+  const F2 = fac(-m.r);
+  const [u, v] = m.roots;
+  const size = Math.abs(m.c);
+  const op = m.c > 0 ? "+" : "-";
+  const first = `\\dfrac{x}{${F1}}`;
+  const second = `\\dfrac{${size}}{${F2}}`;
+  const product = polyTex([1, m.p - m.r, -m.p * m.r]);
+  const right = `${m.M < 0 ? "-" : ""}\\dfrac{${Math.abs(m.M)}}{${m.expanded ? product : `(${F1})(${F2})`}}`;
+  const eq = `${swapped ? `${m.c < 0 ? "-" : ""}${second} + ${first}` : `${first} ${op} ${second}`}=${right}`;
+  const zeroOf = (x: number) => (x === m.r ? F2 : F1);
+  const isKept = (x: number) => m.kept.includes(x);
+  const both = `$x=${u}$ and $x=${v}$`;
+  const only = (x: number) => `$x=${x}$ only`;
+  const correct =
+    m.kept.length === 2
+      ? both
+      : m.kept.length === 1
+        ? only(m.kept[0]!)
+        : "No solution";
+  const about = (x: number) =>
+    isKept(x)
+      ? `$x=${x}$ makes no denominator zero, so it is a solution`
+      : `$x=${x}$ makes the denominator $${zeroOf(x)}$ equal to zero, so it is excluded`;
+  return choiceSurface(rnd, {
+    prompt: `Which is the solution set of $${eq}$?`,
+    options: [
+      { label: correct, correct: true },
+      ...[only(u), only(v), both, "No solution"]
+        .filter((label) => label !== correct)
+        .map((label) => ({
+          label,
+          feedback: `Check both roots of the cleared equation in the original one. ${about(u)}. ${about(v)}.`,
+        })),
+    ],
+    hint: `${m.expanded ? `Factor $${product}$ into $(${F1})(${F2})$, then multiply` : "Multiply"} both sides by $(${F1})(${F2})$. Before you finish, list the $x$-values that make $${F1}$ or $${F2}$ equal to zero.`,
+    explanation: [
+      `Dividing by zero is undefined. So first list the $x$-values that make a denominator, a bottom of a fraction, zero: $x=${-m.p}$ and $x=${m.r}$. These cannot be solutions.`,
+      ...(m.expanded
+        ? [
+            `The denominator on the right factors as $${product}=(${F1})(${F2})$, so that product is the common denominator.`,
+          ]
+        : []),
+      `Clear the fractions by multiplying every term by $(${F1})(${F2})$. That gives $x(${F2}) ${op} ${size === 1 ? "" : size}(${F1})=${m.M}$.`,
+      `Multiply out and move everything to one side: $${polyTex([1, -(u + v), u * v])}=0$. Its roots are $x=${u}$ and $x=${v}$.`,
+      `${about(u)}. ${about(v)}.`,
+      m.kept.length === 2
+        ? `Both roots are allowed, so the solution set is ${both}.`
+        : m.kept.length === 1
+          ? `One root is extraneous: it came from the algebra but does not work in the original equation. The solution set is ${correct}.`
+          : "Both roots are extraneous: they came from the algebra but do not work in the original equation. There is no solution.",
+    ],
+  });
+}
 export const rationalTwoDenominators = chainFamily({
   template: rationalTwoDenominatorsTemplate,
-  axes: { order: defineAxis("order", ["plain", "swapped"] as const) },
-  model: rationalModel,
+  axes: {
+    order: defineAxis("order", ["plain", "swapped"] as const),
+    roots: defineAxis("roots", ["one", "both", "none"] as const, {
+      since: 2,
+      weights: [2, 2, 1],
+    }),
+  },
+  model: (rnd, ax): RationalModel | RootsModel =>
+    wordingSince(2) ? rootsModel(rnd, ax.roots) : rationalModel(rnd),
   variant: (m) => (m.s > 0 ? "positive-solution" : "negative-solution"),
   render: (m, ax, rnd) => {
+    if ("kept" in m) return rootsSurface(m, ax.order === "swapped", rnd);
     const F1 = fac(m.p);
     const F2 = fac(-m.r);
     const first = `\\dfrac{x}{${F1}}`;
@@ -855,11 +970,13 @@ export const powersOfISum = chainFamily({
       return null;
     if (!m.terms.some((t) => t.withVar)) return null;
     // the imaginary part must be a real combination we can format plainly
+    // Version 1 printed a coefficient of 1 before a bare power: "1i^8".
+    const plainOne = wordingSince(2);
     const expr = m.terms
       .map((t, i) => {
-        const body = t.withVar
-          ? `${Math.abs(t.c) === 1 ? "" : Math.abs(t.c)}${m.v}i^{${t.e}}`
-          : `${Math.abs(t.c)}i^{${t.e}}`;
+        const size =
+          Math.abs(t.c) === 1 && (t.withVar || plainOne) ? "" : Math.abs(t.c);
+        const body = `${size}${t.withVar ? m.v : ""}i^{${t.e}}`;
         return i === 0
           ? t.c < 0
             ? `-${body}`
@@ -1357,8 +1474,13 @@ export const regentsAlgebraTwoAlgebraGenerate = dispatch(
     "inverse-exponential-root": (s) =>
       inverseExponentialRoot.generate(s).problem,
     "circle-line-system": (s) => circleLineSystem.generate(s).problem,
-    "rational-two-denominators": (s) =>
-      rationalTwoDenominators.generate(s).problem,
+    "rational-two-denominators": (s) => {
+      // Version 1 always kept one root, so "one" is left out of the record.
+      const problem = rationalTwoDenominators.generate(s).problem;
+      const axes = { ...problem.variant!.axes };
+      if (axes.roots === "one") delete axes.roots;
+      return { ...problem, variant: { ...problem.variant!, axes } };
+    },
     "trinomial-product": (s) => trinomialProduct.generate(s).problem,
     "cubic-quotient-remainder": (s) =>
       cubicQuotientRemainder.generate(s).problem,

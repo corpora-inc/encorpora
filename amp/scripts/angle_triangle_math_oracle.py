@@ -146,7 +146,8 @@ def solve_angle_equation(public):
     g = list(m.groups())
     n1, t1, n2, t2, asked = g[-5:]
     e1, e2 = expression(t1), expression(t2)
-    require(e1[0] > 0 and e2[0] > 0, 'Both angles must involve x')
+    # One of two vertical angles may be given as a number.
+    require(e1[0] > 0 and e2[0] > 0 or kind == 'vertical' and e1[0] + e2[0] > 0, 'The angles must involve x')
     if kind == 'vertical':
         a, b, c, d, o = g[:5]
         l1, l2 = {a, b}, {c, d}
@@ -192,6 +193,13 @@ def solve_triangle_sum(public):
         values = {m[4]: int(m[5]), m[6]: int(m[7]), m[8]: third}
         check_triangle(public, [values[n] for n in names])
         return third
+    m = re.fullmatch(r'In triangle ([A-Z])([A-Z])([A-Z]), ∠([A-Z]) measures (\d+)°\. All three angle measures are whole numbers of degrees\. What is the greatest possible measure of ∠([A-Z]), in degrees\?', p)
+    if m:
+        names = [m[1], m[2], m[3]]
+        require(m[4] in names and m[6] in names and m[4] != m[6], 'Two different vertices')
+        require(public.get('figure') is None, 'A drawn triangle would fix the angle')
+        # Try every whole-number triangle with the known angle.
+        return max(a for a in range(1, 180) if 180 - int(m[5]) - a >= 1)
     m = re.fullmatch(rf'In triangle ([A-Z])([A-Z])([A-Z]), ∠\1 measures ({ANG}), ∠\2 measures ({ANG}) and ∠\3 measures ({ANG})\. What is (?:the value of x|the measure of ∠([A-Z]), in degrees)\?', p)
     require(m is not None, f'Unrecognized triangle prompt: {p}')
     es = [expression(m[i]) for i in (4, 5, 6)]
@@ -497,6 +505,7 @@ def review_angle_triangle_fixtures():
                 rays([0, 63, 180], ['B', 'C', 'A'], [{'from': 1, 'to': 2, 'label': '(3x + 12)°'}, {'from': 0, 'to': 1, 'label': '(2x − 7)°'}])), '35'),
         (public('triangle-angle-sum', 'In triangle ABC, ∠A measures 48° and ∠B measures 67°. What is the measure of ∠C, in degrees?',
                 {'kind': 'triangle-angles', 'angles': [48, 67, 65], 'vertices': ['A', 'B', 'C'], 'labels': ['48°', '67°', '?']}), '65'),
+        (public('triangle-angle-sum', 'In triangle ABC, ∠A measures 107°. All three angle measures are whole numbers of degrees. What is the greatest possible measure of ∠C, in degrees?'), '72'),
         (public('triangle-exterior-angle', 'In triangle ABC, side AB is extended past B to point D. ∠CBD measures 113° and ∠A measures 48°. What is the measure of ∠C, in degrees?',
                 {'kind': 'triangle-angles', 'angles': [48, 67, 65], 'vertices': ['A', 'B', 'C'], 'labels': ['48°', None, '?'], 'exterior': {'point': 'D', 'label': '113°'}}), '65'),
         (public('triangle-third-side', 'Two sides of a triangle measure 6 cm and 10 cm. The third side is a whole number of centimeters. How many different lengths are possible for the third side?'), '11'),

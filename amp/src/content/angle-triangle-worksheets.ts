@@ -11,7 +11,7 @@ const required: Record<string, string[]> = {
     "full-turn",
   ],
   "angle-equation": ["straight", "right", "vertical", "adjacent", "ask-angle"],
-  "triangle-angle-sum": ["numeric", "algebra", "right"],
+  "triangle-angle-sum": ["numeric", "algebra", "right", "bound"],
   "triangle-exterior-angle": ["find-exterior", "find-remote", "algebra"],
   "parallel-lines-angle": ["numeric", "algebra", "supplementary", "equal"],
   "triangle-side-test": ["one-degenerate", "two-degenerate"],

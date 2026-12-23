@@ -106,7 +106,7 @@ test("special angle match: exactly one option equals the target", () => {
   }
 });
 
-test("odd sine: the keyed pair is the only odd one (numeric test)", () => {
+test("odd sine: the keyed pair is the only one with the symmetry asked for (numeric test)", () => {
   checkTemplate("odd-sine-parameters", {
     variants: ["period-2", "period-3", "period-4"],
     axes: { lead: ["positive", "negative"] },
@@ -119,14 +119,18 @@ test("odd sine: the keyed pair is the only odd one (numeric test)", () => {
     };
     const A = axes.lead === "negative" ? -m.A : m.A;
     const parseVal = (t: string) => {
-      const q = /\\dfrac\{\\pi\}\{(\d+)\}/.exec(t);
-      return q ? Math.PI / Number(q[1]) : Number(t);
+      const q = /^(-?)(?:\\dfrac\{)?(\d*)\\pi(?:\}\{(\d+)\})?$/.exec(t);
+      return q
+        ? ((q[1] ? -1 : 1) * Number(q[2] || 1) * Math.PI) / Number(q[3] ?? 1)
+        : Number(t);
     };
+    const sign = axes.symmetry === "even" ? -1 : 1;
     const isOdd = (C: number, D: number) =>
       [0.3, 0.7, 1.9, 2.4].every(
         (x) =>
           Math.abs(
-            A * Math.sin(-m.B * x - C) + D + (A * Math.sin(m.B * x - C) + D),
+            sign * (A * Math.sin(-m.B * x - C) + D) +
+              (A * Math.sin(m.B * x - C) + D),
           ) < 1e-9,
       );
     const odds = p.public.response.options.filter((o) => {
@@ -224,13 +228,18 @@ test("events by characteristic: descriptions differ and old versions stay named 
     const problem = generateProblem("event-complement-set", `char:${i}`);
     if (!problem.public.prompt.includes("characteristic")) continue;
     assert.equal(problem.variant?.id, "events-by-characteristic");
-    for (const text of [problem.public.prompt, problem.hint, ...problem.explanation])
-      for (const n of sentenceWords(text))
-        assert.ok(n <= 35, text);
+    for (const text of [
+      problem.public.prompt,
+      problem.hint,
+      ...problem.explanation,
+    ])
+      for (const n of sentenceWords(text)) assert.ok(n <= 35, text);
     const response = problem.public.response;
     assert.equal(response.kind, "choice");
     if (response.kind !== "choice") continue;
-    const correct = response.options.find((o) => o.id === problem.answer)!.label;
+    const correct = response.options.find(
+      (o) => o.id === problem.answer,
+    )!.label;
     assert.equal(problem.hint.includes(correct), false);
     const describedPrompt = /event \{(.+?)\} by a characteristic/.exec(
       problem.public.prompt,
@@ -240,9 +249,7 @@ test("events by characteristic: descriptions differ and old versions stay named 
       const n = Number(/from 1 to (\d+)/.exec(problem.public.prompt)![1]);
       const target = describedPrompt[1]!.split(", ").map(Number);
       const sets = response.options.map((o) =>
-        [...Array(n).keys()]
-          .map((k) => k + 1)
-          .filter(charPreds[o.label]!),
+        [...Array(n).keys()].map((k) => k + 1).filter(charPreds[o.label]!),
       );
       assert.equal(new Set(sets.map((s) => s.join(","))).size, 4);
       const key = [...Array(n).keys()]
@@ -255,7 +262,9 @@ test("events by characteristic: descriptions differ and old versions stay named 
       const space = [...Array(n).keys()].map((k) => k + 1);
       const A = new Set(space.filter((x) => x % 2 === 0));
       const B = new Set(space.filter((x) => x % 3 === 0));
-      const words = /lists the numbers (.+)\?$/.exec(problem.public.prompt)![1]!;
+      const words = /lists the numbers (.+)\?$/.exec(
+        problem.public.prompt,
+      )![1]!;
       const ops: Record<string, number[]> = {
         "in $A$ and not in $B$": space.filter((x) => A.has(x) && !B.has(x)),
         "not in $A$": space.filter((x) => !A.has(x)),
@@ -263,10 +272,7 @@ test("events by characteristic: descriptions differ and old versions stay named 
         "not in $A$ or $B$": space.filter((x) => !A.has(x) && !B.has(x)),
         "not in both $A$ and $B$": space.filter((x) => !(A.has(x) && B.has(x))),
       };
-      assert.deepEqual(
-        correct,
-        `{${ops[words]!.join(", ")}}`,
-      );
+      assert.deepEqual(correct, `{${ops[words]!.join(", ")}}`);
       const sets = response.options.map((o) => o.label);
       assert.equal(new Set(sets).size, 4);
     }

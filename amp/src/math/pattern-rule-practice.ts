@@ -1,5 +1,5 @@
 import type { TemplateMetadata } from "./contracts";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import {
   chainFamily,
   choiceSurface,
@@ -21,7 +21,8 @@ export const patternRuleChoiceTemplate: TemplateMetadata = {
 };
 export const patternTermTemplate: TemplateMetadata = {
   id: "pattern-term-unknown-rule",
-  version: 1,
+  version: 2,
+  reprintsFrom: 1,
   title: "Continue a pattern whose rule is not stated",
   skillId: "rule-patterns",
   gradeBand: "3–5",
@@ -286,8 +287,26 @@ export const patternTerm = chainFamily({
       m.ask === "seventh" ? 7 : 5,
     );
     const tail = full.slice(m.list.length);
+    const prompt = `A number pattern starts ${shown}. ${m.ask === "next" ? "What is the next number in the pattern?" : "What is the seventh number in the pattern?"}`;
+    if (diffs[0]! < 0 && wordingSince(2)) {
+      // A falling pattern is told as amounts taken away, never as negatives.
+      const drop = -diffs[0]!;
+      const more = tail.map((v, i) => full[m.list.length - 1 + i]! - v);
+      return numberSurface({
+        prompt,
+        answer: String(m.answer),
+        hint: `The numbers go down. Find by how much: ${m.list[0]} − ${m.list[1]} is ${drop}, so it goes down by ${drop} first. Do the same for the next neighbors in ${shown} and see whether the amount stays the same or changes by one.`,
+        explanation: [
+          `The numbers go down, so subtract each number from the one before it. The pattern goes down by ${diffs.map((d) => -d).join(", then ")}.`,
+          m.step === 0
+            ? `Each number is ${drop} less than the one before, so keep subtracting ${drop}.`
+            : `Each time it goes down by 1 ${m.step < 0 ? "more" : "less"} than the time before, so next it goes down by ${more.join(", then ")}.`,
+          `Continuing: ${tail.join(", ")}. The ${m.ask === "next" ? "next" : "seventh"} number is ${m.answer}.`,
+        ],
+      });
+    }
     return numberSurface({
-      prompt: `A number pattern starts ${shown}. ${m.ask === "next" ? "What is the next number in the pattern?" : "What is the seventh number in the pattern?"}`,
+      prompt,
       answer: String(m.answer),
       hint: `Find how the pattern changes: ${m.list[1]} − ${m.list[0]} is ${signed(m.list[1]! - m.list[0]!)}. Do the same for the next neighbors in ${shown} and see whether the change stays the same or changes by one.`,
       explanation: [
