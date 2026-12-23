@@ -15,7 +15,10 @@
 //   * no two controls overlap;
 //   * every piece of visible text lies inside the frame and inside the
 //     control it belongs to, and nothing else is drawn over it;
-//   * no button lies over a pile of cards on the table.
+//   * no button lies over a pile of cards on the table, nor the clock or a
+//     button over Burr.
+//
+// All of it twice: in the dark scheme and in the light one.
 //
 // Prints each screen at each size, and exits 1 if anything fails. A
 // screenshot of each lands in .check/layout/.
@@ -162,6 +165,15 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
       break
     }
   }
+  // A heading and the badges beside it stand apart.
+  for (const h1 of document.querySelectorAll(".bar h1")) {
+    const next = h1.nextElementSibling
+    if (!next || !shown(h1)) continue
+    const words = document.createRange()
+    words.selectNodeContents(h1)
+    const gap = next.getBoundingClientRect().left - words.getBoundingClientRect().right
+    if (gap < 5) problems.push(`tight    "${name(h1)}" and "${name(next)}": ${px(gap)} px apart`)
+  }
   // Marks drawn without text (a lock, a shell row, a cost) must stay inside their control too.
   for (const el of document.querySelectorAll("button canvas, button svg, button .price, button .meter, button .tile-note, button .worn")) {
     if (!shown(el)) continue
@@ -184,6 +196,14 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
         if (w > 1 && h > 1) problems.push(`on cards "${name(el)}" by ${px(w)}x${px(h)}`)
       }
     }
+    // Burr is drawn too, and nothing may lie across that face.
+    const burr = (globalThis as { fernpatienceTest?: { burr?: () => { x: number; y: number; w: number; h: number } } }).fernpatienceTest?.burr?.()
+    if (burr && !document.querySelector(".screen:not([hidden])")) for (const el of document.querySelectorAll(".hud:not([hidden]) .round, .clock:not([hidden]), .finish:not([hidden])")) {
+      const r = el.getBoundingClientRect()
+      const w = Math.min(r.right, burr.x + burr.w) - Math.max(r.left, burr.x)
+      const h = Math.min(r.bottom, burr.y + burr.h) - Math.max(r.top, burr.y)
+      if (w > 1 && h > 1) problems.push(`on Burr  "${name(el)}" by ${px(w)}x${px(h)}`)
+    }
     for (const p of spots) if (p.x < inset.left - 0.5 || p.y < inset.top - 0.5 || p.x + p.w > W - inset.right + 0.5 || p.y + p.h > H - inset.bottom + 0.5) problems.push(`a pile leaves the frame at ${px(p.x)},${px(p.y)}`)
   }
   return problems
@@ -199,7 +219,7 @@ async function main(): Promise<void> {
   const browser = await chromium.launch()
   const failures: string[] = []
   let checked = 0
-  try {
+  const walk = async (scheme: "dark" | "light") => {
     const first = SIZES[0] as (typeof SIZES)[number]
     const page = await (await browser.newContext({ viewport: { width: first.w, height: first.h } })).newPage()
     page.on("pageerror", (error) => failures.push(`the game threw: ${error.message}`))
@@ -207,7 +227,7 @@ async function main(): Promise<void> {
       if (message.type() === "error") failures.push(`logged: ${message.text().slice(0, 200)}`)
     })
     // The whole frame is the game's, as on the player's page.
-    await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=1800&balance=400`)
+    await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=1800&balance=400&scheme=${scheme}`)
     const connected = () => page.waitForFunction(() => (window as unknown as { devhost?: { state(): { connected: boolean } } }).devhost?.state().connected === true, null, { timeout: 20_000 })
     await connected()
     const game = () => {
@@ -241,14 +261,14 @@ async function main(): Promise<void> {
         await page.setViewportSize({ width: size.w, height: size.h })
         await page.waitForTimeout(260)
         const problems = await game().evaluate(measure, { minTarget: MIN_TARGET, inset: size.inset })
-        await page.screenshot({ path: join(SHOTS, `${screen.replace(/[^a-z]+/g, "-")}-${size.w}x${size.h}.png`) })
+        await page.screenshot({ path: join(SHOTS, `${screen.replace(/[^a-z]+/g, "-")}-${size.w}x${size.h}${scheme === "light" ? "-light" : ""}.png`) })
         checked += 1
-        const where = `${screen.padEnd(20)} ${`${size.w}x${size.h}`.padEnd(9)}`
+        const where = `${`${screen}, ${scheme}`.padEnd(28)} ${`${size.w}x${size.h}`.padEnd(9)}`
         if (problems.length === 0) console.log(`  ok    ${where}`)
         else {
           console.log(`  FAIL  ${where}`)
           for (const p of problems) console.log(`          ${p}`)
-          failures.push(`${screen} at ${size.w}x${size.h}: ${problems.length}`)
+          failures.push(`${screen}, ${scheme} at ${size.w}x${size.h}: ${problems.length}`)
         }
       }
       await insets(first.inset)
@@ -298,9 +318,34 @@ async function main(): Promise<void> {
     await host$("pause()")
     await sweep("table, paused")
     await host$("resume()")
+    // A hint: the cards lit, held as they are; then the paw, and a leaf gone from the lamp.
+    await inGame("fernpatienceTest.lit()")
+    await page.waitForTimeout(500)
+    await host$("pause()")
+    await sweep("table, lit")
+    await host$("resume()")
+    await page.waitForTimeout(700)
+    await inGame("fernpatienceTest.lit()")
+    await page.waitForTimeout(700)
+    await host$("pause()")
+    await sweep("table, paw")
+    await host$("resume()")
     await click("button[aria-label=Menu]")
     await game().waitForSelector(".sheet:not([hidden])")
     await sweep("menu")
+    await page.keyboard.press("Escape")
+
+    // The scent lost, with a leaf left and a way back; then no room for more moves.
+    await inGame("(fernpatienceTest.pace = 0.02, fernpatienceTest.pilot = 'solver')")
+    await page.waitForTimeout(900)
+    await inGame("(fernpatienceTest.pilot = null)")
+    await inGame("fernpatienceTest.stuck('lost')")
+    await game().waitForSelector(".stuck-card")
+    await sweep("stuck, lost")
+    await page.keyboard.press("Escape")
+    await inGame("fernpatienceTest.stuck('full')")
+    await game().waitForSelector(".stuck-card")
+    await sweep("stuck, full")
     await page.keyboard.press("Escape")
 
     // Nothing left to turn: each answer to Burr's digging.
@@ -406,6 +451,9 @@ async function main(): Promise<void> {
     await host$("timeUp()")
     await game().waitForSelector(".end-card")
     await sweep("end")
+  }
+  try {
+    for (const scheme of ["dark", "light"] as const) await walk(scheme)
   } finally {
     await browser.close()
     await host.close()

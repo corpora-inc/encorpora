@@ -10,6 +10,7 @@ import { dailyDeal } from "../core/deals.ts"
 import { type Deal, Game, type Mood } from "../core/game.ts"
 import proofs from "../core/proofs.json" with { type: "json" }
 import { DIG, legalMoves, readMoves } from "../core/rules.ts"
+import { Rng } from "../core/rng.ts"
 import { emptySave, type SaveData } from "../save.ts"
 import { GIFT_ORDER, type Shelf, SKUS } from "../wardrobe.ts"
 import { CHEST_EVERY, Seam } from "./seam.ts"
@@ -617,6 +618,103 @@ test("yesterday's deal, unfinished, goes on as any other", async () => {
   const on = Game.from(seam.save.resume)
   assert.equal(on?.moves.length, 20)
   assert.equal(on?.deal.day, undefined)
+})
+
+test("yesterday's deal, unfinished, is kept with another in hand and a third set aside, and goes on when the one in hand is done", async () => {
+  const { seam } = await ready()
+  const left = played(seam.nextDeal("classic", "gentle"), 12)
+  seam.keep(left, false)
+  seam.finish(left)
+  const inHand = played(seam.nextDeal("classic", "gentle"), 12)
+  seam.keep(inHand, false)
+  const daily = played({ ...dailyDeal("2027-04-01") }, 20)
+  seam.keep(daily, true)
+  seam.settleDay("2027-04-02")
+  const { today, resume, aside, waiting } = seam.save
+  assert.equal(today, null)
+  assert.deepEqual([resume?.s, aside?.s, waiting.map((g) => g.s)], [inHand.deal.seed, left.deal.seed, [daily.deal.seed]])
+  seam.finish(inHand)
+  const on = seam.goesOn()
+  assert.deepEqual([on?.deal.seed, on?.moves.length, on?.deal.day], [daily.deal.seed, 20, undefined])
+})
+
+test("day after day, a deal begun and left: the newest are kept, and one too long to wait has a place too", async () => {
+  const { seam } = await ready()
+  seam.keep(played(seam.nextDeal("classic", "gentle"), 12), false)
+  for (let d = 1; d <= 6; d++) {
+    const day = `2027-04-0${d}`
+    seam.keep(played({ ...dailyDeal(day) }, 10 + d), true)
+    seam.settleDay(`2027-04-0${d + 1}`)
+    assert.equal(seam.save.waiting.at(-1)?.s, dailyDeal(day).seed, day)
+  }
+  const long = new Game(dailyDeal("2027-04-07"))
+  const rng = new Rng(4)
+  // Cards laid to and fro, and the pile turned: there is always a move in Fern Path.
+  while (long.moves.length < 2900) {
+    const moves = legalMoves(long.state).filter((m) => long.can(m))
+    const laid = moves.filter((m) => m >= 0)
+    assert.ok(moves.length > 0)
+    long.play(rng.pick(laid.length > 0 ? laid : moves))
+  }
+  seam.keep(long, true)
+  assert.ok(long.toData().p.length > 4000)
+  seam.settleDay("2027-04-08")
+  assert.ok([seam.save.aside, ...seam.save.waiting].some((g) => g?.s === long.deal.seed))
+})
+
+test("Play deals the child's own patience, each new one as it opens, and now and then another", async () => {
+  const { seam } = await ready()
+  const dealt = (n: number) => Array.from({ length: n }, () => {
+    const d = seam.playDeal()
+    seam.save.played[d.variant]++
+    return d.variant
+  })
+  assert.deepEqual(dealt(4), ["classic", "classic", "classic", "classic"], "nothing else is open")
+  seam.save.cards = 100
+  assert.deepEqual(dealt(4), ["three", "classic", "classic", "three"])
+  seam.save.cards = 650
+  const all = dealt(60)
+  assert.deepEqual(new Set(all), new Set(["classic", "three", "cobweb", "windfall", "burrows"]))
+  assert.ok(all.filter((v) => v === "classic").length >= 36, "mostly the child's own")
+  // Chosen by hand: that one, and several more of it.
+  assert.equal(seam.nextDeal("cobweb", "gentle").variant, "cobweb")
+  assert.deepEqual(dealt(5), ["cobweb", "cobweb", "cobweb", "cobweb", "cobweb"])
+  assert.notEqual(dealt(1)[0], "cobweb")
+  assert.equal(seam.playsNext(), "cobweb", "and what the title says is what is dealt")
+})
+
+test("a deal taken back brings back what Play was going to do", async () => {
+  const { seam } = await ready()
+  seam.save.cards = 100
+  const old = played(seam.nextDeal("classic", "gentle"), 12)
+  seam.keep(old, false)
+  seam.finish(old)
+  const other = new Game(seam.nextDeal("three", "kind"))
+  assert.ok(seam.takeBack(other))
+  assert.deepEqual([seam.save.game, seam.save.mood, seam.save.tour], ["classic", "gentle", 5])
+})
+
+test("the finales take turns: the one chosen every other win, the others between", async () => {
+  const { seam } = await ready()
+  assert.equal(seam.finale(), "leaves")
+  seam.save.wins.classic = 5
+  seam.save.cards = 900
+  const seen = Array.from({ length: 8 }, (_, i) => {
+    seam.save.wins.classic = 5 + i
+    return seam.finale()
+  })
+  assert.deepEqual(seen, ["leaves", "petals", "leaves", "fireflies", "leaves", "petals", "leaves", "fireflies"])
+})
+
+test("a losing child's wins in a row do not come back from an older save", async () => {
+  const { seam, answers } = await ready()
+  for (let i = 0; i < 3; i++) win(seam)
+  await seam.settled()
+  const older = JSON.parse(JSON.stringify(seam.save)) as Json
+  answers.store.push({ ok: false, code: "stale", save: { data: older, revision: 30 } })
+  seam.finish(played(seam.nextDeal("classic", "gentle"), 12))
+  await seam.settled()
+  assert.equal(seam.save.run.gentle, 0)
 })
 
 test("a new guest comes in the first deal, the next two deals on, and each is remembered", async () => {

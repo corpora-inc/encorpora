@@ -17,10 +17,14 @@ export type Moment =
   | "undo"
   | "around"
   | "hint"
+  | "show"
+  | "tired"
   | "nohint"
   | "calm"
   | "stuck"
   | "lost"
+  | "full"
+  | "visit"
   | "won"
   | "daily"
   | "leave"
@@ -42,11 +46,15 @@ export const LINES: Readonly<Record<Moment, readonly string[]>> = {
   run: ["What a long tail!", "All in a row.", "Like ducklings.", "Longer than me!", "A proper parade.", "Where does it end?", "A caterpillar!", "Hold on, back there!", "Mind the step.", "Like stairs for mice.", "A long, long leaf.", "Follow the leader."],
   undo: ["Back we go.", "Never happened.", "Rustle, rustle.", "I saw nothing.", "Try it another way.", "Time is a leaf.", "Rewound.", "As you were.", "Paws off, then.", "Unshuffled.", "Backwards is fun.", "Let's look again."],
   around: ["Around again.", "Same cards, new look.", "Once more round.", "Flip, flap, over.", "The pile turns over.", "Round and round.", "Hello again, you.", "Over she goes.", "From the top.", "I know these ones!", "The leaves come back.", "Another stroll."],
-  hint: ["Sniff. That one.", "How about here?", "My nose says this.", "I'd try that.", "Psst. Over there.", "Something wiggled.", "This smells right.", "Look where I look.", "Warm. Warmer!", "That one, I think.", "My nose twitched.", "Over by the moss."],
+  hint: ["Look where it glows.", "Something wiggled.", "What glows can move.", "My nose twitched.", "Which one, do you think?", "Glow, little leaves.", "You choose.", "Any of those can go.", "Where would it fit?", "What would it uncover?", "Pick, and see.", "I lit a lantern."],
+  show: ["Sniff. That one.", "How about here?", "My nose says this.", "I'd try that.", "Psst. Over there.", "This smells right.", "Look where I look.", "That one, I think.", "Like this, perhaps.", "Follow my paw.", "Paw on it.", "Here to there."],
+  tired: ["My paw is resting.", "Your eyes, this time.", "I'll watch. You choose.", "You know this forest now.", "Paws in my pockets.", "Surprise me."],
   nohint: ["Hmm. Let me think.", "My nose is quiet.", "I'm sniffing.", "Not sure yet.", "Hm. Leaves, leaves.", "Give me a sniff."],
   calm: ["Hm-hm-hmm.", "No rush.", "Listen, a cricket.", "I counted nine ants.", "The moss is soft.", "Take your time.", "A beetle said hello.", "I like it here.", "Was that an owl?", "Dew on my nose.", "I'm a round thinker.", "A leaf. Another leaf.", "The wind is asleep.", "I'll wait. I'm good at it."],
   stuck: ["This path ends here.", "The leaves are jammed.", "Nothing left to turn.", "A dead end. It happens.", "The pile went quiet.", "All the doors are shut.", "A wall of leaves.", "Hm. Roots everywhere.", "The path ran out.", "No way through here.", "That's a thicket.", "It's all knotted up."],
   lost: ["I've lost the scent here.", "The trail went cold.", "My nose finds no way on.", "I can't smell home.", "The path hides from me.", "Shall we try another way?"],
+  full: ["No room for more steps.", "My path book is full."],
+  visit: ["Something different!", "Let's visit this one.", "A change of leaves.", "This one, for a change.", "Remember this one?", "Another part of the wood."],
   won: ["All home!", "Every last one!", "The floor is clear!", "What a tidy forest!", "We did it!", "Look at that!", "Not a leaf left!", "Oh, that was good.", "Swept and sorted!", "All tucked in!", "Fifty-two, all snug!", "The moss can breathe.", "Ribbons all round!", "Home, the lot of them!"],
   daily: ["Today's is done!", "One for the calendar.", "Today, pressed.", "A leaf for today."],
   leave: ["I'll sweep these up.", "Next pile, then.", "Fresh leaves it is.", "Plenty more leaves.", "Off we go.", "Shuffle, shuffle."],
@@ -70,11 +78,15 @@ const KEEN: Readonly<Record<Moment, number>> = {
   run: 0.7,
   undo: 0.18,
   around: 0.3,
-  hint: 0.5,
+  hint: 0.6,
+  show: 0.6,
+  tired: 1,
   nohint: 1,
   calm: 1,
   stuck: 1,
   lost: 1,
+  full: 1,
+  visit: 1,
   won: 1,
   daily: 1,
   leave: 1,

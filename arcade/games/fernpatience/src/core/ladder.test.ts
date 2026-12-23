@@ -5,8 +5,9 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import pools from "./deals.json" with { type: "json" }
-import { foot, ladder, moved, nextSeed, putBack, type Rung } from "./ladder.ts"
+import { foot, ladder, moved, nextSeed, putBack, REST, type Rung } from "./ladder.ts"
 import { simpleGame } from "./players.ts"
+import { Rng } from "./rng.ts"
 import { deal } from "./rules.ts"
 import { VARIANTS, type VariantId } from "./variants.ts"
 
@@ -44,7 +45,7 @@ test("a child who always wins stands at the hardest deals within a hundred", () 
       nextSeed(v.id, "kind", rung)
       moved(v.id, "kind", rung, true)
     }
-    assert.equal(rung.at, ladder(v.id, "kind").length - 1)
+    assert.equal(rung.at, ladder(v.id).length - 1)
   }
 })
 
@@ -55,19 +56,35 @@ test("the first tricky deal is the easiest of them, the first gentle one the eas
   }
 })
 
-test("no deal comes back while there are new ones near, and then the one dealt longest ago", () => {
-  const rung = start("classic", "gentle")
-  const seen: number[] = []
-  for (let i = 0; i < 13; i++) seen.push(nextSeed("classic", "gentle", rung))
-  assert.equal(new Set(seen).size, 13)
-  assert.equal(nextSeed("classic", "gentle", rung), seen[0])
-  assert.equal(nextSeed("classic", "gentle", rung), seen[1])
+test("no deal comes back within sixty, in any patience, for a child who always wins, nearly always, or little more than half the time", () => {
+  for (const v of VARIANTS) for (const climb of ["gentle", "kind"] as const) for (const share of [1, 0.9, 0.6, 0]) {
+    const rung = start(v.id, climb)
+    const rng = new Rng(3)
+    const seen: number[] = []
+    for (let i = 0; i < 200; i++) {
+      const seed = nextSeed(v.id, climb, rung)
+      assert.ok(!seen.slice(-REST).includes(seed), `${v.name}, ${climb}, ${share}: deal ${i + 1} came back after ${seen.length - seen.lastIndexOf(seed)}`)
+      seen.push(seed)
+      moved(v.id, climb, rung, rng.next() < share)
+    }
+    if (share === 1) assert.ok(new Set(seen).size >= Math.min(200, ladder(v.id).length) * 0.9, `${v.name}, ${climb}: only ${new Set(seen).size} deals of ${ladder(v.id).length}`)
+  }
+})
+
+test("a child who goes on losing is dealt gentle deals and no others", () => {
+  for (const v of VARIANTS) {
+    const rung = start(v.id, "gentle")
+    for (let i = 0; i < 120; i++) {
+      assert.ok((pools[v.id].gentle as number[]).includes(nextSeed(v.id, "gentle", rung)), v.name)
+      moved(v.id, "gentle", rung, false)
+    }
+  }
 })
 
 test("a deal put back is the next one again", () => {
   const rung = start("three", "kind")
   nextSeed("three", "kind", rung)
   const b = nextSeed("three", "kind", rung)
-  putBack("three", "kind", rung, b)
+  putBack("three", rung, b)
   assert.equal(nextSeed("three", "kind", rung), b)
 })
