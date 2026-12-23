@@ -99,7 +99,7 @@ export async function career(options: { visits?: number; child?: keyof typeof CH
     const hill = hillAt(n.index, n.moon) as Hill
     const g = playAlone(dealt(findsItLong(s(), n.index, n.moon) ? gentler(hill.setup) : hill.setup, seed), who, seed)
     settle(g, hill.index % FOLK.length)
-    seam.finishHill(hill, daisiesFor(hill.setup, g.slips), g.slips, g)
+    seam.finishHill(hill, daisiesFor(g.setup, g.slips), g.slips, g)
     return g.turns * TURN_S
   }
   const pick = (date: string): Next => {

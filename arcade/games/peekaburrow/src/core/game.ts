@@ -37,6 +37,8 @@ export type Setup = {
   readonly versus: boolean
   /** By moonlight daisies ask for more: fewer slips are let by. */
   readonly strict?: boolean
+  /** Dealt smaller for a child finding hills long (`gentler`): more slips are let by for two daisies. */
+  readonly eased?: true
   /** The picture this hill is named for, by its place in the set: always one of those dealt. */
   readonly star?: number
 }

@@ -3,6 +3,7 @@ import { test } from "node:test"
 
 import { SCORE } from "../../../../parts/music/scores/peekaburrow.ts"
 import { WORLDS } from "../core/hills.ts"
+import { WAYS } from "../core/ways.ts"
 import { FOLK, SETS, sizeOf } from "../core/pictures.ts"
 import type { Mood, MoodState } from "./mood.ts"
 import { type Band, Sound } from "./sound.ts"
@@ -38,7 +39,7 @@ function listening() {
 }
 const mood = (state: MoodState, more: Partial<Mood> = {}): Mood => ({ state, world: "meadow", night: false, full: 0, run: 0, ...more })
 
-test("every mood is a state of the score; the eight worlds have four grounds, two to each", () => {
+test("every mood is a state of the score; the eight worlds have a ground each, and moonlight one more", () => {
   const { sound, told } = listening()
   for (const s of ["title", "shelf", "calm", "last", "danger", "friend", "party", "problem", "moment", "end"] as const) sound.tell(mood(s))
   assert.deepEqual(told, ["start title", "to shelf", "to down", "to friend", "to party", "to problem", "to shelf", "to title"])
@@ -48,7 +49,7 @@ test("every mood is a state of the score; the eight worlds have four grounds, tw
     return w.told[0]
   })
   assert.equal(grounds.length, 8)
-  for (const g of new Set(grounds)) assert.equal(grounds.filter((x) => x === g).length, 2, g)
+  assert.equal(new Set([...grounds, "start night"]).size, 9)
   const night = listening()
   night.sound.tell(mood("calm", { world: "ridge", night: true }))
   assert.deepEqual(night.told, ["start night"])
@@ -90,9 +91,21 @@ test("whoever looks out sounds the same behind both doors, and no two of a set a
 test("every action has its sound in the score", () => {
   const { sound, told } = listening()
   const pic = { set: "tea", i: 4, tone: 0 } as const
-  for (const act of [() => sound.knock(1), () => sound.knock(0, true), () => sound.nudge(), () => sound.shut(), () => sound.voice(3), () => sound.match(9, 4), () => sound.hop(), () => sound.miss(1), () => sound.miss(0, true), () => sound.puff(), () => sound.light(2), () => sound.walk(), () => sound.wind(), () => sound.yawn(), () => sound.dim(), () => sound.cheer(0, 3, pic), () => sound.cheer(3, 3, null), () => sound.daisy(2), () => sound.gold(), () => sound.win(), () => sound.rest(), () => sound.good(), () => sound.soft(), () => sound.lookOut(pic, 0.4), () => sound.hello(), () => sound.click(), () => sound.step()]) {
+  for (const act of [() => sound.knock(1), () => sound.knock(0, true), () => sound.nudge(), () => sound.shut(), () => sound.voice(3), () => sound.match(9, 4), () => sound.miss(1), () => sound.miss(0, true), () => sound.puff(), () => sound.light(2), () => sound.walk(), () => sound.wind(), () => sound.yawn(), () => sound.dim(), () => sound.cheer(0, 3, pic), () => sound.cheer(3, 3, null), () => sound.daisy(2), () => sound.gold(), () => sound.win(), () => sound.rest(), () => sound.good(), () => sound.soft(), () => sound.lookOut(pic, 0.4), () => sound.hello(), () => sound.click(), () => sound.step()]) {
     told.length = 0
     act()
     assert.ok(told.length > 0)
   }
+})
+
+test("each way of going home is heard: a sound for each path, and what rings, drums or roars does so", () => {
+  const { sound, told } = listening()
+  const heard = (way: (typeof WAYS)[number]) => {
+    told.length = 0
+    sound.home(way)
+    return (told[0] as string).split(" ")[0] as string
+  }
+  const plain = new Map(WAYS.filter((w) => !["bell", "drum", "rocket"].includes(w.prop ?? "")).map((w) => [w.path, heard(w)]))
+  assert.equal(new Set(plain.values()).size, 7)
+  assert.equal(new Set(WAYS.map(heard)).size, 10)
 })
