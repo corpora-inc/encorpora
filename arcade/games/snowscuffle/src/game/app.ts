@@ -292,7 +292,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const HIGH: Readonly<Record<RivalId, number>> = { hare: 27, badger: 18, heron: 23, mole: 13, owl: 18.6, fox: 19.4, moose: 24, hob: 31 }
 
   /** Where the fort stands in a round: whole in the frame, clear of the child, and of a friend on this side. */
-  const fortAt = (c: Scene) => ({ x: c.ally ? 27 : 14, y: 27, k: 0.4 })
+  const fortAt = (c: Scene) => ({ x: c.ally ? 24 : 14, y: 27, k: 0.4 })
   function drawRound(s: Scuffle, c: Scene): void {
     const light = lightOf(yard, c.dusk)
     const big = drawnAt(view.k)
@@ -300,9 +300,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     // The fort stands on a hill of its own behind, small: the child is what is looked for here.
     const f = fortAt(c)
     if (seam.save.fort.length > 0) {
+      const top = f.x + ((FORT.left + FORT.right) / 2) * f.k
       g.beginPath()
-      g.ellipse(px(f.x + ((FORT.left + FORT.right) / 2) * f.k), py(f.y - 9), view.k * 13, view.k * 10, 0, 0, 7)
-      g.fillStyle = light.snow
+      g.moveTo(px(top - 26), py(-1))
+      g.bezierCurveTo(px(top - 14), py(0), px(top - 15), py(f.y + 0.5), px(top - 8), py(f.y + 0.5))
+      g.lineTo(px(top + 8), py(f.y + 0.5))
+      g.bezierCurveTo(px(top + 14), py(f.y + 0.5), px(top + 11), py(0), px(top + 19), py(-1))
+      g.closePath()
+      g.fillStyle = light.mid
       g.fill()
       g.strokeStyle = light.side
       g.lineWidth = view.k * 0.5

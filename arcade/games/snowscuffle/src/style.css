@@ -454,6 +454,42 @@ body {
 .short .sheet-card.menu > button {
   grid-column: 2;
 }
+/* A card on a phone on its side: the words have their room and the buttons theirs, in the widest letters there are. */
+@media (max-width: 700px) {
+  .short .screen.result .card {
+    width: 100%;
+    max-width: 552px;
+  }
+  .short .screen.result .card-main {
+    flex: 1 1 0;
+  }
+  .short .screen.result .card-title {
+    max-width: 100%;
+  }
+  .short .screen.result .card-side {
+    flex: 0 0 196px;
+  }
+  .short .screen.result .offer {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 6px 10px;
+    gap: 6px;
+    font-size: 15px;
+  }
+  .short .screen.result .offer canvas {
+    --s: 22px;
+  }
+}
+/* The next yard's name, on a small phone either way up: two lines, and room round them. */
+@media (max-width: 350px), (max-width: 700px) and (max-height: 459px) {
+  .screen.result .card-actions .primary {
+    padding: 6px 14px;
+    font-size: 16px;
+    line-height: 1.05;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
 /* What is to be built, beside what is new. */
 @media (max-height: 330px) {
   .short .screen.result .card-main:has(.build) {
@@ -471,8 +507,11 @@ body {
   .short .screen.result .build-row {
     gap: 6px;
   }
+  .short .screen.result .card:has(.build) .card-side {
+    flex-basis: 172px;
+  }
   .short .screen.result .card-actions {
-    max-width: 176px;
+    max-width: 172px;
   }
 }
 .how-panel {
