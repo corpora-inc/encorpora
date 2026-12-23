@@ -3,9 +3,9 @@
 // seed; the picture and the time belong to the view.
 //
 // What is counted is a *slip*: opening a wrong door when a door you, or your
-// friend, had already opened held the one you wanted; or going round doors
-// already looked behind, a second turn running. Looking somewhere new is never
-// a slip, so luck does not decide the daisies. A glimpse (the good morning at
+// friend, had already opened held the one you wanted; or opening the very same
+// doors together that were seen not to match, after the first time. Looking somewhere new is never a
+// slip, so luck does not decide the daisies. A glimpse (the good morning at
 // the start, Nod's yawn, a gust) does not count as having looked.
 
 import { choose, type Near, type Pic, type SetId } from "./pictures.ts"
@@ -53,8 +53,12 @@ export type Turned = {
   /** Every door of this turn, in the order opened. */
   readonly cards: readonly number[]
   readonly slip: boolean
-  /** A miss that opened no door not looked behind before. */
-  readonly again: boolean
+  /**
+   * A miss alone that opened only doors met before, whose match is behind one
+   * not met yet: so a new door is the way on. `same`: these very doors were
+   * opened together before; `met`: each was, but not together.
+   */
+  readonly again: "same" | "met" | null
   readonly stirs: readonly Stir[]
   readonly over: Over | null
   /** Whose turn it is now. */
@@ -84,7 +88,8 @@ export type GameData = {
   /** Every door was shown again, on coming back. */
   looked?: boolean
   winds?: number
-  round?: number
+  parted?: number[]
+  told?: number
   /** Which card the child last saw at each cell, where a trade of places was not yet shown. */
   shown?: number[]
 }
@@ -103,8 +108,13 @@ export function readGame(v: unknown): GameData | null {
 
 /** Matches Nod sleeps through before he can be woken again. */
 export const NAP = 4
-/** Turns running round doors already looked behind before one costs a petal: the first is only told. */
+/** So many misses back, the same doors are the same doors; before that, anyone may have forgotten. */
+export const PARTED = 40
+/** Times on a hill the same doors may be opened together again before it costs a petal: the first is only told. */
 export const GRACE = 1
+/** Doors opened together, as one number, in whatever order. */
+const together = (cards: readonly number[]) => [...cards].sort((a, b) => a - b).reduce((n, c) => n * 64 + c + 1, 0)
+const apart = (key: number): number[] => (key <= 0 ? [] : [...apart(Math.floor((key - 1) / 64)), (key - 1) % 64])
 
 export class Game {
   readonly setup: Setup
@@ -141,8 +151,10 @@ export class Game {
   over: Over | null = null
   /** Whether this turn has opened a door not looked behind before. */
   private fresh = false
-  /** Turns running that opened nothing new. */
-  round = 0
+  /** The doors of the last misses, each a turn's together, the latest last. */
+  private parted: number[] = []
+  /** Times the same doors were opened together again. */
+  told = 0
   /** Kind gusts so far: the wind has shown a whole pair. */
   winds = 0
   private readonly rng: Rng
@@ -205,7 +217,7 @@ export class Game {
     this.seen[card] = true
     const cards = [...this.open]
     if (wanted === null || (this.mateOf[card] === wanted && cards.length < this.setup.group)) {
-      return { card, pic, by, kind: "more", cards, slip: false, again: false, stirs: [], over: null, turn: this.turn }
+      return { card, pic, by, kind: "more", cards, slip: false, again: null, stirs: [], over: null, turn: this.turn }
     }
     this.open = []
     this.turns += 1
@@ -214,21 +226,23 @@ export class Game {
       this.scores[by] += 1
       this.streak += 1
       this.dry = 0
-      this.round = 0
       if (by === 0 && this.helped > 0) this.helped -= 1
       this.held = []
       this.bestStreak = Math.max(this.bestStreak, by === 0 ? this.streak : 0)
       if (this.naps > 0) this.naps -= 1
       if (this.left === 0) this.over = "done"
-      return { card, pic, by, kind: "match", cards, slip: false, again: false, stirs: this.stir(cards), over: this.over, turn: this.turn }
+      return { card, pic, by, kind: "match", cards, slip: false, again: null, stirs: this.stir(cards), over: this.over, turn: this.turn }
     }
     this.streak = 0
     this.dry += 1
-    // Round the same doors again teaches nothing, and the wind comes all the same: so it is a slip too, after the first time.
+    // The same doors together again teach nothing, and the wind comes all the same: so that is a slip too.
     // Not on a walk or with a friend, where no wind blows a pair open and nothing comes of it.
-    const again = by === 0 && !this.fresh && !this.setup.versus
-    this.round = again ? this.round + 1 : 0
-    const slip = by === 0 && (known || (this.round > GRACE && this.lanterns === null))
+    const key = together(cards)
+    const same = this.parted.includes(key)
+    this.parted = [...this.parted.filter((k) => k !== key), key].slice(-PARTED)
+    const again = by === 1 || this.setup.versus || this.fresh || known ? null : same ? "same" : "met"
+    if (again === "same") this.told += 1
+    const slip = by === 0 && (known || (again === "same" && this.told > GRACE && this.lanterns === null))
     if (slip) {
       this.slips += 1
       if (this.lanterns !== null) {
@@ -257,6 +271,8 @@ export class Game {
           this.at[c] = cell
           this.cardAt[cell] = c
         })
+        // Other faces behind those doors now.
+        this.parted = this.parted.filter((k) => !apart(k).some((c) => ring.includes(c)))
         out.push({ kind: "swap", cards: ring })
       }
     }
@@ -325,14 +341,16 @@ export class Game {
       woken: this.woken,
       looked: this.looked,
       winds: this.winds,
-      round: this.round,
+      parted: [...this.parted],
+      told: this.told,
     }
   }
 
   /** Another day, or another game since: what was seen then is not held against anyone now. */
   forget(): void {
     this.seen.fill(false)
-    this.round = 0
+    this.parted = []
+    this.told = 0
   }
 
   /** Put a kept game back. False, and nothing changed, if it does not fit this hill. */
@@ -371,7 +389,9 @@ export class Game {
     this.woken = int(d["woken"])
     this.looked = d["looked"] === true
     this.winds = int(d["winds"])
-    this.round = int(d["round"])
+    const parted = d["parted"]
+    this.parted = Array.isArray(parted) ? parted.filter((k): k is number => Number.isInteger(k) && k > 0).slice(-PARTED) : []
+    this.told = int(d["told"])
     this.rng.state = int(d["rng"]) >>> 0
     this.open = []
     this.over = null

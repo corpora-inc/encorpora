@@ -4,22 +4,25 @@
 
 import type { Mind as Way, Play } from "../../../../parts/children/index.ts"
 import { type Rng, stream } from "../../../../parts/rng/index.ts"
-import { Game, type Setup } from "./game.ts"
+import { Game, type Setup, type Turned } from "./game.ts"
 import { daisiesFor } from "./hills.ts"
 import { Mind, type Traits } from "./mind.ts"
 
 /** A hill alone. `careful`: how the thinking child remembers. `asks`: Nod is woken as a door is opened, whenever he can be. */
-export function hillPlay(setup: Setup, seed: number, careful: Traits, asks = false): Play<number> & { readonly game: Game } {
+export function hillPlay(setup: Setup, seed: number, careful: Traits, asks = false): Play<number> & { readonly game: Game; readonly last: () => Turned | null } {
   const game = new Game(setup)
   const mind = new Mind(careful, seed)
   const nod = stream(seed, "nod")
+  let last: Turned | null = null
   return {
     game,
+    last: () => last,
     // In the order the arrows come to them: by place, not by picture.
     moves: () => (game.over ? [] : game.closed().sort((a, b) => (game.at[a] as number) - (game.at[b] as number))),
     play: (card) => {
       const t = game.openDoor(card)
       if (!t) throw new Error("a door that cannot open")
+      last = t
       mind.saw(card)
       for (const s of t.stirs) {
         if (s.kind === "swap") mind.stirred(s.cards)
@@ -64,4 +67,18 @@ export const TRICKS: Readonly<Record<string, (rng: Rng) => Way<number>>> = {
       return (game.open.length === 0 ? can[0] : can[i++ % can.length]) as number
     })
   },
+  // The same two, until Nod says so (or a petal falls): then a new one beside the first.
+  "a new one when told": () => {
+    let second = 0
+    return taking((p) => {
+      const { game, last } = p as ReturnType<typeof hillPlay>
+      const can = p.moves()
+      if (game.open.length > 0) return (can.includes(second) ? second : can[0]) as number
+      const t = last()
+      if (t?.kind === "miss" && (t.again !== null || t.slip)) second = can.find((c, i) => i > 0 && !game.seen[c]) ?? (can[1] as number)
+      return can.find((c) => c !== second) as number
+    })
+  },
+  // Never beyond the first few doors: the wind does the rest.
+  "a few doors": (rng) => taking((p) => rng.pick(p.moves().slice(0, 5))),
 }

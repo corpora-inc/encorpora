@@ -32,7 +32,7 @@ import { bookCount, bookFound, bookHas, bookTotal, familiesIn, findsItLong, frie
 import { type Item, progressOf, type Shelf } from "../wardrobe.ts"
 import { Fx, type Welcome } from "./fx.ts"
 import { cellCenter, layoutFor, titleLayout } from "./layout.ts"
-import { ALL_LINES, type FriendMoment, Lines, type Moment } from "./lines.ts"
+import { afterMiss, ALL_LINES, type FriendMoment, Lines, type Moment } from "./lines.ts"
 import { moodOf } from "./mood.ts"
 import { CHEER_WAIT, MISS_S, PlayView } from "./play.ts"
 import { drawDoor, flower, paintHill, paletteOf, type Scheme } from "./scene.ts"
@@ -594,9 +594,9 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         if (t.slip) {
           if (game.lanterns !== null) sound.puff()
           tell(game, t.card)
-          nodSays(t.again ? "again" : "slip", t.again ? 1 : 0.7)
-        } else if (t.again) nodSays("again")
-        else nodSays("near", 0.35)
+        }
+        const say = afterMiss(t)
+        nodSays(say, { same: 1, met: 0.5, slip: 0.7, near: 0.35 }[say])
         friendSays("missYou", 0.4)
       } else {
         friendSays("miss", 0.6)
