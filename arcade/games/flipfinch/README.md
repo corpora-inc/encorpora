@@ -39,9 +39,18 @@ nowhere to land is passed over, and a picture on the tower shows it.
   birds three ways at once, keeping a nest, coming from behind. Many come in a
   match that is lost. Found five times, a feather is gold. Each is a small
   picture of its deed (`src/game/deeds.ts`), there before it is found.
-- **Help**: taking back is free. A hint teaches and does not play: it shows a
-  sound place, the next after the best; two or three in a match, none for the
-  last third.
+- **Help**: a hint lights the good places, up to three, and the child picks. It
+  is counted to the end of the match, so no place it lights gives a won match
+  away. One in a small tower; two in a large one, for its last ten places. Two
+  take-backs are free; a third, or a hint, costs the egg for no help.
+- **Riddles** (`RIDDLES` in `src/core/board.ts`): every ninth match, from the
+  twenty-eighth, is a tower with a few places left, where one landing wins and
+  no other does. Sixteen, each in another tower; the Towers page keeps them.
+- **Voices** (`src/game/voices.ts`): each bird has a dozen lines of its own for
+  each thing it says, each kind once in a match, and none comes back within a
+  dozen matches with it.
+- **After a match that was not won** the card says one true thing the child did,
+  with the tower as it stood (`src/core/told.ts`).
 - **Looks**: nine finches, eight towers, eight skies. All are earned by play;
   points buy one sooner, and a basket (a problem solved) gives the next.
 
@@ -115,16 +124,40 @@ row, and one takes every hint and then only taps. Held by
 
 | Match | Taps | Holds Enter | Sweeps | Takes hints | Careless | Careful |
 |---|---|---|---|---|---|---|
-| Pud, Windowsill | 74%, 2.0 | 74%, 1.9 | 67%, 1.8 | 55%, 0.8 | 88%, 2.5 | 97%, 2.9 |
-| Pud, Four Nests | 61%, 1.5 | 80%, 2.1 | 65%, 1.7 | 56%, 0.8 | 82%, 2.2 | 93%, 2.5 |
-| Crumb, Courtyard | 32%, 0.8 | 34%, 0.8 | 29%, 0.7 | 36%, 0.5 | 82%, 2.2 | 100%, 3.0 |
-| Wicket, Courtyard | 9%, 0.2 | 21%, 0.5 | 8%, 0.2 | 9%, 0.1 | 56%, 1.4 | 98%, 2.8 |
-| Soot, Courtyard, eased by 6 | 12%, 0.3 | 17%, 0.4 | 21%, 0.5 | 22%, 0.3 | 59%, 1.6 | 93%, 2.7 |
+| Pud, Windowsill | 74%, 2.0 | 74%, 1.9 | 67%, 1.8 | 88%, 1.7 | 88%, 2.5 | 97%, 2.9 |
+| Pud, Four Nests | 61%, 1.5 | 80%, 2.1 | 65%, 1.7 | 78%, 1.3 | 82%, 2.2 | 93%, 2.5 |
+| Crumb, Courtyard | 32%, 0.8 | 34%, 0.8 | 29%, 0.7 | 49%, 0.7 | 82%, 2.2 | 100%, 3.0 |
+| Wicket, Courtyard | 9%, 0.2 | 21%, 0.5 | 8%, 0.2 | 15%, 0.2 | 56%, 1.4 | 98%, 2.8 |
+| Soot, Courtyard, eased by 6 | 12%, 0.3 | 17%, 0.4 | 21%, 0.5 | 24%, 0.4 | 59%, 1.6 | 93%, 2.7 |
 
 Pud is easy for anyone, on purpose: against Pud thinking shows in the eggs.
 
-**With every hint there is**, played as shown, a mindless child wins 3 of the
-52 stops at the first try, and a careless one 9.
+**Does a hint help?** (`node tools/hints.ts 200`.) Each tower with the first bird
+met there: wins in a hundred alone, and with every hint, choosing among the
+places it lights. The same 200 matches both ways.
+
+| Tower | Bird | Taps | Careless | Middle | Careful |
+|---|---|---|---|---|---|
+| Windowsill | Pud | 74 → 87 | 82 → 92 | 94 → 95 | 98 → 98 |
+| Cradle | Pud | 57 → 70 | 73 → 71 | 91 → 91 | 91 → 92 |
+| Kite | Crumb | 28 → 46 | 31 → 43 | 67 → 76 | 77 → 85 |
+| Courtyard | Pud | 73 → 83 | 82 → 88 | 99 → 99 | 100 → 100 |
+| Four Nests | Pud | 60 → 74 | 73 → 80 | 91 → 89 | 93 → 94 |
+| Two Doors | Wicket | 25 → 34 | 19 → 30 | 63 → 71 | 89 → 91 |
+| Long Stair | Crumb | 28 → 52 | 38 → 52 | 89 → 94 | 98 → 98 |
+| Star | Wicket | 10 → 21 | 10 → 22 | 59 → 71 | 88 → 89 |
+| Great Tower | Pud | 71 → 83 | 79 → 84 | 97 → 96 | 100 → 100 |
+| Rose Window | Wicket | 6 → 12 | 9 → 12 | 67 → 73 | 99 → 99 |
+| New Tower | Crumb | 31 → 54 | 42 → 55 | 86 → 89 | 95 → 98 |
+| Hourglass | Tansy | 6 → 18 | 14 → 25 | 36 → 51 | 70 → 73 |
+| Two Towers | Bossun | 12 → 23 | 19 → 27 | 28 → 39 | 41 → 59 |
+| Crown | Tansy | 3 → 7 | 4 → 8 | 23 → 28 | 53 → 59 |
+| Full House | Rosehip | 6 → 12 | 11 → 16 | 19 → 30 | 47 → 56 |
+
+The three that fall here by one or two were played again on fresh matches, and
+rose: Cradle, careless, 68 to 75 (1,500 matches); Four Nests, middle, 87 to 89
+(1,500); Great Tower, middle, 94 to 96 (500). Small and large towers are held by
+`src/core/hint.test.ts`, which counts positions to their end.
 
 ## What is new, and when
 
@@ -134,63 +167,66 @@ stops won and gold feathers are counted but are not called new.
 
 **A mindless child, 50 visits.**
 
-| Session | bird | garden | stop | feather | gold | look | won | New since |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 4 | 2 | 9 | 0 | 3 | 2 | 11 |
-| 5 | 3 | 5 | 7 | 16 | 6 | 8 | 7 | 14 |
-| 10 | 4 | 7 | 11 | 16 | 10 | 13 | 11 | 8 |
-| 20 | 5 | 7 | 12 | 16 | 11 | 14 | 12 | 2 |
-| 50 | 6 | 10 | 22 | 19 | 14 | 22 | 22 | 15 |
+| Session | bird | garden | riddle | stop | feather | gold | look | won | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 4 | 0 | 2 | 9 | 0 | 3 | 2 | 11 |
+| 5 | 3 | 5 | 0 | 7 | 16 | 6 | 8 | 7 | 14 |
+| 10 | 5 | 7 | 1 | 12 | 17 | 10 | 13 | 12 | 11 |
+| 20 | 5 | 7 | 4 | 13 | 17 | 11 | 14 | 14 | 4 |
+| 50 | 5 | 9 | 14 | 17 | 19 | 14 | 21 | 23 | 21 |
 
-The longest wait for something new: 8 sessions.
+The longest wait for something new: 2 sessions.
 
 **A careless child, 50 visits.**
 
-| Session | bird | garden | stop | feather | gold | look | won | New since |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 4 | 2 | 7 | 0 | 3 | 2 | 9 |
-| 5 | 3 | 5 | 6 | 14 | 6 | 8 | 6 | 14 |
-| 10 | 5 | 8 | 14 | 16 | 10 | 13 | 14 | 12 |
-| 20 | 6 | 11 | 23 | 18 | 12 | 17 | 23 | 10 |
-| 50 | 8 | 14 | 40 | 19 | 17 | 24 | 40 | 13 |
+| Session | bird | garden | riddle | stop | feather | gold | look | won | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 4 | 0 | 2 | 7 | 0 | 3 | 2 | 9 |
+| 5 | 3 | 5 | 0 | 6 | 14 | 6 | 8 | 6 | 14 |
+| 10 | 5 | 7 | 1 | 12 | 16 | 9 | 13 | 12 | 12 |
+| 20 | 6 | 10 | 4 | 20 | 18 | 12 | 17 | 21 | 13 |
+| 50 | 8 | 14 | 14 | 37 | 18 | 14 | 23 | 41 | 22 |
 
-The longest wait for something new: 5 sessions.
+The longest wait for something new: 2 sessions.
 
-**A middle child, 120 visits.**
+**A middle child, 180 visits.**
 
-| Session | bird | garden | stop | feather | gold | look | won | New since |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 4 | 2 | 12 | 0 | 3 | 2 | 14 |
-| 5 | 4 | 6 | 9 | 16 | 9 | 8 | 9 | 13 |
-| 10 | 6 | 9 | 18 | 18 | 12 | 16 | 18 | 15 |
-| 20 | 7 | 13 | 29 | 18 | 15 | 18 | 29 | 7 |
-| 50 | 8 | 18 | 52 | 19 | 17 | 24 | 68 | 13 |
-| 100 | 8 | 26 | 52 | 20 | 19 | 25 | 135 | 10 |
+| Session | bird | garden | riddle | stop | feather | gold | look | won | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 4 | 0 | 2 | 12 | 0 | 3 | 2 | 14 |
+| 5 | 4 | 6 | 0 | 9 | 16 | 9 | 8 | 9 | 13 |
+| 10 | 5 | 9 | 1 | 17 | 18 | 13 | 15 | 17 | 14 |
+| 20 | 7 | 13 | 4 | 29 | 18 | 14 | 18 | 31 | 12 |
+| 50 | 8 | 17 | 14 | 52 | 19 | 18 | 24 | 67 | 22 |
+| 100 | 8 | 23 | 16 | 52 | 19 | 18 | 25 | 130 | 9 |
 
-The longest wait for something new: 16 sessions.
+The longest wait for something new: 62 sessions.
 
 **A careful child, 50 visits.**
 
-| Session | bird | garden | stop | feather | gold | look | won | New since |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 4 | 2 | 9 | 0 | 3 | 2 | 11 |
-| 5 | 5 | 7 | 12 | 17 | 10 | 8 | 12 | 19 |
-| 10 | 6 | 10 | 22 | 19 | 14 | 16 | 22 | 14 |
-| 20 | 7 | 14 | 34 | 19 | 16 | 18 | 34 | 7 |
-| 50 | 8 | 19 | 52 | 19 | 19 | 24 | 79 | 12 |
+| Session | bird | garden | riddle | stop | feather | gold | look | won | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 4 | 0 | 2 | 9 | 0 | 3 | 2 | 11 |
+| 5 | 5 | 7 | 0 | 12 | 17 | 10 | 8 | 12 | 19 |
+| 10 | 6 | 10 | 1 | 22 | 19 | 14 | 16 | 23 | 15 |
+| 20 | 7 | 14 | 4 | 34 | 19 | 15 | 18 | 37 | 10 |
+| 50 | 8 | 17 | 14 | 52 | 20 | 18 | 24 | 75 | 21 |
 
-The longest wait for something new: 5 sessions.
+The longest wait for something new: 2 sessions.
 
 `node tools/career.ts --many`, eight careers of each child, fifty visits:
 
 ```
-mindless: stops won 22 17 25 25 26 23 20 23; longest wait 8; faults: none
-careless: stops won 40 42 35 42 33 41 44 39; longest wait 5; faults: none
-middle: stops won 52 52 52 52 52 52 52 52; longest wait 5; faults: none
-careful: stops won 52 52 52 52 52 52 52 52; longest wait 6; faults: none
+mindless: stops won 17 22 22 26 24 22 18 20; longest wait 2; faults: none
+careless: stops won 37 34 36 36 35 35 36 37; longest wait 2; faults: none
+middle: stops won 52 52 52 52 52 52 52 52; longest wait 2; faults: none
+careful: stops won 52 52 52 52 52 52 52 52; longest wait 2; faults: none
 ```
 
+Without looks, counting only birds, towers, riddles and feathers, the longest wait
+in six careers of sixty visits was four.
+
 Past the end of the tour a new tower opens every eighth win out there, about
-every six visits. For the middle child above the last one opens about visit
-104; after that nothing new comes, to the last visit simulated: the towers
+every six visits. For the middle child above the last one opens at visit
+118; after that nothing new comes, to the last visit simulated: the towers
 made from a seed go on, and they are what there is.
