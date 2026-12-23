@@ -18,7 +18,7 @@ A game is on the web when its `game.json` says `"public": true` ([the kit](../..
 
 ## One build, two hosts
 
-A signed-out visitor plays the file a child's arcade plays (`/api/arcade/<id>/<hash>/index.html`), in the same frame, under the same policy, with the kit's own session and AMP's own bar. Only the host differs (`GamePlayer.tsx` beside `features/games/GameScreen.tsx`): no bank, so no prices, awards or problems; saves in the browser; time from the day's free play. The avatar maker is the studio's stage and shelf (`features/avatar/StudioParts.tsx`) with every piece there to try. A landscape game is turned on an upright phone as [the arcade](rewards.md#games) turns it.
+A signed-out visitor plays the file a child's arcade plays (`/api/arcade/<id>/<hash>/index.html`), in the same frame, under the same policy, with the kit's own session and AMP's own bar. Only the host differs (`GamePlayer.tsx` beside `features/games/GameScreen.tsx`): no bank, so no prices, awards or problems; saves in the browser; time from the day's free play. The avatar maker is the studio's stage and shelf (`features/avatar/StudioParts.tsx`) with every piece there to try. A landscape game is turned on an upright phone as [the arcade](rewards.md#games) turns it: the bar and the game, and nothing that speaks to the grown-up ([the asks](#the-ladder)).
 
 ## The ladder
 
@@ -39,7 +39,7 @@ What asks, and when, by seconds of play in the day, is one table: `src/public-ar
 
 **The stop** is the one a child's arcade makes when time runs out. A round that is open gets `lastRoundSeconds` (20) to end, the bar says "Last round", and then the kit's `time-up` ends play; the game ends its round and saves. A long round is cut off. The last screen covers the game 2.5 seconds later. For the rest of the day no game loads: Play opens the last screen.
 
-An ask speaks to the grown-up, and always leaves a way on without an account. A browser already signed in to AMP gets no line and no pause, and its last ask leads to practice. A student's device is offered no way in, and no link to plans: there an adult has said, in AMP, whether games open.
+An ask speaks to the grown-up, and always leaves a way on without an account. It leads to upright pages, so it reads the way the device is held: it is over the whole player, the bar too, and beside the screen that a landscape game's page turns on an upright phone, never inside it (`Ask.tsx`, `.over` in `PublicArcade.module.css`). On an upright phone it is an upright dialog over the turned game; held sideways, a wide one. While it is up, the bar and the game under it are out of reach (`inert`). `npm run test:public-arcade-ui` measures this on every landscape game, and on an upright one presented as landscape (`--only upright` for that part alone). A browser already signed in to AMP gets no line and no pause, and its last ask leads to practice. A student's device is offered no way in, and no link to plans: there an adult has said, in AMP, whether games open.
 
 Only play counts: loading, a pause, an ask and 2 minutes with no touch do not. It is kept in the browser, so clearing the browser starts it again. That is accepted: a lock would need an identifier, which these pages may not keep ([below](#what-the-law-requires)).
 

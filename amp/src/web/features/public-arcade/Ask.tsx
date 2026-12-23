@@ -5,7 +5,6 @@ import type { Ask as AskKind } from "../../../public-arcade/contracts";
 import { FROM_GAMES } from "../../lib/clean-arrival";
 import { Button, buttonClass } from "../../ui/Button";
 import { scrimRef } from "../../ui/scrim";
-import game from "../games/Game.module.css";
 import styles from "./PublicArcade.module.css";
 import { signingUp, wayHref } from "./ways";
 
@@ -19,6 +18,12 @@ export const signedInHere = () =>
  * to the grown-up, the way into AMP, and always a way on without it. In a
  * game it is put up between rounds, or when the free play is over
  * (GamePlayer.tsx). The last one has every way on (asks.ts `LIMIT_WAYS`).
+ *
+ * It is for the grown-up and leads to upright pages, so it reads the way the
+ * device is held: its player renders it beside the screen (the bar and the
+ * stage, which a landscape game's page turns on an upright phone:
+ * features/games/Game.module.css), never inside it, over the whole player,
+ * and puts that screen out of reach (`inert`) while it is up.
  *
  * `earns`: whether an account made now earns play with right answers
  * (public-arcade/contracts.ts `PublicShelf`); never promised when it does not.
@@ -82,10 +87,11 @@ export function Ask({
     </Button>
   );
   return (
-    <div className={game.held} data-scrim="" ref={scrimRef}>
+    <div className={styles.over} data-scrim="" ref={scrimRef}>
       <div
         className={styles.ask}
         role="dialog"
+        aria-modal="true"
         aria-labelledby={titleId}
         data-arcade-ask={counted}
       >

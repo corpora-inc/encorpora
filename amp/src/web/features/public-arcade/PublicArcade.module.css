@@ -3,7 +3,23 @@
    (features/games/Game.module.css); the stage and the shelf the studio's
    (features/avatar/Studio.module.css). */
 
-/* Fits a phone held sideways (a game's stage is about 300 px tall there). */
+/* An ask's layer (Ask.tsx): over the whole player, the bar too, and beside
+   the screen that a landscape game's page turns on an upright phone
+   (Game.module.css), never inside it. So an ask reads the way the device is
+   held, and its box is the device's: inside the device's own insets, not
+   the turned screen's. */
+.over {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  --scrim-blur: 8px;
+}
+/* Fits a phone held sideways (360 px tall), and a small one upright. */
 .ask {
   box-sizing: border-box;
   width: min(var(--page-narrow), calc(100% - 2 * var(--space-4)));
@@ -20,6 +36,8 @@
   font-family: var(--font-display);
   font-size: var(--text-heading-3);
   line-height: 1.2;
+  /* Two lines, where it takes two, share the words: no last word alone. */
+  text-wrap: balance;
 }
 .ask p {
   margin: var(--space-2) 0 0;
@@ -63,6 +81,29 @@
   place-items: center;
   min-height: var(--target-min);
   text-align: center;
+}
+/* A phone upright: less at the ask's sides, and each column of the other
+   ways as wide as its own words, so none takes two lines at 360 px. */
+@media (max-width: 400px) {
+  .ask {
+    padding-inline: var(--space-4);
+  }
+  .more {
+    grid-template-columns: repeat(2, auto);
+    justify-content: space-between;
+    column-gap: var(--space-2);
+  }
+}
+/* The shortest phone held sideways (320 px tall): closer to the screen's
+   edges and its own, so the last screen is whole without scrolling. */
+@media (max-height: 340px) {
+  .ask {
+    max-height: calc(100% - 2 * var(--space-2));
+    padding-block: var(--space-3);
+  }
+  .ways {
+    margin-top: var(--space-3);
+  }
 }
 
 /* A game's bar with its line to the grown-up. On a phone the line has a row

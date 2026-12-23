@@ -66,7 +66,8 @@ type AskNow = { kind: "halfway"; left: number } | { kind: "limit" } | null;
  * for the grown-up; one ask pauses play, between rounds; and when the time is
  * gone the kit ends play as it does for a child whose time runs out: an open
  * round gets its last seconds, then `time-up`, on which a game ends its round
- * and saves.
+ * and saves. An ask is the page's own, beside the screen a landscape game's
+ * page turns and never inside it (Ask.tsx).
  */
 export function GamePlayer({
   manifest,
@@ -254,7 +255,7 @@ export function GamePlayer({
       data-phase={spent ? "spent" : phase}
       data-orientation={manifest.orientation}
     >
-      <div className={game.screen} data-game-screen>
+      <div className={game.screen} data-game-screen inert={ask !== null}>
         <div
           className={`${game.bar} ${member ? "" : styles.askingBar}`}
           role="group"
@@ -349,29 +350,29 @@ export function GamePlayer({
               </Button>
             </div>
           ) : null}
-          {ask?.kind === "halfway" ? (
-            <Ask
-              page={id}
-              kind="halfway"
-              title={minutesLeft(ask.left)}
-              earns={earns ? "right answers in math earn more" : null}
-              on="Keep playing"
-              onOn={playOn}
-            />
-          ) : null}
-          {ask?.kind === "limit" ? (
-            <Ask
-              page={id}
-              kind="limit"
-              title="Great playing! That’s all for today."
-              earns={earns ? "right answers in math earn more play" : null}
-              after="The games are back tomorrow."
-              on="Done"
-              onOn={onClose}
-            />
-          ) : null}
         </div>
       </div>
+      {ask?.kind === "halfway" ? (
+        <Ask
+          page={id}
+          kind="halfway"
+          title={minutesLeft(ask.left)}
+          earns={earns ? "right answers in math earn more" : null}
+          on="Keep playing"
+          onOn={playOn}
+        />
+      ) : null}
+      {ask?.kind === "limit" ? (
+        <Ask
+          page={id}
+          kind="limit"
+          title="Great playing! That’s all for today."
+          earns={earns ? "right answers in math earn more play" : null}
+          after="The games are back tomorrow."
+          on="Done"
+          onOn={onClose}
+        />
+      ) : null}
     </div>
   );
 }
