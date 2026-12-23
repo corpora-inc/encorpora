@@ -171,6 +171,17 @@ function measure(minTarget: number): string[] {
       problems.push(`spills  ${el.className.toString() || el.tagName.toLowerCase()} out of "${name(owner)}" at ${px(rect.left)},${px(rect.top)} to ${px(rect.right)},${px(rect.bottom)}`)
     }
   }
+  // The rush badge lies on neither the pearls nor their rate.
+  const rush = layer.querySelector(".rush:not([hidden])")
+  if (rush && inLayer(rush)) {
+    const a = rush.getBoundingClientRect()
+    for (const el of layer.querySelectorAll(".purse-num, .purse-rate")) {
+      const c = el.getBoundingClientRect()
+      const w = Math.min(a.right, c.right) - Math.max(a.left, c.left)
+      const h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top)
+      if (w > 1 && h > 3) problems.push(`overlap  the rush badge and ${el.className} by ${px(w)}x${px(h)}`)
+    }
+  }
   // Nor does a button's picture, or the badge on its corner, lie on its words.
   for (const el of layer.querySelectorAll("button.buy")) {
     if (!shown(el) || !inLayer(el)) continue

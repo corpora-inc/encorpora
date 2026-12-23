@@ -2037,7 +2037,7 @@ button:disabled {
 .purse {
   container-type: inline-size;
 }
-@container (max-width: 290px) {
+@container (max-width: 420px) {
   .purse-text {
     flex-direction: column;
     align-items: flex-start;
@@ -2215,7 +2215,7 @@ button:disabled {
 }
 
 /* On a narrow purse the rush is only its ×2 and its bar. */
-@container (max-width: 290px) {
+@container (max-width: 420px) {
   .rush {
     padding: 3px 7px;
   }
@@ -2462,7 +2462,7 @@ button:disabled {
     height: 30px;
   }
 }
-@container (max-width: 290px) {
+@container (max-width: 420px) {
   .purse-num.long {
     font-size: 18px;
   }
@@ -2512,7 +2512,7 @@ button:disabled {
 .purse {
   position: relative;
 }
-@container (max-width: 290px) {
+@container (max-width: 420px) {
   .rush {
     position: absolute;
     right: 14px;
