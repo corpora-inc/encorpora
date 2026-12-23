@@ -40,18 +40,19 @@ later.seen = 3
 later.rests = 2
 const playing = structuredClone(later)
 playing.going = TOWERS.map(nearlyFull)
-/** A child's first match, where the landing the hand shows turns birds along this one way. */
+/** A small match where the landing the hand shows turns birds along this one way. */
 function lesson(dx: number, dy: number): Going {
-  for (let seed = 1; seed < 4000; seed++) {
+  for (let seed = 1; seed < 400; seed++) {
     const match = playOut({ rival: "pud", garden: "sill", seed, side: 1, ease: 0, child: "careful" })
-    const s = replay(match, "sill")[1]
-    if (s?.turn !== 1) continue
-    const best = [...s.moves].sort((a, b) => turning(s, b).turned.length - turning(s, a).turned.length)[0] as number
-    const { turned, ways } = turning(s, best)
-    const near = turned[0] as number
-    if (ways === 1 && (near % 4) - (best % 4) === dx && Math.floor(near / 4) - Math.floor(best / 4) === dy) return { stop: 0, wilds: 0, round: 0, match: { ...match.data(), moves: match.moves.slice(0, 1), hints: 1 } }
+    for (const [n, s] of replay(match, "sill").entries()) {
+      if (s.turn !== 1 || s.moves.length === 0 || s.passed || n === 0) continue
+      const best = [...s.moves].sort((a, b) => turning(s, b).turned.length - turning(s, a).turned.length)[0] as number
+      const { turned, ways } = turning(s, best)
+      const near = turned[0] as number
+      if (ways === 1 && (near % 4) - (best % 4) === dx && Math.floor(near / 4) - Math.floor(best / 4) === dy) return { stop: 0, wilds: 0, round: 0, match: { ...match.data(), moves: match.moves.slice(0, n), hints: 1 } }
+    }
   }
-  throw new Error(`no first match shows ${dx}, ${dy}`)
+  throw new Error(`no match shows ${dx}, ${dy}`)
 }
 /** What the sweep's own measure does not look at, asked each time the screen is sized: nothing over a bird, and no words at a card's edge. */
 const WATCH = `
@@ -109,7 +110,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.key("Escape")
 
   // From whichever side the line runs, the hand is not on it: to be looked at.
-  for (const [name, dx, dy] of [["across", -1, 0], ["down", 0, 1], ["to lower right", 1, 1], ["to upper left", -1, -1], ["to lower left", -1, 1], ["to upper right", 1, -1]] as const) {
+  for (const [name, dx, dy] of [["to the left", -1, 0], ["to the right", 1, 0], ["up", 0, -1], ["down", 0, 1], ["to lower right", 1, 1], ["to upper left", -1, -1], ["to lower left", -1, 1], ["to upper right", 1, -1]] as const) {
     const first = SAVE.empty()
     first.going = [lesson(dx, dy)]
     await w.seed(first)
