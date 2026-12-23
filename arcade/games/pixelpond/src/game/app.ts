@@ -846,10 +846,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     // Fireflies keep to the edges, and behind the board.
     for (let i = 0; i < 6; i++) {
       const t = calm() ? i : time * 0.22 + i * 1.9
+      const y = clear.top + (0.52 + 0.43 * Math.sin(t)) * (frame.h - clear.top)
+      // Beside a number a small light would read as part of it.
+      if (table && reveal < 0 && shell.name === "play" && !clear.left && y < table.grid.box.y + table.grid.box.h + 10) continue
       const x = i % 2 ? 0.965 + 0.025 * Math.sin(t * 2.1) : 0.035 + 0.025 * Math.sin(t * 2.3)
       g.save()
       // The meter's own three are not to be taken for these.
-      g.translate(clear.left + x * (frame.w - clear.left), clear.top + (0.52 + 0.43 * Math.sin(t)) * (frame.h - clear.top))
+      g.translate(clear.left + x * (frame.w - clear.left), y)
       drawFirefly(g, 5, 0.55 + 0.45 * Math.sin(t * 5 + i), Math.sin(time * 40))
       g.restore()
     }

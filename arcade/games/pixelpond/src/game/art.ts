@@ -486,9 +486,10 @@ export function drawCreature(g: G, p: Picture, size: number, t: number, how: { r
     else g.lineTo(px, py)
     first = false
   }
-  /** A quarter of a circle, from one angle on. */
+  /** A quarter of a circle, from one angle on, in steps too small to see at its size. */
+  const bends = Math.max(4, Math.min(16, Math.round(s / 5)))
   const corner = (cx: number, cy: number, from: number) => {
-    for (let k = 0; k <= 5; k++) point(cx + Math.cos(from + (k * Math.PI) / 10) * r, cy + Math.sin(from + (k * Math.PI) / 10) * r)
+    for (let k = 0; k <= bends; k++) point(cx + Math.cos(from + (k * Math.PI) / 2 / bends) * r, cy + Math.sin(from + (k * Math.PI) / 2 / bends) * r)
   }
   const along = (x0: number, x1: number, y: number) => {
     const steps = Math.max(1, Math.ceil(Math.abs(x1 - x0) * 3))
