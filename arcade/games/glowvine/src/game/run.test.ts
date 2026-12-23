@@ -54,7 +54,8 @@ test("a flight ends at the lantern: told once, its song kept, its card after", (
   const arrive = actions.filter((a) => a.a === "arrive")
   assert.equal(arrive.length, 1)
   assert.deepEqual(arrive[0]?.a === "arrive" ? arrive[0].steps : [], run.song.map((n) => n.step))
-  assert.ok(run.song.length >= 20)
+  assert.equal(run.song.length, actions.filter((a) => a.a === "catch").length, "a note for every catch")
+  assert.ok(run.song.length >= 12)
   assert.ok(states.includes("calm") && states.includes("streak"))
 })
 

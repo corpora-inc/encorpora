@@ -10,7 +10,8 @@ import { type Backdrop, mix, STRIP_TALL } from "./backdrop.ts"
 import type { Camera, Frame } from "./camera.ts"
 import { drawHero, type HeroLook, type Pose } from "./hero.ts"
 import { P, type ParticleKind, type Particles } from "./particles.ts"
-import type { Glow, Palette } from "./theme.ts"
+import { drawFriend } from "./friend.ts"
+import type { Friend, Glow, Palette } from "./theme.ts"
 
 const TAU = Math.PI * 2
 /** Bobbin is drawn a little larger than the body the physics moves: easier to see on a phone, and kinder at the edges. */
@@ -67,6 +68,8 @@ export type HeroDraw = {
   readonly hidden: boolean
   /** A bubble round Bobbin (perched after a revive), 0..1. */
   readonly bubble: number
+  /** Who flies along behind, and where. */
+  readonly friend: { readonly who: Friend; readonly x: number; readonly y: number } | null
 }
 
 export type Marks = {
@@ -80,6 +83,8 @@ export type Marks = {
   readonly glow: string
   /** How far the lantern has risen. */
   readonly lift: number
+  /** For a child learning to aim: where letting go now would fly to. */
+  readonly aim: { readonly path: readonly { readonly x: number; readonly y: number }[]; readonly hits: boolean } | null
 }
 
 export function render(view: View, sim: Sim, hero: HeroDraw, particles: Particles, marks: Marks, target: Anchor | null): void {
@@ -137,6 +142,22 @@ export function render(view: View, sim: Sim, hero: HeroDraw, particles: Particle
   for (const th of world.thorns) if (th.x > left - 6 && th.x < right + 6) drawThorn(g, th, view.at(th.bx), X, Y, ppm, time)
   for (const a of world.anchors) if (a.x > left && a.x < right) drawAnchor(g, a, view.at(a.bx), X, Y, ppm, time, a === target && sim.mode !== "swing", sim.anchor === a)
   drawPickups(g, world, view.at, X, Y, ppm, time, left, right)
+
+  if (marks.aim) {
+    // Dots along the flight; gold and larger when they lead to the moon drop.
+    const { path, hits } = marks.aim
+    for (let i = 3; i < path.length; i += 3) {
+      const q = path[i] as { x: number; y: number }
+      g.globalAlpha = hits ? 0.95 : 0.55 * (1 - i / path.length) + 0.15
+      g.fillStyle = hits ? "#ffe9a0" : "#ffffff"
+      g.beginPath()
+      g.arc(X(q.x), Y(q.y), Math.max(2.5, ppm * (hits ? 0.16 : 0.1)), 0, TAU)
+      g.fill()
+    }
+    g.globalAlpha = 1
+  }
+
+  if (hero.friend) drawFriend(g, hero.friend.who, X(hero.friend.x), Y(hero.friend.y), ppm * 0.3, time * 22)
 
   // The vine, then Bobbin.
   if (!hero.hidden) {
@@ -687,7 +708,21 @@ function drawPickups(g: CanvasRenderingContext2D, world: World, at: (x: number) 
     g.ellipse(x + r * 0.35, y - r * 1.0, r * 0.45, r * 0.2, -0.5, 0, TAU)
     g.fill()
   }
-  for (const d of world.drops) if (!d.taken && d.x > left && d.x < right) drawDrop(g, d, at(d.x), X(d.x), Y(d.y) - Math.sin(time * 2 + d.index) * ppm * 0.15, ppm * 0.55, time)
+  for (const d of world.drops) if (d.owned && !d.taken && d.x > left && d.x < right) drawOwned(g, at(d.x), X(d.x), Y(d.y), ppm * 0.55)
+  for (const d of world.drops) if (!d.owned && !d.taken && d.x > left && d.x < right) drawDrop(g, d, at(d.x), X(d.x), Y(d.y) - Math.sin(time * 2 + d.index) * ppm * 0.15, ppm * 0.55, time)
+}
+
+/** One the child has already: only its outline hangs there. */
+function drawOwned(g: CanvasRenderingContext2D, p: Pick<Palette, "drop">, x: number, y: number, r: number): void {
+  g.globalAlpha = 0.5
+  g.strokeStyle = p.drop
+  g.lineWidth = Math.max(1.5, r * 0.16)
+  g.setLineDash([r * 0.4, r * 0.3])
+  g.beginPath()
+  g.arc(x, y, r, 0.12 * Math.PI, 1.62 * Math.PI)
+  g.stroke()
+  g.setLineDash([])
+  g.globalAlpha = 1
 }
 
 export function drawDrop(g: CanvasRenderingContext2D, d: Pick<Drop, "index"> | null, p: Pick<Palette, "drop">, x: number, y: number, r: number, time: number): void {

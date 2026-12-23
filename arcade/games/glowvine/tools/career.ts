@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url"
 
 import { careerReport, type CareerReport } from "../../../kit/src/career.ts"
 import { LEVELS, waysOf, WORLDS } from "../src/levels.ts"
-import { emptySave, endlessOpen, keepDrop, levelOpen, nextLevelIndex, finished, recordFinish, tonightOpen } from "../src/save.ts"
+import { emptySave, finished, keepDrop, levelOpen, nextPlay, readSave, recordFinish, type SaveData } from "../src/save.ts"
 import { EndlessGrower, emptyWorld } from "../src/sim/endless.ts"
 import { learner, steady, young } from "../src/sim/pilot.ts"
 import { Sim, TICK_HZ } from "../src/sim/sim.ts"
@@ -25,65 +25,77 @@ const SESSION_S = 300
 const BETWEEN_S = 8
 const LIMIT_S = 200
 
-export function career(child: Child, sessions = 100, first = 1): CareerReport {
-  const save = emptySave()
+/** How often each sees a moon drop ahead and flies for it. */
+const EYE: Readonly<Record<Child, number>> = { steady: 0.95, learner: 0.7, young: 0.4 }
+
+export type Visit = { readonly session: number; readonly played: readonly string[] }
+
+/** Only the bright button: Play on the title, then Next on every card. The save is stored, and read back at the next visit, as the host does it. */
+export function career(child: Child, sessions = 100, first = 1): CareerReport & { readonly visits: readonly Visit[]; readonly save: SaveData } {
+  let kept = JSON.stringify(emptySave())
   const news: { session: number; what: string }[] = []
+  const visits: Visit[] = []
   let seed = first * 1000
   const none = new Set<string>()
   const fly = (world: World, respawn: boolean, grower: EndlessGrower | null) => {
     const sim = new Sim(world, { respawn, grower })
-    const press = WHO[child](++seed)
+    const press = WHO[child](++seed, EYE[child])
     let ticks = 0
     for (; ticks < LIMIT_S * TICK_HZ && sim.mode !== "done" && sim.mode !== "fallen"; ticks++) sim.step(press(sim))
     return { sim, seconds: ticks / TICK_HZ + BETWEEN_S }
   }
   for (let session = 1; session <= sessions; session++) {
-    let left = SESSION_S
+    const save = readSave(JSON.parse(kept))
+    const day = dayKey(new Date(2030, 0, session))
+    const played: string[] = []
     const add = (what: string) => news.push({ session, what })
     const worlds = () => WORLDS.filter((_, i) => levelOpen(save, i * 5)).length
-    const level = (index: number) => {
-      const { sim, seconds } = fly(buildWorld((LEVELS[index] as (typeof LEVELS)[number]).data), true, null)
-      left -= seconds
-      save.berries += sim.berriesTaken
-      for (const d of sim.world.drops) if (d.taken) keepDrop(save, index, d.index)
-      if (sim.mode === "done") recordFinish(save, index, sim.dropsTaken, sim.berriesTaken, sim.endTick - sim.startTick, sim.falls)
-    }
-    // Tonight's garden first, when it is open; it is a new one every day.
-    if (tonightOpen(save)) {
-      const day = dayKey(new Date(2030, 0, session))
-      const { sim, seconds } = fly(tonight(day, waysOf(worlds())), true, null)
-      left -= seconds
-      save.berries += sim.berriesTaken
-      if (sim.mode === "done") save.nights += 1
-    }
-    let turn = session
-    while (left > 20) {
-      const next = nextLevelIndex(save)
-      turn += 1
-      if (!finished(save, next) && (turn % 3 !== 0 || !endlessOpen(save))) {
-        if (levelOpen(save, next)) add(`level ${next + 1}`)
-        if (next % 5 === 0) add(`a place: ${WORLDS[next / 5]?.name}`)
-        level(next)
-      } else if (turn % 2 === 0) {
+    for (let left = SESSION_S; left > 20; ) {
+      const next = nextPlay(save, day)
+      save.tour += 1
+      if (next.play === "level") {
+        const { index } = next
+        played.push(String(index + 1))
+        if (!finished(save, index)) {
+          add(`level ${index + 1}`)
+          if (index % 5 === 0) add(`a place: ${WORLDS[index / 5]?.name}`)
+        }
+        const world = buildWorld((LEVELS[index] as (typeof LEVELS)[number]).data)
+        for (const d of world.drops) d.owned = (((save.lv[String(index)]?.d ?? 0) >> d.index) & 1) === 1
+        const { sim, seconds } = fly(world, true, null)
+        left -= seconds
+        save.berries += sim.berriesTaken
+        for (const d of sim.world.drops) if (d.taken) keepDrop(save, index, d.index)
+        if (sim.mode === "done") recordFinish(save, index, sim.dropsTaken, sim.berriesTaken, sim.endTick - sim.startTick, sim.falls)
+      } else if (next.play === "night") {
+        played.push("tonight")
+        add("Tonight's garden")
+        const { sim, seconds } = fly(tonight(day, waysOf(worlds())), true, null)
+        left -= seconds
+        save.berries += sim.berriesTaken
+        if (sim.mode === "done") {
+          save.nights += 1
+          save.night = { day, d: sim.dropsTaken, done: true }
+        }
+      } else {
+        played.push("endless")
         add("Endless")
         const { sim, seconds } = fly(emptyWorld(), false, new EndlessGrower(seed + 1, { ways: waysOf(worlds()) }))
         left -= seconds
         save.berries += sim.berriesTaken
         save.best = Math.max(save.best, Math.floor(sim.maxX))
-      } else {
-        // Back to a level with a drop or a golden lantern still to be had.
-        const open = LEVELS.filter((l) => finished(save, l.index) && ((save.lv[String(l.index)]?.d ?? 0) !== 7 || !save.lv[String(l.index)]?.g))
-        const pick = open[seed % Math.max(1, open.length)] ?? LEVELS[seed % LEVELS.length]
-        level((pick as (typeof LEVELS)[number]).index)
+        save.runs += 1
       }
     }
-    if (tonightOpen(save)) add("Tonight's garden")
     for (const item of fresh(save, none)) {
       save.known.push(itemKey(item))
       add(`${item.shelf}: ${item.id}`)
     }
+    visits.push({ session, played })
+    kept = JSON.stringify(save)
   }
-  return careerReport({ game: "glowvine", session: "about five minutes: tonight's garden, then three or four levels or an endless flight", sessions, news })
+  const report = careerReport({ game: "glowvine", session: "about five minutes, only the bright button: three or four levels, tonight's garden and Endless in turn", sessions, news })
+  return { ...report, visits, save: readSave(JSON.parse(kept)) }
 }
 
 export function table(report: CareerReport): string {
@@ -92,7 +104,7 @@ export function table(report: CareerReport): string {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const child = (["steady", "young"] as const).find((c) => process.argv.includes(c)) ?? "learner"
-  const report = career(child)
-  if (process.argv.includes("--table")) console.log(`${table(report)}\n\nlongest gap: ${report.longestGap.sessions} sessions after ${report.longestGap.after}`)
+  const { visits, save, ...report } = career(child)
+  if (process.argv.includes("--table")) console.log(`${table(report)}\n\nlongest gap: ${report.longestGap.sessions} sessions after ${report.longestGap.after}\nbest ${save.best} m, ${visits.filter((v) => v.session > 20 && v.session <= 40).map((v) => v.played.join(" ")).join(" | ")}`)
   else console.log(JSON.stringify(report, null, 2))
 }

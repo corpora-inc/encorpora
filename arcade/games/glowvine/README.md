@@ -67,12 +67,12 @@ without something new before the fiftieth.
 
 | By session | New things so far | Come since the last row |
 |---|---|---|
-| 1 | 14 | level 1, a place: Dusk Meadow, level 2, level 3, level 4, Endless, fur: berry, fur: ember, hat: beanie, glow: rose, glow: lilac, fur: moss, trail: petals, trail: bubbles |
-| 5 | 36 | level 5, Tonight's garden, hat: flowers, level 6, a place: Lantern Falls, level 7, level 8, level 9, fur: mint, hat: feather, level 10, level 11, a place: Starfall Peaks, level 12, glow: ember, hat: bell, level 13, level 14, fur: sky, hat: acorn, glow: frost, trail: leaves |
-| 10 | 68 | level 15, level 16, a place: Breezy Moor, level 17, level 18, hat: mushroom, trail: notes, level 19, level 20, level 21, a place: Snapdragon Dell, level 22, glow: aqua, fur: coral, fur: storm, level 23, level 24, level 25, level 26, a place: Ring Canyon, level 27, level 28, level 29, trail: stars, trail: snow, level 30, level 31, a place: Frost Hollow, level 32, level 33, fur: night, glow: moss |
-| 20 | 81 | level 34, level 35, level 36, a place: Comet Garden, level 37, level 38, trail: hearts, level 39, level 40, hat: snap, hat: lantern, hat: wizard, trail: rainbow |
-| 50 | 91 | glow: rainbow, glow: sunset, glow: aurora, hat: crown, fur: gold, fur: twilight, trail: moons, glow: candy, hat: earmuffs, fur: peach |
-| 100 | 98 | trail: comets, trail: confetti, glow: ocean, fur: snow, fur: opal, hat: halo, glow: firework |
+| 1 | 15 | level 1, a place: Dusk Meadow, level 2, level 3, Endless, level 4, fur: mint, fur: berry, fur: ember, hat: acorn, hat: beanie, glow: rose, glow: lilac, fur: moss, trail: petals |
+| 5 | 49 | level 5, level 6, a place: Lantern Falls, Tonight's garden, level 7, level 8, fur: sky, hat: flowers, hat: feather, hat: bell, level 9, level 10, level 11, a place: Starfall Peaks, level 12, level 13, glow: aqua, glow: ember, fur: coral, trail: stars, trail: notes, level 14, level 15, level 16, a place: Breezy Moor, level 17, fur: night, glow: frost, level 18, level 19, level 20, level 21, a place: Snapdragon Dell, trail: leaves |
+| 10 | 81 | level 22, level 23, level 24, level 25, level 26, a place: Ring Canyon, hat: wizard, glow: rainbow, fur: storm, hat: mushroom, level 27, level 28, level 29, level 30, level 31, a place: Frost Hollow, hat: crown, hat: snap, level 32, level 33, level 34, level 35, fur: gold, trail: snow, level 36, a place: Comet Garden, level 37, level 38, level 39, level 40, hat: earmuffs, glow: moss |
+| 20 | 89 | trail: bubbles, trail: hearts, friend: pim, hat: lantern, fur: snow, friend: dot, trail: rainbow, friend: zizz |
+| 50 | 105 | glow: aurora, friend: skim, fur: twilight, friend: lum, trail: moons, hat: halo, friend: rosy, friend: hum, trail: comets, glow: candy, glow: sunset, friend: reed, friend: ash, glow: galaxy, fur: peach, friend: sunny |
+| 100 | 117 | friend: fuzz, trail: confetti, friend: glint, glow: ocean, fur: comet, friend: velvet, friend: jet, fur: opal, friend: clover, hat: comet, glow: firework, friend: star |
 
 ## Its sound
 

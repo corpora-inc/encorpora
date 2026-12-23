@@ -48,7 +48,8 @@ export type Zone = { readonly kind: "draft" | "moon"; readonly x: number; readon
 export type Hoop = { readonly x: number; readonly y: number; readonly r: number; used: boolean }
 
 export type Berry = { readonly x: number; readonly y: number; taken: boolean }
-export type Drop = { readonly x: number; readonly y: number; readonly index: number; taken: boolean }
+/** `owned`: the child has it from an earlier flight. It hangs there pale, and can be taken again. */
+export type Drop = { readonly x: number; readonly y: number; readonly index: number; taken: boolean; owned?: boolean }
 export type Perch = { readonly x: number; readonly y: number; lit: boolean }
 
 export type World = {

@@ -31,9 +31,13 @@ export type SaveData = {
   seen: number
   /** The trail Bobbin leaves. */
   trail: string
+  /** Who flies along. */
+  friend: string
   /** Nights whose garden was flown to its lantern, and the last of them with the drops taken there. */
   nights: number
-  night: { day: string; d: number; done: boolean }
+  night: { day: string; d: number; done: boolean; /** Where the garden was left. */ at?: Omit<Place, "level"> }
+  /** How often Play or Next has been followed: where the tour is. */
+  tour: number
   /** Where each level was left, by level. */
   at: Record<string, Place>
   /** Lanterns reached since the last seed pod was opened. */
@@ -48,7 +52,7 @@ export type SaveData = {
  * (`knowOld` in wardrobe.ts), so nothing old is called new.
  */
 
-export const emptySave = (): SaveData => ({ v: 2, lv: {}, berries: 0, best: 0, runs: 0, own: [], gifts: [], fur: "cream", hat: "sprout", glow: "honey", chests: 0, seen: 0, trail: "dust", nights: 0, night: { day: "", d: 0, done: false }, at: {}, pod: 0, known: [] })
+export const emptySave = (): SaveData => ({ v: 2, lv: {}, berries: 0, best: 0, runs: 0, own: [], gifts: [], fur: "cream", hat: "sprout", glow: "honey", chests: 0, seen: 0, trail: "dust", friend: "none", nights: 0, night: { day: "", d: 0, done: false }, at: {}, tour: 0, pod: 0, known: [] })
 
 const int = (v: unknown, max = 1e9) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0)
 const str = (v: unknown, fallback: string) => (typeof v === "string" && /^[a-z0-9-]{1,32}$/.test(v) ? v : fallback)
@@ -80,9 +84,11 @@ export function readSave(data: unknown): SaveData {
   save.chests = int(d["chests"])
   save.seen = int(d["seen"], 2 ** 30)
   save.trail = str(d["trail"], save.trail)
+  save.friend = str(d["friend"], save.friend)
   save.nights = int(d["nights"], 1e5)
   const night = d["night"] as Record<string, unknown> | null | undefined
-  if (typeof night === "object" && night !== null && typeof night["day"] === "string" && /^\d{4}-\d\d-\d\d$/.test(night["day"])) save.night = { day: night["day"], d: int(night["d"], 7), done: night["done"] === true }
+  if (typeof night === "object" && night !== null && typeof night["day"] === "string" && /^\d{4}-\d\d-\d\d$/.test(night["day"])) save.night = { day: night["day"], d: int(night["d"], 7), done: night["done"] === true, ...readGardenPlace(night["at"]) }
+  save.tour = int(d["tour"])
   const at = d["at"]
   if (typeof at === "object" && at !== null) {
     // For a day there was one place for all levels.
@@ -96,14 +102,26 @@ export function readSave(data: unknown): SaveData {
   return save
 }
 
+/** Tonight's garden has three pads (`tonight.ts`). */
+const GARDEN_PADS = 3
+
+function readGardenPlace(v: unknown): { at?: Omit<Place, "level"> } {
+  const place = typeof v === "object" && v !== null ? placeFields(v as Record<string, unknown>, GARDEN_PADS) : null
+  return place ? { at: place } : {}
+}
+
 function readPlace(v: unknown): Place | null {
   if (typeof v !== "object" || v === null) return null
   const p = v as Record<string, unknown>
   const level = int(p["level"], 1e4)
-  const pads = LEVELS[level]?.data.perches.length ?? 0
+  const place = placeFields(p, LEVELS[level]?.data.perches.length ?? 0)
+  return place && { level, ...place }
+}
+
+function placeFields(p: Record<string, unknown>, pads: number): Omit<Place, "level"> | null {
   const perch = int(p["perch"], 1e4)
   if (perch >= pads) return null
-  return { level, perch, drops: int(p["drops"], 7), berries: int(p["berries"], 999), ticks: int(p["ticks"], 1e7), falls: int(p["falls"], 1e4), stuck: int(p["stuck"], 1e4), helped: Array.isArray(p["helped"]) ? p["helped"].filter((x): x is number => typeof x === "number" && Number.isFinite(x) && Math.abs(x) < 1e4).slice(0, 40) : [] }
+  return { perch, drops: int(p["drops"], 7), berries: int(p["berries"], 999), ticks: int(p["ticks"], 1e7), falls: int(p["falls"], 1e4), stuck: int(p["stuck"], 1e4), helped: Array.isArray(p["helped"]) ? p["helped"].filter((x): x is number => typeof x === "number" && Number.isFinite(x) && Math.abs(x) < 1e4).slice(0, 40) : [] }
 }
 
 /** A drop is the child's the moment it is taken, whether or not the level is ever finished. */
@@ -131,7 +149,8 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.seen = mine.seen | theirs.seen
   out.nights = Math.max(mine.nights, theirs.nights)
   if (theirs.night.day > mine.night.day) out.night = { ...theirs.night }
-  else if (theirs.night.day === mine.night.day) out.night = { day: mine.night.day, d: mine.night.d | theirs.night.d, done: mine.night.done || theirs.night.done }
+  else if (theirs.night.day === mine.night.day) out.night = { day: mine.night.day, d: mine.night.d | theirs.night.d, done: mine.night.done || theirs.night.done, ...(mine.night.at ? { at: mine.night.at } : theirs.night.at ? { at: theirs.night.at } : {}) }
+  out.tour = Math.max(mine.tour, theirs.tour)
   out.known = [...new Set([...mine.known, ...theirs.known])]
   out.pod = Math.max(mine.pod, theirs.pod)
   // A place in a level is where this child last was here; one from elsewhere only when there is none.
@@ -183,13 +202,31 @@ export const endlessOpen = (save: SaveData) => finished(save, ENDLESS_AFTER - 1)
 export const TONIGHT_AFTER = 5
 export const tonightOpen = (save: SaveData) => finished(save, TONIGHT_AFTER - 1)
 
-/** What Play plays: the next level; and when every level is done, a tour: tonight's garden, then by turns a level with something still to find and an endless flight. */
+/** What Play, and the bright button of every card, leads to. */
 export type Next = { readonly play: "level"; readonly index: number } | { readonly play: "night" } | { readonly play: "endless" }
 
-export function nextPlay(save: SaveData, day: string, turn: number): Next {
+/** While there are new levels, one turn in this many goes somewhere else. */
+const ASIDE_EVERY = 4
+
+/**
+ * The tour: `save.tour` counts the turns, from visit to visit. New levels,
+ * and after every third something else that is open: tonight's garden if it
+ * has not been flown today, else Endless. When every level is done: the
+ * garden of the day, then by turns a level with something still to find,
+ * each in its turn, and Endless.
+ */
+export function nextPlay(save: SaveData, day: string): Next {
   const index = nextLevelIndex(save)
-  if (!finished(save, index)) return { play: "level", index }
-  if (save.night.day !== day || !save.night.done) return { play: "night" }
+  const turn = save.tour
+  const garden = tonightOpen(save) && (save.night.day !== day || !save.night.done)
+  if (!finished(save, index)) {
+    if (turn % ASIDE_EVERY === ASIDE_EVERY - 1) {
+      if (garden) return { play: "night" }
+      if (endlessOpen(save)) return { play: "endless" }
+    }
+    return { play: "level", index }
+  }
+  if (garden) return { play: "night" }
   if (turn % 2 === 1) return { play: "endless" }
   const left = LEVELS.map((l) => l.index).filter((i) => save.lv[String(i)]?.d !== 7 || save.lv[String(i)]?.g !== 1)
   const from = left.length > 0 ? left : LEVELS.map((l) => l.index)

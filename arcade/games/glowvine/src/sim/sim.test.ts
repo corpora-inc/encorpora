@@ -229,3 +229,22 @@ test("what the garden did for a stuck child is still so when the level is gone o
   assert.deepEqual(next.world.thorns.map((t) => t.asleep), first.world.thorns.map((t) => t.asleep))
   assert.deepEqual(next.world.caps.map((c) => c.x), first.world.caps.map((c) => c.x))
 })
+
+test("holding on from rest grows a swing, wherever on the vine Bobbin hangs", () => {
+  for (const off of [0, 0.4, 1.2, -1.2]) {
+    const sim = new Sim(buildWorld(course()), { respawn: true })
+    run(sim, 0.3, true)
+    const a = sim.anchor
+    assert.ok(a)
+    sim.x = a.x + off
+    sim.y = a.y - Math.sqrt(sim.len ** 2 - off ** 2)
+    sim.vx = 0
+    sim.vy = 0
+    let fastest = 0
+    for (let i = 0; i < 12 * TICK_HZ; i++) {
+      sim.step(true)
+      fastest = Math.max(fastest, Math.hypot(sim.vx, sim.vy))
+    }
+    assert.ok(fastest > 9, `from ${off}: ${fastest.toFixed(1)} m/s`)
+  }
+})
