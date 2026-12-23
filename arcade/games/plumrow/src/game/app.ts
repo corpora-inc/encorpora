@@ -32,6 +32,7 @@ import { roundRect } from "./shapes.ts"
 import { LANTERN_EVERY, type News, type OfferAnswer, runStep, Seam, type ShopItem } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { danceOf, lossOf, LOST_TITLES, SHARED_TITLES, SOLVED_TITLES, type Tale, taleOf, Titles, WON_TITLES } from "./tale.ts"
+import { Toasts } from "./toast.ts"
 import { drawBack, drawFront, trellisLook } from "./trellis.ts"
 import { Gate, Turning } from "./turning.ts"
 import { drawWay } from "./way.ts"
@@ -329,7 +330,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     if (m.helpful && seam.save.ladybirds && greenShows(seam.save) === seam.seen(SEEN_GREEN)) {
       // Gone, or back again for a child who has been losing: said once each time.
       const gone = !greenShows(seam.save)
-      toast(gone ? "The green ladybirds have flown" : "The green ladybirds are back", 3.4)
+      toast(gone ? "The green ladybirds have flown" : "The green ladybirds are back", 3.4, true)
       if (gone) seam.see(SEEN_GREEN)
       else seam.unsee(SEEN_GREEN)
     }
@@ -560,6 +561,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
         const { kind, n } = p.m.puzzle
         ending = { kind: "puzzle", news, answer: null, title: titles.pick(SOLVED_TITLES, { kind, n, tries, shown: p.m.shown }) }
         toCard = p.m.puzzle.kind === "save" ? 0.8 : 1.4
+        roomForToast()
       } else view.whenLanded(() => view.feel("worry", 1.2))
     }
     refreshHud()
@@ -589,6 +591,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       say(who, result === "won" ? "lost" : result === "lost" ? "won" : "shared", tale)
     })
     toCard = result === "shared" ? 1.1 : 1.6
+    roomForToast()
     refreshHud()
   }
 
@@ -1581,12 +1584,16 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     setScreen("end", h("div", { class: "result-card end-card" }, h("div", { class: "result-title", text: "Time’s up!" }), rows.length > 0 ? h("div", { class: "end-rows" }, ...rows) : null, h("div", { class: "result-sub", text: seam.save.resume ? "Your game is saved for next time." : `${next} will be waiting.` })))
   }
 
-  let toastLeft = 0
-  const toast = (text: string, seconds: number) => {
-    toastEl.textContent = text
-    toastEl.classList.add("on")
-    toastLeft = seconds
+  const toasts = new Toasts((text) => {
+    if (text !== null) toastEl.textContent = text
+    toastEl.classList.toggle("on", text !== null)
+  })
+  const toast = (text: string, seconds: number, keeps = false) => {
+    roomForToast()
+    toasts.say(text, seconds, keeps)
   }
+  /** None from the drop that ends a game or a puzzle until its card has gone. */
+  const roomForToast = () => toasts.room(toCard < 0 && screen !== "result" && screen !== "moment" && screen !== "end")
 
   // ─── Input ─────────────────────────────────────────────────────────────────
 
@@ -1757,10 +1764,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   arcade.loop((dt) => {
     if (arcade.settings.pilot && !stress) tickPilot(dt)
     const now = performance.now()
-    if (toastLeft > 0) {
-      toastLeft -= dt
-      if (toastLeft <= 0) toastEl.classList.remove("on")
-    }
+    roomForToast()
+    toasts.tick(dt)
     if (bubbleLeft > 0) {
       bubbleLeft -= dt
       if (bubbleLeft <= 0) bubbleEl.classList.remove("on")
@@ -1951,7 +1956,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     seam.endRound(0)
     seam.timeUp()
     moment = null
-    toastEl.classList.remove("on")
+    toasts.away()
     view.release()
     view.interactive = false
     view.holder = null
