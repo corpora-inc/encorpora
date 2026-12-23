@@ -11,7 +11,7 @@ import { stream } from "../../../../parts/rng/index.ts"
 import { childTable, hintDoesNotPlay, mindOf, type Mind, type Play, playChildren, thinkingPays } from "../../../../parts/children/index.ts"
 import { best, POINT_AFTER } from "./advisor.ts"
 import { AWAY_PATTERN, fillNests } from "./players.ts"
-import { awayEarnings, buy, type BuyId, buyKey, canMove, collectAway, crewOf, greet, HELP_AFTER, HELP_DOUBLES, helpAfter, move, moveChoices, newState, priceOf, purchases, rates, type State, startSession, tick } from "./state.ts"
+import { awayEarnings, buy, type BuyId, buyKey, canMove, collectAway, crewOf, greet, HELP_AFTER, HELP_DOUBLES, helpAfter, incomeNow, move, moveChoices, newState, priceOf, purchases, rates, SMOOTH_PAY, smoothPay, type State, startSession, tick } from "./state.ts"
 import { earnedForScales, moveNeed } from "./economy.ts"
 
 const VISITS = 10
@@ -22,7 +22,7 @@ const HAND = 2
 const idOf = (s: State, key: string): BuyId => (purchases(s).find((p) => buyKey(p.id) === key) as { id: BuyId }).id
 
 /** The springs over ten visits. A child who thinks about what to buy thinks about friends and charms too. */
-function springs(seed: number, hand = HAND, tapping = false): Play<string> {
+function springs(seed: number, hand = HAND, tapping = false, friends = true): Play<string> {
   const s = newState(seed)
   startSession(s)
   let visit = 1
@@ -31,12 +31,13 @@ function springs(seed: number, hand = HAND, tapping = false): Play<string> {
   let thinks = 0
   let chose = 0
   const step = () => {
-    tick(s, hand, { taps: tapping ? 3 * hand : t % 6 === 0 ? 2 : 0, crates: false })
+    const taps = tapping ? 3 * hand : t % 6 === 0 ? 2 : 0
+    tick(s, hand, { taps, geyserTaps: s.run.gl.map((lv) => (tapping && lv > 0 ? taps * 0.3 : 0)), crates: false })
     t += hand
     idle += hand
     if (s.visitor && t % 24 === 0) greet(s)
     // As a child buys, so it chooses friends and charms.
-    const careful = thinks > chose * 0.8
+    const careful = friends && thinks > chose * 0.8
     if (t % 40 === 0) fillNests(s, careful ? "careful" : "middle")
     if (canMove(s)) {
       const choices = moveChoices(s)
@@ -102,21 +103,40 @@ test("choosing what the springs need goes much further than pressing whatever is
   hintDoesNotPlay(table, { below: 2, measure: "rewards" })
 })
 
-test("the fastest hands with no thought in them stay behind a child who thinks, at twice the pace and tapping all the while", () => {
-  const far = (start: (seed: number) => Play<string>, child: "tapper" | "careful") => {
+test("the fastest hands with no thought in them stay a mountain behind a child who thinks two times in three", () => {
+  // Twice the pace, three taps a second on the baths and the geysers too. The same friends and the same charms for both.
+  const far = (start: (seed: number) => Play<string>, care: number) => {
     let sum = 0
-    for (let seed = 1; seed <= 12; seed++) {
+    const games = 16
+    for (let seed = 1; seed <= games; seed++) {
       const play = start(seed)
-      const choose = mindOf<string>(child, stream(seed, child))
-      while (play.moves().length > 0) play.play(choose(play))
+      const rng = stream(seed, "hand")
+      const thinks = mindOf<string>("careful", rng)
+      const presses = mindOf<string>("tapper", rng)
+      while (play.moves().length > 0) play.play((rng.chance(care) ? thinks : presses)(play))
       sum += play.outcome().rewards
     }
-    return sum / 12
+    return sum / games
   }
-  const frantic = far((seed) => springs(seed, 1, true), "tapper")
-  const careful = far((seed) => springs(seed), "careful")
-  if (process.env["TABLE"]) console.log(`frantic ${frantic.toFixed(2)}, careful ${careful.toFixed(2)}`)
-  assert.ok(careful - frantic >= 1, `${careful} ${frantic}`)
+  const frantic = far((seed) => springs(seed, 1, true, false), 0)
+  const learning = far((seed) => springs(seed, HAND, false, false), 2 / 3)
+  if (process.env["TABLE"]) console.log(`frantic ${frantic.toFixed(2)}, two times in three ${learning.toFixed(2)}`)
+  assert.ok(learning - frantic >= 1, `${learning} ${frantic}`)
+})
+
+test("a line with nobody held up pays more, and one that is held up pays what it always did", () => {
+  assert.equal(smoothPay([2, 0, 0, 0, 0]), 1)
+  assert.equal(smoothPay([2, 0.5, 2, 0, 0]), 1)
+  assert.equal(smoothPay([2, 1.6, 2, 2, 1.5]), 1 + SMOOTH_PAY)
+  const s = newState(4)
+  s.run.lv = [20, 12, 6, 0, 0]
+  s.run.ot = [4, 8, 4, 0, 0]
+  const rt = rates(s)
+  assert.equal(rt.smooth, 1 + SMOOTH_PAY)
+  assert.equal(incomeNow(s, rt), rt.baths * rt.smooth)
+  s.goals = []
+  tick(s, 1, {}, rt)
+  assert.ok(Math.abs(s.run.pearls / (rt.baths * rt.smooth) - 1) < 1e-9)
 })
 
 test("every otter costs the same wherever it works, so the only question is where the dragons wait", () => {
