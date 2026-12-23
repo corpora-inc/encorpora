@@ -163,7 +163,8 @@ given, it gives a power for the next run. The run's card names what is new.
   with their goals. Stars and
   today's goal are stored when they are won, a new page or a dragon when it is
   met, and the jar in play every five seconds, on a pause, on the menu and at
-  time up: each jar has its own place, and today's is kept for the day. A jar
+  time up: each jar has its own place, and a daily one is carried on as its own day's until
+  another day's begins. A jar
   finished on one device never comes back from another. Nothing is stored before
   the load resolves, and Play waits for it.
 - **Reports**: `run-ended` (jar, score, highest kind, seconds) and `offer`
