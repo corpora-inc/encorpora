@@ -266,9 +266,18 @@ test("Saxon lists each book's numbered lessons in tens from a public list, and i
   assert.deepEqual(
     edition.courses.map((c) => [c.id, c.expectedLessons.length]),
     [
+      ["math-k-1e", 108],
+      ["math-1-1e", 117],
+      ["math-2-1e", 132],
+      ["math-3-1e", 140],
+      ["math-54-3e", 132],
+      ["math-65-3e", 132],
       ["math-76-4e", 132],
       ["math-87-3e", 132],
       ["algebra-half-3e", 123],
+      ["intermediate-3", 121],
+      ["intermediate-4", 132],
+      ["intermediate-5", 132],
       ["course-1", 132],
       ["course-2", 132],
       ["course-3", 132],
@@ -280,7 +289,20 @@ test("Saxon lists each book's numbered lessons in tens from a public list, and i
   );
   for (const c of edition.courses) {
     const [book, targets] = books[c.id]!;
-    const leaves = c.nodes.filter((n) => n.kind === "lesson");
+    // A lesson the book titles only "Assessment" keeps its place and gets no
+    // practice. It is not counted as listed.
+    const tests = c.nodes.filter(
+      (n) => n.kind === "lesson" && !n.instructional,
+    );
+    assert.equal(tests.length, book.assessments?.length ?? 0, c.id);
+    for (const n of tests) {
+      assert.match(n.label, /^Lesson \d+ · (Re)?assessment$/i, n.id);
+      assert.equal(n.review, "non-instructional");
+      assert.equal(n.links.length, 0);
+    }
+    const leaves = c.nodes.filter(
+      (n) => n.kind === "lesson" && n.instructional,
+    );
     // Every number the source states has a title read from a public list.
     assert.deepEqual(
       leaves.map((n) => n.id),
@@ -339,6 +361,13 @@ test("Saxon lists each book's numbered lessons in tens from a public list, and i
     "Lessons 121–123",
   );
   assert.ok(!half.nodes.some((n) => /-i\d+$/.test(n.id)));
+  // Math 1 gives every tenth lesson to an assessment: in the tree and, like
+  // a gap, not selectable.
+  const first = compiled.courses.get("math-1-1e")!;
+  const tenth = first.nodes.find((n) => n.id === "math-1-1e-l10")!;
+  assert.equal(tenth.label, "Lesson 10 · Assessment");
+  assert.equal(tenth.selectable, false);
+  assert.equal(compiled.goal("math-1-1e", tenth.id), undefined);
   // A title that does not settle a match borrows the lesson before it. A
   // lesson with no suitable practice cannot be chosen.
   const all = edition.courses.flatMap((c) => c.nodes);
