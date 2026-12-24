@@ -97,8 +97,66 @@ declare const __ui: Probe;
 
 const NAMED = new Set(["button", "link", "textbox", "searchbox", "combobox", "listbox", "checkbox", "radio", "switch", "slider", "spinbutton", "tab", "menuitem", "menuitemcheckbox", "menuitemradio", "treeitem", "dialog", "alertdialog", "image", "img"]);
 
+/** How a page is moved: a finger's touches, the browser's own scroll gesture, or the wheel. */
+type Finger = "touches" | "gesture" | "wheel";
+
+/** Moves what is under the point. `by` is how far the content goes up: a finger drawn up, or a wheel turned down. */
+async function drag(page: Page, cdp: CDPSession, how: Finger, x: number, y: number, by: number): Promise<void> {
+  if (how === "touches") {
+    // A finger: put down, drawn along in steps, held still a moment so that nothing is flung, and lifted. As many strokes as the distance takes.
+    const high = page.viewportSize()?.height ?? 600;
+    const way = Math.sign(by);
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", at?: number) =>
+      cdp.send("Input.dispatchTouchEvent", { type, touchPoints: at === undefined ? [] : [{ x: Math.round(x), y: Math.round(at) }] });
+    let left = Math.abs(by);
+    for (let stroke = 0; left > 0 && stroke < 5; stroke++) {
+      const from = Math.min(Math.max(y, 6), high - 6);
+      const to = Math.min(Math.max(from - way * Math.min(left, Math.max(160, high * 0.6)), 6), high - 6);
+      if (Math.abs(to - from) < 24) break; // no room for a finger to move that way from here
+      await touch("touchStart", from);
+      for (let i = 1; i <= 6; i++) {
+        await touch("touchMove", from + ((to - from) * i) / 6);
+        await page.waitForTimeout(6);
+      }
+      await page.waitForTimeout(60);
+      await touch("touchEnd");
+      left -= Math.abs(to - from);
+    }
+    await page.waitForTimeout(60);
+    return;
+  }
+  if (how === "gesture") {
+    await cdp.send("Input.synthesizeScrollGesture", { x: Math.round(x), y: Math.round(y), yDistance: -by, speed: 3200, gestureSourceType: "touch" });
+    return;
+  }
+  await page.mouse.move(x, y);
+  await page.mouse.wheel(0, by);
+  await page.waitForTimeout(120);
+}
+
+/** Which finger moves a page in this browser. Tried once, on a page of its own: a headless browser on one system does not answer to what
+ *  moves another's, and a finger that moves nothing would pass every page that must not move. */
+async function finger(browser: Browser): Promise<Finger> {
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  try {
+    const page = await context.newPage();
+    const cdp = await context.newCDPSession(page);
+    for (const how of ["touches", "gesture", "wheel"] as const) {
+      await page.setContent('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0"><div style="height:4000px">a long page</div>');
+      const moved = await Promise.race([drag(page, cdp, how, 180, 520, 300).then(() => true), page.waitForTimeout(5000).then(() => false)]).catch(() => false);
+      if (!moved) continue;
+      await page.waitForTimeout(150);
+      if ((await page.evaluate(() => window.scrollY)) > 60) return how;
+    }
+  } finally {
+    await context.close().catch(() => {});
+  }
+  throw new Error("nothing moves a page in this browser, by touch or by wheel: what a drag must not move could not be judged");
+}
+
 class Judge {
   findings: Finding[] = [];
+  private readonly finger: Finger;
   private cdp!: CDPSession;
   private readonly product: Product;
   private readonly screen: Screen;
@@ -107,7 +165,8 @@ class Judge {
   private readonly base: string;
   private readonly only: Set<RuleId> | null;
 
-  constructor(page: Page, base: string, product: Product, screen: Screen, size: Size, only: RuleId[] | undefined) {
+  constructor(page: Page, base: string, product: Product, screen: Screen, size: Size, only: RuleId[] | undefined, how: Finger) {
+    this.finger = how;
     this.page = page;
     this.base = base;
     this.product = product;
@@ -247,18 +306,7 @@ class Judge {
   }
 
   private async drag(x: number, y: number, by: number): Promise<void> {
-    // `by` is how far the content moves up: a finger dragged up, or a wheel turned down.
-    if (this.size.touch) {
-      try {
-        await this.cdp.send("Input.synthesizeScrollGesture", { x: Math.round(x), y: Math.round(y), yDistance: -by, speed: 3200, gestureSourceType: "touch" });
-        return;
-      } catch {
-        // This browser has no finger: turn the wheel.
-      }
-    }
-    await this.page.mouse.move(x, y);
-    await this.page.mouse.wheel(0, by);
-    await this.page.waitForTimeout(120);
+    await drag(this.page, this.cdp, this.size.touch ? this.finger : "wheel", x, y, by);
   }
 
   private async sweep(): Promise<void> {
@@ -519,7 +567,7 @@ function firstLine(error: unknown): string {
   return (text.split("\n").find((line) => line.trim() !== "") ?? text).replace(COLOUR, "").trim();
 }
 
-async function judgeOne(browser: Browser, product: Product, screen: Screen, size: Size, options: Options): Promise<Finding[]> {
+async function judgeOne(browser: Browser, product: Product, screen: Screen, size: Size, options: Options, how: Finger): Promise<Finding[]> {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
     isMobile: size.touch,
@@ -539,7 +587,7 @@ async function judgeOne(browser: Browser, product: Product, screen: Screen, size
     if (options.prepare) await options.prepare(context, screen);
     const page = await context.newPage();
     page.setDefaultTimeout(6000);
-    const judge = new Judge(page, options.url, product, screen, size, options.only);
+    const judge = new Judge(page, options.url, product, screen, size, options.only, how);
     let timer: NodeJS.Timeout | undefined;
     const late = new Promise<"late">((done) => {
       timer = setTimeout(() => done("late"), 240_000);
@@ -578,13 +626,15 @@ export async function check(product: Product, options: Options): Promise<Report>
   const browser = options.browser ?? (await (await import("playwright")).chromium.launch());
   const report: Report = { product: product.product, findings: [], judged: [], excuses: [...(product.excuse ?? []), ...product.screens.flatMap((s) => s.excuse ?? [])] };
   try {
+    const how = work.some((job) => job.size.touch) ? await finger(browser) : "wheel";
+    if (how !== "touches") log(`a finger is played by ${how === "gesture" ? "the browser's own scroll gesture" : "the wheel"}: this browser does not scroll to touches`);
     let next = 0;
     const worker = async (): Promise<void> => {
       for (;;) {
         const job = work[next++];
         if (!job) return;
         const started = Date.now();
-        const found = await judgeOne(browser, product, job.screen, job.size, options);
+        const found = await judgeOne(browser, product, job.screen, job.size, options, how);
         report.findings.push(...found);
         report.judged.push({ screen: job.screen.name, size: job.size.name, ms: Date.now() - started });
         log(`${found.length === 0 ? "ok  " : "FAIL"} ${job.screen.name} at ${job.size.name}${found.length === 0 ? "" : `: ${found.length}`}`);
