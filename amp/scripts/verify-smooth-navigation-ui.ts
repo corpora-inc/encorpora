@@ -497,9 +497,8 @@ try {
           for (const [index, day] of days.entries()) {
             const ahead = index > today;
             check(
-              ahead
-                ? day.tip === null && day.tab === null
-                : !!day.tip && day.tab === "0",
+              // The chart is the one focus stop: no day is one.
+              day.tab === null && (ahead ? day.tip === null : !!day.tip),
               `${where}: day ${index + 1} of the week (${ahead ? "ahead" : "past"}) offers ${JSON.stringify(day)}`,
             );
           }

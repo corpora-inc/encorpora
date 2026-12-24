@@ -8,6 +8,7 @@
 import type {
   Excuse,
   Known,
+  Overlay,
   Product,
   Screen,
 } from "../../ui/check/src/screens.ts";
@@ -113,12 +114,14 @@ export function houseScreens({
       path: practicePath(learner, { template: "prism-volume-edges" }),
       ready: DOCKED,
       bars: [DOCK],
+      overlays: [ANSWER_SHEET],
     }),
     screen("paid", {
       name: "practice-choice",
       path: practicePath(learner, { template: "name-flat-shape" }),
       ready: DOCKED,
       bars: [DOCK],
+      overlays: [ANSWER_SHEET],
     }),
     // The family's places.
     screen("paid", {
@@ -249,6 +252,14 @@ const onDevice = (words: string) =>
 /** The practice screen's bottom bar: the answer, Check, AMP's own keys and
  * Hint, Skip, Lesson (practice.css). */
 const DOCK = ".answer-dock";
+/** On the smallest phone the answer is entered in a sheet one action under
+ * the problem opens (answer-sheet.ts `compactAnswerQuery`: up to 650 px
+ * wide and 640 px high): the field and AMP's keys, or the choices. */
+const ANSWER_SHEET: Overlay = {
+  name: "the answer sheet",
+  open: [{ click: ".compact-answer-action" }],
+  sizes: ["320x568", "568x320"],
+};
 /** A problem is up with its dock: a practice screen that lost its dock is not
  * ready, and fails (a bar that is not there is not judged). */
 const DOCKED = ".practice-surface:has(.problem-stage) .answer-dock";
@@ -307,21 +318,11 @@ export function deviceScreens(): {
 const EXCUSED: Excuse[] = [];
 
 /** The check's phone sizes (ui/check/src/rules.ts), as a known fault names them. */
-const UPRIGHT_PHONES = ["320x568", "360x740", "390x844", "412x915"];
 const SIDEWAYS_PHONES = ["568x320", "740x360", "844x390", "915x412"];
 const UPRIGHT_TABLETS = ["768x1024", "800x1280", "820x1180", "1024x1366"];
 /** The practice screen's dock, on the two screens that show it. */
 const DOCK_KNOWN: Known[] = ["practice-typed", "practice-choice"].flatMap(
   (screen): Known[] => [
-    {
-      screen,
-      rule: "bar-bottom",
-      match: ["div.answer-dock", "below the bottom edge"],
-      sizes: SIDEWAYS_PHONES,
-      // 242 px was the most found: a dock that has gone further is new.
-      most: 260,
-      why: "on a phone held sideways the answer, its keys and Hint, Skip, Lesson run 37 to 242 px below what is seen: a learner scrolls between the problem and the keys. Found 2026-12-24, encorpora#3203",
-    },
     {
       screen,
       rule: "bar-bottom",
@@ -365,45 +366,11 @@ const KNOWN: Known[] = [
     ],
     why: "as on sign-in: the button stays under the keyboard where it and the field would both fit. Found 2026-12-24, encorpora#3203",
   },
-  // The family's Today and a child's page: the practice-time chart.
-  {
-    screen: "family",
-    rule: "touch-target",
-    match: ["div._day_", "answers a finger over"],
-    sizes: ["320x568", "360x740"],
-    why: "a day of the practice-time chart answers a finger over 34 px at 320 and 360 px wide. Found 2026-12-24, encorpora#3203",
-  },
-  {
-    screen: "child-page",
-    rule: "touch-target",
-    match: ["div._column_", "answers a finger over"],
-    sizes: [...UPRIGHT_PHONES, "568x320"],
-    why: "a day's column of the practice-time chart answers a finger over 13 to 31 px on a phone. Found 2026-12-24, encorpora#3203",
-  },
   {
     screen: "pathways",
     rule: "keyboard",
     match: '"Search" the focused field is not wholly in view',
     sizes: ["568x320"],
     why: "on the smallest phone held sideways the search field is 4 px under the keyboard. Found 2026-12-24, encorpora#3203",
-  },
-  // The family's settings, a child's settings opened over them.
-  {
-    screen: "family-learners",
-    rule: "layout-shift",
-    match: "the page content moved",
-    sizes: ["320x568"],
-    when: 'opening "',
-    most: 0.02,
-    why: "at 320 px the page behind moves a little (a shift of 0.009) when a child's settings open over it. Found 2026-12-24, encorpora#3203",
-  },
-  {
-    screen: "family-learners",
-    rule: "layout-shift",
-    match: ["div._setting_", "content moved"],
-    when: 'opening "',
-    // 0.079 was the most found (the runner, 320 px).
-    most: 0.1,
-    why: "a child's practice level is read after their settings are up; on a narrow phone its words then take a second line and the rows under it move 22 px. It comes and goes with how fast the read is (1 run of 2 at 360 px on a Mac; at 320 px on the runner). Found 2026-12-24, encorpora#3203",
   },
 ];

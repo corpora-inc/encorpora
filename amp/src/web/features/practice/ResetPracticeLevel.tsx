@@ -231,9 +231,15 @@ export function ResetPracticeLevel({
     <div className={rowClass?.row} data-reset-level={learner.id}>
       <div className={rowClass?.text}>
         <dt>Practice level</dt>
-        <dd data-reset-row-now="">
-          {level.known && !level.now ? "Not measured yet" : <>Now: {now}</>}
-          {level.startsAt && <> · resets to {level.startsAt}</>}
+        {/* Two lines, each one line high whatever it says: the level is
+            read after the row is up, and its words must not take a line
+            the row did not have (the rows under it jumped 22 px on a
+            narrow phone). */}
+        <dd data-reset-row-now="" className={styles.rowLevel}>
+          <span>
+            {level.known && !level.now ? "Not measured yet" : <>Now: {now}</>}
+          </span>
+          {level.startsAt && <span>Resets to {level.startsAt}</span>}
         </dd>
       </div>
       <div className={rowClass?.action}>

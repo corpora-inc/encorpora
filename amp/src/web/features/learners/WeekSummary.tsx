@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { shortDay, TipZone } from "../school/classes/teacher-shared";
+import { shortDay, tipRow, TipZone } from "../school/classes/teacher-shared";
 import {
   daysInWords,
   intervalDetail,
@@ -80,11 +80,7 @@ export function WeekSummary({
   spread?: ReactNode;
 } & { [key: `data-${string}`]: string | undefined }) {
   return (
-    <section
-      aria-labelledby={headingId}
-      className={styles.week}
-      {...data}
-    >
+    <section aria-labelledby={headingId} className={styles.week} {...data}>
       <h2 id={headingId} className={styles.heading}>
         {heading}
       </h2>
@@ -111,7 +107,7 @@ function DayChart({ label, ...week }: WeekDays & { label: string }) {
     }`;
   return (
     <TipZone>
-      <div className={styles.chart} role="group" aria-label={label}>
+      <div className={styles.chart} role="group" aria-label={label} {...tipRow}>
         {days.map((day) => (
           <div
             key={day.day}

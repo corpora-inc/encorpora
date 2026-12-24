@@ -354,10 +354,11 @@ test("the holder resets a child's practice level from their settings, with the l
   const start = gradeName(initialLevel({ birthYear: 2016 }));
   const row = sheet.querySelector("[data-reset-level]") as HTMLElement;
   expect(within(row).getByText("Practice level", { selector: "dt" }));
+  // A line each, so the row is as high before the level is read as after.
   await waitFor(() =>
-    expect(row.querySelector("dd")!.textContent).toBe(
-      `Now: Grade 8 · resets to ${start}`,
-    ),
+    expect(
+      [...row.querySelectorAll("dd > span")].map((line) => line.textContent),
+    ).toEqual(["Now: Grade 8", `Resets to ${start}`]),
   );
   fireEvent.click(
     within(row).getByRole("button", { name: "Reset Foobar’s practice level" }),
@@ -400,9 +401,9 @@ test("before any answer the row says so, and the reset still starts from the bir
   const fold = await settingsFold();
   const row = fold.querySelector("[data-reset-level]") as HTMLElement;
   await waitFor(() =>
-    expect(row.querySelector("dd")!.textContent).toMatch(
-      /^Not measured yet · resets to /,
-    ),
+    expect(
+      [...row.querySelectorAll("dd > span")].map((line) => line.textContent),
+    ).toEqual(["Not measured yet", expect.stringMatching(/^Resets to /)]),
   );
 });
 

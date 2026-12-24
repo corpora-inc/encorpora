@@ -61,10 +61,12 @@ export function practiceTime(entry: Interval): string | null {
 
 /**
  * What a chart column offers about its interval, the one rule for every
- * practice-time chart (a child's page, a week): its detail on hover, tap
- * and keyboard focus (TipZone reads `data-tip`). An interval still ahead (a
- * day after today) has happened to no one yet: it keeps its place in the
- * row but has no detail, no tip and no focus stop.
+ * practice-time chart (a child's page, a week): its detail on hover, on a
+ * finger's press or slide along the chart, and on the arrow keys (TipZone
+ * reads `data-tip`; the chart's row carries `tipRow`, and is the one focus
+ * stop and the one target: a day's column is 13 px wide on a narrow phone).
+ * An interval still ahead (a day after today) has happened to no one yet:
+ * it keeps its place in the row but has no detail and no tip.
  */
 export function intervalDetail(text: string, ahead = false) {
   return ahead
@@ -72,7 +74,6 @@ export function intervalDetail(text: string, ahead = false) {
     : ({
         // An image with a name: a bare box may not carry one (WCAG 4.1.2).
         role: "img",
-        tabIndex: 0,
         "aria-label": text,
         "data-tip": text,
       } as const);

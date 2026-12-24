@@ -26,7 +26,7 @@ element, what is wrong, when, and at which sizes.
 | `overlay-scroll` | The page, or any region behind an open modal overlay, scrolls: even if it springs back. |
 | `overlay-focus` | Focus does not move into a modal overlay, Tab or Shift-Tab leaves it anywhere on the way round, Escape does not close it, or closing does not return focus to the control that opened it. |
 | `turned` | A dialog or sheet is rotated, turned upside down, mirrored, skewed or tipped out of the screen's plane by a transform, its own or an ancestor's. |
-| `layout-shift` | Content moves on load or on a change of state by more than 0.005 (the browser's own layout-shift score, input-driven shifts counted too), until the page has been still for 300 ms. |
+| `layout-shift` | Content moves on load or on a change of state by more than 0.005 (the browser's own layout-shift score, input-driven shifts counted too), until the page has been still for 300 ms. An overlay is opened with what the page asks its server for held back half a second, so a row that comes with an answer comes after the overlay is up, as on a slow connection, and what it moves is found every run. Not held: what a service worker answers, and a socket. |
 | `touch-target` | On a touch size, a control answers a finger over less than 44 by 44 px, overlaps another that moves with it, or stays covered wherever the page is scrolled. Padding drawn by a pseudo-element counts, and a control cut by a bar where it stands is judged where a person would scroll it. A link or mark laid out as text in a line of words (`display: inline`) is not judged for size. |
 | `field-text` | The text of a field a person types in is under 16 px, at rest or with the focus (a phone zooms the page on focus below that). |
 | `names` | A button, link, field, image or dialog has no accessible name. |
@@ -157,7 +157,8 @@ What the lane does not do:
   (`"moves": "the answer is written under the question"`). Every still rule is judged again in the state.
 - `overlays`: steps that open a dialog or sheet. The last click is the control focus must return to. `root` and `scrim`
   name its parts when the check cannot find them; `close` gives steps when Escape is not how it closes;
-  `"modal": false` for a panel that leaves the page in use.
+  `"modal": false` for a panel that leaves the page in use; `sizes` for one that exists only at some sizes (a sheet
+  a phone opens for what a wider screen shows on the page).
 - `bars`: selectors of bottom bars the check cannot find by their marks.
 - `sizes`: a screen that exists only at some sizes names them.
 - `excuse`: `{ "rule", "selector", "why" }`. Only `keyboard`, `touch-target`, `field-text`, `names` and `clipping` can be

@@ -110,7 +110,15 @@ try {
         await middle.getAttribute("data-tip"),
       );
       await page.keyboard.press("Escape");
-      await middle.focus();
+      // The chart is the one stop: End is its latest interval, and the
+      // arrow keys walk from there.
+      await chart.focus();
+      await page.keyboard.press("End");
+      assert.equal(
+        await activity.locator("[data-tip-open]").innerText(),
+        await columns.last().getAttribute("data-tip"),
+      );
+      await page.keyboard.press("ArrowLeft");
       assert.equal(
         await activity.locator("[data-tip-open]").innerText(),
         await middle.getAttribute("data-tip"),
