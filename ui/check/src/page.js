@@ -45,7 +45,8 @@
   function origin() {
     const corner = document.createElement("div");
     corner.setAttribute("aria-hidden", "true");
-    corner.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;margin:0;border:0;padding:0;visibility:hidden;pointer-events:none";
+    // No rule of the page's own moves it: each of these outranks a stylesheet.
+    corner.style.cssText = "position:fixed!important;inset:0 auto auto 0!important;width:0!important;height:0!important;margin:0!important;border:0!important;padding:0!important;transform:none!important;translate:none!important;scale:none!important;rotate:none!important;visibility:hidden!important;pointer-events:none!important";
     document.documentElement.appendChild(corner);
     const r = corner.getBoundingClientRect();
     corner.remove();

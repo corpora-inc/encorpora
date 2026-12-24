@@ -90,7 +90,8 @@ class Inspector {
         const at = this.waiting.indexOf(answered);
         if (at < 0) return;
         // Answers are matched to questions by their order: after a lost one none can be trusted, so the helper is ended.
-        this.child.kill();
+        this.ended = "the inspector's helper did not answer in 40 s and was ended";
+        this.child.kill("SIGKILL");
         done(JSON.stringify({ ok: false, error: "the inspector's helper did not answer in 40 s" }));
       }, 40_000);
       const answered = (text: string) => {
@@ -107,7 +108,7 @@ class Inspector {
 
   close(): void {
     this.child.stdin.end();
-    setTimeout(() => this.child.kill(), 2000).unref();
+    setTimeout(() => this.child.kill("SIGKILL"), 2000).unref();
   }
 }
 

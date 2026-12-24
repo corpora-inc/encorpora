@@ -57,6 +57,11 @@ class Tab {
   send(method: string, params: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
     const id = this.next++;
     return new Promise((done, fail) => {
+      // A tab that has gone answers nothing, and says so at once.
+      if (this.socket.readyState !== WebSocket.OPEN) {
+        fail(new Error("the browser's tab went away"));
+        return;
+      }
       this.waiting.set(id, { done, fail });
       this.socket.send(JSON.stringify({ id, method, params }));
       setTimeout(() => {
@@ -83,7 +88,7 @@ export async function android(options: AndroidOptions): Promise<Device> {
   const name = `${await adb("shell", "getprop", "ro.product.model")}, Chrome`;
   const target = new URL(options.url);
   // An address on this machine is this machine's only: the cable carries the port to the device.
-  const carried = ["127.0.0.1", "localhost"].includes(target.hostname) ? `tcp:${target.port || "80"}` : "";
+  const carried = ["127.0.0.1", "localhost"].includes(target.hostname) ? `tcp:${target.port || (target.protocol === "https:" ? "443" : "80")}` : "";
   let port = "";
   let tab: Tab | null = null;
   // What was set up on the device and on this machine is taken down again, however the run ends.
@@ -138,7 +143,12 @@ export async function android(options: AndroidOptions): Promise<Device> {
         log(`    joined Chrome's tab on ${name}`);
       }
       await tab.send("Page.enable");
-      await tab.send("Page.navigate", { url });
+      // The same page with another fragment is not loaded again by the browser: it is asked to, so nothing of the last screen is left.
+      const same = (await evaluate(`location.href.split("#")[0] === ${JSON.stringify(url.split("#")[0])}`).catch(() => false)) === true;
+      if (same) {
+        await evaluate(`(history.replaceState(null, "", ${JSON.stringify(url)}), true)`);
+        await tab.send("Page.reload");
+      } else await tab.send("Page.navigate", { url });
       const end = Date.now() + 30_000;
       for (;;) {
         await pause(300);

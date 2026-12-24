@@ -124,6 +124,13 @@ What the lane does not do:
   reached.
 - A page whose root element is moved by a transform moves the corner the probe measures from.
 - A fling by a finger on an iPad; an iPad's floating and split keyboards; Safari on an iPhone has not been run.
+- A bar is known by its tag, classes and marks. One whose classes change while it is judged reads as gone; two alike
+  are one.
+- A bar a screen hides while a keyboard is up is not asked for until the keyboard has gone.
+- A field that opens the device's own picker (a date) brings no keyboard: excuse it from `keyboard` in the list, or it
+  is a finding.
+- A step that leads to another document leaves the probe behind: what follows fails as `loads`.
+- The lock is let go when the run ends or is stopped. A run killed outright leaves it: remove it by hand.
 
 ## The list of screens
 

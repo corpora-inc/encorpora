@@ -165,8 +165,6 @@ class Judge {
   readonly keyboards: number[] = [];
   /** The most the device kept for itself at the bottom. */
   inset = 0;
-  /** The page itself scrolls, with no keyboard up. */
-  private scrolls = false;
   /** The bars the screen showed when it loaded. Nothing done to the screen may lose one. */
   private readonly shown = new Set<string>();
 
@@ -258,11 +256,12 @@ class Judge {
       // A field kept focused would leave the keyboard up: every load begins with it away.
       await this.device.evaluate(BLUR);
       for (const step of this.screen.before ?? []) await this.step(step);
+      // A step that typed in a field leaves the keyboard up: what is seen at rest is taken without it.
+      if (this.screen.before?.length) await this.device.evaluate(BLUR);
       await this.until(`${this.screen.ready} to be shown`, `${SHOWN}(document.querySelector(${text(this.screen.ready)}))`);
       await inject(this.device, this.probe);
       await this.settle();
       this.rest = await this.seen();
-      this.scrolls = (await this.device.evaluate(`(() => { const d = document.scrollingElement || document.documentElement; return d.scrollHeight > d.clientHeight + 1; })()`)) === true;
       // The size a screen is reported at is the one it first loaded at: loaded again (for a state, an overlay) it is the same screen.
       if (this.size === UNSIZED) this.size = `${this.device.name}, ${Math.round(this.rest.wide)}x${Math.round(this.rest.high)}`;
       return true;
@@ -335,7 +334,8 @@ class Judge {
       probe.remove();
       const v = __ui.box(), faults = [];
       const bars = new Set([...document.querySelectorAll('[data-ui~="bar"]'), ...${text(this.screen.bars ?? [])}.flatMap((q) => { try { return [...document.querySelectorAll(q)]; } catch { return []; } })]);
-      for (const bar of bars) for (const el of bar.querySelectorAll("button, a[href], input, textarea, select, [role=button], [role=tab], [role=link], [role=spinbutton], [tabindex]:not([tabindex='-1'])")) {
+      const CONTROL = "button, a[href], input, textarea, select, [role=button], [role=tab], [role=link], [role=spinbutton], [tabindex]:not([tabindex='-1'])";
+      for (const bar of bars) for (const el of [...(bar.matches(CONTROL) ? [bar] : []), ...bar.querySelectorAll(CONTROL)]) {
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height || getComputedStyle(el).visibility === "hidden") continue;
         // A control with no part in what is seen is out of sight, not under the home indicator: bar-bottom says so.
@@ -403,11 +403,16 @@ class Judge {
   private async down(when: string): Promise<void> {
     await this.device.evaluate(BLUR);
     const end = Date.now() + this.wait;
+    let last = Number.NaN;
     for (;;) {
-      if ((await this.took()) < 2) {
-        await pause(400);
+      // Gone: less than any keyboard is taken, and it has stopped changing. The browser's own bars may stand otherwise than before it came,
+      // so what is seen at rest is taken again.
+      const took = await this.took();
+      if (took < KEYBOARD_LEAST && took === last) {
+        this.rest = await this.seen();
         return;
       }
+      last = took;
       if (Date.now() > end) {
         this.add("keyboard", when, "the keyboard", `was still up ${this.wait / 1000} s after the focus left the field`, true);
         return;
@@ -416,8 +421,13 @@ class Judge {
     }
   }
 
-  private async stands(field: Field, when: string): Promise<void> {
+  /** `place` false: only what does not depend on where it stands (the size of its text with the focus). */
+  private async stands(field: Field, when: string, place = true): Promise<void> {
     const stands = await this.ask<Stands>(`__ui.fieldStands(${field.id}, ${SLACK})`);
+    if (!place) {
+      if (!stands.gone && stands.size < FIELD_TEXT - 0.01 && !this.fieldTextExcused.has(field.id)) this.add("field-text", when, field.what, `with the focus its text is ${round(stands.size)} px, under ${FIELD_TEXT}`);
+      return;
+    }
     if (stands.gone) {
       this.add("keyboard", when, field.what, "is no longer shown");
       return;
@@ -446,7 +456,12 @@ class Judge {
     for (const field of fields) {
       const at = `document.querySelector('[data-ui-check-field="${field.id}"]')`;
       // A field that takes no keyboard by its own choice proves nothing, and owes nothing.
-      const none = await this.device.evaluate(`(() => { const el = ${at}; return !el || el.readOnly === true || el.disabled === true || el.getAttribute("inputmode") === "none"; })()`);
+      const none = await this.device.evaluate(`(() => { const el = ${at}; return !el ? "gone" : el.readOnly === true || el.disabled === true || el.getAttribute("inputmode") === "none"; })()`);
+      if (none === "gone") {
+        // The page drew it again while another field was judged: it was never touched, and that is said.
+        this.add("keyboard", `with the fields touched in turn${where}`, field.what, "was replaced on the page before it could be touched: nothing was proved of it", true);
+        continue;
+      }
       if (none === true) {
         this.log(`    ${field.what} takes no keyboard`);
         continue;
@@ -460,32 +475,41 @@ class Judge {
       const when = `with the device's keyboard up for ${field.what}${where}`;
       if (took === 0) {
         this.log(`    no keyboard came up for ${field.what}`);
-        this.add("keyboard", `with ${field.what} touched${where}`, field.what, "no keyboard came up for it (a hardware keyboard, one that floats, or a touch that did not reach it): nothing was proved of it", true);
+        // A field the list excuses from the keyboard rule (one that opens the device's own picker) owes no keyboard.
+        if (!field.excused) this.add("keyboard", `with ${field.what} touched${where}`, field.what, "no keyboard came up for it (a hardware keyboard, one that floats, or a touch that did not reach it): nothing was proved of it", true);
         await this.device.evaluate(BLUR);
         continue;
       }
       this.keyboards.push(took);
       this.log(`    the keyboard took ${took} px for ${field.what}`);
-      if (!field.excused) await this.stands(field, when);
+      await this.stands(field, when, !field.excused);
       await after(when, false);
+      // Where the field must stay as the page is drawn: in a part held to the screen, or on a page that does not scroll of itself. In a region
+      // that scrolls (asked now, with the keyboard up), a person who draws it away has done what they meant to.
+      const stays = (await this.device.evaluate(`(() => {
+        for (let el = ${at}; el && el !== document.documentElement; el = el.parentElement) {
+          const s = getComputedStyle(el);
+          if (el !== ${at} && /auto|scroll/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) return false;
+          if (s.position === "fixed" || s.position === "sticky") return true;
+        }
+        const d = document.scrollingElement || document.documentElement;
+        return d.scrollHeight <= d.clientHeight + 1;
+      })()`)) === true;
       if (this.shots && this.device.shot) {
         const name = `${this.screen.name}-${field.id}${overlay ? `-${overlay.name}` : ""}-${Math.round(this.rest.wide)}`.replace(/[^\w.-]+/g, "-");
         await this.device.shot(`${this.shots}/${name}.png`).catch((error: unknown) => this.log(`    no picture: ${firstLine(error)}`));
       }
       // With its keyboard up Safari lets the whole page be drawn up and down over the keys, though nothing in it scrolls.
       // The rig cannot touch an iPad's glass, so the page is put where a finger would leave it.
-      // The field is asked to be whole there only on a page that does not scroll of itself: on one that does, a person who scrolls the field
-      // away has done what they meant to. The bars and an open sheet are asked wherever the page is.
-      const held = !this.scrolls;
-      const drawn: [string, () => Promise<void>, boolean][] = [
-        ["and the page drawn down as far as it goes", async () => void (await this.device.evaluate(`(window.scrollTo(0, 0), true)`)), held],
-        ["and the page drawn up as far as it goes", async () => void (await this.device.evaluate(`(window.scrollTo(0, document.documentElement.scrollHeight), true)`)), held],
+      // The bars and an open sheet are asked wherever the page is.
+      const drawn: [string, () => Promise<void>][] = [
+        ["and the page drawn down as far as it goes", async () => void (await this.device.evaluate(`(window.scrollTo(0, 0), true)`))],
+        ["and the page drawn up as far as it goes", async () => void (await this.device.evaluate(`(window.scrollTo(0, document.documentElement.scrollHeight), true)`))],
       ];
       const swipe = this.device.swipe?.bind(this.device);
-      // A real finger, above the keys: Chrome on Android moves what is seen over the layout under it. It also scrolls the region it is on,
-      // and a field in that region goes with it: the field is not asked of then.
-      if (swipe) drawn.push(["after a finger drew the page down", () => swipe(-0.18, 0.2), false], ["after a finger drew the page up", () => swipe(0.18, 0.38), false]);
-      for (const [what, draw, whole] of drawn) {
+      // A real finger, above the keys: Chrome on Android moves what is seen over the layout under it, and scrolls the region it is on.
+      if (swipe) drawn.push(["after a finger drew the page down", () => swipe(-0.18, 0.2)], ["after a finger drew the page up", () => swipe(0.18, 0.38)]);
+      for (const [what, draw] of drawn) {
         await draw();
         await pause(800);
         // A page that puts its keyboard away when it is drawn is no longer under one: what would be measured is the screen at rest.
@@ -493,7 +517,7 @@ class Judge {
           this.log(`    the keyboard went when the page was drawn: not judged ${what}`);
           break;
         }
-        if (!field.excused && whole) await this.stands(field, `${when}, ${what}`);
+        if (!field.excused && stays) await this.stands(field, `${when}, ${what}`);
         await after(`${when}, ${what}`, false);
       }
       await this.down(when);
@@ -520,7 +544,7 @@ class Judge {
       try {
         // Each is opened on the screen as it loads, as the browser suite does it.
         if (!(await this.load())) continue;
-        const last = overlay.open.length - 1;
+        const last = overlay.open.findLastIndex((step) => "click" in step);
         for (const [i, step] of overlay.open.entries()) {
           // The last click is what opened it: the page behind is told apart from it by that control.
           if (i === last && "click" in step) {
@@ -538,6 +562,7 @@ class Judge {
         // Opening it may bring the keyboard up of itself (a sheet that begins in its field): it is judged at rest first.
         await this.down(when);
         await this.covers(overlay, when);
+        if (overlay.modal === false) await this.bars(when, false, true);
         await this.still(when, overlay.modal !== false);
         await this.keyboard("[data-ui-check-overlay]", ` in ${overlay.name}`, overlay);
         // A panel that leaves the page in use need not close; the next thing judged begins from a fresh load.

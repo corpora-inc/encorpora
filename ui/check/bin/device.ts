@@ -164,12 +164,14 @@ async function main(): Promise<number> {
     return 2;
   }
   if (values.device !== "ipad" && values.device !== "android") throw new Error(`--device ${values.device}: ipad or android`);
+  if (values.prove && (file || values.serve || values.screens || values.only)) throw new Error("--prove judges the check's own page and nothing else: leave out the list, --serve, --screens and --only, or leave out --prove");
   if (values.url && (values.serve || values.prove)) throw new Error("--url names a product that is already running: leave out --serve and --prove, which serve one themselves");
   const ways = list(values.ways);
   for (const way of ways ?? []) if (way !== "upright" && way !== "sideways") throw new Error(`--ways ${way}: upright, sideways or both`);
   const product: Product = file ? (await readProduct(file)).product : { product: "", screens: [] };
   const screens = named(values.screens, product);
   const only = list(values.only);
+  if (only?.length === 0) throw new Error("--only names no rule: nothing would be judged");
   for (const rule of only ?? []) if (!DEVICE_RULES.some((known) => known.id === rule)) throw new Error(`no rule ${rule} on a device: one of ${DEVICE_RULES.map((r) => r.id).join(", ")}`);
   const log = (line: string) => console.error(line);
   let release = async () => {};

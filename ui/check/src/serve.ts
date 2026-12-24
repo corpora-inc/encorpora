@@ -39,6 +39,7 @@ export async function serve(dir: string, at: { host?: string; port?: number } = 
         const from = path.relative(root, to);
         return from === "" || (!from.startsWith("..") && !path.isAbsolute(from));
       };
+      // A file that is not there has no real place: its name's own place decides.
       if (!inside(file) || !inside(await realpath(file).catch(() => file))) {
         response.writeHead(403).end();
         return;
@@ -57,12 +58,15 @@ export async function serve(dir: string, at: { host?: string; port?: number } = 
         return;
       }
       // The file that is sent is looked at again: an index that is a link out of the directory is not followed.
-      if (!inside(await realpath(file).catch(() => file))) {
-        response.writeHead(403).end();
+      const real = await realpath(file).catch(() => null);
+      if (!real || !inside(real)) {
+        response.writeHead(real ? 403 : 404).end();
         return;
       }
-      const sent = createReadStream(file);
+      // The file that was looked at is the one that is sent, and a download given up closes it.
+      const sent = createReadStream(real);
       sent.on("error", () => response.destroy());
+      response.on("close", () => sent.destroy());
       response.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
       sent.pipe(response);
     })().catch(() => {
@@ -77,7 +81,7 @@ export async function serve(dir: string, at: { host?: string; port?: number } = 
   });
   const { port } = server.address() as AddressInfo;
   return {
-    url: `http://127.0.0.1:${port}`,
+    url: `http://${at.host ?? "127.0.0.1"}:${port}`,
     close: () =>
       new Promise((done) => {
         server.closeAllConnections();

@@ -51,7 +51,11 @@ class Tab:
         if asyncio.iscoroutine(lockdown):
             lockdown = await lockdown
         self.inspector = WebinspectorService(lockdown=lockdown)
-        await self.inspector.connect(5.0)
+        try:
+            await self.inspector.connect(5.0)
+        except TypeError:
+            # A later pymobiledevice3 takes no time to wait.
+            await self.inspector.connect()
         pages = await self.inspector.get_open_application_pages(timeout=5.0)
         # A tab of the lane's own origin: another tab that only mentions it is not taken. What else is open is nobody's business here.
         origin = want.rstrip("/")
