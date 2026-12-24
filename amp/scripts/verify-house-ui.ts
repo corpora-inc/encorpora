@@ -131,6 +131,18 @@ async function player(name: string) {
 const players: string[] = [];
 for (let i = 0; i < PLAYERS; i++) players.push(await player(`Player ${i + 1}`));
 await bank(fixture.paid.jordan.id);
+// A week of practice time on record before any screen opens. The child's
+// page draws its chart from the minutes on record; left to the run, those
+// are whatever the practice screens have clocked by the time the page
+// loads, and the page was judged now with its chart and now without (three
+// sizes of sixteen without it, in one pass of three on the runner,
+// 2026-12-24).
+await fixture.pool.query(
+  `INSERT INTO amp_active_days(learner_id,day,surface,active_ms)
+   SELECT $1,current_date-n,'practice',(10+n*3)*60000 FROM generate_series(1,6) AS n
+   ON CONFLICT (learner_id,day,surface,skill_id) DO UPDATE SET active_ms=EXCLUDED.active_ms`,
+  [fixture.paid.jordan.id],
+);
 
 const { product, as, local } = houseScreens({
   learner: fixture.paid.jordan.id,

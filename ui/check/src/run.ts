@@ -647,7 +647,8 @@ export async function check(product: Product, options: Options): Promise<Report>
         const found = await judgeOne(browser, product, job.screen, job.size, options, how);
         report.findings.push(...found);
         report.judged.push({ screen: job.screen.name, size: job.size.name, ms: Date.now() - started });
-        log(`${found.length === 0 ? "ok  " : "FAIL"} ${job.screen.name} at ${job.size.name}${found.length === 0 ? "" : `: ${found.length}`}`);
+        // "found", not a verdict: whether a finding fails the run is the product's to say (its known and advisory lists, report.ts).
+        log(`${found.length === 0 ? "ok   " : "found"} ${job.screen.name} at ${job.size.name}${found.length === 0 ? "" : `: ${found.length}`}`);
       }
     };
     await Promise.all(Array.from({ length: Math.min(jobs, work.length) }, worker));

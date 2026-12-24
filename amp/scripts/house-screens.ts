@@ -119,7 +119,10 @@ export function houseScreens({
     screen("paid", {
       name: "child-page",
       path: "/overview",
-      ready: "[data-child-page]",
+      // The page, with its practice-time chart drawn (the run puts a week
+      // of practice on record first, verify-house-ui.ts): the chart's box
+      // holds a loading line until its days arrive (ChildActivity.tsx).
+      ready: '[data-child-page] [role=group][aria-label$="practice time"]',
       // Not judged yet: the menu, open ([data-navigation-trigger] opens
       // [data-navigation-sheet]). A finger that begins a scroll on its place
       // switcher opens the switcher (ui/Menu.tsx opens on pointer down, for
