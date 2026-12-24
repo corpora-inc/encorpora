@@ -9,7 +9,8 @@
     "node": ">=22.18.0"
   },
   "bin": {
-    "ui-check": "./bin/check.ts"
+    "ui-check": "./bin/check.ts",
+    "ui-check-device": "./bin/device.ts"
   },
   "exports": "./src/index.ts",
   "scripts": {
