@@ -16,6 +16,7 @@ import {
 } from "../src/curriculum/alignment/eureka";
 import { saxon } from "../src/curriculum/alignment/saxon/index";
 import { books } from "../src/curriculum/alignment/saxon/books";
+import { barName, steps } from "../src/curriculum/alignment/steps";
 import type {
   MappedNode,
   MappedEdition,
@@ -216,15 +217,13 @@ test("production offers explicit suggestions in catalog order without certifying
     "eureka-squared-2027",
     "im-k12-2021",
     "amp-upper-math",
+    "saxon-math",
   ];
   assert.equal(alignmentEnabled(), true);
   const all = await curriculumCatalog();
   assert.deepEqual([...all.keys()], ids);
-  // An unreviewed source outside the suggested set stays out of production
-  // even by name.
-  process.env.AMP_CURRICULUM_EDITIONS = "saxon-math";
-  assert.equal((await curriculumCatalog()).size, 0);
-  delete process.env.AMP_CURRICULUM_EDITIONS;
+  // Saxon Math is released with every book, its matches still candidates.
+  assert.equal(all.get("saxon-math")!.summary.courses.length, 21);
   for (const edition of all.values()) {
     const original = edition.summary.id === "amp-upper-math";
     assert.equal(edition.summary.preview, !original);
@@ -263,6 +262,19 @@ test("Saxon lists each book's numbered lessons in tens from a public list, and i
   assert.equal(compiled.summary.preview, true);
   assert.equal(edition.inventoryVerified, false);
   assert.match(edition.attribution, /not affiliated with or endorsed by/);
+  // Twenty-one books are a long list: the picker names four runs of them.
+  const shelves = new Map<string, number>();
+  for (const { group } of compiled.summary.courses)
+    shelves.set(group!, (shelves.get(group!) ?? 0) + 1);
+  assert.deepEqual(
+    [...shelves],
+    [
+      ["Homeschool · K to 3", 4],
+      ["Homeschool · Math 5/4 to Algebra 1/2", 5],
+      ["Homeschool · Algebra 1 and up", 3],
+      ["School editions", 9],
+    ],
+  );
   assert.deepEqual(
     edition.courses.map((c) => [c.id, c.expectedLessons.length]),
     [
@@ -399,4 +411,79 @@ test("Saxon lists each book's numbered lessons in tens from a public list, and i
   const gap = all.find((n) => n.review === "gap")!;
   const owner = edition.courses.find((c) => c.nodes.includes(gap))!;
   assert.equal(compiled.goal(owner.id, gap.id), undefined);
+});
+test("Prev and Next step over a lesson with no practice to the nearest one that has it", () => {
+  const compiled = compileEdition(saxon(math), math);
+  const walk = (courseId: string, lessons: number[]) => {
+    const course = compiled.courses.get(courseId)!;
+    const at = (n: number) =>
+      course.nodes.find((node) => node.id === `${courseId}-l${n}`)!;
+    const number = (node?: { id: string }) =>
+      node && Number(node.id.split("-l")[1]);
+    for (let i = 1; i < lessons.length; i++) {
+      const here = lessons[i]!;
+      const before = lessons[i - 1]!;
+      assert.equal(number(steps(course, at(here)).previous), before);
+      assert.equal(number(steps(course, at(before)).next), here);
+    }
+    return { course, at };
+  };
+  // Math 1: lesson 1 has no match, lesson 10 is an assessment in the next
+  // row of the tree, and lessons 69 (no match) and 70 (assessment) sit
+  // together across two tens. Lessons 74 and 75 have no match either.
+  const { course, at } = walk("math-1-1e", [2, 3, 4, 5, 6, 7, 8, 9, 11, 12]);
+  assert.equal(at(10).selectable, false);
+  assert.equal(steps(course, at(68)).next, at(71));
+  assert.equal(steps(course, at(71)).previous, at(68));
+  assert.equal(steps(course, at(73)).next, at(76));
+  assert.equal(steps(course, at(130)).next, undefined);
+  // A whole ten steps to the next ten.
+  const tens = course.nodes.filter((n) => n.kind === "section");
+  assert.deepEqual(steps(course, tens[1]!), {
+    previous: tens[0],
+    next: tens[2],
+  });
+  // Math 7/6: lesson 118 has no match. A lesson's neighbours are lessons and
+  // investigations, in the book's order.
+  const book = compiled.courses.get("math-76-4e")!;
+  const node = (key: string) =>
+    book.nodes.find((n) => n.id === "math-76-4e-" + key)!;
+  assert.equal(steps(book, node("l117")).next, node("l119"));
+  assert.equal(steps(book, node("l110")).next, node("i11"));
+  assert.equal(steps(book, node("i11")).next, node("l111"));
+  // Eureka Math² numbers lessons across a module, and its index omits
+  // Grade 5 Module 2 Lesson 15.
+  const squared = compileEdition(full, math).courses.get("g5")!;
+  const lesson = (n: number) =>
+    squared.nodes.filter(
+      (x) => x.kind === "lesson" && x.id.startsWith("5-2-") && x.order === n,
+    );
+  assert.equal(lesson(15).length, 0);
+  assert.deepEqual(steps(squared, lesson(14)[0]!).next, lesson(16)[0]);
+  assert.deepEqual(steps(squared, lesson(16)[0]!).previous, lesson(14)[0]);
+});
+
+test("the bar names a course by its short name unless another book of the edition shares it", () => {
+  const { courses } = compileEdition(saxon(math), math).summary;
+  const name = (id: string) =>
+    barName(
+      courses.find((c) => c.id === id)!,
+      courses,
+    );
+  assert.equal(name("math-76-4e"), "Math 7/6");
+  assert.equal(name("course-1"), "Course 1");
+  assert.equal(name("geometry-1e"), "Geometry");
+  // Lesson 55 is a different lesson in each edition of Algebra 1.
+  assert.equal(name("algebra-1-3e"), "Algebra 1 · 3rd edition");
+  assert.equal(name("algebra-1-4e"), "Algebra 1 · 4th edition");
+  assert.equal(name("algebra-2-3e"), "Algebra 2 · 3rd edition");
+  assert.equal(name("algebra-2-4e"), "Algebra 2 · 4th edition");
+  const grades = compileEdition(full, math).summary.courses;
+  assert.equal(
+    barName(
+      grades.find((c) => c.id === "g5")!,
+      grades,
+    ),
+    "Grade 5",
+  );
 });

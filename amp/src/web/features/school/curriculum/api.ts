@@ -15,7 +15,10 @@ import { useStaffSession } from "../classes/api";
 export type Scope = { kind: "org" | "class"; id: string };
 const label = z.string();
 const base = z.object({ id: label, label });
-const summary = base.extend({ gradeBands: z.array(label) });
+const summary = base.extend({
+  gradeBands: z.array(label),
+  group: label.optional(),
+});
 const edition = base.extend({
   courses: z.array(summary),
   revision: label,

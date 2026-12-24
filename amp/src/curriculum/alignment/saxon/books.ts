@@ -88,3 +88,12 @@ export const books: Record<string, [Book, Targets]> = {
   "geometry-1e": [geometry1e, geometry1eTargets],
   "algebra-2-4e": [algebra24e, algebra24eTargets],
 };
+
+/** The picker names each run of books, since the list is long. The first
+ * book of each run is given; a run lasts until the next one starts. */
+export const shelves: Record<string, string> = {
+  "math-k-1e": "Homeschool · K to 3",
+  "math-54-3e": "Homeschool · Math 5/4 to Algebra 1/2",
+  "algebra-1-3e": "Homeschool · Algebra 1 and up",
+  "intermediate-3": "School editions",
+};
