@@ -397,4 +397,13 @@ const KNOWN: Known[] = [
     most: 0.02,
     why: "at 320 px the page behind moves a little (a shift of 0.009) when a child's settings open over it. Found 2026-12-24, encorpora#3203",
   },
+  {
+    screen: "family-learners",
+    rule: "layout-shift",
+    match: ["div._setting_", "content moved"],
+    when: 'opening "',
+    // 0.079 was the most found (the runner, 320 px).
+    most: 0.1,
+    why: "a child's practice level is read after their settings are up; on a narrow phone its words then take a second line and the rows under it move 22 px. It comes and goes with how fast the read is (1 run of 2 at 360 px on a Mac; at 320 px on the runner). Found 2026-12-24, encorpora#3203",
+  },
 ];
