@@ -21,10 +21,11 @@
 [data-ui~="sheet"][data-narrow][data-dragging] { transition: none; animation: none; }
 [data-ui~="sheet"][data-narrow] [data-ui~="sheet-head"] { min-height: 3.5rem; touch-action: none; cursor: grab; }
 [data-ui~="sheet"][data-narrow] [data-ui~="sheet-grab"] { display: block; position: absolute; top: 0.5rem; left: 50%; width: 2.5rem; height: 4px; margin-left: -1.25rem; border-radius: 2px; background: var(--ui-sheet-grab, currentColor); }
-/* A keyboard that leaves little to see (data-ui-keys="low": a phone, most of all on its side): the sheet takes all of it, and its head is no
-   higher than a finger needs, so the field and its button stay whole above the keys. */
-:root[data-ui-keys="low"] [data-ui~="sheet"][data-narrow] { top: calc(var(--ui-view-top, 0px) + env(safe-area-inset-top, 0px)); height: auto; max-height: none; }
-:root[data-ui-keys="low"] [data-ui~="sheet"][data-narrow] [data-ui~="sheet-head"] { min-height: var(--ui-target); }
+/* A keyboard that leaves little to see (data-ui-keys="low": a phone, most of all on its side): the sheet that is typed in takes all of it, and
+   its head is no higher than a finger needs, so the field and its button stay whole above the keys. A sheet beside a field of the page keeps
+   its height: the keyboard is not for it. */
+:root[data-ui-keys="low"] [data-ui~="sheet"][data-narrow]:focus-within { top: calc(var(--ui-view-top, 0px) + env(safe-area-inset-top, 0px)); height: auto; max-height: none; }
+:root[data-ui-keys="low"] [data-ui~="sheet"][data-narrow]:focus-within [data-ui~="sheet-head"] { min-height: var(--ui-target); }
 /* There the field grows less, so its button and the sheet's head stay whole however much is pasted in. */
 :root[data-ui-keys="low"] [data-ui~="sheet"] [data-ui~="composer"] textarea { max-height: min(var(--ui-composer-most, 9rem), max(var(--ui-target-main), calc(var(--ui-view, 100dvh) - 9rem))); }
 [data-ui~="scrim"] { position: fixed; inset: 0; z-index: calc(var(--ui-sheet-z, 40) - 1); background: var(--ui-sheet-scrim, transparent); touch-action: none; }
