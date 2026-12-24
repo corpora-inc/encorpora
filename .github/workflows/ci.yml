@@ -77,6 +77,7 @@ jobs:
       arcade: ${{ steps.filter.outputs.arcade }}
       arcade_check: ${{ steps.filter.outputs.arcade_check }}
       arcade_games: ${{ steps.filter.outputs.arcade_games }}
+      ui: ${{ steps.filter.outputs.ui }}
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -325,6 +326,8 @@ jobs:
           # The check's own browser suite takes 20 minutes. A pull request
           # runs it only when the check, or what it stands a game in, changed.
           set_output arcade_check '^(arcade/(check|kit|devhost|games/hello)/|amp/src/arcade-kit/|dynawalla/packs/sdk/(src/|package\.json$))'
+          # The shared interface and its conformance check (ui/README.md).
+          set_output ui '^ui/'
           # Which games `arcade-accept` accepts: the changed ones, or every one
           # when what they share changed (arcade_games.py says what that is).
           # An edit to the arcade's own jobs here tries them on every game.
@@ -435,7 +438,7 @@ jobs:
           # app compiles all of them). `.github/workflows/ios-native.yml`
           # additionally compiles their Swift, but it is advisory and does not
           # count here.
-          covered='^(tools/universe/|amp/|corpan-beyond/|corpan/corpan-app/|corpan/dja/|corpan/infra/terraform/lambda/|corpan/packs/|corpan/infra/terraform/.*(\.tf|\.tfvars|\.tf\.json)$|corpan/infra/terraform/\.terraform\.lock\.hcl$|web/(io|data|pages|scripts)/|corpan/plugins/|dynawalla/dynawalla-app/|dynawalla/(curriculum|engine|games|packs)/|arcade/)'
+          covered='^(tools/universe/|amp/|corpan-beyond/|corpan/corpan-app/|corpan/dja/|corpan/infra/terraform/lambda/|corpan/packs/|corpan/infra/terraform/.*(\.tf|\.tfvars|\.tf\.json)$|corpan/infra/terraform/\.terraform\.lock\.hcl$|web/(io|data|pages|scripts)/|corpan/plugins/|dynawalla/dynawalla-app/|dynawalla/(curriculum|engine|games|packs)/|arcade/|ui/)'
 
           # Carve-outs checked BEFORE `covered`, because a broader area prefix
           # would otherwise swallow them. grep -E has no negative lookahead,
@@ -2637,6 +2640,81 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
+  ui:
+    # The shared interface (ui/README.md): the conformance check every product
+    # runs against its own screens, with the page that passes every rule and
+    # the faults that must each fail their own. Path gated, so it is not a
+    # required context: it reports into `ci-gate`, like every job above.
+    name: ui · the conformance check
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Initialize verified client trust
+        id: ci-trust
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
+          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          with opener.open(url, timeout=30) as response:
+              if response.url != url:
+                  raise SystemExit('Unexpected CI trust helper redirect')
+              source = response.read(50001)
+          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
+              raise SystemExit('CI trust helper checksum mismatch')
+          descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
+          try:
+              with os.fdopen(descriptor, 'wb') as output:
+                  output.write(source)
+              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
+          finally:
+              pathlib.Path(name).unlink()
+          PY
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: "npm"
+          cache-dependency-path: ui/*/package-lock.json
+      - id: install
+        name: Install
+        run: npm ci --no-audit --no-fund --prefix ui/check
+      - name: Lint and typecheck
+        run: |
+          set -euo pipefail
+          npm run --prefix ui/check lint
+          npm run --prefix ui/check typecheck
+      # From here on whatever the steps above found, so one run tells both.
+      - id: playwright
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        name: Read the check's Playwright version
+        run: echo "version=$(jq -r '.packages["node_modules/playwright"].version' ui/check/package-lock.json)" >> "$GITHUB_OUTPUT"
+      # Chromium's headless shell, cached on the Playwright version that pins it.
+      - id: chromium-cache
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+        name: Cache Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ui-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install Chromium's system libraries
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+        working-directory: ui/check
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium
+      - name: Install Chromium
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' && steps.chromium-cache.outputs.cache-hit != 'true' }}
+        working-directory: ui/check
+        run: npx playwright install --only-shell chromium
+      # The page that passes at sixteen sizes, and each fault failing its own rules (ui/check/README.md).
+      - name: The check's own suite
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+        working-directory: ui/check
+        run: npm test
+
   ci-gate:
     name: ci-gate
     needs:
@@ -2666,6 +2744,7 @@ jobs:
         dynawalla-packs,
         arcade,
         arcade-accept,
+        ui,
       ]
     if: ${{ always() }}
     permissions:
