@@ -597,12 +597,23 @@
     return { value: taken.reduce((sum, s) => sum + s.value, 0), moved: [...new Set(taken.flatMap((s) => s.moved))].slice(0, 4) };
   }
 
-  /** Resolves when nothing is animating and two frames have been drawn, or after `most` ms. */
+  /** Resolves when nothing is animating and two frames have been drawn, or after `most` ms. What begins to move while it waits (a sheet
+   *  put on the page a moment after the press that opens it) is waited for too: measured at once, it is still where it slides in from. */
   function settled(most) {
-    const frames = new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-    const still = Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {})));
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    const moving = () => document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Infinity && a.playState !== "finished" && a.playState !== "idle");
     const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
-    return Promise.race([Promise.all([frames, still, fonts]).then(() => new Promise((done) => requestAnimationFrame(done))), new Promise((done) => setTimeout(done, most))]).then(() => true);
+    const still = (async () => {
+      await frame();
+      await frame();
+      for (let now = moving(); now.length > 0; now = moving()) {
+        await Promise.all(now.map((a) => a.finished.catch(() => {})));
+        await frame();
+      }
+      await fonts;
+      await frame();
+    })();
+    return Promise.race([still, new Promise((done) => setTimeout(done, most))]).then(() => true);
   }
 
   /** Resolves when the page has not changed and nothing has moved for `still` ms, or after `most` ms: an answer that
