@@ -8,28 +8,36 @@
    (Game.module.css), never inside it. So an ask reads the way the device is
    held, and its box is the device's: inside the device's own insets, not
    the turned screen's. */
-.over {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right)
-    env(safe-area-inset-bottom) env(safe-area-inset-left);
+/* The ask is the house's dialog (ui/house.ts), opened in the player: its
+   scrim, its frame and the dialog are placed by the house's styles, and
+   these classes are AMP's look and fit. Each is written more than once so
+   that it outweighs the house's rule for the same part, whichever sheet
+   loads first (the frame's four times: the house's rules for a frame with
+   no keyboard up, and in a low window, are said from the root). */
+.over.over {
   --scrim-blur: 8px;
 }
-/* Fits a phone held sideways (360 px tall), and a small one upright. */
-.ask {
-  box-sizing: border-box;
-  width: min(var(--page-narrow), calc(100% - 2 * var(--space-4)));
-  max-height: calc(100% - 2 * var(--space-3));
-  overflow-y: auto;
+/* What the device keeps for itself, and a little air: the ask fits a phone
+   held sideways (360 px tall), and a small one upright. */
+.askFrame.askFrame.askFrame.askFrame {
+  padding: calc(env(safe-area-inset-top) + var(--space-3))
+    calc(env(safe-area-inset-right) + var(--space-4))
+    calc(env(safe-area-inset-bottom) + var(--space-3))
+    calc(env(safe-area-inset-left) + var(--space-4));
+}
+.ask.ask {
+  --ui-dialog-wide: var(--page-narrow);
+  gap: 0;
   padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-panel);
   background: var(--color-surface-raised);
   color: var(--color-on-surface-raised);
+  box-shadow: none;
+}
+/* The title's row is as high as its words: it holds no closing button. */
+.ask .askHead {
+  min-height: 0;
 }
 .ask h2 {
   margin: 0;
@@ -85,7 +93,7 @@
 /* A phone upright: less at the ask's sides, and each column of the other
    ways as wide as its own words, so none takes two lines at 360 px. */
 @media (max-width: 400px) {
-  .ask {
+  .ask.ask {
     padding-inline: var(--space-4);
   }
   .more {
@@ -97,8 +105,11 @@
 /* The shortest phone held sideways (320 px tall): closer to the screen's
    edges and its own, so the last screen is whole without scrolling. */
 @media (max-height: 340px) {
-  .ask {
-    max-height: calc(100% - 2 * var(--space-2));
+  .askFrame.askFrame.askFrame.askFrame {
+    padding-block: calc(env(safe-area-inset-top) + var(--space-2))
+      calc(env(safe-area-inset-bottom) + var(--space-2));
+  }
+  .ask.ask {
     padding-block: var(--space-3);
   }
   .ways {

@@ -250,6 +250,14 @@ test("a dialog opened from a modal sheet: Escape closes the dialog and leaves th
   await sheet.waitFor();
   await p.locator("#clear").click();
   await dialog.waitFor();
+  // A question its two buttons answer (`close={null}`): no closing button of its own; and the page's own mark is on it (`marks`).
+  assert.equal(await dialog.locator('[data-ui="dialog-close"]').count(), 0, "a dialog whose buttons are its ways out has no closing button");
+  assert.equal(await dialog.getAttribute("data-demo-ask"), "clear", "the page's own mark is on the dialog");
+  // It is held: a touch outside it answers nothing.
+  await p.mouse.click(4, 4);
+  await p.waitForTimeout(150);
+  assert.equal(await dialog.count(), 1, "a touch outside a held dialog leaves it up");
+  assert.ok(await p.evaluate((q) => !!document.activeElement?.closest(q), DIALOG), "and the focus stays in it");
   for (let i = 0; i < 5; i++) {
     await p.keyboard.press("Tab");
     assert.ok(await p.evaluate((q) => !!document.activeElement?.closest(q), DIALOG), "Tab stays in the dialog, over the sheet");
@@ -267,6 +275,35 @@ test("a dialog opened from a modal sheet: Escape closes the dialog and leaves th
   await p.keyboard.press("Escape");
   await dialog.waitFor({ state: "detached" });
   assert.equal(await sheet.count(), 1, "with the focus nowhere, Escape still left the sheet");
+  // The page sends the focus on as the dialog closes (Keep them, to the line that says what is kept): it stays where the page sent it.
+  await p.locator("#clear").click();
+  await dialog.waitFor();
+  await p.locator("#keep").click();
+  await dialog.waitFor({ state: "detached" });
+  await p.waitForTimeout(300); // a dialog gives the focus back a moment after it has gone
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "count", "the dialog did not take back the focus the page had sent on");
+  // A dialog opened from inside it: Escape closes that one alone, and the focus goes back to the button that opened it.
+  await p.locator("#clear").click();
+  await dialog.waitFor();
+  const inner = p.locator('[data-demo-ask="why"]');
+  for (let i = 0; i < 3; i++) {
+    await p.locator("#why").click();
+    await inner.waitFor();
+    assert.ok(await p.evaluate(() => !!document.activeElement?.closest('[data-demo-ask="why"]')), "the focus is in the dialog opened from the dialog");
+    assert.equal(await p.locator('[data-demo-ask="clear"]').count(), 1, "the dialog under it stays up while the one over it is open");
+    // Radix hands the keys from the dialog under to the one over it a moment after that one is shown (it marks the one under as not to be
+    // touched then). A person cannot press a key sooner; a test can, and its Escape would be the lower dialog's.
+    await p.waitForFunction(() => (document.querySelector('[data-demo-ask="clear"]') as HTMLElement | null)?.style.pointerEvents === "none");
+    // The focus left on nothing, as a press on the inner dialog's blank leaves it, the moment before it closes.
+    if (i === 1) await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    if (i === 2) await inner.locator('[data-ui="dialog-close"]').click();
+    else await p.keyboard.press("Escape");
+    await inner.waitFor({ state: "detached" });
+    assert.equal(await p.locator('[data-demo-ask="clear"]').count(), 1, "the dialog under it is still up");
+    await focusOn(p, "why", "the focus goes back to the button in the dialog under it");
+  }
+  await p.keyboard.press("Escape");
+  await dialog.waitFor({ state: "detached" });
   // Its main button does what it says, and the sheet shows it.
   await p.locator("#clear").click();
   await dialog.waitFor();

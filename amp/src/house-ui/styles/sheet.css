@@ -1,0 +1,46 @@
+/* Generated from ui/parts/src/styles/sheet.css by `npm run vendor` in ui/parts. Do not edit. */
+/* What opens over or beside the work (Sheet.tsx). Narrow, it is a sheet from the bottom whose lower edge is the top of
+   the keyboard, or the bottom of the screen, and which is never higher than what can be seen (--ui-keyboard and --ui-view,
+   from viewport.ts): the page never shows between it and the keys. Its head and its lead (a field, a button) stay; only
+   its body scrolls. Wide, its place is the product's, by its own class; `bottom: var(--ui-keyboard, 0px)` keeps a side
+   panel off a keyboard too.
+
+   Colours and type are the product's, by its own class and these variables: --ui-sheet-high (the most of the screen a
+   narrow sheet takes, 62dvh) and --ui-sheet-grab (the colour of the grab line), set on the sheet; --ui-sheet-z (40) and
+   --ui-sheet-scrim (what lies over the page behind a modal sheet; transparent), set on the shell or the root, because the
+   scrim is the sheet's sibling. A sheet whose body is filled later (an answer) is given its height by the product, so
+   nothing moves when it comes. */
+[data-ui~="sheet"] { display: flex; flex-direction: column; outline: none; }
+/* Over its scrim, wherever the product puts it. */
+[data-ui~="sheet"][aria-modal="true"] { position: fixed; z-index: var(--ui-sheet-z, 40); }
+[data-ui~="sheet-head"] { flex: none; position: relative; display: flex; align-items: center; justify-content: space-between; min-height: var(--ui-target); }
+[data-ui~="sheet-lead"] { flex: none; }
+[data-ui~="sheet-body"] { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+[data-ui~="sheet-grab"] { display: none; }
+[data-ui~="sheet-close"] { flex: none; min-width: var(--ui-target); min-height: var(--ui-target); touch-action: manipulation; }
+[data-ui~="sheet"][data-narrow] { position: fixed; z-index: var(--ui-sheet-z, 40); left: 0; right: 0; top: auto; bottom: var(--ui-keyboard, 0px); max-height: min(var(--ui-sheet-high, 62dvh), calc(var(--ui-view, 100dvh) - env(safe-area-inset-top, 0px) - 1rem)); }
+/* A drag let go short of closing goes back where it was. The product's entrance (an animation on its own class) runs once and does not
+   come in again then: Sheet.tsx ends it, on the element itself, when it is over or a finger takes the sheet (data-entered). */
+[data-ui~="sheet"][data-narrow] { transition: transform var(--ui-motion-fast, 0.16s) ease-out; }
+[data-ui~="sheet"][data-narrow][data-dragging] { transition: none; }
+[data-ui~="sheet"][data-narrow] [data-ui~="sheet-head"] { min-height: 3.5rem; touch-action: none; cursor: grab; }
+[data-ui~="sheet"][data-narrow] [data-ui~="sheet-grab"] { display: block; position: absolute; top: 0.5rem; left: 50%; width: 2.5rem; height: 4px; margin-left: -1.25rem; border-radius: 2px; background: var(--ui-sheet-grab, currentColor); }
+/* A keyboard that leaves little to see (data-ui-keys="low": a phone, most of all on its side): the sheet that is typed in takes all of it, and
+   its head is no higher than a finger needs, so the field and its button stay whole above the keys. Where even that is more than can be seen
+   (a low phone on its side, large type), the sheet scrolls whole, and the field can be brought into sight. A sheet beside a field of the page
+   keeps its height: the keyboard is not for it. */
+:root[data-ui-keys="low"] [data-ui~="sheet"][data-narrow]:focus-within { top: calc(var(--ui-view-top, 0px) + env(safe-area-inset-top, 0px)); height: auto; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
+:root[data-ui-keys="low"] [data-ui~="sheet"][data-narrow]:focus-within [data-ui~="sheet-head"] { min-height: var(--ui-target); }
+/* There the field grows less, so its button and the sheet's head stay whole however much is pasted in. */
+:root[data-ui-keys="low"] [data-ui~="sheet"] [data-ui~="composer"] textarea { max-height: min(var(--ui-composer-most, calc(5lh + 1.5rem)), calc(var(--ui-view, 100vh) * 0.35), max(var(--ui-target-main), calc(var(--ui-view, 100dvh) - 9rem))); }
+/* A keyboard on a low screen (a phone on its side) that is not for the sheet leaves it less than its head and its lead take: it scrolls whole. */
+@media (max-height: 30rem) {
+  :root[data-ui-keys] [data-ui~="sheet"][data-narrow]:not(:focus-within) { display: block; overflow-y: auto; overscroll-behavior: contain; }
+  :root[data-ui-keys] [data-ui~="sheet"][data-narrow]:not(:focus-within) [data-ui~="sheet-body"] { overflow: visible; }
+}
+[data-ui~="scrim"] { position: fixed; inset: 0; z-index: calc(var(--ui-sheet-z, 40) - 1); background: var(--ui-sheet-scrim, transparent); touch-action: none; }
+/* A layout lower than 24rem that no keyboard made (data-ui-low: a window at 400%): nothing is held, and the sheet scrolls whole. */
+:root[data-ui-low] [data-ui~="sheet"][data-narrow] { display: block; overflow-y: auto; overscroll-behavior: contain; }
+:root[data-ui-low] [data-ui~="sheet"][data-narrow] [data-ui~="sheet-body"] { overflow: visible; }
+/* Behind a modal sheet the page does not scroll. */
+:root[data-ui-sheet="modal"], :root[data-ui-sheet="modal"] body { overflow: hidden; overscroll-behavior: none; }

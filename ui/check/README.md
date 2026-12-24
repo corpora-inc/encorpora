@@ -79,7 +79,10 @@ What it shows that the browser suite cannot:
   took three to six seconds), and asks where the bar, the field, its button and the open sheet stand: then again with
   the page drawn down as far as it goes, and up, and on Android after a real finger has drawn it each way. A shell as
   high as the layout passes the first on an iPad and fails the second. (Where a page scrolls of itself, or a finger
-  scrolled the region the field is in, the field is not asked to have stayed: the bars and the sheet are.)
+  scrolled the region the field is in or moved what is seen over the page, a field that moves with the page is not
+  asked to have stayed: one held in place is, and so are the bars and the sheet. On Android a finger is not drawn
+  down where nothing is scrolled: Chrome would take it for a pull to refresh and load the page again, and the lane
+  says so.)
 - **The keyboard's real height.** 403 px upright and 498 px sideways on a 13-inch iPad, of 1230 and 886; 336 px for
   Gboard on a Pixel 7, of 806.
 - **The part of the screen the device keeps for itself.** `safe-area`: a control of a bottom bar under the home

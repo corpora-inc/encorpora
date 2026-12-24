@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import "../src/styles/index.css";
 import "../src/themes/amp.css";
@@ -119,7 +120,7 @@ function Controls() {
 /** A dialog with a field, opened from the bar; and one opened from a modal sheet, which it stands over. */
 function Dialogs() {
   const [name, setName] = useState("Notes"), [draft, setDraft] = useState(""), [wrong, setWrong] = useState("");
-  const [open, setOpen] = useState(false), [sheet, setSheet] = useState(false), [sure, setSure] = useState(false), [answers, setAnswers] = useState(3), [said, setSaid] = useState("");
+  const [open, setOpen] = useState(false), [sheet, setSheet] = useState(false), [sure, setSure] = useState(false), [why, setWhy] = useState(false), [answers, setAnswers] = useState(3), [said, setSaid] = useState("");
   const rename = () => {
     if (!draft.trim()) {
       setWrong("Give it a name.");
@@ -146,7 +147,7 @@ function Dialogs() {
         <>
           {sheet && (
             <Sheet title="Answers" onClose={() => setSheet(false)} narrow modal className="sheet" classes={{ head: "sheet-part", body: "sheet-part", close: "close" }}>
-              <p id="count">{answers} answers kept.</p>
+              <p id="count" tabIndex={-1}>{answers} answers kept.</p>
               <Button id="clear" off={answers === 0} onClick={() => setSure(true)}>Clear all</Button>
             </Sheet>
           )}
@@ -163,10 +164,15 @@ function Dialogs() {
         }>
         <TextField first label="Name" value={draft} onChange={setDraft} error={wrong} autoComplete="off" enterKeyHint="done" onEnter={rename} />
       </Dialog>
-      <Dialog open={sure} onClose={() => setSure(false)} title="Clear all the answers?"
+      {/* A question its two buttons answer: no closing button, and a stray touch outside it answers nothing. Escape is Keep them. */}
+      <Dialog open={sure} onClose={() => setSure(false)} title="Clear all the answers?" close={null} held marks={{ "data-demo-ask": "clear" }}
         foot={
           <>
-            <Button id="keep" onClick={() => setSure(false)}>Keep them</Button>
+            {/* The page sends the focus on itself once the dialog has closed, to the line that says what is kept: the dialog leaves it there. */}
+            <Button id="keep" onClick={() => {
+              flushSync(() => setSure(false));
+              document.getElementById("count")?.focus();
+            }}>Keep them</Button>
             <Button kind="main" id="sure" onClick={() => {
               setAnswers(0);
               setSure(false);
@@ -174,6 +180,11 @@ function Dialogs() {
           </>
         }>
         <p>They cannot be brought back.</p>
+        <Button id="why" onClick={() => setWhy(true)}>Why not?</Button>
+        {/* A dialog opened from inside a dialog: when it closes, the focus goes back to the button that opened it. */}
+        <Dialog open={why} onClose={() => setWhy(false)} title="Why not?" marks={{ "data-demo-ask": "why" }}>
+          <p>Nothing is kept of an answer once it is cleared.</p>
+        </Dialog>
       </Dialog>
     </AppShell>
   );

@@ -1,0 +1,28 @@
+/* Generated from ui/parts/src/themes/amp.css by `npm run vendor` in ui/parts. Do not edit. */
+/* AMP's look as a theme of the house style. Inside AMP each value follows AMP's own variable (amp/src/web/ui/tokens.css),
+   so its dark theme and its looks carry through and nothing is restyled. Alone, as on a demo page, it is AMP's light
+   look. Set `data-ui-theme="amp"` on the root. */
+[data-ui-theme="amp"] {
+  --ui-font: system-ui, sans-serif;
+  --ui-font-read: var(--font-display, "Iowan Old Style", "Palatino Linotype", Georgia, serif);
+  --ui-text-body: var(--text-body, 17px);
+  --ui-text-label: var(--text-label, 14px);
+  --ui-text-small: var(--text-small, 13px);
+  --ui-radius-small: var(--radius-small, 8px);
+  --ui-radius-control: var(--radius-control, 12px);
+  --ui-radius-panel: var(--radius-panel, 20px);
+  --ui-ease: var(--ease-standard, cubic-bezier(0.22, 0.7, 0.18, 1));
+  --ui-target: var(--target-min, 44px);
+  --ui-target-main: var(--target-size, 48px);
+  --ui-surface: var(--color-surface, #f7f6f0);
+  --ui-raised: var(--color-surface-raised, #f7f6f0);
+  --ui-ink: var(--color-on-surface, #183e3a);
+  --ui-ink-2: var(--color-muted-text, #4c625b);
+  --ui-line: var(--color-border-strong, #78887f);
+  --ui-accent: var(--color-primary, #1f5f55);
+  --ui-on-accent: var(--color-on-primary, #fffefa);
+  --ui-danger: var(--color-danger-accent, #a84b23);
+  --ui-scrim: var(--color-scrim, #0e1f1c99);
+  --ui-shade: var(--shadow-overlay, 0 20px 80px #183e3a1f);
+  --ui-focus-color: var(--color-focus-ring, #1f5f55);
+}

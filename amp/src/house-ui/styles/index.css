@@ -1,0 +1,11 @@
+/* Generated from ui/parts/src/styles/index.css by `npm run vendor` in ui/parts. Do not edit. */
+/* The house's parts: what each must do. Import it first; the look, after it, is the product's theme and its own classes. */
+@import "./tokens.css";
+@import "./shell.css";
+@import "./composer.css";
+@import "./sheet.css";
+@import "./button.css";
+@import "./field.css";
+@import "./stepper.css";
+@import "./dialog.css";
+@import "./toast.css";
