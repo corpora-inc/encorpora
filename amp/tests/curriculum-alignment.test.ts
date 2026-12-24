@@ -275,12 +275,18 @@ test("Saxon lists each book's numbered lessons in tens from a public list, and i
       ["math-76-4e", 132],
       ["math-87-3e", 132],
       ["algebra-half-3e", 123],
+      ["algebra-1-3e", 120],
+      ["algebra-2-3e", 129],
+      ["advanced-math-2e", 125],
       ["intermediate-3", 121],
       ["intermediate-4", 132],
       ["intermediate-5", 132],
       ["course-1", 132],
       ["course-2", 132],
       ["course-3", 132],
+      ["algebra-1-4e", 132],
+      ["geometry-1e", 132],
+      ["algebra-2-4e", 131],
     ],
   );
   const readme = readFileSync(
@@ -361,6 +367,15 @@ test("Saxon lists each book's numbered lessons in tens from a public list, and i
     "Lessons 121–123",
   );
   assert.ok(!half.nodes.some((n) => /-i\d+$/.test(n.id)));
+  // Algebra 2, 4th edition, lists 119 lessons: its last section is short and
+  // still ends with an investigation.
+  const second = compiled.courses.get("algebra-2-4e")!;
+  assert.equal(
+    second.nodes.find((n) => n.id === "algebra-2-4e-s12")!.label,
+    "Lessons 111–119",
+  );
+  assert.equal(second.nodes.at(-1)!.id, "algebra-2-4e-i12");
+  assert.equal(second.nodes.at(-1)!.order, 10);
   // Math 1 gives every tenth lesson to an assessment: in the tree and, like
   // a gap, not selectable.
   const first = compiled.courses.get("math-1-1e")!;
