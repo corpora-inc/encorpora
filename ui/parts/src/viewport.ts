@@ -2,7 +2,8 @@
  *
  *    --ui-view        the height that can be seen, in px (the visual viewport's)
  *    --ui-view-top    where that begins, in px from the top of the layout (an iPhone pans the page when its keyboard opens)
- *    --ui-keyboard    what a keyboard covers at the bottom of the layout, in px: `bottom: var(--ui-keyboard, 0px)` stands a fixed part on the keyboard
+ *    --ui-keyboard    what a keyboard covers at the bottom of the layout, in px: `bottom: var(--ui-keyboard, 0px)` stands a fixed part on the keyboard.
+ *                     It can be 0 with a keyboard up: Safari on an iPad draws the layout up over the keys instead (seen on an iPad Pro, iPadOS 27.2)
  *    data-ui-keys     there while a keyboard is up; "low" when it leaves less than 560 px to see, and a screen gives up what it can spare
  *    data-ui-low      there while the layout is lower than 24rem and no keyboard made it so: most often a window enlarged to 400%, where nothing is held
  *
@@ -16,25 +17,30 @@ export function watchViewport(): () => void {
   const view = window.visualViewport, page = document.documentElement;
   const glass = document.body.appendChild(Object.assign(document.createElement("div"), { className: "ui-glass" }));
   glass.style.cssText = "position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none";
+  const tall = new Map<number, number>(); // the highest the layout has been at each width: turned and turned back, a screen keeps what it knew
   const measure = () => {
-    const whole = glass.getBoundingClientRect().bottom, zoomed = !view || view.scale > 1.01; // enlarged with two fingers, the glass shows a part of the page: nothing is fitted to it
-    const keys = zoomed ? 0 : Math.max(0, Math.round(whole - view.height - view.offsetTop));
-    page.style.setProperty("--ui-keyboard", `${keys}px`);
-    if (zoomed) {
-      page.style.removeProperty("--ui-view");
-      page.style.removeProperty("--ui-view-top");
-    } else {
-      page.style.setProperty("--ui-view", `${Math.round(view.height * 100) / 100}px`);
-      page.style.setProperty("--ui-view-top", `${Math.round(view.offsetTop * 100) / 100}px`);
+    if (!view) {
+      // A browser that does not tell what is seen: nothing is known of a keyboard, and a low window is a low window.
+      page.style.setProperty("--ui-keyboard", "0px");
+      page.toggleAttribute("data-ui-low", matchMedia("(max-height: 24rem)").matches);
+      return;
     }
-    // Where a keyboard shortens the layout itself (an app's web view that resizes, a page that asks for it), nothing is covered: a low layout on a
-    // touch screen with the focus in a field is a keyboard all the same, and not a window enlarged to 400%.
-    // A keyboard is up while far less can be seen than the layout is high. Not `keys`: with the page drawn up under the keyboard (an iPhone lets a
-    // finger do that) less of the layout is covered at the bottom, and the keyboard is up all the same.
-    const up = !zoomed && whole - view.height > 120;
+    if (view.scale > 1.01) return; // enlarged with two fingers: what was fitted stays as it was, and the browser moves the enlarged page under the fingers
+    // The layout's height is the HEIGHT of the fixed part. Its lower edge will not do: Safari on an iPad counts a part's box from the top of what is
+    // seen, and draws the page up over the keys (offsetTop) where Chrome leaves it and covers it. So what the keys cover of the layout's lower end
+    // may be nothing while a keyboard is up, and a keyboard is up when far less is seen than the layout is high.
+    const whole = glass.getBoundingClientRect().height, keys = Math.max(0, Math.round(whole - view.height - view.offsetTop)), up = whole - view.height > 120;
+    page.style.setProperty("--ui-keyboard", `${keys}px`);
+    page.style.setProperty("--ui-view", `${Math.round(view.height * 100) / 100}px`);
+    page.style.setProperty("--ui-view-top", `${Math.round(view.offsetTop * 100) / 100}px`);
+    // Where a keyboard shortens the layout itself (an app's web view that resizes, a page that asks for it), nothing is covered and all of it is seen:
+    // a layout that has just lost more than 120 px at the same width, on a touch screen with the focus in a field, is a keyboard all the same, and
+    // not a window enlarged to 400%. A low screen that was never higher (a phone on its side with keys of its own) is not.
+    const wide = page.clientWidth, high = page.clientHeight, most = Math.max(tall.get(wide) ?? 0, high);
+    tall.set(wide, most);
     const low = matchMedia("(max-height: 24rem)").matches, field = document.activeElement?.matches("textarea, input, select, [contenteditable]") ?? false;
-    const shortened = !up && low && field && navigator.maxTouchPoints > 0;
-    if (up || shortened) page.dataset["uiKeys"] = view && view.height < 560 ? "low" : "";
+    const shortened = !up && low && field && navigator.maxTouchPoints > 0 && most - high > 120;
+    if (up || shortened) page.dataset["uiKeys"] = view.height < 560 ? "low" : "";
     else delete page.dataset["uiKeys"];
     page.toggleAttribute("data-ui-low", low && !up && !shortened);
   };

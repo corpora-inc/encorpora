@@ -1,5 +1,11 @@
 /* The field and its button (Composer.tsx): what it must do whatever it looks like. Colours, borders and sizes are the
-   product's, by its own class. --ui-composer-most: how high the field grows before it scrolls inside itself (9rem). */
+   product's, by its own class. --ui-composer-most: how high the field grows before it scrolls inside itself: five lines
+   and 1.5rem unless the product says (set it to whole lines and the field's own padding, so no line is cut through at
+   the limit), and never more than 35% of what can be seen. */
 [data-ui~="composer"] { display: flex; align-items: flex-end; gap: var(--ui-space-2); }
-[data-ui~="composer"] textarea { flex: 1; min-width: 0; max-height: var(--ui-composer-most, 9rem); overflow-y: auto; resize: none; font-size: var(--ui-text-field); }
+[data-ui~="composer"] textarea { flex: 1; min-width: 0; max-height: min(var(--ui-composer-most, calc(5lh + 1.5rem)), calc(var(--ui-view, 100vh) * 0.35)); overflow-y: auto; resize: none; font-size: var(--ui-text-field); }
 [data-ui~="composer"] button { flex: none; min-width: var(--ui-target); min-height: var(--ui-target); touch-action: manipulation; }
+/* Where a line's height is no unit yet, the limit is 9rem. */
+@supports not (height: 1lh) {
+  [data-ui~="composer"] textarea { max-height: min(var(--ui-composer-most, 9rem), calc(var(--ui-view, 100vh) * 0.35)); }
+}
