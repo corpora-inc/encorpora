@@ -136,7 +136,8 @@ export async function ipad(options: IpadOptions = {}): Promise<Device> {
     async open(url) {
       const want = new URL(url).origin;
       if (joined !== want && !(await join(want))) {
-        // No tab of the lane's is open yet: Safari is asked to show the address, and the new tab is joined.
+        // No tab of the lane's is in front (none is open, or it is behind another, where it answers nothing): Safari is asked to show the
+        // address, which opens a tab in front, and that one is joined.
         await run("xcrun", ["devicectl", "device", "process", "launch", "--device", udid, "--payload-url", url, "com.apple.mobilesafari"], { timeout: 60_000 });
         for (let i = 0; i < 10 && !(await join(want)); i++) await pause(1500);
         if (joined !== want) throw new Error(`Safari on ${name} shows no tab at ${want}: is the device unlocked, on this network, and Web Inspector on?`);

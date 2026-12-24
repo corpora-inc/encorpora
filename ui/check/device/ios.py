@@ -2,7 +2,7 @@
 
     python ios.py            one line of JSON in, one line of JSON out, until the input ends
 
-    {"op": "attach", "want": "http://host:4801", "udid": "..."}    the newest tab of that origin, on that device
+    {"op": "attach", "want": "http://host:4801", "udid": "..."}    the tab of that origin that is in front, on that device
     {"op": "eval", "expr": "1 + 1"}                  as a person's own gesture, so a focus brings the keyboard up
     -> {"ok": true, "value": 2}   or   {"ok": false, "error": "..."}
 
@@ -45,31 +45,40 @@ class Tab:
         self.session = None
 
     async def attach(self, want, udid=None):
-        await self.close()
-        # The device asked for, and no other that happens to be joined.
-        lockdown = create_using_usbmux(serial=udid) if udid else create_using_usbmux()
-        if asyncio.iscoroutine(lockdown):
-            lockdown = await lockdown
-        self.inspector = WebinspectorService(lockdown=lockdown)
-        try:
-            await self.inspector.connect(5.0)
-        except TypeError:
-            # A later pymobiledevice3 takes no time to wait.
-            await self.inspector.connect()
-        pages = await self.inspector.get_open_application_pages(timeout=5.0)
-        # A tab of the lane's own origin: another tab that only mentions it is not taken. What else is open is nobody's business here.
         origin = want.rstrip("/")
-        mine = [p for p in pages if (p.page.web_url or "") == origin or (p.page.web_url or "").startswith(origin + "/")]
-        if not mine:
-            raise RuntimeError("no tab shows " + origin + " (" + str(len(pages)) + " other pages are open)")
-        page = mine[-1]
-        protocol = SessionProtocol(self.inspector, str(uuid.uuid4()).upper(), page.application, page.page, method_prefix="")
-        self.session = await InspectorSession.create(protocol, wait_target=False)
-        for _ in range(800):
-            if self.session.target_id:
+        behind = set()
+        while True:
+            await self.close()
+            # The device asked for, and no other that happens to be joined.
+            lockdown = create_using_usbmux(serial=udid) if udid else create_using_usbmux()
+            if asyncio.iscoroutine(lockdown):
+                lockdown = await lockdown
+            self.inspector = WebinspectorService(lockdown=lockdown)
+            try:
+                await self.inspector.connect(5.0)
+            except TypeError:
+                # A later pymobiledevice3 takes no time to wait.
+                await self.inspector.connect()
+            pages = await self.inspector.get_open_application_pages(timeout=5.0)
+            # A tab of the lane's own origin: another tab that only mentions it is not taken. What else is open is nobody's business here.
+            mine = [p for p in pages if ((p.page.web_url or "") == origin or (p.page.web_url or "").startswith(origin + "/")) and p.page.id_ not in behind]
+            if not mine:
+                raise RuntimeError("no tab in front shows " + origin + " (" + str(len(behind)) + " behind other tabs, " + str(len(pages) - len(behind)) + " other pages open)")
+            page = mine[-1]
+            protocol = SessionProtocol(self.inspector, str(uuid.uuid4()).upper(), page.application, page.page, method_prefix="")
+            self.session = await InspectorSession.create(protocol, wait_target=False)
+            for _ in range(400):
+                if self.session.target_id:
+                    break
+                await asyncio.sleep(0.01)
+            # A tab behind another takes a session and then answers nothing, or says it is hidden: it is not the one a person sees.
+            try:
+                front = self.session.target_id is not None and await asyncio.wait_for(self.evaluate('document.visibilityState === "visible"'), 3) is True
+            except Exception:
+                front = False
+            if front:
                 return page.page.web_url
-            await asyncio.sleep(0.01)
-        raise RuntimeError("the tab gave no target: is Web Inspector on, and is no other inspector joined?")
+            behind.add(page.page.id_)
 
     async def evaluate(self, expr):
         if self.session is None:
@@ -100,7 +109,7 @@ async def main():
             try:
                 ask = json.loads(line)
                 if ask["op"] == "attach":
-                    out = {"ok": True, "value": await asyncio.wait_for(tab.attach(ask["want"], ask.get("udid")), 20)}
+                    out = {"ok": True, "value": await asyncio.wait_for(tab.attach(ask["want"], ask.get("udid")), 32)}
                 elif ask["op"] == "eval":
                     out = {"ok": True, "value": await asyncio.wait_for(tab.evaluate(ask["expr"]), 20)}
                 else:
