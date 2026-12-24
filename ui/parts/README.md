@@ -75,6 +75,8 @@ look) and runs two suites against them in headless Chromium:
 - The sheet's entrance is any animation on the sheet itself; when its animations have ended, or a finger takes it, no
   later animation on that element runs. A return by transition is not proved by the tests: they run with reduced motion.
 - Not held by a test: a narrow sheet that is not typed in scrolling whole on a low screen with a keyboard up.
+- A sheet closed while a keyboard hides the control that opened it (a head that gives way on a low screen) gives the
+  focus to nothing: it is not given again when the control comes back.
 - The Tab round of a modal sheet is found by a list of selectors, not by the browser's own order: a positive `tabindex`
   or a radio group is not followed exactly. Two modal sheets at once are not supported. Both go when Dialog brings a
   focus scope the sheet can share.

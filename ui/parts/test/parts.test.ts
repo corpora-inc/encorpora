@@ -233,6 +233,23 @@ for (const [width, height] of SIZES) {
     assert.ok(at.top >= 15, `it does not take all that is seen: its top is ${at.top} px from the top`);
   }, "/sheet.html?beside"));
 
+  if (width < 700) test(`a sheet typed in, with less to see than its head and field take, scrolls whole, at ${width} by ${height}`, { timeout: 60_000 }, () => onPage(width, height, async (p) => {
+    await p.locator("#open").tap();
+    const field = p.getByLabel("Your question");
+    await field.waitFor();
+    await p.waitForTimeout(300);
+    await keyboard(p, height - 96); // 96 px are left: less than the head, the field and their room
+    await field.evaluate((el) => el.scrollIntoView({ block: "nearest" }));
+    await p.waitForTimeout(100);
+    const at = await field.evaluate((el, sheetAt) => {
+      const v = window.visualViewport as VisualViewport, r = el.getBoundingClientRect(), sheet = el.closest(sheetAt) as Element;
+      return { over: Math.round(v.offsetTop - r.top), under: Math.round(r.bottom - v.offsetTop - v.height), scrolls: sheet.scrollHeight > sheet.clientHeight, page: Math.round(scrollY) };
+    }, SHEET);
+    assert.ok(at.scrolls, "the sheet scrolls whole");
+    assert.ok(at.over <= 0 && at.under <= 0, `the field is whole in what is seen (${at.over} px over, ${at.under} px under)`);
+    assert.equal(at.page, 0, "and the page behind has not moved");
+  }));
+
   if (width < 700) test(`the sheet: it stands on the keyboard whole, the page behind is still, and it is closed three ways, at ${width} by ${height}`, { timeout: 120_000 }, () => onPage(width, height, async (p) => {
     const edge = () => p.evaluate(([talkAt, sheetAt]) => {
       const v = window.visualViewport as VisualViewport, bottom = v.offsetTop + v.height;
