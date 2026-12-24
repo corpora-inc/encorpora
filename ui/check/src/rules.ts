@@ -13,7 +13,9 @@ export type RuleId =
   | "field-text"
   | "names"
   | "clipping"
-  | "loads";
+  | "loads"
+  // Judged on a device only (device.ts): a browser on a desk keeps no part of the screen for itself.
+  | "safe-area";
 
 export interface Rule {
   id: RuleId;

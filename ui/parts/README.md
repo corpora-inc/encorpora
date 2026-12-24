@@ -98,7 +98,26 @@ The parts as the first product built them, driven over USB: the page opened with
 What it taught, and the browser stand-in could not: Safari counts a part's box from the top of what is seen, not of the
 layout, and upright it draws the layout up over the keys (`offsetTop` 403) where Chrome covers its lower end. So the
 layout's height is the fixed part's height, never its lower edge, and a keyboard can be up with nothing covered.
-`viewport.ts` and the parts' tests hold both. The library's own demo pages have not been on a device yet.
+`viewport.ts` and the parts' tests hold both.
+
+## Signed off on a device
+
+    npm run device                          # an iPad or iPhone on a cable
+    npm run device -- --device android      # an Android phone or tablet on a cable, or an emulator of one
+
+The demo pages, judged by the device lane of `ui/check` (its README, "On a device"): each field focused or touched as a
+person does it, the device's own keyboard up, the page drawn down and up under it, both ways up. A part is signed off
+here once, so a product that takes it does not find its faults again on a phone.
+
+| Device | Parts | Result |
+|---|---|---|
+| iPad Pro 13-inch (M5), iPadOS 27.2, Safari, 2026-12-23. Upright 1032 by 1230, keyboard 403 px; sideways 1376 by 886, keyboard 498 px. | shell, composer, sheet (from the bottom upright, a side panel sideways), in both looks | pass: 9 screens, the keyboard up 10 times. `--prove`: proved, both ways up. |
+| Pixel 7 emulator, Android 16, Chrome, Gboard 336 px, 2026-12-23. Upright 411 by 806. | shell, composer, sheet from the bottom, in both looks | pass: 5 screens, the keyboard up 6 times, a finger's drag each way under the keys. `--prove`: proved; one fault is not asked of Chrome. |
+
+An emulator's Chrome and keyboard are the real ones; its glass is not. No Android phone has been on the cable yet, and
+no iPhone.
+
+A part that is added or changed is run here before it merges, and its line above is brought up to date.
 
 ## What only a device can prove
 

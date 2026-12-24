@@ -161,6 +161,32 @@ export const FAULTS: Fault[] = [
   },
 ];
 
+/** A fault a device is asked to find. `shows`: the one browser that shows it; another must not be failed for passing it. */
+export type DeviceFault = Fault & { shows?: "safari" };
+
+/** The faults a device is asked to find (device.ts), and the rules that then fail on it. A device has its own keyboard.
+ *  Safari draws the whole page up over its keys, so a shell as high as the layout is still seen, and is found when the
+ *  page is drawn back down. Chrome on Android draws it up too, and where the page lets no scroll out of its regions a
+ *  finger cannot draw it back: there the same shell shows no fault. */
+export const DEVICE_FAULTS: DeviceFault[] = [
+  ...FAULTS.filter((fault) => ["loose-bar", "under-keyboard", "sheet-under-keyboard", "short-scrim", "let-go", "small-target", "small-text", "sideways", "cut-text"].includes(fault.name)).map(
+    (fault): DeviceFault => ({
+      ...fault,
+      fails: fault.fails.filter((rule) => ["bar-bottom", "overlay-covers", "touch-target", "field-text", "clipping"].includes(rule)),
+      also: ["keyboard", "bar-bottom", "overlay-covers"],
+      ...(fault.name === "under-keyboard" ? { shows: "safari" as const } : {}),
+    }),
+  ),
+  {
+    name: "in-the-home-bar",
+    says: "The composer ignores the part of the screen the device keeps for itself, and its button lies under the home indicator.",
+    css: ".composer { padding-bottom: 0 !important }",
+    fails: ["safe-area"],
+    // A touch there is the device's own: on Android it may not reach the field, and no keyboard comes.
+    also: ["keyboard"],
+  },
+];
+
 /** The page with a fault put in. */
 export function broken(page: string, fault: Fault): string {
   let out = page;

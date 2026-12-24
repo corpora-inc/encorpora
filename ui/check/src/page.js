@@ -37,8 +37,27 @@
     view.dispatchEvent(new Event("resize"));
   }
 
+  // Where the layout's top left corner is, in the coordinates the browser gives an element's box in. Chrome counts a box
+  // from the layout: (0, 0). Safari on an iPad or an iPhone counts it from what is seen: with its keyboard up and the
+  // page drawn up over the keys, the layout's top is above 0 by the visual viewport's offset. A part fixed to the
+  // layout's corner says which, so what is seen can be compared with a box in either. The part is on the page only
+  // while it is measured: nothing the page draws or counts sees it there.
+  function origin() {
+    const corner = document.createElement("div");
+    corner.setAttribute("aria-hidden", "true");
+    corner.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;margin:0;border:0;padding:0;visibility:hidden;pointer-events:none";
+    document.documentElement.appendChild(corner);
+    const r = corner.getBoundingClientRect();
+    corner.remove();
+    return { x: r.left, y: r.top };
+  }
+
+  /** What is seen, in the coordinates an element's box is given in. */
   function box() {
-    return { top: view.offsetTop, left: view.offsetLeft, width: view.width, height: view.height, bottom: view.offsetTop + view.height, right: view.offsetLeft + view.width };
+    const o = origin();
+    const top = view.offsetTop + o.y;
+    const left = view.offsetLeft + o.x;
+    return { top, left, width: view.width, height: view.height, bottom: top + view.height, right: left + view.width };
   }
 
   /** A few words a person can find the element by. */
