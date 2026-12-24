@@ -28,7 +28,7 @@ after(async () => {
   await served.close();
 });
 
-async function onPage(width: number, height: number, work: (p: Page) => Promise<void>): Promise<void> {
+async function onPage(width: number, height: number, work: (p: Page) => Promise<void>, page = "/sheet.html"): Promise<void> {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, reducedMotion: "reduce" });
   const p = await context.newPage(), errors: string[] = [];
   p.setDefaultTimeout(5000);
@@ -37,7 +37,7 @@ async function onPage(width: number, height: number, work: (p: Page) => Promise<
     if (c.type() === "error") errors.push(c.text());
   });
   try {
-    await p.goto(`${served.url}/sheet.html`);
+    await p.goto(`${served.url}${page}`);
     await p.locator(`${TALK} .msg`).first().waitFor();
     await p.waitForTimeout(300);
     await work(p);
@@ -195,6 +195,20 @@ for (const [width, height] of SIZES) {
       assert.ok(low.field <= 0 && low.send <= 0 && low.page === 0, `on its side with a keyboard up the field and its button show (${JSON.stringify(low)})`);
     }
   }));
+
+  if (width < 700) test(`a sheet beside the work keeps its height when the keyboard is for a field of the page, at ${width} by ${height}`, { timeout: 60_000 }, () => onPage(width, height, async (p) => {
+    await p.locator("#open").tap();
+    await p.locator(SHEET).waitFor();
+    await p.waitForTimeout(300);
+    await p.getByLabel("Say something").focus(); // the page's own field: the sheet is not modal here
+    await keyboard(p, Math.round(height * 0.55));
+    const at = await p.locator(SHEET).evaluate((el) => {
+      const v = window.visualViewport as VisualViewport, r = el.getBoundingClientRect();
+      return { top: Math.round(r.top - v.offsetTop), gap: Math.round(v.offsetTop + v.height - r.bottom), low: document.documentElement.dataset["uiKeys"] };
+    });
+    assert.deepEqual([at.low, at.gap], ["low", 0], "the keyboard leaves little, and the sheet stands on it");
+    assert.ok(at.top >= 15, `it does not take all that is seen: its top is ${at.top} px from the top`);
+  }, "/sheet.html?beside"));
 
   if (width < 700) test(`the sheet: it stands on the keyboard whole, the page behind is still, and it is closed three ways, at ${width} by ${height}`, { timeout: 120_000 }, () => onPage(width, height, async (p) => {
     const edge = () => p.evaluate(([talkAt, sheetAt]) => {

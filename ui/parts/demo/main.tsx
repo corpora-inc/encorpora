@@ -10,7 +10,7 @@ import { AppShell, Composer, Sheet, watchViewport } from "../src/index.ts";
 //   shell.html     the shell: a bar, a long talk, buttons on the bottom edge
 //   composer.html  the shell with a composer in its foot
 //   sheet.html     the same, and a sheet with a field of its own
-// ?theme=command shows Corpora Command's look; without it, AMP's.
+// ?theme=command shows Corpora Command's look; without it, AMP's. ?beside keeps a narrow sheet from being modal: the page beside it is in use.
 const part = /(\w+)\.html$/.exec(location.pathname)?.[1] ?? "sheet";
 const theme = new URLSearchParams(location.search).get("theme") === "command" ? "command" : "amp";
 document.documentElement.dataset["uiTheme"] = theme;
@@ -28,7 +28,7 @@ function Demo() {
     if (t) sessionStorage.setItem("ui.draft", t);
     else sessionStorage.removeItem("ui.draft");
   };
-  const narrow = matchMedia("(max-width: 68.74em)").matches;
+  const narrow = matchMedia("(max-width: 68.74em)").matches, beside = new URLSearchParams(location.search).has("beside");
   const chips = <div className="chips">{CHIPS.map((c) => <button key={c} type="button" className="plain" onClick={() => setSaid((all) => [...all, `[${c}]`])}>{c}</button>)}</div>;
   return (
     <AppShell label="The talk" className={part === "sheet" ? "app sheet-page" : "app"} classes={{ main: "screen", column: "column", scroll: "talk", foot: "foot" }}
@@ -58,7 +58,7 @@ function Demo() {
         </>
       }
       beside={open && (
-        <Sheet title="Ask the manual" onClose={() => setOpen(false)} narrow={narrow} modal={narrow} className={narrow ? "sheet" : "sheet panel"} classes={{ head: "sheet-part", lead: "sheet-part", body: "sheet-part", close: "close" }}
+        <Sheet title="Ask the manual" onClose={() => setOpen(false)} narrow={narrow} modal={narrow && !beside} className={narrow ? "sheet" : "sheet panel"} classes={{ head: "sheet-part", lead: "sheet-part", body: "sheet-part", close: "close" }}
           lead={<Composer first rows={2} label="Your question" placeholder="Your question" value={question} onChange={setQuestion} buttonClass="primary" button={() => "Ask"}
             onSend={() => {
               setAnswers((all) => [...all, `An answer to: ${question.trim()}. `.repeat(40)]);
