@@ -5,11 +5,13 @@ a demo page that passes every rule of [`../check`](../check/README.md). A produc
 
     import "<encorpora>/ui/parts/src/styles/index.css";      // first: what each part must do
     import "<encorpora>/ui/parts/src/themes/command.css";    // then the product's look, and its own classes
-    import { AppShell, Composer, Sheet, watchViewport } from "<encorpora>/ui/parts/src/index.ts";
+    import { AppShell, Button, Composer, Dialog, Sheet, Stepper, TextField, Toast, watchViewport } from "<encorpora>/ui/parts/src/index.ts";
 
     watchViewport();   // once, in the browser, before the first screen is drawn
 
-The parts are compiled from source by the product's own build. They need React 19 and nothing else. A product in this
+The parts are compiled from source by the product's own build. They need React 19; `Dialog` and `Toast` are built on
+Radix (`@radix-ui/react-dialog` and `@radix-ui/react-toast`, at the versions in `package.json`), which a product that
+uses them installs. A product in this
 repository imports them by path, and its build must give them its own React: `resolve.dedupe: ["react", "react-dom"]`
 in Vite, and `"paths": { "react": ["./node_modules/@types/react"] }` in `tsconfig.json`. A product in another
 repository copies `src/` at the commit it pins and checks that the copy is unedited.
@@ -37,7 +39,11 @@ Each part marks itself with `data-ui`, and its styles hang on that mark, so no c
 and the check finds every part without being told. Colour, type, borders and spacing are the product's, by its own
 classes: `demo/demo.css` is one example, made of the tokens.
 
-Still to come, each with its demo page and its rules: Dialog, Toast and inline error, Button, TextField, Stepper.
+| `Button` | A button that says what it is: `main` (the screen's one main action), `plain`, or `quiet`. 44 px for a finger, 48 for the main one. `busy`: it keeps its width, its place and the focus, and a second press does nothing. `off`: it cannot be pressed now, and still keeps the focus (it is `aria-disabled`, never `disabled`, which drops a keyboard's place on the page; a caller's own `disabled` is taken as `off`), and its press is not handed up to what it is in. `type="button"` unless it says otherwise. Words that do not fit go to a second line. |
+| `TextField`, `FieldError` | A label, a field, and one line under it kept for the hint or for what is wrong. The line is there before anything is wrong, so an error moves nothing. The error is tied to the field (`aria-invalid`, `aria-describedby`) and read when it comes. Text of 16 px or more, so no phone enlarges the page. `onEnter`: the keyboard's own key does what the form's button does. `first`: where the focus goes when a dialog or sheet opens. `FieldError` is the line alone, for a form's own layout. |
+| `Stepper` | Less, the number, more. The number is the keyboard's one stop: arrows step, Page Up and Page Down take four steps, Home and End go to the limits. The values are `min`, `min + step` and so on, and `max`: a value off that grid steps onto it, and a step of 0.1 gives 0.3. The buttons are 44 px, do not move as the number changes, and do not take the focus when pressed. At a limit a button stays where it is and reads as off. |
+| `Dialog` | A question that must be answered before the work goes on, on Radix's dialog. It stands in the middle of what can be seen, never larger than it, and in what a keyboard leaves; its head and `foot` stay and its body scrolls; where even that does not fit it scrolls whole. Placed by no transform, so it cannot be drawn turned against its screen; `container` opens it inside a screen that is itself turned; until that screen is there it is not shown at all, never upright on the page. A dialog opened from a dialog lies over all of the first. The focus goes to `[data-focus]` or the dialog, never to its closing button, stays inside, and goes back to what had it. Closed by its button, Escape and a touch outside. Opened from a modal sheet, Escape closes the dialog and leaves the sheet. |
+| `Toast` | A message over the work that moves nothing, on Radix's toast. `alert` stays until dismissed and is read at once; `status` goes after 5 s. It is drawn in the page's body, over a dialog or a modal sheet, and can be dismissed there. It stands above the screen's bottom bar (`--ui-bar-high`, which `AppShell` keeps on the root) and on the keyboard, and while it is shown the scrolling region has that much more room at its end, so nothing stays under it. Another message is another life: its own 5 s, read out again; a failure that replaces a passing message stays. Escape pressed in a dialog or sheet closes that, not only the message. |
 
 ## Why the page does not ask for `interactive-widget=resizes-content`
 
@@ -51,8 +57,8 @@ resizes), a low layout on a touch screen with the focus in a field is taken for 
     npm ci && npx playwright install --only-shell chromium     # once, here and in ../check
     npm run lint && npm run typecheck && npm test
 
-`npm test` builds the demo pages (`demo/shell.html`, `composer.html`, `sheet.html`; `?theme=command` for Command's
-look) and runs two suites against them in headless Chromium:
+`npm test` builds the demo pages (`demo/shell.html`, `composer.html`, `sheet.html`, `controls.html`, `dialog.html`;
+`?theme=command` for Command's look) and runs three suites against them in headless Chromium:
 
 - `test/conform.test.ts`: every page in `demo/screens.json` against every rule of `../check`, at every size.
 - `test/parts.test.ts`: what the parts do beyond the rules. After a drag, a drag past each end, a pull begun on the
@@ -60,6 +66,10 @@ look) and runs two suites against them in headless Chromium:
   lower edge of what is seen and the document has not moved. The composer's growth, its keys, the double tap, the focus
   kept. The sheet on the keyboard with no gap, still when an answer comes, closed three ways, the focus kept in and
   given back.
+- `test/controls.test.ts`: the button under way and off; the error line that moves nothing; the keyboard's own key
+  doing the form's action; the stepper's keys, limits and still buttons; the message above the bar, on the keyboard,
+  staying or going by its kind; the dialog's focus in, round and back, its place in what a keyboard leaves at three
+  sizes, its three ways to close; and a dialog over a modal sheet, where Escape closes one at a time.
 
 ## Known, and not settled
 
@@ -78,8 +88,23 @@ look) and runs two suites against them in headless Chromium:
 - A sheet closed while a keyboard hides the control that opened it (a head that gives way on a low screen) gives the
   focus to nothing: it is not given again when the control comes back.
 - The Tab round of a modal sheet is found by a list of selectors, not by the browser's own order: a positive `tabindex`
-  or a radio group is not followed exactly. Two modal sheets at once are not supported. Both go when Dialog brings a
-  focus scope the sheet can share.
+  or a radio group is not followed exactly. Two modal sheets at once are not supported. A dialog over a modal sheet is
+  (`src/layers.ts`).
+- The dialog gives the focus back a moment after it has gone (Radix does it on the next turn). A key pressed in that
+  moment goes to nothing. A touch outside the dialog in the first 20 ms after it opens does not close it.
+- A message is one at a time: a second replaces the first. A queue is not built.
+- The room a message is given under it is one more part at the end of the scrolling region. In a region that centres
+  what it holds, what is in sight moves by half the message's height while it is shown.
+- The line under a field is one line. An error of two lines moves what is under it by a line; `FieldError` alone keeps
+  no line.
+- A dialog in a `container` stands in the middle of the container: a keyboard is not allowed for there, and a container
+  inside a part a modal sheet has made inert is inert too. A long text in a dialog with no control in it has no stop for
+  the Tab key of its own.
+- A sheet under an open dialog that is closed first: the dialog then has nothing to give the focus back to.
+- The stepper's number is as wide as its widest limit as `format` writes it. A `format` whose middle values are wider
+  (words) moves the buttons. Left and right arrows are less and more in every direction of writing.
+- In Safari a button touched or clicked does not take the focus, so a dialog it opens has nothing to give the focus
+  back to. A keyboard's focus is given back.
 - A long answer in a sheet has no stop for the Tab key of its own: a keyboard scrolls it only from a control inside it.
 - The tokens are `--ui-*` on the root. One game in `arcade/` uses `--ui-ink` for itself; it is renamed when the arcade
   takes the parts.
@@ -111,8 +136,8 @@ here once, so a product that takes it does not find its faults again on a phone.
 
 | Device | Parts | Result |
 |---|---|---|
-| iPad Pro 13-inch (M5), iPadOS 27.2, Safari, 2026-12-23. Upright 1032 by 1230, keyboard 403 px; sideways 1376 by 886, keyboard 498 px. | shell, composer, sheet (from the bottom upright, a side panel sideways), in both looks | pass: 9 screens, the keyboard up 10 times. `--prove`: proved, both ways up. |
-| Pixel 7 emulator, Android 16, Chrome, Gboard 336 px, 2026-12-23. Upright 411 by 806. | shell, composer, sheet from the bottom, in both looks | pass: 5 screens, the keyboard up 6 times, a finger's drag each way under the keys. `--prove`: proved; one fault is not asked of Chrome. |
+| iPad Pro 13-inch (M5), iPadOS 27.2, Safari, 2026-12-23. Upright 1032 by 1230, keyboard 403 px; sideways 1376 by 886, keyboard 498 px. | shell, composer, sheet (from the bottom upright, a side panel sideways), the controls (button, field and its error line, stepper, message), dialog, in both looks | pass: 17 screens, the keyboard up 22 times. `--prove`: proved, both ways up. |
+| Pixel 7 emulator, Android 16, Chrome, Gboard 336 px, 2026-12-23. Upright 411 by 806. | shell, composer, sheet from the bottom, the controls, dialog, in both looks | pass: 9 screens, the keyboard up 12 times, a finger's drag each way under the keys. `--prove`: proved; one fault is not asked of Chrome. |
 
 An emulator's Chrome and keyboard are the real ones; its glass is not. No Android phone has been on the cable yet, and
 no iPhone.

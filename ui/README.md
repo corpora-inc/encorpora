@@ -18,4 +18,3 @@ The interface every Corpora product shares, and the check that holds each produc
 A part is not added without its checks: its demo page passes every rule. A fault found on a device becomes a rule, with
 a fixture that fails it, and every product gets the fix.
 
-Still to come: the dialog, the toast and inline error, the button, the text field and the stepper.

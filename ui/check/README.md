@@ -130,6 +130,8 @@ What the lane does not do:
 - A field that opens the device's own picker (a date) brings no keyboard: excuse it from `keyboard` in the list, or it
   is a finding.
 - A step that leads to another document leaves the probe behind: what follows fails as `loads`.
+- The tab that is judged is the one in front. When the lane's tab is behind another, Safari is asked to open the
+  address again, in a new tab: old tabs of the lane are left for a person to close.
 - The lock is let go when the run ends or is stopped. A run killed outright leaves it: remove it by hand.
 
 ## The list of screens
