@@ -19,14 +19,20 @@ Saxon Math is published by HMH Education Company, which holds the SAXON trademar
 | Math 7/6 · homeschool, 4th edition | 120 | 12 | [Publisher's contents pages, a sample hosted by Exodus Books](https://www.exodusbooks.com/Samples/SAX/SAX764eTOC.pdf) | [My Math Assistant lesson index](https://www.mymathassistant.com/saxon-math-76/) |
 | Math 8/7 · homeschool, 3rd edition | 120 | 12 | [Publisher's contents pages, a sample hosted by Exodus Books](https://www.exodusbooks.com/Samples/SAX/SAX873eTOC.pdf) | [My Math Assistant lesson index](https://www.mymathassistant.com/saxon-math-87/) |
 | Algebra 1/2 · 3rd edition | 123 | 0 | [Publisher's contents pages, a sample hosted by Exodus Books](https://www.exodusbooks.com/Samples/SAX/SAXA123eTOC.pdf) | [My Math Assistant lesson index](https://www.mymathassistant.com/saxon-math-algebra-half/) |
+| Algebra 1 · 3rd edition | 120 | 0 | [Publisher's page, Internet Archive copy](https://web.archive.org/web/20070829012051/http://saxonhomeschool.harcourtachieve.com:80/en-US/Products/sh_alg1toc.htm) | [My Math Assistant lesson index](https://www.mymathassistant.com/saxon-math-algebra-1/) |
+| Algebra 2 · 3rd edition | 129 | 0 | [Publisher's contents pages, Internet Archive copy](https://web.archive.org/web/20060208114717/http://saxonpublishers.harcourtachieve.com:80/HA/correlations/pdf/a/Algebra2toc.pdf) | [My Math Assistant lesson index](https://www.mymathassistant.com/saxon-math-algebra-2/) |
+| Advanced Mathematics · 2nd edition | 125 | 0 | [Publisher's page, Internet Archive copy](https://web.archive.org/web/20080317213526/http://saxonhomeschool.harcourtachieve.com:80/en-US/Products/sh_advmathtoc.htm) | [DIVE contents list](https://cdn.shopify.com/s/files/1/0659/1014/5253/files/saxonadvmathtoc.pdf) |
 | Intermediate 3 · school edition | 110 | 11 | [Publisher's contents pages, sample images on Christianbook](https://www.christianbook.com/saxon-math-intermediate-complete-homeschool-kit/stephen-hake/9780547625867/pd/625867) | [Lumos Learning lesson index](https://www.lumoslearning.com/llwp/resources/bookhub.html?bid=6150) |
 | Intermediate 4 · school edition | 120 | 12 | [Publisher's contents pages, sample images on Christianbook](https://www.christianbook.com/saxon-math-intermediate-4-homeschool-kit/9780544130029/pd/4130029) | [Lumos Learning lesson index](https://www.lumoslearning.com/llwp/resources/bookhub.html?bid=6197) |
 | Intermediate 5 · school edition | 120 | 12 | [Publisher's contents pages, sample images on Christianbook](https://www.christianbook.com/saxon-math-intermediate-5-homeschool-kit/9780544130203/pd/130200) | [Lumos Learning lesson index](https://www.lumoslearning.com/llwp/resources/bookhub.html?bid=6244) |
 | Course 1 · school edition | 120 | 12 | [Nicole the Math Lady lesson index](https://nicolethemathlady.com/curriculum/saxon-math/course-1) | [My Math Assistant lesson index](https://www.mymathassistant.com/saxon-math-course-1/) |
 | Course 2 · school edition | 120 | 12 | [Nicole the Math Lady lesson index](https://nicolethemathlady.com/curriculum/saxon-math/course-2) | [My Math Assistant lesson index](https://www.mymathassistant.com/saxon-math-course-2/) |
 | Course 3 · school edition | 120 | 12 | [Nicole the Math Lady lesson index](https://nicolethemathlady.com/curriculum/saxon-math/course-3) | [My Math Assistant lesson index](https://www.mymathassistant.com/saxon-math-course-3/) |
+| Algebra 1 · 4th edition | 120 | 12 | [Publisher's brochure, Internet Archive copy](https://web.archive.org/web/20090617043839/http://saxonpublishers.hmhco.com:80/NR/rdonlyres/F0D2B54B-2A47-4069-A269-6FADC84DD7CD/0/3807_SXN_HS_CBS_P3_Web.pdf) | [Lumos Learning lesson index](https://www.lumoslearning.com/llwp/resources/textbook-resources.html?id=766) |
+| Geometry · 1st edition | 120 | 12 | [Publisher's brochure, Internet Archive copy](https://web.archive.org/web/20090617043839/http://saxonpublishers.hmhco.com:80/NR/rdonlyres/F0D2B54B-2A47-4069-A269-6FADC84DD7CD/0/3807_SXN_HS_CBS_P3_Web.pdf) | [Simply Charlotte Mason catalog](https://apps.simplycharlottemason.com/resources/detail/216475) |
+| Algebra 2 · 4th edition | 119 | 12 | [Publisher's brochure, Internet Archive copy](https://web.archive.org/web/20090617043839/http://saxonpublishers.hmhco.com:80/NR/rdonlyres/F0D2B54B-2A47-4069-A269-6FADC84DD7CD/0/3807_SXN_HS_CBS_P3_Web.pdf) | [Pengi lesson index](https://pengi.ai/textbooks/saxon-algebra-2-9ed780b1-caa0-4bd0-b95e-0823be19a329) |
 
-The lists for the homeschool books come from the publisher's own contents pages: pages of its site kept by the Internet Archive, or contents pages it released as samples that a bookseller hosts. Math K also lists 25 meetings, which have no lesson number. They are left out. The Intermediate 3, 4 and 5 lists were read from the contents pages shown as sample images on a bookseller's product page. The Course 1, 2 and 3 lists come from a third-party lesson index, because no publisher contents page for them was found in public. They follow the first edition. Later printings were not compared. No list was checked against a book, so `inventoryVerified` stays false and each course tells the teacher which book to check.
+The lists for the homeschool books come from the publisher's own contents pages: pages of its site kept by the Internet Archive, or contents pages it released as samples that a bookseller hosts. Math K also lists 25 meetings, which have no lesson number. They are left out. The Intermediate 3, 4 and 5 lists were read from the contents pages shown as sample images on a bookseller's product page. The Course 1, 2 and 3 lists come from a third-party lesson index, because no publisher contents page for them was found in public. They follow the first edition. Later printings were not compared. Algebra 2, 3rd edition, opens with review lessons A and B. They are left out. The Algebra 1 (4th edition), Geometry and Algebra 2 (4th edition) lists come from a publisher brochure that groups lessons by strand and prints each lesson's number. Labs are left out. The brochure omits Geometry lesson 55, whose title was read from third-party lesson indexes. For Algebra 2 it lists 119 lessons, and lessons 61 to 119 have that one source. No list was checked against a book, so `inventoryVerified` stays false and each course tells the teacher which book to check.
 
 Many books add an investigation after every tenth lesson. The tree groups each ten lessons with that investigation. A lesson the book titles only "Assessment" or "Reassessment" keeps its place in the tree and gets no practice.
 
@@ -47,13 +53,19 @@ Every match is a candidate: a proposal made from the lesson title by an AI agent
 | Math 7/6 · homeschool, 4th edition | 132 | 130 | 0 | 2 |
 | Math 8/7 · homeschool, 3rd edition | 132 | 125 | 0 | 7 |
 | Algebra 1/2 · 3rd edition | 123 | 116 | 2 | 5 |
+| Algebra 1 · 3rd edition | 120 | 116 | 2 | 2 |
+| Algebra 2 · 3rd edition | 129 | 119 | 4 | 6 |
+| Advanced Mathematics · 2nd edition | 125 | 111 | 2 | 12 |
 | Intermediate 3 · school edition | 121 | 109 | 2 | 10 |
 | Intermediate 4 · school edition | 132 | 122 | 1 | 9 |
 | Intermediate 5 · school edition | 132 | 123 | 2 | 7 |
 | Course 1 · school edition | 132 | 131 | 0 | 1 |
 | Course 2 · school edition | 132 | 127 | 0 | 5 |
 | Course 3 · school edition | 132 | 126 | 2 | 4 |
-| All 15 books | 1,929 | 1,781 | 12 | 136 |
+| Algebra 1 · 4th edition | 132 | 128 | 0 | 4 |
+| Geometry · 1st edition | 132 | 111 | 0 | 21 |
+| Algebra 2 · 4th edition | 131 | 122 | 0 | 9 |
+| All 21 books | 2,698 | 2,488 | 20 | 190 |
 
 ### Lessons without a target
 
@@ -159,6 +171,26 @@ Every match is a candidate: a proposal made from the lesson title by an AI agent
 | Algebra 1/2 · 3rd edition | Lesson 74 | Insert parentheses to make a stated value and reorder an addition. |
 | Algebra 1/2 · 3rd edition | Lesson 89 | Apply trichotomy and negate a comparison statement. |
 | Algebra 1/2 · 3rd edition | Lesson 107 | Read and write Roman numerals. |
+| Algebra 1 · 3rd edition | Lesson 57 | Combine like terms in algebraic expressions with negative exponents. |
+| Algebra 1 · 3rd edition | Lesson 117 | Find constants of variation and solve problems where one quantity varies directly or inversely as the square of another. |
+| Algebra 2 · 3rd edition | Lesson 42 | Estimate products and quotients by rounding numbers in scientific notation. |
+| Algebra 2 · 3rd edition | Lesson 57 | Use ideal gas laws to relate pressure, volume, absolute temperature, and amount of gas. |
+| Algebra 2 · 3rd edition | Lesson 69 | Solve gas-law problems relating pressure, volume, temperature, and amount of gas across changing conditions. |
+| Algebra 2 · 3rd edition | Lesson 114 | Graph the solution regions of nonlinear inequalities in two variables. |
+| Algebra 2 · 3rd edition | Lesson 117 | Read and write sets using standard number-set symbols and set-builder notation. |
+| Algebra 2 · 3rd edition | Lesson 127 | Identify parallel, intersecting, perpendicular, and skew relationships among lines and planes in space. |
+| Advanced Mathematics · 2nd edition | Lesson 1 | Review geometry. The title names no topic to practice. |
+| Advanced Mathematics · 2nd edition | Lesson 12 | Calculate polygon angle sums and diagonal counts, and construct a proof of the chord-tangent angle theorem. |
+| Advanced Mathematics · 2nd edition | Lesson 55 | Count circular arrangements and distinguishable permutations of objects with repetitions. |
+| Advanced Mathematics · 2nd edition | Lesson 74 | Solve linear systems by Cramer's rule using ratios of determinants. |
+| Advanced Mathematics · 2nd edition | Lesson 79 | Use De Moivre's theorem to find powers and all nth roots of complex numbers. |
+| Advanced Mathematics · 2nd edition | Lesson 95 | Find all complex roots of higher-degree equations using polar form and complex-root formulas. |
+| Advanced Mathematics · 2nd edition | Lesson 101 | Compute 3×3 determinants, solve three-variable systems using determinant ratios, and interpret zero determinants in relation to independence and consistency. |
+| Advanced Mathematics · 2nd edition | Lesson 105 | Compute matrix cofactors and evaluate determinants by cofactor expansion. |
+| Advanced Mathematics · 2nd edition | Lesson 110 | Graph the six inverse trigonometric functions with their principal branches, domains, ranges, and asymptotes. |
+| Advanced Mathematics · 2nd edition | Lesson 111 | Solve logarithmic inequalities with domain checks and reverse comparisons when the base is between zero and one. |
+| Advanced Mathematics · 2nd edition | Lesson 119 | Use Descartes' rule of signs, upper and lower root bounds, and irrational conjugate-root relationships to analyze polynomial roots. |
+| Advanced Mathematics · 2nd edition | Lesson 123 | Classify conics from the coefficients of a general second-degree equation. |
 | Intermediate 3 · school edition | Lesson 1 | Read calendars, identify months and dates, and determine the lengths of months and years. |
 | Intermediate 3 · school edition | Lesson 29 | Relate fractional parts of a dollar to coins and cent amounts. |
 | Intermediate 3 · school edition | Lesson 31 | Write and follow precise, ordered directions for a route or construction. |
@@ -195,6 +227,40 @@ Every match is a candidate: a proposal made from the lesson title by an AI agent
 | Course 3 · school edition | Lesson 115 | Order a triangle's sides by their opposite angles, or its angles by their opposite sides. |
 | Course 3 · school edition | Lesson 116 | Distinguish zero divided by a nonzero number from undefined division by zero, and explain why division by zero is undefined. |
 | Course 3 · school edition | Investigation 4 | Draw two-dimensional representations of geometric solids, including visible and hidden edges. |
+| Algebra 1 · 4th edition | Lesson 39 | Apply the distributive property to rational expressions, including a polynomial divided by a monomial, and simplify. |
+| Algebra 1 · 4th edition | Lesson 84 | Identify quadratic functions from equations, tables, and graphs. |
+| Algebra 1 · 4th edition | Lesson 88 | Multiply and divide rational expressions and simplify the result. |
+| Algebra 1 · 4th edition | Investigation 8 | Write and use joint-variation equations such as z = kxy. |
+| Geometry · 1st edition | Lesson 4 | Apply incidence postulates about the points that determine lines and planes and about their intersections. |
+| Geometry · 1st edition | Lesson 5 | Use and justify theorems about intersecting lines, intersecting planes, and lines contained in planes. |
+| Geometry · 1st edition | Lesson 31 | Write and interpret geometric proofs in flowchart and paragraph form. |
+| Geometry · 1st edition | Lesson 42 | Find the perpendicular distance from a point to a line. |
+| Geometry · 1st edition | Lesson 54 | Draw and interpret perspective or isometric representations of three-dimensional solids. |
+| Geometry · 1st edition | Lesson 86 | Find a chord's length from the circle's radius and central angle or the chord's distance from the center. |
+| Geometry · 1st edition | Lesson 93 | Draw and interpret the front, side, and top orthographic views of a solid. |
+| Geometry · 1st edition | Lesson 103 | Calculate surface areas and volumes of frustums formed by truncating cones and pyramids. |
+| Geometry · 1st edition | Lesson 104 | Relate a chord's length to its subtended arc length using the radius and central angle. |
+| Geometry · 1st edition | Lesson 108 | Locate and interpret points given by ordered triples in three-dimensional coordinate space. |
+| Geometry · 1st edition | Lesson 111 | Find distances and midpoints between points given by three coordinates. |
+| Geometry · 1st edition | Lesson 112 | Find the area of a circle segment by subtracting a triangle's area from its corresponding sector's area. |
+| Geometry · 1st edition | Lesson 113 | Identify planes of reflection symmetry and axes of rotational symmetry of solids and polyhedra. |
+| Geometry · 1st edition | Lesson 116 | Evaluate secant, cosecant, and cotangent as reciprocal ratios in right triangles. |
+| Geometry · 1st edition | Lesson 118 | Compute polygon areas from vertex coordinates using determinants. |
+| Geometry · 1st edition | Lesson 119 | Identify the five Platonic solids and relate their congruent regular faces, edges, and vertices. |
+| Geometry · 1st edition | Lesson 120 | Recognize topological equivalence and properties preserved when surfaces are continuously deformed. |
+| Geometry · 1st edition | Investigation 3 | Find polygon interior-angle sums and use interior and exterior angles to determine missing measures. |
+| Geometry · 1st edition | Investigation 4 | Compare included angles and opposite sides of two triangles using the Hinge Theorem and its converse. |
+| Geometry · 1st edition | Investigation 9 | Recognize and construct tessellations without gaps or overlaps, including checking polygon angles around a vertex. |
+| Geometry · 1st edition | Investigation 11 | Construct and calculate the golden ratio and use it to analyze golden rectangles and related figures. |
+| Algebra 2 · 4th edition | Lesson 16 | Solve linear systems using Cramer's rule by forming replacement matrices and calculating determinant ratios. |
+| Algebra 2 · 4th edition | Lesson 22 | Classify functions and their graphs as continuous, discontinuous, or discrete. |
+| Algebra 2 · 4th edition | Investigation 3 | Graph three planes in three-dimensional coordinates and interpret their common solution set. |
+| Algebra 2 · 4th edition | Investigation 4 | Encode and decode messages using a specified cipher. |
+| Algebra 2 · 4th edition | Investigation 5 | Compute binomial probabilities and construct the distribution for a fixed number of independent trials. |
+| Algebra 2 · 4th edition | Investigation 6 | Derive the quadratic formula by completing the square in a general quadratic equation. |
+| Algebra 2 · 4th edition | Investigation 7 | Plan and carry out a data collection procedure and record the observations. |
+| Algebra 2 · 4th edition | Investigation 8 | Approximate the area under a curve using numerical methods such as sums of rectangles. |
+| Algebra 2 · 4th edition | Investigation 11 | Use De Moivre's theorem to find powers and roots of complex numbers in polar form. |
 
 ## See it locally
 
