@@ -227,6 +227,60 @@ test("a long list: every choice, type-ahead by first letters, the empty choice h
   expect(button.textContent).toBe("New York");
 });
 
+test("a long list in groups: each group is named over its choices, and the keys pass through them all", async () => {
+  const user = userEvent.setup();
+  function Books() {
+    const [value, set] = useState("");
+    return (
+      <SelectField label="Course" value={value} onValueChange={set}>
+        <option value="">No current lesson</option>
+        <optgroup label="Homeschool">
+          <option value="k">Math K</option>
+          <option value="1">Math 1</option>
+        </optgroup>
+        <optgroup label="School editions">
+          <option value="c1">Course 1</option>
+        </optgroup>
+        <optgroup label="Out of print" disabled>
+          <option value="old">Math 9</option>
+        </optgroup>
+      </SelectField>
+    );
+  }
+  render(<Books />);
+  const button = screen.getByRole("button", { name: /^Course / });
+  await user.click(button);
+  const listbox = screen.getByRole("listbox", { name: "Course" });
+  expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+    "No current lesson",
+    "Math K",
+    "Math 1",
+    "Course 1",
+    "Math 9",
+  ]);
+  // A group that is off turns off its choices.
+  expect(
+    screen
+      .getByRole("option", { name: "Math 9" })
+      .getAttribute("aria-disabled"),
+  ).toBe("true");
+  const home = screen.getByRole("group", { name: "Homeschool" });
+  expect(home.querySelectorAll('[role="option"]')).toHaveLength(2);
+  expect(
+    screen
+      .getByRole("group", { name: "School editions" })
+      .querySelector('[role="option"]')?.textContent,
+  ).toBe("Course 1");
+  // A group's name is not a choice: the keys go from choice to choice.
+  await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
+  expect(
+    document.getElementById(listbox.getAttribute("aria-activedescendant")!)
+      ?.textContent,
+  ).toBe("Course 1");
+  await user.keyboard("{Enter}");
+  expect(button.textContent).toBe("Course 1");
+});
+
 test("a disabled select does not open", async () => {
   const user = userEvent.setup();
   render(

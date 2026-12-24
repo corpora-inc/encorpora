@@ -263,6 +263,7 @@ export function compileEdition(edition: MappedEdition, math: CatalogMath) {
       id: course.id,
       label: course.label,
       gradeBands: course.gradeBands,
+      ...(course.group ? { group: course.group } : {}),
       ...(course.editionCheck ? { editionCheck: course.editionCheck } : {}),
       ...(course.lessonNumbering
         ? { lessonNumbering: course.lessonNumbering }
@@ -297,10 +298,11 @@ export function compileEdition(edition: MappedEdition, math: CatalogMath) {
     revision,
     preview,
     attribution: edition.attribution,
-    courses: [...courses.values()].map(({ id, label, gradeBands }) => ({
+    courses: [...courses.values()].map(({ id, label, gradeBands, group }) => ({
       id,
       label,
       gradeBands,
+      ...(group ? { group } : {}),
     })),
   };
   function inspect(nodeId: string): CurriculumPreview | undefined {

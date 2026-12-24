@@ -5,9 +5,9 @@ import type {
   MappedEdition,
   MappedNode,
 } from "../contracts.js";
-import { books, type Book, type Targets } from "./books.js";
+import { books, shelves, type Book, type Targets } from "./books.js";
 
-/** A Saxon book is one numbered run of daily lessons. Most books add an
+/** A Saxon book is one numbered run of daily lessons. Many books add an
  * investigation after every tenth lesson. The tree groups each ten lessons
  * and their investigation so a class can choose the block or one lesson.
  * Lesson numbers and titles come from the public lists named in each book's
@@ -65,15 +65,32 @@ function course(
     });
     const leaves: [key: string, label: string][] = [];
     for (let n = first; n <= last; n++) leaves.push(["l" + n, "Lesson " + n]);
-    if (last === s * block && s <= book.investigationCount)
+    // An investigation closes each ten, and a short last section too.
+    if (s <= book.investigationCount)
       leaves.push(["i" + s, "Investigation " + s]);
     leaves.forEach(([key, label], index) => {
       const nodeId = id + "-" + key;
-      expectedLessons.push(nodeId);
       const title =
         key[0] === "l"
           ? book.lessons[key.slice(1)]
           : book.investigations?.[key.slice(1)];
+      // A numbered assessment keeps its place in the tree and gets no
+      // practice.
+      if (key[0] === "l" && book.assessments?.includes(+key.slice(1))) {
+        nodes.push({
+          id: nodeId,
+          parentId,
+          kind: "lesson",
+          label: label + " · " + title,
+          order: index + 1,
+          source: book.source,
+          instructional: false,
+          review: "non-instructional",
+          links: [],
+        });
+        return;
+      }
+      expectedLessons.push(nodeId);
       // A number with no public title stays out of the tree and in the
       // audit's unresolved list.
       if (!title) return;
@@ -109,6 +126,7 @@ function course(
 }
 
 export function saxon(math: CatalogMath): MappedEdition {
+  let shelf: string | undefined;
   return {
     id: "saxon-math",
     curriculumId: "saxon-math",
@@ -129,8 +147,9 @@ export function saxon(math: CatalogMath): MappedEdition {
       "Independent AMP practice suggestions keyed to Saxon Math lesson numbers. AMP is not affiliated with or endorsed by the publisher of Saxon Math.",
     inventoryVerified: false,
     expectedCourses: Object.keys(books),
-    courses: Object.entries(books).map(([id, [book, targets]]) =>
-      course(id, book, targets, math),
-    ),
+    courses: Object.entries(books).map(([id, [book, targets]]) => {
+      shelf = shelves[id] ?? shelf;
+      return { ...course(id, book, targets, math), group: shelf };
+    }),
   };
 }
