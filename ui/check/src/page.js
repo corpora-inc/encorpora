@@ -17,6 +17,33 @@
   Object.defineProperty(proto, "offsetTop", { configurable: true, get() { return real.offsetTop.call(this) + pan; } });
   Object.defineProperty(proto, "pageTop", { configurable: true, get() { return real.pageTop.call(this) + pan; } });
 
+  // A page that asks for an element (`scrollIntoView`) is given it in what the keyboard leaves: a browser whose keyboard covers the page
+  // moves what is seen over the layout to show it, as it does for the field that takes the focus (`reveal`). Measured on Safari on an
+  // iPad, 2026-12-24: a button asked for under the keys came to rest with its lower edge on them. Headless Chromium has no keyboard and
+  // moves nothing, so the model moves what is seen: as far as the keys allow, to the nearest edge, with the element's own scroll margins.
+  const into = Element.prototype.scrollIntoView;
+  let own = false;
+  Element.prototype.scrollIntoView = function (...how) {
+    if (own || keys <= 0 || !this.isConnected) {
+      into.apply(this, how);
+      return;
+    }
+    // Where it comes to rest is what is asked: the page's own part of the move is made at once, so what is left for the keys is known.
+    into.call(this, typeof how[0] === "object" && how[0] ? { ...how[0], behavior: "instant" } : how[0]);
+    const r = this.getBoundingClientRect();
+    const s = getComputedStyle(this);
+    const v = box();
+    const over = Number.parseFloat(s.scrollMarginTop) || 0;
+    const under = Number.parseFloat(s.scrollMarginBottom) || 0;
+    let to = pan;
+    if (r.bottom + under > v.bottom) to += r.bottom + under - v.bottom;
+    else if (r.top - over < v.top) to -= v.top - (r.top - over);
+    to = Math.max(0, Math.min(keys, Math.round(to)));
+    if (to === pan) return;
+    pan = to;
+    view.dispatchEvent(new Event("scroll"));
+  };
+
   /** A keyboard `height` px tall over the page, the visual viewport moved `by` px down the layout viewport. */
   function keyboard(height, by = 0) {
     keys = height;
@@ -279,7 +306,9 @@
   function reveal(id) {
     const el = document.querySelector(`[data-ui-check-field="${id}"]`);
     if (!el) return 0;
+    own = true;
     el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    own = false;
     if (held(el)) return 0;
     const r = el.getBoundingClientRect();
     const v = box();
@@ -370,7 +399,9 @@
     const kept = regions().map((s) => [s, s.scrollTop, s.scrollLeft]);
     const x = window.scrollX;
     const y = window.scrollY;
+    own = true;
     el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    own = false;
     try {
       return work();
     } finally {

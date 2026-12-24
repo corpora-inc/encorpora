@@ -271,54 +271,43 @@ export const KEPT_PATH = "/house-device/kept";
 export const keptName = (screen: string) => `${screen}, what its browser keeps`;
 
 /**
- * The list for a tablet or phone on a cable (verify-house-device.ts): the
- * screens a visitor reaches signed out, since a device's own browser cannot
- * be dressed as anyone. A screen whose browser must already keep a record
- * comes after a page that writes it (`KEPT_PATH/<screen>`, answered by the
- * run's server and judged like any screen: the lane waits for the address
- * it asked for, so that page cannot send the browser on itself). A known
- * fault waits at the device's own size too, so the sizes it was found at
- * are left off.
+ * The list for a tablet or phone on a cable (verify-house-device.ts): every
+ * screen of the list. A device's own browser cannot be dressed from outside
+ * and keeps what the screen before left it, so each screen comes after a
+ * page that makes the browser its own (`KEPT_PATH/<screen>`, answered by the
+ * run's server: the screen's sign-in or none, and the records its browser
+ * already keeps). That page is judged like any screen: the lane waits for
+ * the address it asked for, so it cannot send the browser on itself. A
+ * known fault waits at the device's own size too, so the sizes it was found
+ * at are left off.
  */
-export function deviceScreens(): {
+export function deviceScreens(who: Parameters<typeof houseScreens>[0]): {
   product: Product;
+  /** Who each screen is opened as, by the screen's name. */
+  as: Record<string, ShellState>;
   /** The records each screen's browser keeps, by the screen's name. */
   kept: Record<string, Record<string, object>>;
 } {
-  const { product, as, local } = houseScreens({
-    learner: "nobody",
-    child: "nobody",
-    players: Array.from({ length: PLAYERS }, () => "nobody"),
-  });
-  const screens = product.screens
-    .filter((entry) => as[entry.name] === "guest")
-    .flatMap((entry): Screen[] =>
-      local[entry.name]
-        ? [
-            {
-              name: keptName(entry.name),
-              path: `${KEPT_PATH}/${entry.name}`,
-              ready: "#kept",
-            },
-            entry,
-          ]
-        : [entry],
-    );
-  const named = new Set(screens.map((entry) => entry.name));
-  const known = (product.known ?? [])
-    .filter((entry) => !entry.screen || named.has(entry.screen))
-    .map(({ sizes: _sizes, ...entry }) => ({
-      ...entry,
-      match: [entry.match].flat().map(onDevice),
-    }));
-  return { product: { ...product, screens, known }, kept: local };
+  const { product, as, local } = houseScreens(who);
+  const screens = product.screens.flatMap((entry): Screen[] => [
+    {
+      name: keptName(entry.name),
+      path: `${KEPT_PATH}/${entry.name}`,
+      ready: "#kept",
+    },
+    entry,
+  ]);
+  const known = (product.known ?? []).map(({ sizes: _sizes, ...entry }) => ({
+    ...entry,
+    match: [entry.match].flat().map(onDevice),
+  }));
+  return { product: { ...product, screens, known }, as, kept: local };
 }
 
 /** Not judged by a rule, each for its reason. */
 const EXCUSED: Excuse[] = [];
 
 /** The check's phone sizes (ui/check/src/rules.ts), as a known fault names them. */
-const SIDEWAYS_PHONES = ["568x320", "740x360", "844x390", "915x412"];
 const UPRIGHT_TABLETS = ["768x1024", "800x1280", "820x1180", "1024x1366"];
 /** The practice screen's dock, on the two screens that show it. */
 const DOCK_KNOWN: Known[] = ["practice-typed", "practice-choice"].flatMap(
@@ -343,29 +332,6 @@ const DOCK_KNOWN: Known[] = ["practice-typed", "practice-choice"].flatMap(
  * and fails the run. */
 const KNOWN: Known[] = [
   ...DOCK_KNOWN,
-  // Sign-in and sign-up, with a keyboard up.
-  {
-    screen: "sign-in",
-    rule: "keyboard",
-    match: '"Sign in" the field\'s submit button is not wholly in view',
-    sizes: [...SIDEWAYS_PHONES, "320x568", "1024x768", "1180x820", "1366x1024"],
-    why: "the form does not bring its button up with the field it is typed in, where both would fit (phones on their side, tablets); Enter submits. Found 2026-12-24, encorpora#3203",
-  },
-  {
-    screen: "sign-up",
-    rule: "keyboard",
-    match: '"Create account" the field\'s submit button is not wholly in view',
-    sizes: [
-      "320x568",
-      "740x360",
-      "844x390",
-      "915x412",
-      "1024x768",
-      "1180x820",
-      "1366x1024",
-    ],
-    why: "as on sign-in: the button stays under the keyboard where it and the field would both fit. Found 2026-12-24, encorpora#3203",
-  },
   {
     screen: "pathways",
     rule: "keyboard",
