@@ -1,0 +1,5 @@
+/* The field and its button (Composer.tsx): what it must do whatever it looks like. Colours, borders and sizes are the
+   product's, by its own class. --ui-composer-most: how high the field grows before it scrolls inside itself (9rem). */
+[data-ui~="composer"] { display: flex; align-items: flex-end; gap: var(--ui-space-2); }
+[data-ui~="composer"] textarea { flex: 1; min-width: 0; max-height: var(--ui-composer-most, 9rem); overflow-y: auto; resize: none; font-size: var(--ui-text-field); }
+[data-ui~="composer"] button { flex: none; min-width: var(--ui-target); min-height: var(--ui-target); touch-action: manipulation; }

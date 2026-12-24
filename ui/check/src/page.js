@@ -389,9 +389,10 @@
         return hit && !owns(el, hit) && !hit.contains(el) ? hit : null;
       };
       const judge = () => {
+        const found = [];
         const over = covering();
-        if (over) out.push({ what: describe(el), fault: `stays covered at its middle by ${describe(over)}, wherever the page is scrolled` });
-        if (inSentence(el)) return;
+        if (over) found.push({ what: describe(el), fault: `stays covered at its middle by ${describe(over)}, wherever the page is scrolled` });
+        if (inSentence(el)) return found;
         const r = el.getBoundingClientRect();
         const rect = label ? label.getBoundingClientRect() : r;
         let w = rect.width;
@@ -400,15 +401,18 @@
           // Padding drawn by a pseudo-element counts: ask what is under a finger's edge.
           const cx = r.left + r.width / 2;
           const cy = r.top + r.height / 2;
+          // The padded area need not sit on the element's exact middle (a border on one side moves it by its half): a px either way counts.
           const reach = least / 2 - 0.5;
-          if (owns(el, under(cx - reach, cy)) && owns(el, under(cx + reach, cy))) w = Math.max(w, least);
-          if (owns(el, under(cx, cy - reach)) && owns(el, under(cx, cy + reach))) h = Math.max(h, least);
+          const spans = (at) => [-1, 0, 1].some((off) => owns(el, at(off - reach)) && owns(el, at(off + reach)));
+          if (spans((dx) => under(cx + dx, cy))) w = Math.max(w, least);
+          if (spans((dy) => under(cx, cy + dy))) h = Math.max(h, least);
         }
-        if (w < least - 0.5 || h < least - 0.5) out.push({ what: describe(el), fault: `answers a finger over ${Math.round(w)} by ${Math.round(h)} px, under ${least}` });
+        if (w < least - 0.5 || h < least - 0.5) found.push({ what: describe(el), fault: `answers a finger over ${Math.round(w)} by ${Math.round(h)} px, under ${least}` });
+        return found;
       };
-      // Under a bar, or out of sight, where it stands now is no fault if scrolling frees it: it is judged where a person would bring it.
-      if (inSight(el) && !covering()) judge();
-      else brought(el, judge);
+      // Under a bar, at its edge, or out of sight, where it stands now is no fault if scrolling frees it: it is judged where a person would bring it.
+      const here = inSight(el) && !covering() ? judge() : null;
+      out.push(...(here && here.length === 0 ? here : brought(el, judge)));
     }
     for (let i = 0; i < judged.length; i++) {
       for (let j = i + 1; j < judged.length; j++) {
@@ -661,13 +665,21 @@
     };
     const rows = ["top", "upper", "middle", "lower", "bottom"];
     const columns = ["left", "left of middle", "middle", "right of middle", "right"];
+    let outsideRoom = 0;
     for (const [i, row] of rows.entries()) {
       for (const [j, column] of columns.entries()) {
         const x = v.left + 2 + (j / 4) * (v.width - 4);
         const y = v.top + 2 + (i / 4) * (v.height - 4);
         const hit = under(x, y);
         if (!ofOverlay(hit)) out.through.push(`${row} ${column} (${describe(hit)})`);
-        else if (!out.outside && !root.contains(hit)) out.outside = { x, y };
+        else if (!root.contains(hit)) {
+          // The point outside it that a finger will be dragged from: the one farthest from the top and bottom edges, so the finger has room both ways.
+          const room = Math.min(y - v.top, v.bottom - y);
+          if (!out.outside || room > outsideRoom) {
+            out.outside = { x, y };
+            outsideRoom = room;
+          }
+        }
       }
     }
     const active = document.activeElement;

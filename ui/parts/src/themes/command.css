@@ -1,0 +1,26 @@
+/* Corpora Command's look as a theme of the house style: a nautical chart, with magenta for what must be acted on. Inside
+   Command each value follows Command's own variable, so its night theme carries through and nothing is restyled. Alone,
+   as on a demo page, it is Command's day look. Set `data-ui-theme="command"` on the root. */
+[data-ui-theme="command"] {
+  --ui-font: var(--ui, "Encode Sans Variable", system-ui, sans-serif);
+  --ui-font-read: var(--read, "Literata Variable", Georgia, serif);
+  --ui-text-small: var(--s-1, 0.8125rem);
+  --ui-text-label: var(--s0, 0.9375rem);
+  --ui-text-body: var(--s1, 1.0625rem);
+  --ui-text-title: var(--s2, 1.375rem);
+  --ui-text-display: var(--s3, 1.75rem);
+  --ui-radius-control: 8px;
+  --ui-radius-panel: 18px;
+  --ui-ease: var(--ease, cubic-bezier(0.2, 0.8, 0.2, 1));
+  --ui-surface: var(--water, #f5fafb);
+  --ui-raised: var(--raised, #ffffff);
+  --ui-ink: var(--ink, #12304b);
+  --ui-ink-2: var(--ink-2, #46627a);
+  --ui-line: var(--line, #c5d6e0);
+  --ui-accent: var(--magenta, #a8146b);
+  --ui-on-accent: var(--on-magenta, #ffffff);
+  --ui-danger: var(--red, #b3261e);
+  --ui-scrim: rgb(12 27 43 / 0.45);
+  --ui-shade: var(--shade, 0 1px 2px rgb(18 48 75 / 0.08), 0 12px 40px rgb(18 48 75 / 0.14));
+  --ui-focus-color: var(--magenta, #a8146b);
+}

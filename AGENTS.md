@@ -73,6 +73,8 @@ A product sold at a premium price must feel premium in every interaction. These 
 8. **Pixel-level finish.** Nothing overlaps, truncates or wraps awkwardly at 320/390/768/1280 px, in light or dark. Spacing, type scale and radii come from shared tokens.
 9. **Verified in a real browser** at those widths for every UI change. Screenshots are attached to the PR, and tests assert the above (no horizontal overflow, no layout shift on state changes).
 
+**The shared parts.** The app shell, composer, sheet, dialog, toast and inline error, button, text field and stepper come from [`ui/parts`](ui/parts/README.md) (the first three are there; the rest are added there, not in a product). A product does not build its own. A new kind of part is added there, with a demo page and its checks, and a fault found on a device becomes a rule in [`ui/check`](ui/check/README.md), so every product gets the fix. A product's CI runs the conformance check against its own screens: `node ui/check/bin/check.ts <screens.json> --url <where it runs>`.
+
 ## Workspace, licenses and provenance
 
 This repository is the public tier of Corpora's workspace: it depends on no

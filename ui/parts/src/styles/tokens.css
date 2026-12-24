@@ -1,0 +1,60 @@
+/* The house style: what every Corpora interface has in common, as variables. A product's theme (../themes) sets the look
+   on top: colour and type. What is here does not change from product to product. */
+:root {
+  /* Type scale. A field's text is never under 16 px: below that a phone enlarges the page on focus. */
+  --ui-text-small: 0.8125rem;
+  --ui-text-label: 0.875rem;
+  --ui-text-body: 1.0625rem;
+  --ui-text-field: max(1rem, 16px);
+  --ui-text-title: 1.375rem;
+  --ui-text-display: 1.75rem;
+  --ui-leading: 1.45;
+
+  /* Spacing. */
+  --ui-space-1: 0.25rem;
+  --ui-space-2: 0.5rem;
+  --ui-space-3: 0.75rem;
+  --ui-space-4: 1rem;
+  --ui-space-5: 1.5rem;
+  --ui-space-6: 2rem;
+  --ui-space-7: 3rem;
+
+  /* Radius. */
+  --ui-radius-small: 8px;
+  --ui-radius-control: 12px;
+  --ui-radius-panel: 20px;
+
+  /* Motion. */
+  --ui-motion-fast: 150ms;
+  --ui-motion: 240ms;
+  --ui-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Focus ring. */
+  --ui-focus-width: 2.5px;
+  --ui-focus-offset: 2px;
+
+  /* Touch size: the least a finger is given, and the size a main control takes. */
+  --ui-target: max(44px, 2.75rem);
+  --ui-target-main: max(48px, 3rem);
+
+  /* The look, until a theme sets it. */
+  --ui-font: system-ui, sans-serif;
+  --ui-font-read: Georgia, serif;
+  --ui-surface: #ffffff;
+  --ui-raised: #ffffff;
+  --ui-ink: #14202b;
+  --ui-ink-2: #4c5d6b;
+  --ui-line: #c9d3da;
+  --ui-accent: #1d5c9e;
+  --ui-on-accent: #ffffff;
+  --ui-danger: #b3261e;
+  --ui-scrim: rgb(12 27 43 / 0.45);
+  --ui-shade: 0 1px 2px rgb(12 27 43 / 0.08), 0 12px 40px rgb(12 27 43 / 0.14);
+  --ui-focus-color: var(--ui-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --ui-motion-fast: 0ms; --ui-motion: 0ms; }
+}
+
+/* The focus ring on a part's own controls. It weighs nothing (:where), so a product's own ring wins where it has one. */
+:where([data-ui] :is(button, a, input, textarea, select, [tabindex]):focus-visible) { outline: var(--ui-focus-width) solid var(--ui-focus-color); outline-offset: var(--ui-focus-offset); }
