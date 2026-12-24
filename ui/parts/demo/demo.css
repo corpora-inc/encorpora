@@ -3,7 +3,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--ui-surface); color: var(--ui-ink); font: var(--ui-text-body) / var(--ui-leading) var(--ui-font); }
 button, textarea { font: inherit; }
-button:not([data-ui]), textarea { color: inherit; }
+:where(button:not([data-ui]), textarea) { color: inherit; } /* it weighs nothing, so .primary's own colour stands */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); min-height: 3.5rem; padding: 0 var(--ui-space-4); border-bottom: 1px solid var(--ui-line); }
 .bar h1 { margin: 0; font-size: var(--ui-text-title); }
 .plain, .primary { min-height: var(--ui-target); padding: 0 var(--ui-space-4); border: 1.5px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-raised); }
