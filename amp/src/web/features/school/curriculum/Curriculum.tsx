@@ -5,6 +5,11 @@ import type {
   CurriculumView,
   CurriculumWrite,
 } from "../../../../curriculum/alignment/contracts";
+import {
+  barName,
+  moduleLessons,
+  steps,
+} from "../../../../curriculum/alignment/steps";
 import { useSheet } from "../../../nav/sheet";
 import { Button } from "../../../ui/Button";
 import { Loading } from "../../../ui/Loading";
@@ -39,41 +44,15 @@ function hierarchy(course: CurriculumCourse, node?: Node) {
   return chain;
 }
 
-// Some courses number lessons across an entire module. Teachers can
-// navigate by number even when only some topic assignments are known.
-function moduleLessons(course: CurriculumCourse) {
-  const groups = new Map<string, Node[]>();
-  const owners = new Map<string, string>();
-  for (const n of course.nodes) {
-    if (n.kind === "module") {
-      groups.set(n.id, []);
-      owners.set(n.id, n.id);
-    } else {
-      const owner = owners.get(n.parentId ?? "");
-      if (!owner) continue;
-      owners.set(n.id, owner);
-      if (n.kind === "lesson") groups.get(owner)!.push(n);
-    }
+/** Neighbouring courses that share a group, for a long list of courses. */
+function shelves(courses: CurriculumManifest["editions"][number]["courses"]) {
+  const runs: [string | undefined, (typeof courses)[number][]][] = [];
+  for (const c of courses) {
+    const last = runs.at(-1);
+    if (last && last[0] === c.group) last[1].push(c);
+    else runs.push([c.group, [c]]);
   }
-  for (const lessons of groups.values())
-    lessons.sort((a, b) => a.order - b.order);
-  return groups;
-}
-
-// Do not silently jump across an unmatched lesson or an omitted number.
-// Teachers can pick the next available lesson explicitly in the editor.
-function adjacent(
-  course: CurriculumCourse,
-  node: Node,
-  other: Node | undefined,
-) {
-  if (!other?.selectable) return false;
-  if (node.kind !== "lesson") return true;
-  const first = hierarchy(course, node)[0]!;
-  const second = hierarchy(course, other)[0]!;
-  if (first.id === second.id) return Math.abs(node.order - other.order) === 1;
-  if (Math.abs(first.order - second.order) !== 1) return false;
-  return (first.order < second.order ? other : node).order === 1;
+  return runs;
 }
 
 function attribution(text: string) {
@@ -374,11 +353,20 @@ function Editor({
             onValueChange={selectCourse}
           >
             <option value="">No current lesson</option>
-            {selected?.courses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
+            {shelves(selected?.courses ?? []).map(([group, courses]) => {
+              const rows = courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ));
+              return group ? (
+                <optgroup key={courses[0]!.id} label={group}>
+                  {rows}
+                </optgroup>
+              ) : (
+                rows
+              );
+            })}
           </SelectField>
           {course.data && (
             <NodePicker
@@ -471,23 +459,15 @@ export default function Curriculum(scope: Scope) {
   if (!manifest.data.editions.length) return <p>No curricula available.</p>;
   const available = options(course.data);
   const node = available.find((n) => n.id === focus?.node);
-  const all =
-    node?.kind === "lesson" && course.data?.lessonNumbering === "module"
-      ? [...moduleLessons(course.data).values()].flat()
-      : (course.data?.nodes ?? []).filter((n) => n.kind === node?.kind);
-  const index = node ? all.indexOf(node) : -1;
-  const previous =
-    node && course.data && adjacent(course.data, node, all[index - 1])
-      ? all[index - 1]
-      : undefined;
-  const next =
-    node && course.data && adjacent(course.data, node, all[index + 1])
-      ? all[index + 1]
-      : undefined;
+  const { previous, next } =
+    node && course.data
+      ? steps(course.data, node)
+      : { previous: undefined, next: undefined };
   const summary =
     node && course.data
-      ? [
-          course.data.label,
+      ? // The bar names the place by its short names: the editor has the rest.
+        [
+          barName(course.data, current?.courses ?? []),
           ...hierarchy(course.data, node).map((n) => n.label.split(" · ")[0]),
         ]
           .filter(Boolean)

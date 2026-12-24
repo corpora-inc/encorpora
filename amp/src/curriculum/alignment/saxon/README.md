@@ -1,6 +1,6 @@
-# Saxon Math lesson practice (preview)
+# Saxon Math lesson practice
 
-This edition is a local preview. It is not in the catalog's `suggested` set, so no school is offered it.
+This edition is released: `saxon-math` is in the catalog's `suggested` set, and a class can choose any of its books. Every match is a candidate proposed from a lesson's title. The picker says so, and a teacher checks a match against their book before saving.
 
 The files in `source/` list lesson numbers and lesson titles of Saxon Math books, as references to places in those books. Each file's `source` names the public page the list was read from, and `crossCheck` a second public list it was compared with. No copy of a book was used. No problem, explanation or other text of a book is here. Math typography in titles is simplified, and a dollar sign is written as the word. AMP wrote the practice suggestions independently, from the titles alone.
 
@@ -262,10 +262,10 @@ Every match is a candidate: a proposal made from the lesson title by an AI agent
 | Algebra 2 · 4th edition | Investigation 8 | Approximate the area under a curve using numerical methods such as sums of rectangles. |
 | Algebra 2 · 4th edition | Investigation 11 | Use De Moivre's theorem to find powers and roots of complex numbers in polar form. |
 
-## See it locally
+## See it
 
-Follow the [AMP setup](../../../../README.md) with a school database and development authentication, and set `AMP_CURRICULUM_PREVIEW=1`. The class curriculum picker then lists Saxon Math. `npm run audit:curriculum -- --edition saxon-math` prints the counts above.
+On a class's **Today** page, open **Current math** and choose Saxon Math. The books are listed in four runs: homeschool K to 3, Math 5/4 to Algebra 1/2, Algebra 1 and up, and the school editions. **Prev** and **Next** step over a lesson with no practice, such as a gap above or an assessment. `npm run audit:curriculum -- --edition saxon-math` prints the counts above. `npm run test:class-curriculum-ui` walks the picker in a browser.
 
-## Before release
+## Still open
 
-Adding `saxon-math` to `suggested` in `../catalog.ts` releases it. Before that: a decision to release, a check of each course's list against the book a class holds, and a teacher's read of the matches for the books in use.
+No list here has been checked against a book, and no teacher has read the matches. A correction goes in the book's file in `targets/` or `source/`.

@@ -13,6 +13,7 @@ import { secureChromium } from "../browser-security.mjs";
 import { registerAnalyticsRoutes } from "../src/analytics/routes";
 import { registerUnavailableBilling } from "../src/billing/stripe/routes";
 import { registerFamilyRoutes } from "../src/family/routes";
+import { learnerCurriculumGoals } from "../src/schools/curriculum";
 import { SchoolRepository } from "../src/schools/repository";
 import { registerSchoolRoutes } from "../src/schools/routes";
 import { buildApp } from "../src/server/app";
@@ -59,8 +60,13 @@ const region = (page: Page, name = "Current math") =>
 const dialog = (page: Page) => page.getByRole("dialog");
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: typeof name === "string" });
+/** A picker's button, named by its label and then the choice it shows. */
+const picker = (page: Page, field: string) =>
+  page
+    .locator("button.premium-select")
+    .and(page.getByRole("button", { name: new RegExp(`^${field} `) }));
 async function choose(page: Page, field: string, value: string | RegExp) {
-  await button(page, field).click();
+  await picker(page, field).click();
   await page
     .getByRole("option", { name: value, exact: typeof value === "string" })
     .click();
@@ -211,7 +217,7 @@ try {
   await page.goto(today);
   await button(page, "Choose a lesson").click();
   assert.deepEqual(catalog, []);
-  assert.equal(await button(page, "Course").getAttribute("data-value"), "");
+  assert.equal(await picker(page, "Course").getAttribute("data-value"), "");
   assert(await button(page, "Save").isDisabled());
   await dialog(page)
     .getByText(/Choosing a curriculum alone leaves practice mixed/)
@@ -246,7 +252,7 @@ try {
   await button(page, "Next lesson").click();
   await button(page, /Grade 5 · Module 4 · Lesson 1$/).click();
   await choose(page, "Curriculum", squared);
-  assert.equal(await button(page, "Course").getAttribute("data-value"), "");
+  assert.equal(await picker(page, "Course").getAttribute("data-value"), "");
   await choose(page, "Course", "Grade 5");
   await dialog(page)
     .getByText(/Module 1 Teach book .*979-8-89997-215-7/)
@@ -260,8 +266,10 @@ try {
   await save(page);
   const fourteen = /Grade 5 · Module 2 .*Lesson 14$/;
   await button(page, fourteen).waitFor();
-  // The index omits lesson 15. Do not advance silently to lesson 16.
-  assert(await button(page, "Next lesson").isDisabled());
+  // The index omits lesson 15. Next steps to lesson 16 and the bar says so.
+  await button(page, "Next lesson").click();
+  await button(page, /Grade 5 · Module 2 .*Lesson 16$/).waitFor();
+  await button(page, "Previous lesson").click();
   await button(page, fourteen).click();
   await choose(page, "Module", "Module 4");
   // Select by module number without knowing the topic. Step into a
@@ -287,7 +295,7 @@ try {
     .waitFor();
   await choose(page, "Course", "Grade 1");
   await choose(page, "Unit", /^Unit 5 ·/);
-  await button(page, "Lesson").click();
+  await picker(page, "Lesson").click();
   const gap = page.getByRole("option", { name: /^Lesson 4 .*No match$/ });
   await gap.waitFor();
   assert.equal(await gap.getAttribute("aria-disabled"), "true");
@@ -308,7 +316,7 @@ try {
   await save(page);
   await button(page, /Grade 5 · Unit 3 · Lesson 6$/).click();
   await choose(page, "Curriculum", "None");
-  assert(await button(page, "Course").isDisabled());
+  assert(await picker(page, "Course").isDisabled());
   await save(page);
   await region(page).getByRole("button", { name: "None" }).click();
   await choose(page, "Curriculum", "Follow school default");
@@ -383,7 +391,7 @@ try {
   await dialog(delayed)
     .getByText("No practice examples are available for this selection.")
     .waitFor();
-  assert(await button(delayed, "Curriculum").isDisabled());
+  assert(await picker(delayed, "Curriculum").isDisabled());
   assert.equal(await button(delayed, "Save").count(), 0);
   await delayed.context().close();
   const empty = await device(390, "light");
@@ -394,6 +402,147 @@ try {
   await empty.getByText("No curricula available.").waitFor();
   assert.equal(await region(empty).count(), 0);
   await empty.context().close();
+  // Saxon Math: 21 books, each a run of numbered lessons shown in tens.
+  for (const width of [390, 1280]) {
+    const saxon = await device(width, "light");
+    await saxon.goto(today);
+    await button(saxon, third).click();
+    await choose(saxon, "Curriculum", "Saxon Math");
+    await picker(saxon, "Course").click();
+    const books = await saxon.getByRole("option").allInnerTexts();
+    assert.equal(books.length, 22);
+    // Homeschool books by grade, then the school editions, each with its
+    // edition.
+    assert.deepEqual(
+      [1, 7, 10, 13, 16, 20].map((i) => books[i]),
+      [
+        "Math K · homeschool, 1st edition",
+        "Math 7/6 · homeschool, 4th edition",
+        "Algebra 1 · 3rd edition",
+        "Intermediate 3 · school edition",
+        "Course 1 · school edition",
+        "Geometry · 1st edition",
+      ],
+    );
+    // The long list is named in four runs.
+    for (const [name, count] of [
+      ["Homeschool · K to 3", 4],
+      ["Homeschool · Math 5/4 to Algebra 1/2", 5],
+      ["Homeschool · Algebra 1 and up", 3],
+      ["School editions", 9],
+    ] as const)
+      assert.equal(
+        await saxon.getByRole("group", { name }).getByRole("option").count(),
+        count,
+      );
+    await settle(saxon, 400);
+    await saxon.screenshot({ path: `${output}/saxon-books-${width}.png` });
+    await saxon.getByRole("option", { name: /^Course 1 ·/ }).hover();
+    await settle(saxon, 400);
+    await saxon.screenshot({
+      path: `${output}/saxon-books-school-${width}.png`,
+    });
+    await saxon.getByRole("option", { name: /^Math 1 ·/ }).click();
+    await dialog(saxon)
+      .getByText(/Saxon Math 1, homeschool 1st edition, has 130 lessons/)
+      .waitFor();
+    await choose(saxon, "Section", "Lessons 1–10");
+    await picker(saxon, "Lesson").click();
+    // Lesson 1 has no match and lesson 10 is an assessment: shown, not chosen.
+    for (const name of [
+      /^Lesson 1 · .* · No match$/,
+      /^Lesson 10 · Assessment · No match$/,
+    ])
+      assert.equal(
+        await saxon.getByRole("option", { name }).getAttribute("aria-disabled"),
+        "true",
+      );
+    await saxon.getByRole("option", { name: /^Lesson 9 ·/ }).click();
+    await dialog(saxon)
+      .getByText("Target practice · Partial match")
+      .first()
+      .waitFor();
+    await dialog(saxon)
+      .getByText(/not affiliated with or endorsed by/)
+      .waitFor();
+    await save(saxon);
+    const lesson = (tens: string, n: number) =>
+      new RegExp(`^Math 1 · Lessons ${tens} · Lesson ${n}$`);
+    await button(saxon, lesson("1–10", 9)).waitFor();
+    // Next steps over the assessment to lesson 11, and Prev steps back.
+    await button(saxon, "Next lesson").click();
+    await button(saxon, lesson("11–20", 11)).waitFor();
+    await button(saxon, "Previous lesson").click();
+    await button(saxon, lesson("1–10", 9)).click();
+    // Lessons 74 and 75 have no match: Next goes from 73 to 76.
+    await choose(saxon, "Section", "Lessons 71–80");
+    await choose(saxon, "Lesson", /^Lesson 73 ·/);
+    await save(saxon);
+    await button(saxon, "Next lesson").click();
+    await button(saxon, lesson("71–80", 76)).waitFor();
+    await button(saxon, "Previous lesson").click();
+    await button(saxon, lesson("71–80", 73)).click();
+    // Algebra 1 has two editions with different lessons: the bar says which.
+    await choose(saxon, "Course", "Algebra 1 · 3rd edition");
+    await choose(saxon, "Section", "Lessons 51–60");
+    await choose(saxon, "Lesson", /^Lesson 55 ·/);
+    await save(saxon);
+    const algebra = button(
+      saxon,
+      /^Algebra 1 · 3rd edition · Lessons 51–60 · Lesson 55$/,
+    );
+    await algebra.waitFor();
+    await inspect(saxon, `saxon-algebra-${width}`);
+    await algebra.click();
+    for (const [book, tens, pick, shows] of [
+      ["Algebra 1 · 3rd edition", "Lessons 51–60", 55, /./],
+      ["Geometry · 1st edition", "Lessons 1–10", 6, /./],
+      ["Math 7/6 · homeschool, 4th edition", "Lessons 41–50", 47, /circle/i],
+    ] as const) {
+      await choose(saxon, "Course", book);
+      await choose(saxon, "Section", tens);
+      await choose(saxon, "Lesson", new RegExp(`^Lesson ${pick} ·`));
+      await dialog(saxon)
+        .getByText("Target practice · Partial match")
+        .first()
+        .waitFor();
+      await dialog(saxon).getByText(shows).first().waitFor();
+    }
+    await inspect(saxon, `saxon-editor-${width}`);
+    await save(saxon);
+    await button(saxon, /^Math 7\/6 · Lessons 41–50 · Lesson 47$/).waitFor();
+    await inspect(saxon, `saxon-today-${width}`);
+    // The class's learners now practice toward the lesson's matched skill
+    // and problem types.
+    const learner = await db.query(
+      `SELECT p.learner_id FROM amp_people p JOIN amp_enrollments e ON e.person_id=p.id
+       WHERE e.class_id=$1 AND p.learner_id IS NOT NULL LIMIT 1`,
+      [room.id],
+    );
+    const goals = await learnerCurriculumGoals(db, learner.rows[0].learner_id);
+    assert.equal(goals.length, 1);
+    assert.deepEqual(
+      goals[0]!.links
+        .filter((l) => l.role === "target")
+        .map((l) => [l.skillId, ...(l.templateIds ?? [])]),
+      [
+        [
+          "circle-measurement",
+          "circle-circumference-coefficient",
+          "pi-as-ratio",
+        ],
+      ],
+    );
+    // Back to the lesson the checks below expect.
+    await button(saxon, /Lesson 47$/).click();
+    await choose(saxon, "Curriculum", "Follow school default");
+    await choose(saxon, "Course", "Grade 5");
+    await choose(saxon, "Module", /^Module 3 ·/);
+    await choose(saxon, "Lesson", "Lesson 3");
+    await save(saxon);
+    await button(saxon, third).waitFor();
+    await saxon.context().close();
+  }
   await principal.context().close();
   for (const width of [320, 390, 768, 1280])
     for (const theme of ["light", "dark"] as const) {

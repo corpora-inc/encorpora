@@ -5,7 +5,7 @@ import type {
   MappedEdition,
   MappedNode,
 } from "../contracts.js";
-import { books, type Book, type Targets } from "./books.js";
+import { books, shelves, type Book, type Targets } from "./books.js";
 
 /** A Saxon book is one numbered run of daily lessons. Many books add an
  * investigation after every tenth lesson. The tree groups each ten lessons
@@ -126,6 +126,7 @@ function course(
 }
 
 export function saxon(math: CatalogMath): MappedEdition {
+  let shelf: string | undefined;
   return {
     id: "saxon-math",
     curriculumId: "saxon-math",
@@ -146,8 +147,9 @@ export function saxon(math: CatalogMath): MappedEdition {
       "Independent AMP practice suggestions keyed to Saxon Math lesson numbers. AMP is not affiliated with or endorsed by the publisher of Saxon Math.",
     inventoryVerified: false,
     expectedCourses: Object.keys(books),
-    courses: Object.entries(books).map(([id, [book, targets]]) =>
-      course(id, book, targets, math),
-    ),
+    courses: Object.entries(books).map(([id, [book, targets]]) => {
+      shelf = shelves[id] ?? shelf;
+      return { ...course(id, book, targets, math), group: shelf };
+    }),
   };
 }
