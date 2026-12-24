@@ -595,6 +595,7 @@ class Judge {
 
   async run(): Promise<void> {
     this.cdp = await this.page.context().newCDPSession(this.page);
+    if (this.size.inset > 0) await this.cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom: this.size.inset } });
     await this.cdp.send("Accessibility.enable");
     if (!(await this.load())) return;
     await this.shift("while loading", undefined);

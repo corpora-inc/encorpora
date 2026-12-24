@@ -91,6 +91,8 @@ export interface Size {
   touch: boolean;
   /** The on-screen keyboard's height here; 0 where there is none. */
   keys: number;
+  /** What the device keeps for itself at the bottom of the screen (`env(safe-area-inset-bottom)`): the home indicator's height; 0 where there is none. */
+  inset: number;
 }
 
 // Eight widths, each upright and sideways. The keyboard is about two fifths of
@@ -113,14 +115,20 @@ function keys(kind: "phone" | "tablet" | "desktop", height: number, sideways: bo
   return 0;
 }
 
+/** The sizes that are an iPhone or an iPad with a home indicator, and how much it keeps, upright and sideways. The others have none, so a
+ *  page is judged with an inset and without. A bar held above the inset, where it should pad its own controls, stands off the bottom edge:
+ *  found on an iPad (20 px) and invisible at an inset of 0. */
+const HOME: Record<number, readonly [upright: number, sideways: number]> = { 390: [34, 21], 820: [20, 20], 1024: [20, 20] };
+
 export const SIZES: readonly Size[] = UPRIGHT.flatMap(([w, h, kind]) => {
   // 1280 wide is a desktop with a mouse; turned, it is a tall tablet.
   const wide = w === 800;
+  const [upright, sideways] = HOME[w] ?? [0, 0];
   return [
-    { name: `${w}x${h}`, width: w, height: h, touch: true, keys: keys(kind, h, false) },
+    { name: `${w}x${h}`, width: w, height: h, touch: true, keys: keys(kind, h, false), inset: upright },
     wide
-      ? { name: `${h}x${w}`, width: h, height: w, touch: false, keys: 0 }
-      : { name: `${h}x${w}`, width: h, height: w, touch: true, keys: keys(kind, w, true) },
+      ? { name: `${h}x${w}`, width: h, height: w, touch: false, keys: 0, inset: 0 }
+      : { name: `${h}x${w}`, width: h, height: w, touch: true, keys: keys(kind, w, true), inset: sideways },
   ];
 });
 

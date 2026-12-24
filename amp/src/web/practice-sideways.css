@@ -17,11 +17,6 @@
    (feedback-sheet.css). A line plot built on a short screen has two columns
    of its own (line-plot-build.css). */
 @media (orientation: landscape) and (max-height: 499px) {
-  /* Each column reserves the home indicator's inset itself, so the answer
-     column reaches the screen's bottom edge. */
-  .shell.app-shell.immersive {
-    padding-bottom: 0;
-  }
   .shell.immersive .practice-surface:not([data-line-plot-landscape]) {
     display: grid;
     /* The narrowest phones answer in a sheet (answer-sheet.ts): the column

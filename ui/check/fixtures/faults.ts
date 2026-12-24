@@ -216,6 +216,15 @@ export const FAULTS: Fault[] = [
   },
 ];
 
+/** The bar is held above the part of the screen the device keeps for itself, where it should reach the edge and pad its own controls: no
+ *  fault at a size with no home indicator, and as high as the indicator at one that has it. Found on an iPad, on AMP's practice screen. */
+export const OVER_INSET: Fault = {
+  name: "over-the-inset",
+  says: "The shell pads its foot by the device's inset, so the composer stands off the bottom edge with a band of page under it.",
+  css: ".shell { padding-bottom: env(safe-area-inset-bottom) } .composer { padding-bottom: 8px }",
+  fails: ["bar-bottom"],
+};
+
 /** A fault a device is asked to find. `shows`: the one browser that shows it; another must not be failed for passing it. */
 export type DeviceFault = Fault & { shows?: "safari" };
 
@@ -240,6 +249,7 @@ export const DEVICE_FAULTS: DeviceFault[] = [
     // A touch there is the device's own: on Android it may not reach the field, and no keyboard comes.
     also: ["keyboard"],
   },
+  { ...OVER_INSET, also: ["keyboard"] },
 ];
 
 /** Pages that differ from the one that passes and are sound all the same: no rule may fail on them. Each was once a false finding

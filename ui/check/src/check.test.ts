@@ -7,7 +7,8 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { broken, FAULTS, SOUND } from "../fixtures/faults.ts";
+import { chromium } from "playwright";
+import { broken, FAULTS, OVER_INSET, SOUND } from "../fixtures/faults.ts";
 import { gather, render } from "./report.ts";
 import { RULES, SIZES } from "./rules.ts";
 import { check, type Report } from "./run.ts";
@@ -21,7 +22,7 @@ before(async () => {
   const page = await readFile(FINE, "utf8");
   server = createServer((request, response) => {
     const name = (request.url ?? "/").replace(/^\/+/, "").split("?")[0] ?? "";
-    const fault = [...FAULTS, ...SOUND].find((f) => f.name === name);
+    const fault = [...FAULTS, OVER_INSET, ...SOUND].find((f) => f.name === name);
     if (name !== "fine" && !fault) {
       response.writeHead(404).end("no such page");
       return;
@@ -82,6 +83,40 @@ test("each fault fails its own rules and no others, and each sound page fails no
   }
   assert.equal(wrong.join("\n"), "");
   assert.match(render(report), /^ui-check: FAIL\./m);
+});
+
+test("a bar held above the home indicator is found where there is one, by its height, and nowhere else", { timeout: 300_000 }, async () => {
+  const report = await run([screen(OVER_INSET.name)], ["360x740", "390x844", "844x390", "1024x1366"]);
+  const off = (size: string) => [...new Set(report.findings.filter((f) => f.size === size && f.when === "as loaded").map((f) => `${f.rule}: ${f.fault}`))];
+  assert.deepEqual(off("360x740"), []);
+  for (const [size, px] of [["390x844", 34], ["844x390", 21], ["1024x1366", 20]] as const)
+    assert.deepEqual(off(size), [`bar-bottom: its bottom edge is ${px} px above the bottom edge of the visual viewport`], size);
+});
+
+test("under a keyboard that covers the page, a page that asks for an element is given it in what the keyboard leaves", { timeout: 60_000 }, async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
+    await page.addInitScript({ path: fileURLToPath(new URL("page.js", import.meta.url)) });
+    await page.goto(`${url}/fine`);
+    // Nothing here scrolls: only what is seen can move.
+    await page.setContent('<body style="margin:0"><button id="high" style="position:fixed;top:20px;height:44px">High</button><button id="low" style="position:fixed;top:500px;height:44px;scroll-margin-bottom:12px">Low</button>');
+    const at = (keys: number, id: string) =>
+      page.evaluate(
+        ([k, name]) => {
+          if (k >= 0) __ui.keyboard(k, 0);
+          document.getElementById(name)!.scrollIntoView({ block: "nearest" });
+          return window.visualViewport!.offsetTop;
+        },
+        [keys, id] as const,
+      );
+    assert.equal(await at(0, "low"), 0, "no keyboard: nothing moves");
+    assert.equal(await at(300, "low"), 256, "its lower edge and its margin rest on the keys");
+    assert.equal(await at(-1, "high"), 20, "drawn back only as far as the element asked for");
+    assert.equal(await at(300, "high"), 0, "in view already: nothing moves");
+  } finally {
+    await browser.close();
+  }
 });
 
 test("two screens whose names differ by a number are two screens in the report", () => {

@@ -307,23 +307,6 @@ export function deviceScreens(who: Parameters<typeof houseScreens>[0]): {
 /** Not judged by a rule, each for its reason. */
 const EXCUSED: Excuse[] = [];
 
-/** The check's phone sizes (ui/check/src/rules.ts), as a known fault names them. */
-const UPRIGHT_TABLETS = ["768x1024", "800x1280", "820x1180", "1024x1366"];
-/** The practice screen's dock, on the two screens that show it. */
-const DOCK_KNOWN: Known[] = ["practice-typed", "practice-choice"].flatMap(
-  (screen): Known[] => [
-    {
-      screen,
-      rule: "bar-bottom",
-      match: [
-        "div.answer-dock",
-        "its bottom edge is 16 px above the bottom edge",
-      ],
-      sizes: UPRIGHT_TABLETS,
-      why: "on a tablet held upright the dock stands 16 px off the bottom edge, inside the screen's frame. Found 2026-12-24, encorpora#3203",
-    },
-  ],
-);
 /** Faults the check found that wait to be mended. A run prints each with its
  * reason and passes; take an entry off when the fault is gone (the run says
  * "mended?" once it finds nothing for one). Each entry names one fault: its
@@ -331,7 +314,6 @@ const DOCK_KNOWN: Known[] = ["practice-typed", "practice-choice"].flatMap(
  * element with another fault, or the same fault at another size, is new
  * and fails the run. */
 const KNOWN: Known[] = [
-  ...DOCK_KNOWN,
   {
     screen: "pathways",
     rule: "keyboard",

@@ -500,8 +500,8 @@ try {
   }
 
   // The docked panel reaches the screen's bottom edge: below the keys there
-  // is only its own 12 px padding plus the home indicator's inset, and the
-  // answer dock leaves no more than that inset beneath it.
+  // is only its own 12 px padding plus the home indicator's inset. The answer
+  // dock reaches the edge too, and pads its controls above that inset.
   for (const inset of [0, 34]) {
     const phone = await browser.newContext({
       viewport: { width: 384, height: 700 },
@@ -517,10 +517,15 @@ try {
     }
     await page.goto(pageUrl);
     await page.locator(".math-keypad").waitFor();
-    const dockGap = await page
-      .locator(".answer-dock")
-      .evaluate((el) => innerHeight - el.getBoundingClientRect().bottom);
-    assert.equal(dockGap, inset, `The answer dock leaves a ${dockGap}px band`);
+    const dock = await page.locator(".answer-dock").evaluate((el) => ({
+      gap: innerHeight - el.getBoundingClientRect().bottom,
+      padding: parseFloat(getComputedStyle(el).paddingBottom),
+    }));
+    assert.deepEqual(
+      dock,
+      { gap: 0, padding: inset },
+      `With a ${inset}px inset the answer dock leaves a ${dock.gap}px band`,
+    );
     await page.getByRole("button", { name: "Calculator", exact: true }).tap();
     await calculator(page).waitFor();
     await calculator(page).evaluate((el) =>
