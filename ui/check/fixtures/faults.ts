@@ -154,6 +154,42 @@ export const FAULTS: Fault[] = [
     fails: ["clipping"],
   },
   {
+    name: "cut-in-a-turned-box",
+    says: "A panel drawn a quarter turn round cuts the line it holds: the line is longer than the panel.",
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><div style="width:120px;height:60px;overflow:hidden;transform-origin:0 0;transform:translateX(60px) rotate(90deg)"><p style="margin:0;width:200px;white-space:nowrap">A line longer than its panel.</p></div>',
+    ],
+    fails: ["clipping"],
+  },
+  {
+    name: "held-button-under-keyboard",
+    says: "A form's field is at the top and its button is held near the bottom of the screen: a keyboard that covers the page covers the button, and no scrolling brings it up.",
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><form onsubmit="return false"><label>Email <input type="email" style="font-size:16px;min-height:44px"></label><button type="submit" style="position:fixed;right:16px;bottom:96px;min-width:88px;min-height:44px">Sign in</button></form>',
+    ],
+    fails: ["keyboard"],
+  },
+  {
+    name: "half-clipped",
+    says: "A caption is clipped to its lower half and cut short besides: what is left to see is cut.",
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><p style="margin:0;width:60px;overflow:hidden;white-space:nowrap;clip-path:inset(50% 0 0)">A caption longer than its box.</p>',
+    ],
+    fails: ["clipping"],
+  },
+  {
+    name: "small-own-keys",
+    says: 'A field typed in with the page\'s own keys (`inputmode="none"`) has text of 12 px.',
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><input inputmode="none" aria-label="Your answer" style="font-size:12px;min-height:44px">',
+    ],
+    fails: ["field-text"],
+  },
+  {
     name: "cut-text",
     says: "The title is cut off with an ellipsis.",
     css: "h1 { flex: none; width: 34px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }",
@@ -184,6 +220,51 @@ export const DEVICE_FAULTS: DeviceFault[] = [
     fails: ["safe-area"],
     // A touch there is the device's own: on Android it may not reach the field, and no keyboard comes.
     also: ["keyboard"],
+  },
+];
+
+/** Pages that differ from the one that passes and are sound all the same: no rule may fail on them. Each was once a false finding
+ *  on a product's real screen. */
+export const SOUND: Fault[] = [
+  {
+    name: "turned-box",
+    says: "A panel drawn a quarter turn round (a game's screen on an upright phone) holds a line that fits it: nothing is cut, though the panel's width on the glass is its height as laid out.",
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><div style="width:200px;height:60px;overflow:hidden;transform-origin:0 0;transform:translateX(60px) rotate(90deg)"><p style="margin:0;width:180px;white-space:nowrap">A line that fits.</p></div>',
+    ],
+    fails: [],
+  },
+  {
+    name: "unseen-label",
+    says: "Words kept for a screen reader are clipped to nothing, with padding left on them: nothing a person sees is cut.",
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><p style="position:relative">Stage 1 <span style="position:absolute;width:1px;height:1px;padding:2px 8px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">Where you are</span></p>',
+    ],
+    fails: [],
+  },
+  {
+    name: "tall-form",
+    says: "A form taller than what a keyboard leaves: its field is in view while it is typed in, and its button is further down the page.",
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><form onsubmit="return false" style="display:grid;gap:8px"><label>Email <input type="email" style="font-size:16px;min-height:44px"></label><p style="height:520px;margin:0">The rest of a long form.</p><button type="submit" style="min-height:44px">Sign in</button></form>',
+    ],
+    fails: [],
+  },
+  {
+    name: "own-keys",
+    says: 'A field with `inputmode="none"` is typed in with the page\'s own keys and brings up no keyboard: what the page does when a keyboard comes for another field is nothing to it.',
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><input id="own" inputmode="none" aria-label="Your answer" style="font-size:16px;min-height:44px">',
+    ],
+    js: `const tall = window.visualViewport.height;
+      window.visualViewport.addEventListener("resize", () => {
+        document.getElementById("own").style.visibility = window.visualViewport.height < tall - 100 ? "hidden" : "";
+      });`,
+    fails: [],
   },
 ];
 

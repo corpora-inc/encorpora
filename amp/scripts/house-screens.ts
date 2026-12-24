@@ -1,0 +1,302 @@
+/**
+ * AMP's screens and the arcade's, as the house interface check judges them
+ * (verify-house-ui.ts; the rules are ui/check's). Everything here says where
+ * a screen is and how to reach its states; no rule is chosen here. What a
+ * rule found and nobody has mended yet is on `known`, each with why it
+ * waits; a fault that is not there fails the run.
+ */
+import type {
+  Excuse,
+  Known,
+  Product,
+  Screen,
+} from "../../ui/check/src/screens.ts";
+import type { ShellState } from "./app-shell-fixture";
+import { SCHEDULE } from "../src/public-arcade/schedule";
+import { practicePath } from "../src/web/features/spaces/identity";
+
+/** The games opened here: one played sideways, one any way up. The check
+ * judges AMP's screen round a game, never the game. */
+export const SIDEWAYS = "flip-canyon",
+  UPRIGHT = "glowvine";
+export const GAMES = [SIDEWAYS, UPRIGHT];
+
+/** How many learners the signed-in arcade's screens need: each screen has a
+ * learner of its own, whose visit to the market nothing here opens, so every
+ * load of it shows the same thing. */
+export const PLAYERS = 2;
+
+/* Not judged on any screen here yet: the bottom bar (`bar-bottom`). AMP's
+   screens carry none of the house's marks and this list names no bar, so the
+   rule finds none to judge. Practice's answer dock (`.answer-dock`) was tried
+   as one, 2026-12-24, and is not one as the rule means it: on a phone on its
+   side the whole practice surface scrolls and the dock with it, by design
+   (a finger brings the keypad's last row up: measured), and on a tablet the
+   dock stands 16 px off the edge. It is judged when AMP's bars take the
+   house's shell (encorpora#3203). */
+
+export function houseScreens({
+  learner,
+  players,
+}: {
+  /** Who practises. */
+  learner: string;
+  /** The arcade's learners, `PLAYERS` of them. */
+  players: string[];
+}): {
+  product: Product;
+  /** Who each screen is opened as. */
+  as: Record<string, ShellState>;
+  /** Records a screen's browser already keeps when it opens, by their
+   * names in its local storage. The page stamps each with its own day as it
+   * loads (`day`, as free-play.ts `localDay` writes it), so a run that
+   * passes midnight still finds today's. */
+  local: Record<string, Record<string, object>>;
+} {
+  const as: Record<string, ShellState> = {};
+  const local: Record<string, Record<string, object>> = {};
+  const screen = (
+    state: ShellState,
+    entry: Screen,
+    kept?: Record<string, object>,
+  ): Screen => {
+    as[entry.name] = state;
+    if (kept) local[entry.name] = kept;
+    return entry;
+  };
+  const arcade = (player: number) => `/learners/${players[player]}/arcade`;
+  /** The day's free play already used, as an earlier visit left it. */
+  const spent = { "amp.arcade.free": { used: SCHEDULE.stopAtSeconds } };
+  /** The last ask: the day's play is spent, so Play opens it at once. */
+  const lastAsk = {
+    name: "the last ask",
+    open: [{ click: ".arcade-play" }, { wait: "[data-arcade-ask=limit]" }],
+    root: "[data-arcade-ask=limit]",
+    close: [{ click: "[data-arcade-on]" }],
+  };
+  const screens: Screen[] = [
+    // A visitor.
+    screen("guest", {
+      name: "landing",
+      path: "/",
+      ready: "h1",
+      excuse: [
+        {
+          rule: "clipping",
+          selector: '[class*="schoolsShot"]',
+          why: "the top of a taller capture, cut by its frame on purpose (Pitch.module.css)",
+        },
+      ],
+    }),
+    screen("guest", {
+      name: "sign-in",
+      path: "/sign-in",
+      ready: "input[type=email]",
+    }),
+    screen("guest", {
+      name: "sign-up",
+      path: "/sign-up",
+      ready: "input[type=email]",
+    }),
+    // A learner at work: one problem answered on AMP's own keys, one by a
+    // choice.
+    screen("paid", {
+      name: "practice-typed",
+      path: practicePath(learner, { template: "prism-volume-edges" }),
+      ready: ".problem-stage",
+    }),
+    screen("paid", {
+      name: "practice-choice",
+      path: practicePath(learner, { template: "name-flat-shape" }),
+      ready: ".problem-stage",
+    }),
+    // The family's places.
+    screen("paid", {
+      name: "family",
+      path: "/",
+      ready: "[data-practice-here]",
+    }),
+    screen("paid", {
+      name: "child-page",
+      path: "/overview",
+      // The page, with its practice-time chart drawn (the run puts a week
+      // of practice on record first, verify-house-ui.ts): the chart's box
+      // holds a loading line until its days arrive (ChildActivity.tsx).
+      ready: '[data-child-page] [role=group][aria-label$="practice time"]',
+      // Not judged yet: the menu, open ([data-navigation-trigger] opens
+      // [data-navigation-sheet]). A finger that begins a scroll on its place
+      // switcher opens the switcher (ui/Menu.tsx opens on pointer down, for
+      // a finger as for a mouse), and where the check's finger lands after
+      // the sheet has scrolled differs run to run: measured over five runs,
+      // the findings that follow came at different sizes each time. It is
+      // judged when the Menu waits for the finger to lift (encorpora#3203).
+    }),
+    screen("paid", {
+      name: "pathways",
+      path: "/pathways",
+      ready: "[data-app-bar] [data-tabs]",
+    }),
+    screen("paid", {
+      name: "family-learners",
+      path: "/family/learners",
+      ready: "[data-family-settings]",
+    }),
+    // The arcade, signed in, before the visit to the market opens: the
+    // shelf under the market's way in, and AMP's screen round a game with
+    // the market's line over the game. Not judged here: a game being played
+    // and paused. A visit ends when its page goes, and the check loads a
+    // screen afresh for each state, so what a load finds there is a race;
+    // verify-arcade-ui.ts plays the games, and the public arcade's screen
+    // round a game (the same Game.module.css) is judged below while played.
+    screen("paid", {
+      name: "arcade",
+      path: arcade(0),
+      ready: "[data-market-closed] button",
+    }),
+    screen("paid", {
+      name: "arcade-game-closed",
+      path: `${arcade(1)}/${SIDEWAYS}`,
+      ready: "[data-closed-visit] button",
+    }),
+    // The public arcade: its pages, a game being played, and the last ask.
+    screen("guest", { name: "games", path: "/games", ready: "h1" }),
+    screen("guest", {
+      name: "games-game",
+      path: `/games/${UPRIGHT}`,
+      ready: ".arcade-play",
+      states: [
+        {
+          name: "playing",
+          steps: [
+            { click: ".arcade-play" },
+            { wait: "[data-game-page][data-phase=playing]" },
+          ],
+          moves: "the game takes the whole screen",
+        },
+      ],
+    }),
+    screen(
+      "guest",
+      {
+        name: "games-spent",
+        path: `/games/${UPRIGHT}`,
+        ready: ".arcade-play",
+        overlays: [lastAsk],
+      },
+      spent,
+    ),
+    screen(
+      "guest",
+      {
+        name: "games-spent-sideways",
+        path: `/games/${SIDEWAYS}`,
+        ready: ".arcade-play",
+        overlays: [lastAsk],
+      },
+      spent,
+    ),
+  ];
+  return {
+    product: { product: "AMP", screens, known: KNOWN, excuse: EXCUSED },
+    as,
+    local,
+  };
+}
+
+/** Not judged by a rule, each for its reason. */
+const EXCUSED: Excuse[] = [];
+
+/** The check's phone sizes (ui/check/src/rules.ts), as a known fault names them. */
+const UPRIGHT_PHONES = ["320x568", "360x740", "390x844", "412x915"];
+const SIDEWAYS_PHONES = ["568x320", "740x360", "844x390", "915x412"];
+/** Faults the check found that wait to be mended. A run prints each with its
+ * reason and passes; take an entry off when the fault is gone (the run says
+ * "mended?" once it finds nothing for one). Each entry names one fault: its
+ * element, what is wrong with it, and the sizes it was found at. The same
+ * element with another fault, or the same fault at another size, is new
+ * and fails the run. */
+const KNOWN: Known[] = [
+  // Sign-in and sign-up, with a keyboard up.
+  {
+    screen: "sign-in",
+    rule: "keyboard",
+    match: '"Sign in" the field\'s submit button is not wholly in view',
+    sizes: [...SIDEWAYS_PHONES, "320x568", "1024x768", "1180x820", "1366x1024"],
+    why: "the form does not bring its button up with the field it is typed in, where both would fit (phones on their side, tablets); Enter submits. Found 2026-12-24, encorpora#3203",
+  },
+  {
+    screen: "sign-up",
+    rule: "keyboard",
+    match: '"Create account" the field\'s submit button is not wholly in view',
+    sizes: [
+      "320x568",
+      "740x360",
+      "844x390",
+      "915x412",
+      "1024x768",
+      "1180x820",
+      "1366x1024",
+    ],
+    why: "as on sign-in: the button stays under the keyboard where it and the field would both fit. Found 2026-12-24, encorpora#3203",
+  },
+  // The family's Today and a child's page: the practice-time chart.
+  {
+    screen: "family",
+    rule: "touch-target",
+    match: ["div._day_", "answers a finger over"],
+    sizes: ["320x568", "360x740"],
+    why: "a day of the practice-time chart answers a finger over 34 px at 320 and 360 px wide. Found 2026-12-24, encorpora#3203",
+  },
+  {
+    screen: "child-page",
+    rule: "touch-target",
+    match: ["div._column_", "answers a finger over"],
+    sizes: [...UPRIGHT_PHONES, "568x320"],
+    why: "a day's column of the practice-time chart answers a finger over 13 to 31 px on a phone. Found 2026-12-24, encorpora#3203",
+  },
+  {
+    screen: "pathways",
+    rule: "keyboard",
+    match: '"Search" the focused field is not wholly in view',
+    sizes: ["568x320"],
+    why: "on the smallest phone held sideways the search field is 4 px under the keyboard. Found 2026-12-24, encorpora#3203",
+  },
+  // The family's settings at 320 px. The two are too wide for their card
+  // there; how far, and so how the rule words it, is the font's: past the
+  // screen's right edge in one (16 and 19 px on a Mac), cut by the card in
+  // another (Roboto, as CI measures). The element is named, not the wording.
+  {
+    screen: "family-learners",
+    rule: "clipping",
+    match: ["button._segment_", '"Practice time"'],
+    sizes: ["320x568"],
+    why: "at 320 px the rewards tabs are wider than their card. Found 2026-12-24, encorpora#3203",
+  },
+  {
+    screen: "family-learners",
+    rule: "clipping",
+    match: ["button._step_", '"Increase one right answer earns"'],
+    sizes: ["320x568"],
+    why: "at 320 px a stepper's Increase is past the edge of its card. Found 2026-12-24, encorpora#3203",
+  },
+  // A game's page, signed in.
+  {
+    screen: "arcade-game-closed",
+    rule: "touch-target",
+    match: '"Open AMP menu" stays covered at its middle',
+    why: "AMP's bar stays in reach of Tab behind the game's screen, which covers it. Found 2026-12-24, encorpora#3203",
+  },
+  // The public arcade's last ask.
+  {
+    screen: "games-spent",
+    rule: "overlay-focus",
+    match: ["div._ask_", "Tab moves focus out of it"],
+    why: "the ask does not keep the focus: Tab reaches the page behind it (public-arcade/Ask.tsx). Found 2026-12-24, encorpora#3203",
+  },
+  {
+    screen: "games-spent-sideways",
+    rule: "overlay-focus",
+    match: ["div._ask_", "Tab moves focus out of it"],
+    why: "the ask does not keep the focus: Tab reaches the page behind it (public-arcade/Ask.tsx). Found 2026-12-24, encorpora#3203",
+  },
+];

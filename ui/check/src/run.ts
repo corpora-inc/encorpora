@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import type { Browser, BrowserContext, CDPSession, Page } from "playwright";
 import { BROWSER_BARS, FIELD_TEXT, FULL_FIELDS, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, SLACK, TARGET } from "./rules.ts";
-import type { Excuse, Overlay, Product, Screen, Step } from "./screens.ts";
+import type { Advisory, Excuse, Known, Overlay, Product, Screen, Step } from "./screens.ts";
 
 const PROBE = fileURLToPath(new URL("./page.js", import.meta.url));
 
@@ -27,6 +27,14 @@ export interface Report {
   /** Every screen and size that was judged. */
   judged: { screen: string; size: string; ms: number }[];
   excuses: Excuse[];
+  /** The product's known faults and advisory rules, as its list gives them: `verdict` sorts the findings by them. */
+  known?: Known[];
+  advisory?: Advisory[];
+}
+
+/** The product's known faults and advisory rules, for its report. */
+export function sorted(product: Product): { known?: Known[]; advisory?: Advisory[] } {
+  return { ...(product.known?.length ? { known: product.known } : {}), ...(product.advisory?.length ? { advisory: product.advisory } : {}) };
 }
 
 export interface Options {
@@ -62,7 +70,7 @@ interface Probe {
   scrollMoved(): { what: string; by: number }[];
   stops(): number;
   grips(): { what: string; x: number; y: number }[];
-  fields(root: string | null, excuses: readonly string[]): { id: number; what: string; size: number; typed: boolean; excused: boolean }[];
+  fields(root: string | null, excuses: readonly string[]): { id: number; what: string; size: number; typed: boolean; keys: boolean; excused: boolean }[];
   reveal(id: number): number;
   fieldStands(
     id: number,
@@ -216,7 +224,9 @@ class Judge {
   private async load(): Promise<boolean> {
     try {
       await this.page.setViewportSize({ width: this.size.width, height: this.size.height });
-      const answer = await this.page.goto(this.base.replace(/\/$/, "") + this.screen.path, { waitUntil: "load" });
+      // A page has as long to load as it then has to show it is ready: a server under a full run's load is slow, which is no fault of a screen
+      // (measured on AMP: one load in 240 passed a step's 6 s while another suite ran beside it).
+      const answer = await this.page.goto(this.base.replace(/\/$/, "") + this.screen.path, { waitUntil: "load", timeout: 15_000 });
       if (answer && answer.status() >= 400) {
         this.add("loads", "loading", this.screen.path, `the server answered ${answer.status()}`);
         return false;
@@ -405,7 +415,7 @@ class Judge {
   private async keyboard(): Promise<void> {
     if (this.size.keys === 0 || !(this.wants("keyboard") || this.wants("bar-bottom") || this.wants("field-text"))) return;
     // Every field: the fifth of a long form is as likely to go under the keys as the first.
-    const fields = (await this.page.evaluate((ex) => __ui.fields(null, ex), this.excuses("keyboard"))).filter((f) => f.typed);
+    const fields = (await this.page.evaluate((ex) => __ui.fields(null, ex), this.excuses("keyboard"))).filter((f) => f.keys);
     for (const [i, field] of fields.entries()) await this.typeIn(field.id, "", (when) => this.bars(when, true), { judged: !field.excused, quick: i >= FULL_FIELDS });
   }
 
@@ -457,7 +467,7 @@ class Judge {
     if (!(await this.load())) return;
     try {
       await page.evaluate(() => __ui.shifted());
-      const last = overlay.open.findLastIndex((step) => "click" in step);
+      const last = overlay.open.map((step) => "click" in step).lastIndexOf(true);
       for (const [i, step] of overlay.open.entries()) {
         if (i === last && "click" in step) await page.locator(step.click).first().evaluate((el) => el.setAttribute("data-ui-check-trigger", ""));
         await this.step(step);
@@ -504,7 +514,7 @@ class Judge {
       await this.still(named, modal);
 
       if (this.size.keys > 0) {
-        const fields = (await page.evaluate((ex) => __ui.fields("[data-ui-check-overlay]", ex), this.excuses("keyboard"))).filter((f) => f.typed);
+        const fields = (await page.evaluate((ex) => __ui.fields("[data-ui-check-overlay]", ex), this.excuses("keyboard"))).filter((f) => f.keys);
         for (const [i, field] of fields.entries()) {
           await this.typeIn(field.id, `${named}, `, async (when) => {
             await this.overlayStands(overlay, when);
@@ -624,7 +634,7 @@ export async function check(product: Product, options: Options): Promise<Report>
   if (!Number.isSafeInteger(jobs) || jobs < 1) throw new Error(`jobs must be a whole number, 1 or more: ${options.jobs}`);
   // Playwright is loaded only when the check must start a browser itself, so a product that brings its own needs no install here.
   const browser = options.browser ?? (await (await import("playwright")).chromium.launch());
-  const report: Report = { product: product.product, findings: [], judged: [], excuses: [...(product.excuse ?? []), ...product.screens.flatMap((s) => s.excuse ?? [])] };
+  const report: Report = { product: product.product, findings: [], judged: [], excuses: [...(product.excuse ?? []), ...product.screens.flatMap((s) => s.excuse ?? [])], ...sorted(product) };
   try {
     const how = work.some((job) => job.size.touch) ? await finger(browser) : "wheel";
     if (how !== "touches") log(`a finger is played by ${how === "gesture" ? "the browser's own scroll gesture" : "the wheel"}: this browser does not scroll to touches`);
@@ -637,7 +647,8 @@ export async function check(product: Product, options: Options): Promise<Report>
         const found = await judgeOne(browser, product, job.screen, job.size, options, how);
         report.findings.push(...found);
         report.judged.push({ screen: job.screen.name, size: job.size.name, ms: Date.now() - started });
-        log(`${found.length === 0 ? "ok  " : "FAIL"} ${job.screen.name} at ${job.size.name}${found.length === 0 ? "" : `: ${found.length}`}`);
+        // "found", not a verdict: whether a finding fails the run is the product's to say (its known and advisory lists, report.ts).
+        log(`${found.length === 0 ? "ok   " : "found"} ${job.screen.name} at ${job.size.name}${found.length === 0 ? "" : `: ${found.length}`}`);
       }
     };
     await Promise.all(Array.from({ length: Math.min(jobs, work.length) }, worker));

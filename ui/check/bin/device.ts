@@ -17,7 +17,7 @@ import { broken, DEVICE_FAULTS } from "../fixtures/faults.ts";
 import { android } from "../src/android.ts";
 import { type Device, DEVICE_RULES, onDevice, type Way } from "../src/device.ts";
 import { ipad } from "../src/ipad.ts";
-import { gather } from "../src/report.ts";
+import { verdict } from "../src/report.ts";
 import type { RuleId } from "../src/rules.ts";
 import { type Product, readProduct, type Screen } from "../src/screens.ts";
 import { serve } from "../src/serve.ts";
@@ -205,15 +205,22 @@ async function main(): Promise<number> {
     if (values.prove) return await prove(device, url, log);
     const report = await onDevice(product, { url, device, log, ...(screens ? { screens } : {}), ...(only ? { only: only as RuleId[] } : {}), ...(ways ? { ways: ways as Way[] } : {}), ...(values.shots ? { shots: values.shots } : {}) });
     if (values.json) await writeFile(values.json, `${JSON.stringify(report, null, 2)}\n`);
-    const lines = gather(report.findings);
+    // Sorted as a browser run's: a fault on the product's known list and an advisory rule's finding are printed and fail nothing.
+    const sorted = verdict(report);
+    const failing = sorted.blocking;
+    const waiting = [...sorted.known.map(({ line, known }) => ({ line, mark: "known", why: known.why })), ...sorted.advisory.map((line) => ({ line, mark: "advisory", why: "" }))];
+    const waits = waiting.length;
     for (const judged of report.judged) {
-      const mine = lines.filter((line) => line.screen === judged.screen && line.sizes.includes(judged.size));
-      console.log(`${mine.length === 0 ? "pass" : "FAIL"}  ${report.product} · ${judged.screen}  (${judged.size})`);
+      const here = (line: { screen: string; sizes: string[] }) => line.screen === judged.screen && line.sizes.includes(judged.size);
+      const mine = failing.filter(here);
+      const others = waiting.filter(({ line }) => here(line));
+      console.log(`${mine.length > 0 ? "FAIL" : others.length > 0 ? "known" : "pass"}  ${report.product} · ${judged.screen}  (${judged.size})`);
       for (const line of mine) console.log(`      ${line.rule}: ${line.what} ${line.fault}\n        ${line.when}`);
+      for (const { line, mark, why } of others) console.log(`      ${mark}  ${line.rule}: ${line.what} ${line.fault}\n        ${line.when}${why ? `\n        waits: ${why}` : ""}`);
     }
     const keys = report.keyboards.length ? `; its keyboard came up ${report.keyboards.length} times, ${Math.min(...report.keyboards)} to ${Math.max(...report.keyboards)} px` : "; no keyboard came up";
-    console.log(`\nui-check-device: ${lines.length === 0 ? "pass" : `FAIL, ${lines.length} fault${lines.length === 1 ? "" : "s"}`}. ${report.judged.length} screen${report.judged.length === 1 ? "" : "s"} on ${report.device}${keys}.`);
-    return lines.length === 0 ? 0 : 1;
+    console.log(`\nui-check-device: ${failing.length === 0 ? "pass" : `FAIL, ${failing.length} fault${failing.length === 1 ? "" : "s"}`}${waits > 0 ? `, ${waits} known or advisory` : ""}. ${report.judged.length} screen${report.judged.length === 1 ? "" : "s"} on ${report.device}${keys}.`);
+    return failing.length === 0 ? 0 : 1;
   } finally {
     await tidy();
   }

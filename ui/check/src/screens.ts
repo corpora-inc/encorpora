@@ -3,7 +3,7 @@
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { type RuleId, SIZES } from "./rules.ts";
+import { type RuleId, RULES, SIZES } from "./rules.ts";
 
 /** One thing done to the page, as a person would. Exactly one of the keys. */
 export type Step =
@@ -43,6 +43,27 @@ export interface Excuse {
   why: string;
 }
 
+/** A fault that is known and waits to be mended. It is printed with every run and does not fail it; a fault that is not on the list does. */
+export interface Known {
+  /** The screen it is on. Left out: any screen. */
+  screen?: string;
+  rule: RuleId;
+  /** Words of the finding as the report prints it: its element and its fault. Given as a list, every one must be there, so an entry
+   *  names the element and what is wrong with it and no other fault of that element. */
+  match: string | string[];
+  /** The sizes it is known at. Left out: any size. The same fault at another size is a new one. */
+  sizes?: string[];
+  /** Why it waits, and where it is tracked. Printed with every run. */
+  why: string;
+}
+
+/** A rule measured to come and go on this product from run to run (`--repeat`). What it finds is printed and never fails a run. */
+export interface Advisory {
+  rule: RuleId;
+  /** What was measured, and what would make the rule steady. Printed with every run. */
+  why: string;
+}
+
 export interface Screen {
   name: string;
   /** Joined to the product's URL. */
@@ -69,6 +90,10 @@ export interface Product {
   /** A script file, beside the list, added to every page before its own code runs. */
   init?: string;
   excuse?: Excuse[];
+  /** Faults found and not yet mended: the list a product works down. */
+  known?: Known[];
+  /** Rules that are not steady on this product. */
+  advisory?: Advisory[];
   screens: Screen[];
 }
 
@@ -106,6 +131,52 @@ function excuses(where: string, value: unknown): Excuse[] {
     if (typeof e.selector !== "string" || e.selector === "") fail(at, "needs a selector");
     if (typeof e.why !== "string" || e.why.trim().length < 8) fail(at, "needs a why that says something");
     return e as Excuse;
+  });
+}
+
+function rule(where: string, value: unknown): RuleId {
+  if (!RULES.some((known) => known.id === value)) fail(where, `no rule ${String(value)}: one of ${RULES.map((r) => r.id).join(", ")}`);
+  return value as RuleId;
+}
+
+function why(where: string, value: unknown): string {
+  if (typeof value !== "string" || value.trim().length < 8) fail(where, "needs a why that says something");
+  return value;
+}
+
+function knowns(where: string, value: unknown, names: Set<string>): Known[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) fail(where, "must be a list");
+  return value.map((entry, i) => {
+    const at = `${where}[${i}]`;
+    const k = entry as Partial<Known>;
+    // A screen that does not load was not judged: nothing about it is known.
+    if (k.rule === "loads") fail(`${at}.rule`, "loads cannot be known: a screen that does not load was not judged at all");
+    const words = Array.isArray(k.match) ? k.match.map((word, j) => text(`${at}.match[${j}]`, word)) : [text(`${at}.match`, k.match)];
+    if (words.length === 0) fail(`${at}.match`, "needs words of the finding");
+    for (const word of words) if (word.trim().length < 4) fail(`${at}.match`, "needs four letters or more of the finding: fewer would match faults that are not known");
+    const out: Known = { rule: rule(`${at}.rule`, k.rule), match: Array.isArray(k.match) ? words : (words[0] as string), why: why(at, k.why) };
+    if (k.sizes !== undefined) {
+      if (!Array.isArray(k.sizes) || k.sizes.length === 0) fail(`${at}.sizes`, "must be a list of sizes");
+      for (const size of k.sizes) if (!SIZES.some((s) => s.name === size)) fail(`${at}.sizes`, `no size ${String(size)}`);
+      out.sizes = k.sizes as string[];
+    }
+    if (k.screen !== undefined) {
+      if (!names.has(k.screen as string)) fail(`${at}.screen`, `no screen ${String(k.screen)}`);
+      out.screen = k.screen as string;
+    }
+    return out;
+  });
+}
+
+function advisories(where: string, value: unknown): Advisory[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) fail(where, "must be a list");
+  return value.map((entry, i) => {
+    const a = entry as Partial<Advisory>;
+    // A screen that does not load was not judged: that is never advice.
+    if (a.rule === "loads") fail(`${where}[${i}].rule`, "loads cannot be advisory: a screen that does not load was not judged at all");
+    return { rule: rule(`${where}[${i}].rule`, a.rule), why: why(`${where}[${i}]`, a.why) };
   });
 }
 
@@ -178,6 +249,10 @@ export function parseProduct(source: string, file = "screens"): Product {
   }
   const excuse = excuses(`${file}: excuse`, p.excuse);
   if (excuse.length > 0) out.excuse = excuse;
+  const known = knowns(`${file}: known`, p.known, names);
+  if (known.length > 0) out.known = known;
+  const advisory = advisories(`${file}: advisory`, p.advisory);
+  if (advisory.length > 0) out.advisory = advisory;
   return out;
 }
 
