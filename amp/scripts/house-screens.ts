@@ -258,20 +258,23 @@ const KNOWN: Known[] = [
     sizes: ["568x320"],
     why: "on the smallest phone held sideways the search field is 4 px under the keyboard. Found 2026-12-24, encorpora#3203",
   },
-  // The family's settings at 320 px.
+  // The family's settings at 320 px. The two are too wide for their card
+  // there; how far, and so how the rule words it, is the font's: past the
+  // screen's right edge in one (16 and 19 px on a Mac), cut by the card in
+  // another (Roboto, as CI measures). The element is named, not the wording.
   {
     screen: "family-learners",
     rule: "clipping",
-    match: ['"Practice time"', "past the right edge"],
+    match: ["button._segment_", '"Practice time"'],
     sizes: ["320x568"],
-    why: "at 320 px the rewards tabs run 16 px past the right edge. Found 2026-12-24, encorpora#3203",
+    why: "at 320 px the rewards tabs are wider than their card. Found 2026-12-24, encorpora#3203",
   },
   {
     screen: "family-learners",
     rule: "clipping",
-    match: ['"Increase one right answer earns"', "past the right edge"],
+    match: ["button._step_", '"Increase one right answer earns"'],
     sizes: ["320x568"],
-    why: "at 320 px a stepper's Increase runs 19 px past the right edge. Found 2026-12-24, encorpora#3203",
+    why: "at 320 px a stepper's Increase is past the edge of its card. Found 2026-12-24, encorpora#3203",
   },
   // A game's page, signed in.
   {
