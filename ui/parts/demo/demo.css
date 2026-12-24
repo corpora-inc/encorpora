@@ -19,7 +19,8 @@ button, textarea { font: inherit; color: inherit; }
 [data-ui~="composer"] textarea { min-height: var(--ui-target-main); padding: 0.7rem 0.875rem; border: 1.5px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-raised); }
 .sheet { background: var(--ui-raised); border: 1px solid var(--ui-line); border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0; box-shadow: var(--ui-shade); --ui-sheet-grab: var(--ui-line); }
 .app { --ui-sheet-scrim: var(--ui-scrim); }
-.sheet[data-narrow] { height: 62dvh; }
+.sheet[data-narrow] { height: 62dvh; animation: sheet-in var(--ui-motion, 0.2s) ease-out; }
+@keyframes sheet-in { from { transform: translateY(40%); opacity: 0; } }
 /* Wide, the sheet is a panel at the side. It keeps to what can be seen, top and bottom, and the screen always leaves its room free:
    opening it covers nothing and moves nothing. */
 .sheet.panel { position: fixed; z-index: 40; top: calc(var(--ui-view-top, 0px) + 3.5rem); right: 0; bottom: var(--ui-keyboard, 0px); width: 24rem; border-radius: 0; }

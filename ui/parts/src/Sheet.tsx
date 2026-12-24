@@ -16,7 +16,7 @@ export function Sheet({ ref, title, onClose, narrow = false, modal = false, lead
   className?: string | undefined; /** The product's own class for a part. */ classes?: { head?: string | undefined; lead?: string | undefined; body?: string | undefined; grab?: string | undefined; close?: string | undefined; scrim?: string | undefined } | undefined;
   /** What the closing button shows. */ close?: ReactNode; closeLabel?: string | undefined; /** Another body: it starts from its top. */ bodyKey?: string | undefined; id?: string | undefined }) {
   const box = useRef<HTMLElement>(null), from = useRef<number | null>(null);
-  const [drag, setDrag] = useState(0);
+  const [drag, setDrag] = useState(0), [entered, setEntered] = useState(false);
   const closing = useRef(onClose);
   useLayoutEffect(() => {
     closing.current = onClose;
@@ -66,8 +66,11 @@ export function Sheet({ ref, title, onClose, narrow = false, modal = false, lead
   return (
     <>
       {modal && <div data-ui="scrim" className={classes.scrim} onClick={onClose} aria-hidden="true" />}
-      <section ref={box} id={id} data-ui="sheet" className={className} role="dialog" aria-modal={modal || undefined} aria-label={title} tabIndex={-1} data-narrow={narrow ? "" : undefined} data-dragging={drag ? "" : undefined}
-        style={drag ? { transform: `translateY(${drag}px)` } : undefined}
+      <section ref={box} id={id} data-ui="sheet" className={className} role="dialog" aria-modal={modal || undefined} aria-label={title} tabIndex={-1} data-narrow={narrow ? "" : undefined} data-dragging={drag ? "" : undefined} data-entered={entered ? "" : undefined}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget && !e.currentTarget.getAnimations().some((a) => a.playState === "running")) setEntered(true);
+        }}
+        style={entered || drag ? { ...(drag ? { transform: `translateY(${drag}px)` } : {}), animation: "none" } : undefined}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             if (e.nativeEvent.isComposing) return; // it puts away a word being composed, not the sheet
@@ -91,6 +94,7 @@ export function Sheet({ ref, title, onClose, narrow = false, modal = false, lead
           onPointerDown={(e) => {
             if (!narrow || (e.target as Element).closest("button")) return;
             from.current = e.clientY;
+            setEntered(true); // a finger has it: the entrance is over, wherever it had got to
             e.currentTarget.setPointerCapture(e.pointerId);
           }}
           onPointerMove={(e) => {

@@ -108,6 +108,28 @@ for (const [width, height] of SIZES) {
     await stands("a pull begun on the foot, down");
     await drag(p, width / 2, foot.cy, -400);
     await stands("a pull begun on the foot, up");
+    // Safari on an iPad draws the layout up over the keys: nothing of it is covered, and a keyboard is up all the same.
+    if (width < 700) {
+      const keys = Math.round(height * 0.45);
+      await field.tap();
+      const said = await p.evaluate((keys) => {
+        const v = window.visualViewport as VisualViewport, high = document.documentElement.clientHeight, root = document.documentElement, glass = document.querySelector(".ui-glass") as HTMLElement;
+        Object.defineProperty(v, "height", { get: () => high - keys, configurable: true });
+        Object.defineProperty(v, "offsetTop", { get: () => keys, configurable: true });
+        // The fixed part as Safari gives it there: counted from the top of what is seen, so its lower edge is not the layout's height.
+        glass.getBoundingClientRect = () => new DOMRect(0, -keys, 0, high);
+        v.dispatchEvent(new Event("resize"));
+        const told = { keys: root.dataset["uiKeys"], covered: root.style.getPropertyValue("--ui-keyboard"), top: root.style.getPropertyValue("--ui-view-top") };
+        Reflect.deleteProperty(v, "height");
+        Reflect.deleteProperty(v, "offsetTop");
+        Reflect.deleteProperty(glass, "getBoundingClientRect");
+        v.dispatchEvent(new Event("resize"));
+        return told;
+      }, keys);
+      assert.deepEqual(said, { keys: "low", covered: "0px", top: `${keys}px` }, "the page drawn up over the keys: a keyboard is up, nothing is covered");
+      await field.blur();
+      await p.waitForTimeout(1100);
+    }
     await p.setViewportSize({ width, height: height + 56 });
     await p.waitForTimeout(350);
     await stands("the address bar gone");
@@ -128,7 +150,8 @@ for (const [width, height] of SIZES) {
     if (width < 700) assert.equal(at.chips, false, "on a phone what can be spared gives its room to the talk while a keyboard is up");
     await field.fill(Array.from({ length: 14 }, (_, i) => `line ${i + 1} of a long paste`).join("\n"));
     const grown = await field.evaluate((el) => ({ height: el.getBoundingClientRect().height, inside: el.scrollHeight > el.clientHeight + 4, type: parseFloat(getComputedStyle(el).fontSize) }));
-    assert.ok(grown.height > 100 && grown.height <= 150 && grown.inside, `the field grew to its limit and scrolls inside itself (${grown.height})`);
+    const most = Math.min(150, Math.ceil((height - keys) * 0.35) + 2);
+    assert.ok(grown.height > 100 && grown.height <= most && grown.inside, `the field grew to its limit, five lines or 35% of what is seen, and scrolls inside itself (${grown.height}, at most ${most})`);
     assert.ok(grown.type >= 16, "type of 16 px or more, so an iPhone does not enlarge the page on focus");
     await stands("with a long paste in the field");
     assert.deepEqual(await field.evaluate((el) => [el.getAttribute("enterkeyhint"), el.getAttribute("autocapitalize"), el.getAttribute("autocomplete")]), ["send", "sentences", "off"]);
@@ -225,6 +248,17 @@ for (const [width, height] of SIZES) {
     let at = await edge();
     assert.deepEqual({ gap: at.gap, page: at.page, still: at.still, inside: at.inside }, { gap: 0, page: 0, still: true, inside: true }, "opened: on the bottom edge, the page behind inert, the focus in its field");
     assert.ok((await middle(p, HEAD)).height >= 44, "a grab area of 44 px or more");
+    // Its entrance has run, once: drawn down a little and let go, it goes back where it was and does not come in again.
+    assert.equal(await p.locator(SHEET).getAttribute("data-entered"), "", "the entrance is over");
+    const grab = await middle(p, HEAD);
+    await p.mouse.move(grab.cx, grab.cy);
+    await p.mouse.down();
+    await p.mouse.move(grab.cx, grab.cy + 30, { steps: 3 });
+    assert.equal((await edge()).gap, -30, "it follows the finger down");
+    await p.mouse.up();
+    assert.equal(await p.locator(SHEET).evaluate((el) => getComputedStyle(el).animationName), "none", "let go short of closing, it does not come in again");
+    await p.waitForTimeout(300);
+    assert.equal((await edge()).gap, 0, "and it is back on the bottom edge");
     const talk = at.talk;
     // A touch outside closes it, and the focus goes back where it was.
     await p.touchscreen.tap(width / 2, 24);
