@@ -78,6 +78,7 @@ jobs:
       arcade_check: ${{ steps.filter.outputs.arcade_check }}
       arcade_games: ${{ steps.filter.outputs.arcade_games }}
       ui: ${{ steps.filter.outputs.ui }}
+      amp_house: ${{ steps.filter.outputs.amp_house }}
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -328,6 +329,14 @@ jobs:
           set_output arcade_check '^(arcade/(check|kit|devhost|games/hello)/|amp/src/arcade-kit/|dynawalla/packs/sdk/(src/|package\.json$))'
           # The shared interface and its conformance check (ui/README.md).
           set_output ui '^ui/'
+          # The house interface rules over AMP's screens and the arcade's
+          # (amp-house): everything a screen is made from. The app, the server
+          # that renders the arcade's pages and answers the app, the problems
+          # practice shows, the films and pictures (amp/src, film, public,
+          # migrations); the check and its fixture; the arcade kit and parts
+          # AMP mounts a game with, the SDK they build on, and the two games
+          # the check opens.
+          set_output amp_house '^(amp/(src|film|public|migrations)/|amp/(index\.html|vite\.config\.ts|package(-lock)?\.json|browser-security\.mjs)$|amp/scripts/(verify-house-ui|house-screens|house-shelf|app-shell-fixture|install-browser|verify-ci-fonts)\.|amp/scripts/(ci-fonts\.conf$|lib/(public-arcade|time-limit))|ui/check/|arcade/(kit|parts)/|arcade/games/(flip-canyon|glowvine)/|dynawalla/packs/sdk/(src/|package\.json$))'
           # Which games `arcade-accept` accepts: the changed ones, or every one
           # when what they share changed (arcade_games.py says what that is).
           # An edit to the arcade's own jobs here tries them on every game.
@@ -2726,6 +2735,138 @@ jobs:
         working-directory: ui/parts
         run: npm test
 
+  amp-house:
+    # The house interface rules (ui/README.md) over AMP's own screens and the
+    # arcade's, in a real browser beside the real app on a test database
+    # (amp/scripts/verify-house-ui.ts): a layout fault on a screen a learner
+    # uses fails the pull request that makes it. Faults found and not yet
+    # mended are the known list in amp/scripts/house-screens.ts: printed with
+    # every run, failing none. A rule fails a run here only after it was
+    # measured steady over repeated runs on this runner (`--repeat`); one that
+    # comes and goes is mended or listed as advisory. Path gated, so it is not
+    # a required context: it reports into `ci-gate`, like every job above.
+    name: amp · the house interface rules
+    needs: changes
+    if: needs.changes.outputs.amp_house == 'true'
+    # Measured 2026-12-24 on this runner: see the pull request that added it.
+    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: amp
+    env:
+      AMP_TEST_DATABASE_URL: postgres://amp:amp@127.0.0.1:5432/amp_test
+      # Measure layout in the font Android learners get, not DejaVu Sans:
+      # see amp/scripts/ci-fonts.conf.
+      FONTCONFIG_FILE: ${{ github.workspace }}/amp/scripts/ci-fonts.conf
+      AMP_EXPECT_UI_FONT: Roboto
+    steps:
+      - name: Initialize verified client trust
+        id: ci-trust
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
+          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          with opener.open(url, timeout=30) as response:
+              if response.url != url:
+                  raise SystemExit('Unexpected CI trust helper redirect')
+              source = response.read(50001)
+          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
+              raise SystemExit('CI trust helper checksum mismatch')
+          descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
+          try:
+              with os.fdopen(descriptor, 'wb') as output:
+                  output.write(source)
+              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
+          finally:
+              pathlib.Path(name).unlink()
+          PY
+      - name: Start PostgreSQL after trust verification
+        id: ci-postgres
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          # The same image by digest from Docker Hub or its ECR Public mirror,
+          # so one registry's anonymous rate limit or outage does not fail the job.
+          image=""
+          for attempt in 1 2 3; do
+            for ref in postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24 \
+                public.ecr.aws/docker/library/postgres@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24; do
+              if docker pull --quiet "$ref" > /dev/null; then image=$ref; break 2; fi
+              echo "PostgreSQL image pull from ${ref%%/*} failed (attempt $attempt)" >&2
+            done
+            sleep $((attempt * 5))
+          done
+          [ -n "$image" ] || { echo 'PostgreSQL image unavailable from Docker Hub and ECR Public' >&2; exit 1; }
+          # A throwaway database: no durability. Most tests migrate a fresh
+          # schema (about 190 migrations), which is mostly fsync without this.
+          container_id=$(docker run --detach \
+            --publish 127.0.0.1:5432:5432 \
+            --env POSTGRES_USER=amp --env POSTGRES_PASSWORD=amp --env POSTGRES_DB=amp_test \
+            --health-cmd 'pg_isready -U amp' --health-interval 5s --health-timeout 5s --health-retries 10 \
+            "$image" -c fsync=off -c synchronous_commit=off -c full_page_writes=off)
+          [[ "$container_id" =~ ^[0-9a-f]{64}$ ]]
+          printf 'container_id=%s\n' "$container_id" >> "$GITHUB_OUTPUT"
+          for attempt in {1..20}; do
+            health=$(docker inspect --format '{{.State.Health.Status}}' "$container_id")
+            if [ "$health" = healthy ]; then exit 0; fi
+            if [ "$health" = unhealthy ]; then break; fi
+            sleep 5
+          done
+          echo 'PostgreSQL failed its bounded health check' >&2
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            amp/package-lock.json
+            arcade/package-lock.json
+            arcade/*/package-lock.json
+            arcade/games/flip-canyon/package-lock.json
+            arcade/games/glowvine/package-lock.json
+      - run: npm ci
+      # The two games the check opens are built as the arcade builds its
+      # shelf (amp/scripts/house-shelf.ts); the build installs each game's own
+      # packages from its lockfile.
+      - name: Install what the short shelf is built with
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          for dir in arcade arcade/kit arcade/parts; do
+            npm ci --no-audit --no-fund --prefix "${dir}"
+          done
+      - run: bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium && node scripts/install-browser.mjs --configure-linux-sandbox
+      # The widths the rules measure are the widths of this font.
+      - name: Install the Android UI font
+        run: sudo apt-get install -y fonts-roboto && fc-match 'system\-ui' && fc-match sans-serif
+      - name: Verify the actual browser UI font
+        run: node scripts/verify-ci-fonts.mjs
+      - name: The house interface rules over AMP's screens and the arcade's
+        run: npm run test:house-ui -- --shots artifacts/house-ui --json artifacts/house-ui/report.json
+      - name: Preserve the pictures of what failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amp-house-${{ github.run_attempt }}
+          path: amp/artifacts/house-ui/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Remove this job's PostgreSQL container
+        if: ${{ always() && steps.ci-postgres.outputs.container_id != '' }}
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        env:
+          CI_POSTGRES_CONTAINER_ID: ${{ steps.ci-postgres.outputs.container_id }}
+        run: |
+          set -euo pipefail
+          [[ "$CI_POSTGRES_CONTAINER_ID" =~ ^[0-9a-f]{64}$ ]]
+          docker rm --force --volumes "$CI_POSTGRES_CONTAINER_ID"
   ci-gate:
     name: ci-gate
     needs:
@@ -2756,6 +2897,7 @@ jobs:
         arcade,
         arcade-accept,
         ui,
+        amp-house,
       ]
     if: ${{ always() }}
     permissions:

@@ -15,6 +15,17 @@ The interface every Corpora product shares, and the check that holds each produc
 
       node ui/check/bin/device.ts <screens.json> --serve <built directory>
 
+Where it runs, so a fault stays mended without a person finding it again:
+
+| Product | Its screens | Runs |
+|---|---|---|
+| The parts' demo pages | `ui/parts/demo/screens.json` | the `ui` job of every pull request that touches `ui/` |
+| AMP and the arcade round a game | `amp/scripts/house-screens.ts` (`npm run test:house-ui` in `amp/`) | the `amp-house` job of every pull request that touches what a screen draws |
+| Corpora Command | its own repository's `verify-house.ts` | that repository's check, which its pull requests must carry |
+
+In each, a fault on no list fails the run; what was found and waits is the product's `known` list, printed every
+run; a rule that was measured to come and go is `advisory` there. [`check/README.md`](check/README.md) says how.
+
 A part is not added without its checks: its demo page passes every rule. A fault found on a device becomes a rule, with
 a fixture that fails it, and every product gets the fix.
 

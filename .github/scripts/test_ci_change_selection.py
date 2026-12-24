@@ -165,9 +165,48 @@ def test_an_arcade_change_runs_only_the_arcade_job(tmp_path, repo, event):
 @pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
 def test_a_shared_interface_change_runs_only_its_own_job(tmp_path, repo, event):
     base = repo.git('rev-parse', 'HEAD')
-    head = repo.commit(['ui/check/src/rules.ts', 'ui/check/fixtures/fine.html', 'ui/README.md'])
+    head = repo.commit(['ui/parts/src/Sheet.tsx', 'ui/parts/demo/screens.json', 'ui/README.md'])
     values = repo.select(tmp_path, event, base, head)
     assert on(values) == {'ui'}
+
+
+@pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
+def test_a_change_to_the_interface_check_also_judges_amps_screens(tmp_path, repo, event):
+    # A rule that changes can newly fail a product's screens: AMP's are judged with it.
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit(['ui/check/src/rules.ts', 'ui/check/fixtures/fine.html'])
+    values = repo.select(tmp_path, event, base, head)
+    assert on(values) == {'ui', 'amp_house'}
+
+
+@pytest.mark.parametrize('path, judged', [
+    ('amp/src/web/features/family/Today.tsx', True),
+    ('amp/src/web/ui/Dialog.module.css', True),
+    ('amp/src/public-arcade/schedule.ts', True),
+    # The arcade's pages are the server's, and so is every answer the app draws.
+    ('amp/src/library/shell.tsx', True),
+    ('amp/src/library/library.css', True),
+    ('amp/src/server/app.ts', True),
+    ('amp/film/cast.ts', True),
+    ('amp/public/favicon.svg', True),
+    ('amp/scripts/house-screens.ts', True),
+    ('amp/scripts/ci-fonts.conf', True),
+    ('arcade/kit/src/host.ts', True),
+    ('arcade/parts/src/index.ts', True),
+    ('arcade/games/flip-canyon/src/main.ts', True),
+    ('dynawalla/packs/sdk/src/index.ts', True),
+    # What no screen the check opens is made from.
+    ('amp/docs/rewards.md', False),
+    ('amp/tests/money.test.ts', False),
+    ('amp/scripts/verify-ui.ts', False),
+    ('arcade/games/tidebloom/src/main.ts', False),
+    ('ui/parts/src/Sheet.tsx', False),
+])
+def test_what_a_screen_draws_runs_the_house_interface_rules(tmp_path, repo, path, judged):
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit([path])
+    values = repo.select(tmp_path, 'pull_request', base, head)
+    assert values['amp_house'] == ('true' if judged else 'false')
 
 
 @pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])

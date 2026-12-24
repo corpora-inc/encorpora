@@ -21,7 +21,7 @@ element, what is wrong, when, and at which sizes.
 |---|---|
 | `loads` | The screen never shows what its entry says is ready, or a step cannot be done. |
 | `bar-bottom` | A bottom bar or composer is off the bottom edge of the visual viewport, is not held there (neither fixed nor sticky), or is lost: as loaded, with every region scrolled each way by script and by finger, when the window's height disagrees with the visual viewport's, and with a keyboard up. Only a window under 384 px high with no keyboard up, which is most often one enlarged to 400%, may let its bars go. |
-| `keyboard` | With a keyboard up, a focused field or its form's submit button is not wholly in view, is covered at its middle or a corner, loses the focus or goes away. Every field of the screen is tried. |
+| `keyboard` | With a keyboard up, a focused field or its form's submit button is not wholly in view, is covered at its middle or a corner, loses the focus or goes away. Every field of the screen is tried. The button is asked for where it and the field fit together in what the keyboard leaves (beside a composer's field, under a short form), and wherever it cannot be scrolled to from the field (held at the bottom, or in a box that does not scroll); a field with `inputmode="none"` brings up no keyboard and is not tried. |
 | `overlay-covers` | An open dialog or sheet is not wholly in the visual viewport, or the page shows through anywhere between the top and the keyboard or the bottom of the screen (25 points are asked). |
 | `overlay-scroll` | The page, or any region behind an open modal overlay, scrolls: even if it springs back. |
 | `overlay-focus` | Focus does not move into a modal overlay, Tab or Shift-Tab leaves it anywhere on the way round, Escape does not close it, or closing does not return focus to the control that opened it. |
@@ -30,7 +30,7 @@ element, what is wrong, when, and at which sizes.
 | `touch-target` | On a touch size, a control answers a finger over less than 44 by 44 px, overlaps another that moves with it, or stays covered wherever the page is scrolled. Padding drawn by a pseudo-element counts, and a control cut by a bar where it stands is judged where a person would scroll it. A link or mark laid out as text in a line of words (`display: inline`) is not judged for size. |
 | `field-text` | The text of a field a person types in is under 16 px, at rest or with the focus (a phone zooms the page on focus below that). |
 | `names` | A button, link, field, image or dialog has no accessible name. |
-| `clipping` | The page scrolls sideways, something runs off a side edge, or text is cut off inside its box. |
+| `clipping` | The page scrolls sideways, something runs off a side edge, or text is cut off inside its box. Words clipped to nothing for a screen reader (a `clip-path: inset()` whose sides meet, `clip: rect(0 0 0 0)`) are not cut. A box drawn turned or scaled (a game's screen, a quarter turn on an upright phone) is measured where it is drawn. |
 
 The sizes: 320, 360, 390, 412, 768, 820, 1024 and 1280 wide, each upright and on its side. All but 1280x800 are judged
 as touch screens with a keyboard.
@@ -166,6 +166,36 @@ What the lane does not do:
 
 A finding quotes what is on the screen, and `--shots` keeps pictures of it: point the check at made-up people.
 
+## In a product's CI: what fails a run
+
+The check is there to fail the pull request that breaks a screen, and to fail nothing else. Two lists in a product's
+list of screens say what waits; both are printed with every run.
+
+- `known`: `{ "screen", "rule", "match", "sizes", "why" }`. A fault the check found that nobody has mended yet. `match`
+  is words of the finding as the report prints it, four letters or more; a list of them must all be there, so an entry
+  names the element and what is wrong with it (`["div._day_", "answers a finger over"]`) and no other fault of that
+  element. `screen` and `sizes` narrow it to where it was found: the same fault at another size is a new one. A known
+  fault is printed as `known` with its `why` and fails no run. A fault that is on no list fails the run: so the list is
+  what a product works down, and a new fault never hides in it. When nothing is found for an entry the run says
+  `mended?`: take the entry off.
+- `advisory`: `{ "rule", "why" }`. A rule that was measured to come and go on this product. What it finds is printed as
+  `advisory` and fails no run.
+- `loads` can be neither: a screen that did not load was not judged, and that always fails the run.
+
+Measure before a rule is trusted to fail a run:
+
+    node ui/check/bin/check.ts <screens.json> --url <url> --repeat 10
+
+runs the list ten times and says, for each rule, how many findings were in every run and how many came and went, and
+names each one that came and went with the runs it was in. Only findings that would fail a run are counted (a known
+fault and an advisory rule's finding fail none). It exits 0 when nothing came and went. A finding that comes and goes
+is mended at its cause (in the product, or in the rule here with a page in `fixtures/faults.ts`), or its rule is
+listed as advisory with what was measured. It is never left to fail a run now and then. Measure on the runner that
+will run it: a laptop is steadier than a shared runner.
+
+`verdict(report)` gives the same sorting to a product's own script: `blocking`, `known`, `advisory`, `mended`. A script
+fails on `blocking.length > 0`. `steadiness(reports)` and `renderSteadiness` are what `--repeat` prints.
+
 Parts from the shared library mark themselves and need no selectors: `data-ui="bar"` (what stands on the bottom edge),
 `"sheet"`, `"dialog"`, `"scrim"`. A hand-built screen names its parts in the list.
 
@@ -177,9 +207,12 @@ A product whose browser checks answer its API themselves calls the check as a fu
     const report = await check(product, { url, dir: ".", browser, prepare: async (context) => { /* routes, a seeded person */ } });
     console.log(render(report));
 
-With `browser` given, this package's own Playwright is never loaded. A product that typechecks its scripts maps the name
-to its own copy, so both sides mean the same types: `"paths": { "playwright": ["./node_modules/playwright"] }` in its
-`tsconfig.json`.
+With `browser` given, this package's own Playwright is never loaded. A product that typechecks its scripts and has no
+install of this package beside it takes its types from `src/screens.ts` (`import type`: no browser library behind them)
+and loads the check as the script runs, `await import(new URL("<encorpora>/ui/check/src/index.ts", import.meta.url).href)`:
+`amp/scripts/verify-house-ui.ts` is the example. (A `paths` entry for `playwright` in the product's `tsconfig.json` also
+satisfies the typecheck, but `tsx` reads it too and then loads the wrong file.) `src/` keeps to the ES2022 library so
+that a product's own typecheck can read it.
 
 ## Other options
 
@@ -190,12 +223,15 @@ to its own copy, so both sides mean the same types: `"paths": { "playwright": ["
     --jobs 4             screens judged at once
     --shots <dir>        a screenshot of each screen and size that failed
     --json <file>        the findings as data
+    --repeat <n>         run the list n times and say what came and went (above)
 
 ## What it does not judge yet
 
 An outside read of this check (2026-12-23) found these. Each is a rule or a model to add, with its fault:
 
 - `100vh` on a phone whose bars move: headless Chromium has no such bars.
+- A control below the fold in a box that no finger can scroll: nothing says it cannot be reached.
+- A bar the page does not mark and the list does not name: `bar-bottom` judges only what it is shown.
 - A scrim that is drawn short while something invisible catches the touches; a scrim with `pointer-events: none`.
 - A control only partly under a held bar at the very end of its scrolling.
 - Text cut by a second clipping box outside the nearest, or by the top edge.
@@ -214,4 +250,5 @@ stood in when a field is focused. What only a device shows is proved on one: `no
 
 `fixtures/fine.html` is a page that passes every rule at every size. `fixtures/faults.ts` breaks it one way at a time and
 names the rules that must then fail: those and no others. Every rule has a fault. A rule that no fault can fail is not a
-rule.
+rule. `SOUND` in the same file is the other side: pages that differ from the one that passes and are sound all the
+same, each once a false finding on a product's real screen. No rule may fail on them.

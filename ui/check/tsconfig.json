@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2024",
-    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    // No newer than the products that import src/ into their own checks and typecheck it with their own (AMP: ES2022).
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "NodeNext",
     "strict": true,
     "noUncheckedIndexedAccess": true,

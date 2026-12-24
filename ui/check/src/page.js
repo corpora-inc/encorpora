@@ -92,6 +92,19 @@
     return r.width > 0 && r.height > 0;
   }
 
+  /** Clipped to nothing on purpose: a `clip-path: inset()` whose two sides meet, up and down or across (`inset(50%)`), or the older
+   *  `clip: rect(0 0 0 0)`. An inset that leaves a part to see (`inset(50% 0 0)`: the lower half) is not that. */
+  function unseen(el) {
+    const s = style(el);
+    if (/^rect\(0px,? 0px,? 0px,? 0px\)$/.test(s.clip || "")) return true;
+    const inset = /^inset\(([^)]*?)(\s+round\s[^)]*)?\)$/.exec(s.clipPath || "");
+    if (!inset) return false;
+    const sides = inset[1].trim().split(/\s+/);
+    if (sides.length === 0 || sides.length > 4 || !sides.every((side) => /^[\d.]+%$/.test(side))) return false;
+    const [top, right = top, bottom = top, left = right] = sides.map(Number.parseFloat);
+    return top + bottom >= 100 || left + right >= 100;
+  }
+
   function excused(el, selectors) {
     for (const selector of selectors || []) {
       try {
@@ -251,6 +264,8 @@
           what: describe(el),
           size: Number.parseFloat(style(el).fontSize),
           typed: el.tagName !== "SELECT",
+          // A field that says `inputmode="none"` brings up no keyboard: the page has keys of its own for it. Its text is still read.
+          keys: el.tagName !== "SELECT" && (el.getAttribute("inputmode") || "").trim().toLowerCase() !== "none",
           excused: excused(el, excuses),
         };
       });
@@ -271,6 +286,15 @@
     return Math.max(0, Math.min(keys, Math.ceil(r.bottom + 8 - v.bottom)));
   }
 
+  /** Whether a person scrolls from a field to its button: both move together, in the page itself or in one region that scrolls. A button
+   *  held where it is (fixed or sticky, itself or its bar) is not scrolled to, and neither is one in a box that does not scroll. */
+  function scrollsTo(el, button) {
+    const region = frame(button);
+    if (region !== frame(el)) return false;
+    if (region === document.documentElement) return true;
+    return /auto|scroll/.test(style(region).overflowY) && region.scrollHeight > region.clientHeight + 1;
+  }
+
   /** Whether a field and its form's submit button are whole and uncovered in the visual viewport. */
   function fieldStands(id, slack) {
     const el = document.querySelector(`[data-ui-check-field="${id}"]`);
@@ -284,8 +308,11 @@
     const form = el.form || el.closest("form");
     const tied = form ? [...form.querySelectorAll("button, input[type=submit]"), ...(form.id ? document.querySelectorAll(`[form="${CSS.escape(form.id)}"]`) : [])] : [];
     const button = tied.find((b) => shown(b) && (b.tagName === "INPUT" ? b.type === "submit" : (b.getAttribute("type") || "submit") === "submit"));
-    if (button) {
-      const b = button.getBoundingClientRect();
+    const b = button ? button.getBoundingClientRect() : null;
+    // A form taller than what the keyboard leaves cannot show its field and its button together, and a person scrolls to the button:
+    // it is asked for where both fit, as beside a composer's field or under a short form. A button that cannot be scrolled to from its
+    // field (held at the bottom of the screen, under the keyboard) is always asked for, however far from the field.
+    if (b && (!scrollsTo(el, button) || Math.max(r.bottom, b.bottom) - Math.min(r.top, b.top) <= v.bottom - v.top)) {
       out.submit = {
         what: describe(button),
         whole: within(b, v, slack),
@@ -489,6 +516,8 @@
       if (!shown(el) || excused(el, excuses) || el.closest("[aria-hidden=true]")) continue;
       const r = el.getBoundingClientRect();
       if (r.width <= 2 || r.height <= 2) continue;
+      // Words clipped to nothing are kept for a screen reader and drawn for no one: nothing of them is cut.
+      if (unseen(el) || (el.parentElement && unseen(el.parentElement))) continue;
       // Wholly off the screen is put away on purpose; partly off is cut.
       if (r.right > wide + 1 && r.left < wide - 1 && !scrollsAcross(el)) {
         out.push({ what: describe(el), fault: `runs ${Math.round(r.right - wide)} px past the right edge` });
@@ -513,12 +542,18 @@
         const y = a.overflowY;
         if (x === "visible" && y === "visible") continue;
         const c = at.getBoundingClientRect();
-        const left = c.left + at.clientLeft;
-        const top = c.top + at.clientTop;
-        const right = left + at.clientWidth;
-        const bottom = top + at.clientHeight;
-        const partX = (x === "hidden" || x === "clip") && ((r.right > right + 1 && r.left < right - 1) || (r.left < left - 1 && r.right > left + 1));
-        const partY = (y === "hidden" || y === "clip") && ((r.bottom > bottom + 1 && r.top < bottom - 1) || (r.top < top - 1 && r.bottom > top + 1));
+        // A box drawn as it is laid out is measured inside its border. One drawn turned or scaled (a game's screen, a quarter turn on an
+        // upright phone) is measured where it is drawn: its width on the glass is not its `clientWidth`. Turned a quarter, the side it
+        // cuts along is the other one.
+        const drawn = Math.abs(c.width - at.offsetWidth) <= 1 && Math.abs(c.height - at.offsetHeight) <= 1;
+        const quarter = !drawn && Math.abs(c.width - at.offsetHeight) <= 1 && Math.abs(c.height - at.offsetWidth) <= 1;
+        const left = drawn ? c.left + at.clientLeft : c.left;
+        const top = drawn ? c.top + at.clientTop : c.top;
+        const right = drawn ? left + at.clientWidth : c.right;
+        const bottom = drawn ? top + at.clientHeight : c.bottom;
+        const cuts = (o) => o === "hidden" || o === "clip";
+        const partX = cuts(quarter ? y : x) && ((r.right > right + 1 && r.left < right - 1) || (r.left < left - 1 && r.right > left + 1));
+        const partY = cuts(quarter ? x : y) && ((r.bottom > bottom + 1 && r.top < bottom - 1) || (r.top < top - 1 && r.bottom > top + 1));
         if (partX || partY) out.push({ what: describe(el), fault: `is partly cut off by ${describe(at)}` });
         // A box that scrolls shows the rest when scrolled; a box that cuts has been judged.
         break;

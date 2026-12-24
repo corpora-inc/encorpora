@@ -11,7 +11,7 @@
 
 import { readFile } from "node:fs/promises";
 import { FIELD_TEXT, LOW, type RuleId, SIZES, SLACK, TARGET } from "./rules.ts";
-import type { Finding, Report } from "./run.ts";
+import { type Finding, type Report, sorted } from "./run.ts";
 import type { Overlay, Product, Screen, Step } from "./screens.ts";
 
 /** A browser on a device, joined by a cable. */
@@ -97,6 +97,7 @@ interface Field {
   what: string;
   size: number;
   typed: boolean;
+  keys: boolean;
   excused: boolean;
 }
 interface Stands {
@@ -447,7 +448,7 @@ class Judge {
     this.rest = await this.seen();
     const sized = await this.ask<Field[]>(`__ui.fields(${root ? text(root) : "null"}, ${text(this.excuses("field-text"))})`);
     this.fieldTextExcused = new Set(sized.filter((f) => f.excused).map((f) => f.id));
-    const fields = (await this.ask<Field[]>(`__ui.fields(${root ? text(root) : "null"}, ${text(this.excuses("keyboard"))})`)).filter((f) => f.typed);
+    const fields = (await this.ask<Field[]>(`__ui.fields(${root ? text(root) : "null"}, ${text(this.excuses("keyboard"))})`)).filter((f) => f.keys);
     const after = async (when: string, present: boolean) => {
       if (overlay) await this.covers(overlay, when);
       // A panel that leaves the page in use leaves its bars in use too.
@@ -544,7 +545,7 @@ class Judge {
       try {
         // Each is opened on the screen as it loads, as the browser suite does it.
         if (!(await this.load())) continue;
-        const last = overlay.open.findLastIndex((step) => "click" in step);
+        const last = overlay.open.map((step) => "click" in step).lastIndexOf(true);
         for (const [i, step] of overlay.open.entries()) {
           // The last click is what opened it: the page behind is told apart from it by that control.
           if (i === last && "click" in step) {
@@ -664,5 +665,5 @@ export async function onDevice(product: Product, options: DeviceOptions): Promis
     }
   }
   if (judged.length === 0) throw new Error("no screen of the list is for a device of this size: nothing was judged");
-  return { product: product.product, findings, judged, excuses: [...(product.excuse ?? []), ...screens.flatMap((s) => s.excuse ?? [])], device: options.device.name, kind: options.device.kind, keyboards, insets };
+  return { product: product.product, findings, judged, excuses: [...(product.excuse ?? []), ...screens.flatMap((s) => s.excuse ?? [])], ...sorted(product), device: options.device.name, kind: options.device.kind, keyboards, insets };
 }

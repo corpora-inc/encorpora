@@ -7,7 +7,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { broken, FAULTS } from "../fixtures/faults.ts";
+import { broken, FAULTS, SOUND } from "../fixtures/faults.ts";
 import { gather, render } from "./report.ts";
 import { RULES, SIZES } from "./rules.ts";
 import { check, type Report } from "./run.ts";
@@ -21,7 +21,7 @@ before(async () => {
   const page = await readFile(FINE, "utf8");
   server = createServer((request, response) => {
     const name = (request.url ?? "/").replace(/^\/+/, "").split("?")[0] ?? "";
-    const fault = FAULTS.find((f) => f.name === name);
+    const fault = [...FAULTS, ...SOUND].find((f) => f.name === name);
     if (name !== "fine" && !fault) {
       response.writeHead(404).end("no such page");
       return;
@@ -65,11 +65,11 @@ test("the page that passes, passes every rule at all sixteen sizes", { timeout: 
 
 const TRIED = ["360x740", "1180x820"];
 
-test("each fault fails its own rules and no others, at each size on its own", { timeout: 900_000 }, async () => {
+test("each fault fails its own rules and no others, and each sound page fails none, at each size on its own", { timeout: 900_000 }, async () => {
   // A phone upright, and a tablet on its side with a keyboard that takes half of it.
-  const report = await run(FAULTS.map((fault) => screen(fault.name)), TRIED);
+  const report = await run([...FAULTS, ...SOUND].map((fault) => screen(fault.name)), TRIED);
   const wrong: string[] = [];
-  for (const fault of FAULTS) {
+  for (const fault of [...FAULTS, ...SOUND]) {
     for (const size of TRIED) {
       const found = report.findings.filter((f) => f.screen === fault.name && f.size === size);
       const failed = [...new Set(found.map((f) => f.rule))].sort();
