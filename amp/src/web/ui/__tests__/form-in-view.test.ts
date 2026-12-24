@@ -173,3 +173,12 @@ test("turned under a keyboard that shortens the layout, it is still up, until th
   place();
   expect(asked).toEqual([]);
 });
+
+test("a browser with no media queries still has its forms kept over the keyboard", () => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.stubGlobal("matchMedia", undefined);
+  const { submit } = form({ top: 327, bottom: 375 }, { top: 527, bottom: 575 });
+  seen.height = 388;
+  place();
+  expect(asked.map((one) => one.el)).toEqual([submit]);
+});

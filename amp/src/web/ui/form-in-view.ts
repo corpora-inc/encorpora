@@ -18,6 +18,7 @@
  *
  * Nothing is done with no keyboard up, or while the page is pinched larger.
  */
+import { mediaMatches } from "../lib/media-query";
 
 /** A keyboard is at least this high (the house's own measure, ui/check). */
 const KEYS = 120;
@@ -81,7 +82,7 @@ function keysUp(): boolean {
   const seen = view?.height ?? high;
   // Only a device worked with a finger has a keyboard of its own to shorten
   // the layout: a window made lower on a desk is a window made lower.
-  if (!matchMedia("(pointer: coarse)").matches) return high - seen > KEYS;
+  if (!mediaMatches("(pointer: coarse)")) return high - seen > KEYS;
   if (shortened && !rest.has(wide)) {
     if (turned?.wide !== wide) turned = { wide, high };
     if (high - turned.high <= KEYS) return true;
@@ -118,7 +119,7 @@ function bring(el: HTMLElement, above: number, below: number) {
   el.scrollIntoView({
     block: "nearest",
     inline: "nearest",
-    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+    behavior: mediaMatches("(prefers-reduced-motion: reduce)")
       ? "auto"
       : "smooth",
   });
