@@ -122,6 +122,16 @@ span.student[data-teacher] {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* A row of marks that answers as one control (`tipRow`): a finger slid
+   along it moves the tip, and up or down it still scrolls the page. */
+.tipZone [data-tip-row] {
+  touch-action: pan-y;
+}
+.tipZone [data-tip-row]:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-small);
+}
 .tip {
   position: fixed;
   z-index: 50;

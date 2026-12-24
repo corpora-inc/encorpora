@@ -22,7 +22,14 @@
  *
  * `--look <dir>` judges nothing: it keeps a picture of the whole page of each
  * screen asked for, at each size asked for (390x844 when none is), dressed
- * as the check dresses it. For looking at a change before and after it.
+ * as the check dresses it, and of each of its overlays open. For looking at
+ * a change before and after it. `--templates a,b` pictures a problem of each
+ * of those templates as well (alone, unless `--screens` names screens too):
+ * any kind of answer, not only the two the list judges. `--guest /try-it`
+ * pictures an address as a visitor with no account. `--then "a;b"`
+ * presses those controls in turn (selectors, the last match of each) and
+ * keeps a second picture, of what is seen then: a problem answered, the
+ * calculator open.
  */
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -38,6 +45,7 @@ import { secureChromium } from "../browser-security.mjs";
 import type { Product, Screen } from "../../ui/check/src/screens.ts";
 import { startShellFixture } from "./app-shell-fixture";
 import { GAMES, houseScreens, PLAYERS } from "./house-screens";
+import { practicePath } from "../src/web/features/spaces/identity";
 import { publicArcadeSite } from "./lib/public-arcade-site";
 import { timeLimit } from "./lib/time-limit";
 
@@ -189,7 +197,10 @@ try {
         )
           errors.add(`${entry.name}: ${e.error().message}`);
       });
-      const state = as[entry.name]!;
+      // A problem pictured by its template (`--templates`) is the
+      // learner's; an address pictured for a visitor (`--guest`) is no one's.
+      const state =
+        as[entry.name] ?? (entry.name.startsWith("guest-") ? "guest" : "paid");
       await fixture.dress(
         context,
         state,
@@ -220,9 +231,26 @@ try {
     const look = argument("look");
     if (look) {
       await mkdir(look, { recursive: true });
-      for (const entry of product.screens.filter((one) =>
-        wanted.includes(one.name),
-      ))
+      // `--templates a,b`: a problem of each of those templates as well,
+      // for a kind of answer the list does not judge.
+      const problems = (list("templates") ?? []).map((template): Screen => ({
+        name: `problem-${template}`,
+        path: practicePath(fixture.paid.jordan.id, { template }),
+        ready: ".practice-surface:has(.problem-stage) .answer-dock",
+      }));
+      // `--guest /try-it`: those addresses as a visitor with no account.
+      const visits = (list("guest") ?? []).map((path): Screen => ({
+        name: `guest${path.replace(/[^a-z0-9]+/gi, "-")}`,
+        path,
+        ready: "main, [data-visit]",
+      }));
+      const extra = [...problems, ...visits];
+      for (const entry of [
+        ...product.screens.filter(
+          (one) => wanted.includes(one.name) && (only || !extra.length),
+        ),
+        ...extra,
+      ])
         for (const size of sizes ?? ["390x844"]) {
           // The browser the check judges this size in.
           const { width, height, touch } = sizeNamed(size);
@@ -244,6 +272,48 @@ try {
             const file = `${look}/${entry.name}-${size}.png`;
             await page.screenshot({ path: file, fullPage: true });
             console.log(file);
+            // Each overlay of the screen at this size, open, as seen.
+            for (const overlay of entry.overlays ?? []) {
+              if (overlay.sizes && !overlay.sizes.includes(size)) continue;
+              // From the address: a reload keeps what the tab's history
+              // holds, an open sheet among it.
+              await page.goto("about:blank");
+              await page.goto(`${fixture.origin}${entry.path}`);
+              await page
+                .locator(entry.ready)
+                .first()
+                .waitFor({ state: "visible", timeout: 15_000 });
+              for (const step of overlay.open)
+                if ("click" in step)
+                  await page.locator(step.click).first().click();
+                else if ("wait" in step)
+                  await page.locator(step.wait).first().waitFor();
+              await page.waitForTimeout(900);
+              const opened = `${look}/${entry.name}-${overlay.name.replace(/[^a-z0-9]+/gi, "-")}-${size}.png`;
+              await page.screenshot({ path: opened });
+              console.log(opened);
+            }
+            // `--then`: those controls pressed in turn, and what is seen then.
+            const then = argument("then")
+              ?.split(";")
+              .map((part) => part.trim())
+              .filter(Boolean);
+            if (then?.length) {
+              // From the address: a reload keeps what the tab's history
+              // holds, an open sheet among it.
+              await page.goto("about:blank");
+              await page.goto(`${fixture.origin}${entry.path}`);
+              await page
+                .locator(entry.ready)
+                .first()
+                .waitFor({ state: "visible", timeout: 15_000 });
+              for (const control of then)
+                await page.locator(control).last().click();
+              await page.waitForTimeout(1200);
+              const after = `${look}/${entry.name}-then-${size}.png`;
+              await page.screenshot({ path: after });
+              console.log(after);
+            }
           } finally {
             await context.close();
           }

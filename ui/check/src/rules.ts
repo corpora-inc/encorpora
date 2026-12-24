@@ -124,6 +124,9 @@ export const SIZES: readonly Size[] = UPRIGHT.flatMap(([w, h, kind]) => {
   ];
 });
 
+/** How long, in ms, what a page asks its server for is held back while an overlay opens: longer than an overlay takes to come in. */
+export const HELD_BACK = 500;
+
 export function sizeNamed(name: string): Size {
   const size = SIZES.find((s) => s.name === name);
   if (!size) throw new Error(`no size ${name}: one of ${SIZES.map((s) => s.name).join(", ")}`);

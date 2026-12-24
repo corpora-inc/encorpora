@@ -319,16 +319,28 @@ export function ChildPracticeSettings({
           </div>
         </div>
       )}
-      {data?.focusSkillId && (
-        <div className={styles.setting}>
+      {/* The row is there from the first frame, focus or none: shown only
+          once the settings were read, it arrived after the sheet was up
+          and moved every row under it. */}
+      {!settings.isError && (
+        <div className={styles.setting} data-child-focus="">
           <div className={styles.settingText}>
             <dt>Focused practice</dt>
+            <dd>
+              {!data ? (
+                <Loading inline>{null}</Loading>
+              ) : data.focusSkillId ? (
+                "On"
+              ) : (
+                "Off"
+              )}
+            </dd>
           </div>
           <div className={styles.settingAction}>
             <button
               type="button"
               className={buttonClass("secondary")}
-              disabled={busy}
+              disabled={busy || !data?.focusSkillId}
               onClick={() => void change({ kind: "focus", skillId: null })}
             >
               Clear focus

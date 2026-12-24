@@ -661,7 +661,9 @@ export async function onDevice(product: Product, options: DeviceOptions): Promis
         continue;
       }
       const began = Date.now();
-      const judge = new Judge(product, screen, probe, options);
+      // An overlay listed for some sizes (a sheet a phone opens) is opened only on a device of that kind.
+      const overlays = screen.overlays?.filter((overlay) => !overlay.sizes || overlay.sizes.includes(kind));
+      const judge = new Judge(product, overlays ? { ...screen, overlays } : screen, probe, options);
       log(`${screen.name}`);
       try {
         await judge.judge();

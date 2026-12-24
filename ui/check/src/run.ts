@@ -4,8 +4,8 @@
 
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import type { Browser, BrowserContext, CDPSession, Page } from "playwright";
-import { BROWSER_BARS, FIELD_TEXT, FULL_FIELDS, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, SLACK, TARGET } from "./rules.ts";
+import type { Browser, BrowserContext, CDPSession, Page, Route } from "playwright";
+import { BROWSER_BARS, FIELD_TEXT, FULL_FIELDS, HELD_BACK, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, SLACK, TARGET } from "./rules.ts";
 import type { Advisory, Excuse, Known, Overlay, Product, Screen, Step } from "./screens.ts";
 
 const PROBE = fileURLToPath(new URL("./page.js", import.meta.url));
@@ -203,6 +203,36 @@ class Judge {
   /** Waits until the page has stopped changing: what a server sends back a moment later is part of the state it made. */
   private calm(): Promise<boolean> {
     return this.page.evaluate(() => __ui.quiet(300, 3000));
+  }
+
+  /** Holds back what the page asks its server for from now on (`fetch` and XHR; never a document, a script or a picture). On a machine
+   *  beside its server an answer is in before an overlay is drawn; on a person's connection it comes after, and a row it brings moves
+   *  the rows under it. Held back, it comes after every time. The promise it returns lets the answers through and waits for them. */
+  private async holdBack(): Promise<() => Promise<void>> {
+    const page = this.page;
+    const waiting = new Set<Promise<unknown>>();
+    const hold = async (route: Route): Promise<void> => {
+      const request = route.request();
+      const kind = request.resourceType();
+      if (kind !== "fetch" && kind !== "xhr") return route.fallback();
+      let sent = (): void => {};
+      const answered = new Promise<void>((done) => (sent = done))
+        // To its last byte: a row may wait for the body. An answer that never ends (a stream held open) is not waited for.
+        .then(() => Promise.race([request.response().then((response) => response?.finished()), new Promise((done) => setTimeout(done, 2000))]))
+        .catch(() => {});
+      waiting.add(answered);
+      void answered.then(() => waiting.delete(answered));
+      await new Promise((done) => setTimeout(done, HELD_BACK));
+      // The answer is waited for apart from this handler: the request goes on only when the handler is back.
+      sent();
+      await route.fallback().catch(() => {});
+    };
+    await page.route("**/*", hold);
+    return async () => {
+      const until = Date.now() + 4000;
+      while (waiting.size > 0 && Date.now() < until) await Promise.race([Promise.all([...waiting]), new Promise((done) => setTimeout(done, 100))]);
+      await page.unroute("**/*", hold).catch(() => {});
+    };
   }
 
   private async step(step: Step): Promise<void> {
@@ -425,7 +455,7 @@ class Judge {
     if (!this.wants("layout-shift")) return;
     const shift = await this.page.evaluate(() => __ui.shifted());
     if (shift === null || moves !== undefined || shift.value <= SHIFT_LIMIT) return;
-    this.add("layout-shift", when, shift.moved[0] ?? "the page", `content moved: a shift of ${shift.value.toFixed(3)}, over ${SHIFT_LIMIT}${shift.moved.length > 1 ? ` (also ${shift.moved.slice(1).join("; ")})` : ""}`);
+    this.add("layout-shift", when, shift.moved[0] ?? "the page", `content moved: a shift of ${shift.value.toFixed(3)}, over ${SHIFT_LIMIT}${shift.moved.length > 1 ? ` (also ${shift.moved.slice(1).sort().join("; ")})` : ""}`);
   }
 
   private async states(): Promise<void> {
@@ -468,16 +498,24 @@ class Judge {
     try {
       await page.evaluate(() => __ui.shifted());
       const last = overlay.open.map((step) => "click" in step).lastIndexOf(true);
-      for (const [i, step] of overlay.open.entries()) {
-        if (i === last && "click" in step) await page.locator(step.click).first().evaluate((el) => el.setAttribute("data-ui-check-trigger", ""));
-        await this.step(step);
+      // What the overlay reads from the server comes once it is up, as on a slow connection: what moves then is a shift.
+      const answers = await this.holdBack();
+      try {
+        for (const [i, step] of overlay.open.entries()) {
+          if (i === last && "click" in step) await page.locator(step.click).first().evaluate((el) => el.setAttribute("data-ui-check-trigger", ""));
+          await this.step(step);
+        }
+        // On a slow machine the overlay is put on the page a moment after the press: it is waited for (each answer is held its half
+        // second meanwhile), then for its way in to end.
+        await page
+          .locator(overlay.root ?? "[role=dialog], dialog[open], [data-ui~=sheet], [data-ui~=dialog]")
+          .first()
+          .waitFor({ state: "visible", timeout: 3000 })
+          .catch(() => {});
+      } finally {
+        await answers();
       }
-      // On a slow machine the overlay is put on the page a moment after the press: it is waited for, then for its way in to end.
-      await page
-        .locator(overlay.root ?? "[role=dialog], dialog[open], [data-ui~=sheet], [data-ui~=dialog]")
-        .first()
-        .waitFor({ state: "visible", timeout: 3000 })
-        .catch(() => {});
+      await this.calm();
       await this.settle(900);
       const found = await page.evaluate((selector) => __ui.overlay(selector), overlay.root ?? null);
       if (found === null) {
@@ -565,6 +603,7 @@ class Judge {
     await this.keyboard();
     await this.states();
     for (const overlay of this.screen.overlays ?? []) {
+      if (overlay.sizes && !overlay.sizes.includes(this.size.name)) continue;
       await this.keysDown().catch(() => {});
       await this.overlay(overlay);
     }

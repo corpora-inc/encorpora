@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { ProgressRecord } from "../../../schools/teacher-contracts";
 import { Loading } from "../../ui/Loading";
 import { Segmented } from "../../ui/Segmented";
-import { shortDay, TipZone } from "../school/classes/teacher-shared";
+import { shortDay, tipRow, TipZone } from "../school/classes/teacher-shared";
 import {
   intervalDetail,
   practiceTime,
@@ -155,7 +155,12 @@ export function DailyBars({
   return (
     <TipZone>
       <figure className={styles.figure}>
-        <div className={styles.chart} role="group" aria-label={name}>
+        <div
+          className={styles.chart}
+          role="group"
+          aria-label={name}
+          {...tipRow}
+        >
           {intervals.map((entry) => (
             <div
               key={entry.date}

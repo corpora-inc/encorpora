@@ -41,6 +41,17 @@
   gap: var(--space-1);
   margin: 0 0 var(--space-3);
 }
+/* A settings row's level: a line for where it is now, a line for where a
+   reset starts it. Each has its line from the first frame, so the level
+   that is read a moment later takes the place held for it. Nothing is cut:
+   with very large text a line may take a second. */
+.rowLevel {
+  display: grid;
+}
+.rowLevel > span {
+  min-height: 1.4em;
+  line-height: 1.4;
+}
 .levels > div {
   display: flex;
   justify-content: space-between;

@@ -15,7 +15,7 @@ const LIST = {
       ready: "form",
       bars: ["footer.tabs"],
       states: [{ name: "asked", steps: [{ fill: "textarea", text: "hello" }, { press: "Enter" }], moves: "the answer is drawn above the field" }],
-      overlays: [{ name: "sources", open: [{ click: "button.sources" }], modal: false }],
+      overlays: [{ name: "sources", open: [{ click: "button.sources" }], modal: false, sizes: ["360x740"] }],
       excuse: [{ rule: "touch-target", selector: ".cite", why: "a citation mark inside a sentence" }],
       sizes: ["360x740"],
     },
@@ -25,6 +25,7 @@ const LIST = {
 test("a list of screens is read as written", () => {
   const product = parseProduct(JSON.stringify(LIST));
   assert.equal(product.screens[0]?.overlays?.[0]?.modal, false);
+  assert.deepEqual(product.screens[0]?.overlays?.[0]?.sizes, ["360x740"]);
   assert.equal(product.screens[0]?.states?.[0]?.steps.length, 2);
   assert.deepEqual(product.local, { seen: "1" });
 });
@@ -42,6 +43,8 @@ test("a mistake in the list names its place", () => {
   };
   assert.match(broken((l) => (l.screens[0]!.ready = "")), /talk\.ready/);
   assert.match(broken((l) => (l.screens[0]!.sizes = ["361x740"])), /no size 361x740/);
+  assert.match(broken((l) => (l.screens[0]!.overlays[0]!.sizes = ["740x361"])), /overlays\[0\]\.sizes\[0\].*no size 740x361/);
+  assert.match(broken((l) => (l.screens[0]!.overlays[0]!.sizes = [])), /must be a list of sizes/);
   assert.match(broken((l) => l.screens.push(structuredClone(l.screens[0]!))), /listed twice/);
   assert.match(broken((l) => ((l.screens[0]!.states[0]!.steps[0] as Record<string, unknown>)["click"] = "x")), /exactly one of/);
   assert.match(broken((l) => (l.screens[0]!.excuse[0]!.why = "ok")), /why/);

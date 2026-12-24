@@ -116,6 +116,25 @@ export const FAULTS: Fault[] = [
     fails: ["layout-shift"],
   },
   {
+    name: "late-row",
+    says: "The sheet asks the server for something as it opens and puts a row above its field when the answer comes. It waits a moment for the answer before it shows, so beside its server it opens whole and nothing is seen to move; on a person's connection it opens without the row, and the heading jumps when the row comes.",
+    swap: [
+      'document.getElementById("rename").addEventListener("click", () => sheet.showModal());',
+      `document.getElementById("rename").addEventListener("click", () => {
+    const answer = fetch("/fine?who").then(() => {
+      if (document.getElementById("late")) return;
+      const row = document.createElement("p");
+      row.id = "late";
+      row.textContent = "Last renamed by Avery.";
+      row.style.cssText = "margin:0;padding:40px 0";
+      document.getElementById("rename-form").before(row);
+    });
+    Promise.race([answer, new Promise((done) => setTimeout(done, 120))]).then(() => sheet.showModal());
+  });`,
+    ],
+    fails: ["layout-shift"],
+  },
+  {
     name: "small-target",
     says: "The Rename button is 28 px high.",
     css: "#rename { min-height: 0; height: 28px }",

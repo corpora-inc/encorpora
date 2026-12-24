@@ -33,6 +33,8 @@ export interface Overlay {
   close?: Step[];
   /** False for a panel that leaves the page behind in use: only its place and its turn are judged. */
   modal?: boolean;
+  /** Only these sizes: a sheet a phone opens for what a wider screen shows on the page. Default: every size of the screen. */
+  sizes?: string[];
 }
 
 export interface Excuse {
@@ -238,6 +240,14 @@ export function parseProduct(source: string, file = "screens"): Product {
         if (overlay.modal !== undefined) {
           if (typeof overlay.modal !== "boolean") fail(`${where}.modal`, "must be true or false");
           out.modal = overlay.modal;
+        }
+        if (overlay.sizes !== undefined) {
+          if (!Array.isArray(overlay.sizes) || overlay.sizes.length === 0) fail(`${where}.sizes`, "must be a list of sizes");
+          out.sizes = (overlay.sizes as unknown[]).map((size, k) => {
+            const named = text(`${where}.sizes[${k}]`, size);
+            if (!SIZES.some((known) => known.name === named)) fail(`${where}.sizes[${k}]`, `no size ${named}`);
+            return named;
+          });
         }
         return out;
       });

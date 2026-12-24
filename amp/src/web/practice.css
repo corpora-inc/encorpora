@@ -725,6 +725,11 @@ nav button {
   border: 0;
   padding: 0;
 }
+/* In the answer sheet the answer's message is in the flow, under the keys. */
+.compact-entry > .answer-error {
+  position: static;
+  margin: var(--space-2) 0 0;
+}
 .reader-downloads {
   margin: 12px 0 24px;
 }

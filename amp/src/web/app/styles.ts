@@ -34,6 +34,7 @@ import "../figure-choice.css";
 import "../structured-work.css";
 import "../work-diagram.css";
 import "../practice-tablet.css";
+import "../practice-sideways.css";
 import "../counter-builder.css";
 import "../peg-board.css";
 import "../equal-addends.css";

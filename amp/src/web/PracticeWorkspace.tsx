@@ -1396,6 +1396,9 @@ export function PracticeWorkspace(props: Props) {
               <button
                 type="button"
                 key={value}
+                // Its place where the keys stand in three rows of five
+                // (practice-sideways.css).
+                data-key={value}
                 disabled={locked}
                 className={
                   value === "0"
@@ -2450,6 +2453,19 @@ export function PracticeWorkspace(props: Props) {
           )}
           <div className="answer-dock compact-entry">
             {answerControls(!!(multiResponse && problem.figure))}
+            {/* What is wrong with the answer as typed, here where it was
+                typed: the dock's own message is behind this sheet. Under
+                the keys, so nothing above it moves. */}
+            {inputError && !outcome && (
+              <p
+                className="answer-error"
+                role="alert"
+                // On a short sheet it can be under the fold.
+                ref={(alert) => alert?.scrollIntoView?.({ block: "nearest" })}
+              >
+                {inputError}
+              </p>
+            )}
           </div>
         </FocusDialog>
       )}

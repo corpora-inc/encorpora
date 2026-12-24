@@ -1,0 +1,258 @@
+/* ── A phone held sideways: problem left, answer right ─────────────────────
+   Stacked, a phone on its side showed the problem and put the answer field,
+   its keys, Check and Hint, Skip, Lesson below the fold: a learner scrolled
+   between the question and the keys (37 to 242 px of the dock out of view
+   at 568x320 to 915x412). Side by side, as on a landscape tablet
+   (practice-tablet.css), the problem scrolls in a column of its own and the
+   answer column holds what a thumb needs, whole, from the bar to the
+   screen's bottom edge. Nothing in it is smaller than it is upright: the
+   keys are 44 px and the type is the dock's own.
+
+   The keypad's four rows of four do not fit a 360 px high screen beside the
+   field and the tools, so its fifteen keys stand as three rows of five: the
+   digits where they are upright, the fraction slash, point and zero beside
+   them, and Delete, Clear and the sign at the edge.
+
+   Feedback is the fixed sheet short screens already have
+   (feedback-sheet.css). A line plot built on a short screen has two columns
+   of its own (line-plot-build.css). */
+@media (orientation: landscape) and (max-height: 499px) {
+  /* Each column reserves the home indicator's inset itself, so the answer
+     column reaches the screen's bottom edge. */
+  .shell.app-shell.immersive {
+    padding-bottom: 0;
+  }
+  .shell.immersive .practice-surface:not([data-line-plot-landscape]) {
+    display: grid;
+    /* The narrowest phones answer in a sheet (answer-sheet.ts): the column
+       holds one action, Check and the tools, and the problem has the
+       rest. */
+    grid-template-columns: minmax(0, 1fr) clamp(224px, 40%, 300px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 0;
+    padding: 0;
+  }
+  /* With the keys on the page, the column is five 52 px keys wide or more:
+     Clear keeps its one line. */
+  @media (min-width: 651px) {
+    .shell.immersive .practice-surface:not([data-line-plot-landscape]) {
+      grid-template-columns: minmax(0, 1fr) clamp(300px, 42%, 380px);
+    }
+  }
+  /* The problem's column is narrower than a stacked prompt line: the
+     question reads a step smaller, never under a phone's own floor, and
+     wraps less. */
+  .practice-surface:not([data-line-plot-landscape]) .problem-content .question {
+    font-size: clamp(19px, 2.9vw, 24px);
+  }
+  .practice-surface:not([data-line-plot-landscape]) > .workspace-toolbar,
+  .practice-surface:not([data-line-plot-landscape]) > .practice-topic {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-inline: var(--space-4);
+  }
+  .practice-surface:not([data-line-plot-landscape]) > .problem-stage {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+    padding: 0 var(--space-3) env(safe-area-inset-bottom, 0px) var(--space-4);
+  }
+  /* The answer column: its controls centre beside the problem while they
+     fit (auto margins, so a taller list starts at the top and scrolls). */
+  .practice-surface:not([data-line-plot-landscape]) > .answer-dock {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    width: auto;
+    margin: 0;
+    padding: var(--space-1) var(--space-3)
+      calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+    border-top: 0;
+    border-left: 1px solid var(--color-border);
+  }
+  .practice-surface:not([data-line-plot-landscape])
+    > .answer-dock
+    > :first-child {
+    margin-top: auto;
+  }
+  .practice-surface:not([data-line-plot-landscape])
+    > .answer-dock
+    > :last-child {
+    margin-bottom: auto;
+  }
+  /* Check keeps its height and gives width to the field beside it. */
+  .answer-dock .workspace-answer-row {
+    gap: var(--space-2);
+  }
+  .answer-dock .answer-action {
+    width: auto;
+    min-width: 96px;
+  }
+  /* Three rows of five (see above). On the page and in the answer sheet a
+     narrow phone on its side opens. */
+  .math-keypad {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .math-keypad .zero-key {
+    grid-column: auto;
+  }
+  /* A fifth of the row: the word keeps its size and its one line. */
+  .math-keypad .clear-key {
+    padding-inline: 0;
+    white-space: nowrap;
+  }
+  .math-keypad [data-key="7"] {
+    grid-area: 1 / 1;
+  }
+  .math-keypad [data-key="8"] {
+    grid-area: 1 / 2;
+  }
+  .math-keypad [data-key="9"] {
+    grid-area: 1 / 3;
+  }
+  .math-keypad [data-key="/"] {
+    grid-area: 1 / 4;
+  }
+  .math-keypad [data-key="backspace"] {
+    grid-area: 1 / 5;
+  }
+  .math-keypad [data-key="4"] {
+    grid-area: 2 / 1;
+  }
+  .math-keypad [data-key="5"] {
+    grid-area: 2 / 2;
+  }
+  .math-keypad [data-key="6"] {
+    grid-area: 2 / 3;
+  }
+  .math-keypad [data-key="."] {
+    grid-area: 2 / 4;
+  }
+  .math-keypad [data-key="clear"] {
+    grid-area: 2 / 5;
+  }
+  .math-keypad [data-key="1"] {
+    grid-area: 3 / 1;
+  }
+  .math-keypad [data-key="2"] {
+    grid-area: 3 / 2;
+  }
+  .math-keypad [data-key="3"] {
+    grid-area: 3 / 3;
+  }
+  .math-keypad [data-key="0"] {
+    grid-area: 3 / 4;
+  }
+  .math-keypad [data-key="sign"] {
+    grid-area: 3 / 5;
+  }
+  /* The answer sheet the smallest phone opens (answer-sheet.ts): under the
+     question, the field and three rows of keys are 60 px taller than a
+     320 px high screen leaves, and the last row sat below the fold. The
+     question and the field take the left, the keys the right, and both
+     stay: a long question scrolls in its own place above the field. A
+     window too narrow for the two (under 520 px) keeps the one column. */
+  @media (min-width: 520px) {
+    .practice-dialog .dialog-content:has(> .compact-entry > .math-keypad) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(284px, 1.2fr);
+      grid-template-rows: minmax(0, auto) auto auto;
+      align-content: start;
+      column-gap: var(--space-4);
+      overflow: hidden;
+    }
+    .dialog-content > .compact-entry:has(> .math-keypad) {
+      display: contents;
+    }
+    .dialog-content:has(> .compact-entry > .math-keypad)
+      > .answer-prompt-summary {
+      grid-column: 1;
+      grid-row: 1;
+      min-height: 0;
+      max-height: 100%;
+      margin-bottom: var(--space-2);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .dialog-content > .compact-entry:has(> .math-keypad) > form {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .dialog-content > .compact-entry:has(> .math-keypad) > .answer-error {
+      grid-column: 1;
+      grid-row: 3;
+    }
+    .dialog-content > .compact-entry > .math-keypad {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      /* Its own height, whatever the rows beside it come to. */
+      align-self: start;
+      margin: 0;
+    }
+  }
+  /* What is wrong with an answer as typed ("Enter a number…") floats above
+     the answer row upright. Here the row is at the top of a column that
+     scrolls, where the message would be cut: it stands at the foot of the
+     problem's column, held to the screen, over neither the field nor a
+     key. */
+  .practice-surface:not([data-line-plot-landscape])
+    > .answer-dock
+    > .answer-controls
+    > .answer-error {
+    position: fixed;
+    left: calc(var(--space-4) + env(safe-area-inset-left, 0px));
+    right: auto;
+    bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    max-width: min(320px, 46vw);
+    margin: 0;
+  }
+  /* A plot's points, three or four of them, share the dock's width upright.
+     In the column each keeps the width its coordinates need ("(−6, −10)")
+     and they wrap; a little lower each (they are read, not pressed), so
+     two rows of them, Check and the tools fit a 320 px high screen. */
+  .practice-surface > .answer-dock .point-plot-chips {
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: var(--space-1) var(--space-2);
+  }
+  .practice-surface > .answer-dock .point-plot-chips li {
+    min-height: 30px;
+  }
+  /* The calculator stood at the surface's foot, 356 px high: on a screen
+     this short its display was above the bar, out of reach. Held to the
+     screen's corner, its display beside its keys, it is whole from 320 px
+     high, over the answer it works for; the problem's left stays in view on
+     all but the narrowest phone. */
+  .shell.immersive .practice-surface > .calculator {
+    position: fixed;
+    left: auto;
+    right: env(safe-area-inset-right, 0px);
+    bottom: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+    gap: var(--space-3);
+    width: min(100%, 560px);
+    margin: 0;
+    padding: var(--space-2) var(--space-3)
+      calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    border-width: 1px 0 0 1px;
+    border-radius: var(--radius-panel) 0 0 0;
+  }
+  .practice-surface > .calculator > .calculator-keys {
+    grid-column: 2;
+    gap: 4px;
+  }
+  /* Hint, Skip and Lesson share the column's width evenly. */
+  .practice-surface > .answer-dock .practice-tools {
+    gap: var(--space-1);
+  }
+  .practice-surface > .answer-dock .practice-tools button {
+    flex: 1 1 0;
+    min-width: 44px;
+    padding-inline: var(--space-1);
+  }
+}
