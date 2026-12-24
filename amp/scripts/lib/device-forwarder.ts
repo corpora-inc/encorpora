@@ -1,8 +1,9 @@
 /**
  * The way an iPad on a cable reaches this machine's fixture
  * (verify-house-device.ts): a forwarder on the network the iPad is on, for
- * as long as a run lasts. It answers one address only, the first that
- * calls (the iPad, opening the first screen).
+ * as long as a run lasts. It answers one address only: the first that asks
+ * with the run's own key (the iPad, opening the first page). Another machine
+ * on the network does not have the key, and is answered nothing.
  *
  * The iPad reaches it over plain http at this machine's network address,
  * which a browser does not count as a secure context: `crypto.randomUUID`
@@ -43,21 +44,30 @@ export function supplied(html: string): string {
   return html.slice(0, at) + TAG + html.slice(at);
 }
 
-/** Forwards `host:port` to this machine's own `to` port, for one caller. */
+/** What the first page a device opens must be asked for with. */
+export const KEY = "run";
+
+/** Forwards `host:port` to this machine's own `to` port, for one caller:
+ * the first that asks for a page with `key` (`?run=<key>`). */
 export async function deviceForwarder(
   host: string,
   port: number,
   to: number,
+  key: string,
 ): Promise<Server> {
   let device: string | undefined;
-  const mine = (address: string | undefined) => {
-    device ??= address;
-    return address === device;
+  const mine = (address: string | undefined, asked = "") => {
+    if (
+      device === undefined &&
+      new URL(asked, "http://device").searchParams.get(KEY) === key
+    )
+      device = address;
+    return device !== undefined && address === device;
   };
   // A page of the development server is a thousand small files.
   const agent = new Agent({ keepAlive: true, maxSockets: 32 });
   const server = createServer((asked, answer) => {
-    if (!mine(asked.socket.remoteAddress)) {
+    if (!mine(asked.socket.remoteAddress, asked.url)) {
       asked.socket.destroy();
       return;
     }

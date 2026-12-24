@@ -226,7 +226,11 @@ export const OVER_INSET: Fault = {
 };
 
 /** A fault a device is asked to find. `shows`: the one browser that shows it; another must not be failed for passing it. */
-export type DeviceFault = Fault & { shows?: "safari" };
+export type DeviceFault = Fault & {
+  shows?: "safari";
+  /** Only a device that keeps part of its screen for itself can show it. */
+  inset?: true;
+};
 
 /** The faults a device is asked to find (device.ts), and the rules that then fail on it. A device has its own keyboard.
  *  Safari draws the whole page up over its keys, so a shell as high as the layout is still seen, and is found when the
@@ -248,8 +252,9 @@ export const DEVICE_FAULTS: DeviceFault[] = [
     fails: ["safe-area"],
     // A touch there is the device's own: on Android it may not reach the field, and no keyboard comes.
     also: ["keyboard"],
+    inset: true,
   },
-  { ...OVER_INSET, also: ["keyboard"] },
+  { ...OVER_INSET, also: ["keyboard"], inset: true },
 ];
 
 /** Pages that differ from the one that passes and are sound all the same: no rule may fail on them. Each was once a false finding

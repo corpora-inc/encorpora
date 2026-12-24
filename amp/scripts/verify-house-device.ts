@@ -16,8 +16,9 @@
  * An Android device reaches them through its cable (the lane's `adb
  * reverse`): nothing listens on a network. An iPad has no such way, so for
  * as long as its run lasts a forwarder on the network the iPad is on hands
- * connections to the fixture: only those of the first address that calls
- * (the iPad, opening the first screen), and it goes when the run ends
+ * connections to the fixture: only those of the first address that asks with
+ * the run's own key (the iPad, opening the first page), and it goes when the
+ * run ends
  * (lib/device-forwarder.ts, which also says what a page at a plain-http
  * address must be supplied with for AMP to start). The development server
  * behind it is given no database of the developer's.
@@ -30,6 +31,7 @@
  * built (default artifacts/house-shelf).
  */
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { networkInterfaces } from "node:os";
@@ -37,7 +39,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type ShellFixture, startShellFixture } from "./app-shell-fixture";
 import { deviceScreens, GAMES, KEPT_PATH, keptName } from "./house-screens";
-import { deviceForwarder } from "./lib/device-forwarder";
+import { deviceForwarder, KEY } from "./lib/device-forwarder";
 import { houseFamily } from "./lib/house-family";
 import { publicArcadeSite } from "./lib/public-arcade-site";
 import { timeLimit } from "./lib/time-limit";
@@ -138,9 +140,11 @@ const fixture: ShellFixture = await startShellFixture({
 listed = deviceScreens(await houseFamily(fixture));
 const { product } = listed;
 
+/** The run's own key: the forwarder answers the device that asks with it. */
+const key = randomUUID();
 const forwarder = cable
   ? undefined
-  : await deviceForwarder(host, devicePort, webPort);
+  : await deviceForwarder(host, devicePort, webPort, key);
 
 let code = 1;
 try {
@@ -158,6 +162,9 @@ try {
         asked.some((name) => [name, keptName(name)].includes(entry.name)),
       )
     : product.screens;
+  // The device's first page is one of these, whatever was asked for.
+  for (const entry of screens)
+    if (entry.path.startsWith(`${KEPT_PATH}/`)) entry.path += `?${KEY}=${key}`;
   const known = (product.known ?? []).filter(
     (entry) =>
       !entry.screen || screens.some((one) => one.name === entry.screen),

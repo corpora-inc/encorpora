@@ -111,7 +111,7 @@ async function prove(device: Device, url: string, log: (line: string) => void): 
     const mine = report.findings.filter((f) => f.screen === judged.screen && f.size === judged.size);
     const found = [...new Set(mine.map((f) => f.rule))].sort();
     // A fault only one browser shows is asked only of that browser; a device that keeps none of its screen for itself has no home bar to lie under.
-    const cannot = fault?.shows && fault.shows !== report.kind ? `${report.kind === "chrome" ? "Chrome" : "Safari"} does not show it` : fault?.fails.includes("safe-area") && report.insets === 0 ? "this device keeps none of its screen for itself" : "";
+    const cannot = fault?.shows && fault.shows !== report.kind ? `${report.kind === "chrome" ? "Chrome" : "Safari"} does not show it` : fault?.inset && report.insets === 0 ? "this device keeps none of its screen for itself" : "";
     const must = cannot ? [] : (fault?.fails ?? []);
     const may = new Set([...(fault?.fails ?? []), ...(fault?.also ?? [])]);
     const missed = must.filter((rule) => !found.includes(rule));

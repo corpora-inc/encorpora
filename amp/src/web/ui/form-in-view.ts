@@ -57,16 +57,39 @@ function submitOf(form: HTMLFormElement): HTMLElement | undefined {
 }
 
 /** The layout's height with no keyboard, by its width: a keyboard that
- * shortens the layout itself (an app's web view) is known by the layout
- * having been higher at this width. */
+ * shortens the layout itself (Android, an app's web view) is known by the
+ * layout having been higher at this width. */
 const rest = new Map<number, number>();
+/** Whether the last keyboard seen was one of those, still up; and the layout
+ * it left when the device was turned under it, to a width not yet seen
+ * without one. */
+let shortened = false;
+let turned: { wide: number; high: number } | undefined;
+
+/** The layout as it is, with no field being typed in: no keyboard is up. */
+function atRest(): void {
+  const { clientWidth, clientHeight } = document.documentElement;
+  rest.set(clientWidth, clientHeight);
+  shortened = false;
+  turned = undefined;
+}
+
 function keysUp(): boolean {
   const view = window.visualViewport;
-  const root = document.documentElement;
-  const high = Math.max(rest.get(root.clientWidth) ?? 0, root.clientHeight);
-  rest.set(root.clientWidth, high);
   if (view && view.scale > 1.01) return false;
-  return high - (view?.height ?? root.clientHeight) > KEYS;
+  const { clientWidth: wide, clientHeight: high } = document.documentElement;
+  const seen = view?.height ?? high;
+  // Only a device worked with a finger has a keyboard of its own to shorten
+  // the layout: a window made lower on a desk is a window made lower.
+  if (!matchMedia("(pointer: coarse)").matches) return high - seen > KEYS;
+  if (shortened && !rest.has(wide)) {
+    if (turned?.wide !== wide) turned = { wide, high };
+    if (high - turned.high <= KEYS) return true;
+  }
+  const most = Math.max(rest.get(wide) ?? 0, high);
+  rest.set(wide, most);
+  shortened = most - high > KEYS;
+  return most - seen > KEYS;
 }
 
 /** Whether the field stays where it is unless the whole page is drawn: no
@@ -134,7 +157,8 @@ let watching = false;
  * focus. `wide` and `high`: the layout as the field took the focus, which
  * is before its keyboard came. */
 export function keepFormsInView(wide: number, high: number): void {
-  rest.set(wide, Math.max(rest.get(wide) ?? 0, high));
+  if (!shortened || rest.has(wide))
+    rest.set(wide, Math.max(rest.get(wide) ?? 0, high));
   if (watching) return;
   watching = true;
   let still: ReturnType<typeof setTimeout> | undefined;
@@ -145,7 +169,10 @@ export function keepFormsInView(wide: number, high: number): void {
   const sized = () => requestAnimationFrame(() => place());
   window.visualViewport?.addEventListener("resize", sized);
   window.visualViewport?.addEventListener("scroll", moved);
-  window.addEventListener("resize", sized);
+  window.addEventListener("resize", () => {
+    if (!typed(document.activeElement)) atRest();
+    sized();
+  });
   window.addEventListener("scroll", moved, { passive: true });
   // From one field to the next with the keyboard already up.
   document.addEventListener("focusin", sized);

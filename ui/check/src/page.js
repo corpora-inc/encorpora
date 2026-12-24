@@ -302,7 +302,8 @@
     return r.top >= v.top - slack && r.bottom <= v.bottom + slack && r.left >= v.left - slack && r.right <= v.right + slack;
   }
 
-  /** As a browser does when a keyboard comes up: bring the focused field into view. Returns the pan it would add. */
+  /** As a browser does when a keyboard comes up: bring the focused field into view. Returns where the visual viewport must then
+   *  stand, or 0 where it may stay: the page may have moved it already, by asking for the field itself. */
   function reveal(id) {
     const el = document.querySelector(`[data-ui-check-field="${id}"]`);
     if (!el) return 0;
@@ -312,7 +313,8 @@
     if (held(el)) return 0;
     const r = el.getBoundingClientRect();
     const v = box();
-    return Math.max(0, Math.min(keys, Math.ceil(r.bottom + 8 - v.bottom)));
+    const more = Math.ceil(r.bottom + 8 - v.bottom);
+    return more > 0 ? Math.min(keys, pan + more) : 0;
   }
 
   /** Whether a person scrolls from a field to its button: both move together, in the page itself or in one region that scrolls. A button

@@ -590,7 +590,12 @@ dialog .feedback-steps {
   .shell.immersive .feedback {
     position: fixed;
     min-height: 0;
-    max-height: calc(100dvh - 88px);
+    /* Under the bar, over the foot it stands on; over a paused game the
+       sheet's box is what is under that sheet's own bar (100%). */
+    max-height: min(
+      100dvh - 88px - env(safe-area-inset-bottom, 0px),
+      100% - 12px - env(safe-area-inset-bottom, 0px)
+    );
     overflow: auto;
   }
   /* The sheet itself scrolls here, so the explanation keeps its full height

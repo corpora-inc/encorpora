@@ -104,6 +104,7 @@ test("under a keyboard that covers the page, a page that asks for an element is 
     const at = (keys: number, id: string) =>
       page.evaluate(
         ([k, name]) => {
+          const { __ui } = window as unknown as { __ui: { keyboard(height: number, pan: number): void } };
           if (k >= 0) __ui.keyboard(k, 0);
           document.getElementById(name)!.scrollIntoView({ block: "nearest" });
           return window.visualViewport!.offsetTop;
@@ -114,6 +115,15 @@ test("under a keyboard that covers the page, a page that asks for an element is 
     assert.equal(await at(300, "low"), 256, "its lower edge and its margin rest on the keys");
     assert.equal(await at(-1, "high"), 20, "drawn back only as far as the element asked for");
     assert.equal(await at(300, "high"), 0, "in view already: nothing moves");
+    // The page asks first, then the browser: what the browser adds is added to where the page left it.
+    const both = await page.evaluate(() => {
+      const { __ui } = window as unknown as { __ui: { keyboard(height: number, pan: number): void; reveal(id: number): number } };
+      document.body.innerHTML = '<div style="height:600px;position:relative"><input data-ui-check-field="7" style="position:absolute;top:450px;height:44px;box-sizing:border-box"></div>';
+      __ui.keyboard(300, 0);
+      document.querySelector("input")!.scrollIntoView({ block: "nearest" });
+      return [window.visualViewport!.offsetTop, __ui.reveal(7)];
+    });
+    assert.deepEqual(both, [194, 202]);
   } finally {
     await browser.close();
   }
