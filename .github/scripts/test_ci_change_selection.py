@@ -180,6 +180,16 @@ def test_a_change_to_the_interface_check_also_judges_amps_screens(tmp_path, repo
     assert on(values) == {'ui', 'amp_house'}
 
 
+def test_amps_copy_of_the_parts_is_held_to_the_parts(tmp_path, repo):
+    # AMP builds from amp/ alone, so it keeps a copy of ui/parts/src. The parts' own
+    # test holds the copy to them: a hand's change to the copy runs it.
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit(['amp/src/house-ui/Dialog.tsx'])
+    values = repo.select(tmp_path, 'pull_request', base, head)
+    assert values['ui'] == 'true'
+    assert values['amp_house'] == 'true'
+
+
 @pytest.mark.parametrize('path, judged', [
     ('amp/src/web/features/family/Today.tsx', True),
     ('amp/src/web/ui/Dialog.module.css', True),

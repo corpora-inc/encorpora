@@ -67,6 +67,9 @@ export function houseScreens({
   const arcade = (player: number) => `/learners/${players[player]}/arcade`;
   /** The day's free play already used, as an earlier visit left it. */
   const spent = { "amp.arcade.free": { used: SCHEDULE.stopAtSeconds } };
+  /** None of it used. A browser new for each screen has none on record; a
+   * device's own browser keeps what the screens before left it. */
+  const unspent = { "amp.arcade.free": { used: 0 } };
   /** The last ask: the day's play is spent, so Play opens it at once. */
   const lastAsk = {
     name: "the last ask",
@@ -159,22 +162,26 @@ export function houseScreens({
       ready: "[data-closed-visit] button",
     }),
     // The public arcade: its pages, a game being played, and the last ask.
-    screen("guest", { name: "games", path: "/games", ready: "h1" }),
-    screen("guest", {
-      name: "games-game",
-      path: `/games/${UPRIGHT}`,
-      ready: ".arcade-play",
-      states: [
-        {
-          name: "playing",
-          steps: [
-            { click: ".arcade-play" },
-            { wait: "[data-game-page][data-phase=playing]" },
-          ],
-          moves: "the game takes the whole screen",
-        },
-      ],
-    }),
+    screen("guest", { name: "games", path: "/games", ready: "h1" }, unspent),
+    screen(
+      "guest",
+      {
+        name: "games-game",
+        path: `/games/${UPRIGHT}`,
+        ready: ".arcade-play",
+        states: [
+          {
+            name: "playing",
+            steps: [
+              { click: ".arcade-play" },
+              { wait: "[data-game-page][data-phase=playing]" },
+            ],
+            moves: "the game takes the whole screen",
+          },
+        ],
+      },
+      unspent,
+    ),
     screen(
       "guest",
       {
@@ -201,6 +208,63 @@ export function houseScreens({
     as,
     local,
   };
+}
+
+/** A known fault's words as the device lane says them (ui/check
+ * device.ts): the same fault, measured on the glass. */
+const onDevice = (words: string) =>
+  words.replace(
+    "the field's submit button is not wholly in view",
+    "the field's submit button is cut off by",
+  );
+
+/** Where a device's browser is given the records a screen's browser
+ * already keeps (verify-house-device.ts answers `${KEPT_PATH}/<screen>`). */
+export const KEPT_PATH = "/house-device/kept";
+/** The name, in a device's list, of the page that writes them for a screen. */
+export const keptName = (screen: string) => `${screen}, what its browser keeps`;
+
+/**
+ * The list for a tablet or phone on a cable (verify-house-device.ts): the
+ * screens a visitor reaches signed out, since a device's own browser cannot
+ * be dressed as anyone. A screen whose browser must already keep a record
+ * comes after a page that writes it (`KEPT_PATH/<screen>`, answered by the
+ * run's server and judged like any screen: the lane waits for the address
+ * it asked for, so that page cannot send the browser on itself). A known
+ * fault waits at the device's own size too, so the sizes it was found at
+ * are left off.
+ */
+export function deviceScreens(): {
+  product: Product;
+  /** The records each screen's browser keeps, by the screen's name. */
+  kept: Record<string, Record<string, object>>;
+} {
+  const { product, as, local } = houseScreens({
+    learner: "nobody",
+    players: Array.from({ length: PLAYERS }, () => "nobody"),
+  });
+  const screens = product.screens
+    .filter((entry) => as[entry.name] === "guest")
+    .flatMap((entry): Screen[] =>
+      local[entry.name]
+        ? [
+            {
+              name: keptName(entry.name),
+              path: `${KEPT_PATH}/${entry.name}`,
+              ready: "#kept",
+            },
+            entry,
+          ]
+        : [entry],
+    );
+  const named = new Set(screens.map((entry) => entry.name));
+  const known = (product.known ?? [])
+    .filter((entry) => !entry.screen || named.has(entry.screen))
+    .map(({ sizes: _sizes, ...entry }) => ({
+      ...entry,
+      match: [entry.match].flat().map(onDevice),
+    }));
+  return { product: { ...product, screens, known }, kept: local };
 }
 
 /** Not judged by a rule, each for its reason. */
@@ -278,25 +342,5 @@ const KNOWN: Known[] = [
     match: ["button._step_", '"Increase one right answer earns"'],
     sizes: ["320x568"],
     why: "at 320 px a stepper's Increase is past the edge of its card. Found 2026-12-24, encorpora#3203",
-  },
-  // A game's page, signed in.
-  {
-    screen: "arcade-game-closed",
-    rule: "touch-target",
-    match: '"Open AMP menu" stays covered at its middle',
-    why: "AMP's bar stays in reach of Tab behind the game's screen, which covers it. Found 2026-12-24, encorpora#3203",
-  },
-  // The public arcade's last ask.
-  {
-    screen: "games-spent",
-    rule: "overlay-focus",
-    match: ["div._ask_", "Tab moves focus out of it"],
-    why: "the ask does not keep the focus: Tab reaches the page behind it (public-arcade/Ask.tsx). Found 2026-12-24, encorpora#3203",
-  },
-  {
-    screen: "games-spent-sideways",
-    rule: "overlay-focus",
-    match: ["div._ask_", "Tab moves focus out of it"],
-    why: "the ask does not keep the focus: Tab reaches the page behind it (public-arcade/Ask.tsx). Found 2026-12-24, encorpora#3203",
   },
 ];

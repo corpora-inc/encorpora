@@ -39,6 +39,8 @@ export function AvatarMaker({
   );
   const [cheer, setCheer] = useState<Cheer>({ id: 0, cue: { kind: "try" } });
   const [asking, setAsking] = useState(false);
+  // The maker itself, for the ask to open in (Ask.tsx).
+  const [maker, setMaker] = useState<HTMLDivElement | null>(null);
   const tiles = useMemo(() => tilesFor(slot, () => true), [slot]);
   const selected = outfit[slot] ?? null;
   const label = studioSlots.find(([id]) => id === slot)![1];
@@ -59,7 +61,7 @@ export function AvatarMaker({
     celebrate("try", item);
   };
   return (
-    <div className={game.game} data-avatar-maker>
+    <div ref={setMaker} className={game.game} data-avatar-maker>
       <div className={game.screen} inert={asking}>
         <div className={game.bar} role="group" aria-label="Avatar maker">
           <strong className={styles.name}>Avatar maker</strong>
@@ -152,6 +154,7 @@ export function AvatarMaker({
           earns={earns ? "right answers in math earn these pieces to keep" : null}
           on="Keep styling"
           onOn={() => setAsking(false)}
+          within={maker}
         />
       )}
     </div>

@@ -214,7 +214,9 @@ test("an ask is outside the screen that turns, which is out of reach under it", 
     const ask = document.querySelector<HTMLElement>(`[data-arcade-ask=${kind}]`)!;
     expect(ask.closest("[data-game-screen]"), `${kind}: not in the turned screen`).toBeNull();
     expect(ask.closest("[data-game-page]"), `${kind}: in the player`).not.toBeNull();
-    expect(ask.getAttribute("aria-modal")).toBe("true");
+    // The house's dialog: it holds the focus while it is up.
+    expect(ask.getAttribute("role")).toBe("dialog");
+    expect(ask.contains(document.activeElement), `${kind}: the focus is in it`).toBe(true);
     expect(turns().hasAttribute("inert"), `${kind}: the bar and the game are out of reach`).toBe(true);
   };
   playedFree(ASK_PAUSE_AT_SECONDS - 5);

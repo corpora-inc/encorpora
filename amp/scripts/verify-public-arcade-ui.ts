@@ -234,6 +234,35 @@ async function upright(page: Page, label: string, fits = true) {
     return wrong;
   }, fits);
   assert.deepEqual(wrong, [], `${label}: the ask is upright, whole and alone`);
+  // It keeps the focus (the house's dialog: ui/house.ts): Tab goes round its
+  // own ways on and never out to the page behind the player.
+  const held = () =>
+    page.evaluate(() => {
+      const at = document.activeElement;
+      return at?.closest("[data-arcade-ask]") ? null : `<${at?.tagName.toLowerCase()}> "${at?.textContent?.trim().slice(0, 28)}"`;
+    });
+  assert.equal(await held(), null, `${label}: the focus starts in the ask`);
+  const ways = await page.locator("[data-arcade-ask] :is(a[href], button)").count();
+  const started = await page.evaluateHandle(() => document.activeElement as HTMLElement);
+  for (let press = 0; press <= ways; press += 1) {
+    await page.keyboard.press("Tab");
+    assert.equal(await held(), null, `${label}: Tab ${press + 1} stays in the ask`);
+  }
+  // A touch outside it answers nothing: it is still up, with the focus in it.
+  const outside = await page.evaluate(() => {
+    const box = document.querySelector("[data-arcade-ask]")!.getBoundingClientRect();
+    // A corner of the screen the ask does not reach, if there is one.
+    return box.top > 12 ? { x: innerWidth / 2, y: 6 } : box.left > 12 ? { x: 6, y: innerHeight / 2 } : null;
+  });
+  if (outside) {
+    if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await page.touchscreen.tap(outside.x, outside.y);
+    else await page.mouse.click(outside.x, outside.y);
+    await page.waitForTimeout(150);
+    assert.equal(await page.locator("[data-arcade-ask]").count(), 1, `${label}: a touch outside the ask leaves it up`);
+    assert.equal(await held(), null, `${label}: and the focus stays in it`);
+  }
+  // Left as it was found, for what the caller holds next.
+  await started.evaluate((node) => node.focus());
 }
 /** Whether the game's screen is turned a quarter (a landscape game on an
  * upright phone). */
@@ -524,6 +553,11 @@ try {
       await ask(page, "halfway").waitFor({ state: "detached" });
       assert.equal(await page.evaluate(() => document.activeElement?.tagName), "IFRAME", `${label}: keys go to the game again`);
       assert.equal(await page.locator("[data-game-page] [inert]").count(), 0, `${label}: the bar and the game are in reach again`);
+      // And stay there: a dialog gives the focus back a moment after it has
+      // gone, and never over where the player has just sent it (the parts'
+      // own test holds that: ui/parts/test/controls.test.ts).
+      await settle(page, 400);
+      assert.equal(await page.evaluate(() => document.activeElement?.tagName), "IFRAME", `${label}: keys stay with the game`);
       await context.close();
     }
     console.log("ok an ask is upright");

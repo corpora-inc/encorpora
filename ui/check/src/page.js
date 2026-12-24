@@ -301,7 +301,10 @@
     if (!el || !shown(el)) return { gone: true };
     const v = box();
     const r = el.getBoundingClientRect();
-    const out = { what: describe(el), focused: document.activeElement === el, size: Number.parseFloat(getComputedStyle(el).fontSize), whole: within(r, v, slack), covered: "", submit: null };
+    const out = { what: describe(el), focused: document.activeElement === el, size: Number.parseFloat(getComputedStyle(el).fontSize), whole: within(r, v, slack), covered: "", submit: null, held: held(el) };
+    // Where the page and every region round the field are scrolled to, and what is seen of the page: a finger that draws the page changes it.
+    out.drawn = (window.visualViewport ? window.visualViewport.pageTop : window.scrollY);
+    for (let at = el.parentElement; at; at = at.parentElement) out.drawn += at.scrollTop;
     out.cut = Math.max(0, Math.round(r.bottom - v.bottom), Math.round(v.top - r.top));
     if (out.whole) out.covered = coveredAnywhere(el, r);
     // The form's submit button, wherever it is drawn: inside the form, or tied to it by its `form` attribute.
@@ -318,6 +321,7 @@
         whole: within(b, v, slack),
         cut: Math.max(0, Math.round(b.bottom - v.bottom), Math.round(v.top - b.top)),
         covered: within(b, v, slack) ? coveredAnywhere(button, b) : "",
+        held: held(button),
       };
     }
     return out;

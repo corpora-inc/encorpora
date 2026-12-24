@@ -108,7 +108,11 @@ interface Stands {
   whole: boolean;
   covered: string;
   cut: number;
-  submit: { what: string; whole: boolean; cut: number; covered: string } | null;
+  /** Fixed or sticky, itself or what it is in: the page holds it where it is. */
+  held: boolean;
+  /** How far the page and the regions round the field are scrolled, and what is seen is moved over the page. */
+  drawn: number;
+  submit: { what: string; whole: boolean; cut: number; covered: string; held: boolean } | null;
 }
 interface OverlayStands {
   gone?: boolean;
@@ -422,9 +426,13 @@ class Judge {
     }
   }
 
-  /** `place` false: only what does not depend on where it stands (the size of its text with the focus). */
-  private async stands(field: Field, when: string, place = true): Promise<void> {
+  /** `place` false: only what does not depend on where it stands (the size of its text with the focus).
+   *  `from`: where the page was (`Stands.drawn`) before a real finger drew it. If the finger moved the page, how far a field or a button
+   *  that moves with the page is past the edge is the finger's doing (any page that can be moved can be moved that far) and is not a
+   *  fault. One the page holds in place (fixed, sticky) is still asked for whole, and so are the focus and what lies over either. */
+  private async stands(field: Field, when: string, place = true, from?: number): Promise<void> {
     const stands = await this.ask<Stands>(`__ui.fieldStands(${field.id}, ${SLACK})`);
+    const moved = from !== undefined && !stands.gone && Math.abs(stands.drawn - from) > SLACK;
     if (!place) {
       if (!stands.gone && stands.size < FIELD_TEXT - 0.01 && !this.fieldTextExcused.has(field.id)) this.add("field-text", when, field.what, `with the focus its text is ${round(stands.size)} px, under ${FIELD_TEXT}`);
       return;
@@ -434,10 +442,12 @@ class Judge {
       return;
     }
     if (!stands.focused) this.add("keyboard", when, field.what, "lost the focus");
-    if (!stands.whole) this.add("keyboard", when, field.what, `is cut off by ${stands.cut} px at the edge of what the device shows`);
-    else if (stands.covered) this.add("keyboard", when, field.what, `is covered by ${stands.covered}`);
-    if (stands.submit && !stands.submit.whole) this.add("keyboard", when, stands.submit.what, `the field's submit button is cut off by ${stands.submit.cut} px at the edge of what the device shows`);
-    else if (stands.submit?.covered) this.add("keyboard", when, stands.submit.what, `the field's submit button is covered by ${stands.submit.covered}`);
+    if (!stands.whole) {
+      if (!moved || stands.held) this.add("keyboard", when, field.what, `is cut off by ${stands.cut} px at the edge of what the device shows`);
+    } else if (stands.covered) this.add("keyboard", when, field.what, `is covered by ${stands.covered}`);
+    if (stands.submit && !stands.submit.whole) {
+      if (!moved || stands.submit.held) this.add("keyboard", when, stands.submit.what, `the field's submit button is cut off by ${stands.submit.cut} px at the edge of what the device shows`);
+    } else if (stands.submit?.covered) this.add("keyboard", when, stands.submit.what, `the field's submit button is covered by ${stands.submit.covered}`);
     if (stands.size < FIELD_TEXT - 0.01 && !this.fieldTextExcused.has(field.id)) this.add("field-text", when, field.what, `with the focus its text is ${round(stands.size)} px, under ${FIELD_TEXT}`);
   }
   private fieldTextExcused = new Set<number>();
@@ -503,14 +513,15 @@ class Judge {
       // With its keyboard up Safari lets the whole page be drawn up and down over the keys, though nothing in it scrolls.
       // The rig cannot touch an iPad's glass, so the page is put where a finger would leave it.
       // The bars and an open sheet are asked wherever the page is.
-      const drawn: [string, () => Promise<void>][] = [
+      const drawn: [string, () => Promise<void>, boolean?][] = [
         ["and the page drawn down as far as it goes", async () => void (await this.device.evaluate(`(window.scrollTo(0, 0), true)`))],
         ["and the page drawn up as far as it goes", async () => void (await this.device.evaluate(`(window.scrollTo(0, document.documentElement.scrollHeight), true)`))],
       ];
       const swipe = this.device.swipe?.bind(this.device);
       // A real finger, above the keys: Chrome on Android moves what is seen over the layout under it, and scrolls the region it is on.
-      if (swipe) drawn.push(["after a finger drew the page down", () => swipe(-0.18, 0.2)], ["after a finger drew the page up", () => swipe(0.18, 0.38)]);
-      for (const [what, draw] of drawn) {
+      if (swipe) drawn.push(["after a finger drew the page down", () => swipe(-0.18, 0.2), true], ["after a finger drew the page up", () => swipe(0.18, 0.38), true]);
+      for (const [what, draw, fingered] of drawn) {
+        const from = fingered ? (await this.ask<Stands>(`__ui.fieldStands(${field.id}, ${SLACK})`)).drawn : undefined;
         await draw();
         await pause(800);
         // A page that puts its keyboard away when it is drawn is no longer under one: what would be measured is the screen at rest.
@@ -518,7 +529,7 @@ class Judge {
           this.log(`    the keyboard went when the page was drawn: not judged ${what}`);
           break;
         }
-        if (!field.excused && stays) await this.stands(field, `${when}, ${what}`);
+        if (!field.excused && stays) await this.stands(field, `${when}, ${what}`, true, from);
         await after(`${when}, ${what}`, false);
       }
       await this.down(when);

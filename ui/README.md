@@ -23,6 +23,16 @@ Where it runs, so a fault stays mended without a person finding it again:
 | AMP and the arcade round a game | `amp/scripts/house-screens.ts` (`npm run test:house-ui` in `amp/`) | the `amp-house` job of every pull request that touches what a screen draws |
 | Corpora Command | its own repository's `verify-house.ts` | that repository's check, which its pull requests must carry |
 
+## Where the parts are used
+
+A product imports the parts from `ui/parts/src`. AMP cannot: its image is built from `amp/` alone. It keeps a
+copy at `amp/src/house-ui`, written by `npm run vendor` in `ui/parts` and held to the parts by their own test
+(`test/vendor.test.ts`), and its screens take a part from `amp/src/web/ui/house.ts`, which brings the styles
+and AMP's theme with it. In AMP today: the questions asked over a game (the public arcade's asks, the spend
+of points in a child's arcade) are the house's `Dialog`. `npm run test:house-device` in `amp/` runs the rules
+over the screens a visitor reaches signed out on a tablet or phone joined by a cable
+(`amp/scripts/verify-house-device.ts`).
+
 In each, a fault on no list fails the run; what was found and waits is the product's `known` list, printed every
 run; a rule that was measured to come and go is `advisory` there. [`check/README.md`](check/README.md) says how.
 

@@ -158,6 +158,19 @@ export async function android(options: AndroidOptions): Promise<Device> {
     },
     evaluate,
     async swipe(by, from = by > 0 ? 0.62 : 0.38) {
+      // A finger drawn down a page with nothing above to scroll to is Chrome's own pull to refresh: the page would be loaded again in the
+      // middle of being judged, and what Chrome does then is not the page's to answer. It is drawn where something does scroll: the page
+      // itself, what is seen of it under a keyboard, or any region that is scrolled down (wherever it is: where the finger lands on the
+      // page is not known here). A page that turns the pull off is drawn like any other.
+      if (by < 0 && (await evaluate(`(() => {
+        if (window.scrollY > 0 || (window.visualViewport && window.visualViewport.offsetTop > 0)) return false;
+        if (![document.documentElement, document.body].every((el) => !el || getComputedStyle(el).overscrollBehaviorY === "auto")) return false;
+        for (const el of document.querySelectorAll("*")) if (el.scrollTop > 0 && el.clientHeight > 0) return false;
+        return true;
+      })()`)) === true) {
+        log("    no finger drawn down: nothing is scrolled, and Chrome would load the page again (pull to refresh)");
+        return;
+      }
       const [wide, high] = await glass();
       const begin = Math.round(high * from);
       const end = Math.round(begin - by * high);

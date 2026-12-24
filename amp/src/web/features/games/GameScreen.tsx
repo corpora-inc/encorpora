@@ -10,7 +10,7 @@ import {
 import type { GameManifest } from "../../../arcade-kit/manifest";
 import { useSession } from "../../lib/session";
 import { Button } from "../../ui/Button";
-import { Dialog } from "../../ui/Dialog";
+import { Dialog } from "../../ui/house";
 import { Loading } from "../../ui/Loading";
 import { invalidateRewards, putSession, type RewardsOn } from "../market/api";
 import { arcadePath } from "../market/paths";
@@ -151,6 +151,18 @@ function GameStage({
       ),
     [router, learnerId],
   );
+
+  // AMP's own bar lies under the game's page, which covers it
+  // (Game.module.css): while a game is up it is out of reach of Tab and of
+  // a screen reader, as it is out of sight. The game's bar is the way out.
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>("header[data-app-bar]");
+    if (!bar) return;
+    bar.inert = true;
+    return () => {
+      bar.inert = false;
+    };
+  }, []);
 
   // The game's frame and session, once per game page.
   useEffect(() => {
@@ -452,10 +464,17 @@ function GameStage({
         </div>
         <Dialog
           open={!!asking}
-          onOpenChange={() => answerSpend(false)}
+          // Escape, or a touch outside it: not now.
+          onClose={() => answerSpend(false)}
           title={`Spend ${display ? shownWords(price, display) : ""}?`}
-          // Asked inside the game's screen: turned with it.
+          // Its two buttons are its ways out.
+          close={null}
+          // Asked inside the game's screen: turned with it. The house's
+          // dialog is placed by no transform of its own, so it stands in
+          // the middle of that screen whichever way up the screen is.
           container={screen}
+          scrimRef={scrimRef}
+          className={styles.spend}
         >
           <div className={styles.ask}>
             <Button variant="primary" onClick={() => answerSpend(true)}>

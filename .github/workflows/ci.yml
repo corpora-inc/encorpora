@@ -328,7 +328,8 @@ jobs:
           # runs it only when the check, or what it stands a game in, changed.
           set_output arcade_check '^(arcade/(check|kit|devhost|games/hello)/|amp/src/arcade-kit/|dynawalla/packs/sdk/(src/|package\.json$))'
           # The shared interface and its conformance check (ui/README.md).
-          set_output ui '^ui/'
+          # AMP's copy of the parts (amp/src/house-ui) is held to the parts by their test.
+          set_output ui '^(ui/|amp/src/house-ui/)'
           # The house interface rules over AMP's screens and the arcade's
           # (amp-house): what a judged screen is made from. The app, the server
           # that renders the arcade's pages and answers the app, the problems

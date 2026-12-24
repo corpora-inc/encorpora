@@ -94,6 +94,8 @@ export function GamePlayer({
   const [left, setLeft] = useState(() => freeLeftNow());
   const [lastRound, setLastRound] = useState(false);
   const [ask, setAsk] = useState<AskNow>(spent ? { kind: "limit" } : null);
+  // The player itself, for an ask to open in (Ask.tsx).
+  const [player, setPlayer] = useState<HTMLDivElement | null>(null);
   // A browser signed in to AMP has what the lines are about.
   const [member] = useState(signedInHere);
   const [line, setLine] = useState<BarAskShown | null>(() =>
@@ -250,6 +252,7 @@ export function GamePlayer({
 
   return (
     <div
+      ref={setPlayer}
       className={game.game}
       data-game-page={id}
       data-phase={spent ? "spent" : phase}
@@ -360,6 +363,7 @@ export function GamePlayer({
           earns={earns ? "right answers in math earn more" : null}
           on="Keep playing"
           onOn={playOn}
+          within={player}
         />
       ) : null}
       {ask?.kind === "limit" ? (
@@ -371,6 +375,7 @@ export function GamePlayer({
           after="The games are back tomorrow."
           on="Done"
           onOn={onClose}
+          within={player}
         />
       ) : null}
     </div>
