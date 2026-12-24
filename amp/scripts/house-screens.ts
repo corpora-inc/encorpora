@@ -37,10 +37,15 @@ export const PLAYERS = 2;
 
 export function houseScreens({
   learner,
+  child,
   players,
 }: {
   /** Who practises. */
   learner: string;
+  /** The child whose settings are opened: one nobody here practises as.
+   * Practice at a named problem sets its learner a focus, and their
+   * settings would gain its row while another screen was being judged. */
+  child: string;
   /** The arcade's learners, `PLAYERS` of them. */
   players: string[];
 }): {
@@ -106,12 +111,14 @@ export function houseScreens({
     screen("paid", {
       name: "practice-typed",
       path: practicePath(learner, { template: "prism-volume-edges" }),
-      ready: ".problem-stage",
+      ready: DOCKED,
+      bars: [DOCK],
     }),
     screen("paid", {
       name: "practice-choice",
       path: practicePath(learner, { template: "name-flat-shape" }),
-      ready: ".problem-stage",
+      ready: DOCKED,
+      bars: [DOCK],
     }),
     // The family's places.
     screen("paid", {
@@ -126,13 +133,18 @@ export function houseScreens({
       // of practice on record first, verify-house-ui.ts): the chart's box
       // holds a loading line until its days arrive (ChildActivity.tsx).
       ready: '[data-child-page] [role=group][aria-label$="practice time"]',
-      // Not judged yet: the menu, open ([data-navigation-trigger] opens
-      // [data-navigation-sheet]). A finger that begins a scroll on its place
-      // switcher opens the switcher (ui/Menu.tsx opens on pointer down, for
-      // a finger as for a mouse), and where the check's finger lands after
-      // the sheet has scrolled differs run to run: measured over five runs,
-      // the findings that follow came at different sizes each time. It is
-      // judged when the Menu waits for the finger to lift (encorpora#3203).
+      overlays: [
+        // The menu, open. It was left out while a finger that began a
+        // scroll on its place switcher opened the switcher (ui/Menu.tsx
+        // opened on pointer down, for a finger as for a mouse): where the
+        // check's finger landed after the sheet had scrolled differed run
+        // to run. The Menu now waits for the finger to lift.
+        {
+          name: "menu",
+          open: [{ click: "[data-navigation-trigger]" }],
+          root: "[data-navigation-sheet]",
+        },
+      ],
     }),
     screen("paid", {
       name: "pathways",
@@ -143,6 +155,22 @@ export function houseScreens({
       name: "family-learners",
       path: "/family/learners",
       ready: "[data-family-settings]",
+      overlays: [
+        // A child's settings, in a sheet over the family's.
+        {
+          name: "a child's settings",
+          open: [{ click: `[data-child-settings-open="${child}"]` }],
+        },
+        // The question before a child's practice level is reset, over that
+        // sheet.
+        {
+          name: "reset level",
+          open: [
+            { click: `[data-child-settings-open="${child}"]` },
+            { click: "[data-reset-level] button" },
+          ],
+        },
+      ],
     }),
     // The arcade, signed in, before the visit to the market opens: the
     // shelf under the market's way in, and AMP's screen round a game with
@@ -218,6 +246,13 @@ const onDevice = (words: string) =>
     "the field's submit button is cut off by",
   );
 
+/** The practice screen's bottom bar: the answer, Check, AMP's own keys and
+ * Hint, Skip, Lesson (practice.css). */
+const DOCK = ".answer-dock";
+/** A problem is up with its dock: a practice screen that lost its dock is not
+ * ready, and fails (a bar that is not there is not judged). */
+const DOCKED = ".practice-surface:has(.problem-stage) .answer-dock";
+
 /** Where a device's browser is given the records a screen's browser
  * already keeps (verify-house-device.ts answers `${KEPT_PATH}/<screen>`). */
 export const KEPT_PATH = "/house-device/kept";
@@ -241,6 +276,7 @@ export function deviceScreens(): {
 } {
   const { product, as, local } = houseScreens({
     learner: "nobody",
+    child: "nobody",
     players: Array.from({ length: PLAYERS }, () => "nobody"),
   });
   const screens = product.screens
@@ -273,6 +309,31 @@ const EXCUSED: Excuse[] = [];
 /** The check's phone sizes (ui/check/src/rules.ts), as a known fault names them. */
 const UPRIGHT_PHONES = ["320x568", "360x740", "390x844", "412x915"];
 const SIDEWAYS_PHONES = ["568x320", "740x360", "844x390", "915x412"];
+const UPRIGHT_TABLETS = ["768x1024", "800x1280", "820x1180", "1024x1366"];
+/** The practice screen's dock, on the two screens that show it. */
+const DOCK_KNOWN: Known[] = ["practice-typed", "practice-choice"].flatMap(
+  (screen): Known[] => [
+    {
+      screen,
+      rule: "bar-bottom",
+      match: ["div.answer-dock", "below the bottom edge"],
+      sizes: SIDEWAYS_PHONES,
+      // 242 px was the most found: a dock that has gone further is new.
+      most: 260,
+      why: "on a phone held sideways the answer, its keys and Hint, Skip, Lesson run 37 to 242 px below what is seen: a learner scrolls between the problem and the keys. Found 2026-12-24, encorpora#3203",
+    },
+    {
+      screen,
+      rule: "bar-bottom",
+      match: [
+        "div.answer-dock",
+        "its bottom edge is 16 px above the bottom edge",
+      ],
+      sizes: UPRIGHT_TABLETS,
+      why: "on a tablet held upright the dock stands 16 px off the bottom edge, inside the screen's frame. Found 2026-12-24, encorpora#3203",
+    },
+  ],
+);
 /** Faults the check found that wait to be mended. A run prints each with its
  * reason and passes; take an entry off when the fault is gone (the run says
  * "mended?" once it finds nothing for one). Each entry names one fault: its
@@ -280,6 +341,7 @@ const SIDEWAYS_PHONES = ["568x320", "740x360", "844x390", "915x412"];
  * element with another fault, or the same fault at another size, is new
  * and fails the run. */
 const KNOWN: Known[] = [
+  ...DOCK_KNOWN,
   // Sign-in and sign-up, with a keyboard up.
   {
     screen: "sign-in",
@@ -325,22 +387,23 @@ const KNOWN: Known[] = [
     sizes: ["568x320"],
     why: "on the smallest phone held sideways the search field is 4 px under the keyboard. Found 2026-12-24, encorpora#3203",
   },
-  // The family's settings at 320 px. The two are too wide for their card
-  // there; how far, and so how the rule words it, is the font's: past the
-  // screen's right edge in one (16 and 19 px on a Mac), cut by the card in
-  // another (Roboto, as CI measures). The element is named, not the wording.
+  // The family's settings, a child's settings opened over them.
   {
     screen: "family-learners",
-    rule: "clipping",
-    match: ["button._segment_", '"Practice time"'],
+    rule: "layout-shift",
+    match: "the page content moved",
     sizes: ["320x568"],
-    why: "at 320 px the rewards tabs are wider than their card. Found 2026-12-24, encorpora#3203",
+    when: 'opening "',
+    most: 0.02,
+    why: "at 320 px the page behind moves a little (a shift of 0.009) when a child's settings open over it. Found 2026-12-24, encorpora#3203",
   },
   {
     screen: "family-learners",
-    rule: "clipping",
-    match: ["button._step_", '"Increase one right answer earns"'],
-    sizes: ["320x568"],
-    why: "at 320 px a stepper's Increase is past the edge of its card. Found 2026-12-24, encorpora#3203",
+    rule: "layout-shift",
+    match: ["div._setting_", "content moved"],
+    when: 'opening "',
+    // 0.079 was the most found (the runner, 320 px).
+    most: 0.1,
+    why: "a child's practice level is read after their settings are up; on a narrow phone its words then take a second line and the rows under it move 22 px. It comes and goes with how fast the read is (1 run of 2 at 360 px on a Mac; at 320 px on the runner). Found 2026-12-24, encorpora#3203",
   },
 ];

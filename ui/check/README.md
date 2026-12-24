@@ -174,10 +174,12 @@ A finding quotes what is on the screen, and `--shots` keeps pictures of it: poin
 The check is there to fail the pull request that breaks a screen, and to fail nothing else. Two lists in a product's
 list of screens say what waits; both are printed with every run.
 
-- `known`: `{ "screen", "rule", "match", "sizes", "why" }`. A fault the check found that nobody has mended yet. `match`
-  is words of the finding as the report prints it, four letters or more; a list of them must all be there, so an entry
-  names the element and what is wrong with it (`["div._day_", "answers a finger over"]`) and no other fault of that
-  element. `screen` and `sizes` narrow it to where it was found: the same fault at another size is a new one. A known
+- `known`: `{ "screen", "rule", "match", "sizes", "when", "most", "why" }`. A fault the check found that nobody has
+  mended yet. `match` is words of the finding as the report prints it, four letters or more; a list of them must all be
+  there, so an entry names the element and what is wrong with it (`["div._day_", "answers a finger over"]`) and no
+  other fault of that element. `screen` and `sizes` narrow it to where it was found: the same fault at another size is
+  a new one. `when` is words of the state it was found in (`opening "menu"`), and `most` the largest its first figure
+  may be (a bar 77 px below the edge: `"most": 90`), so the same fault found elsewhere, or grown, is a new one. A known
   fault is printed as `known` with its `why` and fails no run. A fault that is on no list fails the run: so the list is
   what a product works down, and a new fault never hides in it. When nothing is found for an entry the run says
   `mended?`: take the entry off.

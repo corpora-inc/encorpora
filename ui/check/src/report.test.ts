@@ -41,6 +41,21 @@ test("a fault on no list fails the run; a known fault and an advisory rule's fin
   assert.match(render(waiting), /^known {2}Shop · map/m);
 });
 
+test("a known fault that has grown, or is found in another state, is a new one", () => {
+  const shift = { ...moved, what: "the page", fault: "content moved: a shift of 0.009, over 0.005", when: 'opening "settings"' };
+  const entry = { rule: "layout-shift" as const, match: "content moved", when: 'opening "', most: 0.02, why: "issue 12, the sheet" };
+  assert.equal(verdict(report([shift], { known: [entry] })).blocking.length, 0);
+  assert.equal(verdict(report([{ ...shift, fault: "content moved: a shift of 0.900, over 0.005" }], { known: [entry] })).blocking.length, 1);
+  assert.equal(verdict(report([{ ...shift, when: "as loaded" }], { known: [entry] })).blocking.length, 1);
+  // A number in a name or in quoted words is no figure: the fault's own is.
+  const over = { ...small, fault: 'overlaps button.step2 "Step 2" by 80 by 50 px' };
+  const overlap = { rule: "touch-target" as const, match: "overlaps button", most: 10, why: "issue 12, the steps" };
+  assert.equal(verdict(report([over], { known: [overlap] })).blocking.length, 1);
+  assert.equal(verdict(report([over], { known: [{ ...overlap, most: 80 }] })).blocking.length, 0);
+  // A fault that names no figure is under no entry that sets one.
+  assert.equal(verdict(report([{ ...shift, fault: "content moved" }], { known: [entry] })).blocking.length, 1);
+});
+
 test("a known fault is known on its screen, under its rule, by its words only", () => {
   const elsewhere = report([{ ...cut, screen: "home" }], { known: [{ screen: "map", rule: "clipping", match: "Where you are", why: "issue 12, the label" }] });
   assert.equal(verdict(elsewhere).blocking.length, 1, "the same words on another screen are a new fault");

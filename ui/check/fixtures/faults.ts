@@ -266,6 +266,15 @@ export const SOUND: Fault[] = [
       });`,
     fails: [],
   },
+  {
+    name: "late-sheet",
+    says: "The sheet is put up a moment after the press that opens it (the product waits on a render) and slides in from below: it is measured where it comes to rest, not where it slides in from.",
+    swap: [
+      'document.getElementById("rename").addEventListener("click", () => sheet.showModal());',
+      'document.getElementById("rename").addEventListener("click", () => setTimeout(() => { sheet.showModal(); sheet.animate([{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 240 }); }, 160));',
+    ],
+    fails: [],
+  },
 ];
 
 /** The page with a fault put in. */

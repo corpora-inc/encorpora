@@ -53,6 +53,11 @@ export interface Known {
   match: string | string[];
   /** The sizes it is known at. Left out: any size. The same fault at another size is a new one. */
   sizes?: string[];
+  /** Words of the state the screen was in when it was found (`opening "menu"`, `with a keyboard up`). Left out: any state. */
+  when?: string;
+  /** The largest the fault's first figure may be (`its bottom edge is 76.6 px below`: 76.6; `a shift of 0.009`: 0.009). Left out: any
+   *  size of fault. A known fault that has grown past it is a new one. */
+  most?: number;
   /** Why it waits, and where it is tracked. Printed with every run. */
   why: string;
 }
@@ -164,6 +169,15 @@ function knowns(where: string, value: unknown, names: Set<string>): Known[] {
     if (k.screen !== undefined) {
       if (!names.has(k.screen as string)) fail(`${at}.screen`, `no screen ${String(k.screen)}`);
       out.screen = k.screen as string;
+    }
+    if (k.when !== undefined) {
+      const when = text(`${at}.when`, k.when);
+      if (when.trim().length < 4) fail(`${at}.when`, "needs four letters or more of the state");
+      out.when = when;
+    }
+    if (k.most !== undefined) {
+      if (typeof k.most !== "number" || !Number.isFinite(k.most) || k.most < 0) fail(`${at}.most`, "must be a number, the largest the fault's first figure may be");
+      out.most = k.most;
     }
     return out;
   });

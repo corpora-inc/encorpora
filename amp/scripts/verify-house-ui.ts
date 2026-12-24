@@ -19,6 +19,10 @@
  * built (default artifacts/house-shelf, built by house-shelf.ts when
  * missing); `--port` moves the web server; `--jobs` is how many screens are
  * judged at once.
+ *
+ * `--look <dir>` judges nothing: it keeps a picture of the whole page of each
+ * screen asked for, at each size asked for (390x844 when none is), dressed
+ * as the check dresses it. For looking at a change before and after it.
  */
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -53,28 +57,30 @@ type Report = object;
 // The check is loaded as the script runs, by its place in the repository:
 // AMP's typecheck then needs none of the check's own packages, and the
 // browser is AMP's (the check loads none when it is handed one).
-const { check, render, renderSteadiness, steadiness, verdict } = (await import(
-  new URL("../../ui/check/src/index.ts", import.meta.url).href
-)) as {
-  check(
-    product: Product,
-    options: {
-      url: string;
-      dir: string;
-      browser: Browser;
-      log?: (line: string) => void;
-      screens?: string[];
-      sizes?: string[];
-      shots?: string;
-      jobs?: number;
-      prepare?: (context: BrowserContext, screen: Screen) => Promise<void>;
-    },
-  ): Promise<Report>;
-  render(report: Report): string;
-  verdict(report: Report): { blocking: unknown[] };
-  steadiness(reports: Report[]): { unsteady: unknown[] };
-  renderSteadiness(steady: { unsteady: unknown[] }): string;
-};
+const { check, render, renderSteadiness, sizeNamed, steadiness, verdict } =
+  (await import(
+    new URL("../../ui/check/src/index.ts", import.meta.url).href
+  )) as {
+    sizeNamed(name: string): { width: number; height: number; touch: boolean };
+    check(
+      product: Product,
+      options: {
+        url: string;
+        dir: string;
+        browser: Browser;
+        log?: (line: string) => void;
+        screens?: string[];
+        sizes?: string[];
+        shots?: string;
+        jobs?: number;
+        prepare?: (context: BrowserContext, screen: Screen) => Promise<void>;
+      },
+    ): Promise<Report>;
+    render(report: Report): string;
+    verdict(report: Report): { blocking: unknown[] };
+    steadiness(reports: Report[]): { unsteady: unknown[] };
+    renderSteadiness(steady: { unsteady: unknown[] }): string;
+  };
 const repeat = Number(argument("repeat") ?? 1);
 if (!Number.isSafeInteger(repeat) || repeat < 1)
   throw new Error("--repeat: a whole number, 1 or more");
@@ -146,6 +152,7 @@ await fixture.pool.query(
 
 const { product, as, local } = houseScreens({
   learner: fixture.paid.jordan.id,
+  child: fixture.paid.avery.id,
   players,
 });
 /** How many sign-ins the paid parent's pages are spread over. */
@@ -171,6 +178,81 @@ try {
     const seats = await fixture.seats(browser, SEATS);
     let turn = 0;
 
+    /** A browser dressed for a screen: signed in as it must be, keeping
+     * what its browser keeps. */
+    const prepare = async (context: BrowserContext, entry: Screen) => {
+      context.on("weberror", (e) => {
+        // The fixture's own script, in a frame with no storage (a
+        // game's, or the empty page before the first): not the app's.
+        if (
+          !/Failed to read the 'localStorage' property/.test(e.error().message)
+        )
+          errors.add(`${entry.name}: ${e.error().message}`);
+      });
+      const state = as[entry.name]!;
+      await fixture.dress(
+        context,
+        state,
+        state === "paid" ? seats[turn++ % seats.length] : undefined,
+      );
+      const kept = local[entry.name];
+      if (kept)
+        // Each record is stamped with the day by the page itself, as
+        // it loads: the day free-play.ts `localDay` writes, which a
+        // page cannot import. Should the two ever part, the last ask
+        // does not open and its screen fails to load.
+        await context.addInitScript((entries) => {
+          try {
+            const at = new Date();
+            const day = [
+              at.getFullYear(),
+              String(at.getMonth() + 1).padStart(2, "0"),
+              String(at.getDate()).padStart(2, "0"),
+            ].join("-");
+            for (const [name, value] of entries)
+              localStorage.setItem(name, JSON.stringify({ ...value, day }));
+          } catch {
+            // A frame with no storage of its own (a game's).
+          }
+        }, Object.entries(kept));
+    };
+
+    const look = argument("look");
+    if (look) {
+      await mkdir(look, { recursive: true });
+      for (const entry of product.screens.filter((one) =>
+        wanted.includes(one.name),
+      ))
+        for (const size of sizes ?? ["390x844"]) {
+          // The browser the check judges this size in.
+          const { width, height, touch } = sizeNamed(size);
+          const context = await browser.newContext({
+            viewport: { width, height },
+            isMobile: touch,
+            hasTouch: touch,
+            deviceScaleFactor: 1,
+          });
+          try {
+            await prepare(context, entry);
+            const page = await context.newPage();
+            await page.goto(`${fixture.origin}${entry.path}`);
+            await page
+              .locator(entry.ready)
+              .first()
+              .waitFor({ state: "visible", timeout: 15_000 });
+            await page.waitForTimeout(600);
+            const file = `${look}/${entry.name}-${size}.png`;
+            await page.screenshot({ path: file, fullPage: true });
+            console.log(file);
+          } finally {
+            await context.close();
+          }
+        }
+      await browser.close();
+      await fixture.close();
+      process.exit(0);
+    }
+
     const jobs = argument("jobs") ? Number(argument("jobs")) : undefined;
     const reports: Report[] = [];
     for (let run = 0; run < repeat; run++) {
@@ -185,47 +267,7 @@ try {
           ...(sizes ? { sizes } : {}),
           ...(shots ? { shots } : {}),
           ...(jobs ? { jobs } : {}),
-          prepare: async (context, entry) => {
-            context.on("weberror", (e) => {
-              // The fixture's own script, in a frame with no storage (a
-              // game's, or the empty page before the first): not the app's.
-              if (
-                !/Failed to read the 'localStorage' property/.test(
-                  e.error().message,
-                )
-              )
-                errors.add(`${entry.name}: ${e.error().message}`);
-            });
-            const state = as[entry.name]!;
-            await fixture.dress(
-              context,
-              state,
-              state === "paid" ? seats[turn++ % seats.length] : undefined,
-            );
-            const kept = local[entry.name];
-            if (kept)
-              // Each record is stamped with the day by the page itself, as
-              // it loads: the day free-play.ts `localDay` writes, which a
-              // page cannot import. Should the two ever part, the last ask
-              // does not open and its screen fails to load.
-              await context.addInitScript((entries) => {
-                try {
-                  const at = new Date();
-                  const day = [
-                    at.getFullYear(),
-                    String(at.getMonth() + 1).padStart(2, "0"),
-                    String(at.getDate()).padStart(2, "0"),
-                  ].join("-");
-                  for (const [name, value] of entries)
-                    localStorage.setItem(
-                      name,
-                      JSON.stringify({ ...value, day }),
-                    );
-                } catch {
-                  // A frame with no storage of its own (a game's).
-                }
-              }, Object.entries(kept));
-          },
+          prepare,
         }),
       );
     }

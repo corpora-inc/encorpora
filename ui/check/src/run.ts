@@ -472,6 +472,12 @@ class Judge {
         if (i === last && "click" in step) await page.locator(step.click).first().evaluate((el) => el.setAttribute("data-ui-check-trigger", ""));
         await this.step(step);
       }
+      // On a slow machine the overlay is put on the page a moment after the press: it is waited for, then for its way in to end.
+      await page
+        .locator(overlay.root ?? "[role=dialog], dialog[open], [data-ui~=sheet], [data-ui~=dialog]")
+        .first()
+        .waitFor({ state: "visible", timeout: 3000 })
+        .catch(() => {});
       await this.settle(900);
       const found = await page.evaluate((selector) => __ui.overlay(selector), overlay.root ?? null);
       if (found === null) {
