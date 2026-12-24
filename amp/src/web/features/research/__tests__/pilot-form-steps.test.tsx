@@ -64,6 +64,13 @@ async function open(session: object | null = null) {
 
 const live = (node: Element) => !node.closest("[inert]");
 
+/** A select's label. Its button is named by its label and then the words
+ * it shows (`ui/Select.tsx`), so voice control finds it by either. */
+const selectLabel = (button: Element) =>
+  document.getElementById(
+    button.getAttribute("aria-labelledby")!.split(" ")[0]!,
+  )!.textContent;
+
 /** The questions asked, in the order they are read: each control's name. */
 function asked(card: HTMLElement) {
   return [
@@ -78,7 +85,9 @@ function asked(card: HTMLElement) {
             .textContent
         : node.matches("[type=submit]")
           ? node.textContent
-          : node.getAttribute("aria-label"),
+          : node.matches("[aria-haspopup=listbox]")
+            ? selectLabel(node)
+            : node.getAttribute("aria-label"),
     );
 }
 
@@ -191,8 +200,8 @@ test("changing I am keeps every answer that still applies", async () => {
       ),
     ].find((node) => node.textContent?.includes("3–5"))!;
   const picked = (name: string) =>
-    card
-      .querySelector(`button[aria-haspopup=listbox][aria-label="${name}"]`)!
+    [...card.querySelectorAll("button[aria-haspopup=listbox]")]
+      .find((button) => selectLabel(button) === name)!
       .getAttribute("data-value");
   expect(count().value).toBe("3");
 
