@@ -275,7 +275,10 @@ try {
             // Each overlay of the screen at this size, open, as seen.
             for (const overlay of entry.overlays ?? []) {
               if (overlay.sizes && !overlay.sizes.includes(size)) continue;
-              await page.reload();
+              // From the address: a reload keeps what the tab's history
+              // holds, an open sheet among it.
+              await page.goto("about:blank");
+              await page.goto(`${fixture.origin}${entry.path}`);
               await page
                 .locator(entry.ready)
                 .first()
@@ -296,7 +299,10 @@ try {
               .map((part) => part.trim())
               .filter(Boolean);
             if (then?.length) {
-              await page.reload();
+              // From the address: a reload keeps what the tab's history
+              // holds, an open sheet among it.
+              await page.goto("about:blank");
+              await page.goto(`${fixture.origin}${entry.path}`);
               await page
                 .locator(entry.ready)
                 .first()

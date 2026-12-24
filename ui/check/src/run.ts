@@ -215,14 +215,17 @@ class Judge {
       const request = route.request();
       const kind = request.resourceType();
       if (kind !== "fetch" && kind !== "xhr") return route.fallback();
-      const answered = new Promise((done) => setTimeout(done, HELD_BACK))
-        .then(() => route.fallback())
+      let sent = (): void => {};
+      const answered = new Promise<void>((done) => (sent = done))
         // To its last byte: a row may wait for the body. An answer that never ends (a stream held open) is not waited for.
         .then(() => Promise.race([request.response().then((response) => response?.finished()), new Promise((done) => setTimeout(done, 2000))]))
         .catch(() => {});
       waiting.add(answered);
       void answered.then(() => waiting.delete(answered));
-      await answered;
+      await new Promise((done) => setTimeout(done, HELD_BACK));
+      // The answer is waited for apart from this handler: the request goes on only when the handler is back.
+      sent();
+      await route.fallback().catch(() => {});
     };
     await page.route("**/*", hold);
     return async () => {
@@ -452,7 +455,7 @@ class Judge {
     if (!this.wants("layout-shift")) return;
     const shift = await this.page.evaluate(() => __ui.shifted());
     if (shift === null || moves !== undefined || shift.value <= SHIFT_LIMIT) return;
-    this.add("layout-shift", when, shift.moved[0] ?? "the page", `content moved: a shift of ${shift.value.toFixed(3)}, over ${SHIFT_LIMIT}${shift.moved.length > 1 ? ` (also ${shift.moved.slice(1).join("; ")})` : ""}`);
+    this.add("layout-shift", when, shift.moved[0] ?? "the page", `content moved: a shift of ${shift.value.toFixed(3)}, over ${SHIFT_LIMIT}${shift.moved.length > 1 ? ` (also ${shift.moved.slice(1).sort().join("; ")})` : ""}`);
   }
 
   private async states(): Promise<void> {
@@ -502,8 +505,8 @@ class Judge {
           if (i === last && "click" in step) await page.locator(step.click).first().evaluate((el) => el.setAttribute("data-ui-check-trigger", ""));
           await this.step(step);
         }
-        // On a slow machine the overlay is put on the page a moment after the press: it is waited for, with what it asks for as it comes
-        // still held, then for its way in to end.
+        // On a slow machine the overlay is put on the page a moment after the press: it is waited for (each answer is held its half
+        // second meanwhile), then for its way in to end.
         await page
           .locator(overlay.root ?? "[role=dialog], dialog[open], [data-ui~=sheet], [data-ui~=dialog]")
           .first()

@@ -2457,7 +2457,12 @@ export function PracticeWorkspace(props: Props) {
                 typed: the dock's own message is behind this sheet. Under
                 the keys, so nothing above it moves. */}
             {inputError && !outcome && (
-              <p className="answer-error" role="alert">
+              <p
+                className="answer-error"
+                role="alert"
+                // On a short sheet it can be under the fold.
+                ref={(alert) => alert?.scrollIntoView?.({ block: "nearest" })}
+              >
                 {inputError}
               </p>
             )}

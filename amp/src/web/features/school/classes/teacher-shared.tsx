@@ -317,6 +317,11 @@ export function TipZone({
       onPointerMove={(event: PointerEvent) => {
         const held = press.current;
         if (!held || held.id !== event.pointerId) return;
+        // Let go outside the row, the lift never came here: it hovers now.
+        if (event.buttons === 0) {
+          press.current = null;
+          return;
+        }
         if (!held.slid && Math.abs(event.clientX - held.x) < SLIDE) return;
         held.slid = true;
         const mark = nearestMark(held.row, event.clientX);

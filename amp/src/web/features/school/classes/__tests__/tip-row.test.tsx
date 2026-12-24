@@ -39,7 +39,12 @@ function mount() {
   return row;
 }
 const tip = () => document.querySelector("[data-tip-open]")?.textContent;
-const finger = { pointerType: "touch", pointerId: 1, isPrimary: true };
+const finger = {
+  pointerType: "touch",
+  pointerId: 1,
+  isPrimary: true,
+  buttons: 1,
+};
 function tap(target: Element, clientX: number) {
   fireEvent.pointerDown(target, { ...finger, clientX });
   fireEvent.pointerUp(target, { ...finger, clientX });
@@ -125,19 +130,46 @@ test("a slide the browser takes over (the page scrolls) puts its tip away", () =
 
 test("a pen that slides and lifts with no click has let go of the row", () => {
   const row = mount();
-  const pen = { pointerType: "pen", pointerId: 3, isPrimary: true };
+  const pen = {
+    pointerType: "pen",
+    pointerId: 3,
+    isPrimary: true,
+    buttons: 1,
+  };
   fireEvent.pointerDown(row, { ...pen, clientX: 8 });
   fireEvent.pointerMove(row, { ...pen, clientX: 30 });
   fireEvent.pointerUp(row, { ...pen, clientX: 30 });
   expect(tip()).toBe("Tue: no practice");
   // Hovering on, it moves nothing: it is not pressed.
-  fireEvent.pointerMove(row, { ...pen, clientX: 50 });
+  fireEvent.pointerMove(row, { ...pen, buttons: 0, clientX: 50 });
+  expect(tip()).toBe("Tue: no practice");
+});
+
+test("a pen let go outside the row, back over it, moves nothing", () => {
+  const row = mount();
+  const pen = {
+    pointerType: "pen",
+    pointerId: 3,
+    isPrimary: true,
+    buttons: 1,
+  };
+  fireEvent.pointerDown(row, { ...pen, clientX: 8 });
+  fireEvent.pointerMove(row, { ...pen, clientX: 30 });
+  expect(tip()).toBe("Tue: no practice");
+  // No lift reaches the row. It comes back hovering.
+  fireEvent.pointerMove(row, { ...pen, buttons: 0, clientX: 50 });
+  fireEvent.pointerMove(row, { ...pen, buttons: 0, clientX: 8 });
   expect(tip()).toBe("Tue: no practice");
 });
 
 test("a second finger does not move the first one's tip", () => {
   const row = mount();
-  const second = { pointerType: "touch", pointerId: 9, isPrimary: false };
+  const second = {
+    pointerType: "touch",
+    pointerId: 9,
+    isPrimary: false,
+    buttons: 1,
+  };
   fireEvent.pointerDown(row, { ...finger, clientX: 8 });
   fireEvent.pointerDown(row, { ...second, clientX: 50 });
   fireEvent.pointerMove(row, { ...second, clientX: 30 });

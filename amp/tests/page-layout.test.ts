@@ -35,6 +35,10 @@ const COMPONENTS: Allowed = {
   "explain-sheet.css": { widths: ["560px"], why: "the explanation's dialog" },
   "line-plot-build.css": { widths: ["36rem"], why: "a practice input" },
   "peg-board.css": { widths: ["40rem"], why: "a practice input" },
+  "practice-sideways.css": {
+    widths: ["560px"],
+    why: "the calculator on a phone held sideways, its display beside its keys",
+  },
   "lesson-reading.css": {
     widths: ["42rem"],
     why: "a lesson's action, on the reading measure under its sheet",
