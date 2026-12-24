@@ -55,12 +55,33 @@ export function words(known: Known): string[] {
   return typeof known.match === "string" ? [known.match] : known.match;
 }
 
-/** The entry of the known list that names this finding: under its rule, on its screen and at its sizes where the entry says them, with every
- *  one of its words. A screen that did not load was not judged, so nothing about it is known. */
+/** The first figure a fault names: how far, how small, how large a shift. As in `unmeasured`: a number standing alone, outside quoted
+ *  words. A number that is part of a name (`button.step2`, `"Step 2"`) is the name, and is no figure. */
+function figure(fault: string): number | undefined {
+  for (const [i, part] of fault.split('"').entries()) {
+    if (i % 2 === 1) continue;
+    const found = /(?<![\w#.-])\d+(?:\.\d+)?(?![\w-])/.exec(part);
+    if (found) return Number(found[0]);
+  }
+  return undefined;
+}
+
+/** The entry of the known list that names this finding: under its rule, on its screen, at its sizes and in its state where the entry says
+ *  them, with every one of its words, and no larger than the entry allows. A fault that names no figure is under no entry that sets one. A
+ *  screen that did not load was not judged, so nothing about it is known. */
 function named(report: Report, f: Finding): Known | undefined {
   if (f.rule === "loads") return undefined;
   const said = `${f.what} ${f.fault}`;
-  return report.known?.find((k) => k.rule === f.rule && (k.screen === undefined || k.screen === f.screen) && (k.sizes === undefined || k.sizes.includes(f.size)) && words(k).every((word) => said.includes(word)));
+  const size = figure(f.fault);
+  return report.known?.find(
+    (k) =>
+      k.rule === f.rule &&
+      (k.screen === undefined || k.screen === f.screen) &&
+      (k.sizes === undefined || k.sizes.includes(f.size)) &&
+      (k.when === undefined || f.when.includes(k.when)) &&
+      (k.most === undefined || (size !== undefined && size <= k.most)) &&
+      words(k).every((word) => said.includes(word)),
+  );
 }
 
 /** Whether the product lists this finding's rule as advisory. A screen that did not load is never advice. */

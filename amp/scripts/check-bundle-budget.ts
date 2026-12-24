@@ -134,8 +134,11 @@ const budget = {
    * children's games (lib/clean-arrival.ts, docs/public-arcade.md "Clean
    * arrival"). It is what keeps the Google tag and the visitor id off, so
    * it must run before either could start, and it puts the word on links to
-   * corpora.inc. */
-  entryJs: 302.5 * KB + 836 + 12 + 388,
+   * corpora.inc.
+   * 2026-12-24: 311,042 B, +132 B over main's 310,910 B (5d131904b), 46 B
+   * over the limit: a menu button waits for a finger to lift, so a scroll
+   * that begins on it opens nothing (ui/Menu.tsx, in the app's bar). */
+  entryJs: 302.5 * KB + 836 + 12 + 388 + 46,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:

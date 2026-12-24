@@ -1,7 +1,12 @@
+/* Its label and its control share a line where both fit. Where they do not
+   (a long label on the narrowest phone) the control goes under the label,
+   whole: its Increase button is never past the edge of what holds it. */
 .stepper {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
+  max-width: 100%;
 }
 .label {
   font-size: var(--text-table);

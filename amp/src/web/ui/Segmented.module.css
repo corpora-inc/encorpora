@@ -1,6 +1,11 @@
 .group {
   display: grid;
   grid-template-columns: repeat(var(--segments), minmax(0, 1fr));
+  /* Never wider than what holds it: in a grid or a row its names, which do
+     not wrap, would otherwise set its least width, and at 320 px the last
+     segment went past the card's edge. */
+  min-width: 0;
+  max-width: 100%;
   gap: var(--space-2);
   padding: var(--space-1);
   border: 1px solid var(--color-border);

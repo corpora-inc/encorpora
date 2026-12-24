@@ -23,6 +23,15 @@
 .sub {
   padding-top: var(--space-3);
 }
+/* On a phone the label stands over its control, for either way of earning:
+   the longer label would go over its control where the shorter stayed
+   beside it, and the control would move when the way was changed. */
+@media (max-width: 480px) {
+  [data-setting="earn"] .sub > [role="group"] {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 /* A value this reader can see but not change: the stepper's height, so a
    second parent's page has the same rhythm. */
 .fixed {
