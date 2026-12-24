@@ -1,0 +1,43 @@
+{
+  "name": "@corpora/ui",
+  "version": "0.1.0",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "The house interface: tokens, a theme for each product, and the parts every product shares. Each part has a demo page that passes every rule of ui/check.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles/index.css",
+    "./themes/amp.css": "./src/themes/amp.css",
+    "./themes/command.css": "./src/themes/command.css"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "lint": "biome lint .",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build --logLevel warn",
+    "test": "vite build --logLevel warn && node --test --test-concurrency=1 \"test/**/*.test.ts\""
+  },
+  "nx": {
+    "includedScripts": []
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0",
+    "react-dom": ">=19.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "playwright": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
+}

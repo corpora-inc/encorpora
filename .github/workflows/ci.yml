@@ -2643,12 +2643,13 @@ jobs:
   ui:
     # The shared interface (ui/README.md): the conformance check every product
     # runs against its own screens, with the page that passes every rule and
-    # the faults that must each fail their own. Path gated, so it is not a
-    # required context: it reports into `ci-gate`, like every job above.
-    name: ui · the conformance check
+    # the faults that must each fail their own; and the parts, each with a demo
+    # page that the check judges. Path gated, so it is not a required context:
+    # it reports into `ci-gate`, like every job above.
+    name: ui · the conformance check and the parts
     needs: changes
     if: needs.changes.outputs.ui == 'true'
-    timeout-minutes: 20
+    timeout-minutes: 30
     runs-on: ubuntu-24.04
     steps:
       - name: Initialize verified client trust
@@ -2682,12 +2683,17 @@ jobs:
           cache-dependency-path: ui/*/package-lock.json
       - id: install
         name: Install
-        run: npm ci --no-audit --no-fund --prefix ui/check
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund --prefix ui/check
+          npm ci --no-audit --no-fund --prefix ui/parts
       - name: Lint and typecheck
         run: |
           set -euo pipefail
-          npm run --prefix ui/check lint
-          npm run --prefix ui/check typecheck
+          for dir in ui/check ui/parts; do
+            npm run --prefix "${dir}" lint
+            npm run --prefix "${dir}" typecheck
+          done
       # From here on whatever the steps above found, so one run tells both.
       - id: playwright
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -2713,6 +2719,11 @@ jobs:
       - name: The check's own suite
         if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
         working-directory: ui/check
+        run: npm test
+      # Each part's demo page against every rule, and what the parts do beyond the rules (ui/parts/README.md).
+      - name: The parts' suite
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+        working-directory: ui/parts
         run: npm test
 
   ci-gate:

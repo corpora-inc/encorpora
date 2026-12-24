@@ -98,10 +98,10 @@ declare const __ui: Probe;
 const NAMED = new Set(["button", "link", "textbox", "searchbox", "combobox", "listbox", "checkbox", "radio", "switch", "slider", "spinbutton", "tab", "menuitem", "menuitemcheckbox", "menuitemradio", "treeitem", "dialog", "alertdialog", "image", "img"]);
 
 /** How a page is moved: a finger's touches, the browser's own scroll gesture, or the wheel. */
-type Finger = "touches" | "gesture" | "wheel";
+export type Finger = "touches" | "gesture" | "wheel";
 
 /** Moves what is under the point. `by` is how far the content goes up: a finger drawn up, or a wheel turned down. */
-async function drag(page: Page, cdp: CDPSession, how: Finger, x: number, y: number, by: number): Promise<void> {
+export async function drag(page: Page, cdp: CDPSession, how: Finger, x: number, y: number, by: number): Promise<void> {
   if (how === "touches") {
     // A finger: put down, drawn along in steps, held still a moment so that nothing is flung, and lifted. As many strokes as the distance takes.
     const high = page.viewportSize()?.height ?? 600;
@@ -136,7 +136,7 @@ async function drag(page: Page, cdp: CDPSession, how: Finger, x: number, y: numb
 
 /** Which finger moves a page in this browser. Tried once, on a page of its own: a headless browser on one system does not answer to what
  *  moves another's, and a finger that moves nothing would pass every page that must not move. */
-async function finger(browser: Browser): Promise<Finger> {
+export async function finger(browser: Browser): Promise<Finger> {
   const context = await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   try {
     const page = await context.newPage();

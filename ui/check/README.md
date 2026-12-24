@@ -27,7 +27,7 @@ element, what is wrong, when, and at which sizes.
 | `overlay-focus` | Focus does not move into a modal overlay, Tab or Shift-Tab leaves it anywhere on the way round, Escape does not close it, or closing does not return focus to the control that opened it. |
 | `turned` | A dialog or sheet is rotated, turned upside down, mirrored, skewed or tipped out of the screen's plane by a transform, its own or an ancestor's. |
 | `layout-shift` | Content moves on load or on a change of state by more than 0.005 (the browser's own layout-shift score, input-driven shifts counted too), until the page has been still for 300 ms. |
-| `touch-target` | On a touch size, a control answers a finger over less than 44 by 44 px, overlaps another that moves with it, or stays covered wherever the page is scrolled. A link or mark laid out as text in a line of words (`display: inline`) is not judged for size. |
+| `touch-target` | On a touch size, a control answers a finger over less than 44 by 44 px, overlaps another that moves with it, or stays covered wherever the page is scrolled. Padding drawn by a pseudo-element counts, and a control cut by a bar where it stands is judged where a person would scroll it. A link or mark laid out as text in a line of words (`display: inline`) is not judged for size. |
 | `field-text` | The text of a field a person types in is under 16 px, at rest or with the focus (a phone zooms the page on focus below that). |
 | `names` | A button, link, field, image or dialog has no accessible name. |
 | `clipping` | The page scrolls sideways, something runs off a side edge, or text is cut off inside its box. |
@@ -47,6 +47,10 @@ Headless Chromium has no on-screen keyboard. The check makes room for one the tw
 A screen must hold under both. The check also makes the window say it is 56 px taller than the visual viewport, as a
 phone browser does while its own bars move: a page that takes that difference for a keyboard lifts its composer off
 the bottom edge.
+
+A finger's drag is sent as touches. Before the first screen the check drags a page of its own, and uses what moves it in
+this browser (touches, then the browser's scroll gesture, then the wheel): a finger that moves nothing would pass every
+page that must not move. If nothing moves it, the check fails.
 
 What it cannot judge: a real keyboard on a real device. It is a model of the ways they make room. A fault found on a
 device that this check passes is a missing rule or a missing model: add it here, with a fault in `fixtures/faults.ts`
@@ -95,7 +99,9 @@ A product whose browser checks answer its API themselves calls the check as a fu
     const report = await check(product, { url, dir: ".", browser, prepare: async (context) => { /* routes, a seeded person */ } });
     console.log(render(report));
 
-With `browser` given, this package's own Playwright is never loaded.
+With `browser` given, this package's own Playwright is never loaded. A product that typechecks its scripts maps the name
+to its own copy, so both sides mean the same types: `"paths": { "playwright": ["./node_modules/playwright"] }` in its
+`tsconfig.json`.
 
 ## Other options
 

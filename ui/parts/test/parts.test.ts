@@ -1,0 +1,268 @@
+// What the parts do beyond the rules every screen is held to: the composer's manners, the sheet's three ways of closing,
+// the shell under a fling, a moving address bar and a keyboard. Against the built demo page (sheet.html) and nothing else.
+//
+// A keyboard is stood in for by the visual viewport growing shorter under a field that has the focus: that is what a
+// phone's keyboard does to a page. A phone's address bar is the window growing and shrinking. Android's disagreement
+// between the window's height and what is seen is made by hand. What only a phone can prove is listed in README.md.
+
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { type Browser, chromium, type Page } from "playwright";
+import { drag as dragBy, type Finger, finger, type Served, serve } from "../../check/src/index.ts";
+
+const BUILT = fileURLToPath(new URL("../dist", import.meta.url));
+const SIZES = [[360, 740], [412, 915], [390, 844], [820, 1180]] as const;
+const TALK = '[data-ui="fit-scroll"]', FOOT = '[data-ui="bar"]', SHEET = '[data-ui="sheet"]', HEAD = '[data-ui="sheet-head"]', BODY = '[data-ui="sheet-body"]';
+
+let served: Served;
+let browser: Browser;
+let how: Finger;
+before(async () => {
+  served = await serve(BUILT);
+  browser = await chromium.launch();
+  how = await finger(browser); // what moves a page in this browser: the check finds out once
+});
+after(async () => {
+  await browser.close();
+  await served.close();
+});
+
+async function onPage(width: number, height: number, work: (p: Page) => Promise<void>): Promise<void> {
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, reducedMotion: "reduce" });
+  const p = await context.newPage(), errors: string[] = [];
+  p.setDefaultTimeout(5000);
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (c) => {
+    if (c.type() === "error") errors.push(c.text());
+  });
+  try {
+    await p.goto(`${served.url}/sheet.html`);
+    await p.locator(`${TALK} .msg`).first().waitFor();
+    await p.waitForTimeout(300);
+    await work(p);
+    assert.deepEqual(errors, [], "errors in the console");
+  } finally {
+    await context.close();
+  }
+}
+
+/** A keyboard of `keys` px comes up (0: it goes). */
+const keyboard = (p: Page, keys: number) => p.evaluate((keys) => {
+  const v = window.visualViewport;
+  if (!v) throw new Error("no visual viewport");
+  const left = document.documentElement.clientHeight - keys;
+  if (keys) Object.defineProperty(v, "height", { get: () => left, configurable: true });
+  else delete (v as unknown as { height?: number }).height;
+  v.dispatchEvent(new Event("resize"));
+}, keys).then(() => p.waitForTimeout(400));
+
+/** The window says it is 124 px higher than what is seen, as Chrome on Android does while its bars move; or says the truth again. */
+const disagree = (p: Page, on: boolean) => p.evaluate((on) => {
+  const w = window as unknown as { __own?: PropertyDescriptor | undefined };
+  if (on) {
+    w.__own = Object.getOwnPropertyDescriptor(window, "innerHeight");
+    Object.defineProperty(window, "innerHeight", { get: () => document.documentElement.clientHeight + 124, configurable: true });
+  } else if (w.__own) Object.defineProperty(window, "innerHeight", w.__own);
+  window.visualViewport?.dispatchEvent(new Event("resize"));
+}, on).then(() => p.waitForTimeout(350));
+
+/** A finger drawn `by` px down the glass from the point (up, when negative), as far as the glass allows, again and again. */
+const drag = async (p: Page, x: number, y: number, by: number) => {
+  const cdp = await p.context().newCDPSession(p);
+  await dragBy(p, cdp, how, x, y, -by);
+  await cdp.detach();
+  await p.waitForTimeout(150);
+};
+
+const middle = async (p: Page, selector: string) => {
+  const box = await p.locator(selector).first().boundingBox();
+  assert.ok(box, `${selector} is not on the page`);
+  return { ...box, cx: box.x + box.width / 2, cy: box.y + box.height / 2 };
+};
+
+for (const [width, height] of SIZES) {
+  test(`the shell and the composer: only the talk scrolls, the foot keeps to the bottom edge and stands on a keyboard, at ${width} by ${height}`, { timeout: 120_000 }, () => onPage(width, height, async (p) => {
+    const edge = () => p.evaluate(([talkAt, footAt]) => {
+      const v = window.visualViewport as VisualViewport, bottom = v.offsetTop + v.height;
+      const box = (q: string) => (document.querySelector(q) as Element).getBoundingClientRect();
+      const foot = box(footAt), under = document.elementFromPoint(innerWidth / 2, bottom - 3), talk = document.querySelector(talkAt) as Element, last = (talk.lastElementChild as Element).getBoundingClientRect();
+      return { gap: Math.round(bottom - foot.bottom), field: Math.round(box(`${footAt} textarea`).bottom - bottom), send: Math.round(box(`${footAt} .primary`).bottom - bottom), page: Math.round(scrollY + (document.scrollingElement?.scrollTop ?? 0)),
+        foot: !!under?.closest(footAt), at: Math.round(talk.scrollTop), room: Math.round(talk.clientHeight), last: Math.round(last.bottom - foot.top), chips: (document.querySelector(".chips") as Element).getClientRects().length > 0 };
+    }, [TALK, FOOT] as const);
+    const stands = async (when: string) => {
+      const at = await edge();
+      assert.deepEqual({ gap: at.gap, page: at.page, foot: at.foot }, { gap: 0, page: 0, foot: true }, `${when}: the foot is on the bottom edge, nothing shows under it, the page itself has not moved`);
+      assert.ok(at.field <= 0 && at.send <= 0, `${when}: the field and its button are whole above the edge`);
+      return at;
+    };
+    const field = p.getByLabel("Say something"), begun = (await stands("at first")).at;
+    await drag(p, width / 2, height * 0.4, -700);
+    assert.notEqual((await stands("the talk drawn up")).at, begun, "it is the talk that scrolls");
+    await drag(p, width / 2, height * 0.4, 20000);
+    assert.equal((await stands("flung past its beginning")).at, 0);
+    await drag(p, width / 2, height * 0.4, -20000);
+    await stands("flung past its end");
+    const foot = await middle(p, FOOT);
+    await drag(p, width / 2, foot.cy, 400);
+    await stands("a pull begun on the foot, down");
+    await drag(p, width / 2, foot.cy, -400);
+    await stands("a pull begun on the foot, up");
+    await p.setViewportSize({ width, height: height + 56 });
+    await p.waitForTimeout(350);
+    await stands("the address bar gone");
+    await p.setViewportSize({ width, height });
+    await p.waitForTimeout(350);
+    await stands("the address bar back");
+    await disagree(p, true);
+    await stands("the window's height 124 px more than what is seen");
+    await disagree(p, false);
+
+    // A keyboard.
+    const keys = width < 700 ? Math.round(height * 0.55) : 400;
+    await p.evaluate((talkAt) => document.querySelector(talkAt)?.scrollTo(0, 1e6), TALK);
+    await field.tap();
+    await keyboard(p, keys);
+    let at = await stands("with a keyboard up");
+    assert.ok(at.room >= 100, `with a keyboard up ${at.room} px are left to the talk`);
+    if (width < 700) assert.equal(at.chips, false, "on a phone what can be spared gives its room to the talk while a keyboard is up");
+    await field.fill(Array.from({ length: 14 }, (_, i) => `line ${i + 1} of a long paste`).join("\n"));
+    const grown = await field.evaluate((el) => ({ height: el.getBoundingClientRect().height, inside: el.scrollHeight > el.clientHeight + 4, type: parseFloat(getComputedStyle(el).fontSize) }));
+    assert.ok(grown.height > 100 && grown.height <= 150 && grown.inside, `the field grew to its limit and scrolls inside itself (${grown.height})`);
+    assert.ok(grown.type >= 16, "type of 16 px or more, so an iPhone does not enlarge the page on focus");
+    await stands("with a long paste in the field");
+    assert.deepEqual(await field.evaluate((el) => [el.getAttribute("enterkeyhint"), el.getAttribute("autocapitalize"), el.getAttribute("autocomplete")]), ["send", "sentences", "off"]);
+
+    // Sent by the keyboard's own key; a line broken with Shift; nothing sent while a word is composed.
+    await field.fill("one");
+    await p.keyboard.press("Shift+Enter");
+    await p.keyboard.type("two");
+    assert.equal(await field.inputValue(), "one\ntwo");
+    const mine = () => p.locator(".msg.mine").count();
+    await p.keyboard.press("Enter");
+    assert.equal(await mine(), 1);
+    assert.ok(await field.evaluate((el) => el === document.activeElement && !(el as HTMLTextAreaElement).value), "sent, and the focus is still in the empty field");
+    await p.waitForTimeout(1600); // what it began is over
+
+    // A fast double tap sends once and stops nothing; the button does not take the focus.
+    await field.fill("again");
+    const button = await middle(p, `${FOOT} .primary`);
+    await p.touchscreen.tap(button.cx, button.cy);
+    await p.touchscreen.tap(button.cx, button.cy);
+    await p.waitForTimeout(200);
+    assert.deepEqual([await mine(), await p.locator("#stopped").textContent()], [2, "0"], "sent once, and the second tap stopped nothing");
+    assert.ok(await field.evaluate((el) => el === document.activeElement), "the button did not take the focus from the field");
+    // After a moment the same button stops what is under way.
+    await p.waitForTimeout(650);
+    await p.touchscreen.tap(button.cx, button.cy);
+    assert.equal(await p.locator("#stopped").textContent(), "1");
+    // An empty field sends nothing, and Return in it stops nothing that is under way: only the button stops.
+    await p.keyboard.press("Enter");
+    assert.equal(await mine(), 2);
+    await field.fill("and this");
+    await p.keyboard.press("Enter");
+    await p.waitForTimeout(700);
+    await p.keyboard.press("Enter");
+    assert.deepEqual([await mine(), await p.locator("#stopped").textContent()], [3, "1"], "Return in the empty field stopped nothing");
+    await p.waitForTimeout(1600); // what it began is over
+    assert.equal(await p.locator(`${FOOT} .primary`).getAttribute("aria-disabled"), "true");
+    await keyboard(p, 0);
+    at = await stands("after the keyboard went");
+    assert.equal(at.chips, true);
+
+    // A button of the page does not bring the keyboard up.
+    await field.evaluate((el) => (el as HTMLElement).blur());
+    await p.locator(".chips button").first().tap();
+    assert.ok(await field.evaluate((el) => el !== document.activeElement));
+
+    // A keyboard that shortens the layout itself (an app's web view that resizes): the same.
+    if (width < 700) {
+      await field.tap();
+      await p.setViewportSize({ width, height: 330 });
+      await p.waitForTimeout(400);
+      const short = await stands("the layout itself shortened to 330 px with the focus in the field");
+      assert.equal(short.chips, false);
+      await p.setViewportSize({ width, height });
+      await p.waitForTimeout(400);
+      await stands("the layout whole again");
+    }
+    // Turned on its side with a keyboard up: the field still shows.
+    if (width < 700) {
+      await p.setViewportSize({ width: height, height: width });
+      await field.tap();
+      await keyboard(p, Math.round(width * 0.5));
+      const low = await edge();
+      assert.ok(low.field <= 0 && low.send <= 0 && low.page === 0, `on its side with a keyboard up the field and its button show (${JSON.stringify(low)})`);
+    }
+  }));
+
+  if (width < 700) test(`the sheet: it stands on the keyboard whole, the page behind is still, and it is closed three ways, at ${width} by ${height}`, { timeout: 120_000 }, () => onPage(width, height, async (p) => {
+    const edge = () => p.evaluate(([talkAt, sheetAt]) => {
+      const v = window.visualViewport as VisualViewport, bottom = v.offsetTop + v.height;
+      const box = (q: string) => (document.querySelector(q) as Element).getBoundingClientRect(), sheet = box(sheetAt);
+      return { gap: Math.round(bottom - sheet.bottom), top: Math.round(sheet.top - v.offsetTop), field: Math.round(box(`${sheetAt} textarea`).bottom - bottom), send: Math.round(box(`${sheetAt} .primary`).bottom - bottom),
+        fieldAt: Math.round(box(`${sheetAt} textarea`).top), high: Math.round(sheet.height), page: Math.round(scrollY), talk: Math.round((document.querySelector(talkAt) as Element).scrollTop), still: !!document.querySelector("main")?.closest("[inert]"),
+        inside: !!document.activeElement?.closest(sheetAt) };
+    }, [TALK, SHEET] as const);
+    const open = p.locator("#open"), field = p.getByLabel("Your question");
+    await open.tap();
+    await field.waitFor();
+    await p.waitForTimeout(300);
+    let at = await edge();
+    assert.deepEqual({ gap: at.gap, page: at.page, still: at.still, inside: at.inside }, { gap: 0, page: 0, still: true, inside: true }, "opened: on the bottom edge, the page behind inert, the focus in its field");
+    assert.ok((await middle(p, HEAD)).height >= 44, "a grab area of 44 px or more");
+    const talk = at.talk;
+    // A touch outside closes it, and the focus goes back where it was.
+    await p.touchscreen.tap(width / 2, 24);
+    await p.locator(SHEET).waitFor({ state: "detached" });
+    assert.ok(await open.evaluate((el) => el === document.activeElement), "closed by a touch outside, the focus is back on what opened it");
+    assert.equal(await p.locator("main").evaluate((el) => !!el.closest("[inert]")), false);
+    // Drawn down by its head, it closes.
+    await open.tap();
+    await field.waitFor();
+    const head = await middle(p, HEAD);
+    await p.mouse.move(head.x + 40, head.y + 20);
+    await p.mouse.down();
+    await p.mouse.move(head.x + 40, head.y + 160, { steps: 6 });
+    await p.mouse.up();
+    await p.locator(SHEET).waitFor({ state: "detached" });
+    // Escape closes it.
+    await open.tap();
+    await field.waitFor();
+    await p.keyboard.press("Escape");
+    await p.locator(SHEET).waitFor({ state: "detached" });
+    // A keyboard: the sheet's lower edge is the keyboard's top, all of it can be seen, and the page does not show between.
+    await open.tap();
+    await field.waitFor();
+    const keys = Math.round(height * 0.55);
+    await keyboard(p, keys);
+    at = await edge();
+    assert.ok(at.gap === 0 && at.top >= 0 && at.field <= 0 && at.send <= 0 && at.page === 0, `with a keyboard up it stands on it, whole: ${JSON.stringify(at)}`);
+    await disagree(p, true);
+    assert.equal((await edge()).gap, 0, "the window's height 124 px more than what is seen: still on the keyboard");
+    await disagree(p, false);
+    // The answer arrives in the part that scrolls: the field and the sheet do not move.
+    await field.fill("Where is it?");
+    await p.keyboard.press("Enter");
+    await p.locator("#answers p").waitFor();
+    const after = await edge();
+    assert.deepEqual([after.fieldAt, after.high, after.gap, after.top], [at.fieldAt, at.high, 0, at.top], "nothing moved when the answer came");
+    assert.ok(await p.locator(BODY).evaluate((el) => el.scrollHeight > el.clientHeight), "the answer scrolls inside the sheet");
+    const body = await middle(p, BODY);
+    await drag(p, width / 2, body.cy, -3000);
+    await drag(p, width / 2, body.cy, 3000);
+    const flung = await edge();
+    assert.deepEqual([flung.page, flung.talk, flung.gap], [0, talk, 0], "flung past both its ends, the page and the talk behind have not moved");
+    // The focus does not leave it.
+    for (let i = 0; i < 7; i++) {
+      await p.keyboard.press("Tab");
+      const on = await p.evaluate((sheetAt) => {
+        const a = document.activeElement;
+        return a && a !== document.body && !a.closest(sheetAt) ? `${a.tagName}.${a.className}#${a.id}, inert: ${!!a.closest("[inert]")}` : "";
+      }, SHEET);
+      assert.equal(on, "", "Tab does not reach the page behind");
+    }
+    await keyboard(p, 0);
+    assert.equal((await edge()).gap, 0, "the keyboard gone: on the bottom edge, no gap");
+  }));
+}
