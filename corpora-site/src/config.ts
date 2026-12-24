@@ -106,7 +106,7 @@ export const configSchema = z
         firstDeliveries: text.max(40),
         openPerPageMinor: minor,
         privatePerPageMinor: minor,
-        // Source pages built into modules as part of the first year's licence,
+        // Source pages built into courses as part of the first year's licence,
         // once: the buyer's own material, and public material.
         includedPrivatePages: z.number().int().min(0).max(1_000_000),
         includedOpenPages: z.number().int().min(0).max(1_000_000),
