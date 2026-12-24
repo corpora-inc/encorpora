@@ -338,7 +338,7 @@ jobs:
           # with, and the two games the check opens. Not the films (no judged
           # screen plays one; `amp-film` owns them) and not the pack SDK under
           # the kit (the arcade's own jobs run on it).
-          set_output amp_house '^(amp/(src|public|migrations)/|amp/(index\.html|vite\.config\.ts|package(-lock)?\.json|browser-security\.mjs)$|amp/scripts/(verify-house-ui|house-screens|house-shelf|app-shell-fixture|install-browser|verify-ci-fonts)\.|amp/scripts/(ci-fonts\.conf$|lib/(public-arcade|time-limit))|ui/check/|arcade/(kit|parts)/|arcade/games/(flip-canyon|glowvine)/)'
+          set_output amp_house '^(amp/(src|public|migrations)/|amp/(index\.html|vite\.config\.ts|package(-lock)?\.json|browser-security\.mjs)$|amp/scripts/(verify-house-ui|house-screens|house-shelf|app-shell-fixture|install-browser|verify-ci-fonts)\.|amp/scripts/(ci-fonts\.conf$|lib/(house-family|public-arcade|time-limit))|ui/check/|arcade/(kit|parts)/|arcade/games/(flip-canyon|glowvine)/)'
           # Which games `arcade-accept` accepts: the changed ones, or every one
           # when what they share changed (arcade_games.py says what that is).
           # An edit to the arcade's own jobs here tries them on every game.
