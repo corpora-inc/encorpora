@@ -275,7 +275,7 @@ try {
               (await page
                 .locator('.peg-builder [role="status"]')
                 .textContent())!,
-              /Board reset.*sticks.*corners/,
+              /Board reset.*sticks?.*corners?/,
             );
             await connect(page, [0, 1], true);
             await stable(page, before);
@@ -336,7 +336,7 @@ try {
           }
           assert.match(
             (await page.locator('.peg-builder [role="status"]').textContent())!,
-            /sticks.*corners/,
+            /sticks?.*corners?/,
           );
           if (correct) {
             const edge = edges[0]!;

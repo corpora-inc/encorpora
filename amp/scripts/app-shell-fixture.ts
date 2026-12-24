@@ -379,6 +379,40 @@ export async function startShellFixture({
         }, kept);
       await signedIn(context, state, seat?.session);
     },
+    /** What a browser this fixture did not make (a device's own) must hold
+     * to be `state`: its sign-in's cookies, by name and value; the names of
+     * every sign-in cookie, for the ones to drop first; and a script that
+     * writes what its local storage keeps, its learner among it. */
+    worn(state: ShellState): {
+      cookies: { name: string; value: string }[];
+      names: string[];
+      script: string;
+    } {
+      const saved = states[state];
+      const kept =
+        saved?.origins.find((entry) => entry.origin === origin)?.localStorage ??
+        [];
+      const learner =
+        state === "paid"
+          ? chooseLearner(paidParent.account, jordan.id)
+          : state === "starter"
+            ? chooseLearner(starter.account, starterLearner)
+            : "";
+      return {
+        cookies: (saved?.cookies ?? []).map(({ name, value }) => ({
+          name,
+          value,
+        })),
+        names: [
+          ...new Set(
+            Object.values(states).flatMap((one) =>
+              (one?.cookies ?? []).map((cookie) => cookie.name),
+            ),
+          ),
+        ],
+        script: `for (const { name, value } of ${JSON.stringify(kept)}) localStorage.setItem(name, value);\n${learner}`,
+      };
+    },
     async close() {
       await pool.end();
       await repository.pool.end();

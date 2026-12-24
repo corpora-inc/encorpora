@@ -5,7 +5,8 @@
  * keyboard over a field, its own bars and edges, a real finger's scroll, the
  * screen turned. The rules and the rig are ui/check's device lane
  * (ui/check/bin/device.ts); the screens are house-screens.ts `deviceScreens`:
- * the ones a visitor reaches signed out.
+ * every screen of the list, each after a page that gives the device's
+ * browser the screen's sign-in and what its browser already keeps.
  *
  *   AMP_TEST_DATABASE_URL=postgres://…/amp_test npm run test:house-device -- --lock <dir>
  *
@@ -15,9 +16,12 @@
  * An Android device reaches them through its cable (the lane's `adb
  * reverse`): nothing listens on a network. An iPad has no such way, so for
  * as long as its run lasts a forwarder on the network the iPad is on hands
- * connections to the fixture: only those of the first address that calls
- * (the iPad, opening the first screen), and it goes when the run ends. The
- * development server behind it is given no database of the developer's.
+ * connections to the fixture: only those of the first address that asks with
+ * the run's own key (the iPad, opening the first page), and it goes when the
+ * run ends
+ * (lib/device-forwarder.ts, which also says what a page at a plain-http
+ * address must be supplied with for AMP to start). The development server
+ * behind it is given no database of the developer's.
  *
  * `--device ipad|android`, `--udid`, `--lock <dir>` (one rig, one user),
  * `--screens`, `--only <rules>`, `--ways upright,sideways`, `--shots <dir>`
@@ -27,14 +31,16 @@
  * built (default artifacts/house-shelf).
  */
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
-import { connect, createServer, type Server } from "node:net";
 import { networkInterfaces } from "node:os";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { startShellFixture } from "./app-shell-fixture";
+import { type ShellFixture, startShellFixture } from "./app-shell-fixture";
 import { deviceScreens, GAMES, KEPT_PATH, keptName } from "./house-screens";
+import { deviceForwarder, KEY } from "./lib/device-forwarder";
+import { houseFamily } from "./lib/house-family";
 import { publicArcadeSite } from "./lib/public-arcade-site";
 import { timeLimit } from "./lib/time-limit";
 
@@ -65,15 +71,20 @@ if (!existsSync(`${shelfDir}/shelf.json`))
     stdio: "inherit",
   });
 process.env.AMP_PUBLIC_ARCADE = "on";
+process.env.AMP_REWARDS = "all";
 process.env.AMP_ARCADE_SHELF = shelfDir;
 
-const { product, kept } = deviceScreens();
-/** The page that gives a device's browser what the next screen's browser
- * already keeps, stamped with the day as the page reads it (free-play.ts
+/** The page that makes a device's browser the next screen's own: nothing
+ * of the screen before, then what `script` writes (the screen's sign-in is
+ * in the answer's cookies) and the records the screen's browser already
+ * keeps, stamped with the day as the page reads it (free-play.ts
  * `localDay`). Only the list's own screens are answered. */
-const keptPage = (records: Record<string, object>) =>
+const keptPage = (records: Record<string, object>, script: string) =>
   `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kept</title>
 <body style="margin:0;padding:24px;font:17px system-ui,sans-serif"><main><h1 style="font-size:20px">Kept</h1><p id="kept" hidden>What the next screen's browser keeps is written.</p></main><script>
+localStorage.clear();
+sessionStorage.clear();
+${script}
 const at = new Date();
 const day = [at.getFullYear(), String(at.getMonth() + 1).padStart(2, "0"), String(at.getDate()).padStart(2, "0")].join("-");
 for (const [name, value] of Object.entries(${JSON.stringify(records)})) localStorage.setItem(name, JSON.stringify({ ...value, day }));
@@ -93,48 +104,47 @@ const devicePort = cable ? webPort : webPort + 10;
 // production.
 if (!cable)
   process.env.AMP_ACCOUNTS_TRUSTED_ORIGINS = `http://${host}:${devicePort}`;
-const fixture = await startShellFixture({
+/** The list, once the family it is opened for is ready. */
+let listed: ReturnType<typeof deviceScreens> | undefined;
+const fixture: ShellFixture = await startShellFixture({
   webPort,
   middleware: (request, response, next) => {
     const at = (request.url ?? "").split(/[?#]/)[0] ?? "";
     if (!at.startsWith(`${KEPT_PATH}/`))
       return site.handle(request, response, next);
-    const entry = kept[decodeURIComponent(at.slice(KEPT_PATH.length + 1))];
-    if (!entry) {
+    const name = decodeURIComponent(at.slice(KEPT_PATH.length + 1));
+    const state = listed?.as[name];
+    if (!state) {
       response.writeHead(404).end("no such screen");
       return;
     }
+    const worn = fixture.worn(state);
     response.writeHead(200, {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
+      // Every sign-in the browser may hold is dropped, then the screen's
+      // own is given.
+      "set-cookie": [
+        ...worn.names
+          .filter((one) => !worn.cookies.some((cookie) => cookie.name === one))
+          .map((one) => `${one}=; Path=/; Max-Age=0`),
+        ...worn.cookies.map(
+          ({ name, value }) =>
+            `${name}=${value}; Path=/; HttpOnly; SameSite=Lax`,
+        ),
+      ],
     });
-    response.end(keptPage(entry));
+    response.end(keptPage(listed!.kept[name] ?? {}, worn.script));
   },
 });
+listed = deviceScreens(await houseFamily(fixture));
+const { product } = listed;
 
-let forwarder: Server | undefined;
-if (!cable) {
-  let device: string | undefined;
-  forwarder = createServer((from) => {
-    device ??= from.remoteAddress;
-    if (from.remoteAddress !== device) {
-      from.destroy();
-      return;
-    }
-    const to = connect(webPort, "127.0.0.1");
-    from.pipe(to).pipe(from);
-    const end = () => {
-      from.destroy();
-      to.destroy();
-    };
-    from.on("error", end);
-    to.on("error", end);
-  });
-  await new Promise<void>((done, fail) => {
-    forwarder!.once("error", fail);
-    forwarder!.listen(devicePort, host, done);
-  });
-}
+/** The run's own key: the forwarder answers the device that asks with it. */
+const key = randomUUID();
+const forwarder = cable
+  ? undefined
+  : await deviceForwarder(host, devicePort, webPort, key);
 
 let code = 1;
 try {
@@ -152,6 +162,9 @@ try {
         asked.some((name) => [name, keptName(name)].includes(entry.name)),
       )
     : product.screens;
+  // The device's first page is one of these, whatever was asked for.
+  for (const entry of screens)
+    if (entry.path.startsWith(`${KEPT_PATH}/`)) entry.path += `?${KEY}=${key}`;
   const known = (product.known ?? []).filter(
     (entry) =>
       !entry.screen || screens.some((one) => one.name === entry.screen),

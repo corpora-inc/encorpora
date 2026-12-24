@@ -1125,13 +1125,19 @@ button:focus:not(:focus-visible) {
   padding-inline: 16px;
 }
 /* Practice is immersive at every width: the stage runs edge to edge under the
-   bar, inside the safe area, with no card, margin or radius around it. */
+   bar, inside the safe area, with no card, margin or radius around it.
+   What stands at the foot (the answer dock, and the sheets that rise over
+   it) reaches the screen's bottom edge and pads its own controls above the
+   home indicator. The shell and the surface pad nothing there: when both
+   did, the dock stood 36 px off an iPad's edge, 20 px of inset and 16 px
+   of the surface's own. */
 .shell.app-shell.immersive {
   left: 0;
   right: 0;
   max-width: none;
   margin-inline: 0;
   padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  padding-bottom: 0;
 }
 .shell.immersive .practice-workspace {
   padding: 0;
@@ -1141,6 +1147,16 @@ button:focus:not(:focus-visible) {
   border-radius: 0;
   background: var(--color-surface);
   box-shadow: none;
+  padding-bottom: 0;
+}
+.practice-surface > .answer-dock {
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+}
+/* Phones and short screens have no room to spare over the indicator. */
+@media (max-width: 650px), (max-height: 620px) {
+  .practice-surface > .answer-dock {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }
 .shell.immersive .problem-stage {
   --stage-paper: var(--color-surface);
@@ -1467,7 +1483,7 @@ html[data-input="pointer"] :focus-visible {
   position: absolute;
   left: 12px;
   right: 12px;
-  bottom: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 6;
   display: flex;
   flex-direction: column;
@@ -1940,14 +1956,8 @@ html[data-input="pointer"] :focus-visible {
    The problem runs edge to edge inside the safe area (as at every width),
    and feedback rises as a bottom sheet from the screen edge. */
 @media (max-width: 650px) {
-  /* The practice surface, not the shell, reserves the home indicator's
-     inset, so docked sheets (calculator, feedback) reach the screen's edge
-     and pad their own controls above it: no band below them. */
-  .shell.app-shell.immersive {
-    padding-bottom: 0;
-  }
   .shell.immersive .practice-surface {
-    padding: 4px 16px env(safe-area-inset-bottom, 0px);
+    padding: 4px 16px 0;
   }
   .shell.immersive .workspace-toolbar {
     display: grid;

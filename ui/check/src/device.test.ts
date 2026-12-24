@@ -73,7 +73,7 @@ const found = (findings: { rule: RuleId; screen: string }[], name: string) => [.
 test("on a device the page that passes, passes, and each fault a browser can show is found", { timeout: 600_000 }, async () => {
   const { device } = await phone(300);
   // The part the device keeps for itself is the device's: a browser here keeps none.
-  const faults = DEVICE_FAULTS.filter((fault) => fault.name !== "in-the-home-bar");
+  const faults = DEVICE_FAULTS.filter((fault) => !fault.inset);
   const product: Product = { product: "fixture", screens: [screen("fine"), ...faults.map((fault) => screen(fault.name))] };
   try {
     const report = await onDevice(product, { url, device, wait: 3000 });

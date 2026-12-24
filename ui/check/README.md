@@ -33,7 +33,9 @@ element, what is wrong, when, and at which sizes.
 | `clipping` | The page scrolls sideways, something runs off a side edge, or text is cut off inside its box. Words clipped to nothing for a screen reader (a `clip-path: inset()` whose sides meet, `clip: rect(0 0 0 0)`) are not cut. A box drawn turned or scaled (a game's screen, a quarter turn on an upright phone) is measured where it is drawn. |
 
 The sizes: 320, 360, 390, 412, 768, 820, 1024 and 1280 wide, each upright and on its side. All but 1280x800 are judged
-as touch screens with a keyboard.
+as touch screens with a keyboard. 390, 820 and 1024 wide, both ways, have a home indicator (`env(safe-area-inset-bottom)`
+of 34 px on a phone upright, 21 px on its side, 20 px on a tablet); the others have none. A bar reaches the bottom edge
+at all of them, and pads its own controls above the inset: a shell that pads itself holds the bar off the edge.
 
 ## The keyboard
 
@@ -86,7 +88,7 @@ What it shows that the browser suite cannot:
 - **The keyboard's real height.** 403 px upright and 498 px sideways on a 13-inch iPad, of 1230 and 886; 336 px for
   Gboard on a Pixel 7, of 806.
 - **The part of the screen the device keeps for itself.** `safe-area`: a control of a bottom bar under the home
-  indicator. A browser on a desk keeps nothing.
+  indicator. The browser suite gives some sizes the inset, but only as a number.
 - **A real finger** (Android): the address bar moves under it, and a tap that the device takes for its own never
   reaches the field.
 - **The device's own fonts and text size**, for `touch-target`, `field-text` and `clipping`.
@@ -94,7 +96,7 @@ What it shows that the browser suite cannot:
 A measurement that could not be made is a finding, whatever rules were asked for: a field no keyboard came up for, a
 keyboard that would not go, a device that did not turn. One field's keyboard does not answer for another's.
 
-`--prove` is the lane's own test on the device. It serves the page that passes and ten faults put into it
+`--prove` is the lane's own test on the device. It serves the page that passes and eleven faults put into it
 (`DEVICE_FAULTS` in `fixtures/faults.ts`): each way up, the page must pass, and each fault must fail its own rules and
 no others. A fault the device's browser does not show (Chrome on Android draws a page up over its keys and lets no
 finger draw it back, so a shell as high as the layout shows no fault there) is named as not asked. Run it once on a

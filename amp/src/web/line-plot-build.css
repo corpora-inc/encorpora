@@ -173,6 +173,7 @@
   grid-column: 1;
   grid-row: 2;
   min-height: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   scrollbar-gutter: stable;
 }
 .practice-surface[data-line-plot-landscape] .question {
@@ -187,7 +188,8 @@
   min-height: 0;
   width: auto;
   margin: 0;
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-2)
+    calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
 }
 .practice-surface[data-line-plot-landscape] > .feedback {
   position: absolute;
@@ -197,7 +199,8 @@
   width: auto;
   max-height: none;
   margin: 0;
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-3)
+    calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   gap: var(--space-2);
   overflow: hidden;
 }
