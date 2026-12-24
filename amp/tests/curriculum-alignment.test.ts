@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { skills, standards } from "../src/curriculum/catalog";
 import { templates } from "../src/math/engine";
@@ -13,6 +14,8 @@ import {
   originalEdition,
   squaredEdition,
 } from "../src/curriculum/alignment/eureka";
+import { saxon } from "../src/curriculum/alignment/saxon/index";
+import { books } from "../src/curriculum/alignment/saxon/books";
 import type {
   MappedNode,
   MappedEdition,
@@ -217,6 +220,11 @@ test("production offers explicit suggestions in catalog order without certifying
   assert.equal(alignmentEnabled(), true);
   const all = await curriculumCatalog();
   assert.deepEqual([...all.keys()], ids);
+  // An unreviewed source outside the suggested set stays out of production
+  // even by name.
+  process.env.AMP_CURRICULUM_EDITIONS = "saxon-math";
+  assert.equal((await curriculumCatalog()).size, 0);
+  delete process.env.AMP_CURRICULUM_EDITIONS;
   for (const edition of all.values()) {
     const original = edition.summary.id === "amp-upper-math";
     assert.equal(edition.summary.preview, !original);
@@ -248,4 +256,103 @@ test("production offers explicit suggestions in catalog order without certifying
     [...(await curriculumCatalog()).keys()],
     (await editionSources()).map(({ edition }) => edition.id),
   );
+});
+test("Saxon lists each book's numbered lessons in tens from a public list, and its README states the same coverage", () => {
+  const edition = saxon(math);
+  const compiled = compileEdition(edition, math);
+  assert.equal(compiled.summary.preview, true);
+  assert.equal(edition.inventoryVerified, false);
+  assert.match(edition.attribution, /not affiliated with or endorsed by/);
+  assert.deepEqual(
+    edition.courses.map((c) => [c.id, c.expectedLessons.length]),
+    [
+      ["math-76-4e", 132],
+      ["math-87-3e", 132],
+      ["algebra-half-3e", 123],
+      ["course-1", 132],
+      ["course-2", 132],
+      ["course-3", 132],
+    ],
+  );
+  const readme = readFileSync(
+    new URL("../src/curriculum/alignment/saxon/README.md", import.meta.url),
+    "utf8",
+  );
+  for (const c of edition.courses) {
+    const [book, targets] = books[c.id]!;
+    const leaves = c.nodes.filter((n) => n.kind === "lesson");
+    // Every number the source states has a title read from a public list.
+    assert.deepEqual(
+      leaves.map((n) => n.id),
+      c.expectedLessons,
+    );
+    assert.equal(new URL(book.source).protocol, "https:");
+    const listed = new Set(c.expectedLessons);
+    for (const key of Object.keys(targets))
+      assert.ok(listed.has(c.id + "-" + key), c.id + " " + key);
+    const count = { candidate: 0, range: 0, gap: 0 };
+    for (const n of leaves) {
+      assert.ok(n.review in count, n.id);
+      count[n.review as keyof typeof count]++;
+      assert.equal(n.review === "gap", !n.links.length, n.id);
+      assert.equal(
+        new Set(n.links.map((l) => l.skillId)).size,
+        n.links.length,
+        n.id,
+      );
+      assert.ok(
+        n.links.every((l) => l.role === "target" && l.coverage === "partial"),
+        n.id,
+      );
+      assert.doesNotMatch(n.label, /\$|<[^>]*>/);
+      assert.ok(compiled.pending.includes(n.id), n.id);
+      // Each gap is listed beside the task that would close it.
+      if (n.review === "gap")
+        assert.ok(
+          readme.includes(`| ${book.label} | ${n.label.split(" · ")[0]} |`),
+          n.id,
+        );
+    }
+    assert.ok(
+      readme.includes(
+        `| ${book.label} | ${leaves.length} | ${count.candidate} | ${count.range} | ${count.gap} |`,
+      ),
+      `${c.id}: ${leaves.length} listed, ${count.candidate} candidates, ${count.range} range, ${count.gap} gaps`,
+    );
+  }
+  // Lesson 47 of Math 7/6 sits in the fifth ten. Prev and Next cross from an
+  // investigation to the first lesson of the next ten.
+  const course = compiled.courses.get("math-76-4e")!;
+  const at = (id: string) => course.nodes.find((n) => n.id === id)!;
+  assert.equal(at("math-76-4e-s5").label, "Lessons 41–50");
+  assert.equal(at("math-76-4e-l47").parentId, "math-76-4e-s5");
+  assert.equal(at("math-76-4e-l47").order, 7);
+  assert.match(at("math-76-4e-l47").label, /^Lesson 47 · /);
+  assert.equal(at("math-76-4e-i5").order, 11);
+  assert.match(at("math-76-4e-i5").label, /^Investigation 5 · /);
+  assert.equal(at("math-76-4e-l51").order, 1);
+  // Algebra 1/2 has 123 lessons and no investigations.
+  const half = compiled.courses.get("algebra-half-3e")!;
+  assert.equal(half.nodes.at(-1)!.id, "algebra-half-3e-l123");
+  assert.equal(
+    half.nodes.find((n) => n.id === "algebra-half-3e-s13")!.label,
+    "Lessons 121–123",
+  );
+  assert.ok(!half.nodes.some((n) => /-i\d+$/.test(n.id)));
+  // A title that does not settle a match borrows the lesson before it. A
+  // lesson with no suitable practice cannot be chosen.
+  const all = edition.courses.flatMap((c) => c.nodes);
+  const range = all.find((n) => n.review === "range");
+  if (range) {
+    const c = edition.courses.find((c) => c.nodes.includes(range))!;
+    const earlier = c.nodes
+      .slice(0, c.nodes.indexOf(range))
+      .filter((n) => n.review === "candidate" && /-l\d+$/.test(n.id))
+      .at(-1)!;
+    assert.equal(range.links[0]!.skillId, earlier.links[0]!.skillId);
+    assert.ok(compiled.goal(c.id, range.id));
+  }
+  const gap = all.find((n) => n.review === "gap")!;
+  const owner = edition.courses.find((c) => c.nodes.includes(gap))!;
+  assert.equal(compiled.goal(owner.id, gap.id), undefined);
 });

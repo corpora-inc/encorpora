@@ -20,10 +20,12 @@ A listed lesson has a known address. A candidate indicates a proposed component 
 | Eureka Math, original 2015 | 13 | 1,766 | 0 | 1,766 | 0 | 0 |
 | Eureka Math², second edition 2027 | 9 | 1,001 | 0 | 188 | 807 | 6 |
 | IM® K–12 Math, 2019–2021 | 15 | 2,123 | 87 | 2,006 | 0 | 30 |
+| Saxon Math, **preview**: not offered to schools | 6 | 783 | 0 | 755 | 4 | 24 |
 
 - **Original Eureka** uses [Online Math Learning](https://www.onlinemathlearning.com/common-core-math-worksheets.html) course indexes and [UnboundEd](https://lessons.unbounded.org/math/precalculus) for precalculus. The [grade 4 and 5 guide](lesson-practice.md) supplies 302 specific practice and review pairs. Other courses use proposed lesson ranges. The K–8 courses list 1,314 lessons. Four high school courses account for the other 452. Confirm combined and non-instructional lessons against the exact edition.
 - **Eureka Math²** combines lesson examples from [EdReports](https://edreports.org/reports/overview/great-minds-pbc-eureka-math-2nd-edition-2027/) with [numbered references in 2027 state guides](../src/curriculum/alignment/squared-scope.ts). Teachers can select 995 of the 1,001 listed lessons, including all 142 listed for grade 4 and 135 for grade 5. Kindergarten and grade 1 have only scattered examples. State versions can differ. Check the Module 1 Teach ISBN in the picker and compare the suggested skill with the local lesson. Within a module, pick a lesson directly by number. Topic choices include only lessons with a documented topic. Prev and Next follow lesson numbers across topics and stop at gaps.
 - **IM** includes the numbered English lessons for the original course series, accelerated courses and Algebra 1 Supports. See the [source credits and gap list](../src/curriculum/alignment/im/README.md). [Illustrative Mathematics](https://illustrativemathematics.org/licensing-information/) identifies this series as CC BY 4.0 and requires separate permission for commercial use of v.360 titles.
+- **Saxon Math** is a preview, seen only on a local server with `AMP_CURRICULUM_PREVIEW=1`. It lists Math 7/6, Math 8/7, Algebra 1/2 and Course 1, 2 and 3 by lesson number, in tens, each ten with its investigation. Matches were proposed from the lesson titles alone. A range suggestion borrows the skill of the lesson before it. See the [source credits, coverage per book and gap list](../src/curriculum/alignment/saxon/README.md). AMP is not affiliated with or endorsed by the publisher.
 
 ## How selection works
 
@@ -62,7 +64,7 @@ The last command returns a nonzero status for an incomplete edition. Set `invent
 
 The teacher controls are included by default. When `AMP_CURRICULUM_EDITIONS` is unset, the server offers the three editions above as suggestions. To limit the list, set it to comma-separated IDs from `eureka-original-2015`, `eureka-squared-2027` and `im-k12-2021`. Use `off` to disable the catalog and guidance for new work without erasing class choices. A build with `VITE_AMP_CURRICULUM=0` hides the controls only.
 
-For local development, follow the [AMP setup](../README.md) with a school database. Development authentication or test mode allows `AMP_CURRICULUM_PREVIEW=1` to include additional editions for review.
+For local development, follow the [AMP setup](../README.md) with a school database. Development authentication or test mode allows `AMP_CURRICULUM_PREVIEW=1` to include additional editions for review, such as `saxon-math`. An edition with unreviewed lessons and outside the suggested set stays out of production even when `AMP_CURRICULUM_EDITIONS` names it.
 
 ## Storage and verification
 
