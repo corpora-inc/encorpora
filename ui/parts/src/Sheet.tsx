@@ -1,4 +1,5 @@
 import { type ReactNode, type Ref, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { layer } from "./layers.ts";
 
 /** Where the Tab key stops. */
 const STOPS = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable]:not([contenteditable="false"]), [tabindex]';
@@ -34,9 +35,11 @@ export function Sheet({ ref, title, onClose, narrow = false, modal = false, lead
       for (const x of others) x.setAttribute("inert", "");
       modals += 1;
       document.documentElement.dataset["uiSheet"] = "modal";
+      const mine = layer(); // a dialog opened from this sheet is over it: then these keys are the dialog's
       // Should the focus be nowhere (a control of the sheet went away under it), Escape still closes, and Tab comes back in.
       const lost = (e: KeyboardEvent) => {
-        if (el.contains(document.activeElement)) return;
+        // A key that something over the sheet has answered (a dialog its Escape closed) is not the sheet's too.
+        if (e.defaultPrevented || !mine.top() || el.contains(document.activeElement)) return;
         if (e.key === "Escape") closing.current();
         else if (e.key === "Tab") {
           e.preventDefault();
@@ -46,6 +49,7 @@ export function Sheet({ ref, title, onClose, narrow = false, modal = false, lead
       document.addEventListener("keydown", lost);
       undo = () => {
         document.removeEventListener("keydown", lost);
+        mine.leave();
         for (const x of others) x.removeAttribute("inert");
         modals -= 1;
         if (modals === 0) delete document.documentElement.dataset["uiSheet"];
@@ -72,6 +76,8 @@ export function Sheet({ ref, title, onClose, narrow = false, modal = false, lead
         }}
         style={entered || drag ? { ...(drag ? { transform: `translateY(${drag}px)` } : {}), animation: "none" } : undefined}
         onKeyDown={(e) => {
+          // A key pressed in what this sheet opened (a dialog, drawn elsewhere on the page) comes here too, as React hands events on. It is not the sheet's.
+          if (!e.currentTarget.contains(e.target as Node) || (e.key === "Escape" && e.defaultPrevented)) return;
           if (e.key === "Escape") {
             if (e.nativeEvent.isComposing) return; // it puts away a word being composed, not the sheet
             e.stopPropagation();

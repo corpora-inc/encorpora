@@ -17,7 +17,9 @@ test("every part's demo page passes every rule of the conformance check", { time
   try {
     const report = await check(product, { url: served.url, dir, browser, jobs: 4 });
     assert.equal(report.findings.length, 0, `\n${render(report)}`);
-    assert.ok(report.judged.length >= 16 * 3, `only ${report.judged.length} screen-sizes were judged`);
+    // Every screen of the list was judged, at one size at the least: a part cannot fall out of the check unseen.
+    for (const screen of product.screens) assert.ok(report.judged.some((j) => j.screen === screen.name), `${screen.name} was not judged at any size`);
+    assert.ok(report.judged.length >= 16 * 5, `only ${report.judged.length} screen-sizes were judged`);
   } finally {
     await browser.close();
     await served.close();

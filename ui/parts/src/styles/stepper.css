@@ -1,0 +1,15 @@
+/* A number chosen in steps (Stepper.tsx). What it must do weighs as a rule does; its look weighs nothing (:where). */
+[data-ui~="stepper"] { display: grid; gap: var(--ui-space-1); justify-items: start; min-width: 0; }
+[data-ui~="stepper-row"] { position: relative; display: inline-flex; align-items: stretch; min-height: var(--ui-target-main); }
+[data-ui~="stepper-step"] { flex: none; box-sizing: border-box; display: grid; place-items: center; width: var(--ui-target-main); min-height: var(--ui-target); margin: 0; padding: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+[data-ui~="stepper-step"][aria-disabled="true"] { cursor: default; }
+[data-ui~="stepper-step"] svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
+[data-ui~="stepper-value"] { box-sizing: border-box; display: grid; place-items: center; padding: 0 var(--ui-space-1); font-size: var(--ui-text-field); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+
+/* The outline is drawn over the three, so each button keeps its whole size for a finger. */
+:where([data-ui~="stepper-row"]) { border-radius: var(--ui-radius-control); background: var(--ui-raised); color: var(--ui-ink); }
+:where([data-ui~="stepper-row"])::after { content: ""; position: absolute; inset: 0; border: 1.5px solid var(--ui-line); border-radius: inherit; pointer-events: none; }
+:where([data-ui~="stepper-step"]) { border: 0; border-radius: var(--ui-radius-control); background: none; color: var(--ui-accent); font: inherit; cursor: pointer; }
+:where([data-ui~="stepper-step"][aria-disabled="true"]) { color: var(--ui-line); }
+:where([data-ui~="stepper-value"]) { font-weight: 600; border-radius: var(--ui-radius-small); }
+:where([data-ui~="stepper-value"]:focus-visible) { outline-offset: calc(0px - var(--ui-focus-width)); }

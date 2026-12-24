@@ -6,7 +6,7 @@
       "path": "/shell.html",
       "ready": ".msg",
       "sizes": ["320x568", "360x740", "390x844", "844x390", "412x915", "915x412", "768x1024", "1024x768", "820x1180", "1180x820", "1024x1366", "1366x1024", "800x1280", "1280x800"],
-      "states": [{ "name": "a button of the foot pressed", "steps": [{ "click": ".chips button" }] }]
+      "states": [{"name": "a button of the foot pressed", "steps": [{"click": ".chips button"}]}]
     },
     {
       "name": "shell, in a low window",
@@ -19,7 +19,7 @@
       "path": "/composer.html",
       "ready": ".msg",
       "sizes": ["320x568", "360x740", "390x844", "844x390", "412x915", "915x412", "768x1024", "1024x768", "820x1180", "1180x820", "1024x1366", "1366x1024", "800x1280", "1280x800"],
-      "states": [{ "name": "a line sent", "steps": [{ "fill": "[data-ui=composer] textarea", "text": "Why is that?" }, { "press": "Enter" }] }]
+      "states": [{"name": "a line sent", "steps": [{"fill": "[data-ui=composer] textarea", "text": "Why is that?"}, {"press": "Enter"}]}]
     },
     {
       "name": "composer, in a low window",
@@ -32,28 +32,69 @@
       "path": "/composer.html?theme=command",
       "ready": ".msg",
       "sizes": ["320x568", "360x740", "390x844", "844x390", "412x915", "915x412", "768x1024", "1024x768", "820x1180", "1180x820", "1024x1366", "1366x1024", "800x1280", "1280x800"],
-      "states": [{ "name": "a line sent", "steps": [{ "fill": "[data-ui=composer] textarea", "text": "Why is that?" }, { "press": "Enter" }] }]
+      "states": [{"name": "a line sent", "steps": [{"fill": "[data-ui=composer] textarea", "text": "Why is that?"}, {"press": "Enter"}]}]
     },
     {
       "name": "sheet",
       "path": "/sheet.html",
       "ready": ".msg",
       "sizes": ["320x568", "360x740", "390x844", "844x390", "412x915", "915x412", "768x1024", "1024x768", "820x1180", "1024x1366", "800x1280"],
-      "overlays": [{ "name": "Ask the manual", "open": [{ "click": "#open" }] }]
+      "overlays": [{"name": "Ask the manual", "open": [{"click": "#open"}]}]
     },
     {
       "name": "sheet, Command's look",
       "path": "/sheet.html?theme=command",
       "ready": ".msg",
       "sizes": ["320x568", "360x740", "390x844", "844x390", "412x915", "915x412", "768x1024", "1024x768", "820x1180", "1024x1366", "800x1280"],
-      "overlays": [{ "name": "Ask the manual", "open": [{ "click": "#open" }] }]
+      "overlays": [{"name": "Ask the manual", "open": [{"click": "#open"}]}]
     },
     {
       "name": "sheet as a side panel",
       "path": "/sheet.html",
       "ready": ".msg",
       "sizes": ["1180x820", "1366x1024", "1280x800"],
-      "overlays": [{ "name": "Ask the manual", "open": [{ "click": "#open" }], "modal": false }]
+      "overlays": [{"name": "Ask the manual", "open": [{"click": "#open"}], "modal": false}]
+    },
+    {
+      "name": "controls",
+      "path": "/controls.html",
+      "ready": "#save",
+      "sizes": ["320x568", "360x740", "390x844", "844x390", "412x915", "915x412", "768x1024", "1024x768", "820x1180", "1180x820", "1024x1366", "1366x1024", "800x1280", "1280x800"],
+      "states": [{"name": "what is wrong is said", "steps": [{"click": "#save"}, {"wait": "[data-ui~=error]"}]}, {"name": "saved, and a message says so", "steps": [{"fill": "[data-ui=field] input", "text": "K1ABC"}, {"click": "#save"}, {"wait": "[data-ui=toast]"}]}, {"name": "a message that stays", "steps": [{"click": "#check"}, {"wait": "[data-ui=toast]"}]}]
+    },
+    {
+      "name": "controls, in a low window",
+      "path": "/controls.html",
+      "ready": "#save",
+      "sizes": ["568x320", "740x360"]
+    },
+    {
+      "name": "controls, Command's look",
+      "path": "/controls.html?theme=command",
+      "ready": "#save",
+      "sizes": ["320x568", "360x740", "390x844", "844x390", "412x915", "915x412", "768x1024", "1024x768", "820x1180", "1180x820", "1024x1366", "1366x1024", "800x1280", "1280x800"],
+      "states": [{"name": "what is wrong is said", "steps": [{"click": "#save"}, {"wait": "[data-ui~=error]"}]}]
+    },
+    {
+      "name": "dialog",
+      "path": "/dialog.html",
+      "ready": ".msg",
+      "sizes": ["320x568", "360x740", "390x844", "844x390", "412x915", "915x412", "768x1024", "1024x768", "820x1180", "1180x820", "1024x1366", "1366x1024", "800x1280", "1280x800"],
+      "overlays": [{"name": "Rename", "open": [{"click": "#open"}]}]
+    },
+    {
+      "name": "dialog, in a low window",
+      "path": "/dialog.html",
+      "ready": ".msg",
+      "sizes": ["568x320", "740x360"],
+      "overlays": [{"name": "Rename", "open": [{"click": "#open"}]}]
+    },
+    {
+      "name": "dialog, Command's look",
+      "path": "/dialog.html?theme=command",
+      "ready": ".msg",
+      "sizes": ["320x568", "360x740", "390x844", "844x390", "412x915", "915x412", "768x1024", "1024x768", "820x1180", "1180x820", "1024x1366", "1366x1024", "800x1280", "1280x800"],
+      "overlays": [{"name": "Rename", "open": [{"click": "#open"}]}]
     }
   ]
 }
