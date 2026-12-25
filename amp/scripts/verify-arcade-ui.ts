@@ -436,7 +436,10 @@ async function releasePass(page: Page, name: string) {
   await steady(page, `${name} no server has it`, seen);
   await noOverflow(page, `${name} no server has it`);
   await targets(page, "[data-game-failed]", `${name} no server has it`);
-  await page.screenshot({ path: `${shots}/release-failed-${name}.png`, ...still });
+  await page.screenshot({
+    path: `${shots}/release-failed-${name}.png`,
+    ...still,
+  });
   assert.deepEqual(await failed.getByRole("button").allTextContents(), [
     "Try again",
     "Arcade",
