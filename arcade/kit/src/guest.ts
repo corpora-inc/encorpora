@@ -274,6 +274,16 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
     root.lang = settings.locale
   }
 
+  // ─── The last round ────────────────────────────────────────────────────────
+
+  /**
+   * A round that ends in its grace ends play, and the host says so a moment
+   * later. A game that deals the next round in that moment is not at fault:
+   * what it says of rounds is held here, in order, and goes to the host only if
+   * time was added after all. `null`: no round has ended in a grace.
+   */
+  let held: { readonly method: "round.begin" | "round.end"; readonly params: Record<string, unknown> }[] | null = null
+
   // ─── Audio ─────────────────────────────────────────────────────────────────
 
   let context: AudioContext | null = null
@@ -319,6 +329,13 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
         return
       case "clock":
         clock = message.data
+        // Time was added after all: the round dealt meanwhile is a round. (With
+        // none left, the grace is over because play is.)
+        if (!clock.grace && clock.remaining !== 0 && held !== null) {
+          const said = held
+          held = null
+          for (const { method, params } of said) send(method, params)
+        }
         fire("clock", clock)
         return
       case "warning":
@@ -520,8 +537,20 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
     },
 
     round: {
-      begin: () => send("round.begin", {}),
-      end: (score) => send("round.end", score === undefined ? {} : { score }),
+      begin() {
+        if (held !== null && !over) held.push({ method: "round.begin", params: {} })
+        else send("round.begin", {})
+      },
+      end(score) {
+        const params = score === undefined ? {} : { score }
+        // After time-up, only the end of a deal the host never heard of is held.
+        if (held !== null && (!over || held.at(-1)?.method === "round.begin")) {
+          held.push({ method: "round.end", params })
+          return
+        }
+        if (clock.grace) held = []
+        send("round.end", params)
+      },
     },
 
     problems: {
