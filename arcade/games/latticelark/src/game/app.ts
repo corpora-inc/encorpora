@@ -147,6 +147,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     stage.resize(w, hh, dpr)
     arrange()
     stage.draw()
+    fitNames()
   }
 
   /** Every place, from the frame and what is on it. */
@@ -396,6 +397,33 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     screenEl.className = `screen ${next}`
     screenEl.replaceChildren(...children.filter((c): c is HTMLElement => c !== null))
     screenEl.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true })
+    fitNames()
+  }
+  /** A name or a count takes smaller letters rather than leave its card or its pill, in whatever letters the device has. */
+  const fitNames = () => {
+    const words = document.createRange()
+    for (const el of screenEl.querySelectorAll<HTMLElement>(".option-name, .bar-title, .badge, .earn, .price, .seg-btn")) {
+      el.style.fontSize = ""
+      const own = el.classList.contains("option-name")
+      const box = own ? el.closest<HTMLElement>(".option") : el
+      if (!box || box.clientWidth === 0) continue
+      const pad = own ? 8 : 6
+      let px = Number.parseFloat(getComputedStyle(el).fontSize)
+      // A meter drawn behind the words is as wide as its pill, and no word.
+      const said = [...el.childNodes].filter((n) => n.nodeName !== "I")
+      const over = () => {
+        const b = box.getBoundingClientRect()
+        return said.some((n) => {
+          words.selectNode(n)
+          const w = words.getBoundingClientRect()
+          return w.width > 0 && Math.max(b.left + pad / 2 - w.left, w.right - b.right + pad / 2) > 0.5
+        })
+      }
+      while (px > 9 && over()) {
+        px -= 0.5
+        el.style.fontSize = `${px}px`
+      }
+    }
   }
   const hideHud = () => {
     hud.hidden = true
@@ -487,10 +515,11 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   /** Every puzzle that waits. `letGo`: there is no room for another, and a touch lets that one go. */
   function openWaiting(letGo?: () => void): void {
     const list = seam.allWaiting()
+    // Another colour and another picture than the list where a touch opens one.
     openSheet(
       `waiting${letGo ? " full" : ""}`,
-      h("div", { class: "menu-title" }, h("span", { text: letGo ? "Which one may go?" : "Waiting for you" })),
-      letGo ? h("div", { class: "waiting-say", text: "My nest is full. Touch one to let it go." }) : null,
+      h("div", { class: "menu-title" }, letGo ? ic("bird") : null, h("span", { text: letGo ? "Which one may go?" : "Waiting for you" })),
+      letGo ? h("div", { class: "waiting-say", text: "My nest is full. I can carry one off." }) : null,
       h(
         "div",
         { class: "waiting-grid" },
@@ -506,15 +535,37 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
                   goOn(o)
                   return
                 }
-                seam.letGo(o)
-                closeSheet()
-                letGo()
+                askToLetGo(o, letGo)
               },
             },
             h("span", { class: "earlier-size", text: sizeText(o.kind.size) }),
             h("span", { class: "earlier-on", text: o.date ? dayOf(o) : (STRENGTH[o.kind.tier] as string) }),
           ),
         ),
+      ),
+    )
+  }
+  /** One touch loses nothing: the one chosen is shown large, to be kept or let go. */
+  function askToLetGo(o: Open, then: () => void): void {
+    // A second tap of the same finger answers nothing.
+    turn()
+    const left = o.game.v.split("").filter((v) => v === "0").length
+    openSheet(
+      "let-go",
+      h("div", { class: "menu-title" }, ic("bird"), h("span", { text: "Let this one go?" })),
+      h("div", { class: "going", attrs: { role: "img", "aria-label": `${o.kind.size} by ${o.kind.size}, ${say2(o.kind)}, ${left} squares left` } }, h("span", { class: "going-size", text: sizeText(o.kind.size) }), h("span", { class: "earlier-on", text: `${o.date ? `${dayOf(o)} · ` : ""}${say2(o.kind)}` })),
+      h(
+        "div",
+        { class: "going-choice" },
+        h("button", { class: "primary keep", on: () => openWaiting(then) }, ic("undo"), h("span", { text: "Keep it" })),
+        h("button", {
+          class: "secondary go-away",
+          on: () => {
+            seam.letGo(o)
+            closeSheet()
+            then()
+          },
+        }, ic("bird"), h("span", { text: "Let it go" })),
       ),
     )
   }
@@ -2114,6 +2165,8 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       seam.endRound(squares)
     }
     seam.timeUp()
+    // The loop that tells the music how things stand runs no more: it hears it here, and a garden on its way is let go.
+    sound.score.setMood("end")
     locked = true
     closeSheet()
     hideHud()
@@ -2147,6 +2200,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       playToday(size)
       turning.forget()
     },
+    waiting: () => seam.allWaiting().length,
     board: (): Probe => ({ x: stage.board.x, y: stage.board.y, cell: stage.board.cell, n: stage.board.n }),
     state: () => ({ screen, chosen: stage.chosen, hand: stage.hand, pencil, left: current?.play.left ?? -1, val: [...(current?.play.val ?? [])], note: [...(current?.play.note ?? [])], solution: [...(current?.play.solution ?? [])], givens: [...(current?.play.givens ?? [])], hint: bulb.step, locked, egg: seam.egg, seeds: seam.save.seeds }),
     /** Fill squares rightly, as a child who knows, leaving `leave` empty. */

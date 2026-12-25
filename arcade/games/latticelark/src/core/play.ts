@@ -21,7 +21,7 @@ export type Outcome = {
   readonly won: boolean
 }
 
-export type GameData = { readonly v: string; readonly n: string; readonly r: string; readonly b: number[]; readonly h: number; readonly s: number; /** Squares not the child's own finding, and those filled since the bird last sorted them. */ readonly k?: readonly number[]; readonly w?: readonly number[]; /** Squares not found at the first try and unaided. */ readonly l?: readonly number[]; /** Seconds (absent where they were not counted), and wrong numbers. */ readonly t?: number; readonly x?: number; /** Squares the bird planted before the start. */ readonly p?: number }
+export type GameData = { readonly v: string; readonly n: string; readonly r: string; readonly b: number[]; readonly h: number; readonly s: number; /** Squares not the child's own finding, and those filled since the bird last sorted them. */ readonly k?: readonly number[]; readonly w?: readonly number[]; /** Squares not found at the first try and unaided. */ readonly l?: readonly number[]; /** Of those, the child's own slips. */ readonly m?: readonly number[]; /** Seconds (absent where they were not counted), and wrong numbers. */ readonly t?: number; readonly x?: number; /** Squares the bird planted before the start. */ readonly p?: number }
 
 /** What the lark says: words, with {1} to {9} where a number (or its picture) goes. */
 export type Hint = {
@@ -39,12 +39,14 @@ export type Hint = {
 /** The least share of the squares found at the first try for a board that was thought about, however fast it went. Putting anything anywhere finds one in four, in six or in nine. */
 export const ownLeast = (n: Size): number => (n === 4 ? 0.45 : n === 6 ? 0.28 : 0.2)
 /**
- * Seconds a square from which a board was worked at, whoever found most of it.
- * One who needs a great deal of help looks, and looks again, before asking:
- * 13 seconds a square and more. Tapping through every hint, or every key, is
- * done in two or three. Never shown or spoken of.
+ * Seconds a square from which a board was worked at, whoever found most of it:
+ * long enough to look, to watch the bird show why, and to put the number in.
+ * Tapping through every hint, or every key, is done in two or three. Never
+ * shown or spoken of.
  */
-export const WORKED: Readonly<Record<Size, number>> = { 4: 8, 6: 12, 9: 12 }
+export const WORKED = 5
+/** Seconds a square, the share the bird did not tell, and wrong numbers a square, for a board found in part and helped in part. */
+const SHARED = { pace: 2, own: 0.35, tries: 0.4 } as const
 /** Wrong numbers a square past which it was keys that were tried: three and more on the smallest board, where a child makes one at the worst. */
 const TRIES = 2
 /** Seconds a square for a board that one early slip led astray, sorted out with hardly any help. */
@@ -79,6 +81,8 @@ export class Play {
   private readonly lit = new Set<number>()
   /** Squares planted, lit, told, tapped off the notes, or where a wrong number went first: right in the end, and no sign of thinking. Nothing is taken for it; see `worked`. */
   private readonly tried = new Set<number>()
+  /** Of those tried, the ones where the child's own first number was wrong, with no light on the square. */
+  private readonly slipped = new Set<number>()
   /** The second at which a number last went in. */
   private lastPut = 0
   /** Kept by an earlier version, which did not say how long it had been worked at: taken to have been. */
@@ -138,6 +142,11 @@ export class Play {
   private get pace(): number {
     return this.seconds / Math.max(1, this.open - this.planted)
   }
+  /** 0 to 1: how much of it the bird neither told nor lit, a slip put right included. */
+  private get unlit(): number {
+    const n = this.val.reduce((sum, v, c) => sum + (v !== 0 && this.givens[c] === 0 && v === this.solution[c] && !this.notOwn.has(c) && (!this.tried.has(c) || this.slipped.has(c)) ? 1 : 0), 0)
+    return Math.min(1, n / Math.max(1, this.open - this.planted))
+  }
   /** 0 to 1: how much of it was right at the first try, with no light on it. */
   get firstTry(): number {
     const n = this.val.reduce((sum, v, c) => sum + (v !== 0 && this.givens[c] === 0 && v === this.solution[c] && !this.tried.has(c) ? 1 : 0), 0)
@@ -151,7 +160,8 @@ export class Play {
   get worked(): boolean {
     if (this.theirs || this.untimed) return true
     const tries = this.wrongs / Math.max(1, this.open - this.planted)
-    return (this.pace >= WORKED[this.shape.n] && tries <= TRIES) || (this.pace >= ASTRAY && this.helped <= 2 && tries <= 1.2)
+    if (this.pace >= SHARED.pace && this.unlit >= SHARED.own && tries <= SHARED.tries) return true
+    return (this.pace >= WORKED && tries <= TRIES) || (this.pace >= ASTRAY && this.helped <= 2 && tries <= 1.2)
   }
   /** Whether anything stands on the board that the bird did not plant before the start: worth keeping. */
   get begun(): boolean {
@@ -234,6 +244,7 @@ export class Play {
     if (digit !== this.solution[cell]) {
       // Trying keys until none is marked is not finding; and on the square the bulb has lit, the bird found it.
       this.wrongs++
+      if (!this.tried.has(cell)) this.slipped.add(cell)
       this.tried.add(cell)
       if (this.lit.has(cell)) this.notOwn.add(cell)
     } else {
@@ -386,6 +397,7 @@ export class Play {
     if (!put) return
     this.lit.add(put.cell)
     this.tried.add(put.cell)
+    this.slipped.delete(put.cell)
   }
   /** "Point out slips" is on and has marked this one: what goes in there next was not found alone. */
   told(cell: number): void {
@@ -415,7 +427,7 @@ export class Play {
 
   toData(): GameData {
     const pack36 = (list: readonly number[]) => (list.some((x) => x) ? list.map((x) => (x ? x.toString(36) : "")).join(".") : "")
-    return { v: this.val.join(""), n: pack36(this.note), r: pack36(this.removed), b: [...this.bloomed], h: this.helped, s: this.filled, k: [...this.notOwn], w: [...this.since], l: [...this.tried], ...(this.untimed ? {} : { t: Math.round(this.seconds) }), x: this.wrongs, ...(this.planted > 0 ? { p: this.planted } : {}) }
+    return { v: this.val.join(""), n: pack36(this.note), r: pack36(this.removed), b: [...this.bloomed], h: this.helped, s: this.filled, k: [...this.notOwn], w: [...this.since], l: [...this.tried], m: [...this.slipped], ...(this.untimed ? {} : { t: Math.round(this.seconds) }), x: this.wrongs, ...(this.planted > 0 ? { p: this.planted } : {}) }
   }
 
   /** Put a kept game back. False, and untouched, if it is not this puzzle's. */
@@ -452,10 +464,12 @@ export class Play {
     this.since.clear()
     this.lit.clear()
     this.tried.clear()
+    this.slipped.clear()
     this.lastPut = 0
     for (const c of squares(d["k"])) this.notOwn.add(c)
     for (const c of squares(d["w"])) this.since.add(c)
     for (const c of squares(d["l"])) this.tried.add(c)
+    for (const c of squares(d["m"])) this.slipped.add(c)
     this.untimed = d["t"] === undefined
     this.uncounted = Array.isArray(d["k"]) ? 0 : this.helped + this.planted
     this.past = []

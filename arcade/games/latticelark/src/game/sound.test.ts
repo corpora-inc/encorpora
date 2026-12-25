@@ -5,16 +5,19 @@ import { BIRDS, garden, SCORE } from "../../../../parts/music/scores/latticelark
 import { ITEMS } from "../catalog.ts"
 import { makeSong } from "../core/song.ts"
 import type { Act, Mood, Tune } from "./score.ts"
-import { type Band, Sound } from "./sound.ts"
+import { type Band, type Entrance, Sound, toBeat } from "./sound.ts"
 
 /** A band that writes down what it was asked, and knows the score's names. */
 function listening() {
   const told: string[] = []
   const known = (kind: "states" | "cues" | "sounds", name: string) => assert.ok(Object.hasOwn(SCORE[kind], name), `the score has no ${kind} "${name}"`)
   const levels = { intensity: 0, progress: 0 }
+  /** Where the music is, as the engine says it; null while nothing sounds. */
+  const at: { now: { beat: number; phase: number } | null; enter: Entrance | null; time: number; muted: boolean } = { now: null, enter: null, time: 0, muted: false }
   const sound = new Sound(
-    (id) => {
+    (id, enter) => {
       told.push(`garden ${id}`)
+      at.enter = enter ?? null
       return {
         to: (s) => {
           known("states", s)
@@ -34,6 +37,8 @@ function listening() {
           assert.ok(how?.degree === undefined || how.degree >= 0, `${s} ${how?.degree}`)
           told.push(`${s}${how?.degree === undefined ? "" : ` ${how.degree}`}`)
         },
+        beat: () => (at.now ? { state: "title", bar: 0, step: 0, steps: 28, ...at.now } : null),
+        desk: () => (at.now && !at.muted ? ({ ctx: { currentTime: at.time } } as ReturnType<Band["desk"]>) : null),
         stop: () => {
           told.push("stop")
         },
@@ -43,7 +48,7 @@ function listening() {
       } satisfies Band
     },
   )
-  return { sound, told, levels }
+  return { sound, told, levels, at }
 }
 
 test("every mood is a state of the score, and time up stops it", () => {
@@ -84,6 +89,52 @@ test("every garden there is has a dawn of its own, and putting one on goes on fr
     assert.equal(told.length, item.id === "morning" ? 0 : 3, "worn already")
   }
   assert.equal(seen.size, 6)
+})
+
+test("a garden put on while another plays comes in on its beat, and only then is the old one let go", () => {
+  // Half way through a beat of four steps of a quarter of a second; and too near the next to make it.
+  assert.equal(toBeat({ beat: 0, phase: 0.5 }, 0.25), 0.5)
+  assert.ok(Math.abs(toBeat({ beat: 6, phase: 0.95 }, 0.25) - 1.05) < 1e-9)
+  const { sound, told, at } = listening()
+  sound.begin()
+  at.now = { beat: 2, phase: 0.5 }
+  told.length = 0
+  sound.wear("orchard")
+  sound.step(1, 0)
+  sound.score.did({ act: "click" })
+  assert.deepEqual(told, ["garden orchard", "to title"], "being made ready, and the old one plays on")
+  // The title goes a little slower than the garden's own pace.
+  at.time = 10
+  assert.ok(Math.abs((at.enter?.(10.06) ?? 0) - 10 - (0.5 * 15) / 14) < 1e-9, "on the beat, whatever the engine's own start")
+  at.time = 10.4
+  sound.step(0.4, 0)
+  assert.ok(!told.includes("dispose"))
+  // The sound is turned off: the clock of the music stands, and both wait with it, however long.
+  at.muted = true
+  sound.step(9, 0)
+  assert.ok(!told.includes("dispose"))
+  at.muted = false
+  sound.step(0.1, 0)
+  assert.ok(!told.includes("dispose"))
+  at.time = 10.6
+  sound.step(0.1, 0)
+  assert.deepEqual(told.slice(2), ["dispose"])
+  // Another garden, and back again before it came in: nothing has changed, and what was made is let go.
+  told.length = 0
+  sound.wear("frost")
+  sound.wear("orchard")
+  sound.step(9, 0)
+  assert.deepEqual(told, ["garden frost", "to title", "dispose"])
+  // One that never hears its beat comes on all the same.
+  told.length = 0
+  sound.wear("rose")
+  sound.step(9, 0)
+  assert.deepEqual(told, ["garden rose", "to title", "dispose"])
+  // Time is up with a garden on its way: it is let go, and the one that plays is stopped.
+  told.length = 0
+  sound.wear("frost")
+  sound.score.setMood("end")
+  assert.deepEqual(told, ["garden frost", "to title", "dispose", "stop"])
 })
 
 test("the bulb's third tap and a board done together do not sound like its first tap and a board found alone", () => {

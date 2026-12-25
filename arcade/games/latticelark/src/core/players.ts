@@ -128,6 +128,8 @@ export const TRICKS = [
   // One number in every empty square, the bird sorts them, and on to the next number.
   "sweeps, and the bird sorts",
   "sweeps, and rubs out what it marks",
+  // "Point out slips" is on: any key on a square, until too many were wrong, and hints for the rest.
+  "guesses a few, and takes hints for the rest",
 ] as const
 export type Trick = (typeof TRICKS)[number]
 
@@ -222,8 +224,22 @@ export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { 
       }
     }
   }
+  if (how === "guesses a few, and takes hints for the rest") {
+    let wrong = 0
+    for (const c of holes()) {
+      if (wrong > p.open * 0.3) break
+      const n = 1 + rng.int(kind.size)
+      taps += 2
+      enter(c, n)
+      if (n === p.solution[c]) continue
+      p.told(c)
+      p.erase(c)
+      taps += 2
+      wrong++
+    }
+  }
   for (let i = 0; i < 2000 && !p.won; i++) {
-    if (how === "taps the bulb" || how === "takes every hint" || how.startsWith("sweeps")) {
+    if (how === "taps the bulb" || how === "takes every hint" || how.startsWith("sweeps") || how.startsWith("guesses")) {
       const told = bulb.tap(p)
       taps++
       if (how === "taps the bulb" || told?.stage !== "why" || !told.hint.step?.put) continue
