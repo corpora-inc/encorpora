@@ -27,7 +27,7 @@ import { findItem, has, type Item, ITEMS, type Shelf } from "../model/wardrobe.t
 export type Offer = "chest" | "boost"
 
 /** The save is written at most this often while playing (ms), and on every purchase that matters. */
-export const STORE_EVERY_MS = 15_000
+export const STORE_EVERY_MS = 4_000
 
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
 

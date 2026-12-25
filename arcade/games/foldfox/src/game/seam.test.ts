@@ -9,6 +9,7 @@ import { saveFaults } from "../../../../parts/save/index.ts"
 import { twoVisits } from "../../../../parts/seam/fake.ts"
 import { fullSave } from "../full.ts"
 import { emptySave, SAVE } from "../save.ts"
+import { readSave } from "../save.ts"
 import { World } from "../sim/world.ts"
 import { ALL_PIECES, PAPERS, prizesAt, SKUS } from "../wardrobe.ts"
 import { CARD_ROOM, END_ROOM, GIFT_EVERY, Seam } from "./seam.ts"
@@ -841,4 +842,47 @@ test("an animal from a newer game does not change the paper on the runner", asyn
   const { seam } = await ready({ wallet: false, problems: false })
   Object.assign(seam.save, { chose: 0, tell: [], got: ["papers:sky", "animals:from-tomorrow"] })
   assert.equal(seam.look().paper, "sky")
+})
+
+test("a run kept again and again as it goes counts once: its stars, its metres and what its missions have", async () => {
+  const totals = async (every: number) => {
+    const { seam } = await ready({ wallet: false, problems: false })
+    const start = seam.startRun()
+    assert.ok(start)
+    const world = new World({ ...start })
+    for (let i = 0; i < 20 * 60 && world.status === "running"; i++) {
+      world.update(1 / 60)
+      if (every > 0 && i % every === 0) seam.keep(world)
+    }
+    const kept = { stars: seam.save.stars, total: seam.save.total }
+    const { distance } = seam.finishRun(world, "crash")
+    return { kept, distance, stars: seam.save.stars, total: seam.save.total, far: seam.save.far, runs: seam.save.runs, missions: JSON.stringify(seam.save.missions), best: seam.save.best }
+  }
+  const [once, often] = [await totals(0), await totals(30)]
+  assert.deepEqual({ ...often, kept: null }, { ...once, kept: null })
+  assert.ok(often.kept.total > 20 && often.kept.stars > 0, JSON.stringify(often.kept))
+})
+
+test("a run's stars count once toward a mission, and none are dropped, when another device's save comes in the middle of it", async () => {
+  // Stars in hand when our save was last kept, when the other device's came, and at the end.
+  for (const [kept, met, end] of [[12, 12, 12], [12, 12, 20], [12, 20, 20], [12, 20, 31]] as const) {
+    const { seam } = await ready({ wallet: false, problems: false })
+    Object.assign(seam.save, { missions: [{ k: "starsTotal", t: 90, p: 10, d: false }, { k: "folds", t: 9, p: 0, d: false }, { k: "hops", t: 40, p: 0, d: false }], runs: 4 })
+    seam.startRun()
+    const world = ranWorld(1)
+    const progress = () => seam.save.missions.find((m) => m.k === "starsTotal")?.p
+    world.counts.stars = kept
+    seam.keep(world)
+    await seam.settled()
+    assert.equal(progress(), 10 + kept)
+    // The other device opened that save, gathered 5 more toward the same mission, and finished others.
+    const theirs = readSave(JSON.parse(JSON.stringify({ ...seam.save, done: seam.save.done + 2 })))
+    ;(theirs.missions[0] as { p: number }).p += 5
+    world.counts.stars = met
+    ;(seam as unknown as { bank(world: World): void }).bank(world)
+    ;(seam as unknown as { meet(save: typeof theirs): void }).meet(theirs)
+    world.counts.stars = end
+    seam.keep(world)
+    assert.equal(progress(), 10 + end + 5, `${kept}, ${met}, ${end}`)
+  }
 })

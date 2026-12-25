@@ -80,6 +80,8 @@ every level, and a child who aims takes more moon drops than one who does not
   row, harder up to 1,200 m, and then with fewer and fewer rests. Every 300 m it passes into another place: the
   worlds a child has been to and a glimpse of the next. A signpost stands every
   100 m, and the best distance stands as a pole of light with a "BEST" ribbon.
+  Berries and metres are kept every two seconds, and as the page closes. A flight closed in the air
+  is gone on with, on the same course: Play leads to it first. A fall ends it.
   A fall can be undone twice a run by a problem ("Float back up").
 - **Wardrobe**: 15 furs, 15 hats, 14 vine glows, 13 trails and 16 friends, each
   with a drawing, a way of flying and a gift of its own (to point out a moon
