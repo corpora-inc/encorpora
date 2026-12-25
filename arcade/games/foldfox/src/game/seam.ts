@@ -203,12 +203,14 @@ export class Seam {
       this.waiting = new Set([...this.waiting, ...theirs.tell])
       this.knew = theirs.seen
     }
-    // How much of this run each mission has already: a mission taken from the other device had it from an earlier store of ours.
-    const counted = new Map(this.save.missions.map((m) => [`${m.k} ${m.t}`, m.b]))
+    // `b` is not stored. A mission taken from the other device has of this run what our last kept save had: `b`, less what was added since.
+    const [mine, base] = [this.save.missions, this.base.missions]
     this.save = joinSaves(this.base, this.save, theirs)
     for (const m of this.save.missions) {
-      const b = counted.get(`${m.k} ${m.t}`)
-      if (m.b === undefined && b !== undefined) m.b = b
+      if (m.b !== undefined) continue
+      const like = (list: readonly Mission[]) => list.find((o) => o.k === m.k && o.t === m.t)
+      const [ours, kept] = [like(mine), like(base)]
+      if (ours?.b !== undefined && kept && m.p >= kept.p) m.b = Math.max(0, ours.b - (ours.p - kept.p))
     }
     this.save.rank = Math.max(this.save.rank, Math.min(MAX_RANK, Math.floor(this.save.done / PER_RANK)))
     this.base = structuredClone(theirs)

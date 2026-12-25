@@ -863,20 +863,26 @@ test("a run kept again and again as it goes counts once: its stars, its metres a
   assert.ok(often.kept.total > 20 && often.kept.stars > 0, JSON.stringify(often.kept))
 })
 
-test("a run's stars count once toward a mission, also when another device's save comes in the middle of it", async () => {
-  const { seam } = await ready({ wallet: false, problems: false })
-  const missions = [{ k: "stars" as const, t: 90, p: 10, d: false }, { k: "folds" as const, t: 9, p: 0, d: false }, { k: "distance" as const, t: 9000, p: 0, d: false, r: 0, h: 0 }]
-  Object.assign(seam.save, { missions, runs: 4 })
-  seam.startRun()
-  const world = ranWorld(2)
-  world.counts.stars = 12
-  seam.keep(world)
-  await seam.settled()
-  const kept = seam.save.missions.find((m) => m.k === "stars")?.p as number
-  assert.ok(kept > 10, `${kept}`)
-  // The other device opened what was just kept, and finished more missions since.
-  const theirs = readSave(JSON.parse(JSON.stringify({ ...seam.save, done: seam.save.done + 2 })))
-  ;(seam as unknown as { meet(save: typeof theirs): void }).meet(theirs)
-  seam.keep(world)
-  assert.equal(seam.save.missions.find((m) => m.k === "stars")?.p, kept)
+test("a run's stars count once toward a mission, and none are dropped, when another device's save comes in the middle of it", async () => {
+  // Stars in hand when our save was last kept, when the other device's came, and at the end.
+  for (const [kept, met, end] of [[12, 12, 12], [12, 12, 20], [12, 20, 20], [12, 20, 31]] as const) {
+    const { seam } = await ready({ wallet: false, problems: false })
+    Object.assign(seam.save, { missions: [{ k: "starsTotal", t: 90, p: 10, d: false }, { k: "folds", t: 9, p: 0, d: false }, { k: "hops", t: 40, p: 0, d: false }], runs: 4 })
+    seam.startRun()
+    const world = ranWorld(1)
+    const progress = () => seam.save.missions.find((m) => m.k === "starsTotal")?.p
+    world.counts.stars = kept
+    seam.keep(world)
+    await seam.settled()
+    assert.equal(progress(), 10 + kept)
+    // The other device opened that save, gathered 5 more toward the same mission, and finished others.
+    const theirs = readSave(JSON.parse(JSON.stringify({ ...seam.save, done: seam.save.done + 2 })))
+    ;(theirs.missions[0] as { p: number }).p += 5
+    world.counts.stars = met
+    ;(seam as unknown as { bank(world: World): void }).bank(world)
+    ;(seam as unknown as { meet(save: typeof theirs): void }).meet(theirs)
+    world.counts.stars = end
+    seam.keep(world)
+    assert.equal(progress(), 10 + end + 5, `${kept}, ${met}, ${end}`)
+  }
 })
