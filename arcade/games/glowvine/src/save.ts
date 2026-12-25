@@ -10,6 +10,9 @@ export type LevelRecord = { d: number; b: number; t: number; g: number }
 /** A level left part way: the pad to go on from, and what was gathered up to there. */
 export type Place = { level: number; perch: number; drops: number; berries: number; ticks: number; falls: number; /** Falls from this pad so far, and what the garden did about them (`Sim.helped`). */ stuck?: number; helped?: number[] }
 
+/** An Endless flight still in the air when the page was closed: which it is, how far, and what was in hand. */
+export type Flight = { seed: number; places: string[]; ways: string[]; /** Metres flown. */ m: number; berries: number; ticks: number; revives: number; /** The best before it began: what it has to pass. */ best: number }
+
 export type SaveData = {
   v: 2
   lv: Record<string, LevelRecord>
@@ -46,6 +49,10 @@ export type SaveData = {
   known: string[]
   /** 1 for a child whose shelf once said fewer nights for a friend: those numbers stay (`earnOf` in wardrobe.ts). */
   once: number
+  /** Until it ends, the flight in Endless: closed in the middle, it is gone on with. */
+  flight: Flight | null
+  /** The last few flights that have ended, by seed: a save from another device does not bring one back. */
+  ended: number[]
 }
 
 /**
@@ -57,7 +64,7 @@ export type SaveData = {
 /** Friends who have changed their name since: a child who had one flying along still has a friend there. Each comes sooner than the old one did. */
 export const RENAMED: Readonly<Record<string, string>> = { rosy: "flit", hum: "hoot", reed: "wobble", ash: "trundle", sunny: "pip", fuzz: "fold", glint: "mizzle", velvet: "whirr", jet: "curl", clover: "bristle", star: "twink" }
 
-export const emptySave = (): SaveData => ({ v: 2, lv: {}, berries: 0, best: 0, runs: 0, own: [], gifts: [], fur: "cream", hat: "sprout", glow: "honey", chests: 0, seen: 0, trail: "dust", friend: "none", nights: 0, night: { day: "", d: 0, done: false }, at: {}, tour: 0, pod: 0, known: [], once: 0 })
+export const emptySave = (): SaveData => ({ v: 2, lv: {}, berries: 0, best: 0, runs: 0, own: [], gifts: [], fur: "cream", hat: "sprout", glow: "honey", chests: 0, seen: 0, trail: "dust", friend: "none", nights: 0, night: { day: "", d: 0, done: false }, at: {}, tour: 0, pod: 0, known: [], once: 0, flight: null, ended: [] })
 
 const int = (v: unknown, max = 1e9) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0)
 const str = (v: unknown, fallback: string) => (typeof v === "string" && /^[a-z0-9-]{1,32}$/.test(v) ? v : fallback)
@@ -104,10 +111,21 @@ export function readSave(data: unknown): SaveData {
     }
   }
   save.pod = int(d["pod"], 1000)
+  save.flight = readFlight(d["flight"])
+  save.ended = Array.isArray(d["ended"]) ? d["ended"].map((x) => int(x, 1e6)).filter((x) => x > 0).slice(-ENDED) : []
   save.known = strs(d["known"], 200).map((k) => (k.startsWith("friend:") ? `friend:${RENAMED[k.slice(7)] ?? k.slice(7)}` : k))
   // The shelf is open from the first day: whoever has a save from before there was this mark may have seen the older numbers.
   save.once = "once" in d ? int(d["once"], 1) : typeof d["v"] === "number" ? 1 : 0
   return save
+}
+
+const ENDED = 8
+function readFlight(v: unknown): Flight | null {
+  if (typeof v !== "object" || v === null) return null
+  const f = v as Record<string, unknown>
+  const [seed, places] = [int(f["seed"], 1e6), strs(f["places"], 12)]
+  if (seed === 0 || places.length === 0) return null
+  return { seed, places, ways: strs(f["ways"], 12), m: int(f["m"], 1e6), berries: int(f["berries"], 1e6), ticks: int(f["ticks"], 1e8), revives: int(f["revives"], 9), best: int(f["best"], 1e7) }
 }
 
 /** Tonight's garden has three pads (`tonight.ts`). */
@@ -162,6 +180,8 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.known = [...new Set([...mine.known, ...theirs.known])]
   out.pod = Math.max(mine.pod, theirs.pod)
   out.once = Math.max(mine.once, theirs.once)
+  out.ended = [...new Set([...theirs.ended, ...mine.ended])].slice(-ENDED)
+  if (out.flight && out.ended.includes(out.flight.seed)) out.flight = null
   // A place in a level is where this child last was here; one from elsewhere only when there is none.
   out.at = { ...theirs.at, ...mine.at }
   return out
@@ -222,9 +242,10 @@ const ASIDE_EVERY = 4
  * and after every third something else that is open: tonight's garden if it
  * has not been flown today, else Endless. When every level is done: the
  * garden of the day, then by turns a level with something still to find,
- * each in its turn, and Endless.
+ * each in its turn, and Endless. A flight still in the air comes before all.
  */
 export function nextPlay(save: SaveData, day: string): Next {
+  if (save.flight) return { play: "endless" }
   const index = nextLevelIndex(save)
   const turn = save.tour
   const garden = tonightOpen(save) && (save.night.day !== day || !save.night.done)
