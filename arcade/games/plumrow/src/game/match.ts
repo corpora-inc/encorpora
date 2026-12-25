@@ -3,7 +3,7 @@
 // and no sound here; app.ts listens and shows. Time comes only from `tick`,
 // which the game loop calls, so everything stops while the host has paused.
 
-import { ANIMALS, type Animal, type AnimalId, Thinker } from "../core/animals.ts"
+import { ANIMALS, type Animal, type AnimalId, DROWSY, Thinker } from "../core/animals.ts"
 import { DROP, kindOf, moveOf, other, Position, type Side } from "../core/board.ts"
 import { Hints, type HintsData } from "../../../../parts/search/index.ts"
 import { isRight, type Puzzle, puzzlePosition, savingKeys, stubborn, wins } from "../core/puzzles.ts"
@@ -24,6 +24,7 @@ export type MatchStart = {
   readonly helped?: boolean
   readonly revived?: boolean
   readonly taken?: boolean
+  readonly kind?: boolean
   readonly boards?: Boards
   readonly hints?: HintsData
   /** For the blossom that takes no help: no ladybirds, no hint, no undo, and nothing taken back. */
@@ -58,6 +59,8 @@ export class Match {
   revived: boolean
   /** The drop that lost was taken back: once a game. */
   taken: boolean
+  /** Just taken back: a row the child can stop or finish now is shown, free, and the next answer is the gentlest the animal has. */
+  private kind = false
   private thinker: Thinker | null = null
   private thought = 0
   private hinting: Search | null = null
@@ -79,6 +82,9 @@ export class Match {
     this.revived = start.revived ?? false
     this.taken = start.taken ?? false
     this.hints = new Hints(HINTS, start.hints ?? null)
+    // Left between a drop taken back and the answer to it: both kindnesses are still to come.
+    this.kind = start.kind ?? false
+    if (this.kind && this.mine) this.hint = plain(this.pos, this.side)
   }
 
   get over(): boolean {
@@ -89,6 +95,15 @@ export class Match {
   }
   get theirs(): boolean {
     return !this.over && this.pos.turn !== this.side
+  }
+
+  /** How sleepy the animal is for its next answer. */
+  get sleepy(): number {
+    return this.kind ? DROWSY : (this.start.ease ?? 0)
+  }
+  /** The animal has answered. */
+  private answered(): void {
+    this.kind = false
   }
 
   /** The column the animal is weighing. */
@@ -122,7 +137,7 @@ export class Match {
     }
     if (!this.theirs) return null
     if (!this.thinker) {
-      this.thinker = new Thinker(this.pos, this.animal, this.start.seed, this.start.ease ?? 0)
+      this.thinker = new Thinker(this.pos, this.animal, this.start.seed, this.sleepy)
       const [base, more] = PACE[this.start.who]
       // The same pause each time would feel like a machine; one from the position is as good as chance.
       this.least = base + more * (((this.pos.hashA >>> 0) % 100) / 100)
@@ -140,6 +155,7 @@ export class Match {
     const { move } = this.thinker
     this.thinker = null
     if (!this.pos.play(move)) throw new Error("plumrow: an animal made a move that is not allowed")
+    this.answered()
     this.waited = 0
     return move
   }
@@ -187,6 +203,9 @@ export class Match {
     this.back(count)
     this.taken = true
     this.helped = true
+    this.kind = true
+    // A row to stop, or one to finish: seen at once.
+    this.hint = plain(this.pos, this.side)
     return count
   }
 
@@ -256,7 +275,15 @@ export class Match {
   resume(): Resume | null {
     if (this.over || this.pos.moves.length === 0) return null
     const { mode, who, twist, seed, ease = 0, boards = 2 } = this.start
-    return { mode, who, twist, seed, side: this.side, moves: [...this.pos.moves], helped: this.helped, revived: this.revived, ...(this.taken ? { taken: true } : {}), ...(ease > 0 ? { ease } : {}), ...(this.hints.used > 0 ? { hints: this.hints.data() } : {}), ...(this.start.bare ? { bare: true } : {}), ...(twist === "wide" || twist === "mix" ? { boards } : {}) }
+    return { mode, who, twist, seed, side: this.side, moves: [...this.pos.moves], helped: this.helped, revived: this.revived, ...(this.taken ? { taken: true } : {}), ...(this.kind ? { kind: true } : {}), ...(ease > 0 ? { ease } : {}), ...(this.hints.used > 0 ? { hints: this.hints.data() } : {}), ...(this.start.bare ? { bare: true } : {}), ...(twist === "wide" || twist === "mix" ? { boards } : {}) }
+  }
+
+  /** The animal's answer at once, with no pause: for the tools. */
+  answer(): number {
+    const move = new Thinker(this.pos, this.animal, this.start.seed, this.sleepy).finish()
+    this.pos.play(move)
+    this.answered()
+    return move
   }
 
   /** What there is to remark on, after a move by `mover`. */

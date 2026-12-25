@@ -24,9 +24,10 @@ color.
   The first four are made to be beaten: they miss things, as a person does. To
   a child who keeps losing to it, any animal grows sleepier (`eased`): the first
   four a little after each of three losses, the deeper ones from the third loss
-  to the eighth, looking less far and beginning to miss things, slants most of
-  all. None of them ever misses a plain tower more than it did, so tapping one
-  column over and over wins no more than before. One win, and it
+  to the eighth, looking less far and beginning to miss things. Towers they
+  miss a little more too, just so much that a child who keeps losing wins as
+  often as before the animals were taught to see them (`ease.test.ts`), while
+  tapping one column over and over wins no more than it did. One win, and it
   is itself again. Each speaks in its own words (a dozen lines or more for every
   moment that comes often, a line said not said again until the others have
   been, and none that counts to four where it takes five) and its own voice.
@@ -34,7 +35,8 @@ color.
   (no hint, no undo, ladybirds off).
 - **Help**: undo is free. The drop that lost a game can be taken back too, once
   a game, from its card, where it is the big button; the loss goes with it, and
-  it counts as help. Hints are three a game with two drops between them, the dots
+  it counts as help. A row the child can stop or finish now lights up by itself,
+  and the animal's next answer is its gentlest. Hints are three a game with two drops between them, the dots
   under the hand say how many are left. Where there is a row to finish or to stop,
   or a win that can be forced, a hint lights up its fruit and says nothing of the
   place; the same where only one drop will do. Else it points at a good drop
@@ -102,14 +104,16 @@ meanwhile the easiest animal, for one game hardly able to keep its eyes open (`D
 
 Something is kept back for a quiet day. A visit that has finished five things and
 found nothing new opens the next way to play, or once all are open gives a look: in
-any of the first dozen visits, and later in one of four.
+any of the first dozen visits, and later in the third quiet visit running. The
+last six looks are kept for a long career: one of them in the ninth.
 
 "Take it back" is the big button only when the turn it returns to is not already
-lost, looked at eight drops ahead (`backHelps`).
+lost, looked at eight drops ahead (`backHelps`). The careless child goes on to win
+after it one time in three, and the younger one two in five.
 
 Two simulated children who only tap Play, 50 sessions of six, eight seeds each: the
-careless one wins 48 to 52 games in a hundred, and a younger one, who sees half of
-its own rows and a third of the others', 44 to 49. Neither ever went more than
+careless one wins 47 to 54 games in a hundred, and a younger one, who sees half of
+its own rows and a third of the others', 48 to 51. Neither ever went more than
 three games without a win or a puzzle solved, and no session had neither. One who
 never sees a puzzle through wins as often, and never went more than six endings,
 puzzles left among them, without a win. `tour.test.ts` holds this.
@@ -126,12 +130,12 @@ least and so waits longest:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 3 | 2 | 2 | 7 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 18 |
 | 5 | 6 | 7 | 7 | 18 | 7 | 1 | 8 | 0 | 0 | 1 | 2 | 33 |
-| 10 | 7 | 7 | 11 | 20 | 8 | 8 | 9 | 0 | 4 | 1 | 2 | 16 |
-| 20 | 9 | 8 | 14 | 23 | 13 | 10 | 11 | 0 | 8 | 1 | 2 | 18 |
-| 50 | 9 | 8 | 20 | 24 | 20 | 17 | 15 | 0 | 19 | 9 | 2 | 25 |
-| 100 | 9 | 8 | 21 | 24 | 26 | 23 | 16 | 1 | 21 | 14 | 2 | 15 |
+| 10 | 7 | 8 | 12 | 20 | 9 | 7 | 9 | 0 | 4 | 1 | 2 | 18 |
+| 20 | 9 | 8 | 16 | 24 | 15 | 10 | 11 | 0 | 10 | 2 | 2 | 21 |
+| 50 | 9 | 8 | 20 | 24 | 21 | 19 | 12 | 0 | 20 | 9 | 2 | 20 |
+| 100 | 9 | 8 | 21 | 24 | 28 | 26 | 13 | 1 | 22 | 14 | 2 | 17 |
 
-The longest wait for something new: 14 sessions.
+The longest wait for something new: 7 sessions.
 
 Lids, puzzles and the best run are counts, and never counted as new. A test holds
 that a careless, a middle and a careful child each find something new in every

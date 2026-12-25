@@ -128,7 +128,7 @@ test("everything a child has comes through a load, field by field", () => {
   kept.solved = `101${kept.solved.slice(3)}`
   Object.assign(kept, {
     more: 4, daily: { date: "2026-12-20", streak: 3, days: 8 }, run: { at: 0, seed: 9, best: 5, runs: 2, lost: true }, lanterns: 2, games: 60, own: ["fruit-apple"], gifts: ["trellis:white"],
-    baskets: 3, since: 2, form: "wllspq", left: { n: 3, puzzles: [4, 9], day: "2026-12-19" }, early: 2, visits: 7, seen: 1, ladybirds: false, start: "them", fruit: "apple", trellis: "white", orchard: "frost",
+    baskets: 3, since: 2, form: "wllspq", left: { n: 3, puzzles: [4, 9], day: "2026-12-19" }, early: 2, visits: 7, quiet: 2, seen: 1, ladybirds: false, start: "them", fruit: "apple", trellis: "white", orchard: "frost",
     resume: { mode: "game", who: "mumble", twist: "wide", seed: 3, side: 1, moves: [4], helped: true, revived: true, taken: true, ease: 4, hints: { used: 2, since: 1 }, bare: true, boards: 2 },
     held: { mode: "run", who: "nodkin", twist: "classic", seed: 9, side: 0, moves: [3, 3], helped: false, revived: false },
   } satisfies Partial<SaveData>)
@@ -137,4 +137,14 @@ test("everything a child has comes through a load, field by field", () => {
   const read = readSave(JSON.parse(JSON.stringify(kept)))
   assert.deepEqual(read, kept)
   assert.deepEqual(takeUp(emptySave(), read), kept)
+})
+
+test("a look given on one device ends the run of quiet visits on both", () => {
+  const [here, there] = [emptySave(), emptySave()]
+  here.visits = there.visits = 21
+  here.quiet = 3
+  there.gifts = ["trellis:white"]
+  for (const m of [mergeSaves(here, there), mergeSaves(there, here)]) assert.deepEqual([m.quiet, m.gifts], [0, ["trellis:white"]])
+  here.visits = 22
+  assert.equal(mergeSaves(there, here).quiet, 3, "the later visit knows best")
 })
