@@ -64,7 +64,7 @@ For AMP/AHA mathematics, the app's adaptive mixed practice is the primary produc
 A product sold at a premium price must feel premium in every interaction. These are hard rules, enforced by review and by browser tests:
 
 1. **No layout shift, ever.** No jumping content on state change, async load, redirect, error or validation. Reserve space, overlay transient messages, keep skeletons the same size as the content, and never flash unstyled pages during auth redirects.
-2. **No buttons that are guaranteed to fail.** If an action can't succeed in the current state, don't offer it. Show the next step that will succeed instead (e.g. "Get started" leads into the flow that makes it possible), never a button that returns 403.
+2. **No buttons that are guaranteed to fail.** If an action can't succeed in the current state, don't offer it. Show the next step that will succeed instead (e.g. "Get started" leads into the flow that makes it possible), never a button that returns 403. A question offered as a button is one that the model behind it answers.
 3. **One error pattern.** Errors appear inline next to their cause, or in a fixed-position toast that overlays content without moving it. Messages say what happened and what to do. Never show a generic "could not be completed" banner. Every error is also logged.
 4. **Premium inputs.** No raw native selects or bare form controls. Use designed controls: segmented and stepper pickers, large touch targets (44 px or more), clear focus and selection states, consistent sizes, and labels that never wrap mid-word.
 5. **Real routes.** Every screen has a URL. Back and forward work, refresh restores the screen, and links can be shared. No hidden single-URL state machines.
@@ -73,7 +73,20 @@ A product sold at a premium price must feel premium in every interaction. These 
 8. **Pixel-level finish.** Nothing overlaps, truncates or wraps awkwardly at 320/390/768/1280 px, in light or dark. Spacing, type scale and radii come from shared tokens.
 9. **Verified in a real browser** at those widths for every UI change. Screenshots are attached to the PR, and tests assert the above (no horizontal overflow, no layout shift on state changes).
 
-**The shared parts.** The app shell, composer, sheet, dialog, toast and inline error, button, text field and stepper come from [`ui/parts`](ui/parts/README.md). A product does not build its own. A new kind of part is added there, with a demo page and its checks, and a fault found on a device becomes a rule in [`ui/check`](ui/check/README.md), so every product gets the fix. A product's CI runs the conformance check against its own screens: `node ui/check/bin/check.ts <screens.json> --url <where it runs>`.
+**The shared parts: take one, do not make one.** [`ui/README.md`](ui/README.md) lists the patterns and the part for each: the screen, rows, buttons, fields, settings, dialogs, sheets, messages, empty places, icons, type. If none fits, extend [`ui/parts`](ui/parts/README.md), with a demo page, so every product gets it. `node ui/own/own.mjs` says what your change makes by hand where the house has a part, and which part to take; it runs on every pull request ([`ui/own`](ui/own/README.md)). A fault found on a device becomes a rule in [`ui/check`](ui/check/README.md), and a product's CI runs that check against its own screens: `node ui/check/bin/check.ts <screens.json> --url <where it runs>`.
+
+**How a screen should read.** Guidance, from what the founder keeps finding:
+
+- What the person came for has the screen. Bars are thin and give way; the page scrolls over its whole width. A tablet or a desktop is laid out for its size, not a stretched phone.
+- Say it once, and leave out what nobody asked: a line over the title that repeats the place, a heading over the only thing there, how the thing is made, which server answered, what a button is about to do. That a model wrote something stays in view, in a few words; so do words that carry law or safety. The rest is behind them.
+- A chat fills the screen; it is never a box on a page, and what was asked stays still while the answer comes.
+- One thing opens over a page at a time. What an answer rests on opens beside it or in its place, not in a sheet on a sheet.
+- All of a row can be pressed, not only its words. One look for loading, the size of what comes. Few type sizes, all from the tokens. An emoji or a typed symbol is not an icon.
+- Structure is felt before it is seen: space before a line, a line before a box, never a box in a box. No coloured edge down one side, no glow, no decoration standing in for a heading.
+- A badge is for the exception. A figure is shown when somebody would act on it.
+- One name for one thing in the bar, the heading and the button. A button names its action, or is an icon with a name.
+- Our own product is not called early, beta or a prototype.
+- Taking one habit away invites the next. Look at the whole screen after.
 
 ## Workspace, licenses and provenance
 
