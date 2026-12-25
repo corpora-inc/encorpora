@@ -1,0 +1,60 @@
+{
+  "product": "corpora.inc",
+  "screens": [
+    {
+      "name": "home",
+      "path": "/",
+      "ready": "main h1"
+    },
+    {
+      "name": "amp",
+      "path": "/amp/",
+      "ready": "main h1"
+    },
+    {
+      "name": "apps",
+      "path": "/apps/",
+      "ready": "main h1"
+    },
+    {
+      "name": "corpan",
+      "path": "/corpan/",
+      "ready": "main h1"
+    },
+    {
+      "name": "lessons",
+      "path": "/lessons/",
+      "ready": "main h1"
+    },
+    {
+      "name": "workbooks",
+      "path": "/workbooks/",
+      "ready": "main h1"
+    },
+    {
+      "name": "esa",
+      "path": "/esa/",
+      "ready": "main h1"
+    },
+    {
+      "name": "plans",
+      "path": "/plans/",
+      "ready": "main h1"
+    },
+    {
+      "name": "schools",
+      "path": "/schools/",
+      "ready": "main h1"
+    },
+    {
+      "name": "support",
+      "path": "/support/",
+      "ready": "main h1"
+    },
+    {
+      "name": "try",
+      "path": "/try/",
+      "ready": "main h1"
+    }
+  ]
+}
