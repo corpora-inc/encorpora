@@ -6,7 +6,7 @@ import { test } from "node:test"
 
 import pools from "./deals.json" with { type: "json" }
 import { Game, KEEP_MOVES } from "./game.ts"
-import { GROWS, Help, leavesOf, movable, Rounds, STRETCH } from "./help.ts"
+import { Help, LEAF, leavesOf, movable, NEW, Rounds, STRETCH, TRIED } from "./help.ts"
 import { Mind } from "./mind.ts"
 import { simpleStep } from "./players.ts"
 import { Rng } from "./rng.ts"
@@ -22,7 +22,9 @@ const begin = (v: (typeof VARIANTS)[number]["id"], mood: "gentle" | "kind", i: n
   const mind = new Mind()
   mind.start(game)
   think(mind)
-  return { game, mind, help: new Help() }
+  const help = new Help()
+  help.start(game)
+  return { game, mind, help }
 }
 
 test("the first press lights the cards that can be moved and says nothing of which; the second leads until something new comes, and takes a leaf", () => {
@@ -67,10 +69,69 @@ test("a leaf grows back for new things a child brings about alone, not for what 
       mind.follow(game, m)
       help.moved(game)
       if (game.far > far) fresh++
-      if (fresh === GROWS) break
+      if (fresh === LEAF / NEW) break
     }
     assert.equal(game.shown, alone ? 1 : 2)
   }
+})
+
+test("the paw's own move, taken back and made again and again, grows nothing", () => {
+  const { game, mind, help } = begin("classic", "gentle", 0)
+  help.ask(game, mind)
+  const a = help.ask(game, mind)
+  assert.equal(a.kind, "show")
+  if (a.kind !== "show") return
+  game.play(a.move)
+  help.moved(game)
+  const { shown } = game
+  for (let i = 0; i < 40; i++) {
+    game.undo()
+    game.play(a.move)
+    help.moved(game)
+  }
+  assert.equal(game.shown, shown)
+})
+
+test("a leaf grows back for trying, too, when nothing new comes of it; but not for turning the pile, nor for the same table again", () => {
+  const pile = begin("classic", "gentle", 0)
+  pile.game.shown = 2
+  for (let i = 0; i < 40; i++) {
+    pile.game.play(DRAW)
+    pile.help.moved(pile.game)
+  }
+  assert.deepEqual([pile.game.shown, pile.game.grown], [2, 0])
+  const { game, help } = begin("burrows", "gentle", 0)
+  game.shown = 2
+  const lay = (m: number) => {
+    game.far = 1e9
+    assert.ok(game.play(m))
+    help.moved(game)
+  }
+  const moves = () => legalMoves(game.state).filter((m) => game.can(m))
+  const first = moves()[0] as number
+  for (let i = 0; i < 30; i++) {
+    lay(first)
+    game.undo()
+  }
+  assert.deepEqual([game.shown, game.grown], [2, TRIED])
+  // Left, and taken up again with a card laid: neither the opening table nor the one it was left at is new.
+  lay(first)
+  help.start(game)
+  const { grown } = game
+  game.undo()
+  lay(first)
+  assert.equal(game.grown, grown)
+  const rng = new Rng(3)
+  let tries = 0
+  while (game.shown === 2 && tries < 100) {
+    lay(rng.pick(moves()))
+    tries++
+  }
+  assert.equal(game.shown, 1)
+  assert.ok(tries >= LEAF / TRIED - 1, `${tries} tries`)
+  // And half a leaf from a save of before is half a leaf still.
+  const old = { ...game.toData(), g: 1 }
+  assert.equal(Game.from(JSON.parse(JSON.stringify(old)))?.grown, NEW)
 })
 
 test("a card that is lit can be moved, and is not the only one it could be: poor moves are lit as well as good", () => {

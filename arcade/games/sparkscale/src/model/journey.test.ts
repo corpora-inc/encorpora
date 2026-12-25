@@ -9,7 +9,7 @@ import { test } from "node:test"
 import { LIVE_SAVES } from "./live-saves.ts"
 import { simulate } from "./players.ts"
 import { emptySave, readSave, type SaveData, writeSave } from "./save.ts"
-import { buy, HELP_AFTER, move, moveChoices, moveReady, newState, purchases, rates, type State, startSession, tick } from "./state.ts"
+import { buy, HELP_AFTER, metSpecies, move, moveChoices, moveReady, newHelp, newState, purchases, rates, roomCount, setNest, type State, startSession, tick } from "./state.ts"
 
 /** The longest any mountain may be for a middling child, minutes. */
 const LONGEST = 25
@@ -67,6 +67,31 @@ test("a new child's first twelve mountains: none over twenty-five minutes, and t
   }
 })
 
+/** The nests as a child fills them who wants only what makes everything pay more; and one who then follows the stars in the picker. */
+function fill(s: State, stars: boolean): void {
+  const rooms = roomCount(s)
+  const met = metSpecies(s)
+  const rows = met.filter((sp) => sp.perk.kind === "all").slice(0, rooms)
+  for (let room = 0; room < rooms; room++) if ((s.nests[room] ?? "") !== (rows[room]?.id ?? "")) setNest(s, room, rows[room]?.id ?? "")
+  if (!stars) return
+  for (let room = rows.length; room < rooms; room++) {
+    const sp = met.find((x) => newHelp(s, x))
+    if (sp) setNest(s, room, sp.id)
+  }
+}
+
+test("friends all of one kind: with the stars followed a mountain is as short as any child's, and without them it still ends", () => {
+  for (const from of [14, 24, 41]) {
+    const go = (stars: boolean) => simulate("middle", { from: readSave(structuredClone(LIVE_SAVES[from])).state, sessions: 60, moves: 5, nests: (s) => fill(s, stars) }).minutesOn.slice(1)
+    const following = go(true)
+    const alone = go(false)
+    if (process.env["TABLE"]) console.log(`from ${from}: following the stars ${said(following)}; one kind only ${said(alone)}`)
+    assert.ok(mean(following) <= 25, said(following))
+    assert.ok(mean(alone) <= 34, said(alone))
+    for (const m of alone) assert.ok(m.minutes <= 40, said(alone))
+  }
+})
+
 test("no wall for any child: the careless one is never forty minutes on a mountain", () => {
   const { minutesOn } = simulate("careless", { sessions: 120, moves: 30 })
   assert.equal(minutesOn.length, 30)
@@ -74,8 +99,8 @@ test("no wall for any child: the careless one is never forty minutes on a mounta
 })
 
 /** Ten visits of a child who buys only one sort of thing. The goals met. */
-function onlyBuys(wants: (kind: string, station: number, s: State) => boolean): number {
-  const s: State = newState(6)
+function onlyBuys(wants: (kind: string, station: number, s: State) => boolean, seed: number): number {
+  const s: State = newState(seed)
   for (let visit = 0; visit < 10; visit++) {
     startSession(s)
     for (let t = 0; t < 480; t += 2) {
@@ -89,10 +114,14 @@ function onlyBuys(wants: (kind: string, station: number, s: State) => boolean): 
 }
 
 test("a goal a child never does is never in the way: whoever does one thing only still meets goals at every visit", () => {
-  const pool = onlyBuys((kind, station) => station === 0 && (kind === "level" || kind === "otter"))
-  const levels = onlyBuys((kind, station, s) => kind === "level" || (kind === "otter" && station === 0 && s.run.ot[0] === 0))
-  if (process.env["TABLE"]) console.log(`only the pool ${pool}, only levels ${levels}`)
-  // Under the rules before, where every visit began with new goals: 9 and 3.
-  assert.ok(pool >= 9, `only the pool: ${pool} goals in ten visits`)
-  assert.ok(levels >= 9, `only levels: ${levels} goals in ten visits`)
+  // Which goals come is by chance, and one child's count moves by three or four with it: so two dozen children, together and each.
+  const seeds = Array.from({ length: 24 }, (_, i) => i + 1)
+  const avg = (all: readonly number[]) => all.reduce((a, b) => a + b, 0) / all.length
+  const each = (wants: Parameters<typeof onlyBuys>[0]) => seeds.map((seed) => onlyBuys(wants, seed))
+  const pool = each((kind, station) => station === 0 && (kind === "level" || kind === "otter"))
+  const levels = each((kind, station, s) => kind === "level" || (kind === "otter" && station === 0 && s.run.ot[0] === 0))
+  if (process.env["TABLE"]) console.log(`only the pool ${avg(pool).toFixed(1)}, only levels ${avg(levels).toFixed(1)}`)
+  // Before a smooth line paid more (8e0467eb4): 12.0 and at least 10; 7.6 and at least 5.
+  assert.ok(avg(pool) >= 12 && Math.min(...pool) >= 10, `only the pool: ${pool.join(" ")} goals in ten visits`)
+  assert.ok(avg(levels) >= 8 && Math.min(...levels) >= 5, `only levels: ${levels.join(" ")} goals in ten visits`)
 })

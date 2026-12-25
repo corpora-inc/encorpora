@@ -7,7 +7,7 @@ import { book, bookAdd, bookCount as inBook, bookHas as metInBook, choice, defin
 import { type Errand, firstErrands, nextErrand, type Open, readErrand } from "./core/errands.ts"
 import { FRIENDS, friendById, YARDS, type YardId } from "./core/friends.ts"
 import { type GameData, readGame } from "./core/game.ts"
-import { GENTLE, type Gentle, HILLS, LANTERNS, NEAR_WORLDS, PER_WORLD } from "./core/hills.ts"
+import { GENTLE, type Gentle, type Hill, hillAt, HILLS, LANTERNS, NEAR_WORLDS, PER_WORLD, setupFor } from "./core/hills.ts"
 import { emptyGarden, PLACES, THINGS } from "./core/garden.ts"
 import type { MindData } from "./core/mind.ts"
 import { FOLK, type SetId, SETS, sizeOf } from "./core/pictures.ts"
@@ -51,6 +51,22 @@ function readRef(v: unknown): Ref | null {
   }
   return null
 }
+/**
+ * A page still open from before hills were marked `GENTLE` stores the save
+ * without that mark, and the hill would be dealt with other doors. The game
+ * says it too (`said`), and that such a page leaves alone; failing that, as
+ * many doors as only the gentle hill has. A mark no one here knows (`other`)
+ * is not guessed at.
+ */
+function marked(ref: Ref, game: GameData, other: boolean): Ref {
+  if (ref.mode !== "hill" || ref.gentle !== undefined || other) return ref
+  const hill = hillAt(ref.index, ref.moon) as Hill
+  const doors = game.at.length
+  const gentle = game.gentle === GENTLE || (game.gentle === undefined && doors !== hill.setup.cells && doors === setupFor(hill, ref.seed, GENTLE).cells)
+  return gentle ? { ...ref, gentle: GENTLE } : ref
+}
+/** The game of a hill marked `GENTLE` says so as well: whenever it is kept, and whenever it is read. */
+const said = (resume: Resume): Resume => (resume.ref.mode === "hill" && resume.ref.gentle === GENTLE ? { ...resume, game: { ...resume.game, gentle: GENTLE } } : resume)
 const games = kept<Resume>({
   max: KEPT,
   same: (a, b) => sameGame(a.ref, b.ref),
@@ -58,14 +74,16 @@ const games = kept<Resume>({
     const r = readObject(v)
     const ref = readRef(r?.["ref"])
     const game = readGame(r?.["game"])
-    return ref && game ? { ref, game, mind: readObject(r?.["mind"]) as unknown as MindData | null } : null
+    if (!ref || !game) return null
+    const mark = readObject(r?.["ref"])?.["gentle"]
+    return said({ ref: marked(ref, game, mark !== undefined && mark !== true && mark !== GENTLE), game, mind: readObject(r?.["mind"]) as unknown as MindData | null })
   },
 })
 export const keptGame = (s: SaveData, like: Ref): Resume | null => s.kept.find((k) => sameGame(k.ref, like)) ?? null
 /** What to go on with: the newest, but never another day's hill. */
 export const newestGame = (s: SaveData, day = today()): Resume | null => s.kept.find((k) => k.ref.mode !== "daily" || k.ref.date === day) ?? null
 export function keepGame(s: SaveData, resume: Resume): void {
-  s.kept = games.put(s.kept, resume)
+  s.kept = games.put(s.kept, said(resume))
 }
 export function forgetGame(s: SaveData, ref: Ref): void {
   s.kept = s.kept.filter((k) => !sameGame(k.ref, ref))

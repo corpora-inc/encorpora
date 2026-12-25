@@ -36,6 +36,7 @@ export function start(v: VariantId, mood: "gentle" | "kind", seeds: readonly num
     const game = new Game({ variant: v, mood, seed: seeds[(seed - 1) % seeds.length] as number })
     const mind = new Mind()
     const help = new Help()
+    help.start(game)
     const rounds = new Rounds()
     rounds.start(game.state)
     const luck = new Rng(seed * 7919)

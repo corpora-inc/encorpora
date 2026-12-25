@@ -193,11 +193,11 @@ pennant on the title.
 |---|---|---|---|
 | 31 | Gobbo's duel | 67 | Snoot's duel |
 | 34 | Giants | 70 | Big Wob's golden tower |
-| 37 | Fizz's duel | 73 | Quick bops |
+| 37 | Fizz's duel | 73 | Speedy bopping |
 | 40 | Third layouts | 76 | Full house: all seven rivals |
 | 43 | Boppo's duel | 79 | Jelly storm |
-| 46 | Moon day: everything flies further | 82 | Gold shower: three big golds |
-| 49 | Clank's duel | 85 | Gold rain |
+| 46 | Moon day: everything flies further | 82 | Three big golds |
+| 49 | Clank's duel | 85 | Falling gold |
 | 52 | The Jam Cup | 88 | Big Wob's duel |
 | 55 | Zigzag's duel | 91 | Tiny day |
 | 58 | Slippery day | 94 | Two twists at once |

@@ -427,7 +427,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         )
       } else if (what === "lanterns") {
         hud.score.setAttribute("aria-label", `${g.lanterns} lanterns lit`)
-        hud.score.replaceChildren(...Array.from({ length: LANTERNS }, (_, i) => (i < (g.lanterns as number) ? ic("lantern", 24) : paleLantern(24))))
+        hud.score.replaceChildren(...Array.from({ length: LANTERNS }, (_, i) => (i < (g.lanterns as number) ? ic("lantern", 44) : paleLantern(44))))
       } else {
         hud.score.setAttribute("aria-label", `${daisiesFor(g.setup, g.slips)} daisies`)
         hud.score.replaceChildren(...petals(g))

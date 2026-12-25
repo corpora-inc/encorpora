@@ -6,10 +6,11 @@ import { test } from "node:test"
 
 import { Conductor } from "../../../../parts/music/conductor.ts"
 import { SCORE } from "../../../../parts/music/scores/sparkscale.ts"
+import { REACTIONS } from "./reactions.ts"
 import { type Act, type Band, type Doing, type Light, type Mood, moodOf, Sound } from "./sound.ts"
 
 const MOODS: readonly Mood[] = ["title", "calm", "busy", "rush", "festival", "geysers", "nests", "garden", "shelf", "problem", "win", "rest"]
-const ACTS: readonly Act[] = ["splash", "wash", "buy", "open", "leave", "burst", "visitor", "greet", "goal", "sparkle", "firework", "wish", "scrub", "part", "wake", "crate", "card", "press", "short", "move", "right", "wrong", "rest"]
+const ACTS: readonly Act[] = [...REACTIONS, "splash", "wash", "buy", "open", "leave", "burst", "visitor", "greet", "goal", "sparkle", "firework", "wish", "scrub", "part", "wake", "crate", "card", "press", "short", "move", "right", "wrong", "rest"]
 
 function listening() {
   const said: string[] = []
@@ -52,6 +53,15 @@ test("every act is heard, and none of the hand's sounds is the same three times 
     if (heard[0]?.name.startsWith("cue")) continue
     for (let i = 2; i < 9; i++) assert.ok(!(heard[i]?.degree === heard[i - 1]?.degree && heard[i]?.degree === heard[i - 2]?.degree), act)
   }
+})
+
+test("each way of taking a splash has a sound of its own", () => {
+  const { sound, heard } = listening()
+  for (const what of REACTIONS) sound.act(what, 0.4, 0)
+  assert.equal(new Set(heard.map((h) => h.name)).size, REACTIONS.length)
+  // Not one phrase under sixteen names.
+  const sounds = SCORE.sounds as Record<string, { phrase: string; voice: string; octave?: number }>
+  assert.equal(new Set(REACTIONS.map((what) => JSON.stringify([sounds[what]?.phrase, sounds[what]?.voice, sounds[what]?.octave ?? 0]))).size, REACTIONS.length)
 })
 
 test("a new look rings out over the purchase", () => {
