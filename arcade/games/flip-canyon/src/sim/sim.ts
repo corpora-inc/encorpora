@@ -74,6 +74,8 @@ const HARD_LANDING = 0.22
 const NEARLY = 1.2
 /** Gas let go for less than this (ticks) still drives, on the ground: a small thumb that lifts and presses again keeps its speed. The brake ends it at once. */
 const ROLL_ON = 0.6 * TICK_HZ
+/** Slower than this (m/s) with gas up, a boost pad does not send the buggy off. */
+const AT_REST = 2
 /** How hard the nose turns toward the flight path when nobody leans (1/s per radian). */
 const AIM = 2.2
 
@@ -1288,6 +1290,8 @@ function judge(sim: Sim, input: Input): void {
   // that gas does.
   sim.braking = (input & BACK) !== 0 && sim.wheelAir === 0 ? sim.braking + 1 : 0
   if (sim.padBoost > 0) sim.padBoost -= 1
+  // A buggy at rest on a pad (set back at a flag beside one) waits for the child.
+  if (sim.gasUp >= ROLL_ON && Math.abs(ch.vx) < AT_REST) sim.onBoostPad = false
   if (sim.onBoostPad) sim.padBoost = Math.round(TICK_HZ * 0.7)
   if (sim.braking > BRAKE_TICKS && sim.boost > sim.padBoost) sim.boost = Math.max(sim.padBoost, sim.boost - 5)
   sim.slowing = sim.braking > BRAKE_TICKS && ch.vy < 0.5 && !sim.groundSurface.includes(SURFACE.ice) && !track.features.some((f) => f.x > ch.x - 8 && f.x < ch.x + OPEN_ROAD)
