@@ -436,6 +436,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     if (rush) rushFill.style.width = `${Math.min(100, (s.run.rush / 15) * 100)}%`
     const g = ribbonGoal()
     setText(goalText1, g.text)
+    toggle(goalText1.parentElement as HTMLElement, "long", g.text.length > 18)
     updateGoalIcon()
     setText(goalCount, g.count)
     goalFill.style.width = `${Math.round(Math.min(1, g.have / Math.max(1e-9, g.need)) * 100)}%`
@@ -761,7 +762,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
           const waiting = rt.slowest === i && s2.run.lv.filter((x) => x > 0).length > 1 && rt.smooth < SMOOTH_ENOUGH
           if (wait.hidden === waiting) wait.hidden = !waiting
           // Nobody held up: the dragons tip, and the card says how much.
-          const flowing = !waiting && rt.smooth >= 1.4
+          const flowing = rt.smooth >= SMOOTH_ENOUGH
           setText(flows, `Smooth line ×${(Math.floor(rt.smooth * 10) / 10).toFixed(1).replace(".0", "")}`)
           if (flows.hidden === flowing) flows.hidden = !flowing
         }
@@ -1474,7 +1475,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const s = st()
     const top = Math.max(s.life.earned, s.run.pearls)
     const here = stepOf(top)
-    // The round the springs are in: K, M, B, T and the eight words, then the words again with a "+".
+    // The round the springs are in: K, M, B, T and the eight words, then the words again with a star more.
     const round = here < 13 ? 0 : Math.floor((here - 5) / 8)
     const first = round === 0 ? 1 : 5 + round * 8
     const steps: number[] = []

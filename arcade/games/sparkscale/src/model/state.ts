@@ -346,8 +346,8 @@ export type Rates = {
  * flow + slowest² / flow, and that never falls as either grows.
  */
 export const SMOOTH_PAY = 1
-/** From here on nobody is said to wait. */
-export const SMOOTH_ENOUGH = 1.75
+/** From here on the line is said to be smooth; under it, that the dragons wait, and where. */
+export const SMOOTH_ENOUGH = 1.5
 export function smoothPay(caps: readonly number[], flow: number): number {
   const open = caps.filter((c) => c > 0)
   if (open.length < 2 || flow <= 0) return 1
@@ -473,7 +473,9 @@ export function tick(s: State, dt: number, input: TickInput = {}, rt: Rates = ra
   const now = rt.flow * (r.rush > 0 ? RUSH_MULT : 1) * (1 + hurryBonus(m) * r.hurry)
   const bathDragons = rt.flow > 0 ? now * dt : dragons
   // The splash lifts the line's speed; a rush brings more dragons.
-  earn(s, bathDragons * rt.perDragon * rt.smooth)
+  // The garden's pools pay beside the line, as the number on the screen says (`incomeNow`).
+  const beside = rt.baths > rt.pools ? rt.baths / (rt.baths - rt.pools) : 1
+  earn(s, bathDragons * rt.perDragon * rt.smooth * beside)
   countVisits(s, bathDragons, events)
   r.hurry = Math.max(0, r.hurry - HURRY_FALL * dt)
   r.rush = Math.max(0, r.rush - dt)

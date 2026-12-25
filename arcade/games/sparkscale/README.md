@@ -136,19 +136,19 @@ mountains):
 
 | Ten visits, 24 games | Wins | Progress | Rewards | Moves | Never ended |
 | --- | --- | --- | --- | --- | --- |
-| tapper | 0% | 45% | 4.72 | 1916.17 | 0% |
-| key-holder | 0% | 26% | 2.75 | 1239.58 | 0% |
-| sweeper | 0% | 48% | 5.14 | 1943.67 | 0% |
+| tapper | 0% | 46% | 4.81 | 1941.42 | 0% |
+| key-holder | 0% | 26% | 2.75 | 1241.83 | 0% |
+| sweeper | 0% | 49% | 5.2 | 1951.83 | 0% |
 | always the cheapest | 0% | 26% | 2.64 | 1009.17 | 0% |
-| always the dearest | 0% | 21% | 2.26 | 965.75 | 0% |
-| hint-taker | 0% | 44% | 4.63 | 1891.92 | 0% |
-| careless | 0% | 64% | 6.66 | 2281.96 | 0% |
-| careful | 0% | 88% | 9.29 | 2351.42 | 0% |
+| always the dearest | 0% | 21% | 2.26 | 965.54 | 0% |
+| hint-taker | 0% | 46% | 4.82 | 1925.58 | 0% |
+| careless | 0% | 64% | 6.7 | 2293.42 | 0% |
+| careful | 0% | 89% | 9.36 | 2351.33 | 0% |
 
 The fastest hands there are, a purchase a second and three taps, with nothing
-looked at, make 6.3 where a child who thinks two times in three, with the same
-friends and charms, makes 7.2; with their own friends the gap to a child who always
-thinks is 6.7 to 9.2.
+looked at, make 6.5 where a child who thinks two times in three, with the same
+friends and charms, makes 7.1; with their own friends the gap to a child who always
+thinks is 6.6 to 9.2.
 
 Levels past the twenty-fifth climb steeply. A full purse buys in bundles of 5,
 10 or 25, so what is short is pearls and never taps.
@@ -159,13 +159,13 @@ A hundred visits of a middling child, through the real save
 | Visit | Mountain | New so far | New since the last mark | Everything on sale affordable |
 |---|---|---|---|---|
 | 1 | 1 | 25 | 25 | 0% of the time |
-| 5 | 5 | 75 | 50 | 2% of the time |
-| 10 | 8 | 105 | 30 | 3% of the time |
-| 20 | 12 | 134 | 29 | 1% of the time |
-| 50 | 26 | 200 | 66 | 1% of the time |
-| 100 | 47 | 225 | 25 | 1% of the time |
+| 5 | 5 | 75 | 50 | 1% of the time |
+| 10 | 8 | 105 | 30 | 4% of the time |
+| 20 | 12 | 134 | 29 | 0% of the time |
+| 50 | 27 | 202 | 68 | 1% of the time |
+| 100 | 48 | 228 | 26 | 1% of the time |
 
-Longest wait for something new: 2 visits, after visit 46.
+Longest wait for something new: 2 visits, after visit 54.
 
 "New" is a place, a kind, a sparkle, a postcard, a look, decor, a part of the
 Sleeper or a picture in the stars. A mountain seen before in another light is
@@ -176,8 +176,8 @@ not counted.
 `src/model/numbers.ts` writes every number in three digits at most and then
 a name a child can say and put in order, each a thousand times the last:
 1.23K, 45.6M, 7.8B, 9T, then 3.4 Pond, Lake, Sea, Ocean, World, Sun, Galaxy,
-Universe, and round again with a "+": 1 Pond+ is a thousand Universes, then
-Pond++. The book's Sizes page shows the round the springs are in. Numbers
+Universe, and round again with a star and which round it is: 1 Pond ★1 is a
+thousand Universes, then Pond ★2. More stars is more, whatever the word. The book's Sizes page shows the round the springs are in. Numbers
 are rounded down, so a price never looks smaller than it is. Nothing is ever
 shown in scientific notation, which `numbers.test.ts` proves past 10^120.
 

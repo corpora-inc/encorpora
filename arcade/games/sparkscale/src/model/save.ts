@@ -180,12 +180,12 @@ export function writeSave(save: SaveData, now: number): SaveData {
   return copy
 }
 
-/** How far along a save is: mountains first, then pearls ever earned. */
-export const progress = (save: SaveData): number => save.state.mountain * 1e300 + Math.min(1e299, save.state.life.earned)
+/** Whether `a` is further along than `b`: mountains first, then pearls ever earned. Two numbers, not one sum: a sum would lose the pearls in its rounding. */
+export const further = (a: SaveData, b: SaveData): boolean => (a.state.mountain !== b.state.mountain ? a.state.mountain > b.state.mountain : a.state.life.earned > b.state.life.earned)
 
 /** Two saves of one child (another device saved first): the further place, with both collections. */
 export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
-  const lead = progress(theirs) > progress(mine) ? theirs : mine
+  const lead = further(theirs, mine) ? theirs : mine
   const out: SaveData = JSON.parse(JSON.stringify(lead)) as SaveData
   const a = mine.state
   const b = theirs.state

@@ -9,7 +9,7 @@ import { COMMONS, commonsAt, friendship, guestsOf, SPECIES, type Species, sparkl
 import { GEYSERS, STATIONS } from "../model/economy.ts"
 import { short } from "../model/numbers.ts"
 import { SCRUBS, SLEEPER_AT, starsUp } from "../model/places.ts"
-import { awake, loosePart, type Rates, type State } from "../model/state.ts"
+import { awake, loosePart, type Rates, SMOOTH_ENOUGH, type State } from "../model/state.ts"
 import { found, nextWing, roofSeats, WINGS } from "../model/wings.ts"
 import { paintBalloon, paintCrateBox } from "./crate.ts"
 import { Deal, type Exit, EXITS, MANNERS, type Reaction, REACTION_SECONDS, reactionPose, REACTIONS, SPLASHES } from "./reactions.ts"
@@ -1346,7 +1346,7 @@ export class Scene {
     g.quadraticCurveTo(px, py, out.x, out.y + S * 0.05)
     g.stroke()
     // The line runs smoothly: water-lights run along the path with it, more the smoother.
-    if (input.rates.smooth >= 1.4) {
+    if (input.rates.smooth >= SMOOTH_ENOUGH) {
       g.strokeStyle = withAlpha("#fff0a8", 0.25 + 0.5 * Math.min(1, input.rates.smooth - 1))
       g.lineWidth = Math.max(2, S * 0.045)
       g.setLineDash([0.1, S * 0.2])

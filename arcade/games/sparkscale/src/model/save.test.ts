@@ -168,6 +168,19 @@ test("two devices' saves merge to the further place with both collections", () =
   assert.equal(m.t, 99)
 })
 
+test("of two devices on one mountain the one that has earned more leads, however far the mountain", () => {
+  for (const mountain of [0, 1, 40]) {
+    const [stale, played] = [emptySave(1), emptySave(1)]
+    stale.state.mountain = played.state.mountain = mountain
+    stale.state.life.earned = 1e6
+    played.state.life.earned = 1.01e6
+    stale.state.run.lv[0] = 10
+    played.state.run.lv[0] = 50
+    assert.equal(mergeSaves(stale, played).state.run.lv[0], 50, `mountain ${mountain}`)
+    assert.equal(mergeSaves(played, stale).state.run.lv[0], 50, `mountain ${mountain}`)
+  }
+})
+
 test("golden scales are never lost: a place saved on any of the first sixty mountains pays the same when it is opened again", () => {
   const save = emptySave(3)
   let s = save.state

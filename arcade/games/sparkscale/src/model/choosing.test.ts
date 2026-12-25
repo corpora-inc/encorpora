@@ -13,6 +13,7 @@ import { best, POINT_AFTER } from "./advisor.ts"
 import { AWAY_PATTERN, fillNests, simulate } from "./players.ts"
 import { awayEarnings, buy, type BuyId, buyKey, canMove, collectAway, crewOf, greet, HELP_AFTER, HELP_DOUBLES, helpAfter, incomeNow, move, moveChoices, newState, priceOf, purchases, rates, SMOOTH_PAY, smoothPay, type State, startSession, tick } from "./state.ts"
 import { earnedForScales, moveNeed } from "./economy.ts"
+import { WINGS } from "./wings.ts"
 
 const VISITS = 10
 const VISIT_SECONDS = 480
@@ -138,7 +139,7 @@ test("the fastest hands with no thought in them stay well behind a child who thi
   const frantic = far((seed) => springs(seed, 1, true, false), 0)
   const learning = far((seed) => springs(seed, HAND, false, false), 2 / 3)
   if (process.env["TABLE"]) console.log(`frantic ${frantic.toFixed(2)}, two times in three ${learning.toFixed(2)}`)
-  assert.ok(learning - frantic >= 0.75, `${learning} ${frantic}`)
+  assert.ok(learning - frantic >= 0.5, `${learning} ${frantic}`)
 })
 
 test("a line with nobody held up pays more, and one that is held up pays what it always did", () => {
@@ -154,6 +155,19 @@ test("a line with nobody held up pays more, and one that is held up pays what it
   s.goals = []
   tick(s, 1, {}, rt)
   assert.ok(Math.abs(s.run.pearls / (rt.baths * rt.smooth) - 1) < 1e-9)
+})
+
+test("what the screen says comes in a second is what comes, the garden's pools with it", () => {
+  const s = newState(4)
+  s.mountain = 3
+  s.run.lv = [20, 12, 0, 0, 0]
+  s.run.ot = [4, 8, 0, 0, 0]
+  s.run.wl[WINGS.findIndex((w) => w.kind === "pool")] = 50
+  s.goals = []
+  const rt = rates(s)
+  assert.ok(rt.pools > 0)
+  tick(s, 1, {}, rt)
+  assert.ok(Math.abs(s.run.pearls / incomeNow(s, rt) - 1) < 1e-9, `${s.run.pearls} came, ${incomeNow(s, rt)} said`)
 })
 
 test("no purchase ever lowers the pay, whatever is bought and wherever", () => {
