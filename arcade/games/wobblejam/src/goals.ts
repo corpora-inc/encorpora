@@ -69,15 +69,15 @@ export function goalText(g: Goal, arena: ArenaId): string {
     case "carry":
       return `Carry ${g.n}`
     case "bonks":
-      return `Bonk ${g.n} times`
+      return `Bop ${g.n} times`
     case "pins":
       return g.n === 1 ? "Pin a tower" : `Pin ${g.n} towers`
     case "golds":
       return g.n === 1 ? "Grab a gold jelly" : `Grab ${g.n} golds`
     case "snatch":
-      return `Snatch ${g.n} jellies`
+      return `Nab ${g.n} jellies`
     case "rival":
-      return `Bonk ${g.target ? RIVALS[g.target as Exclude<CastId, "you">].name : "a rival"}`
+      return `Bop ${g.target ? RIVALS[g.target as Exclude<CastId, "you">].name : "a rival"}`
     case "topple":
       return "Topple the leader"
     case "top3":
@@ -85,13 +85,13 @@ export function goalText(g: Goal, arena: ArenaId): string {
     case "win":
       return "Win the round"
     case "splash":
-      return ARENAS[arena].edge === "cloud" ? "Bonk one off" : "Splash a rival"
+      return ARENAS[arena].edge === "cloud" ? "Bop a rival off" : "Splash a rival"
     case "dry":
       return ARENAS[arena].edge === "cloud" ? "Stay on the clouds" : "Stay dry"
     case "lead":
       return "Hold the lead"
     case "wob":
-      return g.n === 1 ? "Bonk Big Wob" : `Bonk Big Wob ${g.n} times`
+      return g.n === 1 ? "Bop Big Wob" : `Bop Big Wob ${g.n} times`
     case "star":
       return "Catch the big gold"
     case "rush":
