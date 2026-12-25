@@ -72,6 +72,82 @@ test("connect says ready with the arcade contract and returns a client holding t
   assert.equal(arcade.over, false)
 })
 
+/** A stylesheet's link, as an engine has it when a game's script runs. `rules` is what reading them gives. */
+class Link extends EventTarget {
+  readonly href = "https://amp.example/api/arcade/test-game/0/assets/index.css"
+  readonly crossOrigin: string | null
+  sheet: { readonly cssRules: { readonly length: number } } | null = null
+  constructor(rules: number | "refused" | "waiting", crossOrigin: string | null = "") {
+    super()
+    this.crossOrigin = crossOrigin
+    if (rules !== "waiting") this.arrive(rules)
+  }
+  arrive(rules: number | "refused") {
+    this.sheet = {
+      get cssRules() {
+        if (rules === "refused") throw new Error("SecurityError")
+        return { length: rules }
+      },
+    }
+  }
+}
+
+/** Connects a game whose document has these stylesheets, to a host that never answers: what matters is whether it said ready. */
+function styled(t: Context, links: readonly Link[]) {
+  const said: unknown[] = []
+  const window = Object.assign(new EventTarget(), { parent: { postMessage: (data: unknown) => said.push(data) } })
+  const root = { ownerDocument: null as unknown, replaceChildren: (..._drawn: unknown[]) => {} }
+  const node = () => ({ style: {}, setAttribute() {}, append() {} })
+  root.ownerDocument = { createElement: node }
+  Object.assign(globalThis, { window, document: { readyState: "interactive", querySelectorAll: () => links } })
+  t.after(() => {
+    delete (globalThis as { window?: unknown }).window
+    delete (globalThis as { document?: unknown }).document
+  })
+  return { said, window, connecting: connect(root as unknown as HTMLElement, { timeoutMs: 50 }) }
+}
+
+test("a game whose stylesheet did not load never says ready, and says why", async (t) => {
+  const errors = t.mock.method(console, "error", () => {})
+  // A 404 leaves an empty sheet; a dropped connection leaves one that refuses to be read.
+  for (const rules of [0, "refused"] as const) {
+    const { said, connecting } = styled(t, [new Link(12), new Link(rules)])
+    assert.equal(await connecting, null)
+    assert.deepEqual(said, [], `${rules}`)
+    assert.match(String(errors.mock.calls.at(-1)?.arguments[0]), /assets\/index\.css did not load; the game cannot start/)
+  }
+})
+
+test("a stylesheet still on its way is waited for: then ready, or not", async (t) => {
+  t.mock.method(console, "error", () => {})
+  for (const [event, rules, ready] of [["load", 12, 1], ["error", 0, 0]] as const) {
+    const link = new Link("waiting")
+    const { said, connecting } = styled(t, [link])
+    await settled()
+    assert.deepEqual(said, [], "ready was said before the stylesheet came")
+    link.arrive(rules)
+    link.dispatchEvent(new Event(event))
+    await settled()
+    assert.equal(said.length, ready, event)
+    await connecting
+  }
+  // An engine that keeps no sheet for a failed one, its error already past: the document's own load ends the wait.
+  const { said, window, connecting } = styled(t, [new Link("waiting")])
+  await settled()
+  window.dispatchEvent(new Event("load"))
+  assert.equal(await connecting, null)
+  assert.deepEqual(said, [])
+})
+
+test("a game that is styled, has no stylesheet, or has one it may not read, says ready", async (t) => {
+  t.mock.method(console, "error", () => {})
+  for (const links of [[new Link(12)], [], [new Link("refused", null)]]) {
+    const { said, connecting } = styled(t, links)
+    await connecting
+    assert.equal(said.length, 1)
+  }
+})
+
 test("a frame that throws is logged and the loop goes on; one that always throws does not flood the console", async (t) => {
   const { arcade } = await framed(t)
   const errors = t.mock.method(console, "error", () => {})

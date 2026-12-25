@@ -28,7 +28,7 @@
  *   they cover are out of reach. So is every other ask this script meets.
  * - A game opens while a release rolls out: from an address no server has,
  *   from one some answer 404 for, and with its document there and its script
- *   not; nothing moves, no free play is spent, and one that never answers
+ *   or its stylesheet not; nothing moves, no free play is spent, and one that never answers
  *   says so, stops asking, and starts from "Try again".
  * - A student's device is offered no way in.
  *
@@ -439,6 +439,28 @@ try {
     );
     await plays(script);
     await script.context.close();
+    // A game with no stylesheet runs, and cannot be seen: it has not started
+    // (arcade/kit/src/guest.ts).
+    let bare = 0;
+    const styles = await visit("its stylesheet on the other server", (page) =>
+      page.route(new RegExp(`${files.source}.*\\.css$`), async (route) => {
+        if (bare === 2) return route.continue();
+        bare++;
+        assert.equal(await page.locator("[data-phase=playing]").count(), 0, "play never begins on a bare page");
+        await route.fulfill(gone);
+      }),
+    );
+    await playing(styles.page);
+    assert.equal(bare, 2, `${styles.label}: framed again until its stylesheet came`);
+    assert.ok(
+      await styles.page.frameLocator("[data-game-page] iframe").locator("body").evaluate(() =>
+        [...document.styleSheets].some((sheet) => sheet.cssRules.length > 0),
+      ),
+      `${styles.label}: the game in play is styled`,
+    );
+    assert.ok((await used(styles.page)) < 1.5, `${styles.label}: the wait is not play`);
+    await plays(styles);
+    await styles.context.close();
 
     const never = await visit("no server has it", (page) => page.route(files, (route) => route.fulfill(gone)));
     const { page, label } = never;
