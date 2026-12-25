@@ -11,6 +11,10 @@
  *    --ui-scrollbar   the width a scrollbar takes from what it scrolls, in px: 0 where it is drawn over it (a phone, a tablet)
  *    data-ui-low      there while the layout is lower than 24rem and no keyboard made it so: most often a window enlarged to 400%, where nothing is held
  *
+ *    data-ui-side     there while a phone is held on its side with no keyboard up: as low as such a window, and no enlarged one. The screen holds as it
+ *                     does upright, and what stands at its foot gives up what it can. A Galaxy S26 on its side leaves 747 by 241; let go there, the
+ *                     field of a long talk was 13,000 px down the page
+ *
  *  The whole height is measured on a part fixed to the top and the bottom of the glass, which follows a phone's moving bars exactly as the layout does.
  *  `innerHeight` and `clientHeight` do not: in Chrome on Android they disagree with what is seen while the bars move and when the keyboard opens, and a
  *  part stood on them comes loose from the bottom edge or goes under the keys. Each change is measured again shortly after, because a phone tells of its
@@ -64,7 +68,10 @@ export function watchViewport(): () => void {
     const shortened = !up && low && field && navigator.maxTouchPoints > 0 && most - high > 120;
     if (up || shortened) page.dataset["uiKeys"] = view.height < 560 ? "low" : "";
     else delete page.dataset["uiKeys"];
-    page.toggleAttribute("data-ui-low", low && !up && !shortened);
+    // A finger is what it is used with, and it is wider than any window at 400%: a phone on its side.
+    const side = low && !up && !shortened && wide > 520 && wide > high && matchMedia("(pointer: coarse)").matches;
+    page.toggleAttribute("data-ui-side", side);
+    page.toggleAttribute("data-ui-low", low && !up && !shortened && !side);
   };
   let later: ReturnType<typeof setTimeout>[] = [];
   const changed = () => {
@@ -91,5 +98,6 @@ export function watchViewport(): () => void {
     for (const name of ["--ui-view", "--ui-view-top", "--ui-keyboard", "--ui-scrollbar"]) page.style.removeProperty(name);
     delete page.dataset["uiKeys"];
     page.removeAttribute("data-ui-low");
+    page.removeAttribute("data-ui-side");
   };
 }

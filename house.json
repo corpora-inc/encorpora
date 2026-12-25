@@ -1,0 +1,32 @@
+{
+  "products": {
+    "AMP": ["amp"],
+    "Arcade": ["arcade"],
+    "Corpán": ["corpan/corpan-app", "corpan/packs"],
+    "Dynawalla": ["dynawalla"],
+    "corpora.inc": ["corpora-site", "web"],
+    "AHA": ["aha"],
+    "Homeschool Offline": ["homeschool-offline"]
+  },
+  "not": {
+    "ui": "the parts themselves",
+    "amp/src/house-ui": "the parts, copied (npm run vendor in ui/parts)",
+    "amp/film": "films, not screens",
+    "amp/src/content": "the drawings in a problem",
+    "amp/src/email": "mail: a mail program reads no tokens",
+    "amp/src/publishing": "paper",
+    "amp/src/workbook": "paper",
+    "amp/src/reports": "paper",
+    "amp/src/schools": "paper",
+    "amp/src/funding-purchase": "paper",
+    "amp/src/funding": "paper",
+    "arcade/games": "a game's own world",
+    "arcade/check": "the arcade's own check",
+    "arcade/devhost": "a page for who builds a game",
+    "dynawalla/games": "a game's own world",
+    "corpan/packs/beatlounge": "an instrument's own surface",
+    "books": "paper",
+    "math-acceleration-college-algebra-clep": "paper",
+    "third-grade-homeschool": "paper"
+  }
+}

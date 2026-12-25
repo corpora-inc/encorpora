@@ -7,11 +7,13 @@ import React, { renderToStaticMarkup } from "./react.js";
 import type { SiteConfig } from "./config.js";
 import { Page, RedirectPage, routesFor, title } from "./pages.js";
 import { externalLinks, redirects } from "./navigation.js";
+import { markLoneLinks } from "./lone-links.js";
 import { build as bundle } from "esbuild";
 import { product } from "./product.js";
 import { apps } from "./apps.js";
 import { writeIcons } from "./icons.js";
 import { parseTokens, renderCard } from "./social-card.js";
+const standing = (page: Parameters<typeof renderToStaticMarkup>[0]) => markLoneLinks(renderToStaticMarkup(page));
 export async function buildSite(config: SiteConfig, output: string = "dist") {
   const routes = routesFor(config);
   // A checkout without LFS must fail before publishing pointer text as a PDF.
@@ -64,7 +66,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
     await writeFile(
       `${dir}index.html`,
       "<!doctype html>" +
-        externalLinks(renderToStaticMarkup(
+        externalLinks(standing(
           <Page
             route={route}
             config={config}
@@ -73,7 +75,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
         ), config.siteUrl),
     );
   }
-  await writeFile(`${output}/404.html`, "<!doctype html>" + externalLinks(renderToStaticMarkup(<Page route="/404/" config={config} />), config.siteUrl));
+  await writeFile(`${output}/404.html`, "<!doctype html>" + externalLinks(standing(<Page route="/404/" config={config} />), config.siteUrl));
   for (const [previous, destination] of Object.entries(redirects)) {
     if (!routes.includes(destination) || routes.includes(previous)) throw new Error(`Invalid page redirect: ${previous}`);
     await mkdir(`${output}${previous}`, { recursive: true });

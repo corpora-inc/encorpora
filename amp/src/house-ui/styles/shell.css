@@ -18,6 +18,8 @@
    is at the most, --ui-gutter-left and --ui-gutter-right the least room beside it, all three set by the product on the screen. A scrollbar that
    takes width takes it from the padding (--ui-scrollbar, from viewport.ts), so the words and what stands in the bar keep one line. A product
    that writes `padding` on one of the three writes `padding-block`. What stands beside the column is a sibling of the fit-col. */
+/* Never higher than the layout (100% of a fixed part): Chrome on Android, coming back from a full screen, said 100dvh was 856 px on a page of 744
+   while its address bar slid in, and what stands at the foot was off the glass. */
 /* The screen is a row with its column in it, unless the product's own class says otherwise (:where weighs nothing). */
 :where([data-ui~="fit"]) { display: flex; }
 :where([data-ui~="fit-col"]) { flex: 1; min-width: 0; }
@@ -27,7 +29,7 @@
 }
 :where(:root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit-col"] > [data-ui~="fit-scroll"]) { padding-right: max(0px, max(var(--ui-gutter-right, 0px), (100% - var(--ui-measure, 100%)) / 2) - var(--ui-scrollbar, 0px)); }
 :root[data-ui-fit]:not([data-ui-low]), :root[data-ui-fit]:not([data-ui-low]) body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-:root[data-ui-fit]:not([data-ui-low]) [data-ui~="shell"] { position: fixed; left: 0; right: 0; top: var(--ui-view-top, 0px); height: var(--ui-view, 100dvh); display: flex; flex-direction: column; }
+:root[data-ui-fit]:not([data-ui-low]) [data-ui~="shell"] { position: fixed; left: 0; right: 0; top: var(--ui-view-top, 0px); height: min(var(--ui-view, 100dvh), 100%); display: flex; flex-direction: column; }
 :root[data-ui-fit]:not([data-ui-low]) [data-ui~="shell"] > :not([data-ui~="fit"]) { flex: none; }
 :root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit"] { flex: 1; min-height: 0; }
 :root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit-col"] { display: flex; flex-direction: column; min-height: 0; }

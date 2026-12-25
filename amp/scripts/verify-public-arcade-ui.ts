@@ -47,6 +47,7 @@ import { secureChromium } from "../browser-security.mjs";
 import { startShellFixture } from "./app-shell-fixture";
 import { resetRecord, settle, shellRecord } from "./app-shell-probe";
 import { publicArcadeSite } from "./lib/public-arcade-site";
+import { onlyNamed } from "./lib/only";
 import { timeLimit } from "./lib/time-limit";
 import { arcadePages, avatarPage, publicGames } from "../src/public-arcade/catalog";
 import { SHELF_PATH } from "../src/public-arcade/contracts";
@@ -73,7 +74,7 @@ const argument = (key: string) => {
 const shots = argument("shots") ?? "artifacts/public-arcade";
 const only = argument("only")?.split(",");
 /** Whether this part of the check is run. */
-const wants = (part: string) => !only || only.includes(part);
+const wants = onlyNamed(argument("only"), ["pages", "games", "release", "bar", "upright", "ladder", "leads", "student"]);
 await mkdir(shots, { recursive: true });
 const shelfDir = resolve(argument("shelf") ?? "artifacts/arcade-shelf");
 if (!existsSync(`${shelfDir}/shelf.json`))

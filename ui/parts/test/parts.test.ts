@@ -138,6 +138,21 @@ test("a browser's own bar, told late and never corrected, moves nothing: the num
   assert.equal(await foot(1147), 1147, "the strip over the page is stood on");
 }));
 
+test("a phone on its side is no enlarged window: the foot stays on the edge", { timeout: 60_000 }, async () => {
+  // A Galaxy S26 Ultra in Chrome, turned: 747 by 241.
+  const phone = await browser.newContext({ viewport: { width: 747, height: 241 }, hasTouch: true, isMobile: true });
+  const p = await phone.newPage();
+  try {
+    await p.goto(`${served.url}/shell.html`);
+    await p.locator(`${TALK} .msg`).first().waitFor();
+    await p.waitForTimeout(300);
+    const at = await p.evaluate((foot) => ({ side: document.documentElement.hasAttribute("data-ui-side"), low: document.documentElement.hasAttribute("data-ui-low"), foot: Math.round((document.querySelector(foot) as Element).getBoundingClientRect().bottom) }), FOOT);
+    assert.deepEqual(at, { side: true, low: false, foot: 241 });
+  } finally {
+    await phone.close();
+  }
+});
+
 for (const [width, height] of SIZES) {
   test(`the shell and the composer: only the talk scrolls, the foot keeps to the bottom edge and stands on a keyboard, at ${width} by ${height}`, { timeout: 120_000 }, () => onPage(width, height, async (p) => {
     const edge = () => p.evaluate(([talkAt, footAt]) => {

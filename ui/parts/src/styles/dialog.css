@@ -17,9 +17,9 @@
 [data-ui~="dialog-foot"] { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ui-space-2); }
 /* A keyboard that leaves little to see (a phone, most of all on its side), or a window enlarged to 400%: the frame gives up its margins and the
    dialog scrolls whole, so its field and its buttons can each be brought into sight. */
-:root[data-ui-keys="low"] [data-ui~="dialog-frame"], :root[data-ui-low] [data-ui~="dialog-frame"] { padding: var(--ui-space-1); }
-:root[data-ui-keys="low"] [data-ui~="dialog"], :root[data-ui-low] [data-ui~="dialog"] { display: block; overflow-y: auto; overscroll-behavior: contain; }
-:root[data-ui-keys="low"] [data-ui~="dialog-body"], :root[data-ui-low] [data-ui~="dialog-body"] { overflow: visible; }
+:root[data-ui-keys="low"] [data-ui~="dialog-frame"], :root:is([data-ui-low], [data-ui-side]) [data-ui~="dialog-frame"] { padding: var(--ui-space-1); }
+:root[data-ui-keys="low"] [data-ui~="dialog"], :root:is([data-ui-low], [data-ui-side]) [data-ui~="dialog"] { display: block; overflow-y: auto; overscroll-behavior: contain; }
+:root[data-ui-keys="low"] [data-ui~="dialog-body"], :root:is([data-ui-low], [data-ui-side]) [data-ui~="dialog-body"] { overflow: visible; }
 
 :where([data-ui~="dialog"]) { padding: var(--ui-space-4); gap: var(--ui-space-3); border: 1px solid var(--ui-line); border-radius: var(--ui-radius-panel); background: var(--ui-raised); color: var(--ui-ink); box-shadow: var(--ui-shade); }
 :where([data-ui~="dialog-title"]) { font-size: var(--ui-text-title); line-height: 1.2; }
