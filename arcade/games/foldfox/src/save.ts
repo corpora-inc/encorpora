@@ -133,7 +133,13 @@ const names = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter
 
 /** Prizes had, and those a newer game gave that this page does not know: they are kept, so that a page left open takes nothing from a child. */
 const NAME = /^[a-z]{2,12}:[a-z0-9-]{1,24}$/
-const owned = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((k): k is string => typeof k === "string" && NAME.test(k)))].slice(0, 200) : [])
+const STRANGERS = 60
+function owned(v: unknown): string[] {
+  if (!Array.isArray(v)) return []
+  let strangers = 0
+  // Every prize this page knows, in their order; and of the others no more than a newer game could mean.
+  return [...new Set(v.filter((k): k is string => typeof k === "string" && NAME.test(k)))].filter((k) => PRIZE_KEYS.has(k) || ++strangers <= STRANGERS)
+}
 
 /** Whatever came back from the host, as a save: unknown fields dropped, numbers clamped. */
 export function readSave(data: unknown): SaveData {
@@ -252,6 +258,8 @@ export function joinSaves(base: SaveData, mine: SaveData, theirs: SaveData): Sav
   const lead = mine.done - base.done > theirs.done - base.done && mine.done > theirs.done ? mine : theirs
   const both = mergeSaves(theirs, mine)
   for (const k of ["stars", "runs", "quiet", "still", "pals", "total", "folds", "planes", "done"] as const) both[k] = Math.max(0, theirs[k] + mine[k] - base[k])
+  // The wait for a surprise begins again with each thing new: once it has, on either, there is nothing to add up. The longer wait stands.
+  if ([mine, theirs].some((s) => s.quiet < base.quiet || s.still < base.still || s.got.some((k) => !base.got.includes(k)))) for (const k of ["quiet", "still"] as const) both[k] = Math.max(mine[k], theirs[k])
   both.heads = Math.max(0, Math.min(MAX_HEADS, theirs.heads + mine.heads - base.heads))
   for (const k of ["typ", "ease", "from"] as const) both[k] = lead[k]
   both.missions = lead.missions.map((m) => ({ ...m }))

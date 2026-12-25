@@ -836,3 +836,9 @@ test("a surprise comes when five runs have brought nothing new, however short, a
   assert.deepEqual(quiet(), ["papers:aurora"])
   assert.deepEqual([seam.save.quiet, seam.save.still], [0, 0])
 })
+
+test("an animal from a newer game does not change the paper on the runner", async () => {
+  const { seam } = await ready({ wallet: false, problems: false })
+  Object.assign(seam.save, { chose: 0, tell: [], got: ["papers:sky", "animals:from-tomorrow"] })
+  assert.equal(seam.look().paper, "sky")
+})
