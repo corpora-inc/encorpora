@@ -1128,6 +1128,9 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 .command-prose {
   padding-bottom: 60px;
 }
+.section.command-prose h2 {
+  font-size: 1.25rem;
+}
 .price-list {
   width: 100%;
   margin-top: 35px;
@@ -1161,6 +1164,21 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 .price-list td:last-child {
   padding-right: 0;
   color: var(--ink-2);
+}
+.price-list.quoted-list td:last-child {
+  width: auto;
+  font-family: inherit;
+  font-size: inherit;
+}
+.section-heading + .command-steps,
+.section-heading + .command-options {
+  margin-top: 40px;
+}
+.command-options {
+  max-width: 780px;
+}
+.command-options > li {
+  grid-template-columns: 1fr;
 }
 .price-examples {
   max-width: 780px;

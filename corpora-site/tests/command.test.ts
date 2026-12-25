@@ -35,8 +35,8 @@ test("every figure on the Command page comes from the configured list", () => {
   for (const shown of [
     "$2 per source page",
     "$9 per source page",
-    "standard setup and your first courses, built once from up to 100 pages of your own material and 800 pages of public material",
-    "$10,000: 200 learners, one year, your first 100 pages built into courses.",
+    "standard setup and your first modules, built once from up to 100 pages of your own material and 800 pages of public material",
+    "$10,000: 200 learners, one year, your first 100 pages built into modules.",
     "$50 for each of the first 2,000 learners",
     "$40 for each of the next 3,000",
     "$20 for each learner beyond 5,000",
@@ -53,9 +53,11 @@ test("every figure on the Command page comes from the configured list", () => {
     "named on the",
     "2027 list prices",
     "February 2027",
-    "No agency has reviewed or endorsed these courses",
+    "No agency has reviewed or endorsed these modules",
     "Working today:",
     "a price list, not a contract",
+    "databases, learning-system libraries and APIs",
+    "hosting and a hosted model",
   ])
     assert.ok(html.includes(shown), shown);
   // A year at the minimum, and only the pages beyond those the first year includes:
@@ -73,9 +75,11 @@ test("every figure on the Command page comes from the configured list", () => {
       !html.includes("per site") &&
       !html.includes("minimum, which covers up to 200 learners."),
   );
-  // One set of nouns: courses and knowledge items.
+  // One set of nouns: modules and knowledge items.
   const words = html.replace(/<[^>]+>/g, " ");
-  assert.ok(!/\bmodules?\b/i.test(words) && !/\bideas?\b/i.test(words));
+  assert.ok(!/\bcourses?\b/i.test(words) && !/\bideas?\b/i.test(words));
+  // Plain nouns: a model, a tutor, a search by words.
+  assert.ok(!/\b(AI|RAG|semantic|by meaning)\b/i.test(words));
   assert.ok(!/(?<!knowledge )\bitems\b/i.test(words));
   // A purchasing limit is named only when the list carries one and both orders fall under it.
   assert.ok(!html.includes("contracting office"));
@@ -118,9 +122,9 @@ test("every figure on the Command page comes from the configured list", () => {
   );
   assert.ok(
     none.includes("The first year also includes standard setup.") &&
-      !none.includes("first courses") &&
+      !none.includes("first modules") &&
       none.includes("$10,000: 200 learners, one year.") &&
-      !none.includes("built into courses"),
+      !none.includes("built into modules"),
   );
   // With public pages alone, the first order's line names their kind.
   const publicOnly = renderToStaticMarkup(
@@ -134,7 +138,7 @@ test("every figure on the Command page comes from the configured list", () => {
   );
   assert.ok(
     publicOnly.includes(
-      "$10,000: 200 learners, one year, your first 800 pages of public material built into courses.",
+      "$10,000: 200 learners, one year, your first 800 pages of public material built into modules.",
     ),
   );
   assert.ok(html.includes("mailto:support@example.test"));
