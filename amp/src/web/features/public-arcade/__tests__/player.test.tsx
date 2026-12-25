@@ -107,6 +107,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -334,6 +335,7 @@ test("a game slow to say it is ready is not taken away once it has", async () =>
   await play(5);
   expect(phase()).toBe("playing");
   expect(frames).toHaveLength(1);
+  expect(console.warn, "and nothing is logged of it").not.toHaveBeenCalled();
 });
 
 test("a game that never answers: a few tries, then Try again, which starts afresh", async () => {

@@ -37,7 +37,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 
 | Name | What it does |
 |---|---|
-| `connect(root)` | Handshake with the host. The client, or `null` after drawing "This game can't start here." |
+| `connect(root)` | Handshake with the host. The client, or `null` after drawing "This game can't start here." A game whose stylesheet did not load never says it is ready (a build's stylesheet always has a rule in it: one with none is taken for a 404). |
 | `arcade.game` | The manifest id the host started. |
 | `arcade.settings` | `sound`, `reducedMotion`, `scheme` (light, dark), `locale`, `safeArea` insets, `hostClock` (the host's bar shows the time left: draw no clock of your own), `stress` and `pilot` (below). Also applied to the document: `--arcade-safe-top/right/bottom/left`, `data-arcade-scheme`, `data-arcade-motion`, `lang`, `color-scheme`. |
 | `arcade.on("settings")` | Settings changed. |
@@ -270,6 +270,8 @@ inputs:
    (the frame's origin is opaque, so its module scripts are cross-origin).
    Nothing else on that path.
 2. **Mount** with `mountGame` (sandbox `allow-scripts` only, `allow=""`, no referrer).
+   A frame that loads and does not connect has no game in it: its page, script
+   or stylesheet did not come. Mount it again, a few times, then say so.
 3. **Start the session** with: the parsed manifest; settings, safe-area insets
    included (measured from the host's own chrome and the device), and
    `hostClock: true` when the host's bar shows the time left; the
