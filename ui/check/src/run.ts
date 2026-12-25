@@ -5,7 +5,7 @@
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import type { Browser, BrowserContext, CDPSession, Page, Route } from "playwright";
-import { BROWSER_BARS, FIELD_TEXT, FULL_FIELDS, GLIDE_FRAMES, HELD_BACK, LINE_ROOM, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, sizeNamed, SLACK, TARGET } from "./rules.ts";
+import { BROWSER_BARS, EVERY_SIZE, FIELD_TEXT, FULL_FIELDS, GLIDE_FRAMES, HELD_BACK, LINE_ROOM, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, sizeNamed, SLACK, TARGET } from "./rules.ts";
 import type { Advisory, Excuse, Known, Overlay, Product, Screen, Step } from "./screens.ts";
 
 const PROBE = fileURLToPath(new URL("./page.js", import.meta.url));
@@ -75,6 +75,7 @@ interface Probe {
   bars(extra: string[]): { what: string; held: boolean; off: number; x: number; y: number; typing: boolean; under: string }[];
   scrollAll(where: "start" | "middle" | "end"): void;
   pageScrolls(): number;
+  edges(extra: string[]): { what: string; fault: string }[];
   glide(extra: string[], frames: number): boolean;
   glided(): Glided[] | null;
   scrollWatch(root: string | null): void;
@@ -384,6 +385,11 @@ class Judge {
     await this.settle(300); // what the scroll set off is over before anything else is measured
   }
 
+  private async edges(when: string): Promise<void> {
+    if (!this.wants("scroll-edge")) return;
+    for (const f of await this.page.evaluate((extra) => __ui.edges(extra), this.screen.bars ?? [])) this.add("scroll-edge", when, f.what, f.fault);
+  }
+
   private async drag(x: number, y: number, by: number): Promise<void> {
     await drag(this.page, this.cdp, this.size.touch ? this.finger : "wheel", x, y, by);
   }
@@ -509,6 +515,7 @@ class Judge {
         await this.shift(`entering the state "${state.name}"`, state.moves);
         await this.still(when);
         await this.bars(when, false);
+        await this.edges(when);
         await this.stay(when);
       } catch (error) {
         this.add("loads", when, state.name, firstLine(error));
@@ -640,6 +647,7 @@ class Judge {
     if (!(await this.load())) return;
     await this.shift("while loading", undefined);
     await this.still("as loaded");
+    await this.edges("as loaded");
     await this.stay("as loaded");
     await this.sweep();
     await this.keyboard();
@@ -717,7 +725,8 @@ export async function check(product: Product, options: Options): Promise<Report>
   const work: { screen: Screen; size: Size }[] = [];
   for (const screen of product.screens) {
     if (options.screens && !options.screens.includes(screen.name)) continue;
-    for (const size of SIZES) {
+    // The sixteen; the held ones only where the screen names them.
+    for (const size of screen.sizes ? EVERY_SIZE : SIZES) {
       if (screen.sizes && !screen.sizes.includes(size.name)) continue;
       if (options.sizes && !options.sizes.includes(size.name)) continue;
       work.push({ screen, size });
