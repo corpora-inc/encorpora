@@ -242,7 +242,7 @@ jobs:
           set_output amp_film '^(amp/(film/|src/|package(-lock)?\.json$|tsconfig\.json$))'
           set_output amp_native '^(amp/mobile/|amp/src/web/(auth|native-session|native-runtime|NativeGate|NativePreview|learning-transport|BookReader|main)\.|amp/src/server/(app|auth)\.|amp/scripts/verify-native-session\.)'
           # The static site imports AMP analytics, figures, content, audit and theme at build time.
-          set_output corpora_site '^(corpora-site/|web/io/(data/apps\.json|public/logos/)|amp/(browser-security\.mjs|scripts/(install-browser\.mjs|configure-browser-sandbox\.sh))$|amp/(books/|src/(analytics|math|content|curriculum|books|policy|publishing)/|src/web/([^/]*Figure|MathText)\.tsx$|src/web/ui/tokens\.css$|src/server/trials\.ts$|package(-lock)?\.json$|tsconfig\.json$))'
+          set_output corpora_site '^(corpora-site/|ui/check/src/|web/io/(data/apps\.json|public/logos/)|amp/(browser-security\.mjs|scripts/(install-browser\.mjs|configure-browser-sandbox\.sh))$|amp/(books/|src/(analytics|math|content|curriculum|books|policy|publishing)/|src/web/([^/]*Figure|MathText)\.tsx$|src/web/ui/tokens\.css$|src/server/trials\.ts$|package(-lock)?\.json$|tsconfig\.json$))'
           set_output aha_app '^(amp/(browser-security\.mjs|scripts/(install-browser\.mjs|configure-browser-sandbox\.sh))$|aha/|homeschool-offline/app/src-tauri/plugins/tauri-plugin-ios-share/)'
           set_output ci_scripts '^(\.github/scripts/|\.github/workflows/[^/]+\.ya?ml$|amp/scripts/(test-suite\.mjs|release-status\.sh)$)'
           # `uni check` reads manifests, licenses, provenance, READMEs, and source files for the
@@ -3181,6 +3181,9 @@ jobs:
       - run: bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium && node ../amp/scripts/install-browser.mjs --configure-linux-sandbox
         working-directory: corpora-site
       - run: npm test && npm run tsc && npm run build && npm run test:ui
+        working-directory: corpora-site
+      # The house's interface rules over the site's own pages (ui/README.md).
+      - run: npm run test:house -- --shots artifacts
         working-directory: corpora-site
       - uses: actions/upload-artifact@v4
         if: always()
