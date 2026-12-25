@@ -442,6 +442,13 @@ async function releasePass(page: Page, name: string) {
     "Arcade",
   ]);
   assert.equal((await openSession())?.active, false, `${name}: uncharged`);
+  // Giving up is logged, once: the one error this pass is meant to cause.
+  const logged = `${name}: [arcade] ${id} did not start`;
+  assert.deepEqual(
+    errors.filter((error) => error === logged),
+    [logged],
+  );
+  errors.splice(errors.indexOf(logged), 1);
   await page.unroute(files);
   await failed.getByRole("button", { name: "Try again" }).click();
   await running(page, `${name} tried again`);
