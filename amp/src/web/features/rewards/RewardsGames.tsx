@@ -237,7 +237,16 @@ export function RewardsGames({
         </Dialog>
       )}
       {trying && (
-        <trying.Try game={trying.game} onClose={() => setTrying(null)} />
+        <trying.Try
+          game={trying.game}
+          read={() =>
+            client.fetchQuery({
+              ...rewardGameOptions(session, classId, trying.game.manifest.id),
+              staleTime: 0,
+            })
+          }
+          onClose={() => setTrying(null)}
+        />
       )}
     </section>
   );

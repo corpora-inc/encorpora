@@ -14,14 +14,27 @@ import {
   type PublicShelf,
 } from "../public-arcade/contracts";
 import { count } from "../public-arcade/count";
-import { GamePlayer } from "./features/public-arcade/GamePlayer";
+import { GamePlayer, type PlayedGame } from "./features/public-arcade/GamePlayer";
 import "./ui/scrim.css";
 import "./ui/loading.css";
 
-async function shelf(): Promise<PublicShelf> {
-  const response = await fetch(SHELF_PATH, { credentials: "omit" });
+/** `fresh`: from the server, past the minute a browser may keep it. */
+async function shelf(fresh = false): Promise<PublicShelf> {
+  const response = await fetch(SHELF_PATH, {
+    credentials: "omit",
+    cache: fresh ? "reload" : "default",
+  });
   if (!response.ok) throw new Error(`${SHELF_PATH} answered ${response.status}`);
   return (await response.json()) as PublicShelf;
+}
+
+function onShelf({ games }: PublicShelf, id: string): PlayedGame {
+  for (const { manifest, entry } of games) {
+    const parsed = parseManifest(manifest);
+    if (parsed.ok && parsed.manifest.id === id)
+      return { manifest: parsed.manifest, entry };
+  }
+  throw new Error(`${id} is not on the shelf`);
 }
 
 /** Opens a game, or the avatar maker, over the page. Resolves once it is
@@ -34,7 +47,8 @@ export async function openPlayer(
   picture: string,
   onBroken: (error: unknown) => void,
 ): Promise<void> {
-  const { games, earns } = await shelf();
+  const found = await shelf();
+  const { earns } = found;
   const close = () => history.back();
   let view: ReactNode;
   if (id === AVATAR_MAKER) {
@@ -42,14 +56,10 @@ export async function openPlayer(
     count({ page: AVATAR_MAKER, what: "started" });
     view = <AvatarMaker earns={earns} onClose={close} />;
   } else {
-    const found = games
-      .map(({ manifest, entry }) => ({ parsed: parseManifest(manifest), entry }))
-      .find(({ parsed }) => parsed.ok && parsed.manifest.id === id);
-    if (!found?.parsed.ok) throw new Error(`${id} is not on the shelf`);
     view = (
       <GamePlayer
-        manifest={found.parsed.manifest}
-        entry={found.entry}
+        game={onShelf(found, id)}
+        read={async () => onShelf(await shelf(true), id)}
         picture={picture}
         earns={earns}
         onClose={close}

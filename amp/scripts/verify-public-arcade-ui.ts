@@ -26,12 +26,16 @@
  *   nothing they are in is turned, their lines run left to right, every way
  *   on is whole on the screen and under a finger, and the bar and the game
  *   they cover are out of reach. So is every other ask this script meets.
+ * - A game opens while a release rolls out: from an address no server has,
+ *   from one some answer 404 for, and with its document there and its script
+ *   not; nothing moves, no free play is spent, and one that never answers
+ *   says so, stops asking, and starts from "Try again".
  * - A student's device is offered no way in.
  *
  * `--shots <dir>` (default artifacts/public-arcade); `--shelf <dir>` names a
  * shelf already built (default artifacts/arcade-shelf, built when missing);
  * `--port` moves the web server; `--only upright` (or `pages`, `games`,
- * `bar`, `ladder`, `leads`, `student`, several with commas) narrows the run.
+ * `release`, `bar`, `ladder`, `leads`, `student`, several with commas) narrows the run.
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -384,6 +388,83 @@ try {
     await context.close();
   }
   if (wants("games")) console.log("ok every game");
+
+  // ─── While a release rolls out ─────────────────────────────────────────────
+  // Two servers side by side, each with its own build (features/games/start.tsx).
+  for (const [width, height] of wants("release") ? ([[390, 844], [1440, 900]] as const) : []) {
+    const id = "foldfox";
+    const gone = { status: 404, contentType: "text/plain", body: "Not on the shelf" };
+    const files = new RegExp(`/api/arcade/${id}/`);
+    const visit = async (label: string, upset: (page: Page) => Promise<unknown>) => {
+      const { context, page } = await open({ width, height });
+      let reads = 0;
+      page.on("request", (request) => void (request.url().endsWith(SHELF_PATH) && reads++));
+      await go(page, `/games/${id}`);
+      await settle(page, 300);
+      await upset(page);
+      await resetRecord(page);
+      await play(page);
+      await page.locator("[data-game-page]").waitFor();
+      return { context, page, reads: () => reads, label: `${label} ${width}` };
+    };
+    type Visit = Awaited<ReturnType<typeof visit>>;
+    const plays = async ({ page, label, reads }: Visit) => {
+      await playing(page);
+      await draws(page, label);
+      await steady(page, label);
+      assert.ok(reads() >= 2, `${label}: the shelf is read again`);
+    };
+    const missing = (page: Page, file: RegExp, times: number) =>
+      page.route(file, (route) => route.fulfill(gone), { times });
+    // The shelf a page (or its cache) still has names the release before.
+    const before = await visit("the release before", (page) =>
+      page.route(
+        `**${SHELF_PATH}`,
+        async (route) => {
+          const response = await route.fetch();
+          const shelf = (await response.json()) as { games: { entry: string }[] };
+          for (const game of shelf.games) game.entry = game.entry.replace(/[0-9a-f]{20}/, "0".repeat(20));
+          await route.fulfill({ response, json: shelf });
+        },
+        { times: 1 },
+      ),
+    );
+    await plays(before);
+    await before.context.close();
+    const other = await visit("the other server", (page) => missing(page, files, 2));
+    await plays(other);
+    await other.context.close();
+    const script = await visit("its script on the other server", (page) =>
+      missing(page, new RegExp(`${files.source}.*\\.js$`), 1),
+    );
+    await plays(script);
+    await script.context.close();
+
+    const never = await visit("no server has it", (page) => page.route(files, (route) => route.fulfill(gone)));
+    const { page, label } = never;
+    await settle(page, 1_000);
+    await shot(page, `release-waiting-${width}`);
+    await page.locator("[data-game-failed]").waitFor({ timeout: 45_000 });
+    await settle(page, 300);
+    await shot(page, `release-failed-${width}`);
+    await sound(page, label);
+    await steady(page, label);
+    assert.equal(await used(page), 0, `${label}: waiting is not play`);
+    assert.deepEqual(
+      await page.locator("[data-game-failed] button").allTextContents(),
+      ["Try again", "Close"],
+      label,
+    );
+    const asks = never.reads();
+    assert.ok(asks > 3 && asks < 14, `${label}: the shelf read ${asks} times`);
+    await page.waitForTimeout(5_000);
+    assert.equal(never.reads(), asks, `${label}: it stops asking`);
+    await page.unroute(files);
+    await page.getByRole("button", { name: "Try again" }).click();
+    await plays(never);
+    await never.context.close();
+  }
+  if (wants("release")) console.log("ok while a release rolls out");
 
   // ─── The bar's line ────────────────────────────────────────────────────────
   // At the narrowest phone, a common one, a phone held sideways and a laptop;

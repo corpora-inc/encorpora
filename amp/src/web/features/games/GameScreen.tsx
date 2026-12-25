@@ -40,6 +40,7 @@ import {
   SoundGlyph,
 } from "./chrome";
 import { useGameSound } from "./sound";
+import { GameNotStarted, GIVE_UP_MS, useGameStart } from "./start";
 import { scrimRef } from "../../ui/scrim";
 import styles from "./Game.module.css";
 
@@ -83,14 +84,12 @@ export function GameScreen() {
   // The loader read it, and found it on this learner's shelf.
   const game = useQuery(shelvedGameOptions(session, learnerId, gameId)).data;
   if (!game) return null;
-  return <GameStage learnerId={learnerId} game={game} />;
+  return <GameStage key={game.id} learnerId={learnerId} game={game} />;
 }
-
-type Phase = "loading" | "playing" | "failed";
 
 function GameStage({
   learnerId,
-  game,
+  game: first,
 }: {
   learnerId: string;
   game: ShelvedGame;
@@ -98,8 +97,11 @@ function GameStage({
   const router = useRouter();
   const session = useSession();
   const client = useQueryClient();
+  const start = useGameStart(first.id, first, () =>
+    client.fetchQuery(shelvedGameOptions(session, learnerId, first.id)),
+  );
+  const { game, phase, turn } = start;
   const manifest = game.manifest as unknown as GameManifest;
-  const [phase, setPhase] = useState<Phase>("loading");
   const [held, setHeld] = useState(false);
   const [problem, setProblem] = useState<{
     sessionId: string;
@@ -164,11 +166,13 @@ function GameStage({
     };
   }, []);
 
-  // The game's frame and session, once per game page.
+  // The game's frame and session: once for each try at starting it, so once
+  // for the whole of play.
   useEffect(() => {
     const container = frame.current;
     if (!container) return;
     const on = latest.current.view.on;
+    let connected = false;
     const services = hostServices({
       calls: bringSave(gameCalls(session, learnerId, game.id), game.id),
       points,
@@ -228,16 +232,15 @@ function GameStage({
       onChange: () => {
         if (!mounted.connected()) return;
         setIdle(kitSession.state().paused.includes("idle"));
-        setPhase((was) => {
-          if (was !== "loading") return was;
-          // A game that may ask for a problem: its code is on its way now,
-          // so the first ask opens at once.
-          if (manifest.problems.length > 0 && game.problems.enabled)
-            void preloadPracticeProblemOverlay().catch((error: unknown) =>
-              logAhead("The practice problem's code did not preload", error),
-            );
-          return "playing";
-        });
+        if (connected) return;
+        connected = true;
+        start.connected();
+        // A game that may ask for a problem: its code is on its way now, so
+        // the first ask opens at once.
+        if (manifest.problems.length > 0 && game.problems.enabled)
+          void preloadPracticeProblemOverlay().catch((error: unknown) =>
+            logAhead("The practice problem's code did not preload", error),
+          );
       },
     });
     const mounted = mountGame({
@@ -245,11 +248,10 @@ function GameStage({
       src: game.entry,
       title: manifest.title,
       session: kitSession,
-      onError: (reason) => {
-        console.error(`[arcade] ${game.id} did not start: ${reason}`);
-        setPhase("failed");
-      },
+      onError: start.silent,
+      handshakeMs: GIVE_UP_MS,
     });
+    const unwatch = start.watch(mounted.frame);
     kit.current = kitSession;
     // A turned or resized screen moves the notch: the game is told.
     const measure = () =>
@@ -264,11 +266,12 @@ function GameStage({
       services.flushSave();
       flushSave.current = null;
       kit.current = null;
+      unwatch();
       mounted.dispose();
     };
-    // One session per game page: the values it starts with are read from
-    // `latest`, and every later change goes to it below.
-  }, [game.id]);
+    // The values a session starts with are read from `latest`; every later
+    // change goes to it below, and how things stand to each new session.
+  }, [game.id, turn]);
 
   // The server's meter, each time it answers: the time left and the bank.
   const on = view.on;
@@ -282,7 +285,7 @@ function GameStage({
     if (open && open.problemHoldSeconds === null)
       current.setRemaining(open.rate === 0 ? null : bankLeft(on));
     current.setBalance(points(on.balance));
-  }, [on, open, points]);
+  }, [on, open, points, turn]);
 
   // The visit is no longer open under the game. Time up (after the round's
   // grace): play ends now. Any other end: paused and silent under the
@@ -301,7 +304,7 @@ function GameStage({
       current.setSettings({ sound: latest.current.sound });
       current.resume("closed");
     }
-  }, [stop]);
+  }, [stop, turn]);
 
   // Paused: the bar's button, or the page hidden.
   useEffect(() => {
@@ -317,7 +320,7 @@ function GameStage({
     if (visible) current.resume("hidden");
     else current.pause("hidden");
     if (!visible) flushSave.current?.();
-  }, [visible]);
+  }, [visible, turn]);
   useEffect(() => {
     // Closed under the game, it stays silent until the visit opens again.
     if (kit.current?.state().paused.includes("closed")) return;
@@ -397,12 +400,11 @@ function GameStage({
             </div>
           ) : null}
           {phase === "failed" ? (
-            <div className={styles.cover} data-game-failed>
-              <p className={styles.coverLine}>This game didn’t start.</p>
-              <Button variant="primary" onClick={toArcade}>
-                Arcade
-              </Button>
-            </div>
+            <GameNotStarted
+              onAgain={start.again}
+              out="Arcade"
+              onOut={toArcade}
+            />
           ) : null}
           {held && phase === "playing" ? (
             <div
