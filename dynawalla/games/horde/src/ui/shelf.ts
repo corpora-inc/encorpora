@@ -135,9 +135,8 @@ export class Shelf {
     this.fill(page)
     if (page === "divers") this.lights = this.info.weapons.filter((w) => w.unlocked).length
     this.sheet.classList.add("hz-open")
-    // Something new to wear is a way down the page: it opens there.
+    this.body.scrollTop = 0
     const worn = this.body.querySelector<HTMLElement>(".hz-peg.hz-fresh")
-    this.body.scrollTop = worn ? Math.max(0, worn.offsetTop - this.body.offsetTop - 60) : 0
     const at = worn ?? this.sheet.querySelector<HTMLElement>(".hz-tile.hz-chosen") ?? this.sheet.querySelector<HTMLElement>("button")
     at?.focus({ preventScroll: true })
     this.onOpen(true)
@@ -195,6 +194,9 @@ export class Shelf {
 
   private crew(): void {
     const i = this.info as TitleInfo
+    // Something new to wear comes first; the divers are on the same screen, under it.
+    const news = hats(i.deep).length > this.worn
+    if (news) this.wardrobe(i)
     const have = divers(i.deep)
     const grid = el("div", "hz-grid")
     for (const d of DIVERS) {
@@ -227,6 +229,11 @@ export class Shelf {
       this.body.appendChild(row)
     }
 
+    if (!news) this.wardrobe(i)
+    this.trailsRow(i)
+  }
+
+  private wardrobe(i: TitleInfo): void {
     this.body.appendChild(el("div", "hz-sheetline", "THINGS TO WEAR, FOR LANTERNS IN THE BOOK"))
     const pegs = el("div", "hz-chips")
     const mine = hats(i.deep)
@@ -244,7 +251,9 @@ export class Shelf {
       pegs.appendChild(b)
     }
     this.body.appendChild(pegs)
+  }
 
+  private trailsRow(i: TitleInfo): void {
     this.body.appendChild(el("div", "hz-sheetline", "TRAILS, ONE FOR EVERY FEW WISHES"))
     const row = el("div", "hz-chips")
     const got = trails(i.deep)

@@ -24,7 +24,9 @@ in that package and is never reached from Dynawalla.
   swims straight away does not charm it, and is not followed; THE GREAT SAIL's
   charge slackens for one who holds a single course. Hands with no
   thought in them (still, anywhere, circles, one way) are measured beside the
-  children in every water: `src/mindless.json`, held by `career.test.ts`.
+  children in every water, and a careful child always does far better. In KELP
+  WOOD, whose current does half the swimming, steering anywhere clears the first
+  depth about as often as a careless child: `src/mindless.json`, held by `career.test.ts`.
 - **A water a child knows changes.** Cleared four deep it has a second way
   (the reef a current, the moon pool rings that rise); cleared 7,
   10, 13, 16 and 19 deep it is met in another light: at sunset, by night, all
@@ -58,11 +60,16 @@ in that package and is never reached from Dynawalla.
   stroke. The hand comes back whenever the diver has lain still for three
   seconds (`first.test.ts`).
 - **The end card** has the frame to itself. It takes no press for its first
-  0.45 s, so a child still tapping asks for nothing. It says one true thing
+  0.45 s, so a child still tapping asks for nothing. DIVE AGAIN is first and
+  larger; RISE AGAIN and the sealed cache wear the arcade's mark for a problem
+  (`arcade/parts/offer`). It says one true thing
   about the dive and tells what that dive brought: the best of it in words, as
   many as fit, and the rest as small pictures (`onCard` in `deep.ts`). Nothing
   waits for another card. The farewell, after more dives than one, counts the
   whole visit.
+- **A page closed in the middle of a dive** loses the dive and nothing else:
+  whoever was met is kept within a second, and the count every three
+  (`keepAsItGoes`).
 - **Dots** on the three buttons, and on each new thing to wear, stay until that
   page has been opened (`seen` in the save).
 - What harms is round with a dark heart; what is gathered is a diamond.
@@ -77,14 +84,14 @@ and rules; `src/career.test.ts` holds it, and this table.
 
 | Session | water | depth | creature | lantern | light | change | hour | hat | diver | trail | New since |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 2 | 12 | 13 | 3 | 0 | 0 | 2 | 2 | 2 | 20 |
-| 5 | 5 | 13 | 20 | 42 | 7 | 1 | 0 | 7 | 4 | 7 | 28 |
-| 10 | 6 | 22 | 22 | 56 | 8 | 3 | 0 | 10 | 6 | 12 | 16 |
-| 20 | 7 | 40 | 25 | 87 | 10 | 7 | 3 | 13 | 8 | 17 | 23 |
-| 50 | 7 | 87 | 25 | 115 | 10 | 7 | 17 | 14 | 8 | 22 | 20 |
-| 100 | 7 | 130 | 25 | 134 | 10 | 7 | 30 | 14 | 8 | 25 | 16 |
+| 1 | 2 | 2 | 12 | 14 | 4 | 0 | 0 | 2 | 2 | 2 | 21 |
+| 5 | 5 | 10 | 18 | 40 | 7 | 1 | 0 | 7 | 4 | 6 | 24 |
+| 10 | 6 | 22 | 22 | 61 | 8 | 3 | 0 | 11 | 6 | 11 | 19 |
+| 20 | 7 | 43 | 25 | 89 | 9 | 6 | 4 | 13 | 8 | 16 | 21 |
+| 50 | 7 | 81 | 25 | 107 | 10 | 7 | 15 | 13 | 8 | 21 | 18 |
+| 100 | 7 | 126 | 25 | 119 | 10 | 7 | 29 | 14 | 8 | 25 | 19 |
 
-The longest wait for something new: 13 sessions.
+The longest wait for something new: 6 sessions.
 
 Depths cleared and lanterns lit are in the table and are not counted as new.
 That is one career. Of forty with other luck, at most 8 of a careless child, 2
@@ -94,7 +101,7 @@ nothing new (`career.test.ts`).
 is what the career's easing was set by: a careless child cleared 25 and 26
 depths in fifteen sessions, and was never offered one more than six times.
 
-These are simulated children: six dives in each
+These are simulated children: twenty-four dives in each
 place at depths 1 and 4, and depths past 4 are drawn on from those, a little
 harder each.
 

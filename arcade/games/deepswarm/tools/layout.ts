@@ -71,6 +71,9 @@ async function walk(w: Walk, scheme: "dark" | "light"): Promise<void> {
   await w.see(".hz-ended .hz-overbtns .hz-btn", 60)
   await w.rest(700)
   await w.check(`${scheme}: the free way on has the keyboard, not the problem`, (await w.read<string>("document.activeElement?.textContent ?? ''")) === "DIVE AGAIN")
+  const offers = `(() => { const shown = [...document.querySelectorAll("button")].filter((b) => b.checkVisibility()); const marked = shown.filter((b) => b.querySelector("[data-problem-mark]")); return JSON.stringify(marked.map((b) => [b.getAttribute("aria-label"), b.querySelectorAll("[data-problem-mark]").length, b.querySelector("[data-problem-mark]").getBoundingClientRect().height >= 20])) })()`
+  w.check(`${scheme}: RISE AGAIN says a problem follows, and it alone`, (await w.read<string>(offers)) === '[["Rise again: solve a problem",1,true]]', await w.read<string>(offers))
+  w.check(`${scheme}: the free way on is first, and larger`, await w.read<boolean>("(() => { const [a, b] = [...document.querySelectorAll('.hz-overbtns .hz-btn:not([hidden])')].map((e) => [e, e.getBoundingClientRect()]); return a[0].textContent === 'DIVE AGAIN' && (a[1].top < b[1].top - 1 || a[1].left < b[1].left) && a[1].height >= b[1].height })()"))
   await sweep("fallen, first")
 
   // Far along: everything at its longest.
@@ -81,6 +84,7 @@ async function walk(w: Walk, scheme: "dark" | "light"): Promise<void> {
     await w.see(".hz-sheet.hz-open")
     await w.rest(300)
     if (page === "divers") w.check(`${scheme}: what is new to wear has a dot while the page is open`, (await w.read<number>("document.querySelectorAll('.hz-peg.hz-fresh').length")) === hats(FULL.deep as Deep).length - (FULL.deep as Deep).seen.hats)
+    if (page === "divers") w.check(`${scheme}: what is new and the first divers are both on the screen that opens`, await w.read<boolean>("(() => { const seen = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight - 40 }; return seen('.hz-peg.hz-fresh') && seen('.hz-tile') })()"))
     // A page scrolls. It is looked at from its top to its end, and at each stop what its edge or the home bar cuts through is left to another.
     for (const [n, stop] of [0, 0.33, 0.67, 1].entries()) {
       await w.test(`T.again?.(); const whole = () => { const b = document.querySelector(".hz-sheetbody"); b.scrollTop = ${stop} * (b.scrollHeight - b.clientHeight); const r = b.getBoundingClientRect(); for (const e of b.querySelectorAll("button, .hz-page, .hz-sheetline")) { const q = e.getBoundingClientRect(); e.style.visibility = q.top < r.top - 0.5 || q.bottom > Math.min(r.bottom, innerHeight - (globalThis.arcadeInsets?.bottom ?? 0)) + 0.5 ? "hidden" : "" } }; const later = () => setTimeout(whole, 150); whole(); addEventListener("resize", later); T.again = () => { removeEventListener("resize", later); for (const e of document.querySelectorAll(".hz-sheetbody *")) e.style.visibility = "" }`)
@@ -111,11 +115,23 @@ async function walk(w: Walk, scheme: "dark" | "light"): Promise<void> {
   const touching = await w.read<string[]>("(() => { const T = globalThis.arcadeTest; removeEventListener('resize', T.apart); return T.over })()")
   w.check(`${at("a dive, full")}: nothing over the water stands on another`, touching.length === 0, touching.join("; "))
   await w.test(`const g = T.game; g.ui.say(${JSON.stringify(longest(LINES.tide))}, "CAPTAIN SIDLES", "#7fe6ff", 1e6); document.querySelectorAll(".hz-banner, .hz-sub").forEach((e) => { e.style.animation = "none"; e.style.opacity = "1" })`)
+  await w.test(`T.over = []; T.apart = () => setTimeout(() => {
+    const words = (s) => { const r = document.createRange(); r.selectNodeContents(document.querySelector(s)); return r.getBoundingClientRect() }
+    const box = (s) => document.querySelector(s).getBoundingClientRect()
+    const at = [["the banner", words(".hz-banner")], ["its line", words(".hz-sub")], ["the wish", box(".hz-wish")], ["the life", box(".hz-life")], ["the clock", box(".hz-clock")]]
+    const mid = { left: innerWidth / 2 - 22, right: innerWidth / 2 + 22, top: innerHeight / 2 - 22, bottom: innerHeight / 2 + 22 }
+    if (innerHeight < 440) at.push(["the diver", mid])
+    for (const [i, [a, p]] of at.entries()) for (const [b, q] of at.slice(i + 1)) if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1) T.over.push(a + " and " + b + " at " + innerWidth + "x" + innerHeight)
+  }, 220); addEventListener("resize", T.apart)`)
   await sweep("a banner")
+  const crossed = await w.read<string[]>("(() => { const T = globalThis.arcadeTest; removeEventListener('resize', T.apart); return T.over })()")
+  w.check(`${at("a banner")}: what is said crosses neither the wish, the life nor the diver`, crossed.length === 0, crossed.join("; "))
   await w.test(`document.querySelectorAll(".hz-banner, .hz-sub").forEach((e) => { e.style.animation = ""; e.style.opacity = "" })`)
   for (const kind of ["offer", "carry"]) {
     await w.test(`const g = T.game; g.ui.hideCards(); g.mode = "levelup"; const hue = [1, 0.66, 0.95]; const card = (icon, title, tag, before, badge, rank, max) => ({ kind: "weapon-up", icon, title, tag, before, badge, rank, max, hue, id: icon }); g.ui.showCards([card("splinter", "SPLINTER", "TWICE AS STRONG", "", "stronger", 4, 8), card("pulse", "PULSE", "NEW LIGHT", "a ring that shoves the swarm off you", "new", 0, 1), card("fins", "FINS", "+10% SWIMMING", "", null, 2, 5)], { kind: ${JSON.stringify(kind)} }, 24)`)
     await w.rest(500)
+    const want = kind === "offer" ? '[["Open the sealed cache: solve a problem",1,true]]' : "[]"
+    w.check(`${scheme} cards, ${kind}: ${kind === "offer" ? "the cache says a problem follows, and it alone" : "a cache to keep asks for nothing"}`, (await w.read<string>(offers)) === want, await w.read<string>(offers))
     await sweep(`cards, ${kind}`)
   }
   for (const [name, moment] of Object.entries({
