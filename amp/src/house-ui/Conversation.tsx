@@ -114,8 +114,9 @@ export function Conversation({ ref, title, detail, onLeave, leaves = "close", ov
       if (now >= before) return;
       const top = room.getBoundingClientRect().top;
       if (!foot.current?.contains(document.activeElement)) {
-        const at = document.activeElement;
-        if (at && at !== room && room.contains(at)) at.scrollIntoView({ block: "nearest" });
+        // Only the talk is scrolled: `scrollIntoView` moves whatever can move, on a phone also what is seen of the page.
+        const at = document.activeElement, r = at && at !== room && room.contains(at) ? at.getBoundingClientRect() : null;
+        if (r && r.bottom > top + now) room.scrollTop += Math.min(r.bottom - (top + now) + 8, r.top - top);
         return;
       }
       const turn = room.querySelector(NEWEST)?.getBoundingClientRect(), end = room.querySelector(END)?.getBoundingClientRect().bottom;
@@ -208,7 +209,7 @@ const TAKEN = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
 const NEWEST = ':scope > [data-ui~="turn"]:last-of-type', END = `${NEWEST} > [data-ui~="turn-end"]`;
 
 /** As styles/conversation.css has them: no room for an aside but in the talk's place; and room for a column of its own. */
-const NARROW = "(max-width: 43.74em), (max-width: 69.99em) and (max-height: 43.74em)", WIDE = "(min-width: 70em)";
+const NARROW = "(max-width: 43.74em), (max-width: 68.74em) and (max-height: 43.74em)", WIDE = "(min-width: 68.75em)";
 function useMedia(points: string): boolean {
   const [on, setOn] = useState(() => typeof matchMedia === "function" && matchMedia(points).matches);
   useEffect(() => {
@@ -224,8 +225,8 @@ function useMedia(points: string): boolean {
  *  - `waiting`: the skeleton stands where the first words will. `coming`: they are being written. `stopped`, `failed`: what there is stays, `why` says
  *    what happened, and `onRetry` is offered.
  *  - `foot`: what is said of the whole answer (who wrote it) and done with it. It comes with the end of the answer. */
-export function Turn({ said, label, state = "done", waits = "Reading", why, onRetry, retry = "Try again", foot, children, className }: {
-  /** The person's own words. None: the other side begins. */ said?: ReactNode; label?: string | undefined; state?: "waiting" | "coming" | "done" | "stopped" | "failed" | undefined; /** Said to a screen reader while nothing has come. */ waits?: string | undefined;
+export function Turn({ said, label, state = "done", waits = "Reading", meanwhile, why, onRetry, retry = "Try again", foot, children, className }: {
+  /** The person's own words. None: the other side begins. */ said?: ReactNode; label?: string | undefined; state?: "waiting" | "coming" | "done" | "stopped" | "failed" | undefined; /** Said to a screen reader while nothing has come. */ waits?: string | undefined; /** Something to read until the first words come: it stands under the skeleton, in the empty room, and may come late. */ meanwhile?: ReactNode;
   why?: ReactNode; onRetry?: (() => void) | undefined; retry?: string | undefined; foot?: ReactNode; children?: ReactNode; className?: string | undefined }) {
   const halted = state === "stopped" || state === "failed";
   return (
@@ -233,6 +234,7 @@ export function Turn({ said, label, state = "done", waits = "Reading", why, onRe
       {said && <p data-ui="turn-said">{said}</p>}
       {children}
       {state === "waiting" && <Skeleton label={waits} />}
+      {state === "waiting" && meanwhile}
       {state === "coming" && <Skeleton lines={1} />}
       {halted && (
         <div data-ui="turn-halt" role={state === "failed" ? "alert" : undefined}>

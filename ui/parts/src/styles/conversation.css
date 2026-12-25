@@ -48,7 +48,7 @@
 
 /* An upright tablet: between the talk and the field. The talk gives up its lower part, and neither its words nor the field move. */
 [data-ui~="talk-aside"][hidden], [data-ui~="conversation"]:not([data-aside]) [data-ui~="talk-aside"] { display: none; }
-@media (min-width: 43.75em) and (max-width: 69.99em) and (min-height: 43.75em) {
+@media (min-width: 43.75em) and (max-width: 68.74em) and (min-height: 43.75em) {
   [data-aside] > [data-ui~="talk-body"] { display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
   [data-aside] [data-ui~="talk-column"] { display: contents; }
   [data-aside] [data-ui~="talk"] { grid-area: 1 / 1; }
@@ -59,9 +59,9 @@
 [data-aside] > [data-ui~="talk-body"] > [data-ui~="talk-aside"] { padding-inline: max(var(--ui-talk-side), calc((100% - var(--ui-measure, 43rem)) / 2)); border-block: 1px solid var(--ui-line); background: var(--ui-raised); }
 
 /* While a keyboard is up for the field, the talk has what is left. */
-@media (max-width: 69.99em) { :root[data-ui-keys] [data-aside]:not([data-covered]) [data-ui~="talk-aside"]:not(:focus-within) { display: none; } }
+@media (max-width: 68.74em) { :root[data-ui-keys] [data-aside]:not([data-covered]) [data-ui~="talk-aside"]:not(:focus-within) { display: none; } }
 /* No room for both: it takes the talk's place, and the talk waits under it as it was. */
-@media (max-width: 69.99em) {
+@media (max-width: 68.74em) {
   [data-covered] > [data-ui~="talk-body"] > [data-ui~="talk-aside"] { position: absolute; inset: 0; padding: var(--ui-space-4) var(--ui-talk-side) calc(var(--ui-space-5) + env(safe-area-inset-bottom, 0px)); border: 0; background: var(--ui-surface); }
   [data-covered] [data-ui~="talk-column"] { visibility: hidden; }
 }
@@ -75,7 +75,7 @@
 }
 /* Wide: beside the talk, in a column that is there from the start, so what fills it moves nothing. The words stand in the middle of the screen where
    there is room for that, and else as near to it as the column lets them. */
-@media (min-width: 70em) {
+@media (min-width: 68.75em) {
   [data-ui~="conversation"] { --ui-talk-right: max(var(--ui-talk-side), (100% - var(--ui-aside-wide, 22rem) - var(--ui-measure, 43rem)) / 2); --ui-talk-left: max(var(--ui-talk-side), 100% - var(--ui-measure, 43rem) - var(--ui-talk-right)); }
   [data-ui~="talk-body"] { flex-direction: row; }
   [data-ui~="conversation"] [data-ui~="talk-body"] > [data-ui~="talk-aside"] { display: block; flex: 0 0 var(--ui-aside-wide, 22rem); box-sizing: border-box; padding: var(--ui-space-4) var(--ui-space-5) var(--ui-space-5) var(--ui-space-3); border: 0; background: none; }
