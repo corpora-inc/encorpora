@@ -1,0 +1,17 @@
+{
+  "name": "@corpora/ui-own",
+  "version": "0.1.0",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "What a product makes for itself where the house has a part: a change that adds one fails, and is told which part to take.",
+  "bin": {
+    "ui-own": "./own.mjs"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "nx": {
+    "includedScripts": []
+  }
+}

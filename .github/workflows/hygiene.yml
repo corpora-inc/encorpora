@@ -1,6 +1,7 @@
 name: hygiene
 
-# Cheap gates that protect the trunk: secret scanning + a big-file guard.
+# Cheap gates that protect the trunk: secret scanning, a big-file guard, and the
+# interface pieces a product makes for itself where the house has a part.
 # Single job named `hygiene` so it always reports a status — safe as a required
 # check on `main`. Runs on every PR and in the merge queue.
 
@@ -284,3 +285,14 @@ jobs:
             exit 1
           fi
           echo "No oversized non-LFS files added."
+
+      # What a change adds by hand where ui/parts has the part (ui/own/README.md).
+      # Reads the source with the runner's own Node; nothing is installed. On a
+      # pull request the base is main's tip and the script takes the merge base:
+      # `base.sha` is the one recorded when the pull request was opened.
+      - name: The house's parts, not a product's own
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'origin/main' || steps.range.outputs.base }}
+          HEAD: ${{ steps.range.outputs.head }}
+          NODE_OPTIONS: ""
+        run: node ui/own/own.mjs --base "${BASE}" --head "${HEAD}"
