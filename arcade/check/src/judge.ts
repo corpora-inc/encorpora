@@ -13,6 +13,8 @@ export const PLAY_LIMITS = {
   afterSeconds: 30,
   /** Integrated loudness: quieter is lost on a tablet's speaker, louder is tiring. */
   lufs: { least: -40, most: -12 },
+  /** A game with a score is as loud as the next: a child goes from one to another with one hand on the volume. */
+  lufsWithMusic: { least: -23, most: -17 },
   /** The most of play that may be silent. */
   silentShare: 0.9,
   /** The same for a game that says it has a score (`"music": true`). */
@@ -57,7 +59,8 @@ export function judgeMonkey(summary: Summary, after: string | null): Finding {
 export function judgeSound({ sound }: Pick<Played, "sound">, manifest: Pick<GameManifest, "music">): Finding {
   if (!sound) return { ok: false, detail: "", problems: ["the run was not recorded"] }
   const { lufs } = sound
-  const { least, most } = PLAY_LIMITS.lufs
+  const { least, most } = manifest.music === true ? PLAY_LIMITS.lufsWithMusic : PLAY_LIMITS.lufs
+  const why = manifest.music === true ? " with a score, so that no game is louder than the next" : ""
   const silence = manifest.music === true ? PLAY_LIMITS.silentWithMusic : PLAY_LIMITS.silentShare
   return {
     ok: true,
@@ -72,8 +75,8 @@ export function judgeSound({ sound }: Pick<Played, "sound">, manifest: Pick<Game
               ? [`silent for ${(sound.silentShare * 100).toFixed(0)}% of play; at most ${silence * 100}%${manifest.music === true ? " with a score" : ""}`]
               : []),
             ...(sound.clippedSamples > 0 ? [`${sound.clippedSamples} samples clipped: more is sent to the speaker than it can play`] : []),
-            ...(lufs !== null && lufs < least ? [`${lufs} LUFS is too quiet; at least ${least}`] : []),
-            ...(lufs !== null && lufs > most ? [`${lufs} LUFS is too loud; at most ${most}`] : []),
+            ...(lufs !== null && lufs < least ? [`${lufs} LUFS is too quiet; at least ${least}${why}`] : []),
+            ...(lufs !== null && lufs > most ? [`${lufs} LUFS is too loud; at most ${most}${why}`] : []),
           ],
   }
 }

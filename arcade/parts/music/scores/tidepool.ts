@@ -36,7 +36,7 @@ export const SCORE = defineScore({
   feel: { swing: 0.53, human: 7 },
   rush: 0.05,
   space: { seconds: 2.6, bright: 5200, before: 18, level: -7, echo: { steps: 6, back: 0.34, bright: 2600, level: -9 } },
-  trim: 10.5,
+  trim: 9,
 
   voices: {
     tine: struck({ rings: [[1, 1, 2.2], [2.01, 0.2, 1.1], [5.42, 0.3, 0.5], [11.3, 0.12, 0.2]], around: 440, beater: [3400, 3, 0.12], pair: 0.9, rough: 14, bright: 30, room: 0.5, echo: 0.35 }),

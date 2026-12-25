@@ -11,9 +11,16 @@ const sound = (extra: Partial<SoundReport>): SoundReport => ({
 
 test("half of play silent passes a game of effects, and fails one that says it has a score", () => {
   assert.deepEqual(judgeSound({ sound: sound({}) }, {}).problems, [])
-  assert.deepEqual(judgeSound({ sound: sound({}) }, { music: true }).problems, ["silent for 50% of play; at most 20% with a score"])
-  assert.deepEqual(judgeSound({ sound: sound({ silentShare: 0.1 }) }, { music: true }).problems, [])
-  assert.deepEqual(judgeSound({ sound: sound({ silentShare: 0.95 }) }, {}).problems, ["silent for 95% of play; at most 90%"])
+  assert.deepEqual(judgeSound({ sound: sound({ lufs: -20 }) }, { music: true }).problems, ["silent for 50% of play; at most 20% with a score"])
+  assert.deepEqual(judgeSound({ sound: sound({ lufs: -20, silentShare: 0.1 }) }, { music: true }).problems, [])
+  assert.deepEqual(judgeSound({ sound: sound({ lufs: -20, silentShare: 0.95 }) }, {}).problems, ["silent for 95% of play; at most 90%"])
+})
+
+test("games with a score are as loud as each other: 3 dB either side of -20", () => {
+  const judged = (lufs: number) => judgeSound({ sound: sound({ lufs, silentShare: 0 }) }, { music: true }).problems
+  assert.deepEqual([-23, -20, -17].flatMap(judged), [])
+  assert.deepEqual(judged(-25), ["-25 LUFS is too quiet; at least -23 with a score, so that no game is louder than the next"])
+  assert.deepEqual(judged(-16.3), ["-16.3 LUFS is too loud; at most -17 with a score, so that no game is louder than the next"])
 })
 
 test("clipping, and too quiet or too loud, are each said; too little play is not judged", () => {
