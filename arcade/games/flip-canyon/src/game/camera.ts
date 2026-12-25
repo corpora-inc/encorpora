@@ -26,6 +26,8 @@ export class Camera {
   private lead = 0
   private rise = 0
   private zoom = 1
+  /** How far a landing has hold of the camera, 0 to 1. */
+  private down = 0
   private trauma = 0
   private shakeT = 0
   shakeX = 0
@@ -65,6 +67,7 @@ export class Camera {
     this.y = y + this.biasFor(frame)
     this.lead = 0
     this.rise = 0
+    this.down = 0
     this.zoom = 1
     this.ppm = Camera.basePpm(frame)
     this.trauma = 0
@@ -89,9 +92,11 @@ export class Camera {
    * `ahead`: the far side of a crossing coming up (a gap, a ferry, a lift).
    * The camera pulls back and leads until it is on screen, so a child sees
    * where the platform goes and where to land before committing.
+   * `landing`: in the air, where the buggy comes down. The camera looks down
+   * to it and pulls back until both are on screen, so there is time to judge a flip.
    * `rest`: the arch at the end, once it is reached: the camera stays there.
    */
-  update(dt: number, x: number, y: number, vx: number, vy: number, frame: Frame, airborne = false, ahead: { x: number; y: number } | null = null, rest: { x: number; y: number } | null = null): void {
+  update(dt: number, x: number, y: number, vx: number, vy: number, frame: Frame, airborne = false, ahead: { x: number; y: number } | null = null, rest: { x: number; y: number } | null = null, landing: { x: number; y: number } | null = null): void {
     const speed = Math.sqrt(vx * vx + vy * vy)
     const range = this.calm ? 0.12 : 0.28
     const t = Math.min(1, Math.max(0, (speed - 7) / 18))
@@ -111,6 +116,14 @@ export class Camera {
       wantLead = Math.max(wantLead, (visibleAtBase / wantZoom) * 0.4)
       wantRise = Math.max(-4, Math.min(4, (ahead.y - y) * 0.5))
     }
+    const usable = frame.height - frame.safeTop - frame.safeBottom
+    if (landing && !rest) {
+      // From above the driver's head to the road, clear of the pads, and as far along as the landing.
+      const tall = usable / Math.max(1, y - landing.y + 4)
+      const long = frame.width / (Math.max(0, landing.x + 2 - x) / 0.85 + 0.01)
+      wantZoom = Math.min(wantZoom, Math.min(tall, long) / Camera.basePpm(frame))
+      wantLead = Math.max(wantLead, Math.min(landing.x - x, (visibleAtBase / Math.max(least, wantZoom)) * 0.4))
+    }
     if (rest) {
       // Room for the arch and the whole slide to a stop.
       wantZoom = Math.min(1, visibleAtBase / 17)
@@ -118,7 +131,7 @@ export class Camera {
       wantRise = 0
     }
     wantZoom = Math.max(least, wantZoom)
-    this.zoom += (wantZoom - this.zoom) * Math.min(1, dt * (this.calm ? 0.8 : ahead ? 2.4 : airborne ? 1.2 : 1.6))
+    this.zoom += (wantZoom - this.zoom) * Math.min(1, dt * (this.calm ? 0.8 : ahead ? 2.4 : landing ? 2.4 : airborne ? 1.2 : 1.6))
     this.ppm = Camera.basePpm(frame) * this.zoom
 
     this.lead += (wantLead - this.lead) * Math.min(1, dt * (rest ? 9 : this.calm ? 1.2 : 2.2))
@@ -129,12 +142,18 @@ export class Camera {
     if (rest) this.lead = Math.max(this.lead, -half + 2)
     this.x = x + this.lead
 
-    const targetY = y + this.rise + this.biasFor(frame)
-    this.y += (targetY - this.y) * Math.min(1, dt * (this.calm ? 3 : 5))
+    // It takes hold little by little, so a take-off never jerks the picture.
+    this.down += ((landing && !rest ? 1 : 0) - this.down) * Math.min(1, dt * 3)
+    let targetY = y + this.rise + this.biasFor(frame)
+    // Low enough that the road where it lands is just above the pads.
+    if (landing && !rest) targetY += Math.min(0, landing.y + usable / 2 / this.ppm - targetY) * this.down
+    this.y += (targetY - this.y) * Math.min(1, dt * (this.calm ? 3 : 5 + 7 * this.down))
     // Never let the buggy leave the middle of the screen vertically.
-    const halfH = (frame.height - frame.safeTop - frame.safeBottom) / this.ppm / 2
+    const halfH = usable / this.ppm / 2
     const margin = halfH * 0.55
-    if (y > this.y + margin) this.y = y - margin
+    // Looking down to a landing, it may ride higher: its driver still whole under the upper edge.
+    const over = margin + Math.max(0, halfH - 2.6 - margin) * this.down
+    if (y > this.y + over) this.y = y - over
     if (y < this.y - margin) this.y = y + margin
 
     if (this.ceiling > 0) this.y = Math.max(this.y, y + 1.7 - (halfH - (this.ceiling - frame.safeTop) / this.ppm))

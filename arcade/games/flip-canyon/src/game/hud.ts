@@ -18,6 +18,16 @@ function hand(key: string): HTMLElement {
   return h("span", { class: "hand", attrs: { "aria-hidden": "true" } }, svg as unknown as Node, h("span", { class: "key", text: key }))
 }
 
+/** Milliseconds between two presses of the hand. */
+const PRESS_MS = 620
+/** Where the hand is at `now`: up, down on the pad for a quarter of the time, and up again. */
+export function handAt(now: number): string {
+  const t = (now % PRESS_MS) / PRESS_MS
+  const ease = (x: number) => x * x * (3 - 2 * x)
+  const down = t < 0.45 ? ease(t / 0.45) : t < 0.7 ? 1 : 1 - ease((t - 0.7) / 0.3)
+  return `translateY(${(16 * (1 - down)).toFixed(1)}px) rotate(-8deg) scale(${(1 - 0.1 * down).toFixed(3)})`
+}
+
 export class Hud {
   readonly root: HTMLElement
   private readonly time: HTMLElement
@@ -112,7 +122,13 @@ export class Hud {
   }
 
   /** A hand presses this pad, for the child to do the same; `null`: none. The other pad goes quiet. */
-  hand(pad: Pad | null): void {
+  hand(pad: Pad | null, now = 0, still = true): void {
+    // Moved here and not by the stylesheet: an animation the browser runs can draw once more after a pause.
+    if (pad) {
+      const side = pad === "left" ? this.padLeft : this.padRight
+      const drawn = side.querySelector<HTMLElement>(".hand")
+      if (drawn) drawn.style.transform = still || side.classList.contains("held") ? "" : handAt(now)
+    }
     this.root.classList.toggle("show-left", pad === "left")
     this.root.classList.toggle("show-right", pad === "right")
   }

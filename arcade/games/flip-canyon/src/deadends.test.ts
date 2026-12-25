@@ -5,6 +5,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Camera, MENU_PX } from "./game/camera.ts"
+import { landingAt } from "./game/lesson.ts"
 import { LEVELS, type LevelRef, trackOf } from "./levels.ts"
 import { BACK, createSim, GAS, type Sim, step, TICK_HZ } from "./sim/sim.ts"
 import { VEHICLES, type Vehicle } from "./sim/vehicles.ts"
@@ -89,7 +90,7 @@ test("the buggy stays in the frame, with or without reduced motion", () => {
           step(sim, GAS)
           const ch = sim.chassis
           const next = track.features.find((f) => f.to && f.to.x >= ch.x)
-          camera.update(1 / 60, ch.x, ch.y, ch.vx, ch.vy, frame, sim.wheelAir > 10, next?.to && next.x - ch.x < 40 ? next.to : null)
+          camera.update(1 / 60, ch.x, ch.y, ch.vx, ch.vy, frame, sim.wheelAir > 10, next?.to && next.x - ch.x < 40 ? next.to : null, null, sim.wheelAir > 6 ? landingAt(sim) : null)
           const left = width / 2 / camera.ppm + (ch.x - camera.x)
           assert.ok(left > 1.4, `level ${level.number} at ${width}x${height}: ${left.toFixed(2)} m from the edge`)
         }
@@ -115,7 +116,7 @@ test("on a phone on its side the buggy never goes behind the menu button, in any
           sim.events.length = 0
           const ch = sim.chassis
           const next = track.features.find((f) => f.to && f.to.x >= ch.x)
-          camera.update(1 / 60, ch.x, ch.y, ch.vx, ch.vy, frame, sim.wheelAir > 10, next?.to && next.x - ch.x < 40 ? next.to : null)
+          camera.update(1 / 60, ch.x, ch.y, ch.vx, ch.vy, frame, sim.wheelAir > 10, next?.to && next.x - ch.x < 40 ? next.to : null, null, sim.wheelAir > 6 ? landingAt(sim) : null)
           // As scene.ts draws it: the buggy's rear, and the top of the driver's ears.
           const left = width / 2 + (ch.x - 1.5 - camera.x - camera.shakeX) * camera.ppm
           const top = (height - 70) / 2 - (ch.y + 1.6 - camera.y - camera.shakeY) * camera.ppm

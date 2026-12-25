@@ -555,7 +555,7 @@ button:focus-visible {
 .card {
   position: relative;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto auto auto;
   align-items: center;
   column-gap: 6px;
@@ -1051,6 +1051,25 @@ button:focus-visible {
   padding: 4px 10px;
 }
 /* The answer, on the card it was asked from: it pops in once. */
+.result-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  /* As tall as the offer it stands for, so nothing on the card moves. */
+  min-height: 48px;
+  margin-top: 6px;
+}
+/* Two rewards take two rows on a narrow card: the room is there from the start. */
+@media (max-width: 460px) {
+  .result-answer {
+    min-height: 68px;
+  }
+}
+.result-answer .offer {
+  margin-top: 0;
+}
 .reward.fresh {
   animation: reward-pop 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
@@ -1069,13 +1088,6 @@ button:focus-visible {
 }
 /* A wrong answer: said plainly in the offer's place, never a scold. */
 .offer-result {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  margin-top: 6px;
-  padding: 6px 16px;
-  border: 3px solid rgba(0, 0, 0, 0.18);
-  border-radius: 16px;
   color: var(--soft);
   font-weight: 800;
   font-size: 16px;
@@ -1388,7 +1400,7 @@ button:focus-visible {
 .hud.airborne .pad.right .pad-icon::before {
   content: "↻";
 }
-/* The hand: it presses the pad the child should press, and says nothing. */
+/* The hand: it presses the pad the child should press, and says nothing. The game's own loop moves it (hud.ts), so a pause stops it dead. */
 .hand {
   position: absolute;
   right: 12%;
@@ -1427,22 +1439,6 @@ button:focus-visible {
 .hud.show-left .pad.left .hand,
 .hud.show-right .pad.right .hand {
   opacity: 1;
-  animation: hand-press 620ms ease-in-out infinite;
-}
-.hud.show-left .pad.left.held .hand,
-.hud.show-right .pad.right.held .hand,
-:root[data-calm] .hud .hand {
-  animation: none;
-}
-@keyframes hand-press {
-  0%,
-  100% {
-    transform: translateY(16px) rotate(-8deg);
-  }
-  45%,
-  70% {
-    transform: translateY(0) rotate(-8deg) scale(0.9);
-  }
 }
 /* On the keyboard: the key. */
 .hud.keys .hand svg {
@@ -1637,6 +1633,12 @@ button:focus-visible {
     font-size: 15px;
   }
 }
+/* Four roads to a row on a narrow frame: their names a little smaller, and whole. */
+@media (max-height: 460px) and (max-width: 560px) {
+  .card-name {
+    font-size: 12px;
+  }
+}
 /* Beside the longest of names, six buggies stand in two rows. */
 @media (max-height: 460px) and (max-width: 760px) {
   .shelf.cars {
@@ -1644,8 +1646,30 @@ button:focus-visible {
   }
 }
 
-/* A laptop or a big tablet: the garage and the levels fill the room they have. */
-@media (min-width: 900px) and (min-height: 600px) {
+/* A phone on its side, turned by its host or by the hand: the buggies and the roads are as large as the frame has room for. */
+@media (min-width: 640px) and (min-height: 320px) and (max-height: 460px) {
+  .grid {
+    max-width: 780px;
+  }
+  .screen.map .card canvas {
+    height: 50px;
+  }
+  .shelf.cars {
+    --cell: 118px;
+    grid-template-columns: repeat(3, var(--cell));
+  }
+  .car canvas {
+    width: 90px;
+    height: 60px;
+  }
+  .garage-hero canvas {
+    width: 150px;
+    height: 96px;
+  }
+}
+
+/* A laptop or a tablet, either way up: the garage and the levels fill the room they have. */
+@media (min-width: 700px) and (min-height: 600px) {
   .garage-body {
     zoom: 1.6;
   }
@@ -1662,6 +1686,9 @@ button:focus-visible {
   .car-name {
     font-size: 13px;
   }
+}
+/* The roads as well, where four rows of them, or two of four, have the height. */
+@media (min-width: 900px) and (min-height: 600px), (min-width: 700px) and (min-height: 860px) {
   .grid {
     max-width: 1080px;
     gap: 16px;

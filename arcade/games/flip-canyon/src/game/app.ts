@@ -489,7 +489,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   /** How many swatches one page holds in this frame: a full shelf is over fifty, and every one has to be on screen. */
   const paintsPerPage = () => {
     const short = frame.height <= 460
-    const wide = frame.width >= 900 && frame.height >= 600 ? 1.6 : 1
+    const wide = frame.width >= 700 && frame.height >= 600 ? 1.6 : 1
     const width = Math.min(560, (short ? frame.width - 230 : frame.width) / wide - 34)
     const height = (frame.height - (short ? 122 : 296)) / wide
     return Math.max(4, Math.floor((width + 6) / 58) * Math.max(1, Math.floor((height + 6) / 64)))
@@ -670,11 +670,6 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: "result-side" },
       ...won.map((name) => h("div", { class: `reward${refresh ? "" : " fresh"}`, text: `New: ${name}` })),
-      reward ? h("div", { class: `reward${fresh}`, text: reward }) : null,
-      gained
-        ? h("div", { class: `reward time${fresh}` }, h("span", { class: "clock-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: `${gained} more time` }))
-        : null,
-      stayed && !offer ? h("div", { class: `offer-result${fresh}`, text: stayed }) : null,
       h(
         "div",
         { class: "result-actions" },
@@ -682,12 +677,25 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         h("button", { class: `again ${following ? "secondary" : "primary"}`, on: () => startLevel(level), label: "Again" }, h("span", { class: "again-icon" }), h("span", { class: "again-text", text: "Again" })),
         following ? h("button", { class: "primary", on: () => startLevel(following) }, h("span", { text: "Next" }), h("span", { class: "play-icon small" })) : null,
       ),
-      offer
+      // The answer stands where the offer stood, in the same room, so the buttons above it stay under the thumb.
+      offer || reward || gained || stayed
         ? h(
-            "button",
-            { class: `offer ${offer}`, on: () => void takeOffer() },
-            h("span", { class: offer === "chest" ? "chest-icon" : "clock-icon" }),
-            h("span", { text: offer === "chest" ? "Open the chest" : "Solve one for more time" }),
+            "div",
+            { class: "result-answer" },
+            ...(offer
+              ? [
+                  h(
+                    "button",
+                    { class: `offer ${offer}`, on: () => void takeOffer() },
+                    h("span", { class: offer === "chest" ? "chest-icon" : "clock-icon" }),
+                    h("span", { text: offer === "chest" ? "Open the chest" : "Solve one for more time" }),
+                  ),
+                ]
+              : [
+                  reward ? h("div", { class: `reward${fresh}`, text: reward }) : null,
+                  gained ? h("div", { class: `reward time${fresh}` }, h("span", { class: "clock-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: `${gained} more time` })) : null,
+                  stayed ? h("div", { class: `offer-result${fresh}`, text: stayed }) : null,
+                ]),
           )
         : null,
       ),
@@ -967,7 +975,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         void seam.store()
       }
       // Gas to set off; then, in the air, the pad that turns the buggy over: until the first flip, and wherever a gate is shut.
-      hud.hand(first ? "right" : run.lesson((save.hint & HINT_FLIP) !== 0))
+      hud.hand(first ? "right" : run.lesson((save.hint & HINT_FLIP) !== 0), now, arcade.settings.reducedMotion)
       sendRoom()
     } else if (attract && !attract.scenery) {
       // Behind the title the child's own buggy drives the next level, over and over; with reduced motion it waits.

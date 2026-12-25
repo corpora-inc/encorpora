@@ -41,6 +41,17 @@ export function airLeft(sim: Sim): number {
   return 0
 }
 
+/** Where the buggy comes down as it flies now, for the camera to show; `null` where that is on nothing. */
+export function landingAt(sim: Sim): { x: number; y: number } | null {
+  const ch = sim.chassis
+  for (let t = 0; t < 5; t += 0.05) {
+    const x = ch.x + ch.vx * t
+    const ground = under(sim.track, x)
+    if (ground !== null && ch.y + ch.vy * t - (sim.track.gravity * t * t) / 2 - ground < 0.8) return { x, y: ground }
+  }
+  return null
+}
+
 export class Lesson {
   /** The hand is up in this jump. */
   private up = false
