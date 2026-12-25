@@ -688,6 +688,12 @@ export class FamilyRepository {
           [row.id, accountId],
         );
         linked ||= !!open.rowCount;
+        // A family's first checkout names its learner beside the purchase.
+        const intended = await client.query(
+          "SELECT 1 FROM amp_stripe_checkouts c WHERE to_jsonb(c)->>'intended_learner_id'=$1 AND c.account_id=$2 AND NOT c.closed AND to_jsonb(c)->>'assigned_learner_id' IS NULL LIMIT 1",
+          [row.id, accountId],
+        );
+        linked ||= !!intended.rowCount;
       }
       if (funding)
         await client.query(

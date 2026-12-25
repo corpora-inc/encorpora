@@ -9,6 +9,7 @@ import {
   type PriceTier,
   type StripeBillingConfig,
 } from "./config.js";
+import { enrollmentTables } from "./enrollment.js";
 import type { StripeBilling } from "./service.js";
 import type { AnnualOffer, PurchaseStatus } from "./purchase-contracts.js";
 
@@ -60,6 +61,51 @@ export function extraOffers(config: StripeBillingConfig): AnnualOffer[] {
   return (["year", "month"] as const)
     .filter((interval) => extraPlanAvailable(config, interval))
     .map((interval) => annualOffer(config, interval, "extra"));
+}
+
+/**
+ * Whether a card payment for this learner went through at Stripe and is only
+ * waiting for its verified invoice, or is verified and waiting for its
+ * learner: another way to pay for them now would pay twice. A first purchase
+ * counts for the learner it was bought for; where none was named, only when
+ * the account has no other it could be for.
+ */
+export async function cardPaymentConfirming(
+  billing: StripeBilling,
+  accountId: string,
+  learnerId: string,
+): Promise<boolean> {
+  return (await cardPaymentState(billing, accountId, learnerId)) !== null;
+}
+/** `cardPaymentConfirming`, and which: paid at Stripe with its invoice on the
+ * way, or verified and waiting for its learner. */
+export async function cardPaymentState(
+  billing: StripeBilling,
+  accountId: string,
+  learnerId: string,
+): Promise<"confirming" | "paid" | null> {
+  const { repository } = billing;
+  if (!(await enrollmentTables(repository.pool))) return null;
+  const found = (
+    await repository.pool.query<{ session_id: string; paid: boolean }>(
+      `SELECT c.session_id,EXISTS(SELECT 1 FROM amp_account_entitlements e
+           WHERE e.checkout_id=c.id AND e.namespace=c.namespace AND e.status='active' AND e.ends_at>now()) AS paid
+       FROM amp_stripe_checkouts c
+       WHERE c.namespace=$1 AND c.account_id=$2 AND NOT c.closed AND c.session_id IS NOT NULL
+         AND (c.learner_id=$3 AND c.subscription_id IS NULL
+           OR c.learner_id IS NULL AND c.assigned_learner_id IS NULL AND (
+             c.intended_learner_id=$3 OR c.intended_learner_id IS NULL AND NOT EXISTS(
+               SELECT 1 FROM amp_learners l WHERE l.account_id=$2 AND l.id<>$3
+                 AND l.deleted_at IS NULL AND NOT l.simulation AND NOT l.adult)))`,
+      [repository.namespace, accountId, learnerId],
+    )
+  ).rows;
+  for (const checkout of found) {
+    if (checkout.paid) return "paid";
+    const session = await billing.gateway.checkoutStatus(checkout.session_id);
+    if (session.status === "complete") return "confirming";
+  }
+  return null;
 }
 
 /** Reads ownership before contacting Stripe. Payment access comes exclusively from the grant ledger. */

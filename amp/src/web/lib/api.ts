@@ -99,6 +99,8 @@ const messages: Record<string, string> = {
     "The price was just updated. Review the current plan, then continue.",
   checkout_plan_conflict:
     "A checkout for the other plan is still open. Continue that checkout, or wait for it to expire.",
+  checkout_learner_conflict:
+    "A checkout for another learner is still open. Finish it or close it, then try again.",
   checkout_request_conflict:
     "That checkout closed. Choose your plan again to open a new one.",
   purchase_consent_unavailable:
@@ -107,6 +109,8 @@ const messages: Record<string, string> = {
     "This payment is no longer active, so it can't be given to a learner. Open billing to review it.",
   paid_license_requires_reconciliation:
     "This payment needs a billing review before access starts. Contact support; you won't be charged again.",
+  plan_bought_for_another:
+    "This plan was bought for another learner. Open their page to see it.",
   license_already_assigned:
     "This plan already belongs to another learner. Open practice to continue.",
   learner_already_licensed:

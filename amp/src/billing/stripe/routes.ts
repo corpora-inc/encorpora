@@ -82,7 +82,7 @@ export async function registerStripeRoutes(
         if (!z.uuid().safeParse(request.params.purchaseId).success)
           return reply.code(400).send({ error: "invalid_purchase" });
         const result = await options.pool.query(
-          "SELECT COALESCE(learner_id,to_jsonb(amp_stripe_checkouts)->>'assigned_learner_id') AS learner_id FROM amp_stripe_checkouts WHERE namespace=$1 AND account_id=$2 AND id=$3",
+          "SELECT COALESCE(learner_id,to_jsonb(amp_stripe_checkouts)->>'assigned_learner_id',to_jsonb(amp_stripe_checkouts)->>'intended_learner_id') AS learner_id FROM amp_stripe_checkouts WHERE namespace=$1 AND account_id=$2 AND id=$3",
           [billing.repository.namespace, accountId, request.params.purchaseId],
         );
         if (!result.rowCount)

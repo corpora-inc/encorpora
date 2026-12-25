@@ -51,7 +51,7 @@ export function registerEnrollmentRoutes(
         const purchase = (
           await client.query(
             `SELECT c.id,c.session_id,c.billing_interval,c.closed,p.revoked_at,p.consent_at,p.expires_at,p.checkout_id AS consent_id,
-          EXISTS(SELECT 1 FROM amp_consent_policy policy WHERE policy.singleton AND policy.enabled AND policy.reviewed_until>clock_timestamp() AND policy.digest=p.policy_digest AND policy.generation=p.policy_generation) AS policy_valid,c.assigned_learner_id,EXISTS(SELECT 1 FROM amp_enrollment_cancellations cancelled WHERE cancelled.checkout_id=c.id) AS rejected,
+          EXISTS(SELECT 1 FROM amp_consent_policy policy WHERE policy.singleton AND policy.enabled AND policy.reviewed_until>clock_timestamp() AND policy.digest=p.policy_digest AND policy.generation=p.policy_generation) AS policy_valid,c.assigned_learner_id,c.intended_learner_id,EXISTS(SELECT 1 FROM amp_enrollment_cancellations cancelled WHERE cancelled.checkout_id=c.id) AS rejected,
           EXISTS(SELECT 1 FROM amp_account_entitlements e WHERE e.checkout_id=c.id AND e.status='active' AND e.ends_at>now()) AS paid
           FROM amp_stripe_checkouts c LEFT JOIN amp_purchase_consents p ON p.checkout_id=c.id WHERE c.namespace=$1 AND c.account_id=$2 AND c.learner_id IS NULL ORDER BY c.created_at DESC,c.id DESC LIMIT 1`,
             [billing.repository.namespace, account],
@@ -106,6 +106,7 @@ export function registerEnrollmentRoutes(
             interval: p.billing_interval,
             phase,
             learnerId: p.assigned_learner_id,
+            intendedLearnerId: p.intended_learner_id,
             url: phase === "checkout-open" ? (session?.url ?? null) : null,
           }
         : null,
@@ -120,6 +121,9 @@ export function registerEnrollmentRoutes(
         offerId: z.string().length(64),
         interval: z.enum(["year", "month"]),
         acknowledgement: purchaseAcknowledgement,
+        /** One of the account's learners, by AMP's own id: whom the plan is
+         * for. Kept here, never sent to Stripe. */
+        learnerId: z.string().min(1).max(200).optional(),
       })
       .safeParse(request.body);
     if (!parsed.success)
@@ -138,6 +142,8 @@ export function registerEnrollmentRoutes(
       body.acknowledgement,
       funnelVisitor(request.headers),
       acquisitionToken(request.headers),
+      undefined,
+      body.learnerId ?? null,
     );
   });
   app.post("/api/v1/billing/enrollment/claim", async (request, reply) => {

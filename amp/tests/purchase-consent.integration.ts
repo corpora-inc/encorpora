@@ -20,7 +20,12 @@ import { StripeGateway } from "../src/billing/stripe/gateway.js";
 import { StripeBilling } from "../src/billing/stripe/service.js";
 import { claimEnrollment } from "../src/billing/stripe/enrollment.js";
 import { registerStripeRoutes } from "../src/billing/stripe/routes.js";
-import { annualOffer } from "../src/billing/stripe/purchase.js";
+import {
+  annualOffer,
+  cardPaymentConfirming,
+} from "../src/billing/stripe/purchase.js";
+import { registerFundingPurchaseRoutes } from "../src/funding-purchase/routes.js";
+import { testFundingOffer } from "./funding-purchase.fixture.js";
 import { accountSummary } from "../src/account/repository.js";
 import { enrollmentViewSchema } from "../src/billing/stripe/enrollment-contracts.js";
 import type { AnnualPayment } from "../src/billing/stripe/model.js";
@@ -1429,5 +1434,474 @@ test(
         1,
         "Stripe checkout opened without a confirmation link",
       );
+    }),
+);
+
+test(
+  "while a card payment is being confirmed, education funds can't start for the same learner: nothing is paid twice",
+  enabled,
+  async () =>
+    fixture(async (f) => {
+      await f.pool.query(
+        `INSERT INTO amp_auth_users(id,name,email,"emailVerified") VALUES('dana','Dana','dana@example.com',true)`,
+      );
+      const account = "amp|dana";
+      await f.pool.query(
+        "INSERT INTO amp_learners(id,account_id,name,birth_year) VALUES('ada',$1,'Ada',$2)",
+        [account, new Date().getUTCFullYear() - 14],
+      );
+      const offer = {
+        ...testFundingOffer,
+        documentPolicy: "named-student-invoice" as const,
+      };
+      const app = Fastify();
+      try {
+        await registerFundingPurchaseRoutes(app, {
+          pool: f.pool,
+          offers: [offer],
+          authenticate: async () => account,
+          cardPaymentConfirming: (accountId, learnerId) =>
+            cardPaymentConfirming(f.billing, accountId, learnerId),
+        });
+        const claim = async (learnerId: string) => {
+          const made = await app.inject({
+            method: "POST",
+            url: "/api/v1/funding/invoices",
+            payload: {
+              offerId: offer.id,
+              offerRevision: offer.revision,
+              parentEmail: "dana@example.com",
+              studentBillingName: "Ada Example",
+              idempotencyKey: randomUUID(),
+            },
+          });
+          assert.equal(made.statusCode, 200, made.body);
+          return app.inject({
+            method: "POST",
+            url: `/api/v1/funding/invoices/${made.json().invoiceId}/claim`,
+            payload: { learnerId },
+          });
+        };
+        const checkout = await f.checkout(account);
+        // Open, not paid: a parent who left Stripe can still use funds.
+        assert.equal(await cardPaymentConfirming(f.billing, account, "ada"), false);
+        const payment = f.settle(checkout);
+        const confirming = await claim("ada");
+        assert.equal(confirming.statusCode, 409, confirming.body);
+        assert.equal(confirming.json().error, "card_payment_confirming");
+        // Verified, and nobody's yet: still paid for.
+        await f.deliver(payment);
+        assert.equal((await claim("ada")).statusCode, 409);
+        assert.equal(
+          (await f.pool.query("SELECT 1 FROM amp_grants")).rowCount,
+          0,
+        );
+        // Given to her: another child is still free to use funds.
+        await claimEnrollment(f.billing, account, checkout.id, "ada");
+        await f.pool.query(
+          "INSERT INTO amp_learners(id,account_id,name,birth_year) VALUES('ben',$1,'Ben',$2)",
+          [account, new Date().getUTCFullYear() - 14],
+        );
+        const ben = await claim("ben");
+        assert.equal(ben.statusCode, 200, ben.body);
+      } finally {
+        await app.close();
+      }
+    }),
+);
+
+test(
+  "the learner chosen at checkout gets the plan when it is paid, whatever screen or device the parent is on",
+  enabled,
+  async () =>
+    fixture(async (f) => {
+      const app = Fastify();
+      try {
+        await registerStripeRoutes(app, {
+          pool: f.pool,
+          config: f.config,
+          consentPolicy: f.policy,
+          gateway: f.gateway,
+          authenticate: async () => "parent",
+        });
+        await f.learner("ada");
+        await f.learner("ben");
+        await f.learner("foreign", "other");
+        const buy = (learnerId?: string, interval: "year" | "month" = "year") =>
+          app.inject({
+            method: "POST",
+            url: "/api/v1/billing/enrollment/checkout",
+            payload: {
+              requestId: randomUUID(),
+              offerId: annualOffer(f.config, interval).id,
+              interval,
+              acknowledgement: f.acknowledge,
+              ...(learnerId ? { learnerId } : {}),
+            },
+          });
+        const claim = (purchaseId: string, learnerId: string) =>
+          app.inject({
+            method: "POST",
+            url: "/api/v1/billing/enrollment/claim",
+            payload: { purchaseId, learnerId },
+          });
+        const rows = async () =>
+          (
+            await f.pool.query(
+              "SELECT * FROM amp_stripe_checkouts WHERE account_id='parent' ORDER BY created_at",
+            )
+          ).rows;
+        const grants = async () =>
+          (
+            await f.pool.query("SELECT learner_id FROM amp_grants ORDER BY 1")
+          ).rows.map((row) => row.learner_id);
+
+        assert.equal((await buy("foreign")).statusCode, 404);
+        // Ben's checkout, left open; then Ada's. Ben's closes: one checkout is
+        // one learner's, so a page still open for Ben can't be paid for Ada.
+        assert.equal((await buy("ben")).statusCode, 200);
+        assert.equal((await buy("ada")).statusCode, 200);
+        const [bens, adas] = await rows();
+        assert.equal(bens.closed, true);
+        assert.equal(f.sessions.get(bens.session_id)?.status, "expired");
+        assert.equal(adas.intended_learner_id, "ada");
+        // The return from Stripe names her, in any browser.
+        assert.deepEqual(
+          (
+            await app.inject({ url: `/api/v1/billing/purchase/${adas.id}` })
+          ).json(),
+          { learnerId: "ada" },
+        );
+        assert.equal(await cardPaymentConfirming(f.billing, "parent", "ada"), false);
+        const payment = f.settle(adas);
+        assert.equal(await cardPaymentConfirming(f.billing, "parent", "ada"), true);
+        assert.equal(await cardPaymentConfirming(f.billing, "parent", "ben"), false);
+
+        assert.deepEqual(await f.deliver(payment), { processed: 1, failed: 0 });
+        assert.deepEqual(await grants(), ["ada"]);
+        const view = enrollmentViewSchema.parse(
+          (await app.inject({ url: "/api/v1/billing/enrollment" })).json(),
+        );
+        assert.equal(view.purchase?.phase, "assigned");
+        assert.equal(view.purchase?.learnerId, "ada");
+        // An older page still open for Ben asks for it: refused.
+        assert.equal((await claim(adas.id, "ben")).statusCode, 409);
+        // The event again changes nothing.
+        assert.deepEqual(await f.deliver(payment), { processed: 1, failed: 0 });
+        assert.deepEqual(await grants(), ["ada"]);
+      } finally {
+        await app.close();
+      }
+    }),
+);
+
+test(
+  "two tabs at once for two children: neither is handed the other's page",
+  enabled,
+  async () =>
+    fixture(async (f) => {
+      const app = Fastify();
+      const verify = f.gateway.verifyCatalog.bind(f.gateway);
+      try {
+        await registerStripeRoutes(app, {
+          pool: f.pool,
+          config: f.config,
+          consentPolicy: f.policy,
+          gateway: f.gateway,
+          authenticate: async () => "parent",
+        });
+        await f.learner("ada");
+        await f.learner("ben");
+        const buy = (learnerId: string) =>
+          app.inject({
+            method: "POST",
+            url: "/api/v1/billing/enrollment/checkout",
+            payload: {
+              requestId: randomUUID(),
+              offerId: annualOffer(f.config, "year").id,
+              interval: "year",
+              acknowledgement: f.acknowledge,
+              learnerId,
+            },
+          });
+        // Ada's request has its row and no page yet when Ben's goes through.
+        let bens: Awaited<ReturnType<typeof buy>> | undefined;
+        f.gateway.verifyCatalog = async () => {
+          f.gateway.verifyCatalog = verify;
+          bens = await buy("ben");
+          return verify();
+        };
+        const adas = await buy("ada");
+        assert.equal(bens?.statusCode, 200, bens?.body);
+        assert.equal(adas.statusCode, 409, adas.body);
+        const open = await f.pool.query(
+          "SELECT intended_learner_id FROM amp_stripe_checkouts WHERE account_id='parent' AND NOT closed",
+        );
+        assert.deepEqual(open.rows, [{ intended_learner_id: "ben" }]);
+        // Asked again, Ada gets a page of her own.
+        assert.equal((await buy("ada")).statusCode, 200);
+      } finally {
+        f.gateway.verifyCatalog = verify;
+        await app.close();
+      }
+    }),
+);
+
+test(
+  "a paid plan is refused to another learner while its own can take it, and asked about when they can't",
+  enabled,
+  async () =>
+    fixture(async (f) => {
+      await f.learner("ada");
+      await f.learner("ben");
+      const buyFor = async (learnerId: string | null) => {
+        await f.billing.checkout(
+          "parent",
+          null,
+          randomUUID(),
+          "year",
+          f.acknowledge,
+          undefined,
+          undefined,
+          undefined,
+          learnerId,
+        );
+        return (
+          await f.pool.query(
+            "SELECT * FROM amp_stripe_checkouts WHERE NOT closed ORDER BY created_at DESC LIMIT 1",
+          )
+        ).rows[0];
+      };
+      const row = await buyFor("ada");
+      const payment = f.settle(row);
+      // Stripe answers for the settlement, then not for the hand-over: the
+      // plan stays the account's and the worker tries again.
+      const annual = f.gateway.annualPayment;
+      let calls = 0;
+      f.gateway.annualPayment = async (id) => {
+        if (++calls > 2) throw new Error("provider unavailable");
+        return annual(id);
+      };
+      assert.deepEqual(await f.deliver(payment), { processed: 0, failed: 1 });
+      f.gateway.annualPayment = annual;
+      assert.equal((await f.pool.query("SELECT 1 FROM amp_grants")).rowCount, 0);
+      await assert.rejects(
+        claimEnrollment(f.billing, "parent", row.id, "ben"),
+        /plan_bought_for_another/,
+      );
+      // Ada is gone: the parent may say whose it is now.
+      await f.pool.query(
+        "UPDATE amp_learners SET deleted_at=now() WHERE id='ada'",
+      );
+      await f.pool.query("UPDATE amp_stripe_inbox SET available_at=now()");
+      assert.deepEqual(await f.billing.runBatch(), { processed: 1, failed: 0 });
+      assert.equal((await f.pool.query("SELECT 1 FROM amp_grants")).rowCount, 0);
+      await claimEnrollment(f.billing, "parent", row.id, "ben");
+      assert.deepEqual(
+        (await f.pool.query("SELECT learner_id FROM amp_grants")).rows,
+        [{ learner_id: "ben" }],
+      );
+    }),
+);
+
+test(
+  "a purchase in flight from before checkouts named their learner stays the account's until the parent says",
+  enabled,
+  async () =>
+    fixture(async (f) => {
+      await f.learner("ada");
+      await f.learner("ben");
+      const row = await f.checkout();
+      assert.equal(row.intended_learner_id, null);
+      assert.deepEqual(await f.deliver(f.settle(row)), {
+        processed: 1,
+        failed: 0,
+      });
+      assert.equal((await f.pool.query("SELECT 1 FROM amp_grants")).rowCount, 0);
+      await claimEnrollment(f.billing, "parent", row.id, "ben");
+    }),
+);
+
+/** A checkout for one of the parent's learners, by either way in. */
+function buyer(f: Awaited<ReturnType<typeof setup>>) {
+  const enroll = (
+    learnerId: string | null,
+    requestId = randomUUID(),
+  ) =>
+    f.billing.checkout(
+      "parent",
+      null,
+      requestId,
+      "year",
+      f.acknowledge,
+      undefined,
+      undefined,
+      undefined,
+      learnerId,
+    );
+  const direct = (learnerId: string) =>
+    f.billing.checkout("parent", learnerId, randomUUID(), "year");
+  const open = async () =>
+    (
+      await f.pool.query(
+        "SELECT * FROM amp_stripe_checkouts WHERE account_id='parent' AND NOT closed ORDER BY created_at",
+      )
+    ).rows;
+  return { enroll, direct, open };
+}
+/** A learner who learns, and is bought for, on their own terms. */
+const teen = (f: Awaited<ReturnType<typeof setup>>, id: string) =>
+  f.pool.query(
+    "INSERT INTO amp_learners(id,account_id,name,birth_year) VALUES($1,'parent','Teen',$2)",
+    [id, new Date().getUTCFullYear() - 15],
+  );
+
+for (const before of ["ada", null])
+  test(
+    `a checkout that never got its session (${before ? "for another child" : "from before checkouts named a learner"}) locks nobody out`,
+    enabled,
+    async () =>
+      fixture(async (f) => {
+        await f.learner("ada");
+        await f.learner("ben");
+        const { enroll, open } = buyer(f);
+        const create = f.gateway.createCheckout;
+        f.gateway.createCheckout = async () => {
+          throw new Error("provider unavailable");
+        };
+        await assert.rejects(enroll(before), /provider unavailable/);
+        f.gateway.createCheckout = create;
+        const [stuck] = await open();
+        assert.equal(stuck.session_id, null);
+        // Nobody was ever given a page to pay on: it is Ben's now, and one
+        // possible session stays one (the same reservation, sent again).
+        assert.ok((await enroll("ben")).url);
+        const rows = await open();
+        assert.equal(rows.length, 1);
+        assert.equal(rows[0].id, stuck.id);
+        assert.equal(rows[0].intended_learner_id, "ben");
+        await f.deliver(f.settle(rows[0]));
+        assert.deepEqual(
+          (await f.pool.query("SELECT learner_id FROM amp_grants")).rows,
+          [{ learner_id: "ben" }],
+        );
+      }),
+  );
+
+test(
+  "one child is never charged twice by card, whichever checkout comes second",
+  enabled,
+  async () =>
+    fixture(async (f) => {
+      await teen(f, "teen");
+      const { enroll, direct, open } = buyer(f);
+      // An enrollment left open, then their own checkout: one page to pay on.
+      await enroll("teen");
+      const [first] = await open();
+      await direct("teen");
+      assert.equal(f.sessions.get(first.session_id)?.status, "expired");
+      let rows = await open();
+      assert.deepEqual(
+        rows.map((row) => row.learner_id),
+        ["teen"],
+      );
+      // And the other way round.
+      await enroll("teen");
+      assert.equal(f.sessions.get(rows[0].session_id)?.status, "expired");
+      rows = await open();
+      assert.deepEqual(
+        rows.map((row) => row.intended_learner_id),
+        ["teen"],
+      );
+      // Paid at Stripe, its invoice still on the way.
+      const payment = f.settle(rows[0]);
+      const created = f.created();
+      await assert.rejects(direct("teen"), /subscription_already_started/);
+      await assert.rejects(enroll("teen"), /subscription_already_started/);
+      assert.equal(f.created(), created, "no second page to pay on");
+      await f.deliver(payment);
+      assert.equal((await f.pool.query("SELECT 1 FROM amp_grants")).rowCount, 1);
+      await assert.rejects(direct("teen"), /learner_already_licensed/);
+    }),
+);
+
+test(
+  "a child who has access already is not enrolled again",
+  enabled,
+  async () =>
+    fixture(async (f) => {
+      await teen(f, "teen");
+      const { enroll, direct, open } = buyer(f);
+      await direct("teen");
+      const [own] = await open();
+      await f.deliver(f.settle(own));
+      assert.equal((await f.pool.query("SELECT 1 FROM amp_grants")).rowCount, 1);
+      const created = f.created();
+      await assert.rejects(enroll("teen"), /learner_already_licensed/);
+      assert.equal(f.created(), created);
+      assert.equal((await open()).length, 1, "nothing left open behind it");
+    }),
+);
+
+test(
+  "a page from before checkouts named a learner never pays for another child's",
+  enabled,
+  async () =>
+    fixture(async (f) => {
+      await f.learner("ada");
+      await f.learner("ben");
+      const { enroll, open } = buyer(f);
+      await enroll("ada");
+      const [adas] = await open();
+      // Ben's old page names nobody: a checkout of its own, whose plan waits
+      // for the parent to say who it is for.
+      await enroll(null);
+      assert.equal(f.sessions.get(adas.session_id)?.status, "expired");
+      const [old] = await open();
+      assert.equal(old.intended_learner_id, null);
+      await f.deliver(f.settle(old));
+      assert.equal((await f.pool.query("SELECT 1 FROM amp_grants")).rowCount, 0);
+    }),
+);
+
+test(
+  "a refund after the plan was given by itself ends that learner's access",
+  enabled,
+  async () =>
+    fixture(async (f) => {
+      await f.learner("ada");
+      const { enroll, open } = buyer(f);
+      await enroll("ada");
+      const [row] = await open();
+      const payment = f.settle(row);
+      await f.deliver(payment);
+      const status = async () =>
+        (await f.pool.query("SELECT status FROM amp_grants")).rows.map(
+          (grant) => grant.status,
+        );
+      assert.deepEqual(await status(), ["active"]);
+      payment.fullRefundAt = payment.paidAt;
+      // The fixture's events carry the invoice's id for every type.
+      f.gateway.invoiceFromCharge = async (id) => id;
+      assert.deepEqual(await f.deliver(payment, "charge.refunded"), {
+        processed: 1,
+        failed: 0,
+      });
+      assert.deepEqual(await status(), ["revoked"]);
+    }),
+);
+
+test(
+  "deleting a child whose checkout is open says billing is still open",
+  enabled,
+  async () =>
+    fixture(async (f) => {
+      await f.learner("ada");
+      await f.learner("ben");
+      await buyer(f).enroll("ada");
+      const ben = await f.family.deleteLearning("parent", "ben");
+      assert.equal(ben.billingManagementRequired, false);
+      const ada = await f.family.deleteLearning("parent", "ada");
+      assert.equal(ada.billingManagementRequired, true);
     }),
 );
