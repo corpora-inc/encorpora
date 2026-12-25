@@ -294,5 +294,4 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'pull_request' && 'origin/main' || steps.range.outputs.base }}
           HEAD: ${{ steps.range.outputs.head }}
-          NODE_OPTIONS: ""
         run: node ui/own/own.mjs --base "${BASE}" --head "${HEAD}"
