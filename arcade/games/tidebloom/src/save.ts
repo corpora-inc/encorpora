@@ -389,8 +389,9 @@ export function dayBefore(day: string): string {
 /** Friends freed ever, of every kind: what the cove's treasures come by. */
 export const friendsFreed = (save: SaveData): number => save.cove.reduce((n, c) => n + c, 0)
 
-/** So many treasures at most come by visits, not by friends: a child's first weeks. */
-export const WASHED_MOST = 10
+/** So many treasures at most come by visits, not by friends, and only before friends have brought this many: more, and a long career would run out of them sooner. */
+export const WASHED_MOST = 3
+export const WASHED_EARLY = 4
 /** The treasures in the cove: by friends freed, and those the tide left. */
 export const treasuresOf = (save: SaveData): readonly Treasure[] => TREASURES.slice(0, treasuresAt(friendsFreed(save)).length + save.washed)
 

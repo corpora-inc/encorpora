@@ -20,7 +20,7 @@ import { GOAL_PEARLS } from "../core/goals.ts"
 import type { LevelRef } from "../core/levels.ts"
 import type { Mode } from "../core/game.ts"
 import type { Treasure } from "../core/treasures.ts"
-import { addFriend, ASIDE_MOST, copySave, dropFriend, emptySave, meetGoal, mergeSaves, readSave, recordDaily, recordWin, type Resume, type SaveData, turnGoals, treasuresOf, WASHED_MOST } from "../save.ts"
+import { addFriend, ASIDE_MOST, copySave, dropFriend, emptySave, meetGoal, mergeSaves, readSave, recordDaily, recordWin, type Resume, type SaveData, turnGoals, treasuresOf, WASHED_EARLY, WASHED_MOST } from "../save.ts"
 import { findItem, has, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -233,7 +233,7 @@ export class Seam {
   /** The tide leaves the next treasure in the cove, before its time. Null when all it may leave have come. */
   leaveTreasure(): Treasure | null {
     const had = treasuresOf(this.save).length
-    if (this.save.washed >= WASHED_MOST) return null
+    if (this.save.washed >= WASHED_MOST || had - this.save.washed >= WASHED_EARLY) return null
     this.save.washed += 1
     void this.store()
     return treasuresOf(this.save)[had] ?? null

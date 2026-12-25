@@ -100,8 +100,8 @@ stars.
   not found yet is a pale shape. Twenty **treasures** (a sand castle, a ship's
   wheel, a little lighthouse) wash in by friends freed, all told
   (`src/core/treasures.ts`), so they come to every child; and in a visit that has
-  brought nothing else new after fourteen pieces the tide leaves the next one, up
-  to ten in all (`find` in `desk.ts`); the next one
+  brought nothing else new after fourteen pieces the tide leaves the next one:
+  three at most, while a child's cove is young (`find` in `desk.ts`). The next one
   shows faintly where it will stand. In play, a friend
   from the cove swims past the pool now and then.
 - **Wardrobe**: piece looks (sea glass, candy, moonstone, ember, aurora,
@@ -231,12 +231,12 @@ few of them:
 | Session | Careless | Middle | Careful |
 |---:|---|---|---|
 | 1 | 17: pool First Splash, pool Two Sleepers, pool Up and Down | 19: pool First Splash, pool Two Sleepers, pool Up and Down | 23: pool Up and Down, pool A Full Tray, pool Double Splash |
-| 5 | 35: friend Sea slug, pool Ring Pool, pool Coral Steps | 41: friend Urchin, pool Garden Gate, pool Twin Pools | 45: pool Twin Pools, pool Swell Garden, pool Coral Crown |
-| 10 | 58: pool Under the Crust, pool Barnacle Wall, pool Busy Bay | 64: place Moonlit Kelp, pool Bay Party, pool Kelp Knots | 69: pool Puffer Pals, pool Kelp Maze, pool Moon Pool |
-| 20 | 82: pool Wide Water, pool Orange Ripples, pool Sandbar | 92: pool Broken Mast, pool Rusty Hold, pool Captain's Table | 101: place Icy Inlet, pool Safe Harbour, pool Thin Ice |
-| 50 | 140: treasure Coral arch, way Endless, look pool:twilight | 146: goal Open 5 sea stars, goal Wake 5 friends, treasure Ship's wheel | 146: friend Shimmering manta, treasure Brass telescope, look pool:rosy |
-| 100 | 156: look splash:snow, goal 2 lines at once, treasure Sunken teapot | 158: treasure Treasure chest, look pieces:nightsea, treasure Tiny submarine | 161: treasure Tiny submarine, treasure Striped parasol, treasure Kelp swing |
-| longest with nothing new | 7 (after 93) | 9 (after 74) | 10 (after 83) |
+| 5 | 36: friend Sea slug, pool Ring Pool, pool Coral Steps | 42: friend Urchin, pool Garden Gate, pool Twin Pools | 45: pool Twin Pools, pool Swell Garden, pool Coral Crown |
+| 10 | 57: treasure Shell harp, pool Pearl Beds, pool Under the Crust | 66: place Moonlit Kelp, pool Bay Party, pool Kelp Knots | 69: pool Puffer Pals, pool Kelp Maze, pool Moon Pool |
+| 20 | 83: pool Moonrise, pool Low Sun, pool Wide Water | 94: treasure Lost barrel, pool Rusty Hold, pool Captain's Table | 101: place Icy Inlet, pool Safe Harbour, pool Thin Ice |
+| 50 | 144: look pool:twilight, pool All Friends, treasure Paper boat | 145: treasure Ship's wheel, look pool:rosy, treasure Brass telescope | 146: friend Shimmering manta, treasure Brass telescope, look pool:rosy |
+| 100 | 156: look splash:snow, treasure Striped parasol, friend Shimmering turtle hatchling | 160: treasure Striped parasol, goal Splash 15 lines, goal Find 6 pearls | 161: treasure Tiny submarine, treasure Striped parasol, treasure Kelp swing |
+| longest with nothing new | 9 (after 68) | 9 (after 76) | 10 (after 83) |
 
 ## The code
 
