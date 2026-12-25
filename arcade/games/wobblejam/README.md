@@ -279,8 +279,8 @@ row, beside the same hands on the same seeds before the bonk was made to pay
 
 `tools/curve.test.ts` holds it: the skilled child and the clumsy one at least
 ten in a hundred over circling or a random stick with the button mashed; and
-the first two of the young ones to no fewer wins, and no longer a run of
-losses, than before. The walker does as well as a clumsy child, and
+the first two of the young ones to as many wins as before, within chance, and
+to no long run of losses. The walker does as well as a clumsy child, and
 that is left be: what would hold it down falls on the child who only gathers.
 
 `src/tour.test.ts` holds the hundred-round rate between 18% and 70%, and at
