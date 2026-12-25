@@ -3,15 +3,15 @@
 from pathlib import Path
 import sys
 
-HELPER_COMMIT = 'e9a96af8ba5df3289616d72e665c6d0c7dc2c7f8'
-HELPER_SHA256 = 'db0a3ca948413dcda8b43234f54cf7bceb2f99442017199fdf659321b8248bf4'
+HELPER_COMMIT = '59f3d9b76e41c4f1be33b8eb1772dfab0e340395'
+HELPER_SHA256 = '7fc90e9a0a7187722e56fbe11c57db523416fcf75c67ee4c2bca661c2514103f'
 LOADER = '''      - name: Initialize verified client trust
         id: ci-trust
         shell: bash
         working-directory: ${{ runner.temp }}
         run: |
           python3 -I - <<'PY'
-          import hashlib, http.client, os, pathlib, random, subprocess, sys, tempfile, time, urllib.error, urllib.request
+          import hashlib, http.client, os, pathlib, random, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
           url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/COMMIT/.github/scripts/ci_trust.py'
           class RejectRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, *unused):
@@ -20,7 +20,7 @@ LOADER = '''      - name: Initialize verified client trust
           # Retry only a 5xx, a timeout or a dropped connection (.github/scripts/CI_TRUST.md).
           transient = (TimeoutError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError)
           started = time.monotonic()
-          for attempt, delay in enumerate((1, 3, 6, None), 1):
+          for attempt, delay in enumerate((5, 15, 30, 60, 60, None), 1):
               try:
                   with opener.open(url, timeout=30) as response:
                       if response.url != url:
@@ -33,8 +33,10 @@ LOADER = '''      - name: Initialize verified client trust
                   name = type(cause).__name__ if status is None else f'HTTP {int(status)}'
                   print(f'CI trust helper download attempt {attempt} failed: {name}'[:200], file=sys.stderr, flush=True)
                   retry = isinstance(cause, transient) if status is None else 500 <= status <= 599
-                  pause = None if delay is None else delay + random.random()
-                  if not retry or pause is None or time.monotonic() - started + pause > 60:
+                  asked = (error.headers.get('Retry-After') or '').strip() if status and error.headers else ''
+                  asked = min(int(asked), 60) if re.fullmatch('[0-9]{1,9}', asked) else 0
+                  pause = None if delay is None else max(delay, asked) + random.random()
+                  if not retry or pause is None or time.monotonic() - started + pause > 190:
                       raise SystemExit('CI trust helper download failed') from None
               time.sleep(pause)
           if hashlib.sha256(source).hexdigest() != 'SHA256':
