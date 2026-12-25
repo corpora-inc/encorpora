@@ -270,7 +270,8 @@ export function CommandPage({ config }: { config: SiteConfig }) {
               <strong>Notes.</strong> A technician or an expert writes a note on
               a passage. A reviewer approves the note at the Sync Hub. The note
               then appears under its passage on every joined device, marked as
-              not part of the manual.
+              not part of the manual. What experienced people write down stays
+              with the manual when they move on.
             </li>
             <li>
               <strong>Expert review.</strong> Your experts can rate and comment
