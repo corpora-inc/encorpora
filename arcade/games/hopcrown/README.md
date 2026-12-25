@@ -58,10 +58,12 @@ other side's log and dries off there, watching.
   loses by force, gives a frog away, or lets go of a win by force. Where only one
   move will do it rings the frog and leaves the pad to be found. The only move
   there is costs no hint. While the lamp shows something the first game's hand
-  does not point. In a puzzle it rings the frog first, and shows the pad on a second ask, once in the whole puzzle. A win
-  with no hint and no take-back earns the third flower. `node tools/hints.ts 110`
-  checks thousands of hints against a referee who looks further, and
-  `--lamp` plays a child who takes every hint against the same child alone.
+  does not point. In a puzzle it rings the frog first, and shows the pad on a
+  second ask, once in the whole puzzle. A win with no hint and no take-back
+  earns the third flower. `node tools/hints.ts 40 7`
+  checks them against a referee who looks further: of 580 pads shown on nine
+  ponds, one led into a forced loss, four gave a frog away and five let go of a
+  forced win. `--lamp` plays a child who takes every hint against the same child alone.
   Wins in 100, alone and with every hint (80 games a pair):
 
       thinking  Little Pond   Nibble 74, 73    Mossback 23, 24   Tumble 5, 4
