@@ -27,7 +27,7 @@ color.
   to the eighth, looking less far and beginning to miss things. Towers they
   miss a little more too, just so much that a child who keeps losing wins as
   often as before the animals were taught to see them (`ease.test.ts`), while
-  tapping one column over and over wins less than it did. One win, and it
+  tapping one column over and over wins no more than it did. One win, and it
   is itself again. Each speaks in its own words (a dozen lines or more for every
   moment that comes often, a line said not said again until the others have
   been, and none that counts to four where it takes five) and its own voice.
