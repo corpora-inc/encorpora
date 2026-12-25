@@ -172,6 +172,11 @@ function runValue(kind: MissionKind, counts: RunCounts, distance: number): numbe
   }
 }
 
+/** The big number of a run: metres, as the missions, the crown and the lands count them; and, with a mission for metres in hand, how many it asks for. */
+export function wayShown(missions: readonly Mission[], distance: number): { readonly metres: number; readonly of: number | null } {
+  return { metres: Math.floor(distance), of: missions.find((m) => m.k === "distance" && !m.d)?.t ?? null }
+}
+
 /** Progress towards the target with this run so far, 0..target. */
 export function progressOf(m: Mission, counts: RunCounts, distance: number): number {
   if (m.d) return m.t

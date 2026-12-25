@@ -39,7 +39,11 @@ in the sky. Small detail thins out when the quality governor steps down.
 - **Teaching by play.** A new player's first hedge, arch and pair of walls come
   first. Time eases to a stop at the spot where the move works, a finger shows
   the swipe, and the right move carries on. Any other move is a wobble: a
-  lesson cannot be failed. Each move is taught once, ever.
+  lesson cannot be failed. When the move does not come (three others, or three
+  seconds) a large hand shows it; and after six others or seven seconds it is
+  made for the child and the run goes on. It is not taken as learned then: the
+  next of its kind stops and shows it again. A sheet does the same for a child
+  who tries; untouched, it waits.
 - **Folding.** Every 420 to 550 m a sheet of paper hangs across the road. The
   runner turns round to face the child and holds it up; time stands still while
   they fold it, a swipe along each crease, and it springs open. Each shape has
@@ -67,7 +71,9 @@ in the sky. Small detail thins out when the quality governor steps down.
   nine paper pals that run beside you.
 - **Missions**, three at a time, each sized to the child's own typical run. One
   held long comes down to the child; any can be swapped for another, free.
-  Every three finished raise the rank; the rank multiplies the score.
+  Every three finished raise the rank; the rank multiplies the score. The big
+  number of a run is its metres, as missions and the crown count them, with how
+  many a mission asks for beside it; the points are the small one.
 - **The wardrobe**: eight animals (by rank), twenty-four papers (two by stars, twelve
   by runs run, nine as surprises), eight trails (by sheets folded), nine pals (by pal pieces, never
   sold). Each animal has its own body and way of going: the frog hops, the
