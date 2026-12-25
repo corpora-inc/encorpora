@@ -134,6 +134,12 @@ export class Sound {
     else this.play("grab", 0.4 + this.vary("grab", 3) * 0.12, pitch + (this.vary("grab-step", 3) - 1) / TOWER_RUNGS, TOWER_RUNGS)
   }
 
+  /** The big gold jelly is caught: the child's own is a fanfare, the largest thing a jelly says. */
+  bigGold(mine: boolean): void {
+    if (mine) this.band?.cue("big-gold")
+    else this.far(1)
+  }
+
   /** A wind-up starts. */
   charge(mine: boolean): void {
     if (mine) this.play("wind-up", 0.5, this.vary("charge", 4) / 4)

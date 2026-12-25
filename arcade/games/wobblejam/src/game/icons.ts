@@ -3,6 +3,7 @@
 
 import { TROPHIES, type TrophyId } from "../career.ts"
 import { pennantOf } from "../cup.ts"
+import type { Goal } from "../goals.ts"
 import { type ArenaId, ARENAS } from "../sim/arenas.ts"
 import type { CastId } from "../sim/cast.ts"
 import { GOLD, type Perk } from "../sim/sim.ts"
@@ -583,4 +584,144 @@ export function paintItem(g: CanvasRenderingContext2D, shelf: string, id: string
   }
   const h = stackOf(g, cx, cy + r * 0.7, r * 0.9, [4, 1])
   drawTopper(g, id, cx, cy + r * 0.7 - h + 2, r * 0.9, time)
+}
+
+// ─── Goals ───────────────────────────────────────────────────────────────────
+
+/** A comic burst: the mark of a bonk in every goal that asks for one. */
+function burst(g: CanvasRenderingContext2D, x: number, y: number, r: number, color = "#ff4f7b"): void {
+  g.fillStyle = color
+  star(g, x, y, r, r * 0.52, 8)
+  g.fill()
+}
+
+function crown(g: CanvasRenderingContext2D, x: number, y: number, w: number): void {
+  g.fillStyle = "#ffc21f"
+  g.strokeStyle = "#8a5f00"
+  g.lineWidth = Math.max(1, w * 0.06)
+  g.beginPath()
+  g.moveTo(x - w / 2, y + w * 0.32)
+  g.lineTo(x - w / 2, y - w * 0.18)
+  g.lineTo(x - w / 4, y + w * 0.05)
+  g.lineTo(x, y - w * 0.34)
+  g.lineTo(x + w / 4, y + w * 0.05)
+  g.lineTo(x + w / 2, y - w * 0.18)
+  g.lineTo(x + w / 2, y + w * 0.32)
+  g.closePath()
+  g.fill()
+  g.stroke()
+}
+
+/** What a goal asks, drawn: a tower, a face with a burst on it, a wall, a crown. The number is beside it (hud.ts). */
+export function paintGoal(g: CanvasRenderingContext2D, goal: Goal, cloud: boolean, s: number): void {
+  const who = (cast: CastId, y = 0.98, r = 0.3, x = 0.5) => drawCritter(g, { cast }, { ...restPose(0.4), mood: "oof" }, s * x, s * y, s * r, false)
+  switch (goal.kind) {
+    case "carry":
+      stackOf(g, s / 2, s * 0.95, s * 0.66, [0, 2, 3, 1])
+      break
+    case "bonks":
+      burst(g, s / 2, s / 2, s * 0.48)
+      burst(g, s / 2, s / 2, s * 0.27, "#fff3b0")
+      break
+    case "pins":
+      // Squashed against a wall of bricks.
+      g.fillStyle = "#8a4a2a"
+      g.fillRect(s * 0.66, s * 0.04, s * 0.32, s * 0.92)
+      g.fillStyle = "#d98a5a"
+      for (let i = 0; i < 4; i++) g.fillRect(s * (i % 2 ? 0.69 : 0.76), s * (0.08 + i * 0.22), s * 0.19, s * 0.17)
+      drawCritter(g, { cast: "gobbo" }, { ...restPose(0.4), mood: "oof", squash: -0.2 }, s * 0.42, s * 0.96, s * 0.27, false)
+      break
+    case "golds":
+      drawJelly(g, GOLD, s / 2, s * 0.76, s * 0.8)
+      break
+    case "star":
+      burst(g, s / 2, s / 2, s * 0.5, "#fff0a0")
+      drawJelly(g, GOLD, s / 2, s * 0.74, s * 0.72, 1, 1.3)
+      break
+    case "rush":
+      // The bell, and jellies under it.
+      g.fillStyle = "#e09a00"
+      g.beginPath()
+      g.roundRect(s * 0.3, s * 0.06, s * 0.4, s * 0.36, [s * 0.2, s * 0.2, s * 0.04, s * 0.04])
+      g.fill()
+      ellipseAt(g, s / 2, s * 0.46, s * 0.07, s * 0.07)
+      g.fill()
+      drawJelly(g, 0, s * 0.28, s * 0.95, s * 0.44)
+      drawJelly(g, 2, s * 0.72, s * 0.95, s * 0.44)
+      break
+    case "snatch":
+      // Off one tower and onto another.
+      stackOf(g, s * 0.26, s * 0.95, s * 0.42, [2, 2, 2])
+      stackOf(g, s * 0.76, s * 0.95, s * 0.42, [0])
+      g.strokeStyle = "#5a32b0"
+      g.lineWidth = s * 0.09
+      g.lineCap = "round"
+      g.beginPath()
+      g.moveTo(s * 0.3, s * 0.3)
+      g.quadraticCurveTo(s * 0.62, s * 0.0, s * 0.76, s * 0.46)
+      g.moveTo(s * 0.6, s * 0.38)
+      g.lineTo(s * 0.76, s * 0.5)
+      g.lineTo(s * 0.88, s * 0.34)
+      g.stroke()
+      break
+    case "rival":
+    case "wob":
+      who(goal.kind === "wob" ? "wob" : (goal.target ?? "gobbo"), 0.98, goal.kind === "wob" ? 0.34 : 0.36, 0.46)
+      burst(g, s * 0.8, s * 0.22, s * 0.21)
+      break
+    case "topple":
+      // The crown, knocked off.
+      stackOf(g, s * 0.36, s * 0.95, s * 0.5, [2, 0, 3])
+      g.save()
+      g.translate(s * 0.7, s * 0.3)
+      g.rotate(0.6)
+      crown(g, 0, 0, s * 0.5)
+      g.restore()
+      break
+    case "top3":
+      // The steps, as many lit as will do.
+      for (const [i, [x, h]] of ([[0.37, 0.62], [0.06, 0.42], [0.68, 0.28]] as const).entries()) {
+        g.fillStyle = i < goal.n ? "#ffc21f" : "#c9c0d8"
+        g.fillRect(s * x, s * (0.95 - h), s * 0.28, s * h)
+      }
+      break
+    case "win":
+      crown(g, s / 2, s * 0.52, s * 0.84)
+      break
+    case "lead":
+      stackOf(g, s / 2, s * 0.97, s * 0.5, [2, 0])
+      crown(g, s / 2, s * 0.36, s * 0.6)
+      break
+    case "splash":
+      who("bonko", 0.72, 0.28)
+      g.fillStyle = cloud ? "#ffffff" : "#3f9cf0"
+      g.strokeStyle = cloud ? "#7aa6d0" : "#1f64a8"
+      g.lineWidth = s * 0.05
+      for (const [x, r] of [[0.2, 0.17], [0.8, 0.17], [0.5, 0.2]] as const) {
+        ellipseAt(g, s * x, s * 0.82, s * r, s * r * 0.8)
+        g.fill()
+        g.stroke()
+      }
+      break
+    case "dry":
+      // Feet on the floor, a tick beside it.
+      drawCritter(g, { cast: "you" }, { ...restPose(0.4), mood: "proud" }, s * 0.4, s * 0.84, s * 0.29, false)
+      g.fillStyle = cloud ? "#7aa6d0" : "#3f9cf0"
+      g.fillRect(s * 0.04, s * 0.86, s * 0.92, s * 0.1)
+      g.strokeStyle = "#2a8a1e"
+      g.lineWidth = s * 0.11
+      g.lineCap = "round"
+      g.beginPath()
+      g.moveTo(s * 0.68, s * 0.3)
+      g.lineTo(s * 0.78, s * 0.42)
+      g.lineTo(s * 0.94, s * 0.14)
+      g.stroke()
+      break
+  }
+}
+
+export function goalIcon(goal: Goal, arena: ArenaId, size: number): HTMLCanvasElement {
+  const { c, g } = canvasFor(size)
+  if (g) paintGoal(g, goal, ARENAS[arena].edge === "cloud", size)
+  return c
 }

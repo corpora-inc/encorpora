@@ -15,7 +15,7 @@ import { DUEL_ARENA, suggest } from "../tour.ts"
 import { FRIEND_ORDER, type FriendId, type ModeId } from "../save.ts"
 import { ARENA_ORDER, type ArenaId, ARENAS } from "../sim/arenas.ts"
 import { type CastId, RIVAL_ORDER, RIVALS } from "../sim/cast.ts"
-import { hurry, type Input, PERKS, type Perk, type RoundConfig, revive, score } from "../sim/sim.ts"
+import { aloneOn, hurry, type Input, PERKS, type Perk, type RoundConfig, revive, score } from "../sim/sim.ts"
 import { bitCount, findItem, type Item, nearness, type Shelf } from "../wardrobe.ts"
 import { COATS, drawCritter, drawTopper, drawTower, type Look, paintPortrait, restPose } from "./art.ts"
 import { h } from "./dom.ts"
@@ -89,6 +89,12 @@ type TestHooks = {
   stage?: (kind: Moment) => void
   /** Hand the child a tower that wins. */
   win?: () => void
+  /** Where the child's own number is drawn (and after the bell the winners'), for the layout check: no call may cover it. */
+  badges?: () => readonly { left: number; top: number; right: number; bottom: number }[]
+  /** Where the child's "You" is drawn in the count-in. */
+  label?: () => { left: number; top: number; right: number; bottom: number } | null
+  /** Say the longest call there is, now, and hold it. */
+  shout?: () => void
   /** Cards answer at once, and every line is the longest of its pile: the layout check measures at its own pace. */
   still?: () => void
 }
@@ -194,6 +200,20 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   const insets = () => (globalThis as { wobblejamInsets?: { top: number; right: number; bottom: number; left: number } }).wobblejamInsets ?? arcade.settings.safeArea
 
+  /** On an upright phone the hearts and the goals hang under the strip: numbers stay below them. */
+  const hang = (w: number) => (w <= 480 ? 34 : 0)
+
+  /** What stands over the arena in the count-in: the goals' cards, and the bonk button. */
+  const setOut = (r: Round) => {
+    r.room = asked()
+    const b = controls.button.getBoundingClientRect()
+    r.button = b.width > 0 ? b : null
+  }
+  const asked = () => {
+    const { top, bottom } = hud.asked()
+    return { top: Math.max(0, top - hang(frame.width)), bottom }
+  }
+
   function resize(): void {
     dpr = Math.max(0.5, Math.min(2, window.devicePixelRatio || 1) * quality)
     const w = canvas.clientWidth || window.innerWidth
@@ -206,12 +226,13 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     root.setProperty("--bottom", `${inset.bottom}px`)
     root.setProperty("--left", `${inset.left}px`)
     root.setProperty("--right", `${inset.right}px`)
-    frame = { width: w, height: hh, top: inset.top + 58, bottom: inset.bottom + 8, left: inset.left, right: inset.right }
+    frame = { width: w, height: hh, top: inset.top + 58 + hang(w), bottom: inset.bottom + 8, left: inset.left, right: inset.right }
     for (const r of [round, attract]) r?.snap(frame)
-    // Turned or resized, even while paused under a card: the board fits as many chips as it can.
-    if (round && !hud.root.hidden) hud.update(round.state, round.child, round.fraction, performance.now())
+    if (round && round.state.phase === "count") setOut(round)
     still = null
     draw()
+    // Turned or resized, even while paused under a card: the board fits as many chips as it can.
+    if (round && !hud.root.hidden) hud.update(round.state, round.child, round.fraction, performance.now(), round.progress(), round.numbers(), round.badges)
   }
   test.relayout = () => resize()
 
@@ -251,9 +272,10 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   const hooks: RoundHooks = {
     call: (text, tone) => hud.shout(text, performance.now(), tone),
     splashed: (lost, gone) => onSplashed(lost, gone),
-    ended: () => {
+    ended: (text) => {
       bellAt = round ? round.time + BELL_S : -1
       bank()
+      hud.over(text, performance.now(), lastNews?.goals ?? [])
       controls.release()
       hud.teach(null)
     },
@@ -336,6 +358,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     overlay.hidden = false
     controls.release()
     hud.show(round.state, looks, lineup.goals, lineup.child)
+    if (round.state.phase === "count") setOut(round)
     if (resume) {
       hud.alreadyMet(resume.met)
       if (resume.state.phase === "play") {
@@ -436,6 +459,14 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   test.win = () => {
     const me = round?.state.cs[round.child]
     if (me) me.stack = Array.from({ length: 80 }, (_, i) => i % 6)
+  }
+
+  test.badges = () => round?.badges ?? []
+  test.label = () => round?.renderer.label ?? null
+  test.shout = () => {
+    hud.root.classList.add("held")
+    hud.goalMet(0, performance.now(), 60_000)
+    hud.shout(words.longestCall(), performance.now(), "gold", 60_000)
   }
 
   test.still = () => {
@@ -1113,6 +1144,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     }
     if (gift) out.push({ icon: itemPicture(gift.shelf, gift.id), text: `New ${WEAR[gift.shelf]}: ${gift.name}` })
     else if (lastAnswer?.stars) out.push({ icon: mark("star-mark"), text: `+${lastAnswer.stars}` })
+    if (news.tied) out.push({ icon: mark("star-mark"), text: "A star for the tie!" })
     if (news.pennant > 0) {
       const { c, g } = canvasFor(26)
       if (g) drawPennant(g, news.pennant, 13, 1, 17)
@@ -1217,7 +1249,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     const r = round
     if (!news || !r) return
     const mode = r.lineup.choice.mode
-    const said = resultLine(news, r.state.cfg.mode, r.state.cs.every((c) => c.id === r.child || c.gone))
+    const said = resultLine(news, r.state.cfg.mode, aloneOn(r.state, r.child))
     if (!refresh || title === "") title = said.friend ? friendLine(said.friend) : words.draw(said.pile ?? "lost")
     const goals = h(
       "div",
@@ -1238,6 +1270,15 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       if (st.bonks > 0) did.push(st.bonks === 1 ? "1 bonk" : `${format(st.bonks)} bonks`)
       if (did.length === 0 && st.grabs > 0) did.push(st.grabs === 1 ? "1 jelly grabbed" : `${format(st.grabs)} jellies grabbed`)
     }
+    // In Buddies the teams' towers decide; in Splash Out, no tower does.
+    const rules = r.state.cfg.mode
+    const ownShown = rules === "buddies" ? news.mine : news.score
+    if (rules === "buddies" && news.score > 0) did.unshift(`Your tower ${format(news.score)}${news.dailyBest ? ", best today!" : news.bestScore ? ", best!" : ""}`)
+    const foes = r.state.cs.filter((c) => c.id !== r.child && c.team !== me?.team && (rules !== "boss" || c.boss)).sort((a, b) => score(b) - score(a))
+    const versus =
+      rules === "splash" || !foes[0]
+        ? null
+        : h("span", { class: "versus", label: `${nameOf(foes[0].cast)} ${format(news.rival)}` }, ...foes.slice(0, rules === "buddies" ? 3 : 1).map((c) => rivalFace(c.cast, rules === "buddies" ? 22 : 28)), h("span", { text: format(news.rival) }))
     const stage = podium(news, r)
     const again = lastChoice
     // The same again is one tap, when Play would go somewhere else (a cup or a duel comes back by itself).
@@ -1254,9 +1295,11 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "result-score" },
           said.place ? h("span", { class: "place", text: `${said.place} of ${news.of}` }) : null,
-          news.score > 0 ? h("span", { class: "jelly-mark" }) : null,
-          news.score > 0 ? h("span", { text: format(news.score) }) : null,
-          news.dailyBest ? h("span", { class: "best", text: "Best today!" }) : news.bestScore ? h("span", { class: "best", text: "Best!" }) : null,
+          // The two numbers that decided it, side by side: the child's (or its team's), and the best against it.
+          ownShown > 0 ? h("span", { class: "jelly-mark" }) : null,
+          ownShown > 0 ? h("span", { text: format(ownShown) }) : null,
+          versus,
+          rules === "buddies" ? null : news.dailyBest ? h("span", { class: "best", text: "Best today!" }) : news.bestScore ? h("span", { class: "best", text: "Best!" }) : null,
         ),
         did.length > 0 ? h("div", { class: "did" }, ...did.slice(0, 2).map((t) => h("span", { class: "did-chip", text: t }))) : null,
         goals,
@@ -1342,6 +1385,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
           h("span", { text: "Restart" }),
         ),
         h("button", { class: "secondary", on: () => leaveRound() }, h("span", { class: "home-icon" }), h("span", { text: "Home" })),
+        hud.goalList(),
       ),
     )
     menuEl.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true })
@@ -1404,7 +1448,15 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   /** The first round, until the child has done each once: a thumb shows where to drag, then the button. */
   const coach = (r: Round) => {
-    if (r.lineup.choice.mode !== "first" || r.state.phase !== "play") {
+    if (r.lineup.choice.mode !== "first") {
+      // Later on, a child who has let half a minute go by without a bonk sees the button pressed again.
+      const me = r.state.cs[r.child]
+      const late = r.state.cfg.seconds - r.secondsLeft > 30
+      const near = me && me.st.bonks === 0 && me.out === 0 && (seam.save.rounds < 20 || seam.save.totals.bonks === 0) && r.state.cs.some((c) => c.team !== me.team && !c.boss && c.out === 0 && c.stack.length >= 3 && Math.hypot(me.x - c.x, me.y - c.y) < 4)
+      hud.teach(r.state.phase === "play" && late && near ? "press" : null)
+      return
+    }
+    if (r.state.phase !== "play") {
       hud.teach(null)
       return
     }
@@ -1449,7 +1501,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       if (!menuOpen) r.update(dt, read)
       const charge = r.childCharge()
       controls.showCharge(charge.t, charge.cooling)
-      hud.update(r.state, r.child, r.fraction, now)
+      hud.update(r.state, r.child, r.fraction, now, r.progress(), r.numbers(), r.badges)
       coach(r)
       setMood()
       if (r.time - heldAt > HOLD_EVERY_S) keepRound()
