@@ -65,6 +65,9 @@ const PILOT_HARM = 6
 const CARD_GUARD_SECONDS = 0.4
 /** The same for the end card, whose button in the middle asks for a problem. */
 const OVER_GUARD_SECONDS = 0.45
+/** A creature met for the first time in a dive is kept this soon, and how many were woken this often. */
+const KEEP_MET_SECONDS = 1
+const KEEP_SECONDS = 3
 /** Seconds the diver lies still before a hand shows how to swim. */
 const STILL_SECONDS = 3
 /** Into a first dive: after its burst nothing more comes, and nothing hurts, until the child has swum. */
@@ -220,6 +223,12 @@ export class Game {
   /** The dives of this visit that woke anything, and the last depth cleared: what the farewell tells, so a last short dive hides nothing. */
   private visit = { dives: 0, awake: 0, line: "" }
   private pageShutAt = Number.NEGATIVE_INFINITY
+  /** When this dive was last kept, how many it had woken by then, and how many kinds. */
+  /** The host has answered with the child's save (`loaded` is also true when it is not waited for any more). */
+  private saveRead = false
+  private keptAt = 0
+  private keptKills = 0
+  private keptKinds = 0
   /** A revive was won and the light is on its way up. */
   private rising = false
   /** The way the teaching hand pulls now, so the page is told only of a change. */
@@ -671,7 +680,7 @@ export class Game {
       this.dive = this.newDive()
     }
     this.runT = 0
-    this.kills = 0
+    this.kills = this.keptKills = this.keptKinds = 0
     this.level = 1
     this.xp = 0
     this.xpNeed = xpForLevel(1)
@@ -825,6 +834,9 @@ export class Game {
     // Nor over the first lesson: a child swims before they are asked to choose.
     if (!reading && this.finale <= 0 && !this.dive?.lesson && this.levels.take(this.mode)) this.levelUp()
     if (this.play) this.showHand()
+
+    // With the cards up as well: the burst that wakes the first crowd earns a level in the same breath.
+    if (this.play) this.keepAsItGoes()
 
     // Every creature slain counts at once, written at most once a frame.
     if (this.kills !== this.shownKills) {
@@ -3589,8 +3601,15 @@ export class Game {
     this.applySettings(play.settings)
     this.onClock(play.clock)
     const on = this.unsubs
+    if (play.markOffer) this.ui.useMark(play.markOffer)
     on.push(play.on("settings", (s) => this.applySettings(s)))
-    on.push(play.on("pause", () => this.setHeld(true)))
+    on.push(play.on("pause", () => { this.keepNow(); this.setHeld(true) }))
+    // The page put away or closed.
+    if (typeof document.addEventListener === "function") {
+      const hidden = () => { if (document.hidden) this.keepNow() }
+      document.addEventListener("visibilitychange", hidden)
+      on.push(() => document.removeEventListener("visibilitychange", hidden))
+    }
     on.push(play.on("resume", () => this.setHeld(false)))
     on.push(play.on("clock", (c) => this.onClock(c)))
     on.push(play.on("warning", (seconds) => this.onWarning(seconds)))
@@ -3606,6 +3625,7 @@ export class Game {
         if (this.dive && this.roundOpen) this.dive = { ...this.dive, had: mergeProgress(this.dive.had, loaded) }
         this.atTitle()
         this.showTitleInfo()
+        this.saveRead = true
         this.saveIsIn()
       })
       .catch((err: unknown) => {
@@ -3698,6 +3718,29 @@ export class Game {
   }
 
   /**
+   * A page may close in the middle of a dive. Whoever is met is kept within a
+   * second, and the count every few: only the dive itself is gone then.
+   */
+  private keepAsItGoes(): void {
+    const d = this.dive
+    if (!d || !this.roundOpen) return
+    const kinds = Object.keys(d.lit).length
+    const since = this.wallT - this.keptAt
+    if ((kinds > this.keptKinds && since > KEEP_MET_SECONDS) || (this.kills > this.keptKills && since > KEEP_SECONDS)) this.keepNow()
+  }
+
+  /** Keep the dive as it stands, if it has anything not yet kept. */
+  private keepNow(): void {
+    const d = this.dive
+    // Not before the save has been read, however long it takes: read later, it would hold this dive already, and count it twice.
+    if (!d || !this.saveRead || !this.roundOpen || this.mode === "over" || this.kills === this.keptKills) return
+    this.keptAt = this.wallT
+    this.keptKills = this.kills
+    this.keptKinds = Object.keys(d.lit).length
+    this.keepDive(false)
+  }
+
+  /**
    * Keep what this dive has brought so far. Always worked out from what the
    * child had when it began, so it can be kept as often as something happens
    * (a depth cleared, a wish, the fall, the end) and nothing counts twice: a
@@ -3710,6 +3753,8 @@ export class Game {
     const had = d.had
     const was = had.deep ?? freshDeep()
     const record = recordRun(had, { slain: this.kills, seconds: this.runT, level: this.level })
+    // Who has not swum yet has not had the first lesson: closed now, it comes again.
+    const runs = over || this.swum ? record.progress.runs : had.runs
     const dived = recordDive(was, {
       water: d.stage.water, depth: d.stage.depth, seconds: this.runT, cleared: d.cleared, wish: d.wished, lit: d.lit,
       lost: d.guards > 0 && !d.cleared && this.build.stats.hp <= 0,
@@ -3720,7 +3765,7 @@ export class Game {
     const now = this.deep
     const start = record.earned.length > d.earned ? record.progress.start : this.progress.start
     d.earned = record.earned.length
-    this.progress = { ...record.progress, start, deep: { ...deep, diver: now.diver, trail: now.trail, hat: now.hat, picks: now.picks, ways: now.ways, seen: now.seen } }
+    this.progress = { ...record.progress, runs, start, deep: { ...deep, diver: now.diver, trail: now.trail, hat: now.hat, picks: now.picks, ways: now.ways, seen: now.seen } }
     this.store()
     const news: News[] = [...dived.news]
     for (const name of record.earned) news.unshift({ kind: "light", id: BONUS_WEAPONS.find((w) => w.name === name)?.key ?? "", says: `${name} DIVES WITH YOU NOW` })

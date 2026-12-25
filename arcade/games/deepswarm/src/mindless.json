@@ -7,7 +7,7 @@
  {
   "hand": "still",
   "water": 1,
-  "cleared": 0.17
+  "cleared": 0.08
  },
  {
   "hand": "still",
@@ -17,12 +17,12 @@
  {
   "hand": "still",
   "water": 3,
-  "cleared": 0
+  "cleared": 0.04
  },
  {
   "hand": "still",
   "water": 4,
-  "cleared": 0.5
+  "cleared": 0.08
  },
  {
   "hand": "still",
@@ -37,27 +37,27 @@
  {
   "hand": "anywhere",
   "water": 0,
-  "cleared": 0
+  "cleared": 0.08
  },
  {
   "hand": "anywhere",
   "water": 1,
-  "cleared": 0.5
+  "cleared": 0.67
  },
  {
   "hand": "anywhere",
   "water": 2,
-  "cleared": 0
+  "cleared": 0.13
  },
  {
   "hand": "anywhere",
   "water": 3,
-  "cleared": 0.17
+  "cleared": 0.13
  },
  {
   "hand": "anywhere",
   "water": 4,
-  "cleared": 0.17
+  "cleared": 0.13
  },
  {
   "hand": "anywhere",
@@ -67,22 +67,22 @@
  {
   "hand": "anywhere",
   "water": 6,
-  "cleared": 0.33
+  "cleared": 0.13
  },
  {
   "hand": "circles",
   "water": 0,
-  "cleared": 0
+  "cleared": 0.04
  },
  {
   "hand": "circles",
   "water": 1,
-  "cleared": 0
+  "cleared": 0.04
  },
  {
   "hand": "circles",
   "water": 2,
-  "cleared": 0
+  "cleared": 0.04
  },
  {
   "hand": "circles",

@@ -93,6 +93,8 @@ export type PlayHost = {
   /** Whether `offer` could show a problem now. */
   readonly offersOpen: boolean
   offer(reason: OfferReason): Promise<Offered>
+  /** Puts the arcade's own mark on a button that asks for a problem, and says so in its name: `words`, then what follows. Once a button. */
+  readonly markOffer?: (button: HTMLElement, words: string) => void
   beginRound(): void
   endRound(score: number): void
   /** The audio context to play through, which the host pauses; `null` for silence. */
