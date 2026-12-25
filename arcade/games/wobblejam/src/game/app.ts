@@ -559,6 +559,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "card-actions" },
+        // The way on that costs nothing is first, and the main one.
+        h("button", { class: "primary", on: () => goOn() }, h("span", { text: "Go on" })),
         offer
           ? markOffer(
               h(
@@ -569,7 +571,6 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
               ),
             )
           : null,
-        h("button", { class: offer ? "secondary" : "primary", on: () => goOn() }, h("span", { text: "Go on" })),
       ),
     )
     setScreen("revive", card)

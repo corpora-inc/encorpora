@@ -7,21 +7,22 @@ import { type FriendId, FRIEND_ORDER } from "../save.ts"
 import { RIVALS } from "../sim/cast.ts"
 
 export const PILES = {
-  bonk: ["BOPPITY!", "BOP!", "SPROING!", "DONK!", "WHAP!", "BIFF!", "THWUP!", "BLOP!", "PLONK!", "BUMP!", "TONK!", "WHUMP!", "FWAP!", "FLOMP!"],
-  bigBonk: ["KA-BOP!", "BA-BLOOSH!", "KER-WHAP!", "SPLA-DONK!", "BOPAROO!", "WHA-BAM!", "KER-SPLOING!", "KA-BLOOP!", "WIBBLE-WHAM!", "JELLY-QUAKE!", "KA-BOINGO!", "WHOPPER!"],
+  bonk: ["BOPPITY!", "BOP!", "SPROING!", "BADUMP!", "WHAP!", "BIFF!", "THWUP!", "BLOP!", "PLONK!", "BUMP!", "THUNK!", "WHUMP!", "THWACK!", "FLOMP!"],
+  bigBonk: ["KA-BOP!", "BA-BLOOSH!", "KER-WHAP!", "KER-SPLOOP!", "BOPAROO!", "WHA-BAM!", "KER-SPLOING!", "KA-BLOOP!", "WIBBLE-WHAM!", "JELLY-QUAKE!", "KA-BOINGO!", "WHOPPER!"],
   pin: ["PINNED!", "SQUISHED!", "FLAT AS JAM!", "STUCK!", "SANDWICHED!", "SQUASHED!", "WEDGED!", "NAILED IT!", "SPLAT-PINNED!", "PRESSED!", "SMOOSHED!", "PANCAKED!"],
   clash: ["CLONK!", "KNOCK!", "NOGGINS!", "BOP-BOP!", "TIE!", "OOF OOF!", "HEADS!", "CLACK!", "DOUBLE BUMP!", "SNAP!", "BOING BOING!", "KLUNK!"],
   topple: ["Wobble!", "Whoa!", "Too fast!", "Steady!", "Teeter!", "Oopsie!", "Wibble!", "Tippy!", "Leany!", "Slither!", "Easy!", "Jiggle!"],
-  splash: ["SPLASH!", "SPLOOSH!", "KER-SPLASH!", "PLOP!", "GLUG!", "SPLISH!", "DUNK!", "BLUB!", "CANNONBALL!", "SPLOSH!", "PLUNK!", "BRRR!"],
+  splash: ["SPLASH!", "BLOOSH!", "KER-SPLASH!", "PLOP!", "GLUG!", "SPLISH!", "DUNK!", "BLUB!", "CANNONBALL!", "SPLOSH!", "PLUNK!", "BRRR!"],
   fall: ["WHOOSH!", "WHEEE!", "WHISK!", "WHOOPS!", "FLOOF!", "ZOOP!", "DOWN!", "BYE-BYE!", "FWOOSH!", "PUFF!", "AIRY!", "FLOP!"],
-  shrug: ["Hmph!", "Tickles!", "Nope!", "Ha!", "Pfft!", "Hardly felt it!", "Hm?", "Cute!", "Bigger!", "Wind up!", "Nuh-uh!", "Not yet!"],
+  // Big Wob (or one just back in its bubble) after a knock too small to spill him: taken aback, never mocking, and saying what would do it.
+  shrug: ["Ooh!", "Whoa there!", "Strong paws!", "Felt that!", "Nearly!", "Hm?", "Almost!", "Bigger!", "Wind up more!", "Hold it longer!", "Not yet!", "What was that?"],
   puff: ["Puff!", "Fwoo!", "Whoo!", "Pffff!", "Blow!", "Hooo!", "Fwip!", "Phew!", "Breeze!", "Wheeze!", "Huff!", "Gust!"],
   rush: ["Gold rush!", "Last stretch!", "Gold's falling!", "Grab the gold!", "Final jam!", "Quick, gold!", "Golden finish!", "All that glitters!", "Shiny time!", "Going for gold!", "Bell's coming!", "Gold everywhere!"],
   rain: ["Jelly rain!", "Look up!", "It's raining jelly!", "Jelly shower!", "Here they come!", "Trays out!", "Splat weather!", "Jelly drizzle!", "Wobbly weather!", "Sky's full!", "Downpour!", "Catch them!"],
   star: ["Big gold jelly!", "A big one!", "Golden giant!", "Worth five!", "Watch the light!", "Race for it!", "The big gold!", "Here comes gold!", "One huge jelly!", "Golden drop!", "Who'll get it?", "Shining bright!"],
   squeeze: ["Squeeze!", "Budge up!", "Closing in!", "Getting cosy!", "Shuffle in!", "Tight fit!", "Snug!", "Smaller now!", "Mind the fence!", "Huddle up!", "Less room!", "Cosy corner!"],
-  wind: ["Wind!", "Hold on!", "Here it blows!", "Gusty!", "Blowy!", "Hold your tower!", "A big breath!", "Lean in!", "Whistling wind!", "Breezy!", "Brace!", "Whoosh coming!"],
-  stomp: ["STOMP!", "BOOM!", "THUD!", "WHAM!", "KA-THUMP!", "BA-DOOM!", "QUAKE!", "RUMBLE!", "KER-THUD!", "GABOOM!", "STAMP!", "DOOF!"],
+  wind: ["Wind!", "Hold on!", "Here it blows!", "Gusty!", "Swirly!", "Hold your tower!", "A big breath!", "Lean in!", "Whistling wind!", "Breezy!", "Brace!", "Whoosh coming!"],
+  stomp: ["STOMP!", "BOOM!", "THUD!", "WHAM!", "KA-THUMP!", "BA-DOOM!", "QUAKE!", "RUMBLE!", "KER-THUD!", "GABOOM!", "STAMP!", "KABLAM!"],
   whomp: ["WHOMP!", "SPOONED!", "WHACK!", "SWISH!", "SWOOP!", "STIRRED!", "SWIPE!", "SCOOPED!", "THWOP!", "SWAT!", "FLUMP!", "SPOON!"],
   hop: ["Hop!", "Boing!", "Hup!", "Over!", "Skip!", "Leap!", "Up!", "Spring!", "Missed me!", "Jump!", "Hoppity!", "Zip!"],
   again: ["Again!", "Once more!", "And again!", "Two!", "Encore!", "Round two!", "Another!", "More!", "Seconds!", "One-two!", "Double!", "Repeat!"],
