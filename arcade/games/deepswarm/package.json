@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "node ../../devhost/bin/devhost.ts --watch .",
     "build": "vite build",
-    "accept": "node ../../check/bin/check.ts . && node tools/layout.ts",
+    "accept": "node ../../check/bin/check.ts . && node tools/layout.ts && node tools/play.ts",
     "lint": "biome lint . && node ../../kit/bin/rules.ts .",
     "test": "node --test \"src/**/*.test.ts\"",
     "career": "node tools/career.ts",
