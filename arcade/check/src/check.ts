@@ -9,7 +9,7 @@ import type { Insets, Json } from "../../kit/src/contract.ts"
 import { budgetOf, type GameManifest } from "../../kit/src/manifest.ts"
 import { VIEWPORTS, type Viewport, viewportNamed } from "../../devhost/src/viewports.ts"
 import { type Finding, gzipBytes, isFile, kb, readManifest, safeArea, totalSize } from "./files.ts"
-import { colours, decodePng, difference } from "./png.ts"
+import { colours, decodePng, difference, movement } from "./png.ts"
 import { BASELINE_ROUNDS } from "./baseline.ts"
 import { clippingInFrame, drawLoadInFrame, frameTimesInFrame, workInFrame } from "./probe.ts"
 import { career } from "./career.ts"
@@ -428,17 +428,24 @@ export async function runCheck(options: {
         await sleep(1_500)
         await session.page.evaluate(() => window.devhost.pause())
         await sleep(400)
-        const a = decodePng(await shot(session))
-        await sleep(1_000)
-        const b = decodePng(await shot(session))
-        const changed = difference(a, b)
-        if (changed > 0) problems.push(`the frame kept changing while paused (${(changed * 100).toFixed(1)}% of pixels in 1 s)`)
+        const pictures: Buffer[] = []
+        for (let i = 0; i < 3; i++) {
+          if (i > 0) await sleep(1_000)
+          pictures.push(await shot(session))
+          // Still by the second: there is nothing to look at again.
+          if (i === 1 && difference(decodePng(pictures[0] as Buffer), decodePng(pictures[1] as Buffer)) === 0) break
+        }
+        const [first, second, third = second] = pictures as [Buffer, Buffer, Buffer?]
+        const moved = movement(decodePng(first), decodePng(second), decodePng(third))
+        // Kept whenever they differ, let be or not, to be looked at.
+        if (pictures.length > 2) for (const [i, picture] of pictures.entries()) writeFileSync(join(out, `paused-${i + 1}.png`), picture)
+        if (moved) problems.push(`the frame kept changing while paused (${moved}; the pictures are .check/paused-*.png)`)
         const probe = await session.game.probe()
         if (probe.sounding > 0) problems.push(`${probe.sounding} sound source${probe.sounding === 1 ? " was" : "s were"} still running while paused`)
         await session.page.evaluate(() => window.devhost.resume())
         problems.push(...session.errors)
         await close(session)
-        record("pause", { ok: problems.length === 0, detail: "", problems })
+        record("pause", { ok: problems.length === 0, detail: pictures.length > 2 && !moved ? "a last trace of the frame came late, and then it was still: .check/paused-*.png" : "", problems })
       })
     }
 
