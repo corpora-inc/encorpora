@@ -94,3 +94,36 @@ export function difference(a: Image, b: Image): number {
   }
   return changed / (a.width * a.height)
 }
+
+/** The most of a held frame that may still arrive late, once: a repaint of the last thing drawn, never a fade or a move. */
+const TRACE = 0.001
+
+/** What changed between two pictures of one size, and where. */
+function changes(a: Image, b: Image): string {
+  let [count, left, top, right, bottom] = [0, a.width, a.height, -1, -1]
+  for (let i = 0; i < a.rgba.length; i += 4) {
+    if (a.rgba[i] === b.rgba[i] && a.rgba[i + 1] === b.rgba[i + 1] && a.rgba[i + 2] === b.rgba[i + 2]) continue
+    const x = (i / 4) % a.width
+    const y = Math.floor(i / 4 / a.width)
+    count++
+    left = Math.min(left, x)
+    right = Math.max(right, x)
+    top = Math.min(top, y)
+    bottom = Math.max(bottom, y)
+  }
+  return `${count} of ${a.width * a.height} pixels, within ${right - left + 1}×${bottom - top + 1} at ${left},${top}`
+}
+
+/**
+ * Whether a frame that should be still moved, from pictures of it in order:
+ * `null` if not, else what moved and where. A slow machine may bring a last
+ * trace of the frame after the first picture: that alone is let be, if slight.
+ * Every picture from the second on must be the same.
+ */
+export function movement(pictures: readonly Image[]): string | null {
+  const [first, second, ...rest] = pictures
+  if (!first || !second) throw new Error("two pictures at least")
+  if (difference(first, second) > TRACE) return changes(first, second)
+  const other = rest.find((picture) => difference(second, picture) > 0)
+  return other ? changes(second, other) : null
+}

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { deflateSync } from "node:zlib"
 
-import { colours, decodePng, difference } from "./png.ts"
+import { colours, decodePng, difference, type Image, movement } from "./png.ts"
 
 /** A PNG from rows of RGB pixels, each row with the given filter. */
 function encode(rows: number[][][], filter: number): Buffer {
@@ -71,4 +71,23 @@ test("difference is the share of changed pixels", () => {
   const b = decodePng(encode([rows[0] ?? [], [[0, 0, 0], [1, 1, 1]]], 0))
   assert.equal(difference(a, a), 0)
   assert.equal(difference(a, b), 0.25)
+})
+
+/** A picture of one colour, with these pixels another. */
+const dotted = (...at: readonly (readonly [number, number])[]): Image => {
+  const image = { width: 100, height: 100, rgba: new Uint8Array(100 * 100 * 4).fill(9) }
+  for (const [x, y] of at) image.rgba[(y * 100 + x) * 4] = 200
+  return image
+}
+
+test("held still: one late trace right after the pause is let be, and nothing after it", () => {
+  const plain = dotted()
+  const speck = dotted([40, 60], [43, 61])
+  const wide = dotted(...Array.from({ length: 60 }, (_, i) => [i, 5] as const))
+  assert.equal(movement([plain, plain, plain, plain]), null)
+  assert.equal(movement([plain, speck, speck, speck]), null, "two pixels, once, at the start: the last frame arriving late")
+  assert.equal(movement([plain, wide, wide, wide]), "60 of 10000 pixels, within 60×1 at 0,5", "a fade that ends late is seen")
+  assert.equal(movement([plain, plain, plain, speck]), "2 of 10000 pixels, within 4×2 at 40,60", "a slow tick, however small")
+  assert.equal(movement([plain, speck, plain, speck]), "2 of 10000 pixels, within 4×2 at 40,60", "a blink")
+  assert.equal(movement([plain, speck, dotted([41, 60]), speck]), "3 of 10000 pixels, within 4×2 at 40,60", "a speck that moves on")
 })

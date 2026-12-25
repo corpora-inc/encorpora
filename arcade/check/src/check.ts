@@ -9,7 +9,7 @@ import type { Insets, Json } from "../../kit/src/contract.ts"
 import { budgetOf, type GameManifest } from "../../kit/src/manifest.ts"
 import { VIEWPORTS, type Viewport, viewportNamed } from "../../devhost/src/viewports.ts"
 import { type Finding, gzipBytes, isFile, kb, readManifest, safeArea, totalSize } from "./files.ts"
-import { colours, decodePng, difference } from "./png.ts"
+import { colours, decodePng, difference, type Image, movement } from "./png.ts"
 import { BASELINE_ROUNDS } from "./baseline.ts"
 import { clippingInFrame, drawLoadInFrame, frameTimesInFrame, workInFrame } from "./probe.ts"
 import { career } from "./career.ts"
@@ -428,17 +428,23 @@ export async function runCheck(options: {
         await sleep(1_500)
         await session.page.evaluate(() => window.devhost.pause())
         await sleep(400)
-        const a = decodePng(await shot(session))
-        await sleep(1_000)
-        const b = decodePng(await shot(session))
-        const changed = difference(a, b)
-        if (changed > 0) problems.push(`the frame kept changing while paused (${(changed * 100).toFixed(1)}% of pixels in 1 s)`)
+        const pictures = [await shot(session)]
+        // At uneven times, so that a blink is not always caught in the same phase.
+        for (const wait of [600, 350, 1_100, 750]) {
+          await sleep(wait)
+          pictures.push(await shot(session))
+        }
+        const seen = pictures.map(decodePng)
+        const moved = movement(seen)
+        const late = !moved && difference(seen[0] as Image, seen[1] as Image) > 0
+        if (moved || late) for (const [i, picture] of pictures.entries()) writeFileSync(join(out, `paused-${i + 1}.png`), picture)
+        if (moved) problems.push(`the frame kept changing while paused (${moved}; the pictures are .check/paused-*.png)`)
         const probe = await session.game.probe()
         if (probe.sounding > 0) problems.push(`${probe.sounding} sound source${probe.sounding === 1 ? " was" : "s were"} still running while paused`)
         await session.page.evaluate(() => window.devhost.resume())
         problems.push(...session.errors)
         await close(session)
-        record("pause", { ok: problems.length === 0, detail: "", problems })
+        record("pause", { ok: problems.length === 0, detail: late ? "a last trace of the frame came late, and then it was still: .check/paused-*.png" : "", problems })
       })
     }
 
