@@ -51,7 +51,7 @@ export const SCORE = defineScore({
   feel: { human: 4 },
   rush: 0.05,
   space: { seconds: 2.4, bright: 3800, before: 22, level: -8, echo: { steps: 3, back: 0.38, bright: 2200, level: -10 } },
-  trim: 9,
+  trim: 12,
 
   voices: {
     bass: struck({ rings: [[1, 1, 1.3], [3, 0.95, 0.9], [5, 0.6, 0.6], [7, 0.34, 0.36], [9, 0.16, 0.22]], around: 58, beater: [480, 6, 0.08], drive: 0.6, ring: false, release: 0.14, attack: 0.004, bright: 20, room: 0.06 }),

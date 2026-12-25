@@ -284,9 +284,13 @@ export class Player {
   }
 
   private makeRoom(t: number): void {
-    for (const v of this.live) if (v.end < t) this.live.delete(v)
-    // Those already on their way out are not counted, and cannot be let go twice.
-    const staying = [...this.live].filter((v) => !v.leaving)
+    // Gone is what has ended by now, not by `t`: a cue is written whole, seconds
+    // ahead, and what still sounds before its last note must stay known, or
+    // nothing can quiet it.
+    const now = this.mix.ctx.currentTime
+    for (const v of this.live) if (v.end < now) this.live.delete(v)
+    // What sounds at `t` is counted: not what has ended by then, not what begins later. Those on their way out cannot be let go twice.
+    const staying = [...this.live].filter((v) => !v.leaving && v.start <= t && v.end >= t)
     if (staying.length < VOICES) return
     let worst: Live | null = null
     let least = Number.POSITIVE_INFINITY
@@ -338,12 +342,24 @@ export class Player {
     this.buffers.clear()
     this.mix.out.disconnect()
   }
+  /** The ducks not yet over. The music is as low as the lowest of those in force: one never ends, lifts or hurries another. */
+  private ducks: { readonly from: number; readonly until: number; readonly to: number }[] = []
   private duck(at: number, to: number, seconds: number): void {
     const { gain } = this.mix.duck
-    const t = Math.max(at, this.mix.ctx.currentTime)
-    gain.cancelScheduledValues(t)
-    gain.setTargetAtTime(to, t, 0.02)
-    gain.setTargetAtTime(1, t + seconds, 0.3)
+    const now = this.mix.ctx.currentTime
+    const from = Math.max(at, now)
+    const level = (t: number) => Math.min(1, ...this.ducks.filter((d) => d.from <= t && t < d.until).map((d) => d.to))
+    // Where it was sent by what came before now: asked for again, a slow return would become a quick one. (What was to turn at this very moment is taken away below, and asked for anew.)
+    let before = Math.min(1, ...this.ducks.filter((d) => d.from < now && now <= d.until).map((d) => d.to))
+    this.ducks = [...this.ducks.filter((d) => d.until > now), { from, until: from + seconds, to }]
+    const turns = [...new Set([now, ...this.ducks.flatMap((d) => [d.from, d.until])])].filter((t) => t >= now).sort((x, y) => x - y)
+    gain.cancelScheduledValues(now)
+    for (const t of turns) {
+      const next = level(t)
+      if (next === before) continue
+      gain.setTargetAtTime(next, t, next > before ? 0.3 : 0.02)
+      before = next
+    }
   }
 }
 

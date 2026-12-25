@@ -75,7 +75,7 @@ export const SCORE = defineScore({
   feel: { human: 8 },
   rush: 0.06,
   space: { seconds: 2.3, bright: 4600, before: 22, level: -8, echo: { steps: 3, back: 0.28, bright: 2300, level: -12 } },
-  trim: 13,
+  trim: 12,
 
   voices: {
     tanpura: string({ at: 0.12, edge: 1, sustain: 4.2, gut: 0.05, stiff: 0.00002, buzz: 0.6, body: [[330, 1.5, 1.6], [760, 2, 2.4], [1500, 2, 2]], ring: true, bright: 34, room: 0.3 }),

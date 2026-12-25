@@ -403,3 +403,95 @@ test("a game may conduct: what a child plays goes out with each bar; and the bar
   music.stop()
   assert.throws(() => new Music({ context: () => fake.ctx, enabled: () => true }, stones, { conductor: child }), /low-water.*stone-garden/)
 })
+
+/** A player with its instrument made, and when each of its notes was last told to stop. */
+function hands() {
+  const fake = fakeContext()
+  const stops: number[] = []
+  const plain = fake.ctx.createBufferSource.bind(fake.ctx)
+  fake.ctx.createBufferSource = () => {
+    const i = stops.push(Number.POSITIVE_INFINITY) - 1
+    const stop = (at = 0) => {
+      stops[i] = at
+    }
+    return Object.assign(plain(), { stop })
+  }
+  const shop = new Workshop(tidepool.voices)
+  const player = new Player(fake.ctx, tidepool as unknown as ScoreSpec, shop)
+  shop.want("choir", 220)
+  shop.work(Number.POSITIVE_INFINITY)
+  const note = (kind: "music" | "cue", time: number, seconds: number) => player.play([{ kind, time, seconds, voice: "choir", layer: "choir", freq: 220, gain: 0.3, touch: 0.6, pan: 0 }])
+  return { ...fake, player, note, stops }
+}
+
+test("a cue written ahead does not hide the band's sounding notes from a stop", () => {
+  const h = hands()
+  h.note("music", 0, 3)
+  h.to(1)
+  // The last note of a win begins after the band's note would have ended.
+  h.note("cue", 12, 1)
+  h.player.release(null, 1, 0.1)
+  assert.ok((h.stops[0] as number) <= 1.11, `the band rings on until ${h.stops[0]}`)
+  assert.ok((h.stops[1] as number) > 12, "the cue is not cut")
+})
+
+test("notes that will have ended make no room, and are not let go for one that comes later", () => {
+  const h = hands()
+  for (let i = 0; i < 48; i++) h.note("music", 0, 1)
+  h.note("music", 12, 1)
+  assert.equal(h.player.stolen, 0)
+  h.note("music", 0.5, 1)
+  assert.equal(h.player.stolen, 1, "one more at once is one too many")
+})
+
+test("notes written for later take no room now", () => {
+  const h = hands()
+  h.note("music", 0, 3)
+  for (let i = 0; i < 47; i++) h.note("cue", 12, 1)
+  h.note("music", 0.5, 1)
+  assert.equal(h.player.stolen, 0, "two sound at once")
+})
+
+/** Ducks asked for, each with when; and the level the music is sent to at a moment. */
+function ducks(asks: readonly { now: number; time: number; to: number; seconds: number }[]) {
+  const h = hands()
+  let plan: { to: number; at: number }[] = []
+  Object.assign(h.player.mix.duck.gain, {
+    cancelScheduledValues: (t: number) => {
+      plan = plan.filter((x) => x.at < t)
+    },
+    setTargetAtTime: (to: number, at: number) => plan.push({ to, at }),
+  })
+  for (const { now, ...duck } of asks) {
+    h.to(now)
+    h.player.play([{ kind: "duck", ...duck }])
+  }
+  return (t: number) => plan.filter((x) => x.at <= t).at(-1)?.to ?? 1
+}
+
+test("a short duck inside a long one does not bring the music back early", () => {
+  const at = ducks([{ now: 1, time: 1, to: 0.3, seconds: 3 }, { now: 1.5, time: 1.5, to: 0.7, seconds: 0.25 }])
+  assert.deepEqual([1.2, 1.6, 2, 3.9, 4.1].map(at), [0.3, 0.3, 0.3, 0.3, 1])
+})
+
+test("a deep duck ends when it should, however many light ones follow it", () => {
+  const taps = Array.from({ length: 20 }, (_, i) => ({ now: 0.2 * i, time: 0.2 * i, to: 0.7, seconds: 0.25 }))
+  const at = ducks([{ now: 0, time: 0, to: 0.3, seconds: 1 }, ...taps])
+  assert.deepEqual([0.5, 1.1, 3, 4.1].map(at), [0.3, 0.7, 0.7, 1])
+})
+
+test("a duck written for a later beat waits for it, though a hand's sound comes first", () => {
+  const at = ducks([{ now: 0, time: 1, to: 0.3, seconds: 3 }, { now: 0.1, time: 0.1, to: 0.7, seconds: 0.25 }])
+  assert.deepEqual([0.05, 0.2, 0.5, 1.5, 4.1].map(at), [1, 0.7, 1, 0.3, 1])
+})
+
+test("a duck written for later does not hurry the music that is coming back", () => {
+  const h = hands()
+  const asked: { to: number; at: number }[] = []
+  Object.assign(h.player.mix.duck.gain, { setTargetAtTime: (to: number, at: number) => asked.push({ to, at }) })
+  h.player.play([{ kind: "duck", time: 0, to: 0.3, seconds: 1 }])
+  h.to(1.1)
+  asked.length = 0
+  h.player.play([{ kind: "duck", time: 3, to: 0.5, seconds: 1 }])
+  assert.deepEqual(asked, [{ to: 0.5, at: 3 }, { to: 1, at: 4 }], "nothing is asked of now")
+})
