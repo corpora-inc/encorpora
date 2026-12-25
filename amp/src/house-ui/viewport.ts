@@ -26,7 +26,7 @@ export function watchViewport(): () => void {
   const glass = document.body.appendChild(Object.assign(document.createElement("div"), { className: "ui-glass" }));
   glass.style.cssText = "position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none";
   const rail = glass.appendChild(Object.assign(document.createElement("div"), { className: "ui-rail" })); // a scrollbar of the page's own look: what styles the bars styles this
-  rail.style.cssText = "width:60px;height:60px;overflow-y:scroll";
+  rail.style.cssText = "width:60px;height:60px;overflow-y:scroll;scrollbar-gutter:stable"; // as the regions ask: a browser that hides its bars still keeps their room
   const tall = new Map<number, number>(); // the highest the layout has been at each width: turned and turned back, a screen keeps what it knew
   // What has the focus takes words. A box to tick, a slider or a field that is only read brings up no keyboard.
   const typing = () => {
