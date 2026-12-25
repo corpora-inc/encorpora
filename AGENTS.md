@@ -192,9 +192,10 @@ parked for the device/CDP sweep). That's it.
    branch or a clearly named recovery branch, or ask the owner.
 
 This loop is the default for every independent change. For broad UAT, where
-feedback touches many screens faster than separate PRs can land, run a
-**QA round** instead: one round branch, a live local preview, one batch PR to
-`main`. See [the QA round procedure](.claude/skills/qa-round/SKILL.md).
+feedback touches many screens faster than separate PRs can land, **seek
+greatness** instead: people and agents use the same running version, everyone
+commits to one local branch, the checks are put in order once at the end, and
+one batch PR goes to `main`. Corpora's agents load the `seek-greatness` skill.
 
 ## The gates (what green means)
 
