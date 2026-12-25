@@ -7,6 +7,7 @@
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
 import { SCORE } from "../../../../parts/music/scores/foldfox.ts"
+import { markOffer } from "../../../../parts/offer/index.ts"
 import { BIOME_NAMES, paletteOf } from "../biomes.ts"
 import { MAX_RANK, type Mission, missionIcon, missionText, PER_RANK, progressOf } from "../missions.ts"
 import { autopilot } from "../sim/autopilot.ts"
@@ -704,12 +705,15 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: "card revive-card" },
         h("div", { class: "revive-top" }, portrait("oops", 84), h("div", { class: "revive-score", text: format(world.score) })),
-        h(
-          "button",
-          // Never the button a stray key would press: it takes a choice.
-          { class: "secondary carry", on: () => void carryOn() },
-          h("span", { class: "i-unfold" }),
-          h("span", { class: "carry-text", text: "Solve one to keep running" }),
+        markOffer(
+          h(
+            "button",
+            // Never the button a stray key would press: it takes a choice.
+            { class: "secondary carry", on: () => void carryOn() },
+            h("span", { class: "i-unfold" }),
+            h("span", { class: "carry-text", text: "Solve one to keep running" }),
+          ),
+          "Keep running",
         ),
         h("button", { class: "secondary done", on: () => finish("crash"), label: "Finish the run" }, h("span", { class: "flag-icon" }), h("span", { text: "Finish" })),
       ),
@@ -840,7 +844,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           h("button", { class: "secondary round", on: () => showWardrobe(), label: "Wardrobe" }, h("span", { class: "i-shirt" })),
           h("button", { class: "primary again", on: () => startRun() }, mark("again"), h("span", { text: "Again" })),
         ),
-        gift ? h("button", { class: "offer", on: () => void openGift() }, h("span", { class: "gift-icon" }), h("span", { text: "Solve one to open the gift" })) : null,
+        gift ? markOffer(h("button", { class: "offer", on: () => void openGift() }, h("span", { class: "gift-icon" }), h("span", { text: "Solve one to open the gift" })), "Open the gift") : null,
       ),
     )
     setScreen("results", card)

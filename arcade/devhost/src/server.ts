@@ -23,6 +23,7 @@ import { extname, join, normalize, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { gamePolicy } from "../../kit/src/host.ts"
+import { OFFERS_SHIM, offersShim } from "./offers.ts"
 
 /** The repository root: every module the page loads lives under it. */
 export const ROOT = resolve(fileURLToPath(new URL("../../..", import.meta.url)))
@@ -148,6 +149,10 @@ export async function startDevhost(options: DevhostOptions): Promise<Devhost> {
       send(res, 200, slowShim(factor), { ...headers, "Content-Type": TYPES[".js"] as string })
       return
     }
+    if (path === OFFERS_SHIM) {
+      send(res, 200, offersShim(), { ...headers, "Content-Type": TYPES[".js"] as string })
+      return
+    }
     const file = inside(dist, path)
     if (!file || !existsSync(file) || !statSync(file).isFile()) {
       send(res, 404, `not in the game's dist/: ${path}`, { ...headers, "Content-Type": TYPES[".txt"] as string })
@@ -155,9 +160,10 @@ export async function startDevhost(options: DevhostOptions): Promise<Devhost> {
     }
     let body: Buffer | string = readFileSync(file)
     const slow = Number(url.searchParams.get("slow"))
-    if (extname(file) === ".html" && slow > 1) {
-      // The shim must run before the game's own scripts.
-      body = body.toString("utf8").replace(/<head>/i, `<head><script src="./${SLOW_SHIM}?factor=${slow}"></script>`)
+    if (extname(file) === ".html") {
+      // The shims must run before the game's own scripts.
+      const shims = [OFFERS_SHIM, ...(slow > 1 ? [`${SLOW_SHIM}?factor=${slow}`] : [])]
+      body = body.toString("utf8").replace(/<head>/i, `<head>${shims.map((src) => `<script src="./${src}"></script>`).join("")}`)
     }
     send(res, 200, body, { ...headers, "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" })
   }

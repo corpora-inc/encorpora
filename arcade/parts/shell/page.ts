@@ -183,7 +183,7 @@ export function fakePage() {
   html.append(root)
   /** What Space went down on: it is pressed only if it comes up there too. */
   let spaceOn: FakeElement | null = null
-  const document = { createElement: make, documentElement: html, activeElement: null as FakeElement | null }
+  const document = { createElement: make, createElementNS: (_: string, tag: string) => make(tag), documentElement: html, activeElement: null as FakeElement | null }
   Object.assign(globalThis, {
     document,
     window: { innerWidth: 390, innerHeight: 844, addEventListener: (type: string, l: Listener, first = false) => {

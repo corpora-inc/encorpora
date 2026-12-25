@@ -46,6 +46,8 @@ export type Break =
   | "double-tap-again"
   /** A button 30 px high that no one excused. */
   | "targets"
+  /** "Open the box" asks for a problem and does not say so. */
+  | "offers"
   /** Says it plays itself, and waits for a tap. */
   | "pilot"
 
@@ -79,6 +81,13 @@ export async function startFixture(broken: Break): Promise<void> {
   // One its game.json excuses, in every fixture that does; one it does not.
   if (broken === "fine") small("Tiny", 16)
   if (broken === "targets") small("Hint", 96)
+  if (broken === "offers") {
+    const box = document.createElement("button")
+    box.textContent = "Open the box"
+    box.style.cssText = "position:absolute;left:16px;top:calc(var(--arcade-safe-top) + 48px);width:160px;height:60px"
+    box.addEventListener("click", () => void arcade.problems.ask("chest"))
+    root.append(box)
+  }
   if (broken === "double-tap-again") {
     const row = document.createElement("div")
     root.append(row)

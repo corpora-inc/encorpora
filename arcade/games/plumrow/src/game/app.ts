@@ -7,6 +7,7 @@
 // alone, so all of it stops when the host pauses.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
+import { markOffer } from "../../../../parts/offer/index.ts"
 import { ANIMALS, type Animal, type AnimalId, animalOf, Thinker } from "../core/animals.ts"
 import { CLASSIC, DROP, DROP_WILD, kindOf, moveOf, Position, type Side } from "../core/board.ts"
 import { factsOf, JARS } from "../core/jars.ts"
@@ -1327,7 +1328,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const m = match
     offerShown = offerNow(e)
     answerShown = e.answer
-    const offer = offerShown === "chest" ? h("button", { class: "offer basket", on: () => void takeBasket() }, ic("basket-shut", 34), h("span", { text: "Open the basket" })) : offerShown === "revive" ? h("button", { class: "offer second", on: () => void takeSecondChance() }, ic("shake", 28), h("span", { text: "Shake a few back out" })) : null
+    const offer = offerShown === "chest" ? markOffer(h("button", { class: "offer basket", on: () => void takeBasket() }, ic("basket-shut", 34), h("span", { text: "Open the basket" }))) : offerShown === "revive" ? markOffer(h("button", { class: "offer second", on: () => void takeSecondChance() }, ic("shake", 28), h("span", { text: "Shake a few back out" }))) : null
     const { gift } = e.answer ?? {}
     // A gift is the child's; whether to wear it is too.
     const putOn = gift && seam.wearing(gift.shelf) !== gift.id ? h("button", { class: "secondary put-on", on: () => putGiftOn(gift) }, ic("looks", 24), h("span", { text: "Put it on" })) : null

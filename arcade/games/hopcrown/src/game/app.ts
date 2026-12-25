@@ -7,6 +7,7 @@
 // thinking in `core/`. Everything that waits, waits in `later`, which runs
 // only in the kit's loop: nothing moves or thinks while the host holds it.
 
+import { markOffer } from "../../../../parts/offer/index.ts"
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { BOOK } from "../core/book.ts"
 import { BOTS, type Bot, type BotId, botOf, botRank, Thought } from "../core/bots.ts"
@@ -1793,7 +1794,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     ending = false
     queue = []
     const still = !fresh || arcade.settings.reducedMotion
-    const offer = seam.pending === "chest" ? h("button", { class: `offer${seam.canAsk ? "" : " off"}`, on: () => void takeBud() }, svg("bud", 30), h("span", { text: "Open the bud" })) : null
+    const offer = seam.pending === "chest" ? markOffer(h("button", { class: `offer${seam.canAsk ? "" : " off"}`, on: () => void takeBud() }, svg("bud", 30), h("span", { text: "Open the bud" }))) : null
     // The same card drawn again (after a problem) tells the same things.
     shown.told ??= seam.news(shown.answer?.gift ? 1 : 2)
     seam.shown(shown.told)

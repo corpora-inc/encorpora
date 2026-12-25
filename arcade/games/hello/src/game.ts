@@ -9,6 +9,7 @@
 
 import type { Arcade, Room, Save } from "../../../kit/src/index.ts"
 import { createPilot } from "./pilot.ts"
+import { markOffer } from "../../../parts/offer/index.ts"
 import { BASKET_Y, type World, basketWidth, newWorld, revive, seeded, step } from "./world.ts"
 
 type Phase = "ready" | "playing" | "down" | "over" | "ended"
@@ -201,7 +202,7 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
       parts.push(button("Play", play, true))
     } else if (phase === "down") {
       line("Three stars fell.", "title")
-      if (arcade.problems.available) parts.push(button("Solve one to keep going", () => void keepGoing(), true))
+      if (arcade.problems.available) parts.push(markOffer(button("Solve one to keep going", () => void keepGoing(), true), "Keep going"))
       parts.push(button("End the round", () => finish("missed")))
     } else if (phase === "over") {
       const stars = lastScore ?? 0
@@ -212,7 +213,7 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
       const chestDone = said.chest.length > 0
       if (next.wide) {
         if (!chestDone) line("A wide basket is ready.")
-      } else if (!chestDone && arcade.problems.available) parts.push(button("Open the chest", () => void openChest()))
+      } else if (!chestDone && arcade.problems.available) parts.push(markOffer(button("Open the chest", () => void openChest())))
       const price = arcade.wallet.price("magnet")
       const balance = arcade.wallet.balance
       if (next.magnet) line("A magnet is ready.")
