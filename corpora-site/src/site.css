@@ -980,7 +980,7 @@ footer > .fine {
 .directory-count span { display: block; font-size: .9rem; margin-top: 8px; }
 .program-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
 .state .program-card { padding: 24px; border: 1px solid var(--line); border-radius: 16px; min-width: 0; margin: 0; }
-.program-card h4 { font-size: 1.35rem; line-height: 1.3; margin: 12px 0; }
+.program-card h4 { font-size: 1.25rem; line-height: 1.3; margin: 12px 0; }
 .program-card-status { border-left: 3px solid var(--line); padding-left: 16px; margin: 20px 0; font-size: .9rem; }
 .program-card-status p { margin-top: 6px; }
 .program-card a { overflow-wrap: anywhere; }
@@ -1125,14 +1125,140 @@ footer > .fine {
 body:has(.invoice-dialog[open]) { overflow: hidden; }
 /* Corpora Command: a price list that reads as a table on a desk and as
    stacked entries on a phone. */
-.command-prose {
-  padding-bottom: 60px;
+.command-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 64px;
+  align-items: center;
+}
+.command-row-alone {
+  grid-template-columns: minmax(0, 780px);
+}
+.command-hero {
+  padding: 24px 0;
+}
+.command-hero .page-intro h1 {
+  font-size: clamp(2.8rem, 4.6vw, 4rem);
+}
+[data-site-theme="command"] .section h2 {
+  font-size: 2.3rem;
+}
+.command-points p,
+.command-points li {
+  color: var(--ink-2);
+}
+.command-points strong {
+  color: var(--ink);
+}
+.command-points ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.command-points li {
+  margin-bottom: 16px;
+}
+.command-points > :last-child {
+  margin-bottom: 0;
+}
+.command-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  gap: 36px 64px;
+}
+.command-columns p {
+  color: var(--ink-2);
+  margin: 0;
+}
+/* A picture of the product. Its place has the picture's own shape before it
+   arrives, so nothing moves when it does. */
+.command-screen {
+  margin: 0;
+  min-width: 0;
+}
+.command-screen img,
+.command-screen-place {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 600;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.command-screen-place {
+  display: grid;
+  place-items: center;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.command-screen figcaption {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  margin-top: 14px;
+}
+/* The header's action is longer here than on the other pages. Where the links
+   would crowd it, the menu, which holds them all, stands for them. */
+[data-site-theme="command"] .site-header .button {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  [data-site-theme="command"] .site-header .nav-secondary {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  [data-site-theme="command"] .site-header,
+  [data-site-theme="command"] .site-header nav {
+    gap: 10px;
+  }
+  [data-site-theme="command"] .site-header .brand {
+    font-size: 1.25rem;
+  }
+  [data-site-theme="command"] .site-header .button {
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 900px) {
+  .command-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .command-hero {
+    padding: 0 0 48px;
+  }
+  .command-hero .page-intro {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 680px) {
+  [data-site-theme="command"] .section h2 {
+    font-size: 2rem;
+  }
+  .command-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+@media (max-width: 600px) {
+  .command-screen {
+    width: 100%;
+    max-width: 390px;
+    margin-inline: auto;
+  }
+  .command-screen img,
+  .command-screen-place {
+    aspect-ratio: 390 / 664;
+  }
 }
 .price-list {
   width: 100%;
   margin-top: 35px;
   border-collapse: collapse;
-  font-size: 0.95rem;
 }
 .price-list th,
 .price-list td {
@@ -1142,10 +1268,8 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   border-bottom: 1px solid var(--line);
 }
 .price-list thead th {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--ink-2);
   padding-bottom: 10px;
 }
@@ -1155,12 +1279,13 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 }
 .price-list td:nth-child(2) {
   width: 27%;
-  font-family: Georgia, serif;
-  font-size: 1.05rem;
 }
 .price-list td:last-child {
   padding-right: 0;
   color: var(--ink-2);
+}
+.price-list.quoted-list td:last-child {
+  width: auto;
 }
 .price-examples {
   max-width: 780px;

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import test from "node:test";
 import React, { renderToStaticMarkup } from "../src/react.js";
 const { createElement } = React;
@@ -12,6 +13,12 @@ import {
 } from "../src/command.js";
 import { Page, routesFor, title } from "../src/pages.js";
 import { cardSpec } from "../src/social-card.js";
+import {
+  commandScreens,
+  screenFile,
+  type ScreenId,
+} from "../src/command-screens.js";
+import { commandTheme, commandThemeCss } from "../src/command-theme.js";
 import { commandFixture } from "./command-fixture.js";
 
 const withList = configSchema.parse({
@@ -35,8 +42,8 @@ test("every figure on the Command page comes from the configured list", () => {
   for (const shown of [
     "$2 per source page",
     "$9 per source page",
-    "standard setup and your first courses, built once from up to 100 pages of your own material and 800 pages of public material",
-    "$10,000: 200 learners, one year, your first 100 pages built into courses.",
+    "standard setup and your first modules, built once from up to 100 pages of your own material and 800 pages of public material",
+    "$10,000: 200 learners, one year, your first 100 pages built into modules.",
     "$50 for each of the first 2,000 learners",
     "$40 for each of the next 3,000",
     "$20 for each learner beyond 5,000",
@@ -53,9 +60,11 @@ test("every figure on the Command page comes from the configured list", () => {
     "named on the",
     "2027 list prices",
     "February 2027",
-    "No agency has reviewed or endorsed these courses",
-    "Working today:",
+    "No agency has reviewed or endorsed these modules",
+
     "a price list, not a contract",
+    "databases, learning-system libraries and APIs",
+    "hosting and a hosted model",
   ])
     assert.ok(html.includes(shown), shown);
   // A year at the minimum, and only the pages beyond those the first year includes:
@@ -73,9 +82,11 @@ test("every figure on the Command page comes from the configured list", () => {
       !html.includes("per site") &&
       !html.includes("minimum, which covers up to 200 learners."),
   );
-  // One set of nouns: courses and knowledge items.
+  // One set of nouns: modules and knowledge items.
   const words = html.replace(/<[^>]+>/g, " ");
-  assert.ok(!/\bmodules?\b/i.test(words) && !/\bideas?\b/i.test(words));
+  assert.ok(!/\bcourses?\b/i.test(words) && !/\bideas?\b/i.test(words));
+  // Plain nouns: a model, a tutor, a search by words.
+  assert.ok(!/\b(AI|RAG|semantic|by meaning)\b/i.test(words));
   assert.ok(!/(?<!knowledge )\bitems\b/i.test(words));
   // A purchasing limit is named only when the list carries one and both orders fall under it.
   assert.ok(!html.includes("contracting office"));
@@ -118,9 +129,9 @@ test("every figure on the Command page comes from the configured list", () => {
   );
   assert.ok(
     none.includes("The first year also includes standard setup.") &&
-      !none.includes("first courses") &&
+      !none.includes("first modules") &&
       none.includes("$10,000: 200 learners, one year.") &&
-      !none.includes("built into courses"),
+      !none.includes("built into modules"),
   );
   // With public pages alone, the first order's line names their kind.
   const publicOnly = renderToStaticMarkup(
@@ -134,7 +145,7 @@ test("every figure on the Command page comes from the configured list", () => {
   );
   assert.ok(
     publicOnly.includes(
-      "$10,000: 200 learners, one year, your first 800 pages of public material built into courses.",
+      "$10,000: 200 learners, one year, your first 800 pages of public material built into modules.",
     ),
   );
   assert.ok(html.includes("mailto:support@example.test"));
@@ -212,4 +223,74 @@ test("a Command list needs a contact address and coherent bands", () => {
   assert.throws(() =>
     configSchema.parse(list({ licenceMinimumMinor: 15_000_000 })),
   );
+});
+
+test("only the Command page wears Command's look and asks for an order in its header", () => {
+  const page = (route: string) =>
+    renderToStaticMarkup(createElement(Page, { route, config: withList }));
+  const header = (html: string) =>
+    html.slice(html.indexOf("<header"), html.indexOf("</header>"));
+  const command = page(commandPath);
+  assert.match(command, /<html[^>]* data-site-theme="command"/);
+  assert.ok(header(command).includes("Ask about an order"));
+  assert.ok(!header(command).includes("Try AMP free"));
+  for (const route of ["/", "/amp/", "/esa/", "/support/"]) {
+    const other = page(route);
+    assert.ok(!other.includes("data-site-theme"), route);
+    assert.ok(header(other).includes("Try AMP free"), route);
+    assert.ok(!header(other).includes("Ask about an order"), route);
+  }
+  assert.ok(commandThemeCss.startsWith(':root[data-site-theme="command"] {'));
+});
+
+test("Command's text and controls keep the contrast WCAG 2.2 asks for", () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (one: string, two: string) => {
+    const [dark, light] = [commandTheme[one]!, commandTheme[two]!]
+      .map(luminance)
+      .sort((x, y) => x - y) as [number, number];
+    return (light + 0.05) / (dark + 0.05);
+  };
+  // 1.4.3: text, on the page, on a raised panel and in an empty place.
+  for (const surface of ["", "-raised", "-sunken"])
+    for (const ink of ["on-surface", "muted-text", "primary"])
+      assert.ok(
+        contrast(`--color-${ink}`, `--color-surface${surface}`) >= 4.5,
+        `${ink} on surface${surface}`,
+      );
+  // The site letters its buttons in the page's color, at rest and pressed.
+  for (const fill of ["primary", "on-secondary"])
+    assert.ok(contrast(`--color-${fill}`, "--color-surface") >= 4.5, fill);
+  // 1.4.11: the ring around what has focus.
+  assert.ok(contrast("--color-focus-ring", "--color-surface") >= 3);
+});
+
+test("a picture of Command is published only once it is taken", () => {
+  const production = renderToStaticMarkup(
+    createElement(Page, {
+      route: commandPath,
+      config: { ...withList, mode: "production" },
+    }),
+  );
+  const preview = renderToStaticMarkup(
+    createElement(Page, { route: commandPath, config: withList }),
+  );
+  assert.ok(!production.includes("Picture to come"));
+  assert.equal(
+    preview.split("Picture to come").length - 1,
+    Object.values(commandScreens).filter(({ taken }) => !taken).length,
+  );
+  for (const id of Object.keys(commandScreens) as ScreenId[]) {
+    const { taken, alt } = commandScreens[id];
+    assert.ok(alt, id);
+    assert.equal(production.includes(screenFile(id, "wide")), taken, id);
+    for (const size of ["wide", "phone"] as const)
+      assert.equal(existsSync(`public${screenFile(id, size)}`), taken, id);
+  }
 });
