@@ -4,7 +4,7 @@
 
 import { dayBefore, dayKey } from "../../../parts/rng/index.ts"
 import { book, bookAdd, bookCount as inBook, bookHas as metInBook, choice, defineSave, field, flags, kept, keys, playedToday, readDay, readId, readInt, readInts, readObject, record, type SaveOf, streak, table, tallies, tally } from "../../../parts/save/index.ts"
-import { type Errand, firstErrands, nextErrand, type Open, readErrand } from "./core/errands.ts"
+import { askedFor, type Errand, firstErrands, nextErrand, type Open, readErrand } from "./core/errands.ts"
 import { FRIENDS, friendById, YARDS, type YardId } from "./core/friends.ts"
 import { type GameData, readGame } from "./core/game.ts"
 import { GENTLE, type Gentle, type Hill, hillAt, HILLS, LANTERNS, NEAR_WORLDS, PER_WORLD, setupFor } from "./core/hills.ts"
@@ -215,7 +215,19 @@ export function findsItLong(s: SaveData, index: number, moon: boolean): boolean 
 /** Hills done to open friends, today's hill, and the lantern walk. */
 export const OPENS = { friends: 2, daily: 4, walk: 6 } as const
 export const opened = (s: SaveData, what: keyof typeof OPENS) => (s.day[OPENS[what] - 1] ?? 0) > 0
-export const errandsOpen = (s: SaveData): Open => ({ friends: opened(s, "friends"), walk: opened(s, "walk"), walkBest: s.walk.best })
+/** The family helped least; `nth`: or the next after it. */
+const helpedLeast = (s: SaveData, nth: number): number => {
+  const order = s.village.map((n, i) => [n, i] as const).sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  return (order[nth] as readonly [number, number])[1]
+}
+/**
+ * Whose hill it is, where the pictures are of things: every pair on it helps
+ * that family. The one an errand asks for, so that a hill of socks moves the
+ * errand too; else one of the four helped least.
+ */
+export const helpNext = (s: SaveData, seed: number): number => askedFor(s.errands) ?? helpedLeast(s, seed % 4)
+
+export const errandsOpen = (s: SaveData): Open => ({ friends: opened(s, "friends"), walk: opened(s, "walk"), walkBest: s.walk.best, least: helpedLeast(s, 0) })
 /** A friend knocks once the one before has been beaten. */
 export const friendOpen = (s: SaveData, i: number) => i === 0 || (s.friends[FRIENDS[i - 1]?.id ?? ""]?.w ?? 0) > 0
 

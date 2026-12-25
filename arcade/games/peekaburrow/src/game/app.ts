@@ -18,17 +18,17 @@ import { drawGardenThing, drawProp, drawTrip } from "../art/garden.ts"
 import { drawHouse, houseTop, silhouette } from "../art/house.ts"
 import { drawDaisy, drawNod, type IconName, paintIcon } from "../art/icons.ts"
 import { drawPic } from "../art/pictures.ts"
-import { type Errand, errandText } from "../core/errands.ts"
+import { askedFor, type Errand, errandText } from "../core/errands.ts"
 import { eased, FRIENDS, type Friend, folkIndex, friendById, matchSetup, YARDS, type YardId } from "../core/friends.ts"
 import { type Doing, flowersToThing, landmarksBetween, gardenOf, isLoved, loves, outToday, thingName, THINGS, whereIs } from "../core/garden.ts"
 import { Game, type Setup, type Stir, type Turned } from "../core/game.ts"
-import { dailyHill, daisiesFor, GENTLE, type Hill, hillAt, LANTERNS, type Look, PER_WORLD, petalsLeft, setupFor, walkSetup, WORLDS } from "../core/hills.ts"
+import { dailyHill, daisiesFor, GENTLE, type Gentle, type Hill, hillAt, LANTERNS, type Look, PER_WORLD, petalsLeft, seedWith, setupFor, walkSetup, WORLDS } from "../core/hills.ts"
 import { Mind } from "../core/mind.ts"
 import { CHILDREN } from "../core/players.ts"
 import { type Folk, FOLK, type Pic, SETS, setOf, sizeOf } from "../core/pictures.ts"
 import { newWay, type Way, waysFor } from "../core/ways.ts"
 import { aboutFolk, familyName, nextTier, TIER_NAMES, tierOf } from "../core/village.ts"
-import { bookCount, bookFound, bookHas, bookTotal, familiesIn, findsItLong, friendOpen, goldAt, hillOpen, moonOpen, type Next, nextHill, nextPlay, opened, OPENS, keptGame, newestGame, type Ref, type Resume, sameGame, today, totalDaisies } from "../save.ts"
+import { bookCount, bookFound, bookHas, bookTotal, familiesIn, findsItLong, friendOpen, goldAt, helpNext, hillOpen, moonOpen, type Next, nextHill, nextPlay, opened, OPENS, keptGame, newestGame, type Ref, type Resume, sameGame, today, totalDaisies } from "../save.ts"
 import { type Item, progressOf, type Shelf } from "../wardrobe.ts"
 import { Fx, type Welcome } from "./fx.ts"
 import { cellCenter, layoutFor, titleLayout } from "./layout.ts"
@@ -247,26 +247,20 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     if (ref.mode === "hill") {
       const hill = hillAt(ref.index, ref.moon)
       if (!hill) return null
-      return { setup: setupFor(hill, ref.seed, ref.gentle), current: { ref, name: hill.name, look: (WORLDS[hill.world] as (typeof WORLDS)[number]).look, host: helpNext(ref.seed), hill, friend: null } }
+      return { setup: setupFor(hill, ref.seed, ref.gentle), current: { ref, name: hill.name, look: (WORLDS[hill.world] as (typeof WORLDS)[number]).look, host: helpNext(seam.save, ref.seed), hill, friend: null } }
     }
     if (ref.mode === "walk") {
       const setup = walkSetup(ref.seed, ref.stage, ref.lanterns)
-      return { setup, current: { ref, name: "Lantern walk", look: (WORLDS[ref.stage % WORLDS.length] as (typeof WORLDS)[number]).look, host: helpNext(ref.seed + ref.stage), hill: null, friend: null } }
+      return { setup, current: { ref, name: "Lantern walk", look: (WORLDS[ref.stage % WORLDS.length] as (typeof WORLDS)[number]).look, host: helpNext(seam.save, ref.seed + ref.stage), hill: null, friend: null } }
     }
     if (ref.mode === "daily") {
       const d = dailyHill(ref.date)
-      return { setup: d.setup, current: { ref, name: d.name, look: d.look, host: d.host, hill: null, friend: null } }
+      return { setup: d.setup, current: { ref, name: d.name, look: d.look, host: askedFor(seam.save.errands) ?? d.host, hill: null, friend: null } }
     }
     const friend = friendById(ref.who)
     if (!friend) return null
     return { setup: matchSetup(friend, ref.yard, ref.seed), current: { ref, name: friend.name, look: (WORLDS[ref.seed % WORLDS.length] as (typeof WORLDS)[number]).look, host: folkIndex(friend), hill: null, friend } }
   }
-  /** Whose hill it is, where the pictures are of things: one of the four families helped least. */
-  const helpNext = (seed: number) => {
-    const order = seam.save.village.map((n, i) => [n, i] as const).sort((a, b) => a[0] - b[0] || a[1] - b[1])
-    return (order[seed % 4] as readonly [number, number])[1]
-  }
-
   function start(ref: Ref, kept: Resume | null = null): boolean {
     if (arcade.over) return false
     const p = plan(ref)
@@ -351,7 +345,13 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     else if (n.mode === "daily") startDaily()
     else startWalk()
   }
-  const startHill = (index: number, moon: boolean) => seam.whenLoaded(() => void goOn({ mode: "hill", index, moon, seed: freshSeed(), ...(findsItLong(seam.save, index, moon) ? { gentle: GENTLE } : {}) }))
+  const startHill = (index: number, moon: boolean) =>
+    seam.whenLoaded(() => {
+      const gentle: { gentle?: Gentle } = findsItLong(seam.save, index, moon) ? { gentle: GENTLE } : {}
+      // The animal an errand asks for lives on the next hill that has animals.
+      const seed = seedWith(askedFor(seam.save.errands), freshSeed(), (n) => setupFor(hillAt(index, moon) as Hill, n, gentle.gentle))
+      void goOn({ mode: "hill", index, moon, seed, ...gentle })
+    })
   const startWalk = () => goOn({ ...WALK, seed: freshSeed(), was: seam.save.walk.best })
   const startDaily = () => goOn({ mode: "daily", date: today() })
   const startMatch = (who: string, yard: YardId) => {
