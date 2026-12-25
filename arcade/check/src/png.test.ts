@@ -80,12 +80,14 @@ const dotted = (...at: readonly (readonly [number, number])[]): Image => {
   return image
 }
 
-test("held still: one late trace is let be, and what goes on moving never is", () => {
+test("held still: one late trace right after the pause is let be, and nothing after it", () => {
   const plain = dotted()
   const speck = dotted([40, 60], [43, 61])
-  assert.equal(movement(plain, plain, plain), null)
-  assert.equal(movement(plain, speck, speck), null, "two pixels, once: the last frame arriving late")
-  assert.equal(movement(plain, speck, dotted([41, 60])), "3 of 10000 pixels, within 4×2 at 40,60", "a speck that moves on")
   const wide = dotted(...Array.from({ length: 60 }, (_, i) => [i, 5] as const))
-  assert.equal(movement(plain, wide, wide), "60 of 10000 pixels, within 60×1 at 0,5", "a fade that ends late is seen")
+  assert.equal(movement([plain, plain, plain, plain]), null)
+  assert.equal(movement([plain, speck, speck, speck]), null, "two pixels, once, at the start: the last frame arriving late")
+  assert.equal(movement([plain, wide, wide, wide]), "60 of 10000 pixels, within 60×1 at 0,5", "a fade that ends late is seen")
+  assert.equal(movement([plain, plain, plain, speck]), "2 of 10000 pixels, within 4×2 at 40,60", "a slow tick, however small")
+  assert.equal(movement([plain, speck, plain, speck]), "2 of 10000 pixels, within 4×2 at 40,60", "a blink")
+  assert.equal(movement([plain, speck, dotted([41, 60]), speck]), "3 of 10000 pixels, within 4×2 at 40,60", "a speck that moves on")
 })

@@ -115,12 +115,15 @@ function changes(a: Image, b: Image): string {
 }
 
 /**
- * Whether a frame that should be still moved, from three pictures of it a
- * second apart: `null` if not, else what moved and where. A slow machine may
- * bring a last trace of the frame after the first picture; that is let be if it
- * is slight and over by the second. Anything that goes on moving is not.
+ * Whether a frame that should be still moved, from pictures of it in order:
+ * `null` if not, else what moved and where. A slow machine may bring a last
+ * trace of the frame after the first picture: that alone is let be, if slight.
+ * Every picture from the second on must be the same.
  */
-export function movement(a: Image, b: Image, c: Image): string | null {
-  if (difference(b, c) > 0) return changes(b, c)
-  return difference(a, b) > TRACE ? changes(a, b) : null
+export function movement(pictures: readonly Image[]): string | null {
+  const [first, second, ...rest] = pictures
+  if (!first || !second) throw new Error("two pictures at least")
+  if (difference(first, second) > TRACE) return changes(first, second)
+  const other = rest.find((picture) => difference(second, picture) > 0)
+  return other ? changes(second, other) : null
 }
