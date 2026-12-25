@@ -9,6 +9,7 @@ import { test } from "node:test"
 import { firstIsKind, hintDoesNotPlay, playChildren, thinkingPays } from "../../../../parts/children/index.ts"
 import { paid, seedsFor } from "../save.ts"
 import { type Kind, KINDS, kindKey } from "./bank.ts"
+import { Rng } from "./rng.ts"
 import { Play, WORKED } from "./play.ts"
 import { toPlant } from "./planting.ts"
 import { fakeArcade } from "../../../../parts/seam/fake.ts"
@@ -54,7 +55,7 @@ test("waiting between the hints, so that a board seems worked at, brings fewer s
       child.seeds += paid(k, r.play, false)
       child.seconds += r.seconds + CARD_SECONDS
       const { play } = mindless("takes every hint", k, i, 700 + i)
-      play.seconds = Math.ceil(WORKED[k.size] * play.open)
+      play.seconds = Math.ceil(WORKED * play.open)
       idle.seeds += paid(k, play, false)
       idle.seconds += play.seconds + CARD_SECONDS
     }
@@ -100,6 +101,38 @@ test("no child earns less for the same play than the game paid before: on every 
           if (now < was || !play.worked) less.push(`${child.name}, ${kindKey(k)}${notes ? ", notes filling in" : ""}, ${turn}: ${now} seeds, and ${was} before`)
         }
   assert.deepEqual(less, [])
+})
+
+test("a few hints and a slip or two, or every hint watched, is play: a win and a seed on every kind of board", () => {
+  for (const k of KINDS)
+    for (const [hints, slips, pace] of [[3, 2, 2], [4, 2, 2], [5, 2, 2], [99, 0, 5]] as const)
+      for (let i = 0; i < 10; i++) {
+        const d = deal(k, i, 400 + i)
+        const p = new Play(d.shape, d.givens, d.solution)
+        const rng = new Rng(i)
+        // Which of the squares, in the order they go in, are told, and which go wrong first.
+        const order: number[] = []
+        for (const left = Array.from({ length: p.open }, (_, n) => n); left.length > 0; ) order.push(...left.splice(rng.int(left.length), 1))
+        for (let n = 0; !p.won; n++) {
+          const hint = p.hint()
+          assert.ok(hint)
+          p.seconds += hint.step?.put ? pace : 0
+          if (!hint.step?.put) {
+            p.follow(hint)
+            n--
+            continue
+          }
+          const { cell, digit } = hint.step.put
+          const at = order.indexOf(n)
+          if (at < hints) p.reveal(hint)
+          else if (at < hints + slips) {
+            p.put(cell, (digit % k.size) + 1)
+            p.erase(cell)
+          }
+          p.put(cell, digit)
+        }
+        assert.ok(p.worked && paid(k, p, false) >= 1, `${kindKey(k)}, ${i}: ${hints} hints, ${slips} slips, ${pace} seconds a square`)
+      }
 })
 
 test("one who works every square out with notes filling in has every seed; one who only taps the lone notes has none; and a note the child ruled out is the child's", () => {
