@@ -82,7 +82,12 @@ async function open(w: number, h: number, touch: boolean, query = "") {
     }
     throw new Error("no move to aim at")
   }
-  return { page, game, press, down, to, up, seen, ready }
+  /** A deal put on the table, and the moment a new screen takes no press gone by. */
+  const deal = async (variant: string, seed: number) => {
+    await game().evaluate(`fernpatienceTest.deal({ variant: "${variant}", mood: "gentle", seed: ${seed} })`)
+    for (let i = 0; i < 100 && !(await game().evaluate<boolean>("fernpatienceTest.settled()")); i++) await page.waitForTimeout(20)
+  }
+  return { page, game, press, down, to, up, seen, ready, deal }
 }
 
 type Hand = Awaited<ReturnType<typeof open>>
@@ -100,10 +105,10 @@ try {
     [1440, 900, false, "classic", 136],
   ] as const) {
     const hand = await open(w, h, touch)
-    await hand.game().evaluate(`fernpatienceTest.deal({ variant: "${variant}", mood: "gentle", seed: ${seed} })`)
+    await hand.deal(variant, seed)
     let missed = 0
     let made = 0
-    // Straight into play: the deal is still flying when the first card is taken.
+    // Straight into play: the deal is still landing when the first card is taken.
     for (let i = 0; i < 260; i++) {
       const before = await hand.seen()
       if (!before || before.won || before.screen !== "play") break
@@ -134,7 +139,7 @@ try {
   // A careless hand: takes a card anywhere on it and lets go anywhere over its place, a third of a card off, high or low.
   {
     const hand = await open(320, 568, true)
-    await hand.game().evaluate(`fernpatienceTest.deal({ variant: "classic", mood: "gentle", seed: ${pools.classic.gentle[2]} })`)
+    await hand.deal("classic", pools.classic.gentle[2] as number)
     const width = await hand.game().evaluate<number>("fernpatienceTest.spots()[0].w")
     let made = 0
     let missed = 0
@@ -165,7 +170,7 @@ try {
 
   // The things hands do.
   const hand = await open(390, 844, true)
-  await hand.game().evaluate(`fernpatienceTest.deal({ variant: "classic", mood: "gentle", seed: 116 })`)
+  await hand.deal("classic", 116)
   const stock = await hand.game().evaluate<Point>("(() => { const s = fernpatienceTest.spots()[7]; return { x: s.x + s.w / 2, y: s.y + s.h / 2 } })()")
   for (let i = 0; i < 10; i++) {
     await hand.down(stock)

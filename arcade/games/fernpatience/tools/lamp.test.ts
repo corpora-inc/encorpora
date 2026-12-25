@@ -19,4 +19,11 @@ for (const v of VARIANTS)
     }
     const [endless, leaves] = [leansWins(v.id, "kind", "young", "endless", GAMES), leansWins(v.id, "kind", "young", "leaves", GAMES)]
     assert.ok(leaves >= endless / 2, `tricky, young: ${leaves} of ${GAMES}, and ${endless} with every move shown`)
+    if (v.id === "burrows") assert.ok(leaves >= endless * 0.8, `tricky, young: trying grows a leaf: ${leaves} of ${GAMES}, and ${endless}`)
+    // Trying grows leaves for one who tries nothing in particular too: with the same lamp, looking still wins far more.
+    if (v.id !== "tangle") for (const mood of ["gentle", "kind"] as const) {
+      const blind: number = leansWins(v.id, mood, "blind", "leaves", GAMES)
+      const thinking: number = leansWins(v.id, mood, "thinking", "leaves", GAMES)
+      assert.ok(thinking > blind, `${mood}: ${blind} of ${GAMES} with no thought, and ${thinking} with some`)
+    }
   })

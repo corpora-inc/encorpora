@@ -37,7 +37,7 @@ export type Moment =
   | "tickle"
 
 export const LINES: Readonly<Record<Moment, readonly string[]>> = {
-  hello: ["Shall we tidy up?", "Oh, a fresh pile!", "Smells like rain.", "I kept your seat warm.", "Leaves everywhere!", "Ready when you are.", "I sorted the moss.", "What a nice mess.", "Hop in!", "Look what blew in.", "Paws at the ready.", "A good day for leaves."],
+  hello: ["Shall we tidy up?", "Oh, a fresh pile!", "Smells like rain.", "I saved you a stump.", "Leaves everywhere!", "Ready when you are.", "I sorted the moss.", "What a nice mess.", "Hop in!", "Look what blew in.", "Paws at the ready.", "A good day for leaves."],
   back: ["Right where we left it.", "I watched the cards.", "Nothing blew away.", "Still here. Hello!", "I only napped a bit.", "I guarded this pile.", "Not a card moved.", "I kept it warm.", "Where were we?", "Your turn, I think.", "A leaf fell. I ate it.", "I counted them twice."],
   ace: ["An acorn ace!", "First one home.", "A good start.", "I'll hold the door.", "Pile open!", "There's a small one.", "In you go.", "The littlest first.", "A seed for the pile.", "Hello, small one.", "Now it can grow.", "One to build on."],
   home: ["Tucked in.", "One more home.", "Snug.", "Patted flat.", "That goes there.", "Mm, tidy.", "Straight as a stem.", "I like that sound.", "Shuffle over, you.", "Home for tea.", "Neat as a nut.", "Down it goes.", "Soft landing.", "Warm and dry."],

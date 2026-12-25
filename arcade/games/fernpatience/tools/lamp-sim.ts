@@ -21,15 +21,20 @@ import { VARIANTS, type VariantId } from "../src/core/variants.ts"
 export type Lamp = "none" | "endless" | "leaves"
 export const HANDS = { young: YOUNG, careless: 5, thinking: 2.4 } as const
 export type Hand = keyof typeof HANDS
+/** One who moves whatever comes first, and presses the lamp the moment it has a leaf. */
+const BLIND = 1e6
 
 /** Moves with nothing new before a child presses the lamp. */
 const STUCK = 10
 const MOST = 900
 
-export function leans(v: VariantId, mood: "gentle" | "kind", seed: number, hand: Hand, lamp: Lamp, luck: number): boolean {
+export function leans(v: VariantId, mood: "gentle" | "kind", seed: number, hand: Hand | "blind", lamp: Lamp, luck: number): boolean {
+  const waits = hand === "blind" ? 0 : STUCK
+  const strays = hand === "blind" ? BLIND : HANDS[hand]
   const game = new Game({ variant: v, mood, seed })
   const mind = new Mind()
   const help = new Help()
+  help.start(game)
   const rng = new Rng(luck)
   const patience = game.state.v.draw === 3 ? 20 : 52
   let asks = false
@@ -56,8 +61,8 @@ export function leans(v: VariantId, mood: "gentle" | "kind", seed: number, hand:
     idle = Math.min(idle, STUCK)
   }
   for (let t = 0; t < MOST && !game.won && !game.full; t++) {
-    const m = simpleStep(game.state, rng, HANDS[hand])
-    const stuck = idle >= STUCK || m === null
+    const m = simpleStep(game.state, rng, strays)
+    const stuck = idle >= waits || m === null
     if (lamp === "endless" && stuck) {
       think()
       const shown = mind.line?.[0]
@@ -97,7 +102,7 @@ export function leans(v: VariantId, mood: "gentle" | "kind", seed: number, hand:
 }
 
 /** Of `n` deals from all along the list, how many are won. */
-export function leansWins(v: VariantId, mood: "gentle" | "kind", hand: Hand, lamp: Lamp, n: number): number {
+export function leansWins(v: VariantId, mood: "gentle" | "kind", hand: Hand | "blind", lamp: Lamp, n: number): number {
   const all = mood === "gentle" ? gentleSeeds(v) : kindSeeds(v)
   let won = 0
   for (let i = 0; i < n; i++) if (leans(v, mood, all[Math.floor((i * all.length) / n)] as number, hand, lamp, 9000 + i * 31)) won++
@@ -105,7 +110,7 @@ export function leansWins(v: VariantId, mood: "gentle" | "kind", hand: Hand, lam
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const N = 24
+  const N = 48
   for (const v of VARIANTS) for (const mood of ["gentle", "kind"] as const) {
     if (process.argv[2] && process.argv[2] !== v.id) continue
     const cells = (Object.keys(HANDS) as Hand[]).map((h) => (["none", "endless", "leaves"] as const).map((l) => leansWins(v.id, mood, h, l, N)).join(", "))

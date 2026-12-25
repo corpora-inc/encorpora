@@ -103,23 +103,23 @@ as kind as they are.
 And whether a stuck child gets unstuck (`node tools/lamp-sim.ts`;
 `tools/lamp.test.ts` holds it): the young, the careless and the thinking child
 play their own way, and press the lamp when nothing has come of ten moves. Deals
-won of 24, with Burr's lamp, and in brackets with one that shows every move for
+won of 48, with Burr's lamp, and in brackets with one that shows every move for
 ever.
 
-| Won of 24 | Young | Careless | Thinking |
+| Won of 48 | Young | Careless | Thinking |
 |---|---|---|---|
-| Fern Path, gentle | 24 (24) | 23 (24) | 24 (24) |
-| Fern Path, tricky | 8 (19) | 9 (19) | 10 (19) |
-| Three Leaves, gentle | 18 (20) | 21 (21) | 17 (18) |
-| Three Leaves, tricky | 10 (12) | 10 (12) | 12 (14) |
-| Cobweb, gentle | 19 (19) | 21 (22) | 21 (21) |
-| Cobweb, tricky | 6 (6) | 6 (6) | 7 (7) |
-| Windfall, gentle | 15 (17) | 16 (17) | 19 (19) |
-| Windfall, tricky | 5 (6) | 5 (6) | 7 (9) |
-| Burrows, gentle | 18 (20) | 20 (22) | 22 (22) |
-| Burrows, tricky | 15 (16) | 11 (16) | 15 (18) |
-| Tangle, gentle | 15 (15) | 18 (19) | 20 (20) |
-| Tangle, tricky | 0 (0) | 0 (0) | 2 (2) |
+| Fern Path, gentle | 48 (48) | 48 (48) | 48 (48) |
+| Fern Path, tricky | 25 (39) | 21 (35) | 22 (36) |
+| Three Leaves, gentle | 40 (42) | 40 (42) | 44 (45) |
+| Three Leaves, tricky | 21 (24) | 18 (21) | 21 (25) |
+| Cobweb, gentle | 37 (37) | 37 (37) | 41 (41) |
+| Cobweb, tricky | 15 (16) | 17 (18) | 10 (12) |
+| Windfall, gentle | 30 (30) | 32 (32) | 37 (38) |
+| Windfall, tricky | 14 (20) | 12 (20) | 17 (21) |
+| Burrows, gentle | 42 (44) | 45 (45) | 47 (47) |
+| Burrows, tricky | 26 (32) | 34 (38) | 35 (38) |
+| Tangle, gentle | 29 (29) | 37 (39) | 43 (43) |
+| Tangle, tricky | 2 (2) | 1 (1) | 3 (3) |
 
 By Play alone, over twenty careers of sixty deals with no hints, the young child
 wins 93% on gentle and never loses more than two in a row.
@@ -187,8 +187,12 @@ never claims a deal is lost, only that it has lost the scent.
   that wins, until something new comes: a card home, one turned up. The child
   makes each move. It takes one of the five leaves on the lamp (two in Windfall, and in Fern Path
   when it is not gentle); so does a way
-  back to an open path. A leaf grows back for every two new things the child
-  brings about alone. The leaves are kept with the deal.
+  back to an open path. A leaf grows back for what the child
+  does alone: for every two new things, or ten new tries on the table that
+  bring none, so trying helps a child who is stuck (turning the pile round, or
+  going back to a table seen before, does not count; a new row dealt from it in
+  Cobweb and Tangle is something new).
+  The leaves are kept with the deal.
 - In a child's first two deals, and the first of each patience, the paw shows
   up to four moves unasked (two, if they are not gentle). After them a child who waits sees the cards lit.
 - When the pile has gone round twice with nothing changed, Burr speaks up once:
