@@ -449,3 +449,52 @@ test("input: a host that does not pause idle games is sent nothing", async (t) =
     [],
   )
 })
+
+/** Long enough for a message, its answer and what the answer brings. */
+const settled = async () => {
+  for (let i = 0; i < 6; i++) await flush()
+}
+
+test("the last round ends in its grace and the game deals the next at once: play is over, and nothing is an error", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "Date"] })
+  const errors = t.mock.method(console, "error", () => {})
+  const { arcade, session } = await framed(t, { remaining: 2, graceSeconds: 20 })
+  let ups = 0
+  arcade.on("time-up", () => {
+    ups++
+    arcade.round.end(0)
+  })
+  arcade.round.begin()
+  await settled()
+  // A quarter second at a time: one jump would be a stall to the session.
+  for (let i = 0; i < 12; i++) t.mock.timers.tick(250)
+  await settled()
+  assert.equal(arcade.clock.grace, true)
+  // In one breath, before the host can say that time is up.
+  arcade.round.end(5)
+  arcade.round.begin()
+  await settled()
+  assert.equal(ups, 1)
+  assert.equal(session.state().round.ended, 1)
+  assert.equal(session.state().round.lastScore, 5)
+  assert.deepEqual(errors.mock.calls.map((call) => String(call.arguments[0])).filter((said) => said.startsWith("[arcade]")), [])
+})
+
+test("time given just as the last round ends: the next round, already dealt, is a round", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "Date"] })
+  const errors = t.mock.method(console, "error", () => {})
+  const { arcade, session } = await framed(t, { remaining: 2, graceSeconds: 20 })
+  arcade.round.begin()
+  await settled()
+  // A quarter second at a time: one jump would be a stall to the session.
+  for (let i = 0; i < 12; i++) t.mock.timers.tick(250)
+  await settled()
+  assert.equal(arcade.clock.grace, true)
+  session.setRemaining(60)
+  arcade.round.end(5)
+  arcade.round.begin()
+  await settled()
+  assert.equal(session.state().round.open, true)
+  assert.equal(session.state().round.begun, 2)
+  assert.deepEqual(errors.mock.calls.map((call) => String(call.arguments[0])).filter((said) => said.startsWith("[arcade]")), [])
+})
