@@ -7,7 +7,7 @@ the bonker snatches half of them. The tallest tower at the bell wins.
 
 **The twist is the wall.** A tower bonked into a wall, a stump, a mushroom,
 the factory's spoon or another critter is *pinned*: it spills nearly twice
-as much, with a big "PINNED!". So the play is about where, not only when:
+as much, with a big "PINNED!", and the bonker keeps every jelly of it. So the play is about where, not only when:
 line the big one up against the wall, keep your own back off it, lure a
 charger into a stump. A tall tower is also slower and leans; steer it hard
 and the top jellies wobble off. Being the leader is a target on your back.
@@ -16,7 +16,7 @@ Losing is quick and funny: a splash into the pond, a dizzy wobble, the
 jellies wash back onto the ice, and the critter pops back in a bubble a
 second later. Nobody is ever out of a round except in Splash Out, and there
 only after three splashes; then the child floats on as a bubble that can puff
-the others about, and the round has at most 25 seconds left.
+the others about, and the round has at most 12 seconds left.
 
 ## The first 60 seconds
 
@@ -64,7 +64,8 @@ first 20 seconds: a dash at someone else that the simulated child walked
 into (one jelly lost, round 29). None knocked the child out.
 
 Rivals rank up (1 to 3) as the child beats them: quicker to react, better
-aim, a shorter (never absent) wind-up.
+aim, a shorter (never absent) wind-up. It takes 4 beats to the second rank and
+10 to the third, and a rank once shown is never taken back.
 
 **Tricks.** From round 13 each rival learns a signature move, one every two
 or three rounds. A rival uses it now and then at rank 1, more at rank 2, and
@@ -87,7 +88,7 @@ each one):
 
 `save.skill` (0 to 1000) moves up after a win, by less as it grows, and
 down after a loss, by more for last place. It turns into one number,
-`assist` (1 for a child who keeps losing, 0 at par, down to -0.45 for one
+`assist` (1 for a child who keeps losing, 0 at par, down to -0.2 for one
 who keeps winning). Assist slows the rivals' reaction to the child, adds
 aim error and fumbles to dashes at the child, makes them pick other targets
 before the child, and leans a share of new jellies toward the child. A
@@ -97,7 +98,17 @@ a bonk has passed (more in Splash Out, where a slip ends a life), so a
 child who keeps losing on the ice is not swept off by momentum alone. In
 the first four rounds after the lesson, a child with at most one win meets
 two rivals instead of three or four. Later, a child who keeps losing meets
-one or two rivals fewer. Assist never changes anyone's body, speed or
+one or two rivals fewer.
+
+The help goes to whoever keeps losing, however they play: a child who only
+gathers, and one who presses often and misses, get the same as any other. A
+bonk that hits nothing takes nothing off the bonker's tray. A child who has let
+half a minute go by without landing one is shown the button being pressed again
+when a rival worth it is near: in its first twenty rounds, and after them until
+it has landed its first. In Splash Out nobody is left alone for having no
+jellies: one who only stands there is bonked like the rest.
+
+Assist never changes anyone's body, speed or
 the rules, and nothing on screen shows it.
 
 ## Depth
@@ -119,8 +130,11 @@ the rules, and nothing on screen shows it.
   jellies in; 12), Quick paws (bonk again sooner; 22), Bouncy (bounce back;
   34).
 - **Goals**: three a round, picked to fit the mode and arena ("Pin a tower",
-  "Bonk Gobbo", "Stay dry", "Carry 16"); a star each, and a star for a win.
-  Their numbers grow with the career.
+  "Bonk Gobbo", "Stay dry", "Carry 16"); a star each, a star for a win, and
+  one for a tie in the team modes. Their numbers grow with the career. The
+  count-in tells them, a picture and its words each; at "go" they fly to the
+  corner and stay as pictures with their numbers, a ring filling round each.
+  The menu has them in words again.
 - **Career**: 20 trophies, each with its own picture, the rivals book (7 rivals x 5 arenas: a stamp for
   beating a rival in an arena, gold for winning the round with it in), a
   nemesis rematch (the rival that beat the child last comes back next), and
@@ -216,13 +230,13 @@ out; after that who wins is drawn at the rate that child had been winning.
 | Session | Things met or won so far | New since the row above |
 |---|---|---|
 | 1 | 21 | way first, arena green, rival gobbo, perk sticky, perk zoomies, item topper:candle, trophy first-win, way scramble, rival fizz, perk bigbonk, item coat:mint, trophy tall, arena bloom, rival bonko and 7 more |
-| 5 | 62 | arena pond, rival clank, item topper:star, way daily, rival snoot, rival pip, twist slick, item coat:sky, item coat:night, item tray:shell, trophy hat-trick, trophy pip, way boss, rival zigzag and 27 more |
-| 10 | 79 | happening squeeze, trick clank, Big Wob cross, trick zigzag, item coat:gold, twist breezy, twist giant, trick gloop, trick snoot, way duel, duel gobbo, item topper:sprout, trophy friend, friend gobbo and 3 more |
-| 20 | 101 | duel bonko, twist moon, two twists, duel clank, friend fizz, way cup, duel zigzag, item coat:jam, friend zigzag, duel gloop, friend clank, head start, item tray:drum, friend bonko and 8 more |
-| 50 | 124 | gold shower, twist gold, duel wob, item topper:flag, trophy last-in, pennant 1, twist tiny, golden gobbo, twist steady, pennant 2, golden fizz, trophy friends, friend wob, golden bonko and 9 more |
-| 100 | 129 | pennant 6, pennant 7, pennant 8, pennant 9, pennant 10 |
+| 5 | 58 | arena pond, rival clank, item topper:star, way daily, rival snoot, rival pip, twist slick, trophy pip, way boss, rival zigzag, rival wob, perk quick, item tray:shell, arena clouds and 23 more |
+| 10 | 80 | happening squeeze, item topper:crown, trophy stars, trick clank, trophy every-arena, Big Wob cross, trophy sky-high, trick zigzag, item coat:gold, twist breezy, twist giant, trick gloop, trick snoot, way duel and 8 more |
+| 20 | 102 | duel bonko, item coat:jam, friend bonko, twist moon, trophy smartest, duel clank, way cup, duel zigzag, friend zigzag, item tray:drum, friend clank, twist quick, item topper:flag, pennant 1 and 8 more |
+| 50 | 124 | gold shower, trophy book-full, duel wob, friend gloop, twist tiny, friend snoot, golden gobbo, twist steady, trophy friends, friend wob, golden fizz, pennant 2, golden bonko, item tray:moon and 8 more |
+| 100 | 131 | pennant 6, pennant 7, pennant 8, pennant 9, pennant 10, pennant 11, pennant 12 |
 
-The longest wait for something new: 18 sessions, after session 82.
+The longest wait for something new: 8 sessions, after session 75.
 
 ### Who wins
 
@@ -231,9 +245,26 @@ a hundred rounds (`node tools/players.ts 100 4`), against one to seven rivals:
 
 | Child | 1 | 2-4 | 5-10 | 11-20 | 21-30 | 31-50 | 51-100 |
 |---|---|---|---|---|---|---|---|
-| Clumsy | 100% | 67% | 38% | 43% | 38% | 34% | 35% |
-| Middle | 100% | 58% | 54% | 58% | 38% | 41% | 46% |
-| Skilled | 100% | 92% | 58% | 40% | 45% | 45% | 44% |
+| Clumsy | 100% | 67% | 33% | 40% | 45% | 44% | 36% |
+| Middle | 100% | 67% | 46% | 55% | 33% | 46% | 49% |
+| Skilled | 100% | 67% | 54% | 48% | 48% | 53% | 48% |
+
+The same children beside hands with no thought in them, rounds 5 to 60 of five
+careers, 280 rounds a row (`node tools/players.ts table`). The walker sees
+every jelly and goes straight to the nearest, which no real child does:
+
+| Hand | Wins |
+|---|---|
+| Idle, holds the bonk, circles and mashes, random stick and mashes | 0% to 3% |
+| Nearest jelly, never bonks | 21% |
+| Nearest jelly, mashes | 16% |
+| Clumsy child | 39% |
+| Middle child | 50% |
+| Skilled child | 49% |
+
+`tools/curve.test.ts` holds it, with the shared `thinkingPays`: the skilled
+child at least ten in a hundred over the best of those hands, the clumsy one
+over them all and ten over the walker.
 
 `src/tour.test.ts` holds the hundred-round rate between 18% and 70%, and at
 least one friend made.
@@ -247,6 +278,14 @@ least one friend made.
 - **A pin is more.** A longer hold, half a second of slow motion, a white
   flash, a gold starburst behind the critters, the stump jolting or the
   wall dented, a crunch and the crowd's "ooh".
+- **The bell** is on screen on the tick it rings: a bell swings over a big
+  call, the winner hops under a crown in confetti, the rest sit down, and the
+  camera takes in the child and the winner. The card comes after.
+- **The big gold jelly** lands on the child's tray with its own fanfare, a
+  burst, "+5" and a cheer.
+- **A big call** never lies on the child's own number (`src/game/place.ts`).
+- **A tap a moment too soon** (a fifth of a second before the rest after a
+  bonk ends) is kept, and the bonk comes as soon as it can.
 - **A splash-out** is a comic beat: the critter tumbles over the edge, a
   splash (or a whoosh over the clouds), then bobs in a striped rubber ring
   while the camera stays to watch, and only then does anything ask.
@@ -298,7 +337,9 @@ least one friend made.
 - **Cards**: a key or a thumb still playing never answers a card
   (`src/game/guard.ts`): it waits for a moment of quiet.
 - **Words**: a dozen or more of everything said often, none back until the
-  rest have been (`src/game/lines.ts`). "So close!" only when it was.
+  rest have been (`src/game/lines.ts`). A title is said only when it is true:
+  `lines.test.ts` lists what each one claims and tries it against every way a
+  round can end. The card shows both numbers that decided the round.
 - **The score**: "The Jelly Nine" (`arcade/parts/music/scores/wobblejam.ts`):
   a lopsided dance in nine, in quarter-comma meantone, with a key and a lead
   for each arena. `src/game/sound.ts` tells it where the child is and what has

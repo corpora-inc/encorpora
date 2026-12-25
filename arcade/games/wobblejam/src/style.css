@@ -1046,6 +1046,20 @@ canvas.unwon {
   font-weight: 900;
   font-size: 26px;
 }
+.versus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 10px 1px 4px;
+  border-radius: 999px;
+  background: #7b4fd81f;
+  font-size: 20px;
+  white-space: nowrap;
+}
+.result-score {
+  flex-wrap: wrap;
+  justify-content: center;
+}
 .result-score .jelly-mark {
   transform: scale(1.3);
 }
@@ -1063,6 +1077,8 @@ canvas.unwon {
 }
 .did {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
 }
 .did-chip {
@@ -1405,6 +1421,20 @@ canvas.unwon {
   background: var(--panel);
   box-shadow: 0 6px 0 rgba(42, 24, 64, 0.3);
 }
+@media (max-height: 500px) {
+  .menu-card:has(.menu-goals) {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 26px;
+    align-items: center;
+  }
+  .menu-card .menu-goals {
+    grid-row: 1 / span 3;
+  }
+  .menu-card > button {
+    grid-column: 2;
+  }
+}
 @media (max-height: 300px) {
   .menu-card {
     gap: 9px;
@@ -1553,13 +1583,6 @@ canvas.unwon {
   .chip-num {
     font-size: 15px;
   }
-  .hud-goals {
-    padding: 4px 6px;
-  }
-  .hud-goals .goal-star {
-    width: 14px;
-    height: 14px;
-  }
 }
 .hud-board .chip.mine {
   background: #fff3b8;
@@ -1600,27 +1623,189 @@ canvas.unwon {
 }
 .hud-goals {
   display: flex;
-  gap: 2px;
+  flex: none;
+  gap: 5px;
   margin-left: auto;
-  padding: 4px 8px;
+  padding: 4px 7px;
   border-radius: 999px;
-  background: rgba(42, 24, 64, 0.35);
+  background: rgba(42, 24, 64, 0.45);
 }
-.hud-goals .goal-star {
+.hud-goals[hidden] {
+  display: none;
+}
+/* The cards of the count-in show them first. */
+.hud-goals.later {
+  visibility: hidden;
+}
+/* On a phone held upright the goals hang under the strip, as the hearts do. */
+@media (max-width: 480px) {
+  .hud-goals {
+    position: absolute;
+    right: 0;
+    top: 50px;
+  }
+}
+/* A goal's picture: a ring fills round it; met, it turns gold with a star on it. */
+.goal-pic {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff8ec 82%, transparent 84%), conic-gradient(var(--lemon-deep) calc(var(--p, 0) * 360deg), rgba(255, 255, 255, 0.4) 0);
+  flex: none;
+}
+.goal-n {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  min-width: 10px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 900;
+  text-align: center;
+}
+.goal-pic.on {
+  background: radial-gradient(closest-side, #ffe680 82%, transparent 84%), var(--lemon-deep);
+}
+.hud-goals .goal-pic.on {
+  animation: pop 400ms ease-out;
+}
+.goal-pic.on .goal-n {
+  visibility: hidden;
+}
+.goal-pic.on::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
   width: 18px;
   height: 18px;
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--jam);
   clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 60%, 80% 98%, 50% 76%, 20% 98%, 30% 60%, 0 38%, 38% 35%);
 }
-.hud-goals .goal-star.on {
-  background: var(--lemon);
-  animation: pop 400ms ease-out;
+
+/* The count-in's three goals, in pictures and words. */
+.hud-ask {
+  position: absolute;
+  left: calc(var(--left) + 8px);
+  right: calc(var(--right) + 8px);
+  top: calc(var(--top) + 60px);
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.hud-ask[hidden] {
+  display: none;
+}
+.hud.lives .hud-ask {
+  top: calc(var(--top) + 92px);
+}
+.ask-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 132px;
+  padding: 7px 4px;
+  border-radius: 16px;
+  background: rgba(255, 248, 236, 0.95);
+  box-shadow: 0 4px 0 rgba(42, 24, 64, 0.3);
+  animation: pop 320ms ease-out both;
+}
+.ask-card .goal-pic {
+  width: 44px;
+  height: 44px;
+  background: #ffffff;
+}
+.ask-card .goal-n {
+  font-size: 15px;
+  line-height: 19px;
+  padding: 0 5px;
+}
+.ask-text {
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 1.15;
+  text-align: center;
+}
+.hud-ask.gone .ask-card {
+  animation: none;
+  transition: transform 420ms ease-in, opacity 420ms ease-in;
+  transform: translate(var(--dx, 0), var(--dy, 0)) scale(0.3);
+  opacity: 0;
+}
+[data-calm] .hud-ask.gone .ask-card {
+  transition: none;
+  transform: none;
+}
+@media (min-width: 560px) and (min-height: 501px) {
+  .ask-text {
+    font-size: 16px;
+  }
+  .ask-card {
+    max-width: 170px;
+    padding: 12px 8px;
+  }
+}
+/* On a phone held sideways the cards lie along the floor, clear of the bonk button. */
+@media (max-height: 500px) {
+  .hud-ask,
+  .hud.lives .hud-ask {
+    top: auto;
+    bottom: calc(var(--bottom) + 8px);
+    right: calc(var(--right) + 106px);
+  }
+  .ask-card {
+    flex-direction: row;
+    justify-content: center;
+    gap: 9px;
+    max-width: 170px;
+    padding: 5px 8px;
+  }
+  .ask-card .goal-pic {
+    width: 38px;
+    height: 38px;
+  }
+  .ask-text {
+    text-align: left;
+  }
+}
+.menu-goals {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.menu-goal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.menu-goal .goal-pic {
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(closest-side, #ffffff 82%, transparent 84%), conic-gradient(var(--lemon-deep) calc(var(--p, 0) * 360deg), rgba(123, 79, 216, 0.25) 0);
+}
+.menu-goal .goal-pic.on {
+  background: radial-gradient(closest-side, #ffe680 82%, transparent 84%), var(--lemon-deep);
 }
 .hud-call {
   position: absolute;
   left: 0;
-  right: 0;
-  top: 32%;
+  /* As wide as its words, so that what it covers can be known (hud.ts, placeCall). */
+  width: max-content;
+  top: 58px;
+  line-height: 1.15;
   text-align: center;
   font-weight: 900;
   font-size: clamp(34px, 9vmin, 64px);
@@ -1632,6 +1817,62 @@ canvas.unwon {
 }
 .hud-call.show {
   animation: call 1.1s ease-out forwards;
+}
+/* The bell: it stays until the card. */
+.hud-call.stay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: land 0.4s ease-out both;
+}
+.call-text {
+  display: block;
+}
+.hud-call.wordless .call-text {
+  display: none;
+}
+.call-bell {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px var(--lemon-deep), 0 4px 0 4px rgba(42, 24, 64, 0.35);
+  margin-bottom: 6px;
+  /* As much smaller as its words. */
+  zoom: var(--fit, 1);
+}
+.call-bell .bell-icon {
+  left: 14px;
+  top: 13px;
+  transform-origin: 50% 0;
+  animation: ring 0.28s ease-in-out infinite;
+}
+.hud-bell.rung .bell-icon {
+  animation: ring 0.28s ease-in-out infinite;
+}
+.hud.over .hud-toast {
+  opacity: 0;
+}
+/* The layout check: a call and a toast that stay to be measured. */
+.hud.held .hud-call.show,
+.hud.held .hud-toast.show {
+  animation: none;
+  opacity: 1;
+}
+@keyframes land {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 .hud-call.gold {
   color: var(--lemon);
@@ -1656,7 +1897,7 @@ canvas.unwon {
   }
   100% {
     opacity: 0;
-    transform: translateY(-12px);
+    transform: scale(1);
   }
 }
 .hud-count {
@@ -1666,7 +1907,7 @@ canvas.unwon {
   /* As wide as its number, so its pop stays on screen. */
   width: fit-content;
   margin: 0 auto;
-  top: 30%;
+  top: max(30%, calc(var(--top) + 224px));
   text-align: center;
   font-weight: 900;
   font-size: clamp(64px, 20vmin, 140px);
@@ -1674,6 +1915,15 @@ canvas.unwon {
   -webkit-text-stroke: 0.06em var(--ink);
   paint-order: stroke fill;
   line-height: 1;
+}
+.hud.lives .hud-count {
+  top: max(30%, calc(var(--top) + 256px));
+}
+@media (max-height: 500px) {
+  .hud-count,
+  .hud.lives .hud-count {
+    top: calc(var(--top) + 60px);
+  }
 }
 .hud-count.pop {
   animation: pop 400ms ease-out;
@@ -1706,7 +1956,7 @@ canvas.unwon {
 @keyframes toast {
   0% {
     opacity: 0;
-    transform: translate(-50%, -10px);
+    transform: translate(-50%, 0) scale(0.9);
   }
   12%,
   85% {
@@ -1715,7 +1965,7 @@ canvas.unwon {
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -6px);
+    transform: translate(-50%, 0);
   }
 }
 
@@ -1916,7 +2166,7 @@ canvas.unwon {
 
 @media (max-width: 480px) {
   .hud-toast {
-    top: calc(var(--top) + 90px);
+    top: calc(var(--top) + 98px);
   }
 }
 @media (max-width: 360px) {

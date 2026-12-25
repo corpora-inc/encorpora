@@ -26,7 +26,7 @@
 //     danger    set({ danger: 1 }) and stay in the arena: a wind-up is shorter than a bar
 //     offer     before a problem is asked too; won or lost begins with its cue
 //   act({ name, weight, pitch, mine })
-//     cues      pin, soon-rain, soon-star, soon-squeeze, cross, stomp, rush, bell, win, good, soft: cue(name)
+//     cues      pin, soon-rain, soon-star, soon-squeeze, big-gold, cross, stomp, rush, bell, win, good, soft: cue(name)
 //     the rest  sound(name, { degree: Math.round(pitch * (name === "grab" ? 14 : 4)), weight }), and sound("far", ...) when !mine
 //               for grab, wind-up, dash, wobble and back
 //     a gold jelly (grab at weight 1)   sound("gold", { degree: Math.round(pitch * 4) })
@@ -184,6 +184,8 @@ export const SCORE = defineScore({
     cross: { on: "now", parts: [{ voice: "tuba", phrase: "c0!:3 c0:2 c-1~:7", level: -9, octave: -1 }, { voice: "tub", phrase: "0!:2 0:2 0?:2", level: -11, octave: -2 }], duck: { by: 3, seconds: 0.8 } },
     stomp: { on: "now", parts: [{ voice: "tub", phrase: "0!:4", level: -6, octave: -2 }, { voice: "tuba", phrase: "c0!:4", level: -12, octave: -1 }, { voice: "puff", phrase: "0:3", level: -20 }], duck: { by: 3, seconds: 0.4 } },
     "soon-star": { on: "now", parts: [{ voice: "glass", phrase: "c0:2 c1:2 c2:2 c3!:8", level: -13, octave: 1 }], duck: { by: 2, seconds: 0.8 } },
+    // The big gold jelly, caught: the call of its fall climbs on to the top, with the band behind it.
+    "big-gold": { on: "now", parts: [{ voice: "glass", phrase: "c1:1 c2:1 c3:1 c4:1 c6!:8", level: -10, octave: 1 }, { voice: "squeeze", phrase: ".:4 c0+c2+c4:8", level: -17 }, { voice: "crowd", phrase: ".:4 c3:8", level: -20 }], duck: { by: 4, seconds: 0.7 } },
     "soon-rain": { on: "now", parts: [{ voice: "squelch", phrase: "c5:1 c3:1 c4:2 c6:1 c2:1 c5:2 c3:1 c4:1 c1:2", level: -17, octave: 1 }] },
     "soon-squeeze": { on: "now", parts: [{ voice: "squeeze", phrase: "c0:3 c1~:3 c2~:3 c3~:7", level: -16 }] },
     rush: { on: "now", parts: [{ voice: "clarinet", phrase: "c0:1 c1:1 c2:1 c3:1 c4!:5", level: -13, octave: 1 }, { voice: "tin", phrase: "14:2 14:2 14!:2", level: -20 }], duck: { by: 3, seconds: 0.5 }, next: "rush" },

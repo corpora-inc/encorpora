@@ -153,7 +153,7 @@ export function buildLineup(save: SaveData, choice: Choice, seed: number): Lineu
   } else if (choice.mode === "boss") {
     mode = "boss"
     for (const r of draw(2, met)) add(r, 0, rankOf(save, r))
-    const tower = 50 + Math.round((save.skill / 1000) * 80)
+    const tower = 62 + Math.round((save.skill / 1000) * 80)
     // The golden tower: a third as many jellies, each worth three, and every bonk that lands takes gold.
     const gold = roll("wob3", 0.4)
     add("wob", 1, 1 + Math.floor(save.skill / 400), gold ? Math.round((tower * 1.25) / 3) : tower, gold)
@@ -204,7 +204,7 @@ export function buildLineup(save: SaveData, choice: Choice, seed: number): Lineu
     critters: head ? critters.map((c) => ({ ...c, start: c.gold ? 4 : 10 })) : critters,
     modifiers,
     ...(hearts !== undefined ? { hearts } : {}),
-    favour: { id: 0, chance: choice.mode === "first" ? 0.85 : early ? 0.5 : Math.max(0, 0.04 + 0.3 * assist), grip: Math.max(0, assist) * (mode === "splash" ? 0.75 : 0.45) },
+    favour: { id: 0, chance: choice.mode === "first" ? 0.85 : early ? 0.5 : Math.max(0, 0.04 + 0.4 * assist), grip: Math.max(0, assist) * (mode === "splash" ? 0.75 : 0.45) },
     ...(happenings.length > 0 ? { happenings } : {}),
     ...(layout ? { layout } : {}),
     ...(night ? { night } : {}),

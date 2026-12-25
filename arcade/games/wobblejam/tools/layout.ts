@@ -22,7 +22,10 @@
 //   * every control is at least 44 px each way;
 //   * no two controls overlap;
 //   * every piece of visible text lies inside the frame and inside the
-//     control it belongs to, and nothing else is drawn over it.
+//     control it belongs to, and nothing else is drawn over it;
+//   * in a round, the count-in's goals, the goals in the corner, the hearts, a
+//     toast and a big call do not touch each other, the menu button or the
+//     bonk button, and none lies on the child's own number.
 //
 // Prints each screen at each size, and exits 1 if anything fails. A
 // screenshot of each lands in .check/layout/.
@@ -178,6 +181,24 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
       break
     }
   }
+  // Over a round: what hangs there keeps apart, and off the child's own number (drawn on the canvas, so the game is asked where).
+  if (!modal && document.querySelector(".hud:not([hidden])")) {
+    const parts = [".hud-menu", ".bonk", ".hud-hearts", ".hud-goals", ".hud-count", ".hud-call.show", ".hud-toast.show", ...[1, 2, 3].map((n) => `.hud-ask:not(.gone) .ask-card:nth-child(${n})`)].flatMap((sel) => {
+      const el = document.querySelector(sel)
+      const rect = el && shown(el) && (el.textContent !== "" || !/count|call/.test(sel)) ? el.getBoundingClientRect() : null
+      return rect && rect.width > 0 ? [{ sel, rect }] : []
+    })
+    const you = (globalThis as { wobblejamTest?: { label?: () => { left: number; top: number; right: number; bottom: number } | null } }).wobblejamTest?.label?.()
+    const button = document.querySelector(".bonk")?.getBoundingClientRect()
+    if (you && button && button.width > 0 && you.right > button.left + 1 && you.left < button.right - 1 && you.bottom > button.top + 1 && you.top < button.bottom - 1) problems.push("covers   the bonk button lies on the child's \"You\"")
+    const badges = (globalThis as { wobblejamTest?: { badges?: () => readonly { left: number; top: number; right: number; bottom: number }[] } }).wobblejamTest?.badges?.() ?? []
+    for (const [i, a] of parts.entries()) {
+      if (a.rect.left < -0.5 || a.rect.right > W + 0.5 || a.rect.top < -0.5 || a.rect.bottom > H + 0.5) problems.push(`off      ${a.sel} at ${px(a.rect.left)},${px(a.rect.top)} to ${px(a.rect.right)},${px(a.rect.bottom)}`)
+      const meets = (b: { left: number; top: number; right: number; bottom: number }) => Math.min(a.rect.right, b.right) - Math.max(a.rect.left, b.left) > 1 && Math.min(a.rect.bottom, b.bottom) - Math.max(a.rect.top, b.top) > 1
+      for (const b of parts.slice(i + 1)) if (meets(b.rect)) problems.push(`overlap  ${a.sel} and ${b.sel}`)
+      for (const badge of badges) if ((a.sel === ".hud-call.show" || a.sel === ".hud-toast.show") && meets(badge)) problems.push(`covers   ${a.sel} lies on a number it may not cover at ${px(badge.left)},${px(badge.top)}`)
+    }
+  }
   // Marks drawn without text (a face, a lock, stamps, a price) must stay inside their control too.
   for (const el of document.querySelectorAll("button canvas, button .earn, button .price, button .stamps, button .pips, button .lock, button .chip-left")) {
     if (!shown(el)) continue
@@ -218,7 +239,7 @@ async function main(): Promise<void> {
     }
     await game().addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" })
     const host$ = (call: string) => page.evaluate(new Function(`return window.devhost.${call}`) as () => unknown)
-    type Test = { pilot?: boolean; finish?: () => void; splash?: () => void; relayout?: () => void }
+    type Test = { pilot?: boolean; finish?: () => void; splash?: () => void; relayout?: () => void; shout?: () => void; begin?: (mode: string, arena: string, rounds?: number) => void }
     const hook = (call: "pilot-on" | "pilot-off" | "finish" | "splash") =>
       game().evaluate((v: string) => {
         const t = (globalThis as { wobblejamTest?: Test }).wobblejamTest as Test
@@ -258,6 +279,17 @@ async function main(): Promise<void> {
       await page.setViewportSize({ width: first.w, height: first.h })
       await page.waitForTimeout(200)
     }
+    /** The count-in of a round, held at its first number: the three goals, told before play. */
+    const countIn = async (name: string, mode: string, arena: string) => {
+      await game().evaluate((a: string[]) => (globalThis as { wobblejamTest?: Test }).wobblejamTest?.begin?.(a[0] ?? "", a[1] ?? "", 34), [mode, arena])
+      await page.waitForTimeout(700)
+      await host$("pause()")
+      const cards = await game().evaluate(() => [...document.querySelectorAll(".hud-ask:not([hidden]):not(.gone) .ask-card")].map((c) => `${c.querySelector("canvas") ? "" : "no picture: "}${c.textContent}`))
+      if (cards.length !== 3 || cards.some((c) => c === "" || c.startsWith("no picture"))) failures.push(`${name}: the three goals are not told (${cards.join(", ")})`)
+      await sweep(name)
+      await host$("resume()")
+      await page.waitForTimeout(2800)
+    }
     /** Ring the bell on the round in play and wait for its card. */
     const finishRound = async () => {
       await hook("finish")
@@ -280,7 +312,16 @@ async function main(): Promise<void> {
     await game().waitForSelector(".menu:not([hidden])")
     await sweep("menu")
     await page.keyboard.press("Escape")
-    await finishRound()
+    // The bell is said at once, before any card.
+    await hook("finish")
+    await page.waitForTimeout(250)
+    const bell = await game().evaluate(() => document.querySelector(".hud-call.show.stay")?.textContent ?? "")
+    if (bell === "") failures.push("the bell: nothing on screen says the round is over a quarter of a second after it")
+    await host$("pause()")
+    await sweep("the bell")
+    await host$("resume()")
+    await game().waitForSelector(".screen.results .result-card", { timeout: 15_000 })
+    await page.waitForTimeout(300)
     await sweep("results, first")
 
     // A scramble, played by the pilot; a splash with a second chance on offer.
@@ -389,6 +430,24 @@ async function main(): Promise<void> {
     await host$("timeUp()")
     await game().waitForSelector(".end-card")
     await sweep("end")
+
+    // The longest call, with a goal just met, in the ways to play whose strips are fullest; and their count-ins.
+    await host$(`set({ remaining: 900 })`)
+    await host$("reload()")
+    await page.waitForTimeout(1500)
+    await game().addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" })
+    await game().evaluate(() => (globalThis as { wobblejamTest?: { still?: () => void } }).wobblejamTest?.still?.())
+    await game().waitForSelector(".screen.home .play")
+    for (const [mode, arena] of [["scramble", "green"], ["splash", "clouds"], ["buddies", "pond"], ["boss", "factory"]] as const) {
+      await countIn(`count-in, ${mode}`, mode, arena)
+      await game().evaluate(() => (globalThis as { wobblejamTest?: { win?: () => void } }).wobblejamTest?.win?.())
+      await page.waitForTimeout(200)
+      await game().evaluate(() => (globalThis as { wobblejamTest?: Test }).wobblejamTest?.shout?.())
+      await page.waitForTimeout(300)
+      await sweep(`a call, ${mode}`)
+      await finishRound()
+      await sweep(`results, ${mode}`)
+    }
 
     // A long career, all at once: friends, pennants, a duel waiting, a full card of news, a round left part-way.
     await host$(`set({ remaining: 900 })`)
