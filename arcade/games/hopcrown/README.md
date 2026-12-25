@@ -68,9 +68,9 @@ other side's log and dries off there, watching.
 
       thinking  Little Pond   Nibble 74, 73    Mossback 23, 24   Tumble 5, 4
       thinking  Big Pond      Nibble 78, 75    Mossback 18, 18   Tumble 0, 5
-      eager     Big Pond      Zizz 4, 10       Nibble 1, 0       Mossback 0, 0
+      eager     Big Pond      Zing 4, 10       Nibble 1, 0       Mossback 0, 0
       thinking  eased 3       Mossback 78, 88  Tumble 76, 79     (Big Pond)
-      eager     eased 3       Zizz 50, 69      Nibble 39, 51     (Big Pond)
+      eager     eased 3       Zing 50, 69      Nibble 39, 51     (Big Pond)
 - A press on a screen that has only just come does nothing (`src/game/guard.ts`),
   whoever sends it: the second of two quick taps comes back from the pack SDK as
   a script's click, not as the browser's own.
@@ -93,7 +93,7 @@ past five games for a win.
 |---|---|---|---|
 | Dabble, a duckling | gives frogs away | 2 moves | very often, and often picks the move kindest to you |
 | Dozer, a snail | naps between moves | 1 | often |
-| Zizz, a dragonfly | races for a crown | 2 | sometimes |
+| Zing, a dragonfly | races for a crown | 2 | sometimes |
 | Nibble, a water vole | swaps whenever it can | 3 | now and then |
 | Mossback, a turtle | keeps its bank guarded | 4 | rarely |
 | Tumble, an otter | plays for the middle and traps | 6 | never, a little careless |
@@ -114,8 +114,8 @@ began with, which is how a child who moves by eye loses, counts for two steps
 steps (`bendEase`). Games won in 100 at each step, from none to six (Big
 Pond, 80 games each, so within ten or so):
 
-    careless  v Zizz        5  10  39  38  46  54  60
-    eager     v Zizz        6  26  54  44  70  74  78
+    careless  v Zing        5  10  39  38  46  54  60
+    eager     v Zing        6  26  54  44  70  74  78
     careless  v Nibble      0   0   9  21  40  49  66
     eager     v Nibble      0  15  30  51  69  75  79
     careless  v Mossback    0   0   0   0   5  21  49
@@ -138,8 +138,8 @@ three simulated children (`src/core/players.ts`). Big Pond, 40 games a pair,
 80 against each child:
 
     Dozer     v Dabble     38 won   1 lost   1 drawn
-    Zizz      v Dozer      31 won   6 lost   3 drawn
-    Nibble    v Zizz       36 won   1 lost   3 drawn
+    Zing      v Dozer      31 won   6 lost   3 drawn
+    Nibble    v Zing       36 won   1 lost   3 drawn
     Mossback  v Nibble     36 won   0 lost   4 drawn
     Tumble    v Mossback   31 won   3 lost   6 drawn
     Duskwing  v Tumble     28 won   1 lost  11 drawn
@@ -147,7 +147,7 @@ three simulated children (`src/core/players.ts`). Big Pond, 40 games a pair,
     careless  v Dabble     68 won  11 lost   1 drawn     moves anywhere it may
     careless  v Dozer      20 won  57 lost   3 drawn
     eager     v Dozer      32 won  39 lost   9 drawn     sees hops and crowns
-    eager     v Zizz        3 won  70 lost   7 drawn
+    eager     v Zing        3 won  70 lost   7 drawn
     eager     v Nibble      0 won  79 lost   1 drawn
     thinking  v Nibble     59 won   4 lost  17 drawn     looks a move and its answer ahead
     thinking  v Mossback   12 won  45 lost  23 drawn

@@ -58,7 +58,7 @@ const ROWS: readonly (readonly Row[])[] = [
     ["Round and Round", 16, "folk", 0, swap(4, 3)],
     ["Post in the Wind", 20, "snails", 1, { gust: 3 }],
     ["Door to Door", 20, "pantry", 0, swap(3)],
-    ["The Big Blow", 24, "folk", 0, { ...swap(4, 3), gust: 5 }],
+    ["The Big Gust", 24, "folk", 0, { ...swap(4, 3), gust: 5 }],
   ],
   [
     ["Lights Out", 12, "folk", 0, night],

@@ -394,7 +394,7 @@ export const WORLDS: readonly WorldData[] = [
       ),
       // A puff holds for a moment, then blows away: catch, swing, let go.
       course(
-        "Puff Puffs",
+        "First Puffs",
         [
           ...calm(3),
           ...puffs(3, [12.5, 13], true),
@@ -702,9 +702,9 @@ export const WORLDS: readonly WorldData[] = [
       // Air that lifts: fall into it and rise.
       course("Up the Breeze", [...calm(3), ...breezes(2), ...calm(2), ...dropBreeze(), ...pad(), ...calm(2), ...breezes(3), ...dropLow(9, 5), ...pad(), ...breezes(2, 13.5), ...calm(3, [12, 13]), ...breezes(2), ...pad(), ...calm(2), ...dropBreeze(), ...breezes(2), ...finale(14)], FINISH_GAP),
       course("Kite Weather", [...calm(2), ...breezes(2, 13, [13, 14]), ...stairs(3, 14, -0.7), ...dropBreeze(), ...pad(), ...breezes(2, 14), ...drifts(2, 0, 2, 3), ...dropHigh(9, 16), ...pad(), ...breezes(3, 13, [12.5, 14]), ...calm(3, [13, 12]), ...pad(), ...drifts(2, 2, 0, 3.2), ...dropBranch(), ...breezes(2), ...finale(15)], FINISH_GAP),
-      course("Windy Puffs", [...calm(2), ...puffs(2), ...breezes(2), ...puffs(2, [13, 12.5]), ...dropBreeze(), ...pad(), ...puffs(3, [12.5, 13, 13.5]), ...breezes(2, 13.5), ...dropLow(9, 5), ...pad(), ...breezes(2), ...puffs(3, [13, 12.5]), ...pad(), ...calm(1), ...dropBranch(), ...breezes(2), ...puffs(2, [12.5]), ...finale(14)], FINISH_GAP),
+      course("Breezy Puffs", [...calm(2), ...puffs(2), ...breezes(2), ...puffs(2, [13, 12.5]), ...dropBreeze(), ...pad(), ...puffs(3, [12.5, 13, 13.5]), ...breezes(2, 13.5), ...dropLow(9, 5), ...pad(), ...breezes(2), ...puffs(3, [13, 12.5]), ...pad(), ...calm(1), ...dropBranch(), ...breezes(2), ...puffs(2, [12.5]), ...finale(14)], FINISH_GAP),
       course("Thistle Down", [...calm(3), ...brambles(2), ...breezes(2), ...brambles(2), ...dropLow(9, 5), ...pad(), ...breezes(2, 13.5), ...brambles(3, true), ...dropBreeze(), ...pad(), ...capHop(3), ...breezes(2), ...brambles(2), ...pad(), ...calm(2), ...breezes(2), ...dropHigh(9, 15.5), ...calm(1), ...finale(14)], FINISH_GAP),
-      course("The Big Blow", [...calm(2, [12, 13], { gap: 9 }), ...breezes(3, 14), ...dropBreeze(), ...pad(), ...drifts(2, 2, 1.5, 3.2), ...breezes(2, 13.5), ...puffs(2), ...dropBetween(), ...pad(), ...gates(2, 4.5, 18.5), ...breezes(3, 13, [12.5, 14]), ...pad(), ...calm(2), ...breezes(2), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
+      course("The Big Gust", [...calm(2, [12, 13], { gap: 9 }), ...breezes(3, 14), ...dropBreeze(), ...pad(), ...drifts(2, 2, 1.5, 3.2), ...breezes(2, 13.5), ...puffs(2), ...dropBetween(), ...pad(), ...gates(2, 4.5, 18.5), ...breezes(3, 13, [12.5, 14]), ...pad(), ...calm(2), ...breezes(2), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
     ],
   },
   {

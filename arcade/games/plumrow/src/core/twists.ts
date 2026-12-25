@@ -16,7 +16,7 @@ export type Twist = {
 export const TWISTS: readonly Twist[] = [
   { id: "classic", name: "Four in a row", about: "Four of yours in a row.", opens: 0 },
   { id: "cones", name: "Pine cones", about: "Pine cones got there first. New places every game.", opens: 2 },
-  { id: "pull", name: "Pull one out", about: "Drop one, or pull your own from the bottom.", opens: 3 },
+  { id: "pull", name: "Pick from below", about: "Drop a fruit, or pick one of yours from below.", opens: 3 },
   { id: "wild", name: "Dewdrop", about: "One dewdrop each. It counts for both of you.", opens: 4 },
   { id: "wide", name: "Five in a row", about: "A wider trellis, and five to a row.", opens: 5 },
   { id: "mix", name: "Mixed basket", about: "A surprise every time.", opens: 7 },

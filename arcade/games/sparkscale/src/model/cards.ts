@@ -53,7 +53,7 @@ const STORIES: Readonly<Record<string, readonly (readonly [string, Prop, string]
     ["rain", "umbrella", "I came for the rain. We go together."],
     ["moss:dawn", "kite", "Seven kites! One for each of me."],
     ["sunflower:bloom", "flower", "A bee thought I was a garden."],
-    ["cloud:snow", "gift", "There was a pot at my other end. It was soup."],
+    ["cloud:snow", "gift", "There was a pot where I landed. It was soup."],
   ],
   thunder: [
     ["crag", "drum", "I practised being quiet. BOOM. Sorry."],

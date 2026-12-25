@@ -28,7 +28,7 @@ export const LINES = {
   nest: ["The nest's egg!", "The egg is here!", "Someone's inside!", "It's warm enough!", "Shh, it's moving!", "An egg from the nest!", "Tap tap, says the egg!", "It wants a rainbow!", "Did it just wobble?", "Warm as toast!", "Listen, a heartbeat!", "An egg moved in!"],
   back: ["Welcome back!", "Just as you left it!", "Here we are again!", "Everyone's here!", "Where were we?", "Still snug!", "All here!", "Your jar!", "They saved your spot!", "Nobody moved!", "Lid off!", "Good to see you!"],
   /** Magic has brought a power: what it does, in a word or three. */
-  pop: ["Pop!", "A popping star!", "Poof, one gone!", "Prickly star!", "One pop to spend!", "Make one vanish!", "Pow!", "Starry pop!", "Snap!", "A spiky star!", "Pop goes one!", "Burst one!"],
+  pop: ["Pop!", "A popping star!", "Whisk, one gone!", "Prickly star!", "One pop to spend!", "Make one vanish!", "Pow!", "Starry pop!", "Snap!", "A spiky star!", "Pop goes one!", "Burst one!"],
   rainbow: ["Rainbow!", "Any twin you like!", "A twin for anyone!", "All the colors!", "Rainbow ball!", "It matches all!", "Every color!", "A magic twin!", "Swirly rainbow!", "Paint a pair!", "Wild twin!", "Rainbow time!"],
   shrink: ["Shrink!", "A shrinking potion!", "Make one small!", "Teeny tiny!", "One size down!", "Sip and shrink!", "Smaller, please!", "Drink me!", "Itty bitty!", "Potion's ready!", "Squeak size!", "Less is more!"],
 } as const

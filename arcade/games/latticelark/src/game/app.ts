@@ -265,7 +265,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     clock: h("div", { class: "clock", label: "Time left" }),
     bubble: h("button", { class: "bubble", attrs: { "aria-live": "polite" } }),
     keys: h("div", { class: "keys" }),
-    erase: quick(h("button", { class: "tool erase", label: "Rub out" }, ic("erase")), () => erase()),
+    erase: quick(h("button", { class: "tool erase", label: "Erase" }, ic("erase")), () => erase()),
     undo: quick(h("button", { class: "tool undo", label: "Undo" }, ic("undo"), h("span", { text: "Undo" })), () => undo()),
     notes: quick(h("button", { class: "tool notes", label: "Notes", attrs: { "aria-pressed": "false" } }, ic("pencil"), h("span", { text: "Notes" })), () => toggleNotes()),
     hint: quick(h("button", { class: "tool hint", label: "Hint" }, ic("bulb"), h("span", { text: "Hint" })), () => hint()),

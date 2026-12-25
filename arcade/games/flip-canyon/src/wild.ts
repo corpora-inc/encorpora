@@ -106,8 +106,8 @@ export const findAt = (number: number): Find | null => FINDS.find((f) => f.at ==
 /** The next canyon's news is news as soon as the way to it is open. */
 export const foundBy = (finished: number): readonly Find[] => FINDS.filter((f) => f.at <= finished + 1)
 
-const FIRST = ["Dusty", "Hidden", "Crooked", "Windy", "Sleepy", "Rumble", "Giant", "Echo", "Lucky", "Wobbly", "Thunder", "Copper", "Lonely", "Zigzag", "Whistling", "Tumble"]
-const LAST = ["Gulch", "Ridge", "Hollow", "Pass", "Mesa", "Ledge", "Valley", "Bend", "Drop", "Steps", "Chute", "Lookout", "Run"]
+const FIRST = ["Dusty", "Hidden", "Crooked", "Breezy", "Sleepy", "Rocky", "Giant", "Echo", "Lucky", "Wobbly", "Thunder", "Copper", "Lonely", "Zigzag", "Whistling", "Tumble"]
+const LAST = ["Gulch", "Ridge", "Hollow", "Pass", "Mesa", "Ledge", "Valley", "Bend", "Bluff", "Steps", "Trail", "Lookout", "Run"]
 
 const built = new Map<number, LevelRef>()
 

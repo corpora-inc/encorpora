@@ -63,7 +63,7 @@ export const PAGES: readonly Page[] = [
   ]),
   page(4, "Feathers", "feather", [
     ["Jay feather", "bar", "#4b86c6", "#1c2d4a", "The blue is not a dye. It comes from how the feather bends light."],
-    ["Woodpecker feather", "spot", "#2b2a2e", "#f3efe6", "A woodpecker's stiff tail props it up on the trunk."],
+    ["Woodpecker feather", "spot", "#2b2a2e", "#f3efe6", "A woodpecker's strong tail props it up on the trunk."],
     ["Robin feather", "plain", "#d9713a", "#8a5b3b", "Robins sing in autumn and winter too."],
     ["Pheasant feather", "eye", "#b8793a", "#3d2413", "Its stripes make it hard to see in dry grass."],
     ["Owl feather", "fluff", "#c9a87a", "#6c4f30", "A soft fringe on the edge makes an owl's flight quiet."],

@@ -16,7 +16,7 @@ color.
   | Mumble, mole | digs low, can't make out slanting rows | one move ahead |
   | Bristlenub, hedgehog | stops nearly everything, slow to pounce | one move ahead |
   | Thumpkin, rabbit | always attacking | two ahead |
-  | Hazelnip, squirrel | opens in the middle | four ahead |
+  | Hazeltuft, squirrel | opens in the middle | four ahead |
   | Brockle, badger | counts who will reach each empty place | six ahead |
   | Russetail, fox | two traps at once | nine ahead |
   | Hoolow, owl | all of it | as deep as 420,000 positions go |
@@ -47,7 +47,7 @@ color.
 - **No help** (`bare`): a game with no ladybirds, no hint and no undo, for the
   third blossom and the gold ribbons. It says so on its sign.
 - **Twists** (`src/core/twists.ts`), each opened by beating animals: *Pine
-  cones* (some places are taken, new ones each game), *Pull one out* (your own
+  cones* (some places are taken, new ones each game), *Pick from below* (your own
   fruit from the foot of a column), *Dewdrop* (one wild fruit each, which
   counts for both), *Five in a row* (nine columns by five), and *Mixed basket*
   (the size and two or more of these, a surprise each time). A **ribbon** for
@@ -171,7 +171,7 @@ tests hold the ladder to its order.
 | Mumble | 68% | 26% | 87% | 94% |
 | Bristlenub | 69% | 8% | 64% | 85% |
 | Thumpkin | 73% | 1% | 31% | 62% |
-| Hazelnip | 58% | 1% | 16% | 49% |
+| Hazeltuft | 58% | 1% | 16% | 49% |
 | Brockle | 72% | 0% | 20% | 14% |
 | Russetail | 77% | 0% | 9% | 10% |
 | Hoolow | 100% | 0% | 3% | 0% |
@@ -189,7 +189,7 @@ measures only these), before that child's next win:
 | Mumble | 38% | 38% | 96% | 96% | 96% | 96% |
 | Bristlenub | 21% | 21% | 83% | 83% | 95% | 95% |
 | Thumpkin | 13% | 30% | 69% | 85% | 85% | 94% |
-| Hazelnip | 4% | 35% | 34% | 93% | 64% | 93% |
+| Hazeltuft | 4% | 35% | 34% | 93% | 64% | 93% |
 | Brockle | 0% | 29% | 33% | 88% | 43% | 90% |
 | Russetail | 1% | 23% | 23% | 84% | 30% | 95% |
 | Hoolow | 1% | 34% | 26% | 84% | 28% | 94% |
@@ -210,7 +210,7 @@ badger and the fox at no losses, 10 against the owl.)
 | Mumble, 0 | 3 (43) | 13 (55) | 8 (44) | 3 (44) | 29 (66) | 90 (99) |
 | Bristlenub, 0 | 0 (39) | 2 (45) | 0 (38) | 2 (40) | 22 (60) | 93 (99) |
 | Thumpkin, 0 | 0 (25) | 0 (36) | 0 (28) | 0 (43) | 2 (49) | 72 (97) |
-| Hazelnip, 0 | 0 (24) | 0 (35) | 0 (24) | 0 (39) | 2 (48) | 57 (96) |
+| Hazeltuft, 0 | 0 (24) | 0 (35) | 0 (24) | 0 (39) | 2 (48) | 57 (96) |
 | Brockle, 0 | 0 (25) | 0 (32) | 0 (25) | 0 (39) | 1 (50) | 23 (88) |
 | Russetail, 0 | 0 (27) | 0 (28) | 0 (32) | 0 (41) | 0 (57) | 20 (92) |
 | Hoolow, 0 | 0 (23) | 0 (29) | 0 (30) | 0 (39) | 0 (52) | 10 (78) |
@@ -219,7 +219,7 @@ badger and the fox at no losses, 10 against the owl.)
 | Mumble, 3 | 11 (52) | 35 (66) | 27 (60) | 16 (57) | 56 (81) | 93 (99) |
 | Bristlenub, 3 | 0 (46) | 18 (57) | 31 (63) | 13 (54) | 44 (74) | 97 (100) |
 | Thumpkin, 3 | 0 (26) | 0 (34) | 0 (28) | 0 (48) | 10 (53) | 78 (98) |
-| Hazelnip, 3 | 0 (30) | 0 (45) | 0 (35) | 0 (42) | 8 (58) | 67 (98) |
+| Hazeltuft, 3 | 0 (30) | 0 (45) | 0 (35) | 0 (42) | 8 (58) | 67 (98) |
 | Brockle, 3 | 0 (28) | 0 (39) | 0 (34) | 0 (38) | 8 (54) | 34 (93) |
 | Russetail, 3 | 0 (27) | 0 (25) | 2 (36) | 0 (40) | 3 (49) | 20 (91) |
 | Hoolow, 3 | 0 (25) | 0 (24) | 0 (36) | 0 (39) | 3 (48) | 20 (91) |
@@ -228,7 +228,7 @@ badger and the fox at no losses, 10 against the owl.)
 | Mumble, 8 | 11 (52) | 35 (66) | 27 (60) | 16 (57) | 56 (81) | 93 (99) |
 | Bristlenub, 8 | 0 (46) | 18 (57) | 31 (63) | 13 (54) | 44 (74) | 97 (100) |
 | Thumpkin, 8 | 2 (44) | 8 (53) | 33 (61) | 11 (55) | 46 (75) | 95 (100) |
-| Hazelnip, 8 | 3 (45) | 13 (55) | 35 (62) | 8 (52) | 48 (77) | 95 (100) |
+| Hazeltuft, 8 | 3 (45) | 13 (55) | 35 (62) | 8 (52) | 48 (77) | 95 (100) |
 | Brockle, 8 | 2 (46) | 10 (53) | 32 (60) | 13 (55) | 49 (78) | 98 (100) |
 | Russetail, 8 | 3 (46) | 10 (53) | 32 (60) | 11 (54) | 49 (78) | 99 (100) |
 | Hoolow, 8 | 3 (45) | 10 (53) | 32 (60) | 11 (53) | 46 (76) | 99 (100) |
@@ -236,10 +236,10 @@ badger and the fox at no losses, 10 against the owl.)
 In the twists (`--twists`), the share of games in a hundred that a careless, a
 middle and a careful child win. The owl is not measured here.
 
-| Twist | Nodkin | Pipwick | Mumble | Bristlenub | Thumpkin | Hazelnip | Brockle | Russetail |
+| Twist | Nodkin | Pipwick | Mumble | Bristlenub | Thumpkin | Hazeltuft | Brockle | Russetail |
 |---|---|---|---|---|---|---|---|---|
 | Pine cones (60 games) | 68 / 98 / 100 | 38 / 95 / 100 | 18 / 85 / 98 | 5 / 55 / 78 | 2 / 22 / 62 | 0 / 13 / 35 | 2 / 13 / 20 | 0 / 3 / 18 |
-| Pull one out (60 games) | 75 / 100 / 100 | 35 / 90 / 98 | 18 / 75 / 100 | 15 / 55 / 88 | 3 / 33 / 92 | 0 / 8 / 75 | 2 / 0 / 40 | 0 / 2 / 2 |
+| Pick from below (60 games) | 75 / 100 / 100 | 35 / 90 / 98 | 18 / 75 / 100 | 15 / 55 / 88 | 3 / 33 / 92 | 0 / 8 / 75 | 2 / 0 / 40 | 0 / 2 / 2 |
 | Dewdrop (60 games) | 65 / 100 / 100 | 37 / 92 / 95 | 18 / 92 / 95 | 17 / 58 / 78 | 0 / 32 / 67 | 0 / 18 / 43 | 0 / 17 / 33 | 0 / 2 / 5 |
 | Mixed basket (40 games) | 68 / 95 / 100 | 35 / 98 / 100 | 23 / 75 / 88 | 5 / 75 / 80 | 3 / 28 / 58 | 0 / 5 / 53 | 0 / 18 / 18 | 0 / 5 / 15 |
 | Five in a row (30 games) | 73 / 93 / 100 | 33 / 97 / 93 | 13 / 87 / 83 | 0 / 63 / 73 | 0 / 3 / 43 | 0 / 13 / 40 | 0 / 7 / 3 | 0 / 7 / 7 |
@@ -247,11 +247,11 @@ middle and a careful child win. The owl is not measured here.
 How many fruit a middle child's games take, half of them no more than the first
 number and none more than the one in brackets (`--lengths`, 30 games each):
 
-| Twist | Pipwick | Mumble | Bristlenub | Thumpkin | Hazelnip |
+| Twist | Pipwick | Mumble | Bristlenub | Thumpkin | Hazeltuft |
 |---|---|---|---|---|---|
 | Four in a row | 21 (33) | 21 (42) | 30 (42) | 39 (42) | 36 (42) |
 | Pine cones | 18 (39) | 25 (34) | 31 (39) | 36 (39) | 35 (37) |
-| Pull one out | 17 (38) | 21 (46) | 23 (37) | 28 (41) | 22 (52) |
+| Pick from below | 17 (38) | 21 (46) | 23 (37) | 28 (41) | 22 (52) |
 | Dewdrop | 19 (33) | 21 (42) | 27 (42) | 39 (42) | 35 (42) |
 | Five in a row | 30 (45) | 41 (45) | 45 (45) | 45 (45) | 45 (45) |
 | Mixed basket | 19 (78) | 26 (57) | 33 (83) | 41 (75) | 39 (71) |
@@ -334,7 +334,7 @@ second touch within a finger's width of that column drops it (`touched` in
 
 Arrows aim, Enter, Space or Down drops, 1 to 9 drops in that column. Held, a key
 steers and does nothing else. Down again
-takes hold of the fruit at the foot (Pull one out). D the dewdrop, H a hint,
+takes hold of the fruit at the foot (Pick from below). D the dewdrop, H a hint,
 Z undo, Escape the menu.
 
 ## The code

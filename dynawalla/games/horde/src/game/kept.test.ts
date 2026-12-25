@@ -268,7 +268,7 @@ test("after a revive, the last card tells only what is new since the fallen one"
   g.dive.lit["husk"] = 1
   fall()
   assert.ok(!news().includes("KELP WOOD IS OPEN"))
-  assert.ok(news().includes("YOU MET PUFFLE"))
+  assert.ok(news().includes("YOU MET PUFFER"))
 })
 
 test("a guardian that comes in a moment of danger leaves the music in danger", () => {

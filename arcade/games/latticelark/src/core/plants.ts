@@ -27,7 +27,7 @@ export const nextStageAt = (wins: number): number | null => STAGES.find((s) => s
 const LOOKS: Readonly<Record<string, readonly [string, Head, string, string, string]>> = {
   "4-plain-1": ["Button daisy", "daisy", "#ffffff", "#ffc53d", "#5fae5a"],
   "4-cross-1": ["Kite star", "star", "#ffd15c", "#ff8f3f", "#5aa65a"],
-  "4-cross-2": ["Four-way bell", "bell", "#8fa8ff", "#fff0a8", "#4c9870"],
+  "4-cross-2": ["Corner bell", "bell", "#8fa8ff", "#fff0a8", "#4c9870"],
   "4-patch-1": ["Quilt puff", "puff", "#ffb3e0", "#ff6fb5", "#66ad62"],
   "4-patch-2": ["Snippet berry", "berry", "#ff5a5f", "#ffd9c9", "#3f8f55"],
   "6-plain-1": ["Milk cup", "cup", "#fff3c9", "#ffb52e", "#62a95c"],
