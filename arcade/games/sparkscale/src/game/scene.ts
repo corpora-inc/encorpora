@@ -98,11 +98,11 @@ type VD = {
   exit: Exit
 }
 
-/** A pointing hand `h` high, the tip of its finger at (x, y), leaning in from below on the right. */
-function drawHand(g: CanvasRenderingContext2D, x: number, y: number, h: number): void {
+/** A pointing hand `h` high, the tip of its finger at (x, y), leaning in from below on the right; with less than `room` for it below, from the right. */
+function drawHand(g: CanvasRenderingContext2D, x: number, y: number, h: number, room: number): void {
   g.save()
   g.translate(x, y)
-  g.rotate(-0.42)
+  g.rotate(room > h * 1.15 ? -0.42 : -1.35)
   g.scale(h / 100, h / 100)
   g.lineJoin = "round"
   g.fillStyle = "#fff4e0"
@@ -2441,7 +2441,7 @@ export class Scene {
       g.stroke()
       // A hand as large as the pool, its finger on the water, pressing.
       const press = input.calm ? 0 : Math.max(0, Math.sin(t * 5))
-      drawHand(g, p.x + p.s * 0.04 * press, y - p.s * 0.02 + p.s * 0.12 * press, Math.max(58, p.s * 0.8))
+      drawHand(g, p.x + p.s * 0.04 * press, y - p.s * 0.02 + p.s * 0.12 * press, Math.max(58, p.s * 0.8), this.rect.y + this.rect.h - y)
     }
   }
 

@@ -483,3 +483,47 @@ test("later goals too are as they were when the page is back within a minute; af
     else assert.ok(seam.state.goals.every((g) => !g.done), "a new three")
   }
 })
+
+test("a page opened again within a moment keeps its goals with the welcome card still open, and with the clock set back a little", async () => {
+  for (const [who, hours, back] of [["the welcome card open", 5, 2_000], ["the clock a second behind", 0, -1_000]] as const) {
+    const fake = fakeArcade()
+    const t = clock()
+    let seam = new Seam(fake.arcade, t)
+    await seam.load()
+    seam.state.run.ot[0] = 2
+    seam.state.run.lv[0] = 5
+    await seam.store(true)
+    t.advance(hours * HOUR)
+    seam = await opened(fake, t)
+    assert.equal(seam.away !== null, hours > 0, who)
+    const pearls = seam.away?.pearls
+    tick(seam.state, 0.1, { taps: 20 })
+    const before = structuredClone(seam.state.goals)
+    assert.ok(before.some((g) => g.done) && before.some((g) => !g.done), who)
+    await seam.store(true)
+    t.advance(back)
+    seam = await opened(fake, t)
+    assert.deepEqual(seam.state.goals, before, who)
+    // The pearls earned while away wait as they did.
+    if (pearls !== undefined) assert.ok((seam.away?.pearls ?? 0) >= pearls, "nothing of the welcome is lost")
+  }
+})
+
+test("a goal met on another device is not paid again here", async () => {
+  const fake = fakeArcade()
+  const seam = new Seam(fake.arcade, clock())
+  await seam.load()
+  const other = structuredClone(seam.save)
+  other.state.run.pearls = 1e4
+  other.state.run.earned = 1e4
+  assert.ok(buy(other.state, { kind: "open", station: 1 }))
+  tick(other.state, 0.1)
+  assert.equal(other.state.life.goals, 1)
+  fake.answers.store.push({ ok: false, code: "stale", save: { data: writeSave(other, NOW) as unknown as Json, revision: 7 } } as StoreResult)
+  await seam.store(true)
+  await seam.settled()
+  assert.equal(seam.state.run.lv[1], 1, "the further place is here now")
+  tick(seam.state, 0.1)
+  assert.equal(seam.state.life.goals, 1)
+  assert.equal(seam.state.goals.length, 3)
+})

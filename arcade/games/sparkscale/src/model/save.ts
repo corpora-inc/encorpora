@@ -27,6 +27,8 @@ export type SaveData = {
   v: number
   /** When the save was written, by the device's clock (ms): away time counts from here. */
   t: number
+  /** When it was last written at all: `t` stays behind while pearls earned away wait to be taken. */
+  w: number
   state: State
   decor: Decor
   /** Skus bought, as the game last heard (the host's record wins where it has one). */
@@ -37,7 +39,7 @@ export type SaveData = {
 
 export const defaultDecor = (): Decor => ({ roof: "cedar", lantern: "paper", pip: "teal" })
 
-export const emptySave = (seed = 1): SaveData => ({ v: SAVE_VERSION, t: 0, state: newState(seed), decor: defaultDecor(), own: [], seen: 0 })
+export const emptySave = (seed = 1): SaveData => ({ v: SAVE_VERSION, t: 0, w: 0, state: newState(seed), decor: defaultDecor(), own: [], seen: 0 })
 
 const num = (v: unknown, max = MOST_PEARLS) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : 0)
 const int = (v: unknown, max = 1e9) => Math.floor(num(v, max))
@@ -105,6 +107,7 @@ export function readSave(data: unknown): SaveData {
   const d = obj(data)
   if (!d) return save
   save.t = num(d["t"], 8.64e15)
+  save.w = num(d["w"], 8.64e15) || save.t
   save.seen = int(d["seen"], 2 ** 30)
   save.own = strs(d["own"])
   const decor = obj(d["decor"])
@@ -163,10 +166,11 @@ export function readSave(data: unknown): SaveData {
 }
 
 /** The save as the host keeps it: a deep copy, numbers rounded so it stays small. */
-export function writeSave(save: SaveData, now: number): SaveData {
+export function writeSave(save: SaveData, now: number, written = now): SaveData {
   const copy = JSON.parse(JSON.stringify(save)) as SaveData
   copy.v = SAVE_VERSION
   copy.t = now
+  copy.w = Math.max(now, written)
   const s = copy.state
   // Goals all done are not kept: a visit begins with new ones.
   if (s.goals.every((g) => g.done)) {
@@ -209,5 +213,6 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.seen = mine.seen | theirs.seen
   out.decor = { ...mine.decor }
   out.t = Math.max(mine.t, theirs.t)
+  out.w = Math.max(mine.w, theirs.w)
   return out
 }
