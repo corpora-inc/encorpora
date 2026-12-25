@@ -19,6 +19,7 @@ import { Rng } from "../../../parts/rng/index.ts"
 | [`audio`](#audio) | The way out to the kit's context: buses, a room, a limiter; one-shot effects. A game's score comes from `music`. |
 | [`fx`](#fx) | Springs, tweens, a shake, particles, numbers that pop. |
 | [`shell`](#shell) | The screens every game has: structure and behavior, no look. |
+| [`offer`](#offer) | The mark on every button that asks for a problem: 2 + 3 on a little card, the same in every game. |
 | [`layout-tool`](#layout-tool) | Every screen measured at every size. |
 | [`children`](#children) | Simulated children, the mindless with them, over many seeds: thinking pays, the hint does not play, the first stage is kind. |
 | [`career`](#career) | A hundred sessions simulated: what is new, and when. |
@@ -253,6 +254,30 @@ token, or set both.
 Two games on the shell must not look like sisters. Letters, corners, edges,
 buttons, cards, how a card arrives, every icon and the world behind are the
 game's. Move the pieces too: `rooms.ts` is a starting point, not a rule.
+
+### offer
+
+A child, many of whom cannot read, must know before the tap that a problem
+follows. `markOffer(button)` adds the mark, a card with 2 + 3 on it, after the
+button's picture and words, and names the button "Open the gift: solve a
+problem". Give the words when the button shows others: `markOffer(button, "Keep
+running")`.
+
+```ts
+seam.onOffer ? markOffer(shell.button("offer", { on: open }, gift, h("span", { text: "Open the gift" }))) : null
+```
+
+- Every button that leads straight to `problems.ask` wears it, and no other
+  does. A button that opens a sheet with the offer on it does not.
+- The way on that costs nothing stays the main button, larger or first.
+- It looks the same in every game, on any color, light or dark: do not redraw
+  it. `--problem-mark` sets its height, 24 px if you say nothing, 20 at least.
+- It takes about 46 px of the button's width: give the button a `gap`, and let
+  its words wrap before the mark shrinks.
+- On a canvas, put a real button over what is drawn.
+
+Forget it and the development host logs an error the moment a problem is asked
+for, which fails the layout walk and the acceptance check (`offers`).
 
 ### layout-tool
 

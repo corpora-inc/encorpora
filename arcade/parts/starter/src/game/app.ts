@@ -8,6 +8,7 @@ import { centerOf, fitGrid, type Grid, GridHands, gridMarks, gridTouch } from ".
 import { listen } from "../../../../parts/input/index.ts"
 import type { Touchable } from "../../../../parts/layout-tool/measure.ts"
 import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
+import { markOffer } from "../../../../parts/offer/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { badge, cardActions, cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, playRooms, points, resultCard, Shell, syncOffer, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
 import { CHILDREN, Hand, LAMPS, LEVELS, LIGHTS, Round } from "../core/rules.ts"
@@ -244,7 +245,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     )
     refreshOffer()
   }
-  const refreshOffer = () => syncOffer(shell.el.querySelector(".round-card .card-side"), seam.onOffer, () => shell.button("offer", { on: () => void openBox() }, mark("box", 30), h("span", { text: "Open the box" })))
+  const refreshOffer = () => syncOffer(shell.el.querySelector(".round-card .card-side"), seam.onOffer, () => markOffer(shell.button("offer", { on: () => void openBox() }, mark("box", 30), h("span", { text: "Open the box" }))))
 
   const openBox = () => take(seam, () => seam.openBox(), { back: refreshOffer, meant: showMoment })
   function showMoment({ outcome, given: gift, secondsAdded }: BoxAnswer): void {

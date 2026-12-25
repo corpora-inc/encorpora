@@ -11,6 +11,7 @@
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
 import { SCORE } from "../../../../parts/music/scores/fernpatience.ts"
+import { markOffer } from "../../../../parts/offer/index.ts"
 import { dailyDeal } from "../core/deals.ts"
 import { FINDS, type Find, PAGES } from "../core/finds.ts"
 import { GUESTS, type Guest } from "../core/guests.ts"
@@ -1484,7 +1485,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "actions" },
           h("button", { class: "primary next", on: () => nextDeal() }, ic("deal", 26), h("span", { text: "Next deal" })),
-          seam.pending === "chest" && seam.canAsk ? h("button", { class: "offer", label: "Open the basket: solve a problem", on: () => void takeBasket() }, ic("basket", 26), h("span", { text: "Open the basket" })) : null,
+          seam.pending === "chest" && seam.canAsk ? markOffer(h("button", { class: "offer", on: () => void takeBasket() }, ic("basket", 26), h("span", { text: "Open the basket" }))) : null,
           trickier && seam.pending === null
             ? h("button", { class: "secondary trickier", on: () => { trickier = false; clearTable(); seam.choose("mood", "kind"); startDeal(seam.dealOf(was, "kind")) } }, moodIcon("kind"), h("span", { text: "A trickier one" }))
             : null,
@@ -1578,7 +1579,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
             : g.canUndo
               ? h("button", { class: "primary", on: () => goBack(g.moves.length - 1) }, choice("back"), h("span", { text: "Take one back" }))
               : null,
-          why === "stuck" && !digMissed && seam.canDig(g) ? h("button", { class: "offer", label: "Burr digs out three cards: solve a problem", on: () => void takeDig() }, choice("dig"), h("span", { text: "Burr digs out three" })) : null,
+          why === "stuck" && !digMissed && seam.canDig(g) ? markOffer(h("button", { class: "offer", on: () => void takeDig() }, choice("dig"), h("span", { text: "Burr digs out three" })), "Burr digs out three cards") : null,
           h("button", { class: `${back || g.canUndo ? "secondary" : "primary"} new-deal`, on: () => nextDeal() }, choice("deal"), h("span", { text: "New deal" })),
         ),
       ),

@@ -24,6 +24,7 @@ import { boxOf, h, onPress, picture, starRow } from "./dom.ts"
 import { Guard } from "./guard.ts"
 import { type GoalShown, Hud } from "./hud.ts"
 import { Settle } from "../../../../parts/input/index.ts"
+import { markOffer } from "../../../../parts/offer/index.ts"
 import { createAim } from "./input.ts"
 import { flightFor, type Layout, layoutFor, reachOf } from "./layout.ts"
 import { type Look, quietHooks, Scene, type SceneHooks } from "./scene.ts"
@@ -1232,8 +1233,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-side" },
-        offer ? h("button", { class: "offer sweep", on: () => void takeRevive() }, h("span", { class: "sweep-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Sweep the top" })) : null,
         h("button", { class: offer ? "secondary" : "primary", on: () => endRun() }, h("span", { text: "Done" })),
+        offer ? markOffer(h("button", { class: "offer sweep", on: () => void takeRevive() }, h("span", { class: "sweep-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Sweep the top" }))) : null,
       ),
     )
     setScreen("revive", card)
@@ -1326,7 +1327,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
               h("button", { class: "primary again next", on: play, label: `Next: ${jarById(after.jar).name}` }, picture("next-jar", 34, 38, (g) => void drawJarScene(g, jarById(after.jar), 34, 38, {})), h("span", { text: "Next" }))
             : h("button", { class: "primary again", on: () => begin(r.jar.id, r.daily), label: "Again" }, h("span", { class: "again-icon dark" }), h("span", { text: "Again" })),
         ),
-        offer ? h("button", { class: "offer", on: () => void takeChest() }, h("span", { class: "gift-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Open the gift" })) : null,
+        offer ? markOffer(h("button", { class: "offer", on: () => void takeChest() }, h("span", { class: "gift-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Open the gift" }))) : null,
       ),
     )
     setScreen("summary", card)

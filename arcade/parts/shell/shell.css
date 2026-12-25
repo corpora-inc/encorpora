@@ -575,6 +575,21 @@
       padding: 6px 12px;
       font-size: 17px;
     }
+    /* It carries the mark as well as its picture and words. */
+    .card-side .offer {
+      --problem-mark: 20px;
+      gap: 6px;
+      padding: 6px 10px;
+      font-size: 16px;
+    }
+  }
+  @media (max-width: 600px) {
+    .short .card-side .offer {
+      --problem-mark: 20px;
+      gap: 6px;
+      padding: 6px 10px;
+      font-size: 16px;
+    }
   }
   @media (max-width: 700px) {
     .short .screen.result .card {

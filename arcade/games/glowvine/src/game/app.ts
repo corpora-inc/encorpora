@@ -8,6 +8,7 @@
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
 import { SCORE } from "../../../../parts/music/scores/glowvine.ts"
+import { markOffer } from "../../../../parts/offer/index.ts"
 import { LEVELS, LEVELS_PER_WORLD, type LevelRef, waysOf, WORLDS } from "../levels.ts"
 import { ENDLESS_AFTER, endlessOpen, type Flight, levelOpen, nextLevelIndex, type Next, nextPlay, type Place, tonightOpen, TONIGHT_AFTER, totalDrops, totalGold } from "../save.ts"
 import { CALLS_UNTIL, SWEET_MAX_DEG, SWEET_MIN_DEG, SWEET_MIN_SPEED, TICK_HZ } from "../sim/sim.ts"
@@ -1033,7 +1034,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
           nextButton(),
         ),
         offer === "chest"
-          ? h("button", { class: "offer", on: () => void takeChest() }, h("span", { class: "pod-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Open the seed pod" }))
+          ? markOffer(h("button", { class: "offer", on: () => void takeChest() }, h("span", { class: "pod-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Open the seed pod" })))
           : null,
       ),
     )
@@ -1087,8 +1088,8 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-side" },
-        h("button", { class: "offer bubble", on: () => void takeRevive() }, h("span", { class: "bubble-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Float back up" })),
         h("button", { class: "secondary", on: () => endRun() }, h("span", { text: "Done" })),
+        markOffer(h("button", { class: "offer bubble", on: () => void takeRevive() }, h("span", { class: "bubble-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Float back up" }))),
       ),
     )
     setScreen("revive", card)

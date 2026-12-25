@@ -16,7 +16,7 @@ import { career } from "./career.ts"
 import { controlsInFrame } from "./controls.ts"
 import { doubleTaps } from "./double-tap.ts"
 import { type Hands, handsOn } from "./hands.ts"
-import { judgeMonkey, judgePilot, judgeSoak, judgeSound, judgeTargets, PLAY_LIMITS, pilotSeconds } from "./judge.ts"
+import { judgeMonkey, judgeOffers, judgePilot, judgeSoak, judgeSound, judgeTargets, PLAY_LIMITS, pilotSeconds } from "./judge.ts"
 import { type Mode, type Played, type PlayOptions, play, rejoin } from "./play.ts"
 import { seeded } from "./random.ts"
 import { changed, fieldsOf, fullSave, lost, untried } from "./reload.ts"
@@ -39,6 +39,7 @@ export const RULES = [
   "monkey",
   "sound",
   "targets",
+  "offers",
   "soak",
   "reload",
   "held",
@@ -699,7 +700,7 @@ export async function runCheck(options: {
       play({ stand: stand as Stand, game: manifest.id, mode, seconds: playSeconds.monkey, seed: 1, viewport: phone, record: false, every: 2, out: join(out, name), ...options })
     /** A game that plays itself is heard and soaked deep in play; any other, under the monkey. */
     let piloted: Played | null = null
-    if (wanted.has("pilot") || (manifest.pilot === true && (wanted.has("sound") || wanted.has("soak")))) {
+    if (wanted.has("pilot") || (manifest.pilot === true && (wanted.has("sound") || wanted.has("soak") || wanted.has("offers")))) {
       if (manifest.pilot !== true) record("pilot", { ok: true, detail: "not declared: this game cannot play itself yet", problems: [] })
       else
         await part(["pilot"], async () => {
@@ -712,7 +713,7 @@ export async function runCheck(options: {
 
     // ─── Random play: a monkey, its sound, its buttons and its memory ─────────
 
-    const byMonkey = (["monkey", "sound", "targets", "soak", "reload"] as const).filter((rule) => wanted.has(rule) && !(piloted && (rule === "sound" || rule === "soak")))
+    const byMonkey = (["monkey", "sound", "targets", "offers", "soak", "reload"] as const).filter((rule) => wanted.has(rule) && !(piloted && (rule === "sound" || rule === "soak")))
     let kept: Json | null = null
     if (byMonkey.length > 0) {
       await part(byMonkey, async () => {
@@ -727,6 +728,8 @@ export async function runCheck(options: {
           },
         })
         record("monkey", judgeMonkey(played.summary, after))
+        const runs = [played.summary, ...(piloted ? [(piloted as Played).summary] : [])]
+        record("offers", judgeOffers(runs, manifest.problems))
         if (!piloted) {
           record("sound", judgeSound(played, manifest))
           record("soak", judgeSoak(played.summary))

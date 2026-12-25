@@ -231,6 +231,8 @@ export async function startStand(dir: string): Promise<Stand> {
         const fromGame = frame !== page.mainFrame() || inGame(request.url())
         if (!fromGame) return
         const url = request.url()
+        // The host's own shims are no part of the game.
+        if (inGame(url) && new URL(url).pathname.startsWith("/game/__devhost/")) return
         if (inGame(url)) fetched.push({ path: new URL(url).pathname.slice("/game/".length) || "index.html", at: Date.now() })
         else if (!url.startsWith("data:") && !url.startsWith("blob:")) network.push(`the game requested ${url}`)
       })

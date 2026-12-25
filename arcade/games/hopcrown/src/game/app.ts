@@ -7,6 +7,7 @@
 // thinking in `core/`. Everything that waits, waits in `later`, which runs
 // only in the kit's loop: nothing moves or thinks while the host holds it.
 
+import { markOffer } from "../../../../parts/offer/index.ts"
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { BOOK } from "../core/book.ts"
 import { BOTS, type Bot, type BotId, botOf, botRank, Thought } from "../core/bots.ts"
@@ -1821,7 +1822,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     ending = false
     queue = []
     const still = !fresh || arcade.settings.reducedMotion
-    const offer = seam.pending === "chest" ? h("button", { class: `offer${seam.canAsk ? "" : " off"}`, on: () => void takeBud() }, svg("bud", 30), h("span", { text: "Open the bud" })) : null
+    const offer = seam.pending === "chest" ? markOffer(h("button", { class: `offer${seam.canAsk ? "" : " off"}`, on: () => void takeBud() }, svg("bud", 30), h("span", { text: "Open the bud" }))) : null
     // The same card drawn again (after a problem) tells the same things.
     shown.told ??= seam.news(shown.answer?.gift ? 1 : 2)
     seam.shown(shown.told)
@@ -1838,13 +1839,13 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
         w === 1 ? flowerRow(shown.haul.bits, 50, `big${still ? " still" : ""}`) : null,
         w === 1 ? h("div", { class: "wants" }, h("span", { text: "Win" }), h("span", { text: c.kind.rules.goal === "lose" ? `They keep ${c.kind.keep}` : `Keep ${c.kind.keep}` }), h("span", { text: "No help" })) : null,
         news,
-        offer,
         icons(
           roundBtn("rivals", "Rivals", () => leave("rivals")),
           other ? roundBtn("again", "Again", () => startMatch(c.kind, c.bot)) : null,
           // After two games lost to one rival, Play goes on to somebody else (tour.ts).
           other ? main("Next", "next", () => openMatch(n.kind, n.bot)) : main("Again", "again", () => startMatch(c.kind, c.bot)),
         ),
+        offer,
       ]
     } else if (c.mode === "up" && match) {
       if (match.over?.winner === -1) {
@@ -1854,8 +1855,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
           h("div", { class: "big-n", text: `Bend ${c.bend.n}` }),
           h("div", { class: "furthest", text: best > furthestBefore ? "The furthest you have been!" : best > 0 ? `Furthest passed: bend ${best}` : "The river goes on and on." }),
           news,
-          offer,
           icons(roundBtn("home", "Home", () => leave("home")), main("Again", "again", () => tryBend(c))),
+          offer,
         ]
       } else {
         const next = bendAt(c.seed, c.bend.n + 1)
@@ -1863,11 +1864,11 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
           h("div", { class: "big-n", text: `Bend ${c.bend.n} passed` }),
           h("div", { class: "coming" }, portrait(next.bot.id, 52), h("span", { text: `Next: ${next.bot.name}. ${next.text}.` })),
           news,
-          offer,
           icons(
             roundBtn("home", "Home", () => leave("home")),
             main("Next bend", "next", () => startBend(c.seed, c.bend.n + 1)),
           ),
+          offer,
         ]
       }
     } else if (c.mode === "puzzle") {
@@ -1876,11 +1877,11 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       body = [
         c.day ? h("div", { class: "big-n", text: streak > 1 ? `${format(streak)} days in a row` : "Today's puzzle" }) : h("div", { class: "big-n", text: `Puzzle ${(c.book ?? 0) + 1}` }),
         news,
-        offer,
         icons(
           roundBtn(c.day ? "home" : "puzzle", c.day ? "Home" : "Puzzles", () => leave(c.day ? "home" : "puzzles")),
           n >= 0 ? main("Next", "next", () => startPuzzle(BOOK_PUZZLES[n] as Puzzle, n, null)) : main(c.day ? "Puzzles" : "Home", "next", () => leave(c.day ? "puzzles" : "home")),
         ),
+        offer,
       ]
     }
     const w = match?.over?.winner ?? 1

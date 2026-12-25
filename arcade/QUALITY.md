@@ -146,10 +146,12 @@ Nothing judges the child. Praise is true, and said for something the child
 did. A loss is light and the next try is two taps and two seconds away; nobody
 who is out waits long to play. No clock punishes reading. No false urgency, no
 guilt for a missed day, nothing bought that wins. A problem is an offer, never
-a toll, and no stray tap opens one.
+a toll; its button says so before the tap, to a child who cannot read too; and
+no stray tap opens one.
 
 *Known by:* every line of text read beside what must be true to show it; the
-time from a loss to playing again; fast taps through the end of a round.
+time from a loss to playing again; fast taps through the end of a round;
+`offers`, and stills of every offer beside the way on that costs nothing.
 
 ## 13. Sturdy
 

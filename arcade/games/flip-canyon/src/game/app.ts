@@ -19,6 +19,7 @@ import { CardGuard } from "./guard.ts"
 import { Hud } from "./hud.ts"
 import { Calls } from "./calls.ts"
 import { Settle } from "../../../../parts/input/index.ts"
+import { markOffer } from "../../../../parts/offer/index.ts"
 import { findAt, isWild, prepareWild } from "../wild.ts"
 import { createControls } from "./input.ts"
 import { drawThumbnail, signature } from "./thumbnail.ts"
@@ -684,11 +685,14 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
             { class: "result-answer" },
             ...(offer
               ? [
-                  h(
-                    "button",
-                    { class: `offer ${offer}`, on: () => void takeOffer() },
-                    h("span", { class: offer === "chest" ? "chest-icon" : "clock-icon" }),
-                    h("span", { text: offer === "chest" ? "Open the chest" : "Solve one for more time" }),
+                  markOffer(
+                    h(
+                      "button",
+                      { class: `offer ${offer}`, on: () => void takeOffer() },
+                      h("span", { class: offer === "chest" ? "chest-icon" : "clock-icon" }),
+                      h("span", { text: offer === "chest" ? "Open the chest" : "Solve one for more time" }),
+                    ),
+                    offer === "chest" ? "Open the chest" : "More time",
                   ),
                 ]
               : [

@@ -99,7 +99,8 @@ And these, which no check can see:
   declared sku; claim a declared award. Showing what the host said (a
   problem's `secondsAdded` as `+1:00`, a price from `wallet.price`) is fine.
 - No free text anywhere: not in events, not in room messages, no chat.
-- Retrying a failed level never requires a problem. Problems are offers.
+- Retrying a failed level never requires a problem. Problems are offers,
+  and the button of one wears the mark that says so ([`markOffer`](../parts/README.md#offer)).
 - No `window.alert`, `confirm` or `prompt`: the host draws every dialog.
 - No pause button and no sound or mute button: the host's bar has them
   ([`../kit`](../kit/README.md#what-the-host-owns)). Listen for `pause` and

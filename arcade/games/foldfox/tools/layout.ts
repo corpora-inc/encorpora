@@ -456,10 +456,15 @@ async function main(): Promise<void> {
     await game().click(".screen.title .play")
     await runTo(".screen.revive .done")
     await page.waitForTimeout(700)
-    await game().click(".screen.revive .done")
-    await game().waitForSelector(".result-card .prizes")
-    await page.waitForTimeout(700)
+    // Finish pressed while the problem is still on its way does nothing: the answer goes on to the card, and never to a card with no way on.
+    await host$("set({ next: 'incorrect' })")
+    await game().evaluate(() => {
+      for (const button of [".carry", ".done"]) document.querySelector<HTMLButtonElement>(`.screen.revive ${button}`)?.click()
+    })
+    await page.waitForTimeout(3_000)
+    if (await game().evaluate(() => document.querySelector(".result-card .prizes") === null)) throw new Error("carry on, then Finish at once: the run's card never came")
     await sweep("results, prizes")
+    await host$("set({ next: 'correct' })")
 
     // One prize, and a land and a shape among many, as the time runs out in a run.
     await seed({ ...won, got: [...got, "form:hopper", "land:5"], tell: ["animals:frog"], fresh: [] })
@@ -567,6 +572,7 @@ async function main(): Promise<void> {
     await host.close()
   }
   console.log(failures.length === 0 ? `layout: ${checked} screens and sizes, all fit.` : `layout: ${failures.length} of ${checked} do not fit.`)
+  for (const failure of failures) console.log(`  ${failure}`)
   if (failures.length > 0) process.exit(1)
 }
 

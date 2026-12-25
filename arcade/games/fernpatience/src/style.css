@@ -1559,3 +1559,22 @@ button:disabled {
     --s: 56px;
   }
 }
+
+/* The offer wears the mark beside its picture: on the smallest phones its words
+   draw in, and in wide letters take two lines, before anything leaves it. */
+@media (max-width: 350px), (max-height: 350px) {
+  .offer {
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: 16px;
+    line-height: 1.1;
+    white-space: normal;
+  }
+  .offer > span {
+    min-width: 0;
+    text-wrap: balance;
+  }
+  .offer > :is(canvas, svg) {
+    flex: none;
+  }
+}

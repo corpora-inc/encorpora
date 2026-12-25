@@ -6,6 +6,7 @@
 // to a new mountain, the welcome back, a crate's offer and a problem's
 // moment. The model is in ../model, the save and offers in seam.ts.
 
+import { markOffer } from "../../../../parts/offer/index.ts"
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { type Advice, advise, POINT_AFTER } from "../model/advisor.ts"
 import { friendship, SPECIES, type Species, sparkleAt, sparkleProgress, sparkling, speciesById } from "../model/dragons.ts"
@@ -1795,7 +1796,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     hello ||= say("hello")
     const num = h("span", { class: "away-num", text: calm() ? short(away.pearls) : "0" })
     const offer = seam.boostOffered
-      ? h("button", { class: "secondary boost", on: () => void takeBoost() }, h("span", { class: "star-icon" }), h("span", { text: "Double them" }))
+      ? markOffer(h("button", { class: "secondary boost", on: () => void takeBoost() }, h("span", { class: "star-icon" }), h("span", { text: "Double them" })))
       : null
     setSheet(
       "welcome",
@@ -1809,7 +1810,6 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         h(
           "div",
           { class: "move-buttons" },
-          offer,
           h(
             "button",
             {
@@ -1825,6 +1825,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
             },
             h("span", { text: "Collect" }),
           ),
+          offer,
         ),
       ),
       false,
@@ -1875,8 +1876,8 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         h(
           "div",
           { class: "move-buttons" },
-          h("button", { class: "secondary", on: () => closeSheet() }, h("span", { text: "Later" })),
-          h("button", { class: "primary", on: () => void takeCrate() }, h("span", { class: "star-icon dark" }), h("span", { text: "Open it" })),
+          h("button", { class: "primary", on: () => closeSheet() }, h("span", { text: "Later" })),
+          markOffer(h("button", { class: "secondary open", on: () => void takeCrate() }, h("span", { class: "star-icon" }), h("span", { text: "Open it" })), "Open the crate"),
         ),
       ),
     )

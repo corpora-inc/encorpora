@@ -70,6 +70,8 @@ export type Summary = {
   readonly seconds: number
   readonly rounds: { readonly begun: number; readonly ended: number; readonly scores: readonly (number | null)[]; readonly playSeconds: number }
   readonly problems: number
+  /** Why each problem was asked for, in order. */
+  readonly asked: readonly string[]
   readonly spends: number
   readonly saves: number
   readonly errors: readonly string[]
@@ -456,6 +458,10 @@ export async function play(options: PlayOptions): Promise<Played> {
       playSeconds: Number((timeline.play.reduce((sum, span) => sum + span.to - span.from, 0) / 1000).toFixed(1)),
     },
     problems: calls("problem.ask"),
+    asked: messages.flatMap((message) => {
+      const { method, params } = (message.data ?? {}) as { method?: unknown; params?: { reason?: unknown } }
+      return message.from === "game" && method === "problem.ask" ? [String(params?.reason)] : []
+    }),
     spends: calls("wallet.spend"),
     saves: calls("save.store"),
     errors: [...new Set(session.errors)],

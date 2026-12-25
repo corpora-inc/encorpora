@@ -13,6 +13,7 @@ import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
 import { Fresh, Rng } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { badge, cardActions, cardSaid, cardTitle, chip, clockText, closeButton, collection, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, pager, playButton, points, progressBar, resultCard, Shell, syncOffer, tabs, tile, topbar, turnButton, wordmark } from "../../../../parts/shell/index.ts"
+import { markOffer } from "../../../../parts/offer/index.ts"
 import { drawFolk, type Mood } from "../art/folk.ts"
 import { drawGardenThing, drawProp, drawTrip } from "../art/garden.ts"
 import { drawHouse, houseTop, silhouette } from "../art/house.ts"
@@ -867,7 +868,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   }
   /** The parcel is on the card while it can be opened. */
   function refreshOffer(): void {
-    syncOffer(screenEl.querySelector(".card:not(.dark-card) .card-side"), seam.onOffer, () => shell.button("offer", { quiet: true, on: () => void openParcel() }, ic("parcel", 34), h("span", { text: "Open the parcel" })))
+    syncOffer(screenEl.querySelector(".card:not(.dark-card) .card-side"), seam.onOffer, () => markOffer(shell.button("offer", { quiet: true, on: () => void openParcel() }, ic("parcel", 34), h("span", { text: "Open the parcel" }))))
   }
   let saidOnCard = ""
 
@@ -921,7 +922,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       resultCard(
         "dark-card",
         [cardTitle("The lanterns are out"), h("div", { class: "lantern-row", attrs: { "aria-hidden": "true" } }, ...Array.from({ length: LANTERNS }, () => paleLantern())), h("div", { class: "big-number small" }, h("strong", { text: format(pairs) }), h("span", { text: pairs === 1 ? "pair so far" : "pairs so far" }))],
-        [shell.button("offer", { quiet: true, on: () => void relight() }, ic("lantern", 32), h("span", { text: `Light ${RELIT} again` })), cardActions(shell.button("secondary", { on: endWalk, attrs: { "data-main": "" } }, h("span", { text: "Head home" })))],
+        [cardActions(shell.button("secondary", { on: endWalk, attrs: { "data-main": "" } }, h("span", { text: "Head home" }))), markOffer(shell.button("offer", { quiet: true, on: () => void relight() }, ic("lantern", 32), h("span", { text: `Light ${RELIT} again` })))],
       ),
     )
   }

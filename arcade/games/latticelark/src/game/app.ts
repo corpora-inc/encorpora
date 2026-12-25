@@ -5,6 +5,8 @@
 // against a fake Arcade; the rules in core/; the picture in stage.ts. This
 // file joins them.
 
+import { SETTLE_MS } from "../../../../parts/input/index.ts"
+import { markOffer } from "../../../../parts/offer/index.ts"
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { type Earn, findItem, type Item, longWord, nearness, type Worn } from "../catalog.ts"
 import { type Kind, kindKey, tiersOf } from "../core/bank.ts"
@@ -1431,8 +1433,11 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
 
   // ─── The card after a puzzle ───────────────────────────────────────────────
 
+  /** When the card came: its egg opens nothing until the card has been there to see, for a tap then was meant for the board. */
+  let cardAt = Number.NEGATIVE_INFINITY
   function showResult(again: boolean): void {
     if (!won) return
+    if (!again) cardAt = performance.now()
     if (!again && won.named.length === 0) won.named = nameTwo()
     const { result, kind, date, answer, up } = won
     hud.hidden = true
@@ -1469,7 +1474,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         ),
         chips.length > 0 ? h("div", { class: "chips" }, ...chips.map(([why, i]) => (why === "Hatched" && i.shelf !== "pattern" && i.shelf !== "visitor" && seam.wearing(i.shelf) !== i.id ? wearChip(i.shelf, i) : h("span", { class: "chip-new", label: `New: ${i.name}` }, itemPic(i, 30, "chip-pic"), h("span", { text: i.name }))))) : null,
         answer && answer.seeds > 0 ? h("div", { class: "chips" }, h("span", { class: "chip-new" }, ic("seed"), h("span", { text: `+${answer.seeds}` }))) : null,
-        seam.egg ? h("button", { class: "offer", attrs: seam.canAsk ? {} : { hidden: "" }, on: () => void hatch() }, alive(
+        seam.egg ? markOffer(h("button", { class: "offer", attrs: seam.canAsk ? {} : { hidden: "" }, on: () => void hatch() }, alive(
               40,
               (g, s, t) => {
                 // It rocks now and then: something is in there.
@@ -1481,7 +1486,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
                 g.restore()
               },
               "egg-pic",
-            ), h("span", { text: "Hatch the egg" })) : null,
+            ), h("span", { text: "Hatch the egg" }))) : null,
         h(
           "div",
           { class: `card-actions${other ? " four" : ""}` },
@@ -1522,6 +1527,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   let hatched = false
   let momentThen: (() => void) | null = null
   async function hatch(): Promise<void> {
+    if (performance.now() - cardAt < SETTLE_MS) return
     sound.score.setMood("problem")
     const answer = await seam.hatch()
     if (arcade.over || !won) return

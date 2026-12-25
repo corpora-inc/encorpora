@@ -1,6 +1,7 @@
 // What the check makes of a game played by the probe: one judgment a rule,
 // from the run's summary. Pure, so each limit is tested without a browser.
 
+import { OFFER_FAULT } from "../../devhost/src/offers.ts"
 import type { GameManifest } from "../../kit/src/manifest.ts"
 import type { Finding } from "./files.ts"
 import { type Played, type Small, type Summary, TARGET_PX } from "./play.ts"
@@ -102,6 +103,24 @@ export function judgeTargets(small: readonly Small[], sizes: readonly string[], 
       ...(unused.length > 0 ? [`excused but not seen small: ${unused.join(", ")}`] : []),
     ].join("; "),
     problems: failing.map((control) => `${control.viewport}: "${control.label}" answers a finger over ${control.width}×${control.height} px; at least ${TARGET_PX} each way (seen at ${seconds(control.at)})`),
+  }
+}
+
+/**
+ * Every problem asked for in these runs came of a press on a button that said
+ * so first. The development host saw the presses (`devhost/src/offers.ts`).
+ * What was never asked for was not judged, and is named.
+ */
+export function judgeOffers(runs: readonly Pick<Summary, "asked" | "errors">[], declared: readonly string[]): Finding & { partial?: string } {
+  const problems = [...new Set(runs.flatMap((run) => run.errors.filter((error) => error.includes(OFFER_FAULT))))]
+  if (declared.length === 0) return { ok: true, detail: "the game declares no problem", problems }
+  const asked = runs.flatMap((run) => run.asked)
+  const never = declared.filter((reason) => !asked.includes(reason))
+  return {
+    ok: true,
+    detail: declared.map((reason) => `${reason} asked for ${asked.filter((one) => one === reason).length} times`).join(", "),
+    problems,
+    ...(never.length > 0 ? { partial: `offers: ${never.join(" and ")} never asked for in these runs, so not judged here: see that the game's layout walk presses it` } : {}),
   }
 }
 

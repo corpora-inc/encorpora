@@ -56,8 +56,9 @@ Read that game before you write your own.
 1. The host owns time, points, prices, pause and sound. Draw no clock when
    `settings.hostClock` is true, and never a pause or mute button.
 2. Name no amount of time or points, in any line on any screen.
-3. A problem is an offer. Trying again never needs one, and after one the game
-   shows what the answer meant.
+3. A problem is an offer, and its button says so before the tap
+   ([`markOffer`](parts/README.md#offer)). Trying again never needs one, and
+   after one the game shows what the answer meant.
 4. No network, no free text, no browser dialog, no `env(safe-area-inset-*)`.
 5. What `game.json` does not declare, the game cannot use.
 

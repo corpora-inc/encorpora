@@ -1619,6 +1619,14 @@ button:focus-visible {
 
 /* The shortest: every star and time won, and the names on two lines, still fit. */
 @media (max-height: 300px) {
+  /* One line in any letters, so that the answer after it moves nothing. */
+  .result-answer .offer {
+    --problem-mark: 20px;
+    gap: 6px;
+    padding: 4px 9px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
   .screen.map .card {
     padding: 2px 8px;
   }

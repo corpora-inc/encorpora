@@ -461,7 +461,7 @@ async function main(): Promise<void> {
     await game().waitForSelector(".crate-card")
     await sweep("crate offer")
     await host$(`set({ next: "correct" })`)
-    await game().click(".crate-card .primary", { force: true })
+    await game().click(".crate-card .open", { force: true })
     await game().waitForSelector(".moment-card")
     await host$("pause()")
     await sweep("moment, crate", { at: ".moment-word > span:last-child", lines: ["+888 Universe\u00a0★12"] })
@@ -471,7 +471,7 @@ async function main(): Promise<void> {
     await host$(`set({ next: "incorrect" })`)
     // A card from the scene takes no taps in its first moments.
     await page.waitForTimeout(450)
-    await game().click(".crate-card .primary", { force: true })
+    await game().click(".crate-card .open", { force: true })
     await game().waitForSelector(".moment-card.soft")
     await host$("pause()")
     await sweep("moment, shut", { at: ".moment-word > span:last-child", lines: linesOf("shut") })
@@ -486,6 +486,7 @@ async function main(): Promise<void> {
     await host.close()
   }
   console.log(failures.length === 0 ? `layout: ${checked} screens and sizes, all fit.` : `layout: ${failures.length} of ${checked} do not fit.`)
+  for (const failure of failures) console.log(`  ${failure}`)
   if (failures.length > 0) process.exit(1)
 }
 

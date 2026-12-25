@@ -64,6 +64,7 @@ const BROKEN: readonly (readonly [Rule, RegExp])[] = [
   ["monkey", /^a dead end: after the random play, 30 s of taps began no round/m],
   ["sound", /^silent for 100% of play; at most \d+%$/],
   ["targets", /^390x844: "Hint" answers a finger over 60×30 px; at least 44 each way[\s\S]*^320x568: "Hint"/m],
+  ["offers", /a problem was asked for \(chest\) by "Open the box": its name does not say a problem follows, and it does not wear the mark/],
   ["soak", /^the heap grew by \d+(\.\d)? MB in \d+ s, from [\d.]+ MB to [\d.]+ MB; at most \d+ MB$/m],
   ["reload", /^started again: hat was "red" and is "none" again$/m],
   ["held", /^Space held for 5 s from the title did [2-9] things; one press is one act \(tapped, it did 1\)$/m],

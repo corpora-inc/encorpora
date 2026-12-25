@@ -54,6 +54,10 @@ body {
 }
 .panel button {
   pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   min-width: 200px;
   max-width: 100%;
   min-height: 48px;

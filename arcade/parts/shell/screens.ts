@@ -143,7 +143,7 @@ export function syncOffer(side: Element | null, can: boolean, make: () => HTMLEl
   if (!side) return
   const shown = side.querySelector(".offer")
   if (!can) shown?.remove()
-  else if (!shown) side.prepend(make())
+  else if (!shown) side.append(make())
 }
 
 /** What a problem's answer meant (`shell.moment`). A miss is never scolded: say what is still so in the game. */

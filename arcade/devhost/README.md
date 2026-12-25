@@ -89,6 +89,14 @@ The slow device is a shim the host adds to the game's page: after each
 animation frame it waits as long again as the frame took, times the factor.
 It is an approximation. The acceptance check slows the CPU itself.
 
+### Offers
+
+A button that asks for a problem says so first (`markOffer`, in
+[`../parts`](../parts/README.md#offer)). The host puts a small script in the
+game's frame, ahead of its code, that watches presses; when the game asks for a
+problem that came of no press, or of one on a button without the mark or the
+words, it logs an error there. AMP serves no such script.
+
 ## From a script
 
 Any dial can be set from the address, as `?remaining=30&sound=0&next=correct`.

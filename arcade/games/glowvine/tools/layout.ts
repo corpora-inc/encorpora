@@ -428,6 +428,7 @@ async function main(): Promise<void> {
     await host.close()
   }
   console.log(failures.length === 0 ? `layout: ${checked} screens and sizes, all fit.` : `layout: ${failures.length} of ${checked} do not fit.`)
+  for (const failure of failures) console.log(`  ${failure}`)
   if (failures.length > 0) process.exit(1)
 }
 

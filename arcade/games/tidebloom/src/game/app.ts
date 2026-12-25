@@ -7,6 +7,7 @@
 
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { Settle } from "../../../../parts/input/index.ts"
+import { markOffer } from "../../../../parts/offer/index.ts"
 import { Board, SLEEPER } from "../core/board.ts"
 import { friendOf, GLOW, SPECIES, type Species } from "../core/creatures.ts"
 import { dailyMaker } from "../core/daily.ts"
@@ -1075,7 +1076,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
           c.kind === "level" ? h("button", { class: `secondary round again`, on: () => startLevel(c.level), label: "Again" }, ic("again", 24)) : null,
           up.kind === "level" && after && levelOpen(seam.save, after.index) ? h("button", { class: "primary next", on: () => startLevel(after) }, h("span", { text: "Next" }), ic("next", 22)) : h("button", { class: "primary next", on: () => playNext() }, h("span", { text: up.kind === "endless" ? "Endless" : up.kind === "daily" ? "Today" : "Play on" }), ic(up.kind === "endless" ? "endless" : up.kind === "daily" ? "today" : "next", 22)),
         ),
-        offer ? h("button", { class: "offer", on: () => void takeChest() }, ic("clam", 30), h("span", { text: "Open the clam" })) : null,
+        offer ? markOffer(h("button", { class: "offer", on: () => void takeChest() }, ic("clam", 30), h("span", { text: "Open the clam" }))) : null,
       ),
     )
     setScreen("result", card)
@@ -1101,7 +1102,6 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-side" },
-        canWave ? h("button", { class: "offer wave", on: () => void takeWave() }, ic("wave", 30), h("span", { text: "Call a wave" })) : null,
         h(
           "div",
           { class: "result-actions" },
@@ -1124,6 +1124,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
             : null,
           h("button", { class: "secondary", on: () => showSummary() }, h("span", { text: "Done" })),
         ),
+        canWave ? markOffer(h("button", { class: "offer wave", on: () => void takeWave() }, ic("wave", 30), h("span", { text: "Call a wave" }))) : null,
       ),
     )
     setScreen("result", card)
