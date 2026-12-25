@@ -34,7 +34,7 @@ jobs:
   games:
     name: list the games
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     outputs:
       games: ${{ steps.list.outputs.games }}
     steps:
@@ -222,7 +222,7 @@ jobs:
     needs: accept
     if: ${{ failure() && github.event_name == 'schedule' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
       issues: write

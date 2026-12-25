@@ -61,7 +61,7 @@ jobs:
     # branch that happens to be named main.
     if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     outputs:
       id: ${{ steps.release.outputs.id }}
       commit: ${{ steps.release.outputs.commit }}
@@ -267,7 +267,7 @@ jobs:
     # and the evidence they read: .github/scripts/amp_pipeline_stall.py.
     if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
       actions: read

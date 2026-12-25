@@ -59,7 +59,7 @@ jobs:
   manage:
     name: Add internal tester
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Initialize verified client trust
         id: ci-trust

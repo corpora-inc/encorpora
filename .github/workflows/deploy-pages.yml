@@ -494,7 +494,7 @@ jobs:
 
   deploy:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     needs: build
     environment:
       name: github-pages

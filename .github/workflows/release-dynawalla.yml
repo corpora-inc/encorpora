@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-24.04
     # It runs `fetch-depth: 0` on every push to main, so it is the one job here
     # that executes constantly. Bound it.
-    timeout-minutes: 15
+    timeout-minutes: 20
     outputs:
       release: ${{ steps.decide.outputs.release }}
       version: ${{ steps.decide.outputs.version }}

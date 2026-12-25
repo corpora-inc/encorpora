@@ -41,7 +41,7 @@ jobs:
   gate:
     name: Gate · version-change detect
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     outputs:
       release: ${{ steps.decide.outputs.release }}
       version: ${{ steps.decide.outputs.version }}

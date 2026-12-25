@@ -42,7 +42,7 @@ jobs:
     # A change to many AMP answer checkers takes the test planner past five
     # minutes: it reads AMP's source once per changed checker. At five minutes
     # the job was cancelled and the gate failed with every test skipped.
-    timeout-minutes: 15
+    timeout-minutes: 20
     outputs:
       corpora_site: ${{ steps.filter.outputs.corpora_site }}
       amp: ${{ steps.filter.outputs.amp }}
@@ -516,7 +516,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.corpan_app == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -604,7 +604,7 @@ jobs:
     name: dja · tests
     needs: changes
     if: needs.changes.outputs.dja == 'true'
-    timeout-minutes: 15
+    timeout-minutes: 20
     runs-on: ubuntu-24.04
     steps:
       - name: Initialize verified client trust
@@ -739,7 +739,7 @@ jobs:
     name: universe · workspace rules
     needs: changes
     if: needs.changes.outputs.universe == 'true'
-    timeout-minutes: 20
+    timeout-minutes: 25
     runs-on: ubuntu-24.04
     steps:
       - name: Initialize verified client trust
@@ -812,7 +812,7 @@ jobs:
     name: dynawalla-app · lint + tsc + test + build
     needs: changes
     if: needs.changes.outputs.dynawalla_app == 'true'
-    timeout-minutes: 15
+    timeout-minutes: 20
     runs-on: ubuntu-24.04
     steps:
       - name: Initialize verified client trust
@@ -910,7 +910,7 @@ jobs:
     name: dynawalla · gen/android template drift
     needs: changes
     if: needs.changes.outputs.dynawalla_android_gen == 'true'
-    timeout-minutes: 15
+    timeout-minutes: 20
     runs-on: ubuntu-24.04
     steps:
       - name: Initialize verified client trust
@@ -1038,7 +1038,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.lambda == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -1102,7 +1102,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -1180,7 +1180,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.packs == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -1298,7 +1298,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.terraform == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -1367,7 +1367,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.packs == 'true' || needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -1437,7 +1437,7 @@ jobs:
     name: dynawalla-curriculum · tests + gates (${{ matrix.os }})
     needs: changes
     if: needs.changes.outputs.dynawalla_curriculum == 'true'
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -1516,7 +1516,7 @@ jobs:
     name: dynawalla-engine · tests
     needs: changes
     if: needs.changes.outputs.dynawalla_engine == 'true'
-    timeout-minutes: 15
+    timeout-minutes: 20
     runs-on: ubuntu-24.04
     steps:
       - name: Initialize verified client trust
@@ -1610,7 +1610,7 @@ jobs:
     name: dynawalla-packs · games + pack build
     needs: changes
     if: needs.changes.outputs.dynawalla_packs == 'true'
-    timeout-minutes: 20
+    timeout-minutes: 25
     runs-on: ubuntu-24.04
     steps:
       - name: Initialize verified client trust
@@ -2504,7 +2504,7 @@ jobs:
     runs-on: ubuntu-24.04
     # Full runs, 2026-12-18, five or six shards: 8.8 min (the slowest file's
     # own limit is 18, ci-test-weights.json). Unsharded: 35 min.
-    timeout-minutes: 25
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: amp
@@ -2618,7 +2618,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.amp_build == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: amp
@@ -2693,7 +2693,7 @@ jobs:
     - amp-build
     if: ${{ always() && needs.changes.outputs.amp == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -2918,7 +2918,7 @@ jobs:
     name: corpan-beyond · tsc + tests
     needs: changes
     if: needs.changes.outputs.corpan_beyond == 'true'
-    timeout-minutes: 15
+    timeout-minutes: 20
     runs-on: ubuntu-24.04
     steps:
       - name: Initialize verified client trust
@@ -3360,7 +3360,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.amp_house == 'true'
     # Measured 2026-12-24 on this runner: see the pull request that added it.
-    timeout-minutes: 30
+    timeout-minutes: 35
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -3536,7 +3536,7 @@ jobs:
       contents: read
       issues: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Initialize verified client trust
         id: ci-trust

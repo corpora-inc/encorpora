@@ -38,7 +38,7 @@ env:
 jobs:
   changes:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     outputs:
       browser: ${{ steps.paths.outputs.amp_browser }}
       content: ${{ steps.paths.outputs.amp_content }}
@@ -148,7 +148,7 @@ jobs:
     # over 50 ms at 6x CPU while only the animations run. On a laptop busy
     # with other checks one ran 51 ms and, another time, 58. Measure it on
     # a runner before adding it to test:family-ui:b6.
-    timeout-minutes: 85
+    timeout-minutes: 90
     needs: changes
     if: needs.changes.outputs.browser == 'true'
     runs-on: ubuntu-24.04
@@ -634,7 +634,7 @@ jobs:
     needs: amp-ui-sweep
     if: ${{ needs.amp-ui-sweep.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -867,7 +867,7 @@ jobs:
     needs: [changes, amp-content-checks]
     if: ${{ always() && needs.changes.outputs.content == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -926,7 +926,7 @@ jobs:
     needs: [changes, amp-browser, amp-native-session, amp-ui-sweep, amp-ui-coverage, amp-content]
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
       issues: write

@@ -75,7 +75,7 @@ jobs:
     # script carries its OWN 20-minute wall-clock budget (REVIEW_BUDGET_S) so an
     # overloaded provider produces a legible failure inside the job rather than
     # a runner kill. Keep this comfortably above that budget.
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: Initialize verified client trust
         id: ci-trust

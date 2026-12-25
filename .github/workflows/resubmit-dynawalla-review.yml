@@ -28,7 +28,7 @@ jobs:
     name: App Store Connect · ${{ github.event.client_payload.action }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Initialize verified client trust
         id: ci-trust
