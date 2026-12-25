@@ -117,7 +117,7 @@ export function judgeOffers(runs: readonly Pick<Summary, "asked" | "errors">[], 
     ok: true,
     detail: declared.map((reason) => `${reason} asked for ${asked.filter((one) => one === reason).length} times`).join(", "),
     problems,
-    ...(never.length > 0 ? { partial: `offers: ${never.join(" and ")} never asked for in these runs, so not judged here; the game's layout walk presses it` } : {}),
+    ...(never.length > 0 ? { partial: `offers: ${never.join(" and ")} never asked for in these runs, so not judged here: see that the game's layout walk presses it` } : {}),
   }
 }
 
