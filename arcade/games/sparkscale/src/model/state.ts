@@ -213,6 +213,19 @@ export function friends(s: State): { species: Species; k: number }[] {
   return out
 }
 
+/** The ways a friend helps: one for each station it lifts, or its one way. */
+const waysOf = (sp: Species): string[] => (sp.perk.kind === "value" ? sp.perk.stations.map((i) => `value ${i}`) : [sp.perk.kind])
+
+/** Whether a friend not in a nest would help in a way none of the nests' friends does yet, the one it might take the place of among them. */
+export function newHelp(s: State, sp: Species): boolean {
+  if (s.nests.includes(sp.id)) return false
+  const had = new Set(s.nests.flatMap((id) => (id ? waysOf(speciesById(id) as Species) : [])))
+  return waysOf(sp).some((way) => !had.has(way))
+}
+
+/** Whether an empty nest is worth a look: a friend met would bring a new way to help. */
+export const nestCalls = (s: State): boolean => s.nests.slice(0, roomCount(s)).includes("") && metSpecies(s).some((sp) => newHelp(s, sp))
+
 /**
  * What the friends in the nests do together, by way of helping: the best of a
  * kind helps in full, a second of the same kind two thirds as much, a third half,
@@ -224,7 +237,7 @@ function friendsHelp(s: State): Map<string, { now: number; once: number }> {
   const extras = new Map<string, number[]>()
   for (const { species, k } of friends(s)) {
     const p = species.perk
-    for (const key of p.kind === "value" ? p.stations.map((i) => `value ${i}`) : [p.kind]) extras.set(key, [...(extras.get(key) ?? []), perkPower(p, k) - 1])
+    for (const key of waysOf(species)) extras.set(key, [...(extras.get(key) ?? []), perkPower(p, k) - 1])
   }
   const out = new Map<string, { now: number; once: number }>()
   for (const [key, all] of extras) {
@@ -252,7 +265,7 @@ export type Mults = {
 
 /** Seconds on one mountain after which the springs quietly begin to pay more, twice as much with each HELP_DOUBLES: nobody is stuck on one. */
 export const HELP_AFTER = 1500
-export const HELP_DOUBLES = 300
+export const HELP_DOUBLES = 200
 export const helpAfter = (played: number): number => 2 ** Math.min(200, Math.max(0, played - HELP_AFTER) / HELP_DOUBLES)
 
 /** What is different about the mountain the springs are on. */
@@ -320,7 +333,25 @@ export type Rates = {
   rushShare: number
   /** Pearls a second on average with nobody tapping: what away time earns at. */
   average: number
+  /** How many times over the line pays now because it runs smoothly: 1 to 1 + SMOOTH_PAY. For whoever plays: what comes while away, and the gifts, do not count it. */
+  smooth: number
   mults: Mults
+}
+
+/**
+ * A line with nobody held up is worth more: the dragons tip, up to as much
+ * again when every station keeps up with every other. By the square of how
+ * near the slowest comes to the whole line's pace: that is the steepest it can
+ * be with no purchase ever paying less than nothing, for the pay is then
+ * flow + slowest² / flow, and that never falls as either grows.
+ */
+export const SMOOTH_PAY = 1
+/** From here on the line is said to be smooth; under it, that the dragons wait, and where. */
+export const SMOOTH_ENOUGH = 1.5
+export function smoothPay(caps: readonly number[], flow: number): number {
+  const open = caps.filter((c) => c > 0)
+  if (open.length < 2 || flow <= 0) return 1
+  return 1 + SMOOTH_PAY * Math.min(1, Math.min(...open) / flow) ** 2
 }
 
 export function rates(s: State, m: Mults = mults(s)): Rates {
@@ -375,8 +406,11 @@ export function rates(s: State, m: Mults = mults(s)): Rates {
   if (festLv > 0) rushPerSecond += FESTIVAL_SECONDS / festivalEvery(festLv)
   const rushShare = Math.min(1, rushPerSecond)
   const average = baths * (1 + (RUSH_MULT - 1) * rushShare) + geysers
-  return { caps, flow, slowest: flow > 0 ? slowest : -1, perDragon, baths, pools, geysers, rushShare, average, mults: m }
+  return { caps, flow, slowest: flow > 0 ? slowest : -1, perDragon, baths, pools, geysers, rushShare, average, smooth: flow > 0 ? smoothPay(caps, flow) : 1, mults: m }
 }
+
+/** Pearls a second on average for whoever plays, nobody tapping: `average`, and what a smooth line adds to it. */
+export const playPay = (rt: Rates): number => rt.average + rt.baths * (rt.smooth - 1) * (1 + (RUSH_MULT - 1) * rt.rushShare)
 
 /** How much faster a full splash gauge makes the place: charms and friends lift it, each a little less than the last. */
 export const hurryBonus = (m: Mults): number => HURRY_BONUS * Math.sqrt(m.splash)
@@ -384,7 +418,7 @@ export const hurryBonus = (m: Mults): number => HURRY_BONUS * Math.sqrt(m.splash
 /** Pearls a second right now: rush and splash included. */
 export function incomeNow(s: State, rt: Rates = rates(s)): number {
   const r = s.run
-  return rt.baths * (r.rush > 0 ? RUSH_MULT : 1) * (1 + hurryBonus(rt.mults) * r.hurry)
+  return rt.baths * rt.smooth * (r.rush > 0 ? RUSH_MULT : 1) * (1 + hurryBonus(rt.mults) * r.hurry)
 }
 
 // ─── Moving on ───────────────────────────────────────────────────────────────
@@ -439,7 +473,9 @@ export function tick(s: State, dt: number, input: TickInput = {}, rt: Rates = ra
   const now = rt.flow * (r.rush > 0 ? RUSH_MULT : 1) * (1 + hurryBonus(m) * r.hurry)
   const bathDragons = rt.flow > 0 ? now * dt : dragons
   // The splash lifts the line's speed; a rush brings more dragons.
-  earn(s, bathDragons * rt.perDragon)
+  // The garden's pools pay beside the line, as the number on the screen says (`incomeNow`).
+  const beside = rt.baths > rt.pools ? rt.baths / (rt.baths - rt.pools) : 1
+  earn(s, bathDragons * rt.perDragon * rt.smooth * beside)
   countVisits(s, bathDragons, events)
   r.hurry = Math.max(0, r.hurry - HURRY_FALL * dt)
   r.rush = Math.max(0, r.rush - dt)
@@ -987,7 +1023,7 @@ export const PACE_LEAST = 0.2
 /** Seconds of play a mountain is meant to last: two or three visits. */
 export const MOVE_SECONDS = 1150
 /** A mountain that took longer than this makes the next one easier. */
-export const SLOW_SECONDS = 2000
+export const SLOW_SECONDS = 1200
 
 /** How much of what a child brings the next mountain's prices take in: the rest stays in the child's paws, mountain after mountain. */
 export const TOLL_SHARE = 0.9

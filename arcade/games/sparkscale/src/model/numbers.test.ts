@@ -36,8 +36,29 @@ test("no number from one to far past the last name is shown in scientific notati
     assert.doesNotMatch(text, /e[+-]?\d/i, `10^${e.toFixed(2)} showed as ${text}`)
     assert.ok(text.length <= 16, `10^${e.toFixed(2)} showed as ${text}`)
   }
-  assert.equal(short(1e39), "1 Pond+")
-  assert.equal(short(4.5e64), "45 Pond++")
+  assert.equal(short(1e39), "1 Pond\u00a0★1")
+  assert.equal(short(4.5e64), "45 Pond\u00a0★2")
+})
+
+test("no amount a save can hold shows a run of plusses, and of two amounts the stars, then the word, then the number say which is more", () => {
+  const words = NAMES.slice(5).map((n) => n.long)
+  /** What a child compares, in the order they would: stars, word, number. */
+  const read = (text: string): readonly [number, number, number] => {
+    const [, value = "", word = "", stars = "0"] = /^([\d.]+)(?: ([A-Z][a-z]+)(?:\u00a0★(\d+))?|[KMBT])?$/.exec(text) ?? []
+    assert.ok(value !== "", text)
+    return [Number(stars), words.indexOf(word), Number(value)]
+  }
+  let last: readonly [number, number, number] = [0, 0, 0]
+  for (let e = 15; e <= 308; e += 0.31) {
+    const text = short(10 ** e)
+    assert.doesNotMatch(text, /\+/, text)
+    assert.ok(text.length <= 17, text)
+    const now = read(text)
+    const first = now.findIndex((x, i) => x !== last[i])
+    assert.ok(first < 0 || (now[first] as number) > (last[first] as number), `${text} reads as less than what is less`)
+    last = now
+  }
+  assert.equal(short(Number.MAX_VALUE), "179 Lake\u00a0★12")
 })
 
 test("every name is a letter or a word a child can say, and has a word for the ladder", () => {

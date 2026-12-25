@@ -8,6 +8,7 @@
 
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
+import type { Reaction } from "./reactions.ts"
 import { SCORE } from "../../../../parts/music/scores/sparkscale.ts"
 
 /** What the springs are doing now. */
@@ -16,7 +17,7 @@ export type Mood = "title" | "calm" | "busy" | "rush" | "festival" | "geysers" |
 export type Light = "night" | "dawn" | "snow" | "bloom" | "moon"
 
 /** Each thing done. `weight` 0 to 1: how much it matters. `pitch`: a step, where it means something. */
-export type Act = "splash" | "wash" | "buy" | "open" | "leave" | "burst" | "visitor" | "greet" | "goal" | "sparkle" | "firework" | "wish" | "scrub" | "part" | "wake" | "crate" | "card" | "press" | "short" | "move" | "right" | "wrong" | "rest"
+export type Act = Reaction | "splash" | "wash" | "buy" | "open" | "leave" | "burst" | "visitor" | "greet" | "goal" | "sparkle" | "firework" | "wish" | "scrub" | "part" | "wake" | "crate" | "card" | "press" | "short" | "move" | "right" | "wrong" | "rest"
 
 type State = keyof typeof SCORE.states & string
 type Cue = keyof typeof SCORE.cues & string

@@ -97,7 +97,8 @@ export function goalText(g: Goal): string {
     case "levels":
       return `Level up ${g.target} times`
     case "earn":
-      return `Earn ${short(g.target)} pearls`
+      // The picture beside it is of pearls: past the trillions the size's own word needs the room.
+      return g.target < 1e15 ? `Earn ${short(g.target)} pearls` : `Earn ${short(g.target).replace("\u00a0", " ")}`
     case "open":
       return `Open the ${(STATIONS[g.at] as { name: string }).name}`
     case "geyser":

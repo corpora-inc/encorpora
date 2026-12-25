@@ -5,7 +5,7 @@
 //     node tools/layout.ts          (builds first)
 //     node tools/layout.ts --wide   the same, in a wide font
 
-import { type Walk, walkGame } from "../../../parts/layout-tool/index.ts"
+import { SIZES, type Walk, walkGame } from "../../../parts/layout-tool/index.ts"
 import { twentieth } from "./twentieth.ts"
 
 /** The marks of this game beside its pictures; a house and Nod are drawn on squares with clear edges, larger than what is drawn. */
@@ -22,11 +22,13 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   const watch = () => w.read(`(() => {
     const seen = {}
     globalThis.clashes = {}
+    globalThis.looks = {}
     setInterval(() => {
       const size = innerWidth + "x" + innerHeight
       const box = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => ({ what: s, r: e.getBoundingClientRect() }))
       const cross = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
       const now = []
+      globalThis.looks[size] = (globalThis.looks[size] ?? 0) + 1
       for (const a of box(".hud:not([hidden]) .bubble.on")) for (const b of box(".hud-score, .menu-btn, .hud-title, .hud-left")) if (cross(a.r, b.r)) now.push("a bubble over the score or the bar")
       for (const a of box(".hud:not([hidden]) .hud-score")) for (const b of box(".hud .bar")) if (a.r.right > b.r.right) now.push("the score out of its bar")
       for (const a of box(".hud:not([hidden]) .part")) for (const b of box(".hud-score, .menu-btn")) if (cross({ left: a.r.left - 4, right: a.r.right + 4, top: a.r.top, bottom: a.r.bottom }, b.r)) now.push("the words of the bar against the score or the menu")
@@ -38,6 +40,14 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
       for (const a of box(".card .side")) {
         for (const c of box(".card")) if (a.r.left < c.r.left + 8 || a.r.right > c.r.right - 8 || a.r.top < c.r.top + 4) now.push("a score tile at the edge of its card")
         for (const b of box(".card button")) if (cross(a.r, b.r)) now.push("a score tile on a button")
+      }
+      for (const c of box(".card.match")) {
+        for (const e of box(".card.match .card-title, .card.match .match-score, .card.match .moved, .card.match .met, .card.match button")) if (Math.min(e.r.left - c.r.left, c.r.right - e.r.right, e.r.top - c.r.top, c.r.bottom - e.r.bottom) < 10) now.push("no air at the edge of the card")
+        for (const e of document.querySelectorAll(".card.match .side-name")) {
+          const n = e.getBoundingClientRect()
+          const t = e.parentElement.getBoundingClientRect()
+          if (n.left < t.left + 3 || n.right > t.right - 3) now.push("a name from side to side of its tile")
+        }
       }
       // As each size is left: what was there while the frame was still turning, and is gone, is no fault.
       const here = new Set(now)
@@ -52,10 +62,17 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
       }
     }, 50)
   })()`)
+  /** Sweep, and what the watch saw while it did: what it saw before is no look at this screen. */
   const clear = async (screen: string) => {
+    await w.read("void (globalThis.looks = {})")
+    await w.sweep(screen)
     const found = await w.read<string[]>("Object.keys(globalThis.clashes)")
     w.check(`${screen}: nothing lies over a score, and no score leaves its card`, found.length === 0, found.join("; "))
-    await w.read("void (globalThis.clashes = {})")
+    // A page too busy to be looked at has shown nothing.
+    const looks = await w.read<Record<string, number>>("globalThis.looks")
+    const few = SIZES.map((s) => `${s.w}x${s.h}`).filter((s) => (looks[s] ?? 0) < 3)
+    w.check(`${screen}: looked at three times or more at every size`, few.length === 0, few.map((s) => `${s}: ${looks[s] ?? 0}`).join("; "))
+    await w.read("void (globalThis.clashes = {}, globalThis.looks = {})")
   }
   // Titles, lines and what is new come by chance: each card is looked at with the longest it can say.
   const longest = () => w.test("T.longest()")
@@ -135,7 +152,6 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.rest(2500)
   await pilot(w, null)
   await w.test("T.say()")
-  await w.sweep("thirty-six doors")
   await clear("thirty-six doors")
   // The same two doors a second time: nothing is lost yet, and a petal trembles over the door.
   await w.test("T.hill(12)")
@@ -156,13 +172,11 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.test("T.friend('nibble', 'large')")
   await w.rest(700)
   await w.test("T.say()")
-  await w.sweep("with a friend")
   await clear("with a friend")
   await pilot(w, "perfect")
   await carded(w, "match")
   await pilot(w, null)
   await w.rest(500)
-  await w.sweep("match over")
   await clear("match over")
 
   // A match that ends with a parcel due, with the friend whose name is longest.
@@ -176,14 +190,12 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await pilot(w, null)
   await w.see(".card.match .offer")
   await w.rest(900)
-  await w.sweep("match over, parcel")
   await clear("match over, parcel")
 
   // The walk, until the lanterns are out; lit again by a right answer; out for good.
   await w.test("T.walk()")
   await playing(w)
   await w.test("T.say()")
-  await w.sweep("the walk")
   await clear("the walk")
   await pilot(w, "young")
   await carded(w, "dark-card")
