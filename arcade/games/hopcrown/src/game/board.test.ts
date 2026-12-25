@@ -80,6 +80,20 @@ test("the lamp has picked a frog up: a tap on it is the child taking it, and wha
   assert.deepEqual(steps(p.made[0]), [12, m.path[0]])
 })
 
+test("a frog the lamp picked up is put down by a second tap, as any other is, and picked up again by a third", () => {
+  const p = pond(START, LITTLE)
+  p.view.hint(movesFor(LITTLE, p.board, 1).find((x) => x.from === 12) as Move)
+  p.tap(12)
+  assert.equal(p.view.holding, true)
+  p.tap(12)
+  assert.equal(p.view.holding, false)
+  assert.ok(p.view.lit, "the hint was paid for, and stays")
+  p.tap(12)
+  assert.equal(p.view.holding, true)
+  p.tap(12)
+  assert.equal(p.view.holding, false)
+})
+
 test("a second tap on a picked frog puts it down, and a drag let go over water keeps it", () => {
   const p = pond(START, LITTLE)
   p.tap(12)
