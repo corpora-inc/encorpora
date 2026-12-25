@@ -279,10 +279,10 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
   /**
    * A round that ends in its grace ends play, and the host says so a moment
    * later. A game that deals the next round in that moment is not at fault:
-   * the deal is kept here ("dealt"), and goes to the host only if time was
-   * added after all. `null`: no round has ended in a grace.
+   * what it says of rounds is held here, in order, and goes to the host only if
+   * time was added after all. `null`: no round has ended in a grace.
    */
-  let lastRound: "ended" | "dealt" | null = null
+  let held: { readonly method: "round.begin" | "round.end"; readonly params: Record<string, unknown> }[] | null = null
 
   // ─── Audio ─────────────────────────────────────────────────────────────────
 
@@ -331,10 +331,10 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
         clock = message.data
         // Time was added after all: the round dealt meanwhile is a round. (With
         // none left, the grace is over because play is.)
-        if (!clock.grace && clock.remaining !== 0 && lastRound !== null) {
-          const dealt = lastRound === "dealt"
-          lastRound = null
-          if (dealt) send("round.begin", {})
+        if (!clock.grace && clock.remaining !== 0 && held !== null) {
+          const said = held
+          held = null
+          for (const { method, params } of said) send(method, params)
         }
         fire("clock", clock)
         return
@@ -538,17 +538,18 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
 
     round: {
       begin() {
-        if (lastRound !== null && !over) lastRound = "dealt"
+        if (held !== null && !over) held.push({ method: "round.begin", params: {} })
         else send("round.begin", {})
       },
       end(score) {
-        // The end of a deal the host never heard of.
-        if (lastRound === "dealt") {
-          lastRound = "ended"
+        const params = score === undefined ? {} : { score }
+        // After time-up, only the end of a deal the host never heard of is held.
+        if (held !== null && (!over || held.at(-1)?.method === "round.begin")) {
+          held.push({ method: "round.end", params })
           return
         }
-        if (clock.grace) lastRound = "ended"
-        send("round.end", score === undefined ? {} : { score })
+        if (clock.grace) held = []
+        send("round.end", params)
       },
     },
 

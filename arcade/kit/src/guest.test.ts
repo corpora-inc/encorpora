@@ -498,3 +498,23 @@ test("time given just as the last round ends: the next round, already dealt, is 
   assert.equal(session.state().round.begun, 2)
   assert.deepEqual(errors.mock.calls.map((call) => String(call.arguments[0])).filter((said) => said.startsWith("[arcade]")), [])
 })
+
+test("time given as the last round ends: a whole round played before the word of it arrives keeps its score", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "Date"] })
+  for (const time of [60, null]) {
+    const { arcade, session } = await framed(t, { remaining: 2, graceSeconds: 20 })
+    arcade.round.begin()
+    await settled()
+    for (let i = 0; i < 12; i++) t.mock.timers.tick(250)
+    await settled()
+    assert.equal(arcade.clock.grace, true)
+    session.setRemaining(time)
+    arcade.round.end(5)
+    arcade.round.begin()
+    arcade.round.end(9)
+    arcade.round.begin()
+    await settled()
+    const { round } = session.state()
+    assert.deepEqual([round.begun, round.ended, round.lastScore, round.open], [3, 2, 9, true])
+  }
+})
