@@ -319,6 +319,17 @@ export const DEVICE_FAULTS: DeviceFault[] = [
  *  on a product's real screen. */
 export const SOUND: Fault[] = [
   {
+    name: "bar-beside",
+    says: "The composer stands in a column of its own beside the notes, down to the bottom edge: it is no narrower than it should be.",
+    js: `const row = document.createElement("div"), notes = document.getElementById("notes"), say = document.getElementById("say");
+      row.style.cssText = "flex:1;min-height:0;display:flex";
+      notes.style.width = "50%";
+      say.style.cssText = "width:50%";
+      notes.before(row);
+      row.append(notes, say);`,
+    fails: [],
+  },
+  {
     name: "a-list-beside",
     says: "A list of pages stands beside the notes: the notes scroll up to it, and that is the edge of their pane.",
     js: `const row = document.createElement("div"), list = document.createElement("aside"), notes = document.getElementById("notes");

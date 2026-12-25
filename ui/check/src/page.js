@@ -262,7 +262,8 @@
           else if (b.left >= r.right - 1) right = Math.min(right, b.left);
         }
       tell(el, left, right, "its pane: the scrollbar stands inside, and the margin beside it does not scroll");
-      for (const bar of barParts(extra)) if (!el.contains(bar) && (el.closest('[data-ui~="fit-col"]') || el.parentElement).contains(bar)) tell(bar, r.left, r.right, "what scrolls above it");
+      // Under it, not beside it: a phone on its side may have its bar in a column of its own.
+      for (const bar of barParts(extra)) if (bar.getBoundingClientRect().top >= r.bottom - 2 && !el.contains(bar) && (el.closest('[data-ui~="fit-col"]') || el.parentElement).contains(bar)) tell(bar, r.left, r.right, "what scrolls above it");
     }
     return out;
   }
