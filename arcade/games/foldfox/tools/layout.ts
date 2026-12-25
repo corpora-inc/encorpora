@@ -417,7 +417,7 @@ async function main(): Promise<void> {
     await sweep("run, paused")
     // Late in the longest run there is: six digits, and four of stars.
     await game().evaluate(() => {
-      for (const [where, text] of [[".score-num", "155,000"], [".mult", "×31"], [".stars-num", "1,250"]] as const) (document.querySelector(where) as HTMLElement).textContent = text
+      for (const [where, text] of [[".way-num", "5,000"], [".way-of", "/6,000 m"], [".score-num", "155,000"], [".mult", "×31"], [".stars-num", "1,250"]] as const) (document.querySelector(where) as HTMLElement).textContent = text
     })
     await sweep("run, long score")
     await host$("resume()")
