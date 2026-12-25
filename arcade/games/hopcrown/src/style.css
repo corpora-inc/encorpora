@@ -1655,6 +1655,17 @@ button:disabled {
 .wide.short .toast.beside .picture {
   display: none;
 }
+/* The smallest phones: a smaller picture, and the room is the words'. */
+@media (orientation: portrait) and (max-height: 640px) {
+  .toast.beside {
+    padding: 5px 8px;
+    gap: 7px;
+    font-size: 15px;
+  }
+  .toast.beside .picture {
+    --s: 30px;
+  }
+}
 @media (min-width: 700px) and (min-height: 700px) {
   .toast.beside {
     font-size: 20px;
