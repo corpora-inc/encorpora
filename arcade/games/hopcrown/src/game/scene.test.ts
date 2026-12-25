@@ -6,7 +6,9 @@ import { Match } from "../core/match.ts"
 import { AMERICAN, type Board, readBoard, type Rules } from "../core/rules.ts"
 import { ITEMS } from "../wardrobe.ts"
 import { type Facts, type Scene, type State, stateOf, tensionOf } from "./scene.ts"
-import { type Band, Sound } from "./sound.ts"
+import { centsFromRatio, stepCents } from "../../../../parts/music/tuning.ts"
+import { SCORE } from "../../../../parts/music/scores/hopcrown.ts"
+import { type Band, keyOf, Sound } from "./sound.ts"
 
 const at = (text: string, rules: Rules = AMERICAN) => new Match(rules, 1, readBoard(text, text.length) as Board)
 const facts = (more: Partial<Facts>): Facts => ({ screen: "play", asking: false, match: null, puzzle: false, thinking: false, forced: false, moment: null, ...more })
@@ -116,4 +118,58 @@ test("the rival's hops have a voice of their own, and every action is in the sco
     act()
     assert.equal(said.length, 1, name)
   }
+})
+
+test("every croak and every rival's voice is a note of what is playing: on each pond, in its own key and scale, and after a win or a loss", () => {
+  const { sound } = listener()
+  const sung: number[] = []
+  sound.onSung = (from, to) => sung.push(from, to)
+  // Heard where there is a desk to sing into: here one that goes nowhere.
+  const param = () => new Proxy({ value: 0 }, { get: () => () => param() })
+  const node = (): unknown => new Proxy({}, { get: (_t, k) => (k === "connect" ? () => node() : k === "disconnect" || k === "start" || k === "stop" ? () => {} : param()), set: () => true })
+  const ctx = { currentTime: 0, createOscillator: node, createGain: node, createBiquadFilter: node }
+  ;(sound as unknown as { band: { desk: () => unknown } }).band.desk = () => ({ ctx, effects: node(), room: node() })
+  const all = () => {
+    for (let i = 0; i < 12; i++) {
+      sound.pick(1)
+      sound.pick(-1)
+      sound.call()
+      sound.dry()
+      sound.no()
+      sound.stuck(-1)
+      sound.chorus(5)
+      sound.crown(1)
+      sound.grand(4)
+      for (const id of ["dabble", "dozer", "zizz", "nibble", "mossback", "tumble", "duskwing", "moonfin"] as const) sound.speak(id)
+    }
+  }
+  const inKey = (state: keyof typeof SCORE.states) => {
+    const s = SCORE.states[state] as { scale?: typeof SCORE.scale; shift?: number }
+    const scale = s.scale ?? SCORE.scale
+    const steps = Array.from({ length: 5 }, (_, i) => stepCents(scale, i))
+    assert.ok(sung.length > 500)
+    for (const hz of sung) {
+      const cents = (((centsFromRatio(hz, SCORE.tonic) - (s.shift ?? 0)) % 1200) + 1200) % 1200
+      assert.ok(steps.some((x) => Math.min(Math.abs(cents - x), 1200 - Math.abs(cents - x)) < 1), `${state}: ${Math.round(hz)} Hz is ${Math.round(cents)} cents over its home`)
+    }
+    sung.length = 0
+  }
+  const homes = new Set<number>()
+  for (const pond of ITEMS.filter((i) => i.shelf === "ponds").map((i) => i.id)) {
+    sound.scene(scene("calm", { pond }), 0.02)
+    all()
+    inKey(pond as keyof typeof SCORE.states)
+    homes.add(Math.round(keyOf(pond).home))
+  }
+  assert.ok(homes.size >= 6, "the home note moves from pond to pond")
+  sound.lose()
+  sound.scene(scene("loss"), 0.02)
+  sung.length = 0
+  all()
+  inKey("loss")
+  sound.win()
+  sound.scene(scene("win"), 0.02)
+  sung.length = 0
+  all()
+  inKey("win")
 })

@@ -174,6 +174,15 @@ try {
   await page.touchscreen.tap(195, 420)
   await until("hopcrownTest.state().screen === 'play'")
   assert.equal(times(await log(), '"round.begin"') > 0, true)
+  // The first game's hand and the lamp do not point at two moves at once.
+  await until("hopcrownTest.hand()")
+  await game().click(".hint-btn", { force: true })
+  await until("hopcrownTest.lit() !== null")
+  for (let i = 0; i < 12; i++) {
+    await page.waitForTimeout(250)
+    assert.equal(await inGame("hopcrownTest.hand()"), false, "the hand waits while the lamp shows a move")
+  }
+  said("the hand waits while the lamp shows a move")
   await inGame("hopcrownTest.quick = true")
   await playGame("tap")
   await game().waitForSelector(".result .card")

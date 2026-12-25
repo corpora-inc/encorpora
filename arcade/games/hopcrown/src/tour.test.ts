@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { BOTS, type BotId, botRank } from "./core/bots.ts"
 import { KINDS, type KindId } from "./core/kinds.ts"
 import { beaten, emptySave, markStep, readStep, type SaveData } from "./save.ts"
-import { nextUp, TRIES } from "./tour.ts"
+import { comfort, DRY, nextUp, TRIES } from "./tour.ts"
 
 const played = (s: SaveData, kind: KindId, bot: BotId, how: "w" | "l" | "d") => {
   const first = !beaten(s, bot)
@@ -88,4 +88,22 @@ test("a pond that opens is where Play goes next, with somebody the child can bea
 test("the way back is read from the save, and nonsense in it is dropped", () => {
   assert.deepEqual(readStep("classic:zizz:wf"), { kind: "classic", bot: "zizz", how: "w", first: true })
   for (const bad of ["", "classic", "lava:zizz:w", "classic:bob:w", "classic:zizz:x"]) assert.equal(readStep(bad), null)
+})
+
+test("after three games without a win the duckling is next, on a pond where he has been beaten, and he eases a step for each", () => {
+  const s = emptySave()
+  s.fl = { "little:dabble": 1, "classic:dabble": 1, "classic:zizz": 1, "topsy:dabble": 1 }
+  s.been = ["little", "classic", "dash", "leaps", "topsy"]
+  s.wins = 11
+  s.games = 20
+  s.trail = ["classic:zizz:l", "little:dozer:l", "classic:nibble:d", "little:dabble:w"]
+  assert.equal(DRY, 3)
+  const n = nextUp(s)
+  assert.equal(n.bot.id, "dabble")
+  assert.equal(n.kind.id, "little", "the pond longest away of the two where frogs are kept")
+  assert.equal(comfort(s, n.bot), 3)
+  assert.equal(comfort(s, BOTS[2] as never), 3, "whoever has been beaten before")
+  assert.equal(comfort(s, BOTS[3] as never), 0, "and nobody else")
+  s.trail = ["classic:zizz:w", ...s.trail]
+  assert.equal(comfort(s, n.bot), 0)
 })

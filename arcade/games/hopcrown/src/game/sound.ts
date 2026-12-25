@@ -11,6 +11,7 @@
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
 import { SCORE } from "../../../../parts/music/scores/hopcrown.ts"
+import { centsToRatio, type Scale, stepCents } from "../../../../parts/music/tuning.ts"
 import type { BotId } from "../core/bots.ts"
 import { type Act, type Cue, QUIET_SCENE, type Scene } from "./scene.ts"
 
@@ -23,10 +24,26 @@ export type Band = Pick<Music<StateName, CueName, SoundName>, "to" | "set" | "cu
 
 /** A little either side of 1, so nothing sounds the same three times running. */
 const near = (by: number) => 1 + (Math.random() - 0.5) * 2 * by
-/** The score's home note, and the five of its scale above it: a croak on one of these is in key. */
-const HOME = 95.3
-const STEPS = [1, 9 / 8, 81 / 64, 3 / 2, 27 / 16]
-const croakAt = (n: number) => HOME * 2 ** Math.floor(n / 5) * (STEPS[((n % 5) + 5) % 5] as number)
+type Key = { readonly home: number; readonly scale: Scale }
+/** What each state of the score is played in: its home note, an octave under the score's own, and the scale over it. A croak or a voice on one of its steps is in key. */
+export function keyOf(state: string): Key {
+  const s = (SCORE.states as Record<string, { scale?: Scale; shift?: number }>)[state]
+  return { home: (SCORE.tonic / 2) * centsToRatio(s?.shift ?? 0), scale: s?.scale ?? SCORE.scale }
+}
+export const noteAt = (key: Key, step: number): number => key.home * centsToRatio(stepCents(key.scale, step))
+/** The step of the scale nearest a pitch. */
+export function stepNear(key: Key, hz: number): number {
+  let best = 0
+  let near = Number.POSITIVE_INFINITY
+  for (let n = -5; n <= 24; n++) {
+    const off = Math.abs(Math.log2(noteAt(key, n) / hz))
+    if (off < near) {
+      near = off
+      best = n
+    }
+  }
+  return best
+}
 
 /** Each rival's voice: pitch, wobble, and how many notes it says. */
 const VOICES: Record<BotId, { pitch: number; type: OscillatorType; slide: number; notes: number; gap: number; tone: number }> = {
@@ -135,8 +152,28 @@ export class Sound {
     }
   }
 
+  /** Told of every note the game sings itself, before it is sung: the pitch it begins on and the one it ends on. */
+  onSung: (from: number, to: number) => void = () => {}
+
+  /** What is sounding now is played in this. */
+  private get key(): Key {
+    return keyOf(this.at || "title")
+  }
+
+  /** A croak near this pitch, in the key of what is playing: from one step of the scale up to the next. */
+  private croak(hz: number, when: number, level: number, long = 0.12): void {
+    const key = this.key
+    this.sung(stepNear(key, hz) + Math.floor(Math.random() * 3) - 1, when, level, long)
+  }
+
+  private sung(step: number, when: number, level: number, long = 0.12): void {
+    const key = this.key
+    this.onSung(noteAt(key, step), noteAt(key, step + 1))
+    this.ribbit(noteAt(key, step), noteAt(key, step + 1), when, level, long)
+  }
+
   /** A croak: a buzz through a throat that opens and shuts. */
-  private ribbit(pitch: number, when: number, level: number, long = 0.12): void {
+  private ribbit(pitch: number, to: number, when: number, level: number, long: number): void {
     const place = this.place()
     if (!place) return
     const { ctx, out } = place
@@ -144,7 +181,8 @@ export class Sound {
     const o = ctx.createOscillator()
     o.type = "sawtooth"
     o.frequency.setValueAtTime(pitch, t)
-    o.frequency.linearRampToValueAtTime(pitch * 1.35, t + long)
+    // It gets there early and stays: the ear hears where it lands.
+    o.frequency.linearRampToValueAtTime(to, t + long * 0.45)
     const purr = ctx.createOscillator()
     purr.type = "square"
     purr.frequency.value = 34 + pitch * 0.05
@@ -178,9 +216,9 @@ export class Sound {
   private croaks(n: number, when = 0): void {
     const from = Math.floor(Math.random() * 3)
     for (let i = 0; i < n; i++) {
-      const f = croakAt(((i * 2 + from) % 7) + 2)
-      this.ribbit(f, when + i * 0.17 + Math.random() * 0.03, 0.12 * near(0.15), 0.07)
-      this.ribbit(f * 1.25, when + i * 0.17 + 0.095, 0.12 * near(0.15), 0.1)
+      const step = ((i * 2 + from) % 7) + 2
+      this.sung(step, when + i * 0.17 + Math.random() * 0.03, 0.12 * near(0.15), 0.07)
+      this.sung(step + 1, when + i * 0.17 + 0.095, 0.12 * near(0.15), 0.1)
     }
   }
 
@@ -191,13 +229,18 @@ export class Sound {
     if (!place) return
     const { ctx, out } = place
     const v = VOICES[bot]
+    const key = this.key
     for (let i = 0; i < v.notes; i++) {
       const t = ctx.currentTime + i * v.gap + Math.random() * 0.02
-      const f = v.pitch * (1 + (Math.random() - 0.4) * 0.3)
+      // Each note on a step of the scale near its voice, sliding to the step its manner takes it to.
+      const step = stepNear(key, v.pitch) + Math.floor(Math.random() * 4) - 1
+      const f = noteAt(key, step)
+      const to = noteAt(key, stepNear(key, f * v.slide) === step ? step + Math.sign(v.slide - 1) : stepNear(key, f * v.slide))
+      this.onSung(f, to)
       const o = ctx.createOscillator()
       o.type = v.type
       o.frequency.setValueAtTime(f, t)
-      o.frequency.exponentialRampToValueAtTime(f * v.slide, t + v.gap * 0.85)
+      o.frequency.exponentialRampToValueAtTime(to, t + v.gap * 0.6)
       const mouth = ctx.createBiquadFilter()
       mouth.type = "lowpass"
       mouth.Q.value = 4
@@ -223,7 +266,7 @@ export class Sound {
   /** A frog comes up into the hand. */
   pick(side: 1 | -1): void {
     if (side === 1) this.cue("pick", 0.3)
-    this.ribbit((side === 1 ? 210 : 104) * near(0.09), 0.01, 0.07, 0.05)
+    this.croak(side === 1 ? 210 : 104, 0.01, 0.07, 0.05)
   }
 
   down(): void {
@@ -233,7 +276,7 @@ export class Sound {
   /** A hop must be taken: two knocks, a string that asks, and a croak from whoever can. */
   call(): void {
     this.cue("call", 0.6, 2)
-    this.ribbit(215 * near(0.1), 0.3, 0.08, 0.07)
+    this.croak(215, 0.3, 0.08, 0.07)
   }
 
   /** Taking off: higher with each hop of a turn. */
@@ -258,7 +301,7 @@ export class Sound {
   /** Climbing onto the log to dry. */
   dry(): void {
     this.cue("dry", 0.3, Math.floor(Math.random() * 3))
-    this.ribbit(260 * near(0.12), 0.05, 0.025, 0.05)
+    this.croak(260, 0.05, 0.025, 0.05)
   }
 
   crown(side: 1 | -1): void {
@@ -279,19 +322,19 @@ export class Sound {
 
   no(): void {
     this.cue("no", 0.5)
-    this.ribbit(150 * near(0.08), 0, 0.09, 0.06)
+    this.croak(150, 0, 0.09, 0.06)
   }
 
   /** No pad left to go to: a small, puzzled croak that goes nowhere. */
   stuck(side: 1 | -1): void {
     this.cue("stuck", 0.6, 0, side)
-    for (const [i, p] of [170, 150, 160].entries()) this.ribbit(p * near(0.05) * (side === 1 ? 1 : 0.8), i * 0.22, 0.08, 0.08)
+    for (const [i, p] of [170, 150, 160].entries()) this.croak(p * (side === 1 ? 1 : 0.8), i * 0.22, 0.08, 0.08)
   }
 
   tie(): void {
     this.cue("tie", 0.6, 2, 0)
-    this.ribbit(croakAt(5), 0.6, 0.1, 0.1)
-    this.ribbit(croakAt(0), 0.8, 0.1, 0.1)
+    this.sung(5, 0.6, 0.1, 0.1)
+    this.sung(0, 0.8, 0.1, 0.1)
   }
 
   plip(): void {

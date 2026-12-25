@@ -12,7 +12,7 @@ import { BOOK } from "../core/book.ts"
 import { BOTS, type Bot, type BotId, botOf, botRank, Thought } from "../core/bots.ts"
 import { FEATS } from "../core/feats.ts"
 import { KINDS, type Kind, type KindId, kindOf, rulesOf } from "../core/kinds.ts"
-import { AWAY, DREW, HOPS, isClose, LOST, type Moment, SOLVED, SOLVED_ALONE, Talk, WON } from "../core/lines.ts"
+import { AWAY, DREW, HOPS, factsOf, LOST, type Moment, NOTICES, SOLVED, SOLVED_ALONE, Talk, WON } from "../core/lines.ts"
 import { reasonOf, reasonsFor } from "../core/endings.ts"
 import { Match, QUIET_SAID } from "../core/match.ts"
 import { childPlayer } from "../core/players.ts"
@@ -20,7 +20,7 @@ import { CHAPTER_SIZE, CHAPTERS, type Daily, dailyFinder, type Puzzle, PuzzlePla
 import { AMERICAN, type Board, crowns, type Move, movesFor, play, readBoard, type Side } from "../core/rules.ts"
 import { Rng } from "../core/rng.ts"
 import { Search } from "../core/search.ts"
-import { hintReady, hintSearch, hintsLeft, Lamp, shownOf, spendHint } from "../core/hints.ts"
+import { hintFor, type HintThought, hintReady, hintsLeft, Lamp, spendHint } from "../core/hints.ts"
 import { type Bend, bendAt } from "../core/upstream.ts"
 import { flowerKey, flowers, flowersOf, kindOpen, leftAt, type Resume, resumeKey, today } from "../save.ts"
 import { type Earn, firstWay, type Item, itemKey, ITEMS, openRivals, progress, SHELVES, type Shelf } from "../wardrobe.ts"
@@ -97,7 +97,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   let lamp = new Lamp()
   let thought: Thought | null = null
   let thoughtFor = 0
-  let hinting: Search | null = null
+  let hinting: HintThought | null = null
   let daily: Daily | null = null
   let sheetOpen = false
   let ending = false
@@ -343,7 +343,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     talking = Math.min(1.5, 0.35 + text.length * 0.035)
     if (voice) sound.speak(captainId())
   }
-  const says = (m: Moment) => speak(talk.say(captainId(), m))
+  /** A line about what has just been: only what is so on the pond now. */
+  const says = (m: Moment) => speak(m === "hello" ? talk.hello(captainId(), seam.save.games, match ? factsOf(match) : undefined) : talk.say(captainId(), m, match ? factsOf(match) : undefined))
 
   const updateFace = (dt: number) => {
     faceT += dt
@@ -418,7 +419,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     const wide = root.classList.contains("wide")
     // Its place in the layout, not where its entrance has got to.
     const left = el.offsetLeft
-    const top = el.offsetTop - 52
+    const top = el.offsetTop - (screenEl.querySelector<HTMLElement>(".card-face")?.offsetTop ?? -52) * -1
     const { board: b, cell } = layout
     const box = { x: b.x - cell * 0.2, y: b.y - cell * 0.42, w: b.w + cell * 0.4, h: b.h + cell * 0.64 }
     const room = wide ? { x: i.left + 6, y: i.top + 4, w: left - i.left - 18, h: height - i.top - i.bottom - 8 } : { x: i.left + 4, y: i.top + 4, w: width - i.left - i.right - 8, h: top - i.top - 8 }
@@ -538,7 +539,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     lineEl.textContent = ""
     says("hello")
     feel(fresh ? "happy" : "calm", 0.9)
-    if (c.mode === "up" && fresh && seam.friendsAt(c.bend.n) > 0) say(c.bend.twist === "dash" ? "First crown wins. Fewer toads this time!" : "A crowned friend comes along!", 3.4, c.bend.twist === "dash" ? "dash" : "crown")
+    if (c.mode === "up" && fresh && seam.friendsAt(c.bend.n) > 0) say(c.bend.twist === "dash" ? NOTICES.fewer : NOTICES.friend, 3.4, c.bend.twist === "dash" ? "dash" : "crown")
     else if (c.mode === "up" && c.bend.twist !== "plain") say(c.bend.text, 3.4, TWIST_PICTURE[c.bend.twist] ?? null)
     else if (c.mode === "match" && c.kind.id !== "little" && c.kind.id !== "classic") say(c.kind.rule, 3.4, c.kind.id)
     if (c.mode === "match") seam.choose({ last: { kind: c.kind.id, bot: c.bot.id } })
@@ -689,8 +690,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     view.give(moves)
     refreshTools()
     if (match && !match.over && match.turn === 1) {
-      if (match.seenBefore === 2) say("Same pond again! Once more is a tie.", 3, "repeat")
-      else if (match.quiet === QUIET_SAID || match.quiet === QUIET_SAID + 1) say("Only crowns are moving. Soon it is a tie.", 3, "quiet")
+      if (match.seenBefore === 2) say(NOTICES.repeat, 3, "repeat")
+      else if (match.quiet === QUIET_SAID || match.quiet === QUIET_SAID + 1) say(NOTICES.quiet, 3, "quiet")
     }
   }
 
@@ -874,7 +875,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       // Said a few times, then left to the wiggle.
       if (must && hop && blockedSaid < 4) {
         blockedSaid += 1
-        say("A hop must be taken!", 2)
+        say(NOTICES.must, 2)
       }
     } else if (what === "rival" && moodFor <= 0) feel("wow", 0.5)
   }
@@ -890,6 +891,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   /** The first game: a hand shows a good move whenever the child waits. Later, only a long wait makes a frog wave. */
   const teachLater = (dt: number) => {
     if (screen !== "play" || sheetOpen || view.busy || view.moves.length === 0 || ending) return
+    // The lamp is showing something: the hand does not point elsewhere.
+    if (view.lit || hinting) return
     idle += dt
     const novice = !seam.seen(SEEN_TAUGHT) && match !== null
     if (!taught && novice && idle > (match && match.log.length < 2 ? 0.7 : 2.4)) {
@@ -943,20 +946,24 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       refreshTools()
       return
     }
-    hinting = hintSearch(match)
+    hinting = hintFor(match, dice)
+    refreshTools()
   }
   /** The rival here has been winning, and eases: the lamp has more in it too. */
   const losing = () => ease() > 0
   const ease = (): number => (current?.mode === "match" ? seam.easeOf(current.bot) : current?.mode === "up" ? seam.easeOfBend(current.bend.n) : 0)
   const thinkHint = () => {
     if (!hinting || !match) return
-    const until = performance.now() + SLICE
-    let done = hinting.done
+    // Nobody else is thinking now, so it may take more of the frame.
+    const until = performance.now() + SLICE * 3
+    let done = false
     while (!done && performance.now() < until) done = hinting.step(400)
     if (!done) return
-    const shown = shownOf(hinting.roots, dice)
+    const { shown } = hinting
     hinting = null
-    if (!shown || view.moves.length === 0 || !spendHint(match, losing())) return
+    refreshTools()
+    // The only move there is costs nothing.
+    if (!shown || view.moves.length === 0 || (!shown.free && !spendHint(match, losing()))) return
     if (shown.pad) view.hint(shown.move)
     else view.point(shown.move.from)
     sound.hint()
@@ -1009,6 +1016,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     undoBtn.disabled = !live || (view.forked ? false : match ? !match.canTakeBack : puzzle ? puzzle.left === puzzle.puzzle.n : true)
     const left = match ? hintsLeft(match, losing()) : 0
     hintBtn.disabled = !live || (match !== null && !hintReady(match, losing()))
+    hintBtn.classList.toggle("thinking", hinting !== null)
     hintLeft.textContent = match ? String(left) : ""
     hintBtn.setAttribute("aria-label", match ? `Hint, ${left} left` : "Hint")
     shakeBtn.classList.toggle("off", !(match?.canShake && live))
@@ -1127,7 +1135,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     seam.releaseRound()
     if (puzzle && current.mode === "puzzle") {
       // "You saw it!" only of what the lamp did not show.
-      card = { words: lamp.told ? talk.deal("solved with the lamp", SOLVED) : talk.deal("solved", [...SOLVED, ...SOLVED_ALONE]), line: talk.say(KEEPER, "wow"), why: null, haul, answer: null }
+      card = { words: lamp.used ? talk.deal("solved with the lamp", SOLVED) : talk.deal("solved", [...SOLVED, ...SOLVED_ALONE]), line: talk.say(KEEPER, "wow"), why: null, haul, answer: null }
       view.sing(1)
       feel("happy", 9)
       sound.win()
@@ -1136,7 +1144,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       const goal = match.rules.goal
       const bot = current.mode === "match" ? current.bot : current.mode === "up" ? current.bend.bot : null
       const why = { text: talk.deal(`why ${match.over.why} ${goal} ${w}`, reasonsFor(match.over, goal)).replace("@", bot?.name ?? ""), picture: reasonOf(match.over, goal), lost: w === -1 }
-      card = { why, words: w === 1 ? talk.deal("won", WON) : w === -1 ? talk.deal("lost", LOST) : talk.deal("drew", DREW), line: w === -1 && isClose(match) ? talk.close(captainId()) : talk.say(captainId(), w === 1 ? "lost" : w === -1 ? "won" : "draw"), haul, answer: null }
+      card = { why, words: w === 1 ? talk.deal("won", WON) : w === -1 ? talk.deal("lost", LOST) : talk.deal("drew", DREW), line: talk.say(captainId(), w === 1 ? "lost" : w === -1 ? "won" : "draw", factsOf(match)), haul, answer: null }
       spoken.textContent = why.text
       const sing = () => {
         view.sing(w)
@@ -1257,6 +1265,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     screenEl.className = `screen ${next}`
     screenEl.replaceChildren(...children.filter((c): c is HTMLElement => c !== null))
     hud.hidden = next !== "play"
+    // What was said of the pond stays with it.
+    if (next !== "play") toast.classList.remove("on")
     // The pond comes back whole behind the last card; behind an answer it stays where it was.
     if (next === "end") {
       shot = FULL
@@ -1753,7 +1763,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
 
   /** What is new, from the list the save keeps: a pond or a rival that has come first. Told once a card has it on. */
   const NEW = (told: readonly string[], answer: OfferAnswer | null) => {
-    const tag = (label: string, name: string, art: HTMLElement, cls = "") => h("span", { class: `new ${cls}`, label: `${label}: ${name}` }, art, h("span", { text: name }))
+    const tag = (label: string, name: string, art: HTMLElement, cls = "") => h("span", { class: `new ${cls}`, label: `${label}: ${name}` }, art, h("span", { class: "new-words" }, cls === "opened" ? h("span", { class: "new-what", text: label }) : null, h("span", { text: name })))
     const look = (i: Item) => tag("New", i.name, icon(44, (c, s) => paintItem(c, i, s / 2, s / 2, s * 0.42), "new-art"))
     const list = told.map((key) => {
       const [what, ...rest] = key.split(":")
@@ -1869,11 +1879,26 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   // ─── A word over everything ────────────────────────────────────────────────
 
   let toastFor = 0
-  /** Over the middle of the pond, wherever a turned frame puts it. */
+  /**
+   * In play a notice never lies over the pond, where a frog may be: upright it is where the
+   * rival speaks, and on a wide frame on the child's own bank. Elsewhere, over the middle.
+   */
   function placeToast(): void {
-    const b = layout.board
-    toast.style.left = `${b.x + b.w / 2}px`
-    toast.style.top = `${b.y + b.h / 2}px`
+    const beside = screen === "play"
+    toast.classList.toggle("beside", beside)
+    for (const p of ["left", "top", "width", "height"] as const) toast.style[p] = ""
+    if (beside && !layout.wide) place(toast, layout.bubble)
+    else if (beside) {
+      const t = layout.mineTray
+      const w = Math.min(t.w, 300)
+      toast.style.left = `${t.x + (t.w - w) / 2}px`
+      toast.style.top = `${t.y + t.h + 6}px`
+      toast.style.width = `${w}px`
+    } else {
+      const b = layout.board
+      toast.style.left = `${b.x + b.w / 2}px`
+      toast.style.top = `${b.y + b.h / 2}px`
+    }
   }
   const say = (text: string, seconds = 2.6, picture: Picture | null = null) => {
     toast.replaceChildren(...(picture ? [pictureOf(picture, 44)] : []), h("span", { text }))
@@ -1989,7 +2014,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
 
   // The checks' pilot (tools/layout.ts, tools/tour.ts): plays for a script, as a careful or a careless child, or loses on purpose.
   type Pilot = "careful" | "careless" | "lose" | null
-  type Test = { pilot?: Pilot; quick?: boolean; relayout?: () => void; state?: () => unknown; run?: (seed: number, bend: number) => void; play?: (kind: KindId, bot: BotId) => void; set?: (board: string, kind: KindId, bot: BotId) => void; feats?: number; heard?: () => string[]; pad?: (i: number) => { x: number; y: number }; moves?: () => readonly Move[] }
+  type Test = { pilot?: Pilot; quick?: boolean; relayout?: () => void; state?: () => unknown; run?: (seed: number, bend: number) => void; play?: (kind: KindId, bot: BotId) => void; set?: (board: string, kind: KindId, bot: BotId) => void; feats?: number; heard?: () => string[]; pad?: (i: number) => { x: number; y: number }; moves?: () => readonly Move[]; pads?: () => number; lit?: () => unknown; hand?: () => boolean; say?: (text: string, picture: Picture | null) => void; pondWide?: () => number }
   const holder = globalThis as { hopcrownTest?: Test }
   const test: Test = holder.hopcrownTest ?? {}
   holder.hopcrownTest = test
@@ -2010,6 +2035,11 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   test.heard = () => heard.splice(0)
   test.pad = (i) => view.padPoint(i)
   test.moves = () => view.moves
+  test.pads = () => (match?.board ?? puzzle?.board ?? []).length
+  test.lit = () => view.lit
+  test.hand = () => view.teaching
+  test.say = (text, picture) => say(text, 60, picture)
+  test.pondWide = () => layout.board.w * camera().s
   if (arcade.settings.pilot) {
     // The host's own check asks the game to play itself: a careless child, who wins some and loses some.
     test.pilot = "careless"
@@ -2149,13 +2179,13 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   })
   arcade.on("warning", (seconds) => {
     // The host's bar shows the time where there is one.
-    if (seconds === 60 && screen === "play" && !arcade.settings.hostClock) say("Nearly time to go!")
+    if (seconds === 60 && screen === "play" && !arcade.settings.hostClock) say(NOTICES.minute)
   })
   let graceSaid = false
   arcade.on("clock", () => {
     if (arcade.clock.grace && !graceSaid && screen === "play") {
       graceSaid = true
-      say("Last hops!", 3)
+      say(NOTICES.last, 3)
     }
   })
   arcade.on("pause", () => {

@@ -48,9 +48,14 @@ for (const child of ["careless", "eager", "thinking"] as const) {
         run = t.won ? 0 : t.bot === tapped[i - 1]?.bot ? run + 1 : 1
         assert.ok(run <= TRIES || t.bot === "dabble", `${at}: ${t.bot} ${run} times, session ${t.session}`)
       }
-      // Won often enough: three games in ten even by one who moves anywhere, and one in any six sessions.
+      // Won often enough: three games in ten even by one who moves anywhere.
       assert.ok(save.wins >= save.games * 0.3, `${at}: ${save.wins} of ${save.games}`)
-      for (let s = 1; s <= CAREER_BEFORE - 5; s++) assert.ok(tapped.some((t) => t.won && t.session >= s && t.session < s + 6), `${at}: no win from ${s}`)
+      // And nobody waits past five games for a win.
+      let dry = 0
+      for (const t of tapped) {
+        dry = t.won ? 0 : dry + 1
+        assert.ok(dry <= 5, `${at}: ${dry} games without a win, session ${t.session}`)
+      }
       // And the turtle, who used to hold a child for sixty sessions, is beaten in the first thirty.
       const turtle = tapped.find((t) => t.bot === "mossback" && t.won)
       assert.ok(turtle && turtle.session <= 35, `${at}: Mossback beaten in ${turtle?.session}`)

@@ -1623,6 +1623,43 @@ button:disabled {
   text-align: left;
   line-height: 1.15;
 }
+/* In play: beside the pond, in a color of its own, over no frog. */
+.toast.beside {
+  box-sizing: border-box;
+  max-width: none;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: var(--go);
+  color: var(--go-ink);
+  font-size: 16px;
+  line-height: 1.12;
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+  box-shadow: 0 4px 12px var(--drop);
+  transform: scale(0.94);
+}
+.toast.beside.on {
+  transform: none;
+}
+.wide .toast.beside {
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+}
+.wide.short .toast.beside {
+  padding: 7px 6px;
+  font-size: 14px;
+}
+.wide.short .toast.beside .picture {
+  display: none;
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  .toast.beside {
+    font-size: 20px;
+  }
+}
 .why {
   display: flex;
   align-items: center;
@@ -1755,7 +1792,7 @@ button:disabled {
 }
 /* The smallest phones: medals without their names, so the pond stays in sight. */
 @media (orientation: portrait) and (max-height: 640px) {
-  .news:has(.new:nth-child(2)) .feat-new > span:last-child {
+  .news:has(.new:nth-child(2)) .feat-new > .new-words {
     display: none;
   }
   .news:has(.new:nth-child(2)) .feat-new {
@@ -1862,7 +1899,7 @@ button:disabled {
 .wide.short .news:has(.new:nth-child(2)) .feat-new {
   padding: 0 2px;
 }
-.wide.short .news:has(.new:nth-child(2)) .feat-new > span:last-child {
+.wide.short .news:has(.new:nth-child(2)) .feat-new > .new-words {
   display: none;
 }
 .new .picture {
@@ -1875,5 +1912,95 @@ button:disabled {
   }
   .tight .bubble .line {
     font-size: 14px;
+  }
+}
+
+/* The lamp looks for a hint: a second or so on a slow phone. */
+.hint-btn.thinking .ic {
+  animation: glimmer 700ms ease-in-out infinite;
+}
+@keyframes glimmer {
+  50% {
+    color: var(--go-edge);
+    transform: scale(1.14);
+  }
+}
+/* A pond or a rival that has opened says so, over its name. */
+.new-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+}
+.new-what {
+  padding: 1px 6px;
+  margin-left: -2px;
+  border-radius: 999px;
+  background: var(--go);
+  color: var(--go-ink);
+  font-weight: 900;
+  font-size: 11px;
+}
+.new.opened {
+  box-shadow: 0 0 0 2px var(--go-edge) inset;
+}
+.wide.short .new.opened {
+  min-height: 32px;
+}
+.wide.short .new-words {
+  line-height: 1.05;
+}
+.wide.short .new-what {
+  padding: 0 5px;
+  font-size: 9.5px;
+}
+/* The smallest phones: a lower card, and the pond over it large enough to see how it ended. */
+@media (orientation: portrait) and (max-height: 640px) {
+  .result .card {
+    margin-top: 30px;
+    padding: 28px 10px 8px;
+    gap: 5px;
+  }
+  .result .card-face {
+    top: -36px;
+    left: calc(50% - 32px);
+  }
+  .result .card-face .portrait {
+    --s: 64px;
+  }
+  .result .why .picture {
+    --s: 34px;
+  }
+  .result .flowers.big .ic {
+    --s: 30px;
+  }
+  .result .flowers.big {
+    gap: 44px;
+  }
+  .result .wants {
+    margin-top: -5px;
+    font-size: 12px;
+  }
+  .result .news {
+    gap: 4px;
+  }
+  .result .new {
+    min-height: 34px;
+    padding: 0 9px 0 3px;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+  .result .new :is(.new-art, .picture) {
+    --s: 30px;
+  }
+  .result .new .medal {
+    width: 28px;
+    height: 28px;
+  }
+  .result .new-what {
+    font-size: 10px;
+  }
+  .result .actions {
+    margin-top: 0;
   }
 }

@@ -13,14 +13,34 @@ export type Stop = { readonly kind: Kind; readonly bot: Bot }
 
 /** Games without a win against one rival before somebody else is next. */
 export const TRIES = 2
+/** Games in a row without a win, against anybody, before Play turns to the gentlest, who then eases too (`comfort`). */
+export const DRY = 3
 /** Games with others between two meetings with a rival not yet beaten. */
 const REST = 2
+
+/** Games in a row, the latest first, that were not won. */
+export function dryFor(save: SaveData): number {
+  const won = save.trail.findIndex((s) => readStep(s)?.how === "w")
+  return won < 0 ? save.trail.length : won
+}
+
+/** After a run without a win, how many steps more somebody who has been beaten before eases: a step for each game of it. */
+export const comfort = (save: SaveData, bot: Bot): number => (dryFor(save) >= DRY && (bot.id === "dabble" || beaten(save, bot.id)) ? dryFor(save) : 0)
 
 export function nextUp(save: SaveData): Stop {
   const stop = (kind: Kind | string, rank: number): Stop => ({ kind: typeof kind === "string" ? (kindOf(kind) as Kind) : kind, bot: BOTS[Math.max(0, rank)] as Bot })
   const trail = save.trail.map(readStep).filter((s): s is Step => s !== null)
   const last = trail[0]
   if (save.games === 0) return stop("little", 0)
+  if (dryFor(save) >= DRY) {
+    // A win is due: the duckling. A pond not seen yet, if one has opened; else one where the child has won
+    // against him, the longest away.
+    const unseen = KINDS.find((k) => kindOpen(save, k.id) && !save.been.includes(k.id) && (k.rules.goal !== "lose" || dryFor(save) > DRY * 2))
+    if (unseen) return stop(unseen, 0)
+    const been = KINDS.filter((k) => k.rules.goal !== "lose" && kindOpen(save, k.id) && (flowersOf(save, k.id, "dabble") & 1) !== 0)
+    const away = (k: Kind) => (trail.findIndex((s) => s.kind === k.id) + trail.length + 1) % (trail.length + 1)
+    return stop(been.sort((a, b) => away(b) - away(a))[0] ?? (save.been.includes("classic") ? "classic" : "little"), 0)
+  }
   /** Games in a row, the latest first, without a win against the one played last. */
   const won = trail.findIndex((s) => s.how === "w" || s.bot !== last?.bot)
   const tries = won < 0 ? trail.length : won

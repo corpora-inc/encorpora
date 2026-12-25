@@ -46,10 +46,27 @@ export const botRank = (id: string): number => BOTS.findIndex((b) => b.id === id
 
 const EVERY = 60_000
 
-/** The most a rival eases, in steps: one for each loss in a row after the first, and one back for each win. */
+/** The most a rival eases, in steps: one or two for each loss (`stepsFor`), the first of them not felt, and one back for each win. */
 export const EASE_MOST = 6
 /** How far the sharpest still looks when it has eased all the way, in moves. */
 const SHORT = 2
+
+/**
+ * How far a rival has come toward its most eased, after each step. The sharp
+ * ones begin slowly: to a child who thinks, one stray move in twelve already
+ * turns a wall into a pushover, so their first steps are small ones. A child
+ * who loses to them by a lot goes up two steps at a time (`stepsFor`).
+ */
+const SLOWLY = [0, 0.3, 0.65, 1.1, 2, 3.8, 6] as const
+export const softened = (bot: Bot, steps: number): number => {
+  const at = Math.min(EASE_MOST, Math.max(0, Math.round(steps)))
+  return sharp(bot) ? (SLOWLY[at] as number) : at
+}
+const sharp = (bot: Bot): boolean => bot.depth > 3
+/** Between them at the end, of the frogs a side began with (five of twelve, three of six), a crown for half a frog more: what a child who moves by eye loses by, and one who looks ahead does not so often. */
+export const HEAVY = 0.4
+/** How many steps a loss counts for. `by`: that share (`Match.lostBy`), or null where frogs left are not what counts. */
+export const stepsFor = (bot: Bot, by: number | null): number => (sharp(bot) && (by === null || by >= HEAVY) ? 2 : 1)
 
 /** A bot's thinking about one move: `step` it between frames, then `choose`. */
 export class Thought {
@@ -59,7 +76,7 @@ export class Thought {
   private readonly slip: number
   private readonly gift: number
 
-  /** `ease` (0 to `EASE_MOST`): a rival who has won a few in a row lets its mind wander a little more. */
+  /** `ease` (0 to `EASE_MOST`, see `softened`): a rival who has won a few in a row lets its mind wander a little more. */
   constructor(bot: Bot, rules: Rules, board: Board, side: Side, past: readonly string[], ease = 0) {
     this.bot = bot
     this.blur = bot.blur + ease * Math.min(8, bot.blur * 0.2)
