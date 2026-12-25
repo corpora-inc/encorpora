@@ -397,6 +397,49 @@ async function expectActive(active: boolean, label: string) {
   }
 }
 
+/** The bar's count loses a digit (from ten hours, from one), and nothing
+ * beside it moves. */
+async function hourPass(page: Page, name: string, hours: 10 | 1) {
+  await reset();
+  const { bank } = (
+    await fixture.pool.query<{ bank: number }>(
+      "SELECT COALESCE(sum(amount),0)::int AS bank FROM amp_reward_ledger WHERE learner_id=$1",
+      [learner],
+    )
+  ).rows[0]!;
+  // A few seconds over, to be seen crossing: the shelf spends the
+  // bank at a quarter of the clock's pace, so its clock shows four times it.
+  const change = (hours * 3600 + 12) / 4 - bank;
+  if (change !== 0)
+    await fixture.pool.query(
+      `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+       VALUES($1,$2,$3,$4,$5,'time-bank-v1',repeat('0',64))`,
+      [
+        randomUUID(),
+        learner,
+        change,
+        change > 0 ? "correct" : "game-time",
+        `fixture:${randomUUID()}`,
+      ],
+    );
+  await toArcade(page);
+  await openMarket(page);
+  const time = page.locator("[data-market-time] [role=timer]");
+  const over = `${hours}:00:`;
+  assert.ok((await time.textContent())?.startsWith(over), `${name}: over`);
+  await page.waitForFunction(
+    (before) =>
+      !document
+        .querySelector("[data-market-time] [role=timer]")
+        ?.textContent?.startsWith(before),
+    over,
+    { timeout: 60_000 },
+  );
+  await settle(page);
+  await steady(page, `${name}: a digit fewer`, 0);
+  await noOverflow(page, `${name}: a digit fewer`);
+}
+
 /** A game opened while a release rolls out (features/games/start.tsx). */
 async function releasePass(page: Page, name: string) {
   const id = "foldfox";
@@ -925,7 +968,22 @@ try {
       console.log(`ok ${name}`);
     }
   // The problem pass: a phone, in each look.
-  if (only !== "release" && widths.some((viewport) => viewport.width === 390))
+  // Each look has its own letters, so the count's width is its own too.
+  if (!only || only === "hour")
+    for (const { look, theme, name: lookName } of lookThemes())
+      for (const hours of [10, 1] as const) {
+        const name = `${widths[0]!.width}-${lookName}-${hours}h`;
+        await wearLook(fixture.repository, fixture.paid.account, learner, look);
+        const { context, page } = await open(name, widths[0]!, theme);
+        await hourPass(page, name, hours);
+        await context.close();
+        console.log(`ok ${name}`);
+      }
+  if (
+    only !== "release" &&
+    only !== "hour" &&
+    widths.some((viewport) => viewport.width === 390)
+  )
     for (const { look, theme, name: lookName } of lookThemes()) {
       const name = `390-${lookName}`;
       await wearLook(fixture.repository, fixture.paid.account, learner, look);
@@ -943,7 +1001,7 @@ try {
       await context.close();
       console.log(`ok ${name} problem`);
     }
-  if (only !== "problem")
+  if (only !== "problem" && only !== "hour")
     for (const viewport of new Set([widths[0]!, widths.at(-1)!])) {
       const name = `${viewport.width}-release`;
       const { context, page } = await open(name, viewport, "light");
