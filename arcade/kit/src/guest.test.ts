@@ -6,7 +6,7 @@ import assert from "node:assert/strict"
 import { mock, test } from "node:test"
 
 import type { Arcade } from "./guest.ts"
-import { connect } from "./guest.ts"
+import { connect, QUESTION_MS } from "./guest.ts"
 import type { ArcadeSession, SessionOptions, WireEntry } from "./host.ts"
 import { INPUT_EVERY_MS } from "./contract.ts"
 import { createSession } from "./host.ts"
@@ -48,8 +48,8 @@ async function framed(t: Context, overrides: Partial<SessionOptions> = {}, wire:
   const arcade = await connect(null, { timeoutMs: 1_000 })
   assert.ok(arcade, "the game did not connect")
   /** The child does something inside the frame. */
-  const touch = (type: string) => {
-    for (const listener of others.get(type) ?? []) listener()
+  const touch = (type: string, event?: unknown) => {
+    for (const listener of others.get(type) ?? []) (listener as (event?: unknown) => void)(event)
   }
   return { ...recorded, session, arcade: arcade as Arcade, ready, touch }
 }
@@ -536,4 +536,55 @@ test("time given as the last round ends: a whole round played before the word of
     const { round } = session.state()
     assert.deepEqual([round.begun, round.ended, round.lastScore, round.open], [3, 2, 9, true])
   }
+})
+
+/** A press inside the frame: whether the game would hear of it. The kit's listeners are the only ones on this window. */
+function pressed(touch: (type: string, event?: unknown) => void): boolean {
+  let stopped = false
+  touch("click", { cancelable: true, preventDefault() {}, stopImmediatePropagation: () => (stopped = true) })
+  return !stopped
+}
+
+test("nothing in the game answers from the ask until the answer is in, for a problem and for a spend", async (t) => {
+  const { arcade, services, touch } = await framed(t)
+  for (const [ask, name] of [[() => arcade.problems.ask("revive"), "askProblem"], [() => arcade.wallet.spend("magnet"), "confirmSpend"]] as const) {
+    let answer: (value: never) => void = () => {}
+    ;(services as Record<string, unknown>)[name] = () => new Promise((done) => (answer = done))
+    assert.equal(pressed(touch), true)
+    const asked = ask()
+    assert.equal(pressed(touch), false, `${name}: before the host has heard`)
+    await flush()
+    assert.equal(arcade.paused, true)
+    assert.equal(pressed(touch), false, `${name}: while it is up`)
+    answer((name === "askProblem" ? { outcome: "incorrect", secondsAdded: 0 } : false) as never)
+    await asked
+    assert.equal(pressed(touch), true, `${name}: answered`)
+    await flush()
+  }
+})
+
+test("a problem that cannot be asked, or time running out under one, leaves the game answering", async (t) => {
+  t.mock.method(console, "error", () => {})
+  const { arcade, services, session, touch } = await framed(t)
+  await arcade.problems.ask("chest")
+  assert.equal(pressed(touch), true, "refused")
+  ;(services as Record<string, unknown>)["askProblem"] = () => new Promise(() => {})
+  void arcade.problems.ask("revive")
+  await flush()
+  assert.equal(pressed(touch), false)
+  session.dispose()
+  await flush()
+  assert.equal(pressed(touch), true, "the host is gone")
+})
+
+test("a host that never puts its question up does not keep the game", async (t) => {
+  const { arcade, touch } = await framed(t, {}, (message) => message)
+  t.mock.timers.enable({ apis: ["setTimeout"] })
+  // The port is there and nobody reads it: no pause, no answer.
+  const asked = arcade.problems.ask("revive")
+  assert.equal(pressed(touch), false)
+  t.mock.timers.tick(QUESTION_MS)
+  assert.equal(pressed(touch), true)
+  t.mock.timers.reset()
+  await asked
 })

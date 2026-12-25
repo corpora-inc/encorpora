@@ -572,7 +572,14 @@ async function main(): Promise<void> {
     await game().waitForSelector(".result-card.stuck .offer", { timeout: 120_000 })
     await pilot(null)
     await host$(`set({ next: "incorrect" })`)
-    await click(".result-card .offer")
+    // The offer, and the way on in the same breath: the way on does nothing while the problem is on its way.
+    const heldOn = await game().evaluate(() => {
+      const card = document.querySelector(".result-card.stuck")
+      card?.querySelector<HTMLButtonElement>(".offer")?.click()
+      card?.querySelector<HTMLButtonElement>(".result-actions .secondary:last-child")?.click()
+      return card !== null && card.isConnected
+    })
+    if (!heldOn) failures.push("a problem is on its way: the button beside it still answered")
     await game().waitForSelector(".moment-card")
     await host$("pause()")
     await sweep("moment, missed")

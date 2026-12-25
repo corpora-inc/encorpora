@@ -107,6 +107,17 @@ After `time-up` a game may still end its open round and report on it; once
 that round has ended, the session drops any further report quietly (answered
 ok, never forwarded).
 
+## While the host is asking
+
+From `problems.ask` or `wallet.spend` until its answer is in, no press reaches
+the game: no finger, no mouse, no key ([`src/hold.ts`](src/hold.ts)). The host
+takes a moment to put its question up, and a "Done" pressed in that moment
+used to end the round the answer was for. A game needs no guard of its own for
+it. The focus stays where it was. A press already going on when the game asks is
+still told when it ends. It lets go with the answer, whatever that is, when time
+is up, when the host closes the game, and after three seconds if the host has
+put nothing up. A gamepad the game reads by itself is not held.
+
 ## After a problem
 
 The child saw, inside the host's problem, whether the answer was right. On

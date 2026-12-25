@@ -404,7 +404,14 @@ async function main(): Promise<void> {
     await awake()
     // Right: the moment, held by the host's pause while it is measured, then the run goes on.
     await host$(`set({ next: "correct" })`)
-    await game().click(".revive-card .offer")
+    // The offer, and the way on in the same breath: the way on does nothing while the problem is on its way.
+    const heldOn = await game().evaluate(() => {
+      const card = document.querySelector(".revive-card")
+      card?.querySelector<HTMLButtonElement>(".offer")?.click()
+      card?.querySelector<HTMLButtonElement>(".secondary")?.click()
+      return card !== null && card.isConnected
+    })
+    if (!heldOn) failures.push("a problem is on its way: the button beside it still answered")
     await game().waitForSelector(".moment-card")
     await host$("pause()")
     await sweep("moment")
