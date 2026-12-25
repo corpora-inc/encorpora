@@ -22,12 +22,16 @@ export type Aside = { title: string; detail?: ReactNode; children: ReactNode; /*
 export function Conversation({ ref, title, detail, onLeave, leaves = "close", over = false, actions, newest, children, empty, quick, composer, aside: given, asideLabel = "Source", talkLabel = "The talk", first = false, icons = {}, words = {}, className }: {
   ref?: Ref<HTMLElement | null> | undefined; /** Whom or what it asks: said once, here. */ title: string; /** What bounds it, small beside the name: an edition, a count. */ detail?: ReactNode;
   onLeave: () => void; /** What the first button says and shows: it closes a talk over a page, or goes back from a screen. */ leaves?: "close" | "back" | undefined; over?: boolean | undefined; actions?: ReactNode;
-  newest?: string | number | undefined; children?: ReactNode; empty?: ReactNode; quick?: ReactNode; composer: Omit<ComponentProps<typeof Composer>, "first">; aside?: Aside | null | undefined; asideLabel?: string | undefined; talkLabel?: string | undefined; first?: boolean | undefined;
+  newest?: string | number | undefined; children?: ReactNode; empty?: ReactNode; quick?: ReactNode; /** Without it, nothing can be said now: `empty` says why. */ composer?: Omit<ComponentProps<typeof Composer>, "first"> | undefined; aside?: Aside | null | undefined; asideLabel?: string | undefined; talkLabel?: string | undefined; first?: boolean | undefined;
   icons?: { close?: ReactNode; back?: ReactNode; latest?: ReactNode } | undefined; words?: { close?: string; back?: string; latest?: string } | undefined; className?: string | undefined }) {
   const box = useRef<HTMLElement>(null), talk = useRef<HTMLDivElement>(null), side = useRef<HTMLElement>(null), foot = useRef<HTMLDivElement>(null);
-  const name = useId(), narrow = useMedia(NARROW), wide = useMedia(WIDE), aside = given?.onClose || wide ? given : null, covered = !!aside && narrow, talks = newest !== undefined;
+  const name = useId(), small = useMedia(NARROW), wide = useMedia(WIDE), aside = given?.onClose || wide ? given : null, talks = newest !== undefined;
+  // A layout made low by the keyboard for this very field (an app's web view shortens it) is the same screen: the field is not covered under the person's hands.
+  const held = useRef(small);
+  if (!foot.current?.contains(document.activeElement)) held.current = small;
+  const covered = !!aside && held.current, putAway = aside?.onClose;
   useImperativeHandle<HTMLElement | null, HTMLElement | null>(ref, () => box.current, []);
-  useOpening(box, over, onLeave);
+  useOpening(box, over, putAway ?? onLeave);
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, as it opens
   useLayoutEffect(() => {
     if (over || first) ((first && foot.current?.querySelector<HTMLElement>("textarea")) || box.current)?.focus({ preventScroll: true });
@@ -43,9 +47,23 @@ export function Conversation({ ref, title, detail, onLeave, leaves = "close", ov
     seen.current = newest;
     room.dataset["begun"] = "";
     if (!turn) return;
-    const top = Math.max(0, room.scrollTop + turn.getBoundingClientRect().top - room.getBoundingClientRect().top - (parseFloat(getComputedStyle(turn).scrollMarginTop) || 0));
-    const still = opening || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    room.scrollTo({ top, behavior: still ? "instant" : "smooth" });
+    const draw = (behavior: ScrollBehavior): void => {
+      room.scrollTo({ top: Math.max(0, room.scrollTop + turn.getBoundingClientRect().top - room.getBoundingClientRect().top - (parseFloat(getComputedStyle(turn).scrollMarginTop) || 0)), behavior });
+    };
+    if (opening || matchMedia("(prefers-reduced-motion: reduce)").matches) return draw("instant");
+    draw("smooth");
+    // Where the turn before it went on growing meanwhile, the place it was drawn to is no longer its own. A reader who takes the talk in hand has it.
+    const leave = () => {
+      room.removeEventListener("scrollend", settle);
+      for (const k of TAKEN) room.removeEventListener(k, leave);
+    };
+    const settle = () => {
+      leave();
+      draw("instant");
+    };
+    room.addEventListener("scrollend", settle);
+    for (const k of TAKEN) room.addEventListener(k, leave, { passive: true });
+    return leave;
   }, [newest]);
 
   // Whether the end of the newest answer is out of sight below, for the button that goes there. The turn is as high as the room whatever it holds, so
@@ -108,17 +126,26 @@ export function Conversation({ ref, title, detail, onLeave, leaves = "close", ov
     return () => sized.disconnect();
   }, []);
 
-  // On a phone the aside is what is read now: the focus goes to it, and back to what opened it.
-  const opener = useRef<HTMLElement | null>(null), asked = aside ? (aside.key ?? aside.title) : undefined;
+  // The focus goes back to what opened an aside when the aside goes with the focus in it. On a phone the aside is what is read now, and has it from the start.
+  const opener = useRef<HTMLElement | null>(null), asked = aside ? (aside.key ?? aside.title) : undefined, opened = !!putAway;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another aside has another opener
   useLayoutEffect(() => {
-    if (!covered) return;
-    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    box.current?.focus({ preventScroll: true });
+    const at = document.activeElement;
+    if (opened && at instanceof HTMLElement && talk.current?.contains(at)) opener.current = at;
+  }, [opened, asked]);
+  useLayoutEffect(() => {
+    if (!opened) return;
+    const el = box.current, was = el?.scrollTop ?? 0; // only in a low window does the whole of it scroll
+    if (covered) {
+      el?.focus({ preventScroll: true });
+      el?.scrollTo({ top: 0, behavior: "instant" });
+    }
     return () => {
-      const back = opener.current;
-      queueMicrotask(() => back?.isConnected && back.focus({ preventScroll: true })); // once the talk can take it again
+      if (covered) el?.scrollTo({ top: was, behavior: "instant" });
+      const back = opener.current, at = document.activeElement, lost = at === document.body || at === el || (covered && !!at?.closest('[data-ui~="talk-bar"]')); // the bar's Back
+      if (lost) queueMicrotask(() => back?.isConnected && back.focus({ preventScroll: true })); // once the talk can take it again
     };
-  }, [covered]);
+  }, [covered, opened]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: another source is read from its top, from what it was opened for
   useLayoutEffect(() => {
     const el = side.current, mark = el?.querySelector("mark, [data-mark]")?.getBoundingClientRect(), frame = el?.getBoundingClientRect();
@@ -126,16 +153,16 @@ export function Conversation({ ref, title, detail, onLeave, leaves = "close", ov
     el.scrollTop = mark && mark.bottom > frame.bottom - 48 ? el.scrollTop + mark.top - frame.top - frame.height * 0.35 : 0;
   }, [asked]);
 
-  const away = covered && aside?.onClose ? aside.onClose : onLeave, back = covered || leaves === "back";
+  const away = covered && putAway ? putAway : onLeave, back = covered || leaves === "back";
   return (
-    <section ref={box} data-ui="conversation" className={className} {...(over ? { role: "dialog", "aria-modal": true } : {})} aria-labelledby={name} tabIndex={-1} data-over={over ? "" : undefined} data-aside={aside ? "" : undefined}
+    <section ref={box} data-ui="conversation" className={className} {...(over ? { role: "dialog", "aria-modal": true } : {})} aria-labelledby={name} tabIndex={-1} data-over={over ? "" : undefined} data-aside={aside ? "" : undefined} data-covered={covered ? "" : undefined}
       onKeyDown={(e) => {
         if (!e.currentTarget.contains(e.target as Node) || e.defaultPrevented) return;
         if (e.key === "Escape") {
-          if (e.nativeEvent.isComposing || (!over && !aside?.onClose)) return;
+          if (e.nativeEvent.isComposing || (!over && !putAway)) return;
           e.preventDefault();
           e.stopPropagation();
-          (aside?.onClose ?? onLeave)();
+          (putAway ?? onLeave)();
         } else if (e.key === "Tab" && over) tabRound(e);
       }}>
       <header data-ui="talk-bar">
@@ -151,19 +178,21 @@ export function Conversation({ ref, title, detail, onLeave, leaves = "close", ov
             {children}
             {!talks && empty && <div data-ui="talk-empty">{empty}</div>}
           </div>
-          <div ref={foot} data-ui="bar talk-foot">
+          <div data-ui="talk-over">
             <button type="button" data-ui="talk-latest" aria-label={words.latest ?? "Go to the end"} hidden={!below} onClick={latest}>{icons.latest ?? "\u2193"}</button>
+          </div>
+          <div ref={foot} data-ui="bar talk-foot">
             {quick && <div data-ui="talk-quick">{quick}</div>}
-            <Composer {...composer} />
+            {composer && <Composer {...composer} />}
           </div>
         </div>
-        <aside ref={side} data-ui="talk-aside" aria-label={aside?.title ?? asideLabel} hidden={!aside && narrow} tabIndex={aside ? 0 : undefined}>
+        <aside ref={side} data-ui="talk-aside" aria-label={aside?.title ?? asideLabel} hidden={!aside && small} tabIndex={aside ? 0 : undefined}>
           {aside && (
             <>
               {!covered && (
                 <header data-ui="talk-aside-head">
                   <h2>{aside.title}{aside.detail && <> <span data-ui="talk-detail">{aside.detail}</span></>}</h2>
-                  {aside.onClose && <button type="button" aria-label={words.close ?? "Close"} onClick={aside.onClose}>{icons.close ?? "\u00d7"}</button>}
+                  {aside.onClose && <button type="button" aria-label={`${words.close ?? "Close"}: ${aside.title}`} onClick={aside.onClose}>{icons.close ?? "\u00d7"}</button>}
                 </header>
               )}
               {aside.children}
@@ -174,6 +203,7 @@ export function Conversation({ ref, title, detail, onLeave, leaves = "close", ov
     </section>
   );
 }
+const TAKEN = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
 const NEWEST = ':scope > [data-ui~="turn"]:last-of-type', END = `${NEWEST} > [data-ui~="turn-end"]`;
 
 /** As styles/conversation.css has them: no room for an aside but in the talk's place; and room for a column of its own. */

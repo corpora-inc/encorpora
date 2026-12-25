@@ -192,7 +192,8 @@ function Dialogs() {
 }
 
 type Said = { id: number; asked: string; sentences: string[]; state: "waiting" | "coming" | "done" | "stopped" | "failed" };
-const SENTENCES = ["The skeleton is the bony framework of the body.", "It is made of 206 bones.", "It gives the body its shape, protects what is inside it, and gives the muscles something to pull on.", "Most of the bones are joined to others at joints, and it is there that they move."];
+const SENTENCES = ["An adult has 206 bones.", "The skull and the ribs protect the brain, the heart and the lungs.", "Most bones meet others at joints, and it is there that the body moves.", "Red marrow, inside some of the flat bones, makes the cells of the blood."];
+const PAGE = ["The bones give the body its shape and give the muscles something to pull on.", "A baby is born with more than an adult has: some grow together in the first years.", "The thigh bone is the longest of them, and the stirrup, in the ear, the smallest.", "Cartilage covers the ends of bones where they meet, and ligaments hold them to each other.", "A bone is living tissue: it mends when it breaks, and thickens where it is loaded."];
 /** A talk over a page. An answer comes sentence by sentence; "fail" in a question makes it fail; a long one is asked for with "long". */
 function Talks() {
   const own = new URLSearchParams(location.search).has("page");
@@ -208,12 +209,15 @@ function Talks() {
   const last = said[said.length - 1], busy = last?.state === "waiting" || last?.state === "coming";
   const talk = open && (
     <Conversation title="The atlas" detail="Fourth edition, 2024" over={!own} leaves={own ? "back" : "close"} onLeave={() => setOpen(own)} newest={last?.id} first={!last}
-      empty={<ul className="starts">{["How many bones are there?", "What does a long answer look like?", "What if it should fail?"].map((q) => <li key={q}><button type="button" onClick={() => ask(q)}>{q}</button></li>)}</ul>}
+      empty={<ul className="starts">{["How many bones are there?", "Which bones protect the heart?", "Where is blood made?"].map((q) => <li key={q}><button type="button" onClick={() => ask(q)}>{q}</button></li>)}</ul>}
       quick={own && <div className="chips">{CHIPS.map((c) => <button key={c} type="button" className="plain" onClick={() => ask(c)}>{c}</button>)}</div>}
       composer={{ label: "Your question", placeholder: last ? "Ask a follow-up" : "Ask the atlas", value: text, onChange: setText, onSend: () => ask(text.trim()), onStop: busy ? () => put(last.id, () => ({ state: "stopped" })) : undefined, name: "Send", buttonClass: "primary", button: (stops) => (stops ? "\u25a0" : "\u2191") }}
-      aside={source === null ? null : { title: "The skeleton", detail: "p. 12", key: String(source), onClose: () => setSource(null), children: <><p><mark>{SENTENCES[source % 4]}</mark> {SENTENCES.join(" ").repeat(6)}</p><p><button type="button" className="plain">Open the page</button></p></> }}>
+      aside={source === null ? null : { title: "The skeleton", detail: "p. 12", key: String(source), onClose: () => setSource(null), children: <><p><mark>{SENTENCES[source % 4]}</mark> {PAGE[0]}</p>{PAGE.slice(1).map((x) => <p key={x}>{x}</p>)}<p><button type="button" className="plain">Open the page</button></p></> }}>
       {said.map((s) => (
-        <Turn key={s.id} said={s.asked} label={`You asked: ${s.asked}`} state={s.state} why={s.state === "failed" ? "No answer came." : "Stopped."} onRetry={() => (setSaid((was) => was.filter((x) => x.id !== s.id)), ask(s.asked.replace("fail", "work")))} foot="Written by a model">
+        <Turn key={s.id} said={s.asked} label={`You asked: ${s.asked}`} state={s.state} why={s.state === "failed" ? "No answer came." : "Stopped."} onRetry={() => {
+            setSaid((was) => was.filter((x) => x.id !== s.id));
+            ask(s.asked.replace("fail", "work"));
+          }} foot="Written by a model">
           {/* biome-ignore lint/suspicious/noArrayIndexKey: sentences are only ever added at the end */}
           {s.sentences.map((x, i) => <p key={i} className="sentence">{x} <button type="button" className="cite" aria-expanded={source === i} onClick={() => setSource(source === i ? null : i)}>p. 12</button></p>)}
         </Turn>

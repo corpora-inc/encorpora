@@ -2,7 +2,7 @@ import { type KeyboardEvent, type RefObject, useLayoutEffect, useRef } from "rea
 import { layer } from "./layers.ts";
 
 /** Where the Tab key stops. */
-const STOPS = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable]:not([contenteditable="false"]), [tabindex]';
+const STOPS = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [contenteditable]:not([contenteditable="false"]), [tabindex]';
 
 /** What opens over or beside the page (Sheet, Conversation). One opening: what had the focus is remembered before anything is changed; with `modal` the
  *  page behind is then made inert (the part's siblings: it is a child of the shell) and does not scroll. At the end the page is let go first, and then the
@@ -19,8 +19,17 @@ export function useOpening(box: RefObject<HTMLElement | null>, modal: boolean, o
     const before = document.activeElement as HTMLElement | null;
     let undo = () => {};
     if (modal) {
-      const others = [...(el.parentElement?.children ?? [])].filter((x) => x !== el && !(x.getAttribute("data-ui") ?? "").split(/\s+/).includes("scrim") && !x.hasAttribute("inert"));
-      for (const x of others) x.setAttribute("inert", "");
+      const page = el.parentElement, others = new Set<Element>();
+      const still = () => {
+        for (const x of page?.children ?? [])
+          if (x !== el && !(x.getAttribute("data-ui") ?? "").split(/\s+/).includes("scrim") && !x.hasAttribute("inert")) {
+            others.add(x);
+            x.setAttribute("inert", "");
+          }
+      };
+      still();
+      const more = new MutationObserver(still); // what the page puts beside it later is behind it too
+      if (page) more.observe(page, { childList: true });
       modals += 1;
       document.documentElement.dataset["uiSheet"] = "modal";
       const mine = layer(); // a dialog opened from here is over it: then these keys are the dialog's
@@ -37,6 +46,7 @@ export function useOpening(box: RefObject<HTMLElement | null>, modal: boolean, o
       document.addEventListener("keydown", lost);
       undo = () => {
         document.removeEventListener("keydown", lost);
+        more.disconnect();
         mine.leave();
         for (const x of others) x.removeAttribute("inert");
         modals -= 1;
@@ -54,7 +64,7 @@ let modals = 0;
 
 /** Tab goes round and round inside: past the last control the focus would go out to the browser's own bars, where Escape closes nothing. */
 export function tabRound(e: KeyboardEvent<HTMLElement>): void {
-  const stops = [...e.currentTarget.querySelectorAll<HTMLElement>(STOPS)].filter((x) => x.tabIndex >= 0 && x.checkVisibility({ visibilityProperty: true }) && !x.closest("[inert]"));
+  const stops = [...e.currentTarget.querySelectorAll<HTMLElement>(STOPS)].filter((x) => x.tabIndex >= 0 && !x.matches(":disabled") && x.checkVisibility({ visibilityProperty: true }) && !x.closest("[inert]"));
   const first = stops[0], last = stops[stops.length - 1], at = document.activeElement;
   if (!first || !last) e.preventDefault();
   else if (e.shiftKey && (at === first || at === e.currentTarget)) {

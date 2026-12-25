@@ -432,6 +432,18 @@ export const SOUND: Fault[] = [
     fails: [],
   },
   {
+    name: "drawer-put-away",
+    says: "A drawer is kept beside the screen, out of sight, while a sheet is open: one thing is open, not two.",
+    js: `document.getElementById("sheet").dataset.ui = "sheet";
+      const drawer = document.createElement("section");
+      drawer.dataset.ui = "sheet";
+      drawer.textContent = "A drawer";
+      drawer.style.cssText = "position:fixed;top:0;bottom:0;right:0;width:200px;transform:translateX(110%);visibility:visible";
+      drawer.inert = true;
+      document.querySelector(".shell").append(drawer);`,
+    fails: [],
+  },
+  {
     name: "late-sheet",
     says: "The sheet is put up a moment after the press that opens it (the product waits on a render) and slides in from below: it is measured where it comes to rest, not where it slides in from.",
     swap: [

@@ -19,8 +19,8 @@ after(async () => {
   await served.close();
 });
 
-async function onPage([width, height]: readonly [number, number], work: (p: Page) => Promise<void>, query = ""): Promise<void> {
-  const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1200, reducedMotion: "reduce" });
+async function onPage([width, height]: readonly [number, number], work: (p: Page) => Promise<void>, query = "", motion = false): Promise<void> {
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1200, reducedMotion: motion ? "no-preference" : "reduce" });
   const p = await context.newPage(), errors: string[] = [];
   p.setDefaultTimeout(5000);
   p.on("pageerror", (e) => errors.push(e.message));
@@ -29,7 +29,9 @@ async function onPage([width, height]: readonly [number, number], work: (p: Page
   });
   try {
     await p.goto(`${served.url}/conversation.html${query}`);
-    await work(p);
+    await work(p).catch((e: unknown) => {
+      throw errors.length ? new Error(`errors in the console: ${errors.join("; ").slice(0, 600)}`, { cause: e }) : e;
+    });
     assert.deepEqual(errors, [], "errors in the console");
   } finally {
     await context.close();
@@ -110,7 +112,7 @@ test("a source: in the talk's place on a phone, between the talk and the field o
         assert.equal(await p.locator("[data-ui~=talk-leave]").getAttribute("aria-label"), "Back");
         assert.equal(await cite.isVisible(), false);
       } else if (size === UPRIGHT) {
-        assert.ok(side.y > (was[1]?.y ?? 0) && Math.abs(side.y + side.height - (await p.locator("[data-ui~=talk-foot]").boundingBox().then((b) => b?.y ?? 0))) < 2);
+        assert.ok(side.y > (was[0]?.y ?? 0) && Math.abs(side.y + side.height - (await p.locator("[data-ui~=talk-foot]").boundingBox().then((b) => b?.y ?? 0))) < 2);
       } else assert.ok(side.x >= (was[2]?.x ?? 0) + (was[2]?.width ?? 0));
       // Escape puts the source away and leaves the talk; pressed again, the talk goes.
       await p.keyboard.press("Escape");
@@ -151,5 +153,83 @@ test("on a phone the talk has most of the screen, and the ready words give way t
       });
       await p.locator("[data-ui~=talk-quick]").waitFor({ state: "hidden" });
       assert.equal(await p.locator("[data-ui~=talk-foot]").evaluate((el) => Math.round(el.getBoundingClientRect().bottom)), 380);
+    }, "?page");
+});
+
+test("a question put while the last answer is still being written is drawn up to its place, past what goes on growing over it", async () => {
+  await onPage(PHONE, async (p) => {
+    await ask(p, "A long one");
+    await p.waitForTimeout(900);
+    await ask(p, "Which bones protect the heart?");
+    await p.locator("[data-ui~=turn]:nth-of-type(2)").waitFor();
+    await p.waitForTimeout(1200);
+    assert.ok((await top(p, "[data-ui~=turn-said]")) < 90);
+  }, "?page", true);
+});
+
+test("a keyboard that shortens the layout takes the source away and leaves the field; a source opened in a low window begins at its top", async () => {
+  await onPage([1024, 768], async (p) => {
+    await ask(p, "How many bones are there?");
+    await done(p);
+    await p.locator(".cite").first().click();
+    await p.locator("textarea").focus();
+    await p.setViewportSize({ width: 1024, height: 384 });
+    await p.waitForTimeout(400);
+    assert.equal(await focused(p), "TEXTAREA");
+    assert.equal(await p.locator("textarea").isVisible(), true);
+  }, "?page");
+  await onPage([568, 320], async (p) => {
+    await ask(p, "A long one");
+    await done(p);
+    const cite = p.locator(".cite").last(), box = p.locator("[data-ui~=conversation]");
+    await cite.click();
+    assert.ok(((await p.locator("[data-ui~=talk-aside] mark").boundingBox())?.y ?? -1) > 0);
+    const back = p.locator("[data-ui~=talk-leave]");
+    assert.ok(((await back.boundingBox())?.y ?? -1) >= 0);
+    await back.click();
+    assert.equal(await focused(p), "cite");
+    assert.ok((await box.evaluate((el) => el.scrollTop)) > 300, "back at the line it was opened from");
+  }, "?page");
+});
+
+test("what goes away under the focus loses nobody: a source closed by its button, a retry pressed with a source open, a page that grows behind", async () => {
+  await onPage(WIDE, async (p) => {
+    await p.click("#open");
+    await ask(p, "How many bones are there?");
+    await done(p);
+    await p.locator(".cite").nth(1).click();
+    await p.getByRole("button", { name: "Close: The skeleton" }).click();
+    assert.equal(await focused(p), "cite");
+    await ask(p, "fail");
+    await p.getByRole("alert").getByRole("button", { name: "Try again" }).waitFor();
+    await p.locator(".cite").first().click();
+    await p.getByRole("button", { name: "Try again" }).click();
+    await p.keyboard.press("Escape");
+    assert.equal(await p.locator("[data-ui~=conversation]").count(), 1, "Escape took the source away and left the talk");
+    assert.equal(await p.locator("[data-ui~=conversation][data-aside]").count(), 0);
+    await p.evaluate(() => document.querySelector("[data-ui~=shell]")?.append(document.createElement("input")));
+    await p.waitForTimeout(50);
+    assert.equal(await p.locator("[data-ui~=shell] > input").evaluate((el) => el.hasAttribute("inert")), true);
+  });
+});
+
+test("the talk scrolls over the whole width of its pane: its bar at the edge, a wheel over the margin moves it, and the field has the words' own edges", async () => {
+  for (const size of [UPRIGHT, WIDE])
+    await onPage(size, async (p) => {
+      await ask(p, "A long one");
+      await done(p);
+      const at = await p.evaluate(() => {
+        const box = (q: string) => (document.querySelector(q) as HTMLElement).getBoundingClientRect();
+        const [talk, words, field, side] = [box("[data-ui~=talk]"), box("[data-ui~=turn]"), box("[data-ui~=composer]"), document.querySelector("[data-ui~=talk-aside]")?.getBoundingClientRect()];
+        return { left: talk.left, right: talk.right, end: side?.width ? side.left : innerWidth, words: [words.left, words.right], field: [field.left, field.right] };
+      });
+      assert.equal(at.left, 0);
+      assert.equal(at.right, at.end, "up to the source's column, or the edge of the screen");
+      assert.deepEqual(at.field, at.words);
+      const room = p.locator("[data-ui~=talk]"), was = await room.evaluate((el) => el.scrollTop);
+      await p.mouse.move(8, 400);
+      await p.mouse.wheel(0, 200);
+      await p.waitForTimeout(200);
+      assert.ok((await room.evaluate((el) => el.scrollTop)) > was);
     }, "?page");
 });

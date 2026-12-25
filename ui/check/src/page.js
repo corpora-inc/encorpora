@@ -853,22 +853,25 @@
         const turns = [...talk.children].filter((el) => el.matches('[data-ui~="turn"]'));
         const turn = turns[turns.length - 1];
         const said = turn && turn.querySelector('[data-ui~="turn-said"]');
-        if (!said || !shown(said)) continue;
+        if (!said || !shown(talk)) continue; // a talk that something else stands in the place of
         let was = mine.seen.get(turn);
         // One that was there, answered, before this began is not judged.
         if (!was) {
-          was = { said, at: performance.now(), from: null, most: 0, lost: false, begun: false };
+          was = { said, at: performance.now(), from: null, most: 0, lost: false, begun: false, over: false };
           mine.seen.set(turn, was);
         }
-        was.begun ||= turn.getAttribute("aria-busy") === "true";
-        if (!was.begun) continue;
+        const busy = turn.getAttribute("aria-busy") === "true";
+        was.begun ||= busy;
+        // The answer is all there: from now on what moves the talk is the reader.
+        was.over ||= was.begun && !busy;
+        if (!was.begun || was.over) continue;
         const since = performance.now() - was.at;
         if (was.from === null && (since < 150 || (performance.now() - scrolled < 200 && since < DRAWN))) continue; // a glide begins a frame or two after the turn is there
         const r = said.getBoundingClientRect();
         const c = talk.getBoundingClientRect();
         if (was.from === null) was.from = r.top;
         if (Math.abs(r.top - was.from) > Math.abs(was.most)) was.most = r.top - was.from;
-        was.lost ||= r.bottom <= c.top + 1 || r.top >= c.bottom - 1;
+        was.lost ||= !shown(said) || r.bottom <= c.top + 1 || r.top >= c.bottom - 1;
       }
       requestAnimationFrame(look);
     };
@@ -893,7 +896,10 @@
 
   /** A sheet over a sheet, or over a talk that covers the page: what is open and is not inside another. */
   function stacked() {
-    const open = all('[data-ui~="sheet"], [data-ui~="conversation"][data-over]').filter(shown);
+    const open = all('[data-ui~="sheet"], [data-ui~="conversation"][data-over]').filter((el) => {
+      const r = el.getBoundingClientRect(), v = box();
+      return shown(el) && !el.closest("[inert]") && r.left < v.right && r.right > v.left && r.top < v.bottom && r.bottom > v.top; // a drawer kept beside the screen is not open
+    });
     return open.length > 1 ? open.map(describe) : [];
   }
 
