@@ -1,5 +1,9 @@
 /* Site aliases preserve the shared AMP color roles. */
 :root {
+  /* Type is the house's seven steps (ui/parts, tokens.css), and two that grow with the page. */
+  /* ui-own type-size: a page's headline grows with the window, past any step an app needs */
+  --headline: clamp(var(--ui-text-hero), 5.5vw, 4.5rem);
+  --heading: clamp(var(--ui-text-display), 3.5vw, var(--ui-text-hero));
   --ink: var(--color-on-surface);
   --ink-2: var(--color-muted-text);
   --line: var(--color-border);
@@ -21,7 +25,7 @@ body {
   background: var(--color-surface);
   color: var(--color-on-surface);
   margin: 0;
-  font-size: 16px;
+  font-size: var(--ui-text-body);
   line-height: 1.6;
 }
 a {
@@ -57,21 +61,21 @@ h2 {
   line-height: 1.06;
 }
 h1 {
-  font-size: clamp(3rem, 6vw, 5.75rem);
+  font-size: var(--headline);
   margin-bottom: 26px;
 }
 h2 {
-  font-size: clamp(2.2rem, 4vw, 3.75rem);
+  font-size: var(--heading);
   margin-bottom: 24px;
 }
 h3 {
-  font-size: 1.18rem;
+  font-size: var(--ui-text-read);
   line-height: 1.4;
   letter-spacing: -0.02em;
   margin-bottom: 12px;
 }
 h4 {
-  font-size: 1.05rem;
+  font-size: var(--ui-text-body);
 }
 p {
   margin-bottom: 20px;
@@ -97,7 +101,7 @@ footer {
   gap: 16px;
 }
 .brand {
-  font-size: 1.8rem;
+  font-size: var(--ui-text-display);
   font-weight: 750;
   letter-spacing: -0.075em;
   color: var(--ink);
@@ -110,7 +114,7 @@ footer {
   gap: 26px;
 }
 .site-header nav > a:not(.button) {
-  font-size: 0.875rem;
+  font-size: var(--ui-text-label);
   font-weight: 600;
   text-decoration: none;
 }
@@ -142,7 +146,7 @@ button:hover {
 }
 .site-header .button {
   min-height: 44px;
-  font-size: 0.875rem;
+  font-size: var(--ui-text-label);
   padding: 9px 17px;
   gap: 20px;
 }
@@ -162,7 +166,7 @@ button:hover {
   text-wrap: balance;
 }
 .eyebrow {
-  font-size: 0.72rem;
+  font-size: var(--ui-text-small);
   letter-spacing: 0.13em;
   text-transform: uppercase;
   font-weight: 700;
@@ -181,7 +185,7 @@ button:hover {
   border-radius: 50%;
 }
 .lead {
-  font-size: 1.14rem;
+  font-size: var(--ui-text-read);
   line-height: 1.65;
   max-width: 570px;
   color: var(--ink-2);
@@ -194,12 +198,12 @@ button:hover {
   margin: 30px 0 16px;
 }
 .text-link {
-  font-size: 0.94rem;
+  font-size: var(--ui-text-label);
   font-weight: 600;
   text-decoration: none;
 }
 .fine {
-  font-size: 0.81rem;
+  font-size: var(--ui-text-small);
   color: var(--ink-2);
   line-height: 1.6;
 }
@@ -222,7 +226,7 @@ button:hover {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 0.67rem;
+  font-size: var(--ui-text-small);
   line-height: 1.5;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -231,7 +235,7 @@ button:hover {
 }
 .problem :is(h2, h3) {
   font-family: inherit;
-  font-size: 1.25rem;
+  font-size: var(--ui-text-read);
   line-height: 1.5;
   font-weight: 500;
   letter-spacing: -0.025em;
@@ -246,7 +250,7 @@ button:hover {
 .figure text {
   fill: var(--ink);
   font-family: Arial, sans-serif;
-  font-size: 20px;
+  font-size: var(--ui-text-read);
 }
 .solution {
   margin-top: 30px;
@@ -255,7 +259,7 @@ button:hover {
 }
 .solution summary {
   cursor: pointer;
-  font-size: 0.87rem;
+  font-size: var(--ui-text-small);
   font-weight: 650;
   list-style: none;
   display: flex;
@@ -271,7 +275,7 @@ button:hover {
 }
 .solution-body {
   padding-top: 18px;
-  font-size: 0.9rem;
+  font-size: var(--ui-text-label);
 }
 .solution-body ol {
   padding-left: 22px;
@@ -283,7 +287,7 @@ button:hover {
   margin-bottom: 0;
 }
 .demo-caption {
-  font-size: 0.73rem;
+  font-size: var(--ui-text-small);
   color: var(--ink-2);
   margin: 18px 0 0;
 }
@@ -299,7 +303,7 @@ button:hover {
   max-width: 540px;
 }
 .section-heading > a {
-  font-size: 0.94rem;
+  font-size: var(--ui-text-label);
 }
 .split {
   display: grid;
@@ -325,15 +329,15 @@ button:hover {
   padding: 0;
 }
 .steps h3 {
-  font-size: 1.1rem;
+  font-size: var(--ui-text-body);
 }
 .steps p {
-  font-size: 0.95rem;
+  font-size: var(--ui-text-label);
   color: var(--ink-2);
   margin: 0;
 }
 .step-number {
-  font-size: 0.76rem;
+  font-size: var(--ui-text-small);
   line-height: 1.8;
   color: var(--primary);
 }
@@ -342,10 +346,10 @@ button:hover {
   padding: 30px;
   border: 1px solid var(--line);
   border-left: 3px solid var(--primary);
-  font-size: 0.95rem;
+  font-size: var(--ui-text-label);
 }
 .lesson-excerpt .eyebrow {
-  font-size: 0.65rem;
+  font-size: var(--ui-text-small);
 }
 .lesson-excerpt > p {
   color: var(--ink-2);
@@ -365,14 +369,14 @@ button:hover {
   margin-bottom: 5px;
 }
 .closing > a:not(.button) {
-  font-size: 0.85rem;
+  font-size: var(--ui-text-small);
 }
 .page-intro {
   padding: 70px 0 65px;
   max-width: 850px;
 }
 .page-intro h1 {
-  font-size: clamp(2.8rem, 5.5vw, 4.8rem);
+  font-size: var(--headline);
 }
 .page-intro .lead {
   max-width: 700px;
@@ -392,16 +396,16 @@ button:hover {
 }
 .sample-grid .problem :is(h2, h3) {
   font-family: inherit;
-  font-size: 1.05rem;
+  font-size: var(--ui-text-body);
 }
 .sample-grid .figure {
   height: 180px;
 }
 .sample-grid .problem-label {
-  font-size: 0.61rem;
+  font-size: var(--ui-text-small);
 }
 .sample-grid .solution summary {
-  font-size: 0.8rem;
+  font-size: var(--ui-text-small);
 }
 .coverage-summary {
   display: flex;
@@ -415,11 +419,11 @@ button:hover {
 }
 .coverage-summary strong {
   font-family: Georgia, serif;
-  font-size: 2.6rem;
+  font-size: var(--ui-text-hero);
   font-weight: 400;
 }
 .coverage-summary span {
-  font-size: 0.82rem;
+  font-size: var(--ui-text-small);
   color: var(--ink-2);
 }
 .faq details {
@@ -445,23 +449,23 @@ button:hover {
   border-radius: 9px;
 }
 .plan h3 {
-  font-size: 1.2rem;
+  font-size: var(--ui-text-read);
 }
 .plan p {
-  font-size: 0.9rem;
+  font-size: var(--ui-text-label);
 }
 .plan .price {
-  font-size: 2.5rem;
+  font-size: var(--ui-text-hero);
   font-family: Georgia, serif;
 }
 .price span {
   font-family: system-ui, sans-serif;
-  font-size: 0.8rem;
+  font-size: var(--ui-text-small);
 }
 .plan-note {
   padding: 20px;
   flex: 1;
-  font-size: 0.9rem;
+  font-size: var(--ui-text-label);
 }
 .plan-note p {
   margin-bottom: 10px;
@@ -500,7 +504,7 @@ button:hover {
   border: 1px solid var(--line-2);
   background: var(--surface-2);
   margin: 30px 0;
-  font-size: 0.94rem;
+  font-size: var(--ui-text-label);
 }
 .notice p:last-child {
   margin-bottom: 0;
@@ -519,7 +523,7 @@ button:hover {
 }
 .prose h2 {
   font-family: inherit;
-  font-size: 1.25rem;
+  font-size: var(--ui-text-read);
   font-weight: 650;
   letter-spacing: -0.02em;
   margin: 35px 0 14px;
@@ -537,7 +541,7 @@ button:hover {
 }
 .worksheet-problem h2 {
   font-family: inherit;
-  font-size: 1.1rem;
+  font-size: var(--ui-text-body);
   letter-spacing: 0;
   font-weight: 600;
   line-height: 1.5;
@@ -581,7 +585,7 @@ footer {
   gap: 30px;
 }
 .footer-lead p {
-  font-size: 0.82rem;
+  font-size: var(--ui-text-small);
   margin-top: 15px;
   color: var(--ink-2);
 }
@@ -592,14 +596,14 @@ footer nav {
 }
 footer nav h2 {
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--ui-text-small);
   font-weight: 700;
   letter-spacing: 0;
   margin: 0 0 8px;
 }
 footer nav a {
   display: block;
-  font-size: 0.8rem;
+  font-size: var(--ui-text-small);
   text-decoration: none;
   padding: 5px 0;
 }
@@ -618,6 +622,10 @@ footer > .fine {
     align-items: center;
     min-width: 44px;
     min-height: 44px;
+  }
+  .breadcrumbs,
+  .breadcrumbs ol {
+    align-items: center;
   }
   .site-header nav > a:not(.button) {
     min-width: 44px;
@@ -701,7 +709,7 @@ footer > .fine {
     padding-bottom: 20px;
   }
   .brand {
-    font-size: 1.6rem;
+    font-size: var(--ui-text-display);
   }
   .site-header nav {
     gap: 18px;
@@ -717,7 +725,7 @@ footer > .fine {
     margin-bottom: 20px;
   }
   .lead {
-    font-size: 1.02rem;
+    font-size: var(--ui-text-body);
   }
   .actions {
     gap: 20px;
@@ -733,11 +741,11 @@ footer > .fine {
   }
   .problem :is(h2, h3) {
     font-family: inherit;
-    font-size: 1.15rem;
+    font-size: var(--ui-text-read);
     min-height: 0;
   }
   .problem-label {
-    font-size: 0.62rem;
+    font-size: var(--ui-text-small);
   }
   .figure {
     margin: 14px 0 20px;
@@ -750,7 +758,7 @@ footer > .fine {
     gap: 28px;
   }
   .section h2 {
-    font-size: 2.6rem;
+    font-size: var(--ui-text-hero);
   }
   .steps > li {
     gap: 14px;
@@ -766,16 +774,16 @@ footer > .fine {
     padding: 45px 0;
   }
   .page-intro h1 {
-    font-size: 3rem;
+    font-size: var(--ui-text-hero);
   }
   .coverage-summary {
     gap: 18px;
   }
   .coverage-summary strong {
-    font-size: 2.1rem;
+    font-size: var(--ui-text-display);
   }
   .coverage-summary span {
-    font-size: 0.7rem;
+    font-size: var(--ui-text-small);
   }
   .plan,
   .plan-note {
@@ -800,7 +808,7 @@ footer > .fine {
     padding: 7px 0;
   }
   .solution-body {
-    font-size: 0.85rem;
+    font-size: var(--ui-text-small);
   }
 }
 @media (max-width: 350px) {
@@ -814,11 +822,11 @@ footer > .fine {
     gap: 12px;
   }
   .site-header nav > a:not(.button) {
-    font-size: 0.8rem;
+    font-size: var(--ui-text-small);
   }
   .site-header .button {
     gap: 10px;
-    font-size: 0.8rem;
+    font-size: var(--ui-text-small);
     padding: 8px 10px;
   }
   .hero-demo {
@@ -828,10 +836,10 @@ footer > .fine {
     padding: 17px;
   }
   .problem-label {
-    font-size: 0.6rem;
+    font-size: var(--ui-text-small);
   }
   .page-intro h1 {
-    font-size: 2.65rem;
+    font-size: var(--ui-text-hero);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -919,7 +927,7 @@ footer > .fine {
 
 .breadcrumbs {
   margin-top: 28px;
-  font-size: 0.85rem;
+  font-size: var(--ui-text-small);
 }
 .breadcrumbs ol {
   display: flex;
@@ -953,7 +961,7 @@ footer > .fine {
   padding: 28px;
 }
 .funding-status h2 {
-  font-size: 1.6rem;
+  font-size: var(--ui-text-display);
 }
 .funding-product-links {
   display: grid;
@@ -1001,12 +1009,12 @@ footer > .fine {
   }
 }
 
-.directory-count { margin: 28px 0; font-size: 1.2rem; }
-.directory-count span { display: block; font-size: .9rem; margin-top: 8px; }
+.directory-count { margin: 28px 0; font-size: var(--ui-text-read); }
+.directory-count span { display: block; font-size: var(--ui-text-label); margin-top: 8px; }
 .program-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
 .state .program-card { padding: 24px; border: 1px solid var(--line); border-radius: 16px; min-width: 0; margin: 0; }
-.program-card h4 { font-size: 1.35rem; line-height: 1.3; margin: 12px 0; }
-.program-card-status { border-left: 3px solid var(--line); padding-left: 16px; margin: 20px 0; font-size: .9rem; }
+.program-card h4 { font-size: var(--ui-text-title); line-height: 1.3; margin: 12px 0; }
+.program-card-status { border-left: 3px solid var(--line); padding-left: 16px; margin: 20px 0; font-size: var(--ui-text-label); }
 .program-card-status p { margin-top: 6px; }
 .program-card a { overflow-wrap: anywhere; }
 
@@ -1034,21 +1042,21 @@ footer > .fine {
   background-size: 24px 24px;
   transform: rotate(-12deg) scale(1.3);
 }
-.state-identity-code { position: relative; font-size: 4.5rem; line-height: 1; font-weight: 750; letter-spacing: -.06em; }
-.state-identity-name { position: relative; font-size: .75rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+.state-identity-code { position: relative; font-size: var(--ui-text-hero); line-height: 1; font-weight: 750; letter-spacing: -.06em; }
+.state-identity-name { position: relative; font-size: var(--ui-text-small); font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
 .state-identity-compact { width: 52px; min-height: 56px; padding: 12px 8px; border-radius: 12px; justify-content: center; align-items: center; }
-.state-identity-compact .state-identity-code { font-size: 1.4rem; letter-spacing: -.03em; }
+.state-identity-compact .state-identity-code { font-size: var(--ui-text-title); letter-spacing: -.03em; }
 .state-heading { display: flex; align-items: center; gap: 16px; }
 .funding-intro { max-width: none; display: flex; align-items: flex-start; gap: 40px; }
 .funding-intro-copy { min-width: 0; max-width: 850px; }
 .funding-intro-copy .eyebrow { margin-top: 0; }
-.funding-intro-copy h1 { font-size: clamp(2.25rem, 4.5vw, 4rem); }
+.funding-intro-copy h1 { font-size: var(--headline); }
 .state .program-card { background: var(--surface-2); }
 .program-card-status { border-color: var(--ink-2); }
 @media (max-width: 760px) {
   .funding-intro { flex-direction: column; gap: 24px; }
   .funding-intro > .state-identity { width: 100%; min-height: 100px; flex-direction: row; align-items: flex-end; padding: 20px 24px; }
-  .funding-intro > .state-identity .state-identity-code { font-size: 3rem; }
+  .funding-intro > .state-identity .state-identity-code { font-size: var(--ui-text-hero); }
 }
 
 /* Optional guided purchase presentation; ordinary program guides retain their layout. */
@@ -1070,7 +1078,7 @@ footer > .fine {
   border-radius: 12px;
   background: var(--surface);
   color: var(--primary);
-  font-size: .85rem;
+  font-size: var(--ui-text-small);
   font-weight: 700;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -1116,17 +1124,17 @@ footer > .fine {
 }
 
 .state-outline { position: relative; width: 100%; max-width: 160px; height: 145px; flex-shrink: 0; fill: color-mix(in srgb, var(--primary) 16%, var(--surface)); stroke: var(--primary); stroke-width: 1.2; stroke-linejoin: round; }
-.state-identity .state-code-small { font-size: 1.25rem; letter-spacing: .06em; }
+.state-identity .state-code-small { font-size: var(--ui-text-read); letter-spacing: .06em; }
 @media (max-width: 760px) {
   .funding-guided .funding-intro > .state-identity { align-items: center; gap: 12px; }
   .funding-guided .state-outline { width: 110px; height: 96px; }
-  .funding-guided .funding-intro > .state-identity .state-code-small { font-size: 1.25rem; }
+  .funding-guided .funding-intro > .state-identity .state-code-small { font-size: var(--ui-text-read); }
 }
 
 .funding-plan-summary { margin-top: 20px; }
 .funding-plan-summary ul { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; padding: 0; margin: 0; }
 .funding-plan-summary li { margin: 0; }
-.funding-plan-summary strong { font-size: 1.25rem; }
+.funding-plan-summary strong { font-size: var(--ui-text-read); }
 .funding-plan-summary .fine { margin: 6px 0 0; }
 .funding-email { max-width: 65ch; overflow-wrap: anywhere; }
 .funding-email a { font-weight: 650; }
@@ -1143,10 +1151,10 @@ footer > .fine {
 /* The same invoice form serves state pages and AMP checkout. */
 .invoice-dialog { padding: 0; width: min(560px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 90px #0005; }
 .invoice-dialog::backdrop { background: #10252299; backdrop-filter: blur(4px); }
-.invoice-dialog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+.invoice-dialog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: var(--ui-text-label); font-weight: 600; }
 .invoice-dialog-toolbar button { min-width: 44px; min-height: 44px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .invoice-dialog iframe { display: block; border: 0; width: 100%; height: min(640px, calc(100dvh - 160px)); background: var(--surface); }
-.invoice-dialog-fallback { margin: 0; padding: 8px 16px 14px; font-size: 13px; text-align: center; }
+.invoice-dialog-fallback { margin: 0; padding: 8px 16px 14px; font-size: var(--ui-text-small); text-align: center; }
 body:has(.invoice-dialog[open]) { overflow: hidden; }
 /* Corpora Command: a price list that reads as a table on a desk and as
    stacked entries on a phone. */
@@ -1157,7 +1165,7 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   width: 100%;
   margin-top: 35px;
   border-collapse: collapse;
-  font-size: 0.95rem;
+  font-size: var(--ui-text-label);
 }
 .price-list th,
 .price-list td {
@@ -1167,7 +1175,7 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   border-bottom: 1px solid var(--line);
 }
 .price-list thead th {
-  font-size: 0.8rem;
+  font-size: var(--ui-text-small);
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1181,7 +1189,7 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 .price-list td:nth-child(2) {
   width: 27%;
   font-family: Georgia, serif;
-  font-size: 1.05rem;
+  font-size: var(--ui-text-body);
 }
 .price-list td:last-child {
   padding-right: 0;
@@ -1235,7 +1243,7 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   white-space: nowrap;
 }
 .home-intro { padding: 56px 0 36px; }
-.home-intro h1 { font-size: clamp(2.8rem, 5.6vw, 4.8rem); margin-bottom: 20px; max-width: 24ch; text-wrap: balance; }
+.home-intro h1 { font-size: var(--headline); margin-bottom: 20px; max-width: 24ch; text-wrap: balance; }
 .home-intro em { display: block; color: var(--primary); }
 .home-intro .lead { margin: 0; }
 .product-range { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; padding-bottom: 72px; }
@@ -1251,7 +1259,7 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 }
 .product-range article:hover { border-color: var(--primary); }
 .product-range .eyebrow { margin-bottom: 14px; }
-.product-range h2 { font-size: 2.1rem; margin-bottom: 14px; }
+.product-range h2 { font-size: var(--ui-text-display); margin-bottom: 14px; }
 .product-range h2 a { color: inherit; text-decoration: none; }
 .product-range h2 a::after { content: ""; position: absolute; inset: 0; }
 .product-range article:focus-within { outline: 3px solid var(--primary); outline-offset: 4px; }
@@ -1275,15 +1283,15 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 .app-list li { display: flex; gap: 20px; padding: 26px 0; border-top: 1px solid var(--line); }
 .app-list li > div { min-width: 0; }
 .app-list img { flex: 0 0 64px; border-radius: 14px; object-fit: contain; }
-.app-list h2 { font-size: 1.6rem; margin-bottom: 8px; }
+.app-list h2 { font-size: var(--ui-text-display); margin-bottom: 8px; }
 .app-list p { color: var(--ink-2); margin-bottom: 6px; }
 .app-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
-.app-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.94rem; font-weight: 600; }
+.app-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--ui-text-label); font-weight: 600; }
 .app-more { padding-bottom: 60px; }
 .coverage-levels { list-style: none; margin: 10px 0 24px; padding: 0; columns: 3; column-gap: 48px; }
 .coverage-levels li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--line); break-inside: avoid; }
-.coverage-levels span { font-size: 0.82rem; color: var(--ink-2); }
-.site-menu-links p { margin: 10px 12px 2px; font-size: 0.75rem; font-weight: 700; color: var(--ink-2); }
+.coverage-levels span { font-size: var(--ui-text-small); color: var(--ink-2); }
+.site-menu-links p { margin: 10px 12px 2px; font-size: var(--ui-text-small); font-weight: 700; color: var(--ink-2); }
 .site-menu-links p:first-child { margin-top: 0; }
 @media (max-width: 900px) {
   .site-header nav { gap: 20px; }
