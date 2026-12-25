@@ -1,6 +1,6 @@
 /** What of the page can be seen, and what a keyboard covers. Call `watchViewport()` once, before the first screen is drawn. It keeps on the root element:
  *
- *    --ui-view        the height that can be seen, in px (the visual viewport's), while a keyboard is up. Else it is not there, and
+ *    --ui-view        the height that can be seen, in px (the visual viewport's), while a keyboard is up or the page is drawn up. Else it is not there, and
  *                     `var(--ui-view, 100dvh)` is the browser's own word: it moves with the browser's bars, and what the visual viewport says of them can be
  *                     old. Safari on an iPad, its bar shrunk by a scroll and back, said 1202 px were seen of a layout of 1244 for minutes, at rest
  *    --ui-view-top    where that begins, in px from the top of the layout (an iPhone pans the page when its keyboard opens)
@@ -48,8 +48,11 @@ export function watchViewport(): () => void {
     // may be nothing while a keyboard is up, and a keyboard is up when far less is seen than the layout is high.
     const whole = glass.getBoundingClientRect().height, keys = Math.max(0, Math.round(whole - view.height - view.offsetTop)), up = whole - view.height > 120;
     if (!up && !typing()) old = keys;
-    const held = up || (typing() && keys - old > 8);
-    // `held`: a keyboard is there.
+    // The page can be drawn up with nothing covered and no keyboard: Safari on an iPad does it by 20 px for a field that takes the focus as the screen
+    // opens, and left it drawn up by 383 for 8 s after a keyboard had gone. What is seen begins lower then, and the screen goes with it.
+    const drawn = view.offsetTop > 4;
+    const held = up || drawn || (typing() && keys - old > 8);
+    // `held`: what is seen is not the layout.
     // A phone's browser tells of its own bars before it lays the page out for them: for a moment less is seen than the layout is high, by a bar's
     // height, and nothing is typed in. That is no keyboard: a part stood on it would hop up and back at every change of the finger's direction. With
     // the focus in a field a small part covered is a keyboard's (the strip an iPad shows over the page when real keys are joined to it).

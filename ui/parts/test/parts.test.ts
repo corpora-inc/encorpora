@@ -138,6 +138,20 @@ test("a browser's own bar, told late and never corrected, moves nothing: the num
   assert.equal(await foot(1147), 1147, "the strip over the page is stood on");
 }));
 
+test("a page the browser has drawn up, with no keyboard, is followed: the head and the foot stand at the edges of what is seen", { timeout: 60_000 }, () => onPage(1032, 1244, async (p) => {
+  // Safari, iPadOS 27.2, 2026-12-25: 20 px for a field focused as the screen opened; 383 px for 8 s after a keyboard had gone. Boxes are counted here from the layout.
+  for (const [seen, from] of [[1224, 20], [861, 383], [1244, 0]] as const) {
+    await p.evaluate(([seen, from]) => {
+      Object.defineProperty(window.visualViewport, "height", { get: () => seen, configurable: true });
+      Object.defineProperty(window.visualViewport, "offsetTop", { get: () => from, configurable: true });
+      window.visualViewport?.dispatchEvent(new Event("scroll"));
+    }, [seen, from] as const);
+    await p.waitForTimeout(1200);
+    const at = await p.evaluate((foot) => [".bar", foot].map((q) => (document.querySelector(q) as Element).getBoundingClientRect()).map((r, i) => Math.round(i ? r.bottom : r.top)), FOOT);
+    assert.deepEqual(at, [from, from + seen], `${seen} px seen from ${from}`);
+  }
+}));
+
 test("a phone on its side is no enlarged window: the foot stays on the edge", { timeout: 60_000 }, async () => {
   // A Galaxy S26 Ultra in Chrome, turned: 747 by 241.
   const phone = await browser.newContext({ viewport: { width: 747, height: 241 }, hasTouch: true, isMobile: true });
