@@ -607,6 +607,31 @@ footer > .fine {
   grid-column: 1/-1;
   margin: 0;
 }
+/* A finger is given 44 px each way; the words stay where a mouse has them. */
+@media (pointer: coarse) {
+  .brand,
+  .text-link,
+  a[data-lone],
+  .breadcrumbs a,
+  footer nav a[href] {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .site-header nav > a:not(.button) {
+    min-width: 44px;
+    padding-block: 11px;
+    text-align: center;
+  }
+  footer nav a[href] {
+    display: flex;
+    padding: 0;
+  }
+  .solution summary {
+    min-height: 44px;
+  }
+}
 .katex {
   font-size: 1.07em;
 }

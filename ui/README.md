@@ -21,6 +21,7 @@ Where it runs, so a fault stays mended without a person finding it again:
 |---|---|---|
 | The parts' demo pages | `ui/parts/demo/screens.json` | the `ui` job of every pull request that touches `ui/` |
 | AMP and the arcade round a game | `amp/scripts/house-screens.ts` (`npm run test:house-ui` in `amp/`) | the `amp-house` job of every pull request that touches what a screen draws |
+| corpora.inc | `corpora-site/tests/house-screens.json` (`npm run test:house` in `corpora-site/`) | the `corpora-site` job of every pull request that touches the site |
 | Corpora Command | its own repository's `verify-house.ts` | that repository's check, which its pull requests must carry |
 
 ## Where the parts are used
