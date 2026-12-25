@@ -58,7 +58,7 @@ export const TRAILS: readonly Trail[] = [
   { id: "zips", name: "ZIPS", at: 24, col: [1.0, 0.36, 0.72], of: "darter" },
   { id: "moss", name: "MOSS", at: 27, col: [0.55, 0.85, 0.25] },
   { id: "ruby", name: "RUBY", at: 31, col: [1.0, 0.18, 0.32] },
-  { id: "crabs", name: "CRABS", at: 36, col: [1.0, 0.46, 0.34], of: "sidle" },
+  { id: "crabs", name: "SIDLES", at: 36, col: [1.0, 0.46, 0.34], of: "sidle" },
   { id: "pearl", name: "PEARL", at: 43, col: [1.0, 0.96, 0.88] },
   { id: "rainbow", name: "RAINBOW", at: 53, col: [1.0, 1.0, 1.0] },
   { id: "petals", name: "PETALS", at: 66, col: [1.0, 0.62, 0.80], of: "flower" },
