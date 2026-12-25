@@ -406,6 +406,7 @@ class Judge {
       if (where === "end") await this.safe("with every region scrolled to its end");
     }
     await this.device.evaluate(`(__ui.scrollAll("start"), true)`);
+    await pause(300); // what that scroll set off is over before the next thing is measured
     const swipe = this.device.swipe?.bind(this.device);
     if (swipe) {
       // A finger on the glass: the browser's own bars go and come back, and it tells the page of it in steps.

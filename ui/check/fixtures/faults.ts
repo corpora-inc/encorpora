@@ -59,8 +59,8 @@ export const FAULTS: Fault[] = [
         settle = setTimeout(() => (bar.style.transform = ""), 120);
       });`,
     fails: ["bar-still"],
-    // Measured straight after a finger's drag it may still be up, and its button then lies over the notes.
-    also: ["bar-bottom", "touch-target"],
+    // Measured straight after a finger's drag it may still be up.
+    also: ["bar-bottom"],
   },
   {
     name: "bar-hops-at-the-top",
@@ -293,7 +293,7 @@ export const DEVICE_FAULTS: DeviceFault[] = [
     (fault): DeviceFault => ({
       ...fault,
       fails: fault.fails.filter((rule) => ["bar-bottom", "bar-still", "overlay-covers", "touch-target", "field-text", "clipping", "on-a-line"].includes(rule)),
-      also: ["keyboard", "bar-bottom", "overlay-covers", ...(fault.also ?? [])],
+      also: ["keyboard", "bar-bottom", "overlay-covers"],
       ...(fault.name === "under-keyboard" ? { shows: "safari" as const } : {}),
     }),
   ),
