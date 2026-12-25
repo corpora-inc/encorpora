@@ -6,9 +6,11 @@ protects subsequent clients; it cannot protect the runner's initial downloads.
 """
 import argparse
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
+import random
 import re
 import shutil
 import shlex
@@ -19,6 +21,7 @@ import sys
 import tempfile
 import time
 import types
+import urllib.error
 import urllib.request
 
 CA_URL = ('https://raw.githubusercontent.com/corpora-inc/encorpora/'
@@ -43,6 +46,10 @@ PULL_BACKOFF_SECONDS = (5, 15)
 INCIDENT_PULL_TIMEOUT = 20
 INCIDENT_RETRY_BUDGET = 6
 CONTROL_PULL_TIMEOUT = 30
+# A pinned download gets four attempts. None starts more than a minute after the
+# first, so slow timeouts cannot use up a five-minute job.
+DOWNLOAD_BACKOFF_SECONDS = (1, 3, 6)
+DOWNLOAD_RETRY_WINDOW = 60
 # Go's form for a request that failed before any HTTP response: Get "url": cause
 TRANSPORT_FAILURE = re.compile(r'\b(?:get|head) "https://[^"]+": ')
 # Positive evidence that a registry answered over HTTP (lowercased daemon
@@ -65,6 +72,55 @@ HTTP_ANSWER = re.compile(
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+class RejectRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse before following, so another address can never cause a retry."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        fp.close()
+        raise RuntimeError('unexpected trust asset redirect')
+
+
+def transient_download_failure(error):
+    """True only for a 5xx status, a timeout or a dropped connection.
+
+    Everything else is final: 4xx, DNS, and every TLS or certificate failure
+    (ssl.SSLError is none of the types below, even when urllib wraps it).
+    http.client.IncompleteRead is final too: it can stand for a certificate
+    failure, because SSLCertVerificationError is a ValueError and the chunk
+    parser turns any ValueError into it.
+    """
+    if isinstance(error, urllib.error.HTTPError):
+        return 500 <= error.code <= 599
+    cause = error.reason if isinstance(error, urllib.error.URLError) else error
+    return isinstance(cause, (TimeoutError, ConnectionResetError, ConnectionAbortedError,
+                              BrokenPipeError))
+
+
+def download(opener, url, limit, redirect_message):
+    """Read at most limit bytes from one pinned address.
+
+    The caller verifies the returned bytes. Only a failure that delivered none
+    is retried, so a checksum mismatch is always final.
+    """
+    started = time.monotonic()
+    for attempt, delay in enumerate((*DOWNLOAD_BACKOFF_SECONDS, None), 1):
+        try:
+            with opener.open(url, timeout=30) as response:
+                require(response.url == url, redirect_message)
+                return response.read(limit)
+        except (OSError, http.client.HTTPException) as error:
+            # Name the failure by status or type. The reason phrase and body are
+            # remote text and stay out of the log.
+            cause = error.reason if type(error) is urllib.error.URLError else error
+            name = f'HTTP {error.code}' if isinstance(error, urllib.error.HTTPError) else type(cause).__name__
+            print(log_line(f'CI trust download attempt {attempt} failed: {name}'), file=sys.stderr, flush=True)
+            pause = None if delay is None else delay + random.random()
+            if (pause is None or not transient_download_failure(error) or
+                    time.monotonic() - started + pause > DOWNLOAD_RETRY_WINDOW):
+                # Unchained: http.client exceptions can quote remote text in a traceback.
+                raise RuntimeError(f'CI trust download failed: {name}') from None
+        time.sleep(pause)
 
 
 def fingerprints(data):
@@ -335,12 +391,6 @@ def refresh_docker():
             'valid_control_result': control}
 
 
-class RejectWindowsAssetRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        fp.close()
-        raise RuntimeError('unexpected Windows trust asset redirect')
-
-
 def repair_windows_store(source_commit, root, bundle, empty):
     """Load only same-commit assets whose independent digests match this helper."""
     require(isinstance(source_commit, str) and re.fullmatch(r'[0-9a-f]{40}', source_commit),
@@ -348,14 +398,12 @@ def repair_windows_store(source_commit, root, bundle, empty):
     context = ssl.create_default_context(cafile=str(bundle))
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}),
                                         urllib.request.HTTPSHandler(context=context),
-                                        RejectWindowsAssetRedirect())
+                                        RejectRedirect())
     payloads = {}
     for name, (digest, limit) in WINDOWS_ASSETS.items():
         url = ('https://raw.githubusercontent.com/corpora-inc/encorpora/' + source_commit +
                '/.github/scripts/' + name)
-        with opener.open(url, timeout=30) as response:
-            require(response.url == url, 'unexpected Windows trust asset redirect')
-            data = response.read(limit + 1)
+        data = download(opener, url, limit + 1, 'unexpected Windows trust asset redirect')
         require(len(data) <= limit and hashlib.sha256(data).hexdigest() == digest,
                 'Windows trust asset checksum or size mismatch')
         payloads[name] = data
@@ -393,10 +441,8 @@ def bootstrap(clients_only=False, source_commit=None):
     root = parent / 'corpora-ci-trust-v1'
     root.mkdir(mode=0o700)  # Existing/symlinked state is refused before download or activation.
     root.chmod(0o700)
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    with opener.open(CA_URL, timeout=30) as response:
-        require(response.url == CA_URL, 'unexpected CA redirect')
-        data = response.read(300001)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), RejectRedirect())
+    data = download(opener, CA_URL, 300001, 'unexpected CA redirect')
     verify_ca(data)  # No bundle activation or environment output before the digest check.
     bundle, empty = root / 'ca-certificates.pem', root / 'empty'
     bundle.write_bytes(data)
