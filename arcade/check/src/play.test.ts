@@ -6,6 +6,7 @@ import { test } from "node:test"
 
 import { type Control, matchControl } from "./controls.ts"
 import { createMonkey } from "./monkey.ts"
+import { readMemory } from "./play.ts"
 import { seeded } from "./random.ts"
 import { parseScript } from "./script.ts"
 import { longestStill, type Message, timelineOf } from "./timeline.ts"
@@ -90,4 +91,23 @@ test("the longest stillness counts only whole looks inside play", () => {
   assert.equal(longestStill(looks, [{ from: 0, to: 6 }]), 3)
   assert.equal(longestStill(looks, [{ from: 0, to: 5 }]), 2)
   assert.equal(longestStill(looks, []), 0)
+})
+
+/** A session whose page frees its audio nodes a moment after the collection that lets them go, as Chromium's audio thread does. */
+function freeing(held: number, garbage: number) {
+  let collected = Number.POSITIVE_INFINITY
+  const cdp = {
+    send: async (method: string) => {
+      if (method === "HeapProfiler.collectGarbage") collected = Math.min(collected, performance.now())
+      if (method !== "Performance.getMetrics") return {}
+      return { metrics: [{ name: "AudioHandlers", value: performance.now() - collected > 150 ? held : held + garbage }] }
+    },
+    detach: async () => {},
+  }
+  return { context: { newCDPSession: async () => cdp }, game: { frame: { evaluate: async () => 0 } }, page: {} } as unknown as Parameters<typeof readMemory>[0]
+}
+
+test("audio nodes are counted once the garbage among them is gone; what a game holds still counts", async () => {
+  assert.equal((await readMemory(freeing(110, 335), 20)).audioNodes, 110)
+  assert.equal((await readMemory(freeing(900, 0), 20)).audioNodes, 900)
 })

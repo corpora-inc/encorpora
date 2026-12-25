@@ -100,6 +100,8 @@ const sizeName = (viewport: { width: number; height: number }) => `${viewport.wi
 /** Below this many px in either direction a finger misses. */
 export const TARGET_PX = 44
 
+/** From a collection until the audio thread has let go of what it freed. */
+const SETTLE_MS = 350
 let saidShared = false
 /** What the game's process holds, after a forced garbage collection. */
 export async function readMemory(session: Session, at: number): Promise<Memory> {
@@ -112,6 +114,10 @@ export async function readMemory(session: Session, at: number): Promise<Memory> 
   })
   try {
     await cdp.send("Performance.enable")
+    await cdp.send("HeapProfiler.collectGarbage")
+    // The audio thread lets go of finished nodes a moment after the collection:
+    // read at once, a game at rest counted 445, and 113 a third of a second later.
+    await sleep(SETTLE_MS)
     await cdp.send("HeapProfiler.collectGarbage")
     const { metrics } = await cdp.send("Performance.getMetrics")
     const read = (name: string) => metrics.find((metric) => metric.name === name)?.value ?? 0
