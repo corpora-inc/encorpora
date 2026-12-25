@@ -132,3 +132,10 @@ test("a full save stays small", () => {
   s.own = [...SKUS]
   assert.ok(JSON.stringify(fitSave(s)).length < 4000)
 })
+
+test("a prize a newer game gave is kept by a page that does not know it, and is not shown there", () => {
+  const s = readSave({ ...emptySave(), runs: 40, got: ["papers:sky", "papers:from-tomorrow", "nonsense", 7, "papers:<b>"], tell: ["papers:from-tomorrow"] })
+  assert.deepEqual(s.got, ["papers:sky", "papers:from-tomorrow"])
+  assert.deepEqual(s.tell, [])
+  assert.ok(fitSave(s).got.includes("papers:from-tomorrow"), "stored again whole")
+})

@@ -66,6 +66,10 @@ export const PAPER_BASE: Record<PaperId, string | null> = {
   aurora: "#123a4a",
   pebbles: "#f3ead9",
   window: "#3f8fd2",
+  tartan: "#2f7a58",
+  dunes: "#f6cf92",
+  berries: "#ffd9e4",
+  zigzag: "#fff6e0",
 }
 
 export function paperLook(animal: AnimalId, paper: PaperId): PaperLook {
@@ -328,6 +332,78 @@ function patternTile(paper: PaperId): HTMLCanvasElement | null {
       g.moveTo(18, 0)
       g.lineTo(18, 18)
       g.stroke()
+    })
+  else if (paper === "tartan")
+    tile = make(36, (g) => {
+      // Wide bands crossed by fine lines, the same both ways.
+      for (const [from, wide, color] of [
+        [2, 12, "rgba(22,52,92,0.55)"],
+        [22, 5, "rgba(214,60,60,0.7)"],
+        [30, 1.6, "#ffe08a"],
+      ] as const) {
+        g.fillStyle = color
+        g.fillRect(from, 0, wide, 36)
+        g.fillRect(0, from, 36, wide)
+      }
+    })
+  else if (paper === "dunes")
+    tile = make(40, (g) => {
+      // Sand blown in ripples, each lit on one side.
+      for (const y of [6, 19, 32]) {
+        for (const [dy, color, wide] of [
+          [2.4, "rgba(196,120,52,0.7)", 4],
+          [-0.6, "#fff0cf", 2.6],
+        ] as const) {
+          g.strokeStyle = color
+          g.lineWidth = wide
+          g.beginPath()
+          g.moveTo(0, y + dy)
+          g.bezierCurveTo(13, y + dy - 8, 27, y + dy + 8, 40, y + dy)
+          g.stroke()
+        }
+      }
+    })
+  else if (paper === "berries")
+    tile = make(36, (g) => {
+      for (const [x, y] of [
+        [9, 10],
+        [27, 28],
+      ] as const) {
+        g.fillStyle = "#e8364f"
+        g.beginPath()
+        g.moveTo(x, y + 9)
+        g.bezierCurveTo(x - 11, y + 1, x - 8, y - 6, x, y - 4)
+        g.bezierCurveTo(x + 8, y - 6, x + 11, y + 1, x, y + 9)
+        g.fill()
+        g.fillStyle = "#3f9b4f"
+        g.beginPath()
+        for (const dx of [-5, 0, 5]) {
+          g.moveTo(x, y - 3)
+          g.lineTo(x + dx - 2, y - 8)
+          g.lineTo(x + dx + 2, y - 8)
+        }
+        g.fill()
+        g.fillStyle = "#ffe08a"
+        for (const [dx, dy] of [
+          [-3, 0],
+          [3, 0],
+          [0, 4],
+        ] as const) g.fillRect(x + dx - 0.8, y + dy - 0.8, 1.6, 1.6)
+      }
+    })
+  else if (paper === "zigzag")
+    tile = make(32, (g) => {
+      for (const [y, color] of [
+        [2, "#ff7a59"],
+        [12.7, "#2bb3a3"],
+        [23.3, "#5468d4"],
+      ] as const) {
+        g.strokeStyle = color
+        g.lineWidth = 5
+        g.beginPath()
+        for (let x = -8; x <= 40; x += 8) g.lineTo(x, y + (Math.round(x / 8) % 2 === 0 ? 0 : 8))
+        g.stroke()
+      }
     })
   else if (paper === "galaxy")
     tile = make(48, (g) => {

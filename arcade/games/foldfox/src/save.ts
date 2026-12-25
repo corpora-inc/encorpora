@@ -40,6 +40,8 @@ export type SaveData = {
   pals: number
   /** Runs in a row that found nothing new: a surprise is due after some. */
   quiet: number
+  /** And the seconds run in them. */
+  still: number
   /** Metres run ever, and sheets folded ever. */
   total: number
   folds: number
@@ -83,6 +85,7 @@ export function emptySave(): SaveData {
     biome: 0,
     pals: 0,
     quiet: 0,
+    still: 0,
     total: 0,
     folds: 0,
     typ: 200,
@@ -128,6 +131,10 @@ function readMission(v: unknown): Mission | null {
 
 const names = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((k): k is string => typeof k === "string" && PRIZE_KEYS.has(k)))] : [])
 
+/** Prizes had, and those a newer game gave that this page does not know: they are kept, so that a page left open takes nothing from a child. */
+const NAME = /^[a-z]{2,12}:[a-z0-9-]{1,24}$/
+const owned = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((k): k is string => typeof k === "string" && NAME.test(k)))].slice(0, 200) : [])
+
 /** Whatever came back from the host, as a save: unknown fields dropped, numbers clamped. */
 export function readSave(data: unknown): SaveData {
   const save = emptySave()
@@ -152,7 +159,7 @@ export function readSave(data: unknown): SaveData {
   save.ease = typeof o.ease === "number" && Number.isFinite(o.ease) ? Math.max(0, Math.min(1, o.ease)) : NEW_EASE
   save.seen = int(o.seen, 0, 2 ** LAND_COUNT - 1, 0) | 1
   save.from = int(o.from, -1, LAND_COUNT - 1, -1)
-  save.got = names(o.got)
+  save.got = owned(o.got)
   save.tell = names(o.tell)
   save.fresh = names(o.fresh).filter((k) => !k.startsWith("land:") && !k.startsWith("form:"))
   if (old && save.runs > 0) {
@@ -165,6 +172,7 @@ export function readSave(data: unknown): SaveData {
     save.seen = 2 ** (Math.min(4, save.biome) + 1) - 1
   }
   save.quiet = int(o.quiet, 0, 1e6, 0)
+  save.still = int(o.still, 0, 1e6, 0)
   if (Array.isArray(o.missions)) {
     const list = o.missions.map(readMission).filter((m): m is Mission => m !== null)
     // A row of stars now means one with no gaps: the first version's long counts are no longer in reach.
@@ -219,6 +227,7 @@ export function mergeSaves(a: SaveData, b: SaveData): SaveData {
     biome: Math.max(a.biome, b.biome),
     pals: Math.max(a.pals, b.pals),
     quiet: Math.max(a.quiet, b.quiet),
+    still: Math.max(a.still, b.still),
     total: Math.max(a.total, b.total),
     folds: Math.max(a.folds, b.folds),
     typ: lead.typ,
@@ -242,7 +251,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export function joinSaves(base: SaveData, mine: SaveData, theirs: SaveData): SaveData {
   const lead = mine.done - base.done > theirs.done - base.done && mine.done > theirs.done ? mine : theirs
   const both = mergeSaves(theirs, mine)
-  for (const k of ["stars", "runs", "quiet", "pals", "total", "folds", "planes", "done"] as const) both[k] = Math.max(0, theirs[k] + mine[k] - base[k])
+  for (const k of ["stars", "runs", "quiet", "still", "pals", "total", "folds", "planes", "done"] as const) both[k] = Math.max(0, theirs[k] + mine[k] - base[k])
   both.heads = Math.max(0, Math.min(MAX_HEADS, theirs.heads + mine.heads - base.heads))
   for (const k of ["typ", "ease", "from"] as const) both[k] = lead[k]
   both.missions = lead.missions.map((m) => ({ ...m }))

@@ -31,15 +31,16 @@ const had = (seam: Seam): Had => ({
 /** About six minutes, for most. */
 const RUNS = 5
 
-/** `care` null: whoever only taps Again, and presses nothing in a run. */
-export async function life(care: Care | null, sessions: number, seed = 1): Promise<Life> {
+/** `care` null: whoever only taps Again, and presses nothing in a run. `visit`: by the clock and not by the run: runs begin until so many seconds are gone, and so many go by between two. */
+export async function life(care: Care | null, sessions: number, seed = 1, visit: { readonly seconds: number; readonly between: number } | null = null): Promise<Life> {
   const runs: RunNote[] = []
   let n = seed * 1000
   const career = await simulateVisits({
     sessions,
     open: (arcade) => new Seam(arcade, { seed: () => ++n }),
     play: (seam, session) => {
-      for (let i = 0; i < RUNS; i++) {
+      let spent = 0
+      for (let i = 0; visit ? spent < visit.seconds : i < RUNS; i++) {
         const before = seam.save.far
         const start = seam.startRun()
         if (!start) break
@@ -54,6 +55,7 @@ export async function life(care: Care | null, sessions: number, seed = 1): Promi
           for (const e of world.drain()) if (e.type === "taught") seam.learned(e.move)
           if (Math.round(t * 60) % 15 === 0) seam.liveMissions(world)
         }
+        spent += t + (visit?.between ?? 0)
         const result = seam.finishRun(world, "crash")
         seam.told(result.prizes)
         runs.push({ session, metres: result.distance, seconds: t, score: result.score, land: start.startLand, gates: world.counts.gates, missions: result.completed.length, furthest: result.furthest, prizes: result.prizes.map((p) => p.key), won: seam.save.got.slice(had), totals: seam.progress(), before })
