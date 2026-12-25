@@ -1797,7 +1797,6 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         h(
           "div",
           { class: "move-buttons" },
-          offer,
           h(
             "button",
             {
@@ -1813,6 +1812,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
             },
             h("span", { text: "Collect" }),
           ),
+          offer,
         ),
       ),
       false,

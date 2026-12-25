@@ -1233,8 +1233,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-side" },
-        offer ? markOffer(h("button", { class: "offer sweep", on: () => void takeRevive() }, h("span", { class: "sweep-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Sweep the top" }))) : null,
         h("button", { class: offer ? "secondary" : "primary", on: () => endRun() }, h("span", { text: "Done" })),
+        offer ? markOffer(h("button", { class: "offer sweep", on: () => void takeRevive() }, h("span", { class: "sweep-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Sweep the top" }))) : null,
       ),
     )
     setScreen("revive", card)

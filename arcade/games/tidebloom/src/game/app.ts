@@ -1102,7 +1102,6 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-side" },
-        canWave ? markOffer(h("button", { class: "offer wave", on: () => void takeWave() }, ic("wave", 30), h("span", { text: "Call a wave" }))) : null,
         h(
           "div",
           { class: "result-actions" },
@@ -1125,6 +1124,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
             : null,
           h("button", { class: "secondary", on: () => showSummary() }, h("span", { text: "Done" })),
         ),
+        canWave ? markOffer(h("button", { class: "offer wave", on: () => void takeWave() }, ic("wave", 30), h("span", { text: "Call a wave" }))) : null,
       ),
     )
     setScreen("result", card)

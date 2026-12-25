@@ -922,7 +922,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       resultCard(
         "dark-card",
         [cardTitle("The lanterns are out"), h("div", { class: "lantern-row", attrs: { "aria-hidden": "true" } }, ...Array.from({ length: LANTERNS }, () => paleLantern())), h("div", { class: "big-number small" }, h("strong", { text: format(pairs) }), h("span", { text: pairs === 1 ? "pair so far" : "pairs so far" }))],
-        [markOffer(shell.button("offer", { quiet: true, on: () => void relight() }, ic("lantern", 32), h("span", { text: `Light ${RELIT} again` }))), cardActions(shell.button("secondary", { on: endWalk, attrs: { "data-main": "" } }, h("span", { text: "Head home" })))],
+        [cardActions(shell.button("secondary", { on: endWalk, attrs: { "data-main": "" } }, h("span", { text: "Head home" }))), markOffer(shell.button("offer", { quiet: true, on: () => void relight() }, ic("lantern", 32), h("span", { text: `Light ${RELIT} again` })))],
       ),
     )
   }

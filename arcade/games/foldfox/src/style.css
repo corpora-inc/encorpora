@@ -897,6 +897,7 @@ button:focus-visible {
 }
 .carry-text {
   text-align: left;
+  text-wrap: balance;
 }
 .done {
   min-height: 48px;
@@ -1148,6 +1149,9 @@ button:focus-visible {
     rotate: 12deg;
     scale: 1.15;
   }
+}
+.offer > span {
+  text-wrap: balance;
 }
 .gift-icon {
   width: 24px;

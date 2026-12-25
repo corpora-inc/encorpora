@@ -1058,8 +1058,8 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-side" },
-        markOffer(h("button", { class: "offer bubble", on: () => void takeRevive() }, h("span", { class: "bubble-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Float back up" }))),
         h("button", { class: "secondary", on: () => endRun() }, h("span", { text: "Done" })),
+        markOffer(h("button", { class: "offer bubble", on: () => void takeRevive() }, h("span", { class: "bubble-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Float back up" }))),
       ),
     )
     setScreen("revive", card)

@@ -705,6 +705,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: "card revive-card" },
         h("div", { class: "revive-top" }, portrait("oops", 84), h("div", { class: "revive-score", text: format(world.score) })),
+        h("button", { class: "secondary done", on: () => finish("crash"), label: "Finish the run" }, h("span", { class: "flag-icon" }), h("span", { text: "Finish" })),
         markOffer(
           h(
             "button",
@@ -715,7 +716,6 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           ),
           "Keep running",
         ),
-        h("button", { class: "secondary done", on: () => finish("crash"), label: "Finish the run" }, h("span", { class: "flag-icon" }), h("span", { text: "Finish" })),
       ),
     )
   }
