@@ -1,0 +1,771 @@
+/* The look: a desert town's clay, tile and ink. Where things go is the
+   shell's (arcade/parts/shell/shell.css). Corners are cut, as a tile's are;
+   an edge is a line of ink with a line of light inside it. */
+
+:root {
+  --ink: #2a1d18;
+  --soft: #6b5546;
+  --paper: #fff6df;
+  --well: rgba(80, 48, 24, 0.13);
+  --main: #14757c;
+  --main-low: #0c4f57;
+  --warm: #e2562b;
+  --gold: #f2b440;
+  --page: #f0dfbf;
+  --page-low: #e2c899;
+  --veil: rgba(34, 20, 16, 0.42);
+  --cut: 12px;
+
+  --font: "Trebuchet MS", "Gill Sans", "Optima", ui-rounded, sans-serif;
+  --focus: #a83a10;
+  --edge: #2a1d18;
+  --edge-w: 2.5px;
+  --btn-h: 54px;
+  --btn-r: 14px;
+  --btn-size: 20px;
+  --tile-min: 66px;
+  --card-w: 400px;
+  --card-pad: 22px 18px;
+  --card-gap: 16px;
+  --moment-pad: 24px 30px;
+  --sheet-w: 350px;
+  --page-max: 1040px;
+}
+:root[data-scheme="dark"] {
+  --ink: #fff6df;
+  --soft: #d3c2a8;
+  --paper: #3a3157;
+  --well: rgba(255, 246, 223, 0.14);
+  --main: #1b8087;
+  --main-low: #0c4f57;
+  --page: #251f3d;
+  --page-low: #1a162d;
+  --edge: #120e20;
+  --focus: #ffd27a;
+}
+html,
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+.primary,
+.secondary,
+.offer,
+.badge,
+.chip,
+.tile-name,
+.look-name,
+.look-foot,
+.card-title,
+.moment-word,
+.menu-title,
+.bar-title,
+.page-name,
+.logo,
+.count,
+.tab {
+  font-weight: 800;
+}
+
+/* A cut corner on everything of the game's own. */
+.primary,
+.secondary,
+.offer,
+.round-btn,
+.tile,
+.level,
+.look,
+.leaf,
+.tab,
+.badge,
+.count,
+.bubble {
+  border-radius: var(--cut) 4px var(--cut) 4px;
+}
+.secondary,
+.round-btn,
+.tile,
+.card,
+.sheet-card,
+.moment-card,
+.level,
+.look,
+.badge,
+.count,
+.bubble,
+.leaf,
+.tab {
+  background: var(--paper);
+  border: var(--edge-w) solid var(--edge);
+}
+.primary {
+  background: linear-gradient(var(--main), var(--main-low));
+  color: #ffffff;
+}
+.primary,
+.offer,
+.secondary,
+.round-btn,
+.tile {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.32), 0 4px 0 var(--edge);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+}
+.primary:active,
+.offer:active,
+.secondary:active,
+.round-btn:active,
+.tile:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 1px 0 var(--edge);
+}
+.offer {
+  background: var(--gold);
+  color: #2a1d18;
+}
+.round-btn:disabled {
+  opacity: 0.45;
+}
+
+/* ─── The title ─────────────────────────────────────────────────────────── */
+
+.logo {
+  font-size: min(17.5cqw, 66cqh, 104px);
+  letter-spacing: -0.02em;
+  color: #fff6df;
+  -webkit-text-stroke: 0.13em #2a1d18;
+  paint-order: stroke fill;
+  text-shadow: 0 0.07em 0 #2a1d18;
+}
+/* The second half has turned over to the other feather. */
+.logo .l4,
+.logo .l5,
+.logo .l6,
+.logo .l7,
+.logo .l8 {
+  color: #ffc15a;
+}
+.logo .l {
+  animation: hop 4.6s ease-in-out infinite;
+}
+.logo .l4 { animation-delay: 0.09s; }
+.logo .l5 { animation-delay: 0.18s; }
+.logo .l6 { animation-delay: 0.27s; }
+.logo .l7 { animation-delay: 0.36s; }
+.logo .l8 { animation-delay: 0.45s; }
+@keyframes hop {
+  0%,
+  88%,
+  100% {
+    transform: none;
+  }
+  94% {
+    transform: translateY(-0.14em) rotateY(180deg);
+  }
+}
+.tiles {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr;
+  flex-basis: 108px;
+}
+.tile {
+  gap: 3px;
+}
+.tile-sub,
+.play-sub {
+  font-weight: 600;
+}
+.tile-sub {
+  color: var(--soft);
+}
+.play {
+  padding-left: 12px;
+}
+
+/* ─── Round the play ────────────────────────────────────────────────────── */
+
+.score {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.count {
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 44px;
+  padding: 0 9px 0 5px;
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+.count .n {
+  min-width: 1.15em;
+  text-align: center;
+}
+.count.theirs {
+  flex-direction: row-reverse;
+  padding: 0 5px 0 9px;
+}
+/* Whose turn it is: that side's box stands up and has a foot. */
+.count.turn {
+  box-shadow: 0 5px 0 var(--warm);
+  transform: translateY(-3px);
+}
+.lean {
+  flex: 1;
+  min-width: 12px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid var(--edge);
+  border-radius: 7px;
+  background: #2c3563;
+  overflow: hidden;
+}
+.lean i {
+  display: block;
+  height: 100%;
+  background: #ffc15a;
+  border-right: 3px solid #fff6df;
+  transition: width 200ms ease-out;
+}
+.face {
+  flex: none;
+  width: 88px;
+  height: 88px;
+}
+.strip {
+  gap: 6px;
+}
+.bubble {
+  padding: 8px 12px;
+  font-weight: 700;
+  transition: opacity 160ms ease-out;
+}
+.helps {
+  margin-left: auto;
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+.helps .round-btn {
+  width: 52px;
+  height: 52px;
+}
+.hint {
+  position: relative;
+}
+/* A hint waits until the tower is nearly full: the lamp fills with it, and its eggs open when it is lit. */
+.hint.waiting {
+  background: linear-gradient(to top, rgba(242, 180, 64, 0.55) var(--fill), var(--paper) var(--fill));
+}
+.hint.ready {
+  background: linear-gradient(rgba(242, 180, 64, 0.55), rgba(242, 180, 64, 0.55)), var(--paper);
+  animation: lit 420ms ease-out 2;
+}
+@keyframes lit {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+.hint.waiting .pips i {
+  background: var(--paper);
+  border-style: dashed;
+}
+.pips {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+}
+.pips i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+}
+.pips i.on {
+  background: var(--warm);
+}
+.eggs {
+  display: inline-flex;
+  gap: 1px;
+}
+.wide .score {
+  flex: none;
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.wide .lean {
+  order: 3;
+  flex: 1 0 100%;
+}
+.wide .helps {
+  margin-left: 0;
+}
+.wide .strip {
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.wide .bubble {
+  order: -1;
+}
+.wide:not(.short) .face {
+  width: 132px;
+  height: 132px;
+}
+.short .strip {
+  gap: 4px;
+}
+.short .face {
+  width: 72px;
+  height: 72px;
+}
+.short .helps .round-btn {
+  width: 48px;
+  height: 48px;
+}
+.short .count {
+  height: 38px;
+  font-size: 19px;
+  padding: 0 5px 0 3px;
+}
+.short .count.theirs {
+  padding: 0 3px 0 5px;
+}
+.short .count canvas.icon {
+  --s: 26px;
+}
+.short .lean {
+  height: 11px;
+}
+/* A phone on its side: it speaks above its head, for the moment it speaks in place of the clock. */
+@media (max-height: 420px) {
+  .short .bubble {
+    padding: 4px 8px;
+    font-size: 13px;
+    line-height: 1.12;
+  }
+  .short .bar:has(+ .strip .bubble.on) .hud-left {
+    visibility: hidden;
+  }
+}
+@media (max-height: 300px) {
+  .short .strip {
+    gap: 2px;
+  }
+  .short .bubble {
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+  .short .face {
+    width: 54px;
+    height: 54px;
+  }
+  .short .helps .round-btn {
+    width: 45px;
+    height: 45px;
+  }
+}
+@media (max-width: 350px) {
+  .face {
+    width: 72px;
+    height: 72px;
+  }
+  .bubble {
+    padding: 6px 8px;
+    font-size: 14px;
+  }
+  .helps {
+    gap: 6px;
+  }
+  .helps .round-btn {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+/* ─── Cards ─────────────────────────────────────────────────────────────── */
+
+.card,
+.sheet-card,
+.moment-card {
+  border-radius: 26px 8px 26px 8px;
+  box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 6px var(--gold), 0 8px 0 var(--edge);
+}
+.screen.result,
+.screen.end,
+.screen.moment,
+.sheet {
+  background: var(--veil);
+}
+.tally {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 40px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+/* On the card the two face each other. */
+.tally .rival-art {
+  transform: scaleX(-1);
+}
+.tally .dash {
+  width: 14px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--soft);
+}
+.news {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 12px;
+  text-align: left;
+  background: var(--well);
+  border-radius: var(--cut) 4px var(--cut) 4px;
+  animation: rise 260ms ease-out backwards;
+}
+.news:nth-child(3) { animation-delay: 120ms; }
+.news:nth-child(4) { animation-delay: 240ms; }
+.news:nth-child(5) { animation-delay: 360ms; }
+.news span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.news strong {
+  font-size: 17px;
+  line-height: 1.15;
+}
+.news em {
+  font-style: normal;
+  font-size: 14px;
+  line-height: 1.15;
+}
+.match-card .card-main {
+  gap: 9px;
+}
+/* The menu holds the game still: only the bird that is asked about breathes. */
+.menu-who canvas {
+  transform-origin: 50% 90%;
+  animation: breathe 2.8s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.02, 1.05);
+  }
+}
+.menu-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.card-said {
+  color: var(--soft);
+}
+.end-row,
+.more-time {
+  background: var(--well);
+  border-radius: 10px 4px 10px 4px;
+}
+.chip {
+  height: 36px;
+  padding: 0 12px;
+}
+.badge {
+  height: 38px;
+  padding: 0 12px;
+}
+.coin {
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, #d99a12);
+}
+.card,
+.sheet-card,
+.moment-card {
+  animation: rise 240ms cubic-bezier(0.2, 1.4, 0.5, 1);
+}
+@keyframes rise {
+  from {
+    transform: translateY(20px) scale(0.96);
+    opacity: 0;
+  }
+}
+/* A phone on its side: all of the card in its height, at its fullest (tools/layout.ts, `fullest`). */
+.short .tally {
+  font-size: 28px;
+}
+.short .tally canvas {
+  --s: 40px;
+}
+.short .match-card .card-main {
+  gap: 6px;
+}
+.short .match-card .eggs canvas {
+  --s: 26px;
+}
+.short .match-card .news {
+  min-height: 0;
+  padding: 1px 8px;
+}
+.short .match-card .news canvas {
+  --s: 32px;
+}
+.short .match-card .news strong {
+  font-size: 14px;
+}
+.short .match-card .news em {
+  font-size: 12px;
+}
+/* The end: the finch beside what was done, not over it. */
+.short .end-card .card-main {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 6px 18px;
+}
+.short .end-card .card-main > * {
+  grid-column: 2;
+}
+.short .end-card .card-main > canvas {
+  grid-column: 1;
+  grid-row: 1 / span 5;
+}
+@media (max-height: 330px) {
+  .short .match-card .card-title {
+    font-size: 20px;
+  }
+  .short .menu-who {
+    grid-column: 1 / 3;
+    justify-content: center;
+  }
+}
+/* A small phone upright. */
+@media (max-width: 350px) {
+  .match-card .card-main {
+    gap: 7px;
+  }
+  .match-card .tally {
+    font-size: 32px;
+  }
+  .match-card .tally canvas {
+    --s: 48px;
+  }
+  .match-card .eggs canvas {
+    --s: 26px;
+  }
+  .match-card .news {
+    min-height: 0;
+    padding: 3px 10px;
+  }
+  .match-card .news canvas {
+    --s: 36px;
+  }
+  .match-card .news strong {
+    font-size: 15px;
+  }
+  .match-card .news em {
+    font-size: 13px;
+  }
+}
+
+/* ─── Pages ─────────────────────────────────────────────────────────────── */
+
+.screen.page {
+  background: radial-gradient(circle at 50% 0, var(--page), var(--page-low));
+}
+.page-title {
+  display: grid;
+  place-items: center;
+}
+.arrow {
+  font-size: 30px;
+  line-height: 0.8;
+  font-weight: 800;
+}
+.level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.level .rival-art {
+  --s: min(58cqh, 60cqw, 96px);
+}
+/* The eggs are at the right: on a small card the bird sits at the left, and nothing lies over it. */
+@container (max-width: 230px) {
+  .stop.won .rival-art {
+    align-self: flex-start;
+    margin-left: 4px;
+  }
+}
+.plan {
+  display: block;
+  flex: none;
+  width: var(--s, var(--n));
+  height: var(--s, var(--n));
+}
+.stop-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.stop-mark {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  display: flex;
+  gap: 1px;
+  padding: 3px;
+  background: #fff6df;
+  border-radius: 8px 3px 8px 3px;
+}
+.stop-mark.half {
+  background: var(--gold);
+}
+.level.chosen,
+.look.chosen,
+.leaf.chosen {
+  outline: 4px solid var(--warm);
+  outline-offset: -5px;
+}
+/* Found since the page was last seen. */
+.leaf.newly {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold);
+}
+.level.locked,
+.look.locked:disabled,
+.leaf.blank {
+  background: var(--well);
+  border-color: transparent;
+}
+.told {
+  box-sizing: border-box;
+  flex: none;
+  width: 100%;
+  max-width: 620px;
+  min-height: 46px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.feather-art {
+  display: block;
+}
+.leaf .feather-art {
+  --s: min(86cqw, 86cqh, 84px);
+}
+/* Nine at most to a shelf: three by three upright, five across on its side. */
+.look-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+@container (min-aspect-ratio: 1/1) {
+  .look-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+/* On its side: the look at the left, and beside it what it asks, one under another. */
+@media (max-width: 700px) and (max-height: 420px) {
+  .look .swatch-art {
+    --s: min(calc(100cqh - 30px), 54cqw, 64px);
+  }
+  .look:has(.price, .earn) {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-content: center;
+    justify-content: center;
+    gap: 2px 4px;
+  }
+  .look:has(.price, .earn) .swatch-art {
+    grid-row: 1;
+  }
+  .look:has(.price, .earn) .look-name {
+    grid-row: 2;
+    grid-column: 1 / 3;
+    justify-self: center;
+  }
+  .look:has(.price, .earn) .look-foot {
+    grid-row: 1;
+    grid-column: 2;
+    flex-direction: column;
+    height: auto;
+    gap: 3px;
+  }
+  .look .earn {
+    flex-direction: column;
+  }
+}
+/* Three figures of three and a price: one over the other, where a card is narrow. */
+@media (max-width: 350px) {
+  .look .swatch-art {
+    --s: min(calc(100cqh - 62px), 86cqw, 140px);
+  }
+  .look .look-foot {
+    flex-direction: column;
+    height: 36px;
+    gap: 2px;
+  }
+}
+@media (max-width: 420px) {
+  .look-foot {
+    gap: 4px;
+    font-size: 11.5px;
+  }
+  .look-foot canvas.icon {
+    --s: 13px;
+  }
+  .look-foot .coin {
+    width: 11px;
+    height: 11px;
+  }
+}
+.tab.on {
+  background: var(--main);
+  color: #ffffff;
+}
+.told div {
+  display: flex;
+  flex-direction: column;
+}
+.short .told {
+  min-height: 28px;
+  font-size: 14px;
+}
+.short .told div {
+  flex-direction: row;
+  gap: 8px;
+}
+.short .told canvas {
+  --s: 28px;
+}
+@media (max-height: 330px) {
+  .short .screen.page {
+    gap: 5px;
+  }
+  .short .stop-name {
+    font-size: 12px;
+  }
+}

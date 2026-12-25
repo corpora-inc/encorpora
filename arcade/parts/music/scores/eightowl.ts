@@ -6,7 +6,8 @@
 // jhaptal, turned round), so nobody's turn is quite as long as the last. The
 // manner is a hocket: no pipe has the tune. Each owl holds one or two notes of
 // it and waits for the others, as pipers do who share a scale between them.
-// What is taken is the principle; no piece is quoted.
+// What is taken is the principle; no piece is quoted. Away from the table, on the
+// title and the shelves, a psaltery tells the whole of it, once in a while.
 //
 // The one idea: a pipe for each player. Two at the table and two pipes trade;
 // a third and a fourth come in as owls sit down, and nothing else brings one
@@ -33,7 +34,7 @@ export const SCORE = defineScore({
   feel: { human: 8 },
   rush: 0.05,
   space: { seconds: 1.7, bright: 3300, before: 16, level: -9 },
-  trim: 10,
+  trim: 12,
 
   voices: {
     // An owl: a stopped pipe, almost all fundamental, with the air heard first.
@@ -57,6 +58,58 @@ export const SCORE = defineScore({
     who: "4:3 2:2 3:5 | 1:3 2:2 0:5",
     round: "0:2 1:1 2:2 4:3 3:2 | 2:3 1:2 2:5",
     reply: "5:3 4:2 2:3 1:2 | 0:10",
+    // The same three, dealt out by the place in the bar: the first owl has its first and sixth steps, the second its third, fourth
+    // and ninth, and so on round the table. So whatever each one chooses, no two of them ever strike together.
+    whoA: "4:2 .:3 3:2 .:3 | 1:2 .:3 0:2 .:3",
+    whoA2: "4:2 .:3 3:1 5?:1 .:3 | 1:1 .:4 0:2 .:3",
+    whoA3: "4:1 .:4 3:2 .:3 | 1?:2 .:3 0:1 2?:1 .:3",
+    whoA4: "4:2 .:3 3:1 2?:1 .:3 | 1:2 .:4 0:2 .:2",
+    whoA5: "4?:1 .:5 3:2 .:2 | 1:2 .:3 0:2 .:3",
+    roundA: "0:2 .:3 4:2 .:3 | 2:2 .:3 2:2 .:3",
+    roundA2: "0:1 .:4 4:1 6?:1 .:3 | 2:2 .:3 2:1 0?:1 .:3",
+    roundA3: "0:2 .:4 4:2 .:2 | 2?:1 .:4 2:2 .:3",
+    roundA4: "0?:2 .:3 4:1 5?:1 .:3 | 2:1 .:5 2:2 .:2",
+    replyA: "5:2 .:3 2:2 .:3 | 0:2 .:8",
+    replyA2: "5:2 .:3 2:1 3?:1 .:3 | 0:2 .:4 4?:2 .:2",
+    replyA3: "5:1 .:5 2:2 .:2 | 0:2 .:3 2?:1 1?:1 .:3",
+    replyA4: "5?:2 .:3 2:2 .:3 | 0:2 .:3 0?:2 .:3",
+    tradeA1: "2:2 .:3 1?:1 3:2 .:2 | 2?:2 .:3 3:1 1?:1 .:3",
+    tradeA2: "4:2 .:3 2:2 .:3 | .:5 1:1 2?:1 .:3",
+    tradeA3: ".:5 3:2 .:3 | 1:2 .:3 2?:2 .:3",
+    tradeA4: "0:2 .:3 2?:1 4:1 .:3 | 3:2 .:3 2:2 .:3",
+    tradeA5: "5?:2 .:3 4:2 .:3 | 2:2 .:4 1?:1 .:3",
+    tradeA6: "3:1 .:5 5?:1 .:3 | 4?:2 .:3 3:1 2?:1 .:3",
+    whoB: ".:3 2:2 .:5 | .:3 2:2 .:5",
+    whoB2: ".:2 1?:1 2:2 .:3 4?:1 .:1 | .:3 2:2 .:3 1?:2",
+    whoB3: ".:3 2:1 .:4 3?:2 | .:2 3?:1 2:2 .:5",
+    whoB4: ".:2 3?:1 2:2 .:5 | .:3 2:2 .:3 4?:1 .:1",
+    whoB5: ".:3 2:2 .:3 1?:1 .:1 | .:2 1?:1 2:1 .:4 0?:2",
+    roundB: ".:2 1:1 2:2 .:3 3:2 | .:3 1:2 .:5",
+    roundB2: ".:2 1:1 2:1 .:4 3:1 .:1 | .:2 2?:1 1:2 .:3 3?:1 .:1",
+    roundB3: ".:2 1:1 2:2 .:3 3:1 .:1 | .:3 1:1 .:4 4?:2",
+    roundB4: ".:2 1?:1 2:2 .:3 3:2 | .:2 0?:1 1:2 .:5",
+    replyB: ".:3 4:2 .:3 1:2 | .:8 2?:2",
+    replyB2: ".:2 5?:1 4:2 .:3 1:2 | .:3 2?:2 .:3 4?:1 .:1",
+    replyB3: ".:3 4:1 .:4 1:1 .:1 | .:2 3?:1 2?:2 .:5",
+    replyB4: ".:2 3?:1 4:2 .:3 1:2 | .:8 4?:1 .:1",
+    tradeB1: ".:2 3:1 1?:1 .:4 2:2 | .:3 4:2 .:3 3?:1 .:1",
+    tradeB2: ".:3 2:2 .:3 4?:1 .:1 | .:2 3?:1 2:2 .:3 1:2",
+    tradeB3: ".:2 5:1 .:5 3:1 .:1 | .:3 1:2 .:3 2?:1 .:1",
+    tradeB4: ".:8 2:2 | .:2 4:1 3?:1 .:4 0:2",
+    tradeB5: ".:3 4?:1 .:4 1:2 | .:3 2:2 .:3 5?:2",
+    tradeB6: ".:2 2?:1 4:2 .:3 3?:1 .:1 | .:2 1:1 .:5 4:2",
+    answer1: ".:4 5:1 .:2 4?:1 .:2 | .:4 2:1 .:2 3?:1 .:2",
+    answer2: ".:7 3:1 .:2 | .:4 5?:1 .:2 1:1 .:2",
+    answer3: ".:4 4?:1 .:2 2:1 .:2 | .:7 5:1 .:2",
+    answer4: ".:4 1:1 .:2 3?:1 .:2 | .:4 4:1 .:2 2?:1 .:2",
+    answer5: ".:4 3:1 .:2 5?:1 .:2 | .:7 4:1 .:2",
+    answer6: ".:7 1?:1 .:2 | .:4 3:1 .:2 2:1 .:2",
+    echo1: ".:1 4?:1 .:7 5:1 | .:1 3:1 .:7 1?:1",
+    echo2: ".:9 4:1 | .:1 5?:1 .:7 2:1",
+    echo3: ".:1 2:1 .:7 3?:1 | .:9 5:1",
+    echo4: ".:1 5?:1 .:7 1:1 | .:1 4:1 .:7 3?:1",
+    echo5: ".:1 3:1 .:7 2?:1 | .:1 1?:1 .:7 4:1",
+    echo6: ".:9 3:1 | .:1 2:1 .:7 5?:1",
     glint: "7:3 6:2 4~:5",
   },
   sections: {
@@ -80,13 +133,15 @@ export const SCORE = defineScore({
     night: { part: "figure", voice: "night", in: "title play close shelf problem", phrase: ".:4 0:11 .:7", vary: 0, steady: true, level: -31, arc: "78697" },
     rafters: { part: "chords", voice: "rafters", in: "title play close shelf problem win loss", count: 3, between: [160, 480], level: -22, arc: "76785" },
     bass: { part: "figure", voice: "gut", in: "title play close shelf win", phrase: ["c0:5 c0?:3 c2:2", "c0:3 .:2 c2:3 c1?:2", "c0:8 c2?:2", "c0:3 c1?:2 c2:5"], vary: 0.35, bass: true, octave: -1, level: -15, arc: "78687", push: 5 },
-    // The hocket: where one rests, another speaks. Nobody has the tune.
-    first: { part: "figure", voice: "hoot", in: "title play close win", phrase: ["c2:2 .:3 c1:2 .:3", "c2:2 .:3 c3:1 .:4", ".:5 c1:2 .:3"], vary: 0.35, octave: 0, level: -17, arc: "787.678", pan: -0.24 },
-    second: { part: "figure", voice: "pipe", in: "play close win", phrase: [".:2 c3:1 .:4 c2:2 .:1", ".:3 c4:2 .:2 c3:1 .:2", ".:2 c3:1 .:7"], vary: 0.35, octave: 0, level: -18, arc: "8767.", pan: 0.24 },
-    third: { part: "figure", voice: "pipe", in: "play close", phrase: [".:3 c1:1 .:5 c4:1", ".:4 c2:1 .:2 c5:1 .:2"], vary: 0.4, octave: 1, level: -24, over: { intensity: 0.4 }, arc: "78.67", pan: -0.1 },
-    fourth: { part: "figure", voice: "hoot", in: "play close", phrase: ".:4 c3:1 .:4 c1:1 .:3", vary: 0.4, octave: 1, level: -24, over: { intensity: 0.65 }, arc: "7.8", pan: 0.12 },
+    // The hocket, and the whole of it: a pipe for each at the table, and no pipe that is nobody's. The first two share the tune;
+    // between its lines they trade, each choosing afresh from six forms with notes that may be left out, and the third and the
+    // fourth answer from forms of their own, shorter and softer than the tune, in plans of other lengths, so that nothing comes round the same.
+    first: { part: "line", voice: "hoot", in: "play close win", plan: "whoA|whoA2|whoA3|whoA4|whoA5 tradeA1|tradeA2|tradeA3|tradeA4|tradeA5|tradeA6|tradeA1+1|tradeA2+1|tradeA3+1|tradeA4+1|tradeA5+1|tradeA6+1|tradeA1-1|tradeA2-1|tradeA3-1|tradeA4-1|tradeA5-1|tradeA6-1 roundA|roundA2|roundA3|roundA4 tradeA1|tradeA2|tradeA3|tradeA4|tradeA5|tradeA6|tradeA1+1|tradeA2+1|tradeA3+1|tradeA4+1|tradeA5+1|tradeA6+1|tradeA1-1|tradeA2-1|tradeA3-1|tradeA4-1|tradeA5-1|tradeA6-1 tradeA1|tradeA2|tradeA3|tradeA4|tradeA5|tradeA6|tradeA1+1|tradeA2+1|tradeA3+1|tradeA4+1|tradeA5+1|tradeA6+1|tradeA1-1|tradeA2-1|tradeA3-1|tradeA4-1|tradeA5-1|tradeA6-1 whoA+1|whoA2+1|whoA3+1|whoA4+1|whoA5+1 tradeA1|tradeA2|tradeA3|tradeA4|tradeA5|tradeA6|tradeA1+1|tradeA2+1|tradeA3+1|tradeA4+1|tradeA5+1|tradeA6+1|tradeA1-1|tradeA2-1|tradeA3-1|tradeA4-1|tradeA5-1|tradeA6-1 replyA|replyA2|replyA3|replyA4 tradeA1|tradeA2|tradeA3|tradeA4|tradeA5|tradeA6|tradeA1+1|tradeA2+1|tradeA3+1|tradeA4+1|tradeA5+1|tradeA6+1|tradeA1-1|tradeA2-1|tradeA3-1|tradeA4-1|tradeA5-1|tradeA6-1 roundA+2|roundA2+2|roundA3+2|roundA4+2 tradeA1|tradeA2|tradeA3|tradeA4|tradeA5|tradeA6|tradeA1+1|tradeA2+1|tradeA3+1|tradeA4+1|tradeA5+1|tradeA6+1|tradeA1-1|tradeA2-1|tradeA3-1|tradeA4-1|tradeA5-1|tradeA6-1", octave: 1, level: -18, arc: "787678", pan: -0.24 },
+    second: { part: "line", voice: "pipe", in: "play close win", plan: "whoB|whoB2|whoB3|whoB4|whoB5 tradeB1|tradeB2|tradeB3|tradeB4|tradeB5|tradeB6|tradeB1+1|tradeB2+1|tradeB3+1|tradeB4+1|tradeB5+1|tradeB6+1|tradeB1-1|tradeB2-1|tradeB3-1|tradeB4-1|tradeB5-1|tradeB6-1 roundB|roundB2|roundB3|roundB4 tradeB1|tradeB2|tradeB3|tradeB4|tradeB5|tradeB6|tradeB1+1|tradeB2+1|tradeB3+1|tradeB4+1|tradeB5+1|tradeB6+1|tradeB1-1|tradeB2-1|tradeB3-1|tradeB4-1|tradeB5-1|tradeB6-1 tradeB1|tradeB2|tradeB3|tradeB4|tradeB5|tradeB6|tradeB1+1|tradeB2+1|tradeB3+1|tradeB4+1|tradeB5+1|tradeB6+1|tradeB1-1|tradeB2-1|tradeB3-1|tradeB4-1|tradeB5-1|tradeB6-1 whoB+1|whoB2+1|whoB3+1|whoB4+1|whoB5+1 tradeB1|tradeB2|tradeB3|tradeB4|tradeB5|tradeB6|tradeB1+1|tradeB2+1|tradeB3+1|tradeB4+1|tradeB5+1|tradeB6+1|tradeB1-1|tradeB2-1|tradeB3-1|tradeB4-1|tradeB5-1|tradeB6-1 replyB|replyB2|replyB3|replyB4 tradeB1|tradeB2|tradeB3|tradeB4|tradeB5|tradeB6|tradeB1+1|tradeB2+1|tradeB3+1|tradeB4+1|tradeB5+1|tradeB6+1|tradeB1-1|tradeB2-1|tradeB3-1|tradeB4-1|tradeB5-1|tradeB6-1 roundB+2|roundB2+2|roundB3+2|roundB4+2 tradeB1|tradeB2|tradeB3|tradeB4|tradeB5|tradeB6|tradeB1+1|tradeB2+1|tradeB3+1|tradeB4+1|tradeB5+1|tradeB6+1|tradeB1-1|tradeB2-1|tradeB3-1|tradeB4-1|tradeB5-1|tradeB6-1", octave: 1, level: -18, arc: "787678", pan: 0.24 },
+    third: { part: "line", voice: "pipe", in: "play close", plan: "answer1|answer2|answer3|answer4|answer5|answer6 answer1+1|answer2+1|answer3+1|answer4+1|answer5+1|answer6+1 . answer1|answer2|answer3|answer4|answer5|answer6 answer1-1|answer2-1|answer3-1|answer4-1|answer5-1|answer6-1 .. answer1+2|answer2+2|answer3+2|answer4+2|answer5+2|answer6+2", octave: 1, level: -20, over: { intensity: 0.4 }, arc: "78767", pan: -0.1 },
+    fourth: { part: "line", voice: "hoot", in: "play close", plan: "echo1|echo2|echo3|echo4|echo5|echo6 . echo1+1|echo2+1|echo3+1|echo4+1|echo5+1|echo6+1 echo1|echo2|echo3|echo4|echo5|echo6 . echo1-1|echo2-1|echo3-1|echo4-1|echo5-1|echo6-1", octave: 1, level: -20, over: { intensity: 0.65 }, arc: "7876", pan: 0.12 },
     strings: { part: "figure", voice: "psaltery", in: "play close shelf", phrase: ["c1:3 c3:2 c2:3 c4?:2", "c2:2 c4:3 c3:3 c1?:2", "c0:3 c2:2 c4:5"], vary: 0.5, octave: 0, level: -20, arc: "6.7857", pan: 0.16 },
-    tune: { part: "line", voice: "psaltery", in: "title play shelf", plan: "who .. round .. | ~who+1 ... reply .. | round|glint . who' ... reply ...", octave: 1, level: -17, arc: "787.8.7", pan: -0.08 },
+    tune: { part: "line", voice: "psaltery", in: "title shelf", plan: "who .. round .. | ~who+1 ... reply .. | round|glint . who' ... reply ...", octave: 1, level: -17, arc: "787.8.7", pan: -0.08 },
     beam: { part: "figure", voice: "beam", in: "play close win", phrase: "2:3 .:4 1?:2 .:4", vary: 0.3, level: -25, over: { progress: 0.3 }, arc: "7.86", pan: 0.3 },
     drum: { part: "figure", voice: "drum", in: "play close win", phrase: ["0:3 0?:2 0:3 0?:2", "0:5 0:3 0?:2", "0:3 .:2 0?:1 0:4"], vary: 0.4, level: -21, over: { intensity: 0.22 }, arc: "7876." },
     wings: { part: "figure", voice: "wing", in: "close win", phrase: "0?:2 0:1 0?:2", vary: 0.35, level: -27, over: { danger: 0.2 }, push: -4 },
@@ -100,21 +155,31 @@ export const SCORE = defineScore({
     // The owl on the card opens its eyes: hoo, hoo-hoo.
     owl: { on: "now", parts: [{ voice: "hoot", phrase: "4:2 .:1 4?:1 2:4", level: -12 }, { voice: "wing", phrase: "0 0? 0?", level: -21 }], duck: { by: 3, seconds: 1 } },
     gift: { on: "now", parts: [{ voice: "psaltery", phrase: "0 2 4 6 7!:5", level: -13, octave: 1 }, { voice: "bell", phrase: ".:4 9:5", level: -19, octave: 1 }], duck: { by: 3, seconds: 1 } },
+    // What an owl wished for: the reply, passed between two of them, and a bell for the gold.
+    wish: { on: "now", parts: [{ voice: "hoot", phrase: "5:1 .:1 4:1 .:1 7!:4", level: -14 }, { voice: "pipe", phrase: ".:1 2:1 .:1 5:1 .:4", level: -15 }, { voice: "bell", phrase: ".:4 7:4", level: -18, octave: 1 }], duck: { by: 3, seconds: 1 } },
     soft: { on: "now", parts: [{ voice: "gut", phrase: "2:2 0:5", level: -14 }] },
   },
   sounds: {
     lift: { phrase: "0", voice: "card", on: "drum", level: -17 },
     // A card laid: a slap of paper and a string, higher for a higher number.
-    lay: { phrase: "0:3", voice: "harp", on: "scale", octave: 0, level: -11, body: { voice: "card", level: -11 } },
+    lay: { phrase: "0:3", voice: "harp", on: "scale", octave: 0, level: -11, body: { voice: "card", level: -19 } },
+    // It comes to rest: the slap of paper on wood, when it lands and not before.
+    land: { phrase: "0", voice: "card", on: "drum", level: -12, gap: 0.05, body: { voice: "drum", level: -25 } },
+    // A snowball: a soft rush of air and a thump.
+    ball: { phrase: "0:2 0:3", voice: "wing", on: "drum", level: -15, body: { voice: "drum", level: -18 } },
     // Two of a number, or three: the string answered an octave up, once more.
     mates: { phrase: "0:1 7:3", voice: "harp", on: "scale", octave: 0, level: -12, body: { voice: "card", level: -13 } },
-    owls: { phrase: "0:2", voice: "beam", on: "scale", octave: 0, level: -12, body: { voice: "card", level: -12 } },
+    owls: { phrase: "0:2", voice: "beam", on: "scale", octave: 0, level: -12, body: { voice: "card", level: -19 } },
     take: { phrase: "0:2", voice: "gut", on: "chord", octave: 0, level: -15, body: { voice: "card", level: -14 } },
     named: { phrase: "0:1 2:4", voice: "bell", on: "scale", octave: 1, level: -16 },
     nap: { phrase: "4~:3 2~:2 0~:5", voice: "hoot", on: "scale", level: -16 },
     echo: { phrase: "2:1 2:1 4:3", voice: "pipe", on: "chord", octave: 1, level: -17 },
     wind: { phrase: "0:3", voice: "riffle", on: "drum", level: -15, body: { voice: "wing", level: -16 } },
     flock: { phrase: "0 1 2 4:3", voice: "psaltery", on: "scale", octave: 1, level: -13, body: { voice: "wing", level: -14 } },
+    // An owl holds back: a breath up, and the note that should follow does not.
+    waits: { phrase: "1:1 2~:2", voice: "hoot", on: "smooth", level: -19, gap: 0.2 },
+    // A card tapped early goes back into the wing.
+    back: { phrase: "2:1 0:2", voice: "gut", on: "chord", octave: 0, level: -19, body: { voice: "card", level: -19 } },
     last: { phrase: "4:2 5:3", voice: "bell", on: "chord", octave: 1, level: -17 },
     deal: { phrase: "0", voice: "card", on: "drum", level: -20, gap: 0.03 },
     shuffle: { phrase: "0:4", voice: "riffle", on: "drum", level: -17 },

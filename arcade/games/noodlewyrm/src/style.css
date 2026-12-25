@@ -1,0 +1,667 @@
+/* The look: a clay bowl on a linen cloth, brown ink, paper the color of
+   dough. Every card is a slip pinned under the bowl. Where things go is the
+   shell's (arcade/parts/shell/shell.css). */
+
+:root {
+  --ink: #4a2318;
+  --soft: #7a5140;
+  --paper: #fff6e2;
+  --well: rgba(74, 35, 24, 0.1);
+  --main: #c2482f;
+  --main-low: #8f2f1c;
+  --veil: rgba(24, 48, 46, 0.42);
+  --page: #3f7f78;
+  --on-page: #fff6e2;
+  --sun: #ffd75e;
+
+  --font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --focus: #1c5fb0;
+  --edge: #4a2318;
+  --edge-w: 3px;
+  --btn-h: 56px;
+  --btn-r: 28px;
+  --btn-size: 20px;
+  --tile-min: 74px;
+  --card-w: 420px;
+  --card-pad: 20px 20px;
+  --card-gap: 14px;
+  --moment-pad: 24px 30px;
+  --sheet-w: 330px;
+  --page-max: 1040px;
+}
+:root[data-scheme="dark"] {
+  --ink: #fff0d6;
+  --soft: #dcc3a6;
+  --paper: #4b332a;
+  --well: rgba(255, 240, 214, 0.12);
+  --page: #1f3d3c;
+  --edge: #1c0f0a;
+  --veil: rgba(8, 18, 18, 0.55);
+  --focus: #ffd08a;
+}
+html,
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+button,
+.badge,
+.card-title,
+.moment-word,
+.menu-title,
+.bar-title,
+.logo {
+  font-weight: 800;
+}
+
+/* ─── Buttons: dumpling skins, thicker below ──────────────────────────── */
+
+.primary,
+.secondary,
+.offer,
+.round-btn,
+.tile,
+.level,
+.look,
+.tab {
+  box-shadow: 0 4px 0 var(--edge);
+  transition: transform 80ms ease-out;
+}
+.primary:active,
+.secondary:active,
+.offer:active,
+.round-btn:active,
+.tile:active,
+.level:active,
+.look:active,
+.tab:active {
+  transform: translateY(3px);
+}
+.primary {
+  background: linear-gradient(#e2673f 0 46%, var(--main) 46%);
+  color: #fff6e2;
+}
+.secondary,
+.round-btn,
+.tile,
+.card,
+.sheet-card,
+.moment-card,
+.level,
+.look,
+.badge,
+.tab {
+  background: var(--paper);
+  border: var(--edge-w) solid var(--edge);
+}
+.offer {
+  background: var(--sun);
+  color: #4a2318;
+  animation: simmer 1.8s ease-in-out infinite;
+}
+.round-btn {
+  border-radius: 50%;
+}
+.play {
+  border-radius: 34px;
+}
+.play-sub {
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+/* ─── The title ───────────────────────────────────────────────────────── */
+
+.logo {
+  font-size: min(17.2cqw, 74cqh, 104px);
+  letter-spacing: -0.035em;
+  color: #fff4d8;
+  -webkit-text-stroke: 0.15em #4a2318;
+  paint-order: stroke fill;
+}
+.logo .l {
+  display: inline-block;
+  animation: float 3.2s ease-in-out infinite;
+}
+.logo .l:nth-child(even) {
+  animation-delay: -1.6s;
+}
+.logo .l:nth-child(3n) {
+  color: #ffd75e;
+}
+.tiles {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr;
+  flex-basis: clamp(96px, 38cqh, 160px);
+}
+.tile {
+  border-radius: 24px 24px 30px 30px;
+}
+/* The picture takes what the name leaves of its own tile, whatever size that is. */
+.tile {
+  container-type: size;
+}
+.tile > canvas.icon {
+  --s: min(calc(100cqh - 30px), 76cqw, 88px);
+}
+
+/* ─── In play ─────────────────────────────────────────────────────────── */
+
+.hud-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--on-page);
+}
+.long-now {
+  font-size: 32px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.up-a {
+  animation: grow-a 260ms cubic-bezier(0.2, 1.6, 0.5, 1);
+}
+.up-b {
+  animation: grow-b 260ms cubic-bezier(0.2, 1.6, 0.5, 1);
+}
+.hud-left {
+  color: var(--on-page);
+  font-weight: 700;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.05;
+}
+.short .long-now {
+  font-size: 24px;
+}
+.short .hud-title {
+  gap: 4px;
+}
+.short .hud-title canvas {
+  --s: 20px;
+}
+@media (max-width: 350px) {
+  .long-now {
+    font-size: 28px;
+  }
+  .hud-title canvas {
+    --s: 20px;
+  }
+  .hud-left {
+    font-size: 12px;
+  }
+}
+
+/* ─── Cards ───────────────────────────────────────────────────────────── */
+
+.card,
+.sheet-card,
+.moment-card {
+  border-radius: 34px 34px 44px 44px;
+  box-shadow: 0 7px 0 var(--edge);
+  animation: surface 300ms cubic-bezier(0.2, 1.3, 0.5, 1);
+}
+.card.still {
+  animation: none;
+}
+.badge,
+.chip {
+  height: 38px;
+  padding: 0 12px 0 8px;
+  border-radius: 19px;
+}
+.more-time {
+  background: var(--well);
+}
+.coin {
+  background: #d99a12;
+}
+.coil {
+  margin: -6px 0 -8px;
+}
+.big-number strong {
+  font-size: 50px;
+  line-height: 1;
+}
+.card-counts {
+  display: flex;
+  gap: 8px;
+}
+.news {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.news-one {
+  flex: 0 1 104px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 18px;
+  background: var(--sun);
+  color: #4a2318;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  animation: surface 420ms 160ms cubic-bezier(0.2, 1.4, 0.5, 1) backwards;
+}
+.end-row {
+  border-radius: 20px;
+  background: var(--well);
+}
+.screen.result,
+.screen.end,
+.screen.moment,
+.sheet {
+  background: var(--veil);
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .round-card .coil {
+    --s: 76px;
+  }
+  .news-art {
+    --s: 40px;
+  }
+  .round-card .card-main {
+    gap: 9px;
+  }
+  .news-one {
+    font-size: 12px;
+  }
+}
+/* A phone on its side: news and the pot may be on one card, beside a title of two lines. */
+.short .coil {
+  --s: 64px;
+}
+@media (max-width: 700px) {
+  .short .round-card .card-side {
+    flex: none;
+    width: 236px;
+    gap: 7px;
+  }
+  .short .round-card .card-actions {
+    gap: 7px;
+  }
+  .short .round-card .primary,
+  .short .round-card .secondary,
+  .short .round-card .offer {
+    min-height: 46px;
+    padding-block: 2px;
+  }
+  .short .news {
+    gap: 6px;
+  }
+  .short .news-one {
+    padding: 3px 1px;
+    font-size: 11px;
+    line-height: 1;
+  }
+  .short .news-art {
+    --s: 30px;
+  }
+}
+/* A tablet on its side: the card is a size up, and the frame is not. */
+@media (min-width: 740px) and (min-height: 460px) and (max-height: 790px) {
+  .round-card .coil {
+    --s: 92px;
+  }
+}
+
+/* ─── Pages ───────────────────────────────────────────────────────────── */
+
+.screen.page {
+  background: var(--page);
+}
+.screen.page .bar-title {
+  color: var(--on-page);
+}
+.row {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+.heat {
+  min-height: 48px;
+  padding: 6px 14px;
+  font-size: 17px;
+}
+.heat.on {
+  background: #ffb199;
+  color: #4a2318;
+}
+.level,
+.look {
+  border-radius: 24px;
+}
+.level {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  column-gap: 7px;
+  padding: 4px 8px;
+}
+.garden-art {
+  animation: float 3.4s ease-in-out infinite;
+  --s: min(86cqh, 44cqw, 120px);
+  grid-area: 1 / 1 / 3 / 2;
+}
+.garden-name {
+  align-self: end;
+  font-size: 14px;
+  line-height: 1.05;
+  text-align: left;
+}
+.garden-best {
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.garden-lock {
+  grid-area: 1 / 1 / 3 / 2;
+  place-self: end start;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 0 -2px -4px;
+  border-radius: 50%;
+  background: #4a2318;
+}
+/* Bowls of another shape: four, so each is larger. */
+.levels.few {
+  grid-template-rows: repeat(2, 1fr);
+  max-height: 460px;
+}
+@container (min-aspect-ratio: 1/1) {
+  .levels.few {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+/* A small card: the picture gives way before the words do. */
+@container (max-width: 162px) {
+  .garden-art {
+    --s: min(90cqh, calc(100cqw - 88px));
+  }
+  .garden-name {
+    font-size: 13px;
+  }
+  .garden-best {
+    gap: 3px;
+    font-size: 12.5px;
+  }
+}
+@container (max-width: 130px) {
+  .garden-art {
+    --s: min(94cqh, calc(100cqw - 74px));
+  }
+  .garden-name {
+    font-size: 12px;
+  }
+  .garden-best {
+    font-size: 11px;
+  }
+  .garden-best canvas {
+    --s: 14px;
+  }
+}
+/* Upright there is room for a large picture over the name. */
+@media (orientation: portrait) {
+  .few .level {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto;
+    justify-items: center;
+    row-gap: 4px;
+    padding: 8px;
+  }
+  .few .garden-art {
+    --s: min(62cqh, 80cqw);
+  }
+  .few .garden-art,
+  .few .garden-lock {
+    grid-area: 1 / 1;
+  }
+  .few .garden-name {
+    font-size: 14px;
+    text-align: center;
+  }
+}
+/* The smallest phone on its side. */
+@container (max-width: 115px) {
+  .garden-art {
+    --s: min(94cqh, calc(100cqw - 67px));
+    margin-right: -4px;
+  }
+  .garden-best {
+    font-size: 10.5px;
+  }
+}
+.level.chosen,
+.look.chosen {
+  background: #ffe9a8;
+  color: #4a2318;
+}
+:root[data-scheme="dark"] .level.chosen,
+:root[data-scheme="dark"] .look.chosen {
+  background: #8a5a2c;
+  color: #fff0d6;
+}
+.level.locked .garden-art {
+  opacity: 0.6;
+}
+.look.locked:disabled .swatch-art {
+  opacity: 0.55;
+}
+.tab {
+  border-radius: 22px;
+}
+.tab.on {
+  background: var(--sun);
+}
+/* The picture fills the card. What a goal needs is under the name; what the host asks is a tag on the corner. */
+.look {
+  --words: 36px;
+}
+.look-foot {
+  height: 17px;
+  gap: 0;
+  font-size: 13px;
+  line-height: 1.1;
+}
+.look-foot .price {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  padding: 2px 6px 2px 4px;
+  border-radius: 10px;
+  background: #4a2318;
+  color: #fff6e2;
+}
+.look-foot canvas.icon {
+  --s: 14px;
+}
+.look-foot .coin {
+  width: 12px;
+  height: 12px;
+}
+.swatch-art {
+  --s: min(calc(100cqh - var(--words)), 86cqw, 140px);
+}
+/* The points and the way on, under the shelf; on a phone on its side, in the top row. */
+.looks-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+.looks-foot .badge {
+  color: var(--ink);
+}
+.looks-play {
+  flex: 0 1 260px;
+  min-height: 50px;
+}
+.short .looks-foot {
+  position: absolute;
+  top: calc(var(--top) + 8px);
+  right: calc(var(--right) + var(--pad) + 56px);
+  width: auto;
+  height: 46px;
+  gap: 8px;
+}
+.short .looks-play {
+  flex: none;
+  min-height: 46px;
+  padding: 2px 14px;
+  gap: 6px;
+  font-size: 17px;
+}
+.short .looks .tabs {
+  max-width: min(56%, calc(100% - 290px));
+}
+.look-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+@container (min-aspect-ratio: 1/1) {
+  .look-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+.look-name {
+  font-size: 13.5px;
+}
+@media (max-width: 350px), (max-height: 459px) {
+  .look {
+    --words: 31px;
+    gap: 0;
+    padding: 2px;
+  }
+  .look-name {
+    font-size: 12px;
+  }
+  .look-foot {
+    height: 15px;
+    font-size: 12px;
+  }
+  .look-foot .earn,
+  .look-foot .price {
+    gap: 2px;
+  }
+}
+@media (max-width: 640px) {
+  .short .look-foot {
+    font-size: 10.5px;
+  }
+  .short .look-foot canvas.icon {
+    --s: 12px;
+  }
+}
+.guest-grid {
+  width: 100%;
+  height: 100%;
+  max-width: 620px;
+  max-height: 820px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+@container (min-aspect-ratio: 1/1) {
+  .guest-grid {
+    max-width: 1040px;
+    max-height: 520px;
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+.guest {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  padding: 4px 6px;
+  border: var(--edge-w) solid var(--edge);
+  border-radius: 24px;
+  background: var(--paper);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.guest.new {
+  background: transparent;
+  border-style: dashed;
+  color: var(--on-page);
+}
+.guest > .guest-art {
+  --s: min(calc(100cqh - 22px), 44cqw, 92px);
+  animation: float 3s ease-in-out infinite;
+}
+@media (max-width: 350px) {
+  .guest {
+    font-size: 12px;
+  }
+}
+/* On its side a card is narrow: the name has a line of its own, and the count the next. */
+.short .guest {
+  grid-template-rows: 1fr auto auto;
+  font-size: 12px;
+  line-height: 1.1;
+}
+.short .guest > .guest-art {
+  --s: min(calc(100cqh - 36px), 44cqw, 92px);
+}
+.short .guest-name,
+.short .guest-count {
+  grid-column: 1 / 3;
+}
+.guest:nth-child(even) > .guest-art {
+  animation-delay: -1.3s;
+}
+.level:nth-child(even) .garden-art {
+  animation-delay: -1.7s;
+}
+@keyframes grow-a {
+  30% {
+    transform: scale(1.22);
+  }
+}
+@keyframes grow-b {
+  30% {
+    transform: scale(1.22);
+  }
+}
+@keyframes surface {
+  from {
+    transform: translateY(34px) scale(0.94);
+    opacity: 0;
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-4%) rotate(-1.2deg);
+  }
+}
+@keyframes simmer {
+  50% {
+    transform: translateY(-3px);
+  }
+}

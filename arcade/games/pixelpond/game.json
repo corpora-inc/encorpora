@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "id": "pixelpond",
+  "version": "0.1.0",
+  "title": "Pixelpond",
+  "pitch": {
+    "child": "Read the numbers, plant the lily pads, and see who swims out.",
+    "adult": "Picture logic: numbers say how many squares in a run are filled. Every pond can be worked out without a guess."
+  },
+  "play": "levels",
+  "categories": [
+    "puzzle"
+  ],
+  "bands": [
+    "k-2",
+    "3-5"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 60,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest"
+  ],
+  "skus": {
+    "pad-heart": {
+      "price": 60
+    },
+    "pad-clover": {
+      "price": 60
+    },
+    "pad-lotus": {
+      "price": 90
+    },
+    "pad-frost": {
+      "price": 90
+    },
+    "pad-star": {
+      "price": 120
+    },
+    "pad-shell": {
+      "price": 120
+    },
+    "pad-moon": {
+      "price": 150
+    },
+    "pad-ember": {
+      "price": 150
+    }
+  },
+  "awards": {},
+  "events": {
+    "round-over": {
+      "size": {
+        "type": "integer",
+        "min": 3,
+        "max": 10
+      },
+      "glow": {
+        "type": "integer",
+        "min": 1,
+        "max": 3
+      },
+      "stranger": {
+        "type": "integer",
+        "min": 0,
+        "max": 1
+      },
+      "colors": {
+        "type": "integer",
+        "min": 1,
+        "max": 2
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined"
+        ]
+      }
+    }
+  },
+  "media": {
+    "image": "media/card.webp"
+  },
+  "burn": "standard",
+  "stress": false,
+  "pilot": true,
+  "bar": true,
+  "music": true
+}

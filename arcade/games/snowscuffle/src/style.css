@@ -1,0 +1,656 @@
+/* The look: packed snow, red wool and ink. Buttons are lumps of snow with a
+   blue shadow under them; the main one is a mitten. Where things go is the
+   shell's (arcade/parts/shell/shell.css). */
+
+:root {
+  --ink: #1f2a44;
+  --soft: #4d5c7e;
+  --paper: #ffffff;
+  --well: rgba(74, 110, 170, 0.16);
+  --main: #c8401f;
+  --lip: #8a2812;
+  --under: #9dbbdd;
+  --veil: rgba(24, 44, 88, 0.42);
+  --page: #d6e6f6;
+
+  --font: "Trebuchet MS", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --focus: #1f5fbf;
+  --edge: #1f2a44;
+  --edge-w: 3px;
+  --btn-h: 56px;
+  --btn-r: 30px 26px 32px 24px;
+  --btn-size: 20px;
+  --tile-min: 66px;
+  --card-w: 400px;
+  --card-pad: 18px 16px;
+  --card-gap: 14px;
+  --moment-pad: 24px 30px;
+  --sheet-w: 320px;
+  --page-max: 1040px;
+}
+:root[data-scheme="dark"] {
+  --ink: #eef3ff;
+  --soft: #b9c6e4;
+  --paper: #2c3763;
+  --well: rgba(200, 215, 255, 0.14);
+  --under: #131a38;
+  --page: #1c2447;
+  --edge: #0d1230;
+  --focus: #ffd34d;
+}
+html,
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+.primary,
+.secondary,
+.offer,
+.badge,
+.chip,
+.tile-name,
+.look-name,
+.look-foot,
+.card-title,
+.moment-word,
+.menu-title,
+.bar-title,
+.yard-name,
+.build-title,
+.piece,
+.new-thing,
+.count,
+.logo {
+  font-weight: 800;
+}
+.primary {
+  background: var(--main);
+  color: #ffffff;
+  box-shadow: 0 6px 0 var(--lip);
+}
+.secondary,
+.tile,
+.round-btn,
+.level,
+.look,
+.tab,
+.piece {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--under);
+}
+.primary:active,
+.secondary:active,
+.offer:active,
+.tile:active,
+.round-btn:active,
+.piece:active,
+.level:not(:disabled):active,
+.look:not(:disabled):active {
+  transform: translateY(4px) scale(1.02, 0.97);
+  box-shadow: 0 1px 0 var(--under);
+}
+.secondary,
+.round-btn,
+.tile,
+.card,
+.sheet-card,
+.moment-card,
+.level,
+.look,
+.tab,
+.piece,
+.badge {
+  border: var(--edge-w) solid var(--edge);
+}
+.offer {
+  background: #ffd34d;
+  color: #1f2a44;
+  box-shadow: 0 6px 0 #b98a12;
+}
+.tile,
+.level,
+.look,
+.piece {
+  border-radius: 24px 20px 26px 18px;
+}
+.round-btn,
+.tab {
+  border-radius: 20px 17px 21px 16px;
+}
+.tab.on {
+  background: #2f8f6b;
+}
+.card,
+.sheet-card,
+.moment-card {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 38px 32px 40px 30px;
+  box-shadow: 0 10px 0 var(--under);
+}
+.badge,
+.chip {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  background: var(--paper);
+}
+.more-time {
+  background: var(--well);
+}
+.coin {
+  background: #d99a12;
+}
+
+/* The title: letters with snow lying on them, each set down a little crooked. */
+.logo {
+  font-size: min(16.4cqw, 74cqh, 104px);
+  letter-spacing: -0.03em;
+  color: #c8401f;
+  -webkit-text-stroke: 0.16em #1f2a44;
+  paint-order: stroke fill;
+  text-shadow: 0 -0.055em 0 #ffffff;
+}
+.logo .l {
+  display: inline-block;
+  animation: settle 3.8s ease-in-out infinite;
+}
+.logo .l:nth-child(even) {
+  color: #ffffff;
+  text-shadow: none;
+  rotate: 4deg;
+  animation-delay: -1.9s;
+}
+.logo .l:nth-child(3n) {
+  rotate: -5deg;
+  animation-delay: -0.9s;
+}
+@keyframes settle {
+  50% {
+    transform: translateY(0.05em) scale(1.03, 0.96);
+  }
+}
+.tiles {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: minmax(0, 112px);
+  align-content: end;
+}
+.wide .tiles {
+  align-content: start;
+}
+.tile-sub,
+.play-sub {
+  font-weight: 600;
+}
+
+/* Round the play. */
+.hud-mid {
+  gap: 3px;
+}
+.pips {
+  box-sizing: border-box;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 25px;
+  padding: 0 9px 0 5px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #1f2a44;
+  font-size: 16px;
+}
+/* The child's row is round and green, theirs square and slanted: not told apart by colour alone. */
+.track {
+  position: relative;
+  box-sizing: border-box;
+  width: 104px;
+  height: 14px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  border: 2px solid #1f2a44;
+  border-radius: 8px;
+  background: #ffffff;
+}
+.track .full {
+  position: absolute;
+  inset: 0;
+  width: calc(100% * var(--n) / var(--of));
+  background: #2f8f6b;
+}
+.track.more .full {
+  animation: plop 340ms ease-out;
+}
+.track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to right, transparent 0 calc(100% / var(--of) - 1px), rgba(31, 42, 68, 0.45) calc(100% / var(--of) - 1px) calc(100% / var(--of)));
+}
+.theirs .track {
+  border-radius: 2px;
+}
+.theirs .track .full {
+  background: repeating-linear-gradient(115deg, #e2542f 0 4px, #f59a7e 4px 6px);
+}
+@keyframes plop {
+  0% {
+    filter: brightness(1.7);
+  }
+}
+.wide .pips {
+  padding: 0 6px 0 3px;
+}
+/* How many fill the row. */
+.pips small,
+.count small {
+  margin-left: -3px;
+  font-size: 0.62em;
+  opacity: 0.8;
+}
+.pips canvas,
+.pips small,
+.pips b {
+  flex: none;
+}
+.pips b {
+  margin-left: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cards. */
+.screen.result,
+.screen.end,
+.screen.moment,
+.sheet {
+  background: var(--veil);
+}
+.screen.page {
+  background: var(--page);
+}
+.card,
+.sheet-card,
+.moment-card {
+  animation: drop 380ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+/* What does not fit is cut, and the layout walk hears of it. */
+.card,
+.sheet-card {
+  overflow: hidden;
+}
+.card.still {
+  animation: none;
+}
+@keyframes drop {
+  from {
+    transform: translateY(-60px) scale(1.04, 0.9);
+    opacity: 0;
+  }
+}
+.card-title {
+  font-size: 27px;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.won .card-title {
+  color: #c8401f;
+}
+:root[data-scheme="dark"] .won .card-title {
+  color: #ffb199;
+}
+.count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 30px;
+  line-height: 1;
+}
+@media (max-width: 350px) {
+  .count {
+    gap: 4px;
+    font-size: 25px;
+  }
+}
+.count i {
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--soft);
+}
+.count canvas {
+  background: var(--page);
+  border-radius: 14px;
+}
+.news {
+  display: flex;
+  justify-content: center;
+  gap: 6px 14px;
+}
+.new-thing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  max-width: 104px;
+  font-size: 13px;
+  line-height: 1.1;
+  text-align: center;
+  animation: arrive 460ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.new-thing > canvas {
+  --s: 50px;
+}
+.new-thing:nth-child(2) {
+  animation-delay: 130ms;
+}
+.new-thing:nth-child(3) {
+  animation-delay: 260ms;
+}
+.still .new-thing {
+  animation: none;
+}
+@keyframes arrive {
+  from {
+    transform: translateY(-26px) scale(0.3);
+    opacity: 0;
+  }
+}
+.yard-art {
+  border-radius: 14px;
+  overflow: hidden;
+}
+.build {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 8px 10px;
+  border-radius: 20px;
+  background: var(--well);
+}
+.build.done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.build-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 15px;
+}
+.build-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.piece {
+  flex: 1 1 0;
+  max-width: 140px;
+  min-height: 74px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.1;
+}
+.piece-art {
+  --s: 52px;
+}
+.build.done .piece-art {
+  animation: thud 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes thud {
+  from {
+    transform: translateY(-34px) scale(0.9, 1.2);
+  }
+}
+.to-go {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.short .new-thing > canvas,
+.short .piece-art {
+  --s: 34px;
+}
+.short .piece {
+  min-height: 50px;
+}
+.short .card-title {
+  font-size: 22px;
+}
+.short .count {
+  font-size: 22px;
+}
+.short .to-go {
+  display: none;
+}
+.end-row {
+  border-radius: 18px 15px 19px 14px;
+  background: var(--well);
+}
+/* The lesson beside the buttons, where there is no room above them. */
+.short .sheet-card.menu {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  align-items: center;
+  width: min(100%, 460px);
+}
+.short .sheet-card.menu .menu-title {
+  grid-column: 1 / 3;
+}
+.short .sheet-card.menu > .menu-title + * {
+  grid-column: 1;
+  grid-row: 2 / 5;
+}
+.short .sheet-card.menu > button {
+  grid-column: 2;
+}
+/* A card on a phone on its side: the words have their room and the buttons theirs, in the widest letters there are. */
+@media (max-width: 700px) {
+  .short .screen.result .card {
+    width: 100%;
+    max-width: 552px;
+  }
+  .short .screen.result .card-main {
+    flex: 1 1 0;
+  }
+  .short .screen.result .card-title {
+    max-width: 100%;
+  }
+  .short .screen.result .card-side {
+    flex: 0 0 196px;
+  }
+  .short .screen.result .offer {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 6px 10px;
+    gap: 6px;
+    font-size: 15px;
+  }
+  .short .screen.result .offer canvas {
+    --s: 22px;
+  }
+}
+/* The next yard's name, on a small phone either way up: two lines, and room round them. */
+@media (max-width: 350px), (max-width: 700px) and (max-height: 459px) {
+  .screen.result .card-actions .primary {
+    padding: 6px 14px;
+    font-size: 16px;
+    line-height: 1.05;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+/* What is to be built, beside what is new. */
+@media (max-height: 330px) {
+  .short .screen.result .card-main:has(.build) {
+    display: grid;
+    grid-template-columns: auto 132px;
+    gap: 6px 12px;
+  }
+  .short .screen.result .build {
+    grid-column: 2;
+    grid-row: 1 / 4;
+  }
+  .short .screen.result .build.done {
+    flex-direction: column;
+  }
+  .short .screen.result .build-row {
+    gap: 6px;
+  }
+  .short .screen.result .card:has(.build) .card-side {
+    flex-basis: 172px;
+  }
+  .short .screen.result .card-actions {
+    max-width: 172px;
+  }
+}
+.how-panel {
+  max-width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+.said-keys {
+  color: var(--soft);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Yards, the tree, looks. */
+.yards-grid {
+  width: 100%;
+  height: 100%;
+  max-width: 640px;
+  max-height: 860px;
+  display: grid;
+  gap: 9px;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+}
+@container (min-aspect-ratio: 1/1) {
+  .yards-grid {
+    gap: 6px;
+    max-width: 1040px;
+    max-height: 600px;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+  }
+}
+.level {
+  container-type: size;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.level .yard-art {
+  --s: min(calc(100cqh - 58px), 70cqw, 120px);
+}
+.yard-name {
+  font-size: clamp(11px, 13cqw, 16px);
+  line-height: 1.05;
+  text-align: center;
+}
+/* Up to eight, in two rows. */
+.flags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 46px;
+  gap: 3px;
+}
+.flags i {
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border: 1.6px solid var(--ink);
+  border-radius: 50%;
+}
+.flags i.on {
+  background: #2f8f6b;
+}
+.level.chosen,
+.look.chosen {
+  outline: 4px solid #2f8f6b;
+  outline-offset: -7px;
+}
+.level.locked,
+.look.locked:disabled {
+  background: var(--well);
+  border-color: transparent;
+  box-shadow: none;
+}
+.level.locked .yard-art {
+  opacity: 0.4;
+}
+.level.chosen .yard-art,
+.look.chosen .swatch-art {
+  animation: settle 3s ease-in-out infinite;
+}
+.on-tree .pages {
+  --c: 4;
+  --r: 4;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 4px;
+  box-sizing: border-box;
+  /* A fir, wide at the foot. */
+  background: linear-gradient(to bottom right, transparent 49.8%, #2f7a55 50%) 0 0 / 50% 100% no-repeat, linear-gradient(to bottom left, transparent 49.8%, #2f7a55 50%) 100% 0 / 50% 100% no-repeat;
+}
+@container (min-aspect-ratio: 1/1) {
+  .on-tree .pages {
+    --c: 8;
+    --r: 2;
+    max-width: 1000px;
+  }
+}
+.bauble {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.bauble .leaf-art {
+  --s: min(70cqw, calc(100cqh - 34px), 92px);
+  transform-origin: 50% 0;
+  animation: sway 4.6s ease-in-out infinite;
+}
+.leaf:nth-child(3n) .leaf-art {
+  animation-delay: -1.6s;
+}
+.leaf:nth-child(3n + 1) .leaf-art {
+  animation-delay: -3.1s;
+}
+@keyframes sway {
+  50% {
+    transform: rotate(7deg);
+  }
+}
+.bauble small {
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+.leaf.blank i {
+  background: var(--under);
+  border: 2px dashed var(--soft);
+}
