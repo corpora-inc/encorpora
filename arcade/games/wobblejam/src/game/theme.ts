@@ -116,7 +116,7 @@ export const PERK_LINES: Record<Perk, string> = {
 }
 
 export const MODIFIER_NAMES: Record<Modifier, string> = {
-  gold: "Gold rain",
+  gold: "Falling gold",
   slick: "Slippery",
   giant: "Giants",
   rain: "Jelly storm",
