@@ -9,6 +9,7 @@ import { saveFaults } from "../../../../parts/save/index.ts"
 import { twoVisits } from "../../../../parts/seam/fake.ts"
 import { fullSave } from "../full.ts"
 import { emptySave, SAVE } from "../save.ts"
+import { readSave } from "../save.ts"
 import { World } from "../sim/world.ts"
 import { ALL_PIECES, PAPERS, prizesAt, SKUS } from "../wardrobe.ts"
 import { CARD_ROOM, END_ROOM, GIFT_EVERY, Seam } from "./seam.ts"
@@ -860,4 +861,22 @@ test("a run kept again and again as it goes counts once: its stars, its metres a
   const [once, often] = [await totals(0), await totals(30)]
   assert.deepEqual({ ...often, kept: null }, { ...once, kept: null })
   assert.ok(often.kept.total > 20 && often.kept.stars > 0, JSON.stringify(often.kept))
+})
+
+test("a run's stars count once toward a mission, also when another device's save comes in the middle of it", async () => {
+  const { seam } = await ready({ wallet: false, problems: false })
+  const missions = [{ k: "stars" as const, t: 90, p: 10, d: false }, { k: "folds" as const, t: 9, p: 0, d: false }, { k: "distance" as const, t: 9000, p: 0, d: false, r: 0, h: 0 }]
+  Object.assign(seam.save, { missions, runs: 4 })
+  seam.startRun()
+  const world = ranWorld(2)
+  world.counts.stars = 12
+  seam.keep(world)
+  await seam.settled()
+  const kept = seam.save.missions.find((m) => m.k === "stars")?.p as number
+  assert.ok(kept > 10, `${kept}`)
+  // The other device opened what was just kept, and finished more missions since.
+  const theirs = readSave(JSON.parse(JSON.stringify({ ...seam.save, done: seam.save.done + 2 })))
+  ;(seam as unknown as { meet(save: typeof theirs): void }).meet(theirs)
+  seam.keep(world)
+  assert.equal(seam.save.missions.find((m) => m.k === "stars")?.p, kept)
 })

@@ -7,7 +7,7 @@ import { test } from "node:test"
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
 import { LEVELS, type LevelRef } from "../levels.ts"
 import { fullSave } from "../full.ts"
-import { emptySave, nextLevelIndex, readSave, recordFinish } from "../save.ts"
+import { emptySave, mergeSaves, nextLevelIndex, readSave, recordFinish } from "../save.ts"
 import { GIFT_ORDER, has, ITEMS, itemKey, SKUS } from "../wardrobe.ts"
 import { CHEST_BERRIES, CHEST_EVERY, REVIVES_PER_RUN, Seam } from "./seam.ts"
 
@@ -545,7 +545,7 @@ test("a flight in Endless is kept as it goes: closed in the middle, it is there 
   assert.equal(seam.save.flight, null)
 })
 
-test("a fall ends the flight, how far it was is kept, and closing the page is no way round the fall", async () => {
+test("a fall ends the flight, and how far it was is kept", async () => {
   const { arcade } = fakeArcade()
   const seam = new Seam(arcade)
   await seam.load()
@@ -554,4 +554,20 @@ test("a fall ends the flight, how far it was is kept, and closing the page is no
   await seam.settled()
   const back = readSave(JSON.parse(JSON.stringify(seam.save)))
   assert.deepEqual([back.best, back.flight], [43, null])
+})
+
+test("a flight that has ended is not brought back by another device's older save, and one floated back up goes on", async () => {
+  const { arcade } = fakeArcade()
+  const seam = new Seam(arcade)
+  await seam.load()
+  const flight = { seed: 77, places: ["meadow"], ways: [], m: 125, berries: 2, ticks: 900, revives: 0, best: 0 }
+  seam.keepFlight(flight)
+  const older = readSave(JSON.parse(JSON.stringify(seam.save)))
+  seam.endFlight(125)
+  assert.equal(mergeSaves(older, readSave(JSON.parse(JSON.stringify(seam.save)))).flight, null, "the other device lets go of it")
+  assert.equal(mergeSaves(seam.save, older).flight, null)
+  seam.keepFlight({ ...flight, m: 130, revives: 1 })
+  assert.equal(readSave(JSON.parse(JSON.stringify(seam.save))).flight?.m, 130)
+  seam.finishRun(130, 0, 1, 0)
+  assert.deepEqual([seam.save.flight, seam.save.ended], [null, [77]])
 })

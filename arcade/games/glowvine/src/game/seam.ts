@@ -105,7 +105,7 @@ export class Seam {
         // Nothing is stored before the load, so what was gathered by then is on top of what was kept.
         this.save.berries = theirs.berries + mine.berries
         // A flight begun before the save came is the child's now.
-        this.save.flight = mine.flight ?? theirs.flight
+        this.save.flight = mine.flight ?? (theirs.flight && !this.save.ended.includes(theirs.flight.seed) ? theirs.flight : null)
         const kept = loaded.save.data as { v?: unknown } | null
         if (typeof kept === "object" && kept !== null && kept.v !== 2) knowOld(this.save, this.owned())
         this.revision = Math.max(this.revision, loaded.save.revision)
@@ -335,16 +335,25 @@ export class Seam {
   /** An endless run as it goes: how far, and what it takes to go on with it, so that closing the page loses none of it. */
   keepFlight(flight: Flight): void {
     this.save.flight = flight
+    // Floated back up after a fall: it has not ended after all.
+    this.save.ended = this.save.ended.filter((seed) => seed !== flight.seed)
     this.save.best = Math.max(this.save.best, flight.m)
     this.visit.best = Math.max(this.visit.best, flight.m)
     void this.store()
   }
 
-  /** A fall in Endless: the flight is over unless a problem floats it back up, and closing the page does not go round that. How far it was is kept. */
+  /** The flight in hand is over. */
+  private land(): void {
+    const { flight } = this.save
+    if (flight) this.save.ended = [...this.save.ended.filter((seed) => seed !== flight.seed), flight.seed].slice(-8)
+    this.save.flight = null
+  }
+
+  /** A fall in Endless: the flight is over unless a problem floats it back up. How far it was is kept. */
   endFlight(metres: number): void {
     this.save.best = Math.max(this.save.best, metres)
     this.visit.best = Math.max(this.visit.best, metres)
-    this.save.flight = null
+    this.land()
     void this.store()
   }
 
@@ -352,7 +361,7 @@ export class Seam {
   finishRun(metres: number, berries: number, revives: number, before = this.save.best): boolean {
     const m = Math.max(0, Math.floor(metres))
     // `before`: the best it had to pass, from before it, for its own has been kept on the way. A first flight has none.
-    this.save.flight = null
+    this.land()
     const best = before > 0 && m > before
     this.save.best = Math.max(this.save.best, m)
     this.save.runs += 1

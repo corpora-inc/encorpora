@@ -51,6 +51,8 @@ export type SaveData = {
   once: number
   /** Until it ends, the flight in Endless: closed in the middle, it is gone on with. */
   flight: Flight | null
+  /** The last few flights that have ended, by seed: a save from another device does not bring one back. */
+  ended: number[]
 }
 
 /**
@@ -62,7 +64,7 @@ export type SaveData = {
 /** Friends who have changed their name since: a child who had one flying along still has a friend there. Each comes sooner than the old one did. */
 export const RENAMED: Readonly<Record<string, string>> = { rosy: "flit", hum: "hoot", reed: "wobble", ash: "trundle", sunny: "pip", fuzz: "fold", glint: "mizzle", velvet: "whirr", jet: "curl", clover: "bristle", star: "twink" }
 
-export const emptySave = (): SaveData => ({ v: 2, lv: {}, berries: 0, best: 0, runs: 0, own: [], gifts: [], fur: "cream", hat: "sprout", glow: "honey", chests: 0, seen: 0, trail: "dust", friend: "none", nights: 0, night: { day: "", d: 0, done: false }, at: {}, tour: 0, pod: 0, known: [], once: 0, flight: null })
+export const emptySave = (): SaveData => ({ v: 2, lv: {}, berries: 0, best: 0, runs: 0, own: [], gifts: [], fur: "cream", hat: "sprout", glow: "honey", chests: 0, seen: 0, trail: "dust", friend: "none", nights: 0, night: { day: "", d: 0, done: false }, at: {}, tour: 0, pod: 0, known: [], once: 0, flight: null, ended: [] })
 
 const int = (v: unknown, max = 1e9) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0)
 const str = (v: unknown, fallback: string) => (typeof v === "string" && /^[a-z0-9-]{1,32}$/.test(v) ? v : fallback)
@@ -110,12 +112,14 @@ export function readSave(data: unknown): SaveData {
   }
   save.pod = int(d["pod"], 1000)
   save.flight = readFlight(d["flight"])
+  save.ended = Array.isArray(d["ended"]) ? d["ended"].map((x) => int(x, 1e6)).filter((x) => x > 0).slice(-ENDED) : []
   save.known = strs(d["known"], 200).map((k) => (k.startsWith("friend:") ? `friend:${RENAMED[k.slice(7)] ?? k.slice(7)}` : k))
   // The shelf is open from the first day: whoever has a save from before there was this mark may have seen the older numbers.
   save.once = "once" in d ? int(d["once"], 1) : typeof d["v"] === "number" ? 1 : 0
   return save
 }
 
+const ENDED = 8
 function readFlight(v: unknown): Flight | null {
   if (typeof v !== "object" || v === null) return null
   const f = v as Record<string, unknown>
@@ -176,6 +180,8 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.known = [...new Set([...mine.known, ...theirs.known])]
   out.pod = Math.max(mine.pod, theirs.pod)
   out.once = Math.max(mine.once, theirs.once)
+  out.ended = [...new Set([...theirs.ended, ...mine.ended])].slice(-ENDED)
+  if (out.flight && out.ended.includes(out.flight.seed)) out.flight = null
   // A place in a level is where this child last was here; one from elsewhere only when there is none.
   out.at = { ...theirs.at, ...mine.at }
   return out

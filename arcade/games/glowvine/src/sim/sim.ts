@@ -265,7 +265,8 @@ export class Sim {
     const x = this.maxX + metres
     this.grower?.grow(this.world, x + 80)
     this.grower?.prune(this.world, x - 40)
-    for (const b of this.world.berries) if (b.x < x) b.taken = true
+    // Bobbin reaches a little ahead, and was up to a metre further: what is there may be in hand already.
+    for (const b of this.world.berries) if (b.x < x + 2.6) b.taken = true
     this.berriesTaken = berries
     this.maxX = x
     this.mode = "fallen"
