@@ -113,7 +113,7 @@ test("a hint never leads into a loss another move avoids, nor gives a frog away,
   let drops = 0
   for (const k of KINDS) {
     // `node tools/hints.ts 110` does the same to thousands.
-    const c = checkHints(k, k.rules.size === 6 ? 12 : 3, 21)
+    const c = checkHints(k, k.rules.size === 6 ? 16 : 5, 21)
     assert.deepEqual([c.loses, c.away], [0, 0], `${k.id}: ${c.told.join("; ")}`)
     checked += c.pad
     drops += c.drops
