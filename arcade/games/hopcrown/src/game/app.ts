@@ -12,19 +12,19 @@ import { BOOK } from "../core/book.ts"
 import { BOTS, type Bot, type BotId, botOf, botRank, Thought } from "../core/bots.ts"
 import { FEATS } from "../core/feats.ts"
 import { KINDS, type Kind, type KindId, kindOf, rulesOf } from "../core/kinds.ts"
-import { AWAY, DREW, HOPS, factsOf, LOST, type Moment, NOTICES, SOLVED, SOLVED_ALONE, Talk, WON } from "../core/lines.ts"
+import { AWAY, DREW, HOPS, factsOf, LOST, type Moment, NOTICES, SOLVED, SOLVED_ALONE, Talk, turnedLine, WON } from "../core/lines.ts"
 import { reasonOf, reasonsFor } from "../core/endings.ts"
 import { Match, QUIET_SAID } from "../core/match.ts"
 import { childPlayer } from "../core/players.ts"
 import { CHAPTER_SIZE, CHAPTERS, type Daily, dailyFinder, type Puzzle, PuzzlePlay, readPuzzle } from "../core/puzzles.ts"
-import { AMERICAN, type Board, crowns, type Move, movesFor, play, readBoard, type Side } from "../core/rules.ts"
+import { AMERICAN, type Board, crowns, givesAway, type Move, movesFor, play, readBoard, type Side } from "../core/rules.ts"
 import { Rng } from "../core/rng.ts"
 import { Search } from "../core/search.ts"
 import { hintFor, type HintThought, hintReady, hintsLeft, Lamp, spendHint } from "../core/hints.ts"
 import { type Bend, bendAt } from "../core/upstream.ts"
 import { flowerKey, flowers, flowersOf, kindOpen, leftAt, type Resume, resumeKey, today } from "../save.ts"
 import { type Earn, firstWay, type Item, itemKey, ITEMS, openRivals, progress, SHELVES, type Shelf } from "../wardrobe.ts"
-import { nextUp } from "../tour.ts"
+import { forgetful, knowsTurned, nextUp } from "../tour.ts"
 import { BoardView, type Looks } from "./board.ts"
 import { drawCaptain, type Mood, STILL } from "./captains.ts"
 import { h, icon, living } from "./dom.ts"
@@ -493,6 +493,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     ending = false
     match = null
     puzzle = null
+    // The hand goes with the game it was in; the next one brings its own.
+    taught = false
     fx.clear()
     shot = FULL
     shotAt = 0
@@ -541,7 +543,9 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     nameEl.textContent = bot.name
     setChip(c.mode === "match" ? c.kind.name : `Bend ${c.bend.n}`)
     lineEl.textContent = ""
-    says("hello")
+    // Where losing wins, the rule stays in the bubble when the note has gone.
+    if (c.mode === "match" && m.rules.goal === "lose") speak(c.kind.rule)
+    else says("hello")
     feel(fresh ? "happy" : "calm", 0.9)
     if (c.mode === "up" && fresh && seam.friendsAt(c.bend.n) > 0) say(c.bend.twist === "dash" ? NOTICES.fewer : NOTICES.friend, 3.4, c.bend.twist === "dash" ? "dash" : "crown")
     else if (c.mode === "up" && c.bend.twist !== "plain") say(c.bend.text, 3.4, TWIST_PICTURE[c.bend.twist] ?? null)
@@ -690,6 +694,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   const giveMoves = () => {
     const moves = match ? match.moves() : puzzle ? puzzle.moves() : []
     view.risky = riskOf(moves)
+    view.gives = givesOf()
     idle = 0
     view.give(moves)
     refreshTools()
@@ -697,6 +702,14 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       if (match.seenBefore === 2) say(NOTICES.repeat, 3, "repeat")
       else if (match.quiet === QUIET_SAID || match.quiet === QUIET_SAID + 1) say(NOTICES.quiet, 3, "quiet")
     }
+  }
+
+  /** Where losing every frog wins: which landings give one away. */
+  const givesOf = () => {
+    const rules = match?.rules
+    const board = match?.board
+    if (!seam.save.look || !rules || !board || rules.goal !== "lose") return () => false
+    return (m: Move) => givesAway(rules, board, m)
   }
 
   /** Which landings let the rival hop more than it gives back; looked up only when a frog is picked. */
@@ -733,7 +746,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     if (!bot) return
     refreshTools()
     thoughtFor = 0
-    thought = new Thought(bot, match.rules, match.board, -1, match.keys, ease())
+    thought = new Thought(bot, match.rules, match.board, -1, match.keys, ease(), current?.mode === "match" && dice.next() < forgetful(seam.save, current.kind, bot))
   }
 
   const think = (dt: number) => {
@@ -754,7 +767,11 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     if (m.over) settleNow()
     view.animate(move, -1, crowned, () => {
       if (match !== m) return
-      if (move.caps.length > 0) {
+      if (m.rules.goal === "lose" && move.caps.length > 0) {
+        // The child's frog is off: the rival wishes it were one of its own.
+        speak(turnedLine(m.frogs(1), "yours"))
+        feel("wow", 1)
+      } else if (move.caps.length > 0) {
         if (dice.next() < 0.6 || move.caps.length > 1) says("mine")
         feel("happy", 1)
       } else if (crowned) says("crownMe")
@@ -786,7 +803,10 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       () => {
         if (match !== now) return
         if (now.over) finish()
-        else if (crowned && m.caps.length < 3) {
+        else if (now.rules.goal === "lose" && m.caps.length > 0) {
+          speak(turnedLine(now.frogs(-1), "mine"))
+          feel("happy", 1)
+        } else if (crowned && m.caps.length < 3) {
           says("crownYou")
           feel("wow", 1)
         } else if (m.caps.length > 1) {
@@ -811,6 +831,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   const announce = (side: Side, m: Move, crowned: boolean) => {
     const name = side === 1 ? "You" : (nameEl.textContent ?? "Rival")
     spoken.textContent = m.caps.length > 0 ? `${name} hopped ${m.caps.length}${crowned ? ", crowned" : ""}` : crowned ? `${name}: crowned` : ""
+    if (match?.rules.goal === "lose" && m.caps.length > 0) spoken.textContent += `. ${turnedLine(match.frogs(1), "yours")}`
   }
 
   // ─── The grand hop ─────────────────────────────────────────────────────────
@@ -856,7 +877,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   }
 
   function hopped(side: Side, n: number, of: number, pad: number): void {
-    if (side !== 1) return
+    // A run of hops is good news for the child who made it, and on a turned pond for the child it was made over.
+    if (side !== (view.turned ? -1 : 1)) return
     if (of > 2) view.bloom(pad)
     if (n === of && n > 2) grand(pad, n)
     if (n < 2 || (n === 2 && of > 2)) return
@@ -898,7 +920,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     // The lamp is showing something: the hand does not point elsewhere.
     if (view.lit || hinting) return
     idle += dt
-    const novice = !seam.seen(SEEN_TAUGHT) && match !== null
+    // New here, or new to a pond where losing wins: a hand shows how.
+    const novice = match !== null && (!seam.seen(SEEN_TAUGHT) || (match.rules.goal === "lose" && !knowsTurned(seam.save)))
     if (!taught && novice && idle > (match && match.log.length < 2 ? 0.7 : 2.4)) {
       const m = goodMove(300)
       if (m) {
@@ -1000,6 +1023,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     thought = null
     hinting = null
     match.takeBack()
+    // The rival counted a frog that is on the pond again.
+    if (match.rules.goal === "lose") speak(turnedLine(match.frogs(1), "yours"), false)
     view.active = true
     showMatch()
     sound.back()
@@ -1429,7 +1454,10 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       seam.choose({ [key]: on })
       b.classList.toggle("on", on)
       b.setAttribute("aria-checked", String(on))
-      if (key === "look" && match) view.risky = riskOf(view.moves)
+      if (key === "look" && match) {
+        view.risky = riskOf(view.moves)
+        view.gives = givesOf()
+      }
     })
     return b
   }

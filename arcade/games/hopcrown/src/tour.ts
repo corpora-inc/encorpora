@@ -27,6 +27,26 @@ export function dryFor(save: SaveData): number {
 /** After a run without a win, how many steps more somebody who has been beaten before eases: a step for each game of it. */
 export const comfort = (save: SaveData, bot: Bot): number => (dryFor(save) >= DRY && (bot.id === "dabble" || beaten(save, bot.id)) ? dryFor(save) : 0)
 
+/** The child has won where losing every frog wins. */
+export const knowsTurned = (save: SaveData): boolean => KINDS.some((k) => k.rules.goal === "lose" && BOTS.some((b) => (flowersOf(save, k.id, b.id) & 1) !== 0))
+
+/**
+ * How often a rival forgets, on a pond where losing every frog wins, that it is
+ * one: always until the child has won there once, so that the first of them
+ * shows what the pond is about; then half the time with a rival not yet beaten
+ * there, seldom with one who was, and more after each loss there in a row. The
+ * sharp ones hardly forget: whoever asks for them there knows.
+ */
+export function forgetful(save: SaveData, kind: Kind, bot: Bot): number {
+  if (kind.rules.goal !== "lose") return 0
+  const turned = save.trail.map(readStep).filter((s): s is Step => s !== null && kindOf(s.kind)?.rules.goal === "lose")
+  const won = turned.findIndex((s) => s.how === "w")
+  const lost = won < 0 ? turned.length : won
+  if (bot.depth > 3) return Math.min(0.6, lost * 0.15)
+  if (!knowsTurned(save)) return 1
+  return Math.min(1, ((flowersOf(save, kind.id, bot.id) & 1) !== 0 ? 0.15 : 0.5) + lost * 0.25)
+}
+
 export function nextUp(save: SaveData): Stop {
   const stop = (kind: Kind | string, rank: number): Stop => ({ kind: typeof kind === "string" ? (kindOf(kind) as Kind) : kind, bot: BOTS[Math.max(0, rank)] as Bot })
   const trail = save.trail.map(readStep).filter((s): s is Step => s !== null)

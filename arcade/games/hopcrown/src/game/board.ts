@@ -6,7 +6,7 @@
 // down at once and counts; a frog may be picked up while the rival thinks.
 
 import { type Board as Pads, type Move, type Pond, pondOf, type Rules, type Side } from "../core/rules.ts"
-import { drawFrog, type Face, type Skin } from "./frogs.ts"
+import { drawCrown, drawFrog, type Face, type Skin, star } from "./frogs.ts"
 import type { Fx } from "./fx.ts"
 import { centre, type Layout, PAD, squareAt } from "./layout.ts"
 import { flower, paintPad, paintRock } from "./scenery.ts"
@@ -71,6 +71,8 @@ export class BoardView {
   active = false
   /** Marks landings where a frog would be hopped: from and landing pads. */
   risky: (m: Move) => boolean = () => false
+  /** Marks landings that give a frog away, where that is what wins. */
+  gives: (m: Move) => boolean = () => false
 
   /** Blinks and who waves; the game's own dice when it is given them. */
   chance: () => number = Math.random
@@ -107,7 +109,7 @@ export class BoardView {
   private drag: { id: number; x: number; y: number; moved: boolean; sx: number; sy: number } | null = null
   private cursor = -1
   private keys = false
-  private targets: { pad: number; risky: boolean }[] = []
+  private targets: { pad: number; risky: boolean; gives: boolean }[] = []
   private hintAt: { from: number; path: readonly number[]; t: number } | null = null
   private teachAt: { from: number; to: number } | null = null
   private last: { from: number; to: number } | null = null
@@ -168,6 +170,11 @@ export class BoardView {
 
   private at(pad: number): Frog | null {
     return this.frogs.find((f) => f.pad === pad && !f.gone) ?? null
+  }
+
+  /** Losing every frog wins here: all of them stand on their heads, till they are off the pond. */
+  get turned(): boolean {
+    return this.rules.goal === "lose"
   }
 
   get busy(): boolean {
@@ -282,13 +289,15 @@ export class BoardView {
   private aim(): void {
     const done = this.path.length
     const seen = new Map<number, boolean>()
+    const gives = new Set<number>()
     for (const m of this.options()) {
       const next = m.path[done]
       if (next === undefined) continue
       const risky = this.risky(m)
+      if (this.gives(m)) gives.add(next)
       seen.set(next, (seen.get(next) ?? true) && risky)
     }
-    this.targets = [...seen].map(([pad, risky]) => ({ pad, risky }))
+    this.targets = [...seen].map(([pad, risky]) => ({ pad, risky, gives: gives.has(pad) }))
   }
 
   /** Give the child their moves; a frog picked up early stays picked if it can move. */
@@ -949,7 +958,7 @@ export class BoardView {
       }
     }
     if (this.picked && !this.busy) this.glow(g, this.picked.pad, "#fff6b0", 0.55)
-    for (const t of this.targets) this.target(g, t.pad, t.risky)
+    for (const t of this.targets) this.target(g, t.pad, t.risky, t.gives)
     if (this.hintAt) this.drawHint(g)
     if (this.keys && this.cursor >= 0 && this.active) {
       const c = this.where(this.cursor)
@@ -1012,13 +1021,13 @@ export class BoardView {
     g.fill()
   }
 
-  /** A pad to land on: a bright ring; dotted and warm where the frog could be hopped. */
-  private target(g: G, pad: number, risky: boolean): void {
+  /** A pad to land on: a bright ring; dotted and warm where the frog could be hopped; with a gold star where being hopped is the way to win. */
+  private target(g: G, pad: number, risky: boolean, gives: boolean): void {
     const c = this.where(pad)
     const { cell } = this.layout
     const beat = this.calm ? 0 : Math.sin(this.t * 5) * 0.03
-    const color = risky ? "#ffb054" : "#ffffff"
-    this.glow(g, pad, risky ? "#ff9a3c" : "#ffffff", risky ? 0.4 : 0.6)
+    const color = risky ? "#ffb054" : gives ? "#ffd94a" : "#ffffff"
+    this.glow(g, pad, risky ? "#ff9a3c" : gives ? "#ffd94a" : "#ffffff", risky ? 0.4 : gives ? 0.8 : 0.6)
     g.strokeStyle = color
     g.lineWidth = Math.max(3, cell * 0.075)
     g.lineCap = "round"
@@ -1027,7 +1036,13 @@ export class BoardView {
     g.ellipse(c.x, c.y, cell * (0.42 + beat), cell * (0.38 + beat), 0, 0, TAU)
     g.stroke()
     g.setLineDash([])
-    if (!risky) {
+    if (gives) {
+      g.fillStyle = "#ffe98a"
+      g.strokeStyle = "#7a5200"
+      g.lineWidth = Math.max(1, cell * 0.025)
+      star(g, c.x, c.y, cell * 0.2, 5)
+      g.stroke()
+    } else if (!risky) {
       g.fillStyle = color
       g.beginPath()
       g.arc(c.x, c.y, cell * 0.09, 0, TAU)
@@ -1151,6 +1166,7 @@ export class BoardView {
         tilt: f.tilt + (f.shake > 0 && !this.calm ? Math.sin(f.shake * 26) * 0.1 : 0),
         scale: this.scale,
         puff: this.singing === f.side ? Math.max(0, Math.sin(this.t * 9 + f.x * 2)) : 0,
+        over: this.turned,
       })
     }
   }
@@ -1159,7 +1175,8 @@ export class BoardView {
 
   /** Where the n-th frog of a side sits on its log, and how big. */
   private seat(side: Side, n: number): { x: number; y: number; r: number } {
-    const log = side === 1 ? this.layout.rivalTray : this.layout.mineTray
+    // A frog that was hopped sits with who hopped it; on a turned pond with its own, who wanted it there.
+    const log = (side === 1) !== this.turned ? this.layout.rivalTray : this.layout.mineTray
     const most = this.layout.size === 6 ? 6 : 12
     const rows = this.layout.wide ? 2 : 1
     const per = Math.ceil(most / rows)
@@ -1179,27 +1196,41 @@ export class BoardView {
         // Under: only rings.
         const d = k / 0.3
         g.globalAlpha = 1 - d
-        drawFrog(g, skin, s.fx, s.fy + r * 0.5 * d, r * (1 - d * 0.35), { lookX: 0, lookY: -0.5, blink: 0, mood: "wow" }, { scale: this.scale })
+        drawFrog(g, skin, s.fx, s.fy + r * 0.5 * d, r * (1 - d * 0.35), { lookX: 0, lookY: -0.5, blink: 0, mood: this.turned ? "glad" : "wow" }, { scale: this.scale, over: this.turned })
         g.globalAlpha = 1
         continue
       }
       const e = (k - 0.3) / 0.7
       const q = e * e * (3 - 2 * e)
       const size = r * 0.65 + (to.r - r * 0.65) * q
-      drawFrog(g, skin, s.fx + (to.x - s.fx) * q, s.fy + (to.y - s.fy) * q - Math.sin(q * Math.PI) * this.layout.cell * 1.2, size, { lookX: 0, lookY: 0, blink: 0, mood: "glad" }, { scale: this.scale, tilt: this.calm ? 0 : (1 - e) * 5 * (s.side === 1 ? 1 : -1) * (e < 1 ? 1 : 0), crown: null })
+      drawFrog(g, skin, s.fx + (to.x - s.fx) * q, s.fy + (to.y - s.fy) * q - Math.sin(q * Math.PI) * this.layout.cell * 1.2, size, { lookX: 0, lookY: 0, blink: 0, mood: "glad" }, { scale: this.scale, tilt: this.calm ? 0 : (1 - e) * (this.turned ? Math.PI * 3 : 5) * (s.side === 1 ? 1 : -1) * (e < 1 ? 1 : 0), crown: null })
     }
   }
 
   /** The frogs drying on their logs. */
   drawDried(g: G): void {
     for (const side of [1, -1] as const) {
+      if (this.turned) this.drawPlaces(g, side)
       for (const [n, d] of this.dried[side === 1 ? "1" : "-1"].entries()) {
         const s = this.seat(side, n)
         const pop = Math.min(1, (this.t - d.at) / 0.25)
         const blink = Math.sin(this.t * 0.7 + n * 2.1) > 0.96 ? 1 : 0
-        drawFrog(g, side === 1 ? this.looks.mine : this.looks.theirs, s.x, s.y, s.r, { lookX: Math.sin(this.t * 0.5 + n), lookY: 0.2, blink, mood: this.singing === side ? "glad" : "calm" }, { scale: this.scale, stretch: this.calm ? 1 : 0.8 + pop * 0.2 })
+        drawFrog(g, side === 1 ? this.looks.mine : this.looks.theirs, s.x, s.y, s.r, { lookX: Math.sin(this.t * 0.5 + n), lookY: 0.2, blink, mood: this.singing === side || this.turned ? "glad" : "calm" }, { scale: this.scale, stretch: this.calm ? 1 : 0.8 + pop * 0.2 })
       }
     }
+  }
+
+  /** A turned pond's goal, in sight all through: a place on the log for every frog of a side, and the crown for whoever fills theirs first. */
+  private drawPlaces(g: G, side: Side): void {
+    const most = this.dried[side === 1 ? "1" : "-1"].length + this.swims.filter((s) => s.side === side).length + this.frogs.filter((f) => f.side === side && !f.gone).length
+    g.globalAlpha = 0.42
+    for (let n = this.dried[side === 1 ? "1" : "-1"].length; n < most; n++) {
+      const s = this.seat(side, n)
+      drawFrog(g, side === 1 ? this.looks.mine : this.looks.theirs, s.x, s.y, s.r, { lookX: 0, lookY: 0, blink: 1, mood: "calm" }, { scale: this.scale })
+    }
+    g.globalAlpha = 1
+    const last = this.seat(side, Math.max(0, most - 1))
+    drawCrown(g, side === 1 ? this.looks.crown : "gold", last.x, last.y - last.r * 0.72, last.r * 0.62)
   }
 
   private drawHand(g: G): void {
