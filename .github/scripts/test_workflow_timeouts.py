@@ -30,13 +30,13 @@ def test_every_job_declares_a_bounded_timeout():
 
 
 def test_every_job_outlasts_a_trust_bootstrap_that_retries_everything():
-    """The loader and the helper's CA download can each use a whole retry
-    window plus one last 30 second attempt, and the Docker probes' own retries
+    """The loader and the helper's CA download can each use both
+    addresses' retry windows plus a last 30 second attempt at each, and the Docker probes' own retries
     about 9 minutes more, before the job's own work starts."""
     spec = importlib.util.spec_from_file_location('ci_trust', Path(__file__).with_name('ci_trust.py'))
     trust = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(trust)
-    needed = 2 * (trust.DOWNLOAD_RETRY_WINDOW + 30) / 60 + 9
+    needed = 2 * (trust.DOWNLOAD_RETRY_WINDOW + trust.SECOND_RETRY_WINDOW + 60) / 60 + 9
     short = [f'{path.name}: {name} ({job["timeout-minutes"]})'
              for path in sorted(WORKFLOWS.glob('*.y*ml'))
              for name, job in yaml.safe_load(path.read_text())['jobs'].items()
