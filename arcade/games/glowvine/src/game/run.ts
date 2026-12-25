@@ -4,7 +4,7 @@
 
 import type { LevelRef } from "../levels.ts"
 import { EndlessGrower, emptyWorld, type Way } from "../sim/endless.ts"
-import { type Dot, dropAhead, type Moment, momentOf, wayOf } from "../sim/aim.ts"
+import { type Dot, dropAhead, looking, type Moment, SIGN, wayOf } from "../sim/aim.ts"
 import { learner, pilot, steady } from "../sim/pilot.ts"
 import { callOf, DT, GRAVITY, HERO_R, MIST_Y, Sim, type SimEvent } from "../sim/sim.ts"
 import { type Special, tonight } from "../sim/tonight.ts"
@@ -132,6 +132,8 @@ export class Run {
   aim: { readonly way: readonly Dot[]; readonly now: boolean; readonly near: number; readonly ring: number; readonly drop: number } | null = null
   private moment: Moment | null = null
   private lookAgain = 0
+  /** A look ahead that is not finished: it goes on a slice a frame, for as long as the same vine is held. */
+  private ahead: { readonly on: unknown; readonly steps: ReturnType<typeof looking> } | null = null
   private told = 0
   /** The flight is held still, until a child coming back to it presses. `on`: Bobbin hangs on a vine; `off`: in the air. */
   waiting: "on" | "off" | null = null
@@ -356,6 +358,7 @@ export class Run {
   private aimNow(): Run["aim"] {
     const s = this.sim
     if (s.mode !== "swing") {
+      this.ahead = null
       this.moment = null
       this.told = 0
       return null
@@ -366,8 +369,16 @@ export class Run {
       this.told = 0
     }
     if (!this.moment && this.time >= this.lookAgain && this.vineAge > 0.08) {
-      this.lookAgain = this.time + 0.1
-      this.moment = momentOf(s)
+      if (this.ahead?.on !== s.anchor) this.ahead = { on: s.anchor, steps: looking(s) }
+      const next = this.ahead?.steps.next()
+      if (next?.done) {
+        this.ahead = null
+        this.lookAgain = this.time + 0.1
+        // The child has swung on meanwhile: the sign begins now if it should have begun, and lasts as long as any. Found too late to be answered, it waits for the next swing's.
+        const m = next.value
+        const from = m ? Math.max(m.from, s.t) : 0
+        this.moment = m && m.best > s.t + 0.15 ? { ...m, from, to: Math.max(m.to, from + SIGN) } : null
+      }
     }
     const m = this.moment
     if (!m) return null

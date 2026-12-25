@@ -735,6 +735,10 @@ export class Sim {
     for (const d of this.world.drops) s.push(d.taken ? 1 : 0, d.x, d.y)
     for (const p of this.world.perches) s.push(p.lit ? 1 : 0)
     for (const h of this.world.hoops) s.push(h.used ? 1 : 0)
+    // What a fall brings: a mushroom more, a bramble asleep.
+    s.push(this.stuck, this.helped.length, this.world.caps.length)
+    for (const c of this.world.caps) s.push(c.squash)
+    for (const th of this.world.thorns) s.push(th.asleep ? 1 : 0)
     return s
   }
 
@@ -789,6 +793,11 @@ export class Sim {
     }
     for (const p of this.world.perches) p.lit = n() === 1
     for (const h of this.world.hoops) h.used = n() === 1
+    this.stuck = n()
+    this.helped.length = n()
+    this.world.caps.length = n()
+    for (const c of this.world.caps) c.squash = n()
+    for (const th of this.world.thorns) th.asleep = n() === 1
     this.moveThings(0)
   }
 }

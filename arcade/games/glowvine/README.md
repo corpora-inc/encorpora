@@ -26,8 +26,8 @@ Bobbin back up. Puffs hold for a moment and then blow away. Some blooms
 drift. Brambles pop Bobbin, and so does the mist at the bottom. In a level
 Bobbin comes back at the last lily pad that was passed, in under a second.
 
-No rule may take a drop from a careful child to stop a blind finger. Drops once
-slept until a vine had been held for 0.8 s; children whose swings are short, or
+No rule may take a drop from a careful child to stop a blind finger. A rule was tried by which
+drops slept until a vine had been held for 0.8 s; children whose swings are short, or
 who press early and hold, as the game shows them, lost their first moon.
 `SHORT_HANDS` (tools/plain.ts) are those children, and `src/fair.test.ts` holds
 each to what it took before.

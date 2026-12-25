@@ -98,7 +98,7 @@ test("nobody hangs on one vine for ever: no simulated flight stays thirty second
   }
 })
 
-/** Blind beats slower than any in `BLIND`: a finger that holds long enough to wake the moon drops, and still does not look. */
+/** Blind beats slower than any in `BLIND`: a finger that holds through a whole swing and more, and still does not look. */
 const SLOW = [
   [0.9, 1.3],
   [1.2, 1.6],
@@ -122,6 +122,33 @@ function bring(levels: typeof LEVELS, who: (seed: number) => (sim: Sim) => boole
   const flights = levels.length * seeds
   return { drops: drops / flights, minute: (drops / seconds) * 60, score: score / flights }
 }
+
+test("looking pays in every flight: a learner takes more moon drops than any blind finger, and brings home nearly twice the score", () => {
+  const each = (who: (seed: number) => (sim: Sim) => boolean) => {
+    let drops = 0
+    let score = 0
+    let flights = 0
+    for (const level of LEVELS) {
+      for (let seed = 1; seed <= 6; seed++) {
+        const sim = new Sim(buildWorld(level.data), { respawn: true })
+        const press = who(seed)
+        for (let t = 0; t < 150 * TICK_HZ && sim.mode !== "done"; t++) sim.step(press(sim))
+        const n = sim.world.drops.filter((d) => d.taken).length
+        flights += 1
+        drops += n
+        if (sim.mode === "done") score += scoreOf(sim.dropsTaken, sim.falls)
+      }
+    }
+    return { drops: drops / flights, score: score / flights }
+  }
+  const learner = each((seed) => learnerHand(seed, 0.8))
+  // The quick beats take half as many as these (tools/fair.ts has them all).
+  for (const [on, every] of BLIND.filter(([on]) => on >= 0.3)) {
+    const blind = each((seed) => tapper(on, every, seed))
+    assert.ok(learner.drops > blind.drops, `tapping ${on}/${every} takes ${blind.drops.toFixed(2)}, a learner ${learner.drops.toFixed(2)}`)
+    assert.ok(learner.score > blind.score * 1.7, `tapping ${on}/${every} brings ${blind.score.toFixed(2)}, a learner ${learner.score.toFixed(2)}`)
+  }
+})
 
 // The child here only guesses at the swing (tools/plain.ts): seven drops in ten seen, a quarter of a second late.
 test("looking pays: a learner who guesses takes more moon drops in a minute than any blind finger, quick or slow, more in a flight than a quick one, and brings a far better score", () => {

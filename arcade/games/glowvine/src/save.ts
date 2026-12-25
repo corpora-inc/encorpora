@@ -105,8 +105,8 @@ export function readSave(data: unknown): SaveData {
   }
   save.pod = int(d["pod"], 1000)
   save.known = strs(d["known"], 200).map((k) => (k.startsWith("friend:") ? `friend:${RENAMED[k.slice(7)] ?? k.slice(7)}` : k))
-  // A save from before there was this mark, with a night flown, has seen the older numbers.
-  save.once = "once" in d ? int(d["once"], 1) : save.nights > 0 ? 1 : 0
+  // The shelf is open from the first day: whoever has a save from before there was this mark may have seen the older numbers.
+  save.once = "once" in d ? int(d["once"], 1) : typeof d["v"] === "number" ? 1 : 0
   return save
 }
 

@@ -81,39 +81,52 @@ const TRY = Math.round(1.7 / DT)
 /** Letting go is tried this often, in seconds. */
 const EVERY = 0.04
 
-/** Hold until each time from `a` to `b`, let go, and see whether the drop is had: the longest run of times that have it. The sim is left as it was. */
-function tried(sim: Sim, drop: Drop, a: number, b: number): readonly [number, number] | null {
-  const kept = sim.snapshot()
-  let run: [number, number] | null = null
-  let best: readonly [number, number] | null = null
-  for (let time = Math.max(a, sim.t + DT); time <= b; time += EVERY) {
-    while (sim.t < time && (sim.mode as string) === "swing") sim.step(true)
-    const vine = (sim.mode as string) === "swing"
-    const falls = sim.falls
-    for (let i = 0; i < TRY && !drop.taken && sim.falls === falls && sim.x < drop.x + 6; i++) sim.step(false)
-    const had = drop.taken
-    sim.restore(kept)
-    if (had && run) run[1] = time
-    else run = had ? [time, time] : null
-    if (run && (!best || run[1] - run[0] > best[1] - best[0])) best = [run[0], run[1]]
-    if (!vine) break
+/** Steps of thought taken before the frame may go on. */
+export const STEPS_AT_ONCE = 2000
+
+/** A flight in thought: the sim runs ahead, and is put back as it was whenever the frame goes on. */
+class Thought {
+  private spent = 0
+  private readonly sim: Sim
+  constructor(sim: Sim) {
+    this.sim = sim
   }
-  sim.events.length = 0
-  return best
+  step(hold: boolean): void {
+    this.spent += 1
+    this.sim.step(hold)
+  }
+  /** Time for the frame to go on. */
+  get tired(): boolean {
+    return this.spent >= STEPS_AT_ONCE
+  }
+  /** Leave the sim to the child for a frame. `now`: as the child has it. Returns that, afterwards. */
+  *rest(now: number[]): Generator<undefined, number[]> {
+    const mine = this.sim.snapshot()
+    this.sim.restore(now)
+    this.sim.events.length = 0
+    yield
+    this.spent = 0
+    const next = this.sim.snapshot()
+    this.sim.restore(mine)
+    return next
+  }
 }
 
 /**
  * Swing on in thought, holding, and find when letting go flies to the drop.
- * The sim is left as it was. The sign begins early enough that a child who
- * answers it a quarter of a second later answers it in time. `prove`: the
- * flights are tried out, not only summed.
+ * The sign begins early enough that a child who answers it a quarter of a
+ * second later answers it in time. `prove`: the flights are tried out, not
+ * only summed. It rests between slices, and at every rest, and at the end, the
+ * sim is as the child has it; it is good for as long as the child holds on.
  */
-export function momentOf(sim: Sim, least = LEAST, prove = true): Moment | null {
+export function* looking(sim: Sim, least = LEAST, prove = true): Generator<undefined, Moment | null> {
   if (sim.mode !== "swing" || !sim.anchor) return null
   const drop = dropAhead(sim.world, sim.anchor.x)
   if (!drop) return null
   const near = Math.max(HIT, sim.call * 0.92)
   const kept = sim.snapshot()
+  let now = kept
+  const thought = new Thought(sim)
   const at = { x: drop.x, y: drop.y }
   const start = sim.t
   const stride = 3
@@ -122,32 +135,49 @@ export function momentOf(sim: Sim, least = LEAST, prove = true): Moment | null {
   const windows: [number, number][] = []
   let open = false
   for (let i = 0; i < LOOK / DT; i++) {
-    sim.step(true)
+    thought.step(true)
     // A puff gone, a snapdragon's throw, a bramble: no swing to let go of.
     if ((sim.mode as string) !== "swing") break
     if (i % stride !== 0) continue
-    const now = { x: sim.x, y: sim.y, vx: sim.vx, vy: sim.vy, t: sim.t }
-    swing.push(now)
-    const good = now.vx > 0 && now.vy > (at.y < 7 ? -9 : -1) && missOf(flight(now, sim.world), at) < near
+    const p = { x: sim.x, y: sim.y, vx: sim.vx, vy: sim.vy, t: sim.t }
+    swing.push(p)
+    const good = p.vx > 0 && p.vy > (at.y < 7 ? -9 : -1) && missOf(flight(p, sim.world), at) < near
     if (good && open) (windows[windows.length - 1] as [number, number])[1] = swing.length - 1
     else if (good) windows.push([swing.length - 1, swing.length - 1])
     open = good
   }
-  sim.restore(kept)
-  sim.events.length = 0
+  let found: Moment | null = null
   for (const [first, last] of windows) {
     let a = (swing[first] as Moving & { t: number }).t
     let b = (swing[last] as Moving & { t: number }).t
     if (prove) {
-      // The sum is near the truth, not on it: try the flights.
-      const real = tried(sim, drop, a - 0.12, Math.min(b, a + 0.5) + 0.2)
+      // The sum is near the truth, not on it: hold until each time about it, let go, and see whether the drop is had.
+      sim.restore(kept)
+      const to = Math.min(b, a + 0.5) + 0.2
+      let run: [number, number] | null = null
+      let real: readonly [number, number] | null = null
+      for (let time = Math.max(a - 0.12, start + DT); time <= to; time += EVERY) {
+        while (sim.t < time && (sim.mode as string) === "swing") thought.step(true)
+        const vine = (sim.mode as string) === "swing"
+        const held = sim.snapshot()
+        const { falls } = sim
+        for (let i = 0; i < TRY && !drop.taken && sim.falls === falls && sim.x < drop.x + 6; i++) thought.step(false)
+        const had = drop.taken
+        sim.restore(held)
+        if (had && run) run[1] = time
+        else run = had ? [time, time] : null
+        if (run && (!real || run[1] - run[0] > real[1] - real[0])) real = [run[0], run[1]]
+        if (!vine) break
+        if (thought.tired) now = yield* thought.rest(now)
+      }
       if (!real) continue
       ;[a, b] = real
     }
     if (b - a + stride * DT < least) continue
     // The middle of it, or a quarter of a second in where it is long.
     const best = Math.min((a + b) / 2, a + REACTION)
-    if (prove && best < start + 0.2) continue
+    // Too soon to be answered, from where the child is by now (`Sim.snapshot`: the second number is the time).
+    if (prove && best < (now[1] as number) + 0.2) continue
     // Long enough: the sign is the moment itself. Too short: it comes before, so that a child's answer falls in the middle.
     const from = Math.max(start, b - a >= SIGN ? a : Math.min(a, best - REACTION))
     const reached = swing.findIndex((p) => p.t >= best)
@@ -156,9 +186,21 @@ export function momentOf(sim: Sim, least = LEAST, prove = true): Moment | null {
     const path = flight(middle, sim.world, 1.6)
     let meet = 0
     for (let i = 1; i < path.length; i++) if (missOf([path[i] as Moving], at) < missOf([path[meet] as Moving], at)) meet = i
-    return { best, from, to: Math.max(b, from + SIGN), swing: swing.slice(0, till + 1), path: path.slice(0, meet + 1), drop: drop.index }
+    found = { best, from, to: Math.max(b, from + SIGN), swing: swing.slice(0, till + 1), path: path.slice(0, meet + 1), drop: drop.index }
+    break
   }
-  return null
+  sim.restore(now)
+  sim.events.length = 0
+  return found
+}
+
+/** The same, all at once. */
+export function momentOf(sim: Sim, least = LEAST, prove = true): Moment | null {
+  const look = looking(sim, least, prove)
+  for (;;) {
+    const next = look.next()
+    if (next.done) return next.value
+  }
 }
 
 export type Dot = { readonly x: number; readonly y: number; readonly part: "swing" | "flight" | "float" }

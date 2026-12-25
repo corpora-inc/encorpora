@@ -87,12 +87,13 @@ test("every friend has a drawing nobody else has, and a way of flying and of hel
 
 test("a friend takes no more nights than the shelf once said: a child who flew before keeps the numbers, a new one has today's", () => {
   const friends = ITEMS.filter((i) => i.shelf === "friend" && i.earn !== null)
-  const before = readSave({ nights: 8 })
+  const before = readSave({ v: 2, nights: 8 })
   const today = readSave({ ...emptySave(), nights: 8 })
   const nights = (save: typeof before, item: (typeof ITEMS)[number]) => (earnOf(save, item) as { nights: number }).nights
   // As the live game had them (77c275073).
   assert.deepEqual(friends.map((f) => nights(before, f)), [9, 11, 12, 15, 18, 20, 24, 27, 29, 31, 33, 36, 38, 41, 45, 48])
   for (const f of friends) assert.ok(nights(today, f) >= nights(before, f), f.id)
+  assert.equal(readSave({ v: 2, nights: 0 }).once, 1, "the shelf was open before the first night")
   const pim = friends[0] as (typeof ITEMS)[number]
   const none = new Set<string>()
   assert.ok(has({ ...before, nights: 9 }, pim, none), "one night short is still one night short")
