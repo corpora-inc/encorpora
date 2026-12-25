@@ -82,6 +82,77 @@ const middle = async (p: Page, selector: string) => {
   return { ...box, cx: box.x + box.width / 2, cy: box.y + box.height / 2 };
 };
 
+test("what scrolls is as wide as the screen, and its words stand in one column with what is in the bar, beside a scrollbar that takes width too", { timeout: 60_000 }, async () => {
+  const desk = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+  try {
+    // A Mac draws its scrollbars over the page unless a page gives them a width: here they are given one, as Windows does.
+    for (const width of [390, 1032, 1280, 1376]) {
+      const p = await desk.newPage({ viewport: { width, height: 800 } });
+      await p.goto(`${served.url}/composer.html`);
+      await p.addStyleTag({ content: "::-webkit-scrollbar { width: 15px }" });
+      await p.locator(`${TALK} .msg`).first().waitFor();
+      await p.evaluate(() => window.dispatchEvent(new Event("resize")));
+      await p.waitForTimeout(200);
+      const at = await p.evaluate(([talk, foot]) => {
+        const sides = (q: string) => {
+          const r = (document.querySelector(q) as Element).getBoundingClientRect();
+          return [Math.round(r.left), Math.round(r.right)];
+        };
+        const el = document.querySelector(talk) as HTMLElement;
+        return { region: sides(talk), bar: sides(foot), words: sides(`${talk} .msg`), field: sides(`${foot} [data-ui~="composer"]`), rail: el.offsetWidth - el.clientWidth };
+      }, [TALK, FOOT] as const);
+      assert.ok(at.rail > 0, "this browser's scrollbar takes width");
+      assert.deepEqual([at.region, at.bar], [[0, width], [0, width]], `at ${width}: from edge to edge`);
+      assert.deepEqual(at.words, at.field, `at ${width}: one column`);
+      await p.close();
+    }
+  } finally {
+    await desk.close();
+  }
+});
+
+test("a browser's own bar, told late and never corrected, moves nothing: the numbers of an iPad at rest", { timeout: 60_000 }, () => onPage(1032, 1244, async (p) => {
+  // Safari, iPadOS 27.2, 2026-12-25, its bar shrunk by a scroll and back, nothing typed in: the layout 1244, the window 1237, seen 1202, for as long as it lay there.
+  await p.evaluate(() => {
+    Object.defineProperty(window, "innerHeight", { get: () => 1237, configurable: true });
+    Object.defineProperty(window.visualViewport, "height", { get: () => 1202, configurable: true });
+    window.visualViewport?.dispatchEvent(new Event("resize"));
+  });
+  await p.waitForTimeout(1200);
+  const at = await p.evaluate((foot) => {
+    const root = document.documentElement;
+    return { keyboard: root.style.getPropertyValue("--ui-keyboard"), keys: root.dataset["uiKeys"] ?? null, foot: Math.round((document.querySelector(foot) as Element).getBoundingClientRect().bottom) };
+  }, FOOT);
+  assert.deepEqual(at, { keyboard: "0px", keys: null, foot: 1244 });
+  // The focus in a field, with keys of its own joined to the device: nothing more is covered, and nothing moves. Then the strip a tablet shows over the page.
+  const foot = async (seen: number) => {
+    await p.evaluate((seen) => {
+      Object.defineProperty(window.visualViewport, "height", { get: () => seen, configurable: true });
+      window.visualViewport?.dispatchEvent(new Event("resize"));
+    }, seen);
+    await p.waitForTimeout(1200);
+    return p.locator(FOOT).evaluate((el) => Math.round(el.getBoundingClientRect().bottom));
+  };
+  await p.getByLabel("Say something").focus();
+  assert.equal(await foot(1202), 1244, "the focus alone lifts nothing");
+  assert.equal(await foot(1147), 1147, "the strip over the page is stood on");
+}));
+
+test("a phone on its side is no enlarged window: the foot stays on the edge", { timeout: 60_000 }, async () => {
+  // A Galaxy S26 Ultra in Chrome, turned: 747 by 241.
+  const phone = await browser.newContext({ viewport: { width: 747, height: 241 }, hasTouch: true, isMobile: true });
+  const p = await phone.newPage();
+  try {
+    await p.goto(`${served.url}/shell.html`);
+    await p.locator(`${TALK} .msg`).first().waitFor();
+    await p.waitForTimeout(300);
+    const at = await p.evaluate((foot) => ({ side: document.documentElement.hasAttribute("data-ui-side"), low: document.documentElement.hasAttribute("data-ui-low"), foot: Math.round((document.querySelector(foot) as Element).getBoundingClientRect().bottom) }), FOOT);
+    assert.deepEqual(at, { side: true, low: false, foot: 241 });
+  } finally {
+    await phone.close();
+  }
+});
+
 for (const [width, height] of SIZES) {
   test(`the shell and the composer: only the talk scrolls, the foot keeps to the bottom edge and stands on a keyboard, at ${width} by ${height}`, { timeout: 120_000 }, () => onPage(width, height, async (p) => {
     const edge = () => p.evaluate(([talkAt, footAt]) => {

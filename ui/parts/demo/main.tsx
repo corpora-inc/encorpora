@@ -37,7 +37,7 @@ function Demo() {
   const narrow = matchMedia("(max-width: 68.74em)").matches, beside = new URLSearchParams(location.search).has("beside");
   const chips = <div className="chips">{CHIPS.map((c) => <button key={c} type="button" className="plain" onClick={() => setSaid((all) => [...all, `[${c}]`])}>{c}</button>)}</div>;
   return (
-    <AppShell label="The talk" className={part === "sheet" ? "app sheet-page" : "app"} classes={{ main: "screen", column: "column", scroll: "talk", foot: "foot" }}
+    <AppShell label="The talk" className={part === "sheet" ? "app sheet-page" : "app"} classes={{ main: "screen", scroll: "talk", foot: "foot" }}
       top={
         <header className="bar">
           <h1>{part === "shell" ? "The shell" : part === "composer" ? "The composer" : "The sheet"}</h1>
@@ -100,7 +100,7 @@ function Controls() {
     }, 400);
   };
   return (
-    <AppShell label="The form" className="app" classes={{ main: "screen", column: "column", scroll: "talk form", foot: "foot" }}
+    <AppShell label="The form" className="app" classes={{ main: "screen", scroll: "talk form", foot: "foot" }}
       top={<header className="bar"><h1>The controls</h1></header>}
       foot={<Button kind="main" id="save" busy={busy} onClick={save}>Save</Button>}
       beside={<Toast message={said.text} tone={said.tone} onDismiss={() => setSaid((was) => ({ ...was, text: "" }))} />}>
@@ -134,7 +134,7 @@ function Dialogs() {
     setSaid("Renamed.");
   };
   return (
-    <AppShell label="The notes" className="app" classes={{ main: "screen", column: "column", scroll: "talk", foot: "foot" }}
+    <AppShell label="The notes" className="app" classes={{ main: "screen", scroll: "talk", foot: "foot" }}
       top={
         <header className="bar">
           <h1 id="name">{name}</h1>

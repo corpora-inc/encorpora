@@ -1,7 +1,7 @@
 /* A screen that fills the glass (AppShell, or useFit and these marks on a product's own shell): a bar, then a column whose
    middle is the one part that scrolls, with what is said or pressed standing under it. The page itself never scrolls: a
    phone's bars stay where they are, nothing shows under the bottom part, and no pull drags the whole page. The height is
-   what is left to see (--ui-view and --ui-view-top, from the visual viewport in viewport.ts; 100dvh before that is known),
+   what is left to see (--ui-view and --ui-view-top, from the visual viewport in viewport.ts, while there is a keyboard; else 100dvh, which the browser moves with its own bars),
    so the bottom part stands on a keyboard.
 
    A window lower than 24rem with no keyboard up (data-ui-low, from viewport.ts) is most often one enlarged to 400%:
@@ -10,17 +10,31 @@
    What is placed in the region (a hidden box to tick, under its mark) is placed by it, and scrolls with it.
 
    Marks: [data-ui~="shell"] (the app's outermost part) > anything, then [data-ui~="fit"] (the screen) >
-   [data-ui~="fit-col"] > [data-ui~="fit-scroll"], [data-ui~="bar"]. */
+   [data-ui~="fit-col"] > [data-ui~="fit-head"] (what stays above, where there is any), [data-ui~="fit-scroll"], [data-ui~="bar"].
+
+   Each of the three is as wide as the pane, from edge to edge: the scrollbar stands at the pane's edge, a finger or a wheel over the margin
+   scrolls, and the bar's ground is whole. The column the words stand in is made inside them, of their side padding: --ui-measure is how wide it
+   is at the most, --ui-gutter-left and --ui-gutter-right the least room beside it, all three set by the product on the screen. A scrollbar that
+   takes width takes it from the padding (--ui-scrollbar, from viewport.ts), so the words and what stands in the bar keep one line. A product
+   that writes `padding` on one of the three writes `padding-block`. What stands beside the column is a sibling of the fit-col. */
+/* Never higher than the layout (100% of a fixed part): Chrome on Android, coming back from a full screen, said 100dvh was 856 px on a page of 744
+   while its address bar slid in, and what stands at the foot was off the glass. */
 /* The screen is a row with its column in it, unless the product's own class says otherwise (:where weighs nothing). */
 :where([data-ui~="fit"]) { display: flex; }
 :where([data-ui~="fit-col"]) { flex: 1; min-width: 0; }
+:where([data-ui~="fit-col"] > :is([data-ui~="fit-head"], [data-ui~="fit-scroll"], [data-ui~="bar"])) {
+  padding-left: max(var(--ui-gutter-left, 0px), (100% - var(--ui-measure, 100%)) / 2);
+  padding-right: max(var(--ui-gutter-right, 0px), (100% - var(--ui-measure, 100%)) / 2);
+}
+:where(:root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit-col"] > [data-ui~="fit-scroll"]) { padding-right: max(0px, max(var(--ui-gutter-right, 0px), (100% - var(--ui-measure, 100%)) / 2) - var(--ui-scrollbar, 0px)); }
 :root[data-ui-fit]:not([data-ui-low]), :root[data-ui-fit]:not([data-ui-low]) body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-:root[data-ui-fit]:not([data-ui-low]) [data-ui~="shell"] { position: fixed; left: 0; right: 0; top: var(--ui-view-top, 0px); height: var(--ui-view, 100dvh); display: flex; flex-direction: column; }
+:root[data-ui-fit]:not([data-ui-low]) [data-ui~="shell"] { position: fixed; left: 0; right: 0; top: var(--ui-view-top, 0px); height: min(var(--ui-view, 100dvh), 100%); display: flex; flex-direction: column; }
 :root[data-ui-fit]:not([data-ui-low]) [data-ui~="shell"] > :not([data-ui~="fit"]) { flex: none; }
 :root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit"] { flex: 1; min-height: 0; }
 :root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit-col"] { display: flex; flex-direction: column; min-height: 0; }
-:root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit-scroll"] { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; container-type: size; }
-:root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit-col"] > [data-ui~="bar"] { flex: none; position: static; margin-top: 0; }
+:root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit-scroll"] { position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain; container-type: size; }
+:root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit-col"] > :is([data-ui~="fit-head"], [data-ui~="bar"]) { flex: none; }
+:root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit-col"] > [data-ui~="bar"] { position: static; margin-top: 0; }
 /* A keyboard on a low screen (a phone on its side): what stands over the screen that fits (a bar at the top) gives its place to it,
    unless the field being typed in is there. */
 @media (max-height: 30rem) { :root[data-ui-fit][data-ui-keys] [data-ui~="shell"] > :not([data-ui~="fit"]):not([data-ui~="sheet"]):not([data-ui~="scrim"]):not(:focus-within) { display: none; } }
