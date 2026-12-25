@@ -333,6 +333,6 @@ export const FRIENDS: readonly Friend[] = [
   { id: "whirr", name: "Whirr the hummingbird", kind: "hummingbird", light: "#6fe0a8", dark: "#1f8f7a", manner: "dash", does: "sing" },
   { id: "curl", name: "Curl the seahorse", kind: "seahorse", light: "#ffb45c", dark: "#e0603a", manner: "lead", does: "glow" },
   { id: "bristle", name: "Bristle the hedgehog", kind: "hedgehog", light: "#f4dcc0", dark: "#7a5238", manner: "bob", does: "point" },
-  { id: "twink", name: "Twink the star", kind: "star", light: "#ffe96a", dark: "#ff9d3a", manner: "circle", does: "glow" },
+  { id: "twink", name: "Twinkle the star", kind: "star", light: "#ffe96a", dark: "#ff9d3a", manner: "circle", does: "glow" },
 ]
 export const friendById = (id: string): Friend => FRIENDS.find((f) => f.id === id) ?? (FRIENDS[0] as Friend)
