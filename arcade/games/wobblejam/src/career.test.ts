@@ -407,3 +407,11 @@ test("a rank a child has seen stays seen: a rival beaten twelve times shows thre
   const back = readSave(JSON.parse(JSON.stringify(save)))
   assert.deepEqual([rankOf(back, "gobbo"), rankOf(back, "fizz")], [3, 2])
 })
+
+test("the first round asks for nothing a new child cannot do", () => {
+  for (let i = 0; i < 300; i++) {
+    const goals = pickGoals({ mode: "first", arena: "green", critters: 2, against: ["gobbo"], tier: 0 }, { s: i * 977 })
+    assert.equal(goals.length, 3)
+    for (const g of goals) assert.ok(!["topple", "pins", "snatch"].includes(g.kind), `${g.kind} against Gobbo alone`)
+  }
+})

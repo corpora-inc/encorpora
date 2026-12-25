@@ -7,6 +7,7 @@
 // `seam.ts`, tested against a fake Arcade; this file draws them.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
+import { markOffer } from "../../../../parts/offer/index.ts"
 import { ARENA_AFTER, duelsOpen, isFriend, LATER, trickOpen, arenaOpen, beatsToRank, BOOK_SIZE, bookStamps, MODE_AFTER, modeOpen, PERK_AFTER, perkOpen, RIVAL_AFTER, rankOf, rivalsMet, TROPHIES, type News, hasTrophy } from "../career.ts"
 import { cupPlan, pennants } from "../cup.ts"
 import { goalText } from "../goals.ts"
@@ -15,7 +16,7 @@ import { DUEL_ARENA, suggest } from "../tour.ts"
 import { FRIEND_ORDER, type FriendId, type ModeId } from "../save.ts"
 import { ARENA_ORDER, type ArenaId, ARENAS } from "../sim/arenas.ts"
 import { type CastId, RIVAL_ORDER, RIVALS } from "../sim/cast.ts"
-import { aloneOn, hurry, type Input, PERKS, type Perk, type RoundConfig, revive, score } from "../sim/sim.ts"
+import { aloneOn, hurry, type Input, PERKS, type Perk, type RoundConfig, revive, score, worth } from "../sim/sim.ts"
 import { bitCount, findItem, type Item, nearness, type Shelf } from "../wardrobe.ts"
 import { COATS, drawCritter, drawTopper, drawTower, type Look, paintPortrait, restPose } from "./art.ts"
 import { h } from "./dom.ts"
@@ -68,7 +69,7 @@ const SEEN_BONK = 2
 /** How long a problem's answer shows before play goes on (a tap skips it). */
 const MOMENT_MS = 1300
 /** Seconds of play between two keepings of the round under way. */
-const HOLD_EVERY_S = 30
+const HOLD_EVERY_S = 15
 /** News shown at once on the results card; the rest follows. */
 const NEWS_AT_ONCE = 2
 const NEWS_MS = 2400
@@ -89,6 +90,8 @@ type TestHooks = {
   stage?: (kind: Moment) => void
   /** Hand the child a tower that wins. */
   win?: () => void
+  /** Give each critter in turn this many jellies, standing apart: how towers compare. */
+  towers?: (counts: readonly number[]) => void
   /** Where the child's own number is drawn (and after the bell the winners'), for the layout check: no call may cover it. */
   badges?: () => readonly { left: number; top: number; right: number; bottom: number }[]
   /** Where the child's "You" is drawn in the count-in. */
@@ -98,6 +101,9 @@ type TestHooks = {
   /** Cards answer at once, and every line is the longest of its pile: the layout check measures at its own pace. */
   still?: () => void
 }
+
+/** On a card: every jelly's worth the same height. */
+const evenly = (each: number) => (score: number) => score * each
 
 export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   const canvas = h("canvas", { class: "stage", label: "Wobblejam" })
@@ -344,7 +350,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     const looks = lineup.seats.map((s) => lookOf(s.cast, s.golden))
     const resume: Resume | null = held?.resume ?? null
     round = new Round("play", lineup, looks, hooks, sound, calm, resume)
-    heldAt = 0
+    // The first is kept soon: a page closed early in a round loses little of it.
+    heldAt = 5 - HOLD_EVERY_S
     round.fx.budget = effects
     round.snap(frame)
     attract = null
@@ -451,6 +458,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     showResults()
   }
   test.finish = () => {
+    if (round) round.frozen = false
     const r = round
     if (!r || r.state.phase === "done") return
     hurry(r.state, 0.02)
@@ -459,6 +467,15 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   test.win = () => {
     const me = round?.state.cs[round.child]
     if (me) me.stack = Array.from({ length: 80 }, (_, i) => i % 6)
+  }
+
+  test.towers = (counts) => {
+    if (!round) return
+    round.frozen = true
+    for (const [i, c] of round.state.cs.entries()) {
+      c.stack = Array.from({ length: counts[i] ?? 0 }, (_, j) => (j * 5 + c.id) % 6)
+      Object.assign(c, { x: ((i % 3) - 1) * 2.6, y: Math.floor(i / 3) * 3, vx: 0, vy: 0, lx: 0, ly: 0 })
+    }
   }
 
   test.badges = () => round?.badges ?? []
@@ -543,11 +560,13 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: "card-actions" },
         offer
-          ? h(
-              "button",
-              { class: "offer", on: () => void takeRevive() },
-              h("span", { class: "offer-icon", attrs: { "aria-hidden": "true" } }),
-              h("span", { text: reviveGone ? "Hop back in" : "Keep your tower" }),
+          ? markOffer(
+              h(
+                "button",
+                { class: "offer", on: () => void takeRevive() },
+                h("span", { class: "offer-icon", attrs: { "aria-hidden": "true" } }),
+                h("span", { text: reviveGone ? "Hop back in" : "Keep your tower" }),
+              ),
             )
           : null,
         h("button", { class: offer ? "secondary" : "primary", on: () => goOn() }, h("span", { text: "Go on" })),
@@ -647,7 +666,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       if (good) {
         // Up with the tower, every jelly of it, sparkling.
         const tray = drawCritter(g, look, { ...restPose(0.5), mood: "proud" }, w / 2, hh - 4, 19)
-        if (!reviveGone) drawTower(g, savedTower(), tray.trayX, tray.trayY, 27, hh - 60)
+        if (!reviveGone) drawTower(g, savedTower(), tray.trayX, tray.trayY, 27, evenly(Math.min(8.5, (hh - 60) / Math.max(1, savedTower().reduce((n, k) => n + worth(k), 0)))))
         g.fillStyle = "#fff6a8"
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * Math.PI * 2
@@ -1095,7 +1114,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       g.clearRect(0, 0, 120, 150)
       const t = calm() ? 0.2 : time
       const tray = drawCritter(g, lookOf("you"), { ...restPose(t), mood: "proud", squash: Math.sin(t * 2.2) * 0.03 }, 60, 146, 26)
-      const top = drawTower(g, [0, 3, 4], tray.trayX, tray.trayY, 37, 60, Math.sin(t * 2.2) * 3)
+      const top = drawTower(g, [0, 3, 4], tray.trayX, tray.trayY, 37, evenly(12), Math.sin(t * 2.2) * 3)
       drawTopper(g, seam.wearing("topper"), tray.trayX + Math.sin(t * 2.2) * 3, tray.trayY - top + 2, 37, t)
     }
     paintHero(0.2)
@@ -1217,7 +1236,9 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     const s = r.state
     const me = s.cs[r.child]
     const others = [...s.cs].filter((x) => x.id !== r.child && x.team !== me?.team).sort((a, b) => score(b) - score(a))
-    const tallest = Math.max(8, ...s.cs.map((x) => (x.boss ? 0 : x.stack.length)))
+    // Everybody the same size, and a tower as high as its score: the tallest is the one that had the round.
+    const SIZE = 16
+    const jelly = (H - SIZE * 3.1) / Math.max(8, ...s.cs.map(score))
     const paint = (time: number) => {
       if (!g) return
       const t = calm() ? 0.4 : time
@@ -1226,7 +1247,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
         const y = H - 3 - (calm() ? 0 : Math.abs(Math.sin(t * 5 + x)) * hop)
         const big = cast === "wob" ? 1.25 : 1
         const tray = drawCritter(g, look, { ...restPose(t + x), mood, blink: (t + x * 0.1) % 3.1 < 0.12 }, x, y, size * big)
-        drawTower(g, stack, tray.trayX, tray.trayY, size * 1.35, Math.max(6, (H - size * 3.1) * Math.min(1, stack.length / tallest)), Math.sin(t * 2.6 + x) * 3)
+        drawTower(g, stack, tray.trayX, tray.trayY, size * 1.35, evenly(news.friend ? 6 : jelly), Math.sin(t * 2.6 + x) * 3)
       }
       if (news.friend) {
         const sway = calm() ? 0 : Math.sin(t * 3) * 3
@@ -1235,8 +1256,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
         heart(g, W / 2, 16 + (calm() ? 0 : Math.sin(t * 4) * 2), 9)
         return
       }
-      for (const [i, o] of others.slice(0, 2).entries()) stand(o.cast, r.looks[o.id] as Look, W / 2 + (i === 0 ? 74 : -74), 14, o.stack, news.won ? "happy" : i === 0 ? "proud" : "happy", news.won ? 0 : i === 0 ? 3 : 0)
-      stand("you", lookOf("you"), W / 2, 19, me?.stack ?? [], news.won ? "proud" : "happy", news.won ? 6 : 0)
+      for (const [i, o] of others.slice(0, 2).entries()) stand(o.cast, r.looks[o.id] as Look, W / 2 + (i === 0 ? 74 : -74), SIZE, o.stack, news.won ? "happy" : i === 0 ? "proud" : "happy", news.won ? 0 : i === 0 ? 3 : 0)
+      stand("you", lookOf("you"), W / 2, SIZE, me?.stack ?? [], news.won ? "proud" : "happy", news.won ? 6 : 0)
     }
     paint(0.4)
     return { el: c, paint }
@@ -1317,7 +1338,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
           h("button", { class: "primary next", on: () => begin(choice) }, h("span", { class: "play-icon small" }), h("span", { text: "Play" })),
         ),
         h("div", { class: "result-next", text: choiceLabel(choice) }),
-        crate ? h("button", { class: "offer", on: () => void takeCrate() }, h("span", { class: "crate-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Open the crate" })) : null,
+        crate ? markOffer(h("button", { class: "offer", on: () => void takeCrate() }, h("span", { class: "crate-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Open the crate" }))) : null,
       ),
     )
     if (!refresh) guard.raise()
