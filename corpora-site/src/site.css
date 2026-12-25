@@ -980,7 +980,7 @@ footer > .fine {
 .directory-count span { display: block; font-size: .9rem; margin-top: 8px; }
 .program-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
 .state .program-card { padding: 24px; border: 1px solid var(--line); border-radius: 16px; min-width: 0; margin: 0; }
-.program-card h4 { font-size: 1.35rem; line-height: 1.3; margin: 12px 0; }
+.program-card h4 { font-size: 1.25rem; line-height: 1.3; margin: 12px 0; }
 .program-card-status { border-left: 3px solid var(--line); padding-left: 16px; margin: 20px 0; font-size: .9rem; }
 .program-card-status p { margin-top: 6px; }
 .program-card a { overflow-wrap: anywhere; }
@@ -1125,11 +1125,175 @@ footer > .fine {
 body:has(.invoice-dialog[open]) { overflow: hidden; }
 /* Corpora Command: a price list that reads as a table on a desk and as
    stacked entries on a phone. */
-.command-prose {
-  padding-bottom: 60px;
+.command-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 64px;
+  align-items: center;
 }
-.section.command-prose h2 {
-  font-size: 1.25rem;
+.command-row-alone {
+  grid-template-columns: minmax(0, 780px);
+}
+.command-hero {
+  padding: 24px 0;
+}
+.command-hero .page-intro h1 {
+  font-size: clamp(2.8rem, 4.6vw, 4rem);
+}
+.command-points h2 {
+  font-size: 2.3rem;
+}
+.command-points h3 {
+  margin-top: 30px;
+}
+.command-points p,
+.command-points li {
+  color: var(--ink-2);
+}
+.command-points strong {
+  color: var(--ink);
+}
+.command-points ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.command-points li {
+  margin-bottom: 16px;
+}
+.command-points > :last-child {
+  margin-bottom: 0;
+}
+.command-steps,
+.command-options {
+  display: grid;
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  gap: 36px;
+}
+.command-steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.command-options {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.command-options > li {
+  grid-column: span 2;
+}
+.command-options > li:nth-last-child(-n + 2) {
+  grid-column: span 3;
+}
+.command-steps > li,
+.command-options > li {
+  border-top: 2px solid var(--primary);
+  padding-top: 16px;
+}
+.command-steps p,
+.command-options p {
+  font-size: 0.95rem;
+  color: var(--ink-2);
+  margin: 0;
+}
+/* A picture of the product. Its place has the picture's own shape before it
+   arrives, so nothing moves when it does. */
+.command-screen {
+  margin: 0;
+  min-width: 0;
+}
+.command-screen img,
+.command-screen-place {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 600;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: 0 14px 40px var(--color-shadow);
+}
+.command-screen-place {
+  display: grid;
+  place-items: center;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.command-screen figcaption {
+  font-size: 0.81rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  margin-top: 14px;
+}
+/* The header's action is longer here than on the other pages. Where the links
+   would crowd it, the menu, which holds them all, stands for them. */
+[data-site-theme="command"] .site-header .button {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  [data-site-theme="command"] .site-header .nav-secondary {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  [data-site-theme="command"] .site-header,
+  [data-site-theme="command"] .site-header nav {
+    gap: 10px;
+  }
+  [data-site-theme="command"] .site-header .brand {
+    font-size: 1.25rem;
+  }
+  [data-site-theme="command"] .site-header .button {
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 900px) {
+  .command-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .command-hero {
+    padding: 0 0 48px;
+  }
+  .command-hero .page-intro {
+    padding-bottom: 0;
+  }
+  .command-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .command-options > li,
+  .command-options > li:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .command-options > li:last-child {
+    grid-column: span 6;
+  }
+}
+@media (max-width: 680px) {
+  .command-points h2 {
+    font-size: 2rem;
+  }
+  .command-steps,
+  .command-options {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .command-options > li,
+  .command-options > li:nth-last-child(-n + 2),
+  .command-options > li:last-child {
+    grid-column: auto;
+  }
+}
+@media (max-width: 600px) {
+  .command-screen {
+    width: 100%;
+    max-width: 390px;
+    margin-inline: auto;
+  }
+  .command-screen img,
+  .command-screen-place {
+    aspect-ratio: 390 / 664;
+  }
 }
 .price-list {
   width: 100%;
@@ -1169,16 +1333,6 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   width: auto;
   font-family: inherit;
   font-size: inherit;
-}
-.section-heading + .command-steps,
-.section-heading + .command-options {
-  margin-top: 40px;
-}
-.command-options {
-  max-width: 780px;
-}
-.command-options > li {
-  grid-template-columns: 1fr;
 }
 .price-examples {
   max-width: 780px;

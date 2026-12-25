@@ -12,6 +12,8 @@ import { product } from "./product.js";
 import { apps } from "./apps.js";
 import { writeIcons } from "./icons.js";
 import { parseTokens, renderCard } from "./social-card.js";
+import { commandPath } from "./command.js";
+import { commandTheme, commandThemeCss } from "./command-theme.js";
 export async function buildSite(config: SiteConfig, output: string = "dist") {
   const routes = routesFor(config);
   // A checkout without LFS must fail before publishing pointer text as a PDF.
@@ -30,7 +32,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
   if (!tokens) throw new Error("AMP theme token block not found");
   await writeFile(
     `${output}/assets/site.css`,
-    tokens + "\n" + (await readFile("src/site.css", "utf8")),
+    tokens + "\n" + commandThemeCss + (await readFile("src/site.css", "utf8")),
   );
   await cp("src/library.css", `${output}/assets/library.css`);
   await writeFile(`${output}/assets/resources.css`, printFigureCss()+"\n"+publicationCss.split("}").filter(rule=>rule.trim().startsWith(".print-")).map(rule=>rule+"}").join("\n")+"\n"+await readFile("src/resources.css","utf8"));
@@ -56,8 +58,9 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
   // card is never served from a social network's stale image cache.
   await mkdir(`${output}/assets/social`, { recursive: true });
   const themeTokens = parseTokens(theme);
+  const commandTokens = new Map([...themeTokens, ...Object.entries(commandTheme)]);
   for (const route of routes) {
-    const card = renderCard(route, config, themeTokens);
+    const card = renderCard(route, config, route === commandPath ? commandTokens : themeTokens);
     await writeFile(`${output}/assets/social/${card.name}`, card.png);
     const dir = `${output}${route}`;
     await mkdir(dir, { recursive: true });

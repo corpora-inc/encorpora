@@ -201,6 +201,26 @@ try {
       `Configured accessibility ${path}`,
     );
   }
+  // Command's page wears its own colors, so it is scanned at every width; and
+  // each picture has the shape its place was given, so none moves the page.
+  for (const width of [320, 390, 768, 1280]) {
+    await fixturePage.setViewportSize({ width, height: 900 });
+    await fixturePage.goto(production.url + "/command/");
+    assert.ok(await fixturePage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Command overflow at ${width}`);
+    assert.deepEqual((await new AxeBuilder({ page: fixturePage }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations.map(v => v.id), [], `Command accessibility at ${width}`);
+    assert.equal(await fixturePage.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(246, 248, 251)");
+    assert.equal((await fixturePage.locator(".site-header .button").innerText()).includes("Ask about an order"), true);
+    const misshapen = await fixturePage.locator(".command-screen img").evaluateAll(async images => {
+      const wrong: string[] = [];
+      for (const image of images as HTMLImageElement[]) {
+        image.loading = "eager";
+        await image.decode();
+        if (Math.abs(image.naturalWidth / image.naturalHeight - image.clientWidth / image.clientHeight) > 0.01) wrong.push(image.currentSrc);
+      }
+      return wrong;
+    });
+    assert.deepEqual(misshapen, [], `Command pictures at ${width}`);
+  }
   for (const width of [320, 390, 1280]) {
     await fixturePage.setViewportSize({ width, height: 900 });
     await fixturePage.goto(production.url + "/esa/synthetic-program/");

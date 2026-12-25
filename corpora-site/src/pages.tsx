@@ -18,7 +18,8 @@ import {
 import { pageCopy } from "./page-copy.js";
 import { cardHeight, cardWidth } from "./social-card.js";
 import { Contact, Legal, legalTitles, type LegalPage } from "./legal.js";
-import { CommandPage, commandCopy, commandPath } from "./command.js";
+import { CommandPage, commandCopy, commandOrder, commandOrderLabel, commandPath } from "./command.js";
+import { commandTheme } from "./command-theme.js";
 import { formatPrice, reviewExpired, type SiteConfig } from "./config.js";
 import {
   FundingPage,
@@ -888,8 +889,11 @@ export function Page({
       </>
     );
   }
+  // Command's page wears Command's look, and its header asks for an order.
+  const onCommand = route === commandPath;
+  const order = onCommand ? commandOrder(config) : undefined;
   return (
-    <html lang="en">
+    <html lang="en" data-site-theme={onCommand ? "command" : undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -898,12 +902,12 @@ export function Page({
         <meta
           name="theme-color"
           media="(prefers-color-scheme: light)"
-          content={lightSurface}
+          content={onCommand ? commandTheme["--color-surface"] : lightSurface}
         />
         <meta
           name="theme-color"
           media="(prefers-color-scheme: dark)"
-          content={darkSurface}
+          content={onCommand ? commandTheme["--color-surface"] : darkSurface}
         />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
         <meta name="robots" content={config.mode === "preview" ? "noindex, nofollow" : route === "/404/" ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
@@ -1005,7 +1009,11 @@ export function Page({
               <a href="/parents/">Parents</a><a href="/schools/">Schools</a>
               <a href="/tutors/">Tutors</a><a href="/adult-learners/">Adult learners</a>
             </div></details>
-            <Try config={config} label="Try AMP free" />
+            {order ? (
+              <a className="button" href={order}>{commandOrderLabel}<span aria-hidden="true">↗</span></a>
+            ) : (
+              <Try config={config} label="Try AMP free" />
+            )}
           </nav>
         </header>
         <main id="main">{content}</main>

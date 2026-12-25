@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import test from "node:test";
 import React, { renderToStaticMarkup } from "../src/react.js";
 const { createElement } = React;
@@ -12,6 +13,12 @@ import {
 } from "../src/command.js";
 import { Page, routesFor, title } from "../src/pages.js";
 import { cardSpec } from "../src/social-card.js";
+import {
+  commandScreens,
+  screenFile,
+  type ScreenId,
+} from "../src/command-screens.js";
+import { commandTheme, commandThemeCss } from "../src/command-theme.js";
 import { commandFixture } from "./command-fixture.js";
 
 const withList = configSchema.parse({
@@ -216,4 +223,70 @@ test("a Command list needs a contact address and coherent bands", () => {
   assert.throws(() =>
     configSchema.parse(list({ licenceMinimumMinor: 15_000_000 })),
   );
+});
+
+test("only the Command page wears Command's look and asks for an order in its header", () => {
+  const page = (route: string) =>
+    renderToStaticMarkup(createElement(Page, { route, config: withList }));
+  const header = (html: string) =>
+    html.slice(html.indexOf("<header"), html.indexOf("</header>"));
+  const command = page(commandPath);
+  assert.match(command, /<html[^>]* data-site-theme="command"/);
+  assert.ok(header(command).includes("Ask about an order"));
+  assert.ok(!header(command).includes("Try AMP free"));
+  for (const route of ["/", "/amp/", "/esa/", "/support/"]) {
+    const other = page(route);
+    assert.ok(!other.includes("data-site-theme"), route);
+    assert.ok(header(other).includes("Try AMP free"), route);
+    assert.ok(!header(other).includes("Ask about an order"), route);
+  }
+  assert.ok(commandThemeCss.startsWith(':root[data-site-theme="command"] {'));
+});
+
+test("Command's text and controls keep the contrast WCAG 2.2 asks for", () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (one: string, two: string) => {
+    const [dark, light] = [commandTheme[one]!, commandTheme[two]!]
+      .map(luminance)
+      .sort((x, y) => x - y) as [number, number];
+    return (light + 0.05) / (dark + 0.05);
+  };
+  // 1.4.3: text, on the page, on a raised panel and in an empty place.
+  for (const surface of ["", "-raised", "-sunken"])
+    for (const ink of ["on-surface", "muted-text", "primary"])
+      assert.ok(
+        contrast(`--color-${ink}`, `--color-surface${surface}`) >= 4.5,
+        `${ink} on surface${surface}`,
+      );
+  // The site letters its buttons in the page's color, at rest and pressed.
+  for (const fill of ["primary", "on-secondary"])
+    assert.ok(contrast(`--color-${fill}`, "--color-surface") >= 4.5, fill);
+  // 1.4.11: the ring around what has focus.
+  assert.ok(contrast("--color-focus-ring", "--color-surface") >= 3);
+});
+
+test("a picture of Command is published only once it is taken", () => {
+  const production = renderToStaticMarkup(
+    createElement(Page, {
+      route: commandPath,
+      config: { ...withList, mode: "production" },
+    }),
+  );
+  const preview = renderToStaticMarkup(
+    createElement(Page, { route: commandPath, config: withList }),
+  );
+  assert.ok(!production.includes("Picture to come"));
+  for (const id of Object.keys(commandScreens) as ScreenId[]) {
+    const { taken, alt, caption } = commandScreens[id];
+    assert.ok(alt && preview.includes(caption), id);
+    assert.equal(production.includes(caption), taken, id);
+    for (const size of ["wide", "phone"] as const)
+      assert.equal(existsSync(`public${screenFile(id, size)}`), taken, id);
+  }
 });
