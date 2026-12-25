@@ -98,6 +98,45 @@ type VD = {
   exit: Exit
 }
 
+/** A pointing hand `h` high, the tip of its finger at (x, y), leaning in from below on the right; with less than `room` for it below, from the right. */
+function drawHand(g: CanvasRenderingContext2D, x: number, y: number, h: number, room: number): void {
+  g.save()
+  g.translate(x, y)
+  g.rotate(room > h * 1.15 ? -0.42 : -1.35)
+  g.scale(h / 100, h / 100)
+  g.lineJoin = "round"
+  g.fillStyle = "#fff4e0"
+  g.strokeStyle = "#4a2a1a"
+  g.lineWidth = 6
+  g.beginPath()
+  // Up the finger and down it, over three folded ones, round the palm to the thumb.
+  g.moveTo(-9, 56)
+  g.lineTo(-9, 9)
+  g.arc(0, 9, 9, Math.PI, 0)
+  g.lineTo(9, 40)
+  g.arc(17, 41, 8, Math.PI, 0)
+  g.arc(33, 45, 8, Math.PI, 0)
+  g.arc(48, 51, 7, Math.PI, 0)
+  g.lineTo(55, 74)
+  g.quadraticCurveTo(54, 100, 28, 100)
+  g.lineTo(14, 100)
+  g.quadraticCurveTo(0, 100, -9, 84)
+  g.lineTo(-25, 60)
+  g.quadraticCurveTo(-29, 50, -20, 48)
+  g.quadraticCurveTo(-14, 48, -9, 56)
+  g.closePath()
+  g.stroke()
+  g.fill()
+  g.lineWidth = 3
+  for (const [fx, fy] of [[25, 45], [41, 49]] as const) {
+    g.beginPath()
+    g.moveTo(fx, fy)
+    g.lineTo(fx, fy + 13)
+    g.stroke()
+  }
+  g.restore()
+}
+
 /** A firework to catch in a festival night: it rises, blooms, and hangs a while. */
 type Firework = { live: boolean; x: number; y: number; ty: number; age: number; color: string; cool: number }
 
@@ -2394,25 +2433,15 @@ export class Scene {
     if (input.teach && input.teach.area === area) {
       const p = at(input.teach.index)
       const k = (t * 1.2) % 1
-      g.strokeStyle = withAlpha("#ffffff", 1 - k)
-      g.lineWidth = Math.max(2, p.s * 0.03)
+      const y = p.y + p.s * 0.75
+      g.strokeStyle = withAlpha("#ffffff", input.calm ? 0.9 : 1 - k)
+      g.lineWidth = Math.max(4, p.s * 0.05)
       g.beginPath()
-      g.arc(p.x, p.y + p.s * 0.75, p.s * (0.2 + k * 0.35), 0, Math.PI * 2)
+      g.arc(p.x, y, p.s * (input.calm ? 0.45 : 0.2 + k * 0.4), 0, Math.PI * 2)
       g.stroke()
-      // A hand, pointing down at it.
-      const hx = p.x + p.s * 0.18
-      const hy = p.y + p.s * 0.55 - (input.calm ? 0 : Math.abs(Math.sin(t * 4)) * p.s * 0.08)
-      g.fillStyle = "#fff4e0"
-      g.strokeStyle = "#4a2a1a"
-      g.lineWidth = Math.max(1.5, p.s * 0.015)
-      g.beginPath()
-      g.roundRect(hx - p.s * 0.06, hy - p.s * 0.02, p.s * 0.12, p.s * 0.2, p.s * 0.05)
-      g.fill()
-      g.stroke()
-      g.beginPath()
-      g.roundRect(hx - p.s * 0.035, hy - p.s * 0.16, p.s * 0.07, p.s * 0.18, p.s * 0.035)
-      g.fill()
-      g.stroke()
+      // A hand as large as the pool, its finger on the water, pressing.
+      const press = input.calm ? 0 : Math.max(0, Math.sin(t * 5))
+      drawHand(g, p.x + p.s * 0.04 * press, y - p.s * 0.02 + p.s * 0.12 * press, Math.max(58, p.s * 0.8), this.rect.y + this.rect.h - y)
     }
   }
 
