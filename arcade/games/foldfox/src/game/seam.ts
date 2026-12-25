@@ -398,15 +398,16 @@ export class Seam {
     const shape = s.folds > 0 && s.folds === world.counts.folds
     // What waits for a card is news too: this run's shows it.
     if (s.tell.length > 0 || land || shape) {
-      s.quiet = 0
+      s.quiet = s.still = 0
       return
     }
     // A run nobody made a move in is nobody's.
     if (!world.moved) return
     s.quiet += 1
+    s.still += Math.round(world.time)
     const next = nextSurprise((p) => this.has(p))
-    if (!next || !surpriseIsDue(next, s.quiet)) return
-    s.quiet = 0
+    if (!next || !surpriseIsDue(next, s.quiet, s.still)) return
+    s.quiet = s.still = 0
     s.got.push(keyOf(next))
     s.tell.push(keyOf(next))
     s.fresh.push(keyOf(next))
@@ -644,7 +645,7 @@ export class Seam {
     if (this.worn) return { ...this.worn, pal }
     // A new animal comes in its own colours, until a newer paper does.
     const { got, chose } = this.save
-    const at = (shelf: Shelf) => got.findLastIndex((k) => k.startsWith(`${shelf}:`))
+    const at = (shelf: Shelf) => got.findLastIndex((k) => k.startsWith(`${shelf}:`) && prizeOf(k) !== null)
     if ((chose & (SHELF_BIT.animals | SHELF_BIT.papers)) === 0 && at("animals") > at("papers")) return { animal: pick("animals", ANIMALS, l.a).id, paper: "own", trail: pick("trails", TRAILS, l.t).id, pal }
     return { animal: pick("animals", ANIMALS, l.a).id, paper: pick("papers", PAPERS, l.p).id, trail: pick("trails", TRAILS, l.t).id, pal }
   }
