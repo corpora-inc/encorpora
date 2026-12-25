@@ -240,7 +240,7 @@ test("the offer comes and goes on the card, and the rest of the card is left alo
   const actions = side?.children[0]
   sync(true)
   sync(true)
-  assert.deepEqual(side?.children.map((c) => c.className), ["offer", "card-actions"])
+  assert.deepEqual(side?.children.map((c) => c.className), ["card-actions", "offer"], "the free way on first")
   sync(false)
   assert.deepEqual(side?.children, [actions])
 })

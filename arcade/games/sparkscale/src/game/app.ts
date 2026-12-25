@@ -1863,8 +1863,8 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         h(
           "div",
           { class: "move-buttons" },
-          h("button", { class: "secondary", on: () => closeSheet() }, h("span", { text: "Later" })),
-          markOffer(h("button", { class: "primary", on: () => void takeCrate() }, h("span", { class: "star-icon dark" }), h("span", { text: "Open it" })), "Open the crate"),
+          h("button", { class: "primary", on: () => closeSheet() }, h("span", { text: "Later" })),
+          markOffer(h("button", { class: "secondary open", on: () => void takeCrate() }, h("span", { class: "star-icon" }), h("span", { text: "Open it" })), "Open the crate"),
         ),
       ),
     )
