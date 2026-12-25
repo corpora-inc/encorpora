@@ -1636,7 +1636,7 @@ button:focus-visible {
 /* Four roads to a row on a narrow frame: their names a little smaller, and whole. */
 @media (max-height: 460px) and (max-width: 560px) {
   .card-name {
-    font-size: 12px;
+    font-size: 11px;
   }
 }
 /* Beside the longest of names, six buggies stand in two rows. */
