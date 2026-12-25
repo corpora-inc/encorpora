@@ -1,0 +1,99 @@
+/* Generated from ui/parts/src/styles/conversation.css by `npm run vendor` in ui/parts. Do not edit. */
+/* A talk that fills the screen (Conversation.tsx): a bar, the talk, the field; and beside, under or in place of the talk, what a sentence rests on.
+   It is as high as what can be seen (--ui-view, viewport.ts), so the field stands on a keyboard, and nothing but the talk and the aside scrolls.
+   Colours and type are the theme's; the look of the field is the product's (composer.css). Variables a product may set on it:
+   --ui-measure (the talk's width, 43rem), --ui-aside-wide (22rem), --ui-talk-side (the room at the sides). */
+[data-ui~="conversation"] { position: fixed; z-index: var(--ui-sheet-z, 40); left: 0; right: 0; top: var(--ui-view-top, 0px); height: min(var(--ui-view, 100dvh), 100%); display: flex; flex-direction: column; background: var(--ui-surface); color: var(--ui-ink); outline: none; --ui-talk-side: var(--ui-space-5); --ui-talk-bar: 3rem; --ui-talk-right: max(var(--ui-talk-side), (100% - var(--ui-measure, 43rem)) / 2); --ui-talk-left: var(--ui-talk-right); }
+
+/* The bar: one line, as thin as its words let it be. What a finger is given is 44 px all the same: it reaches past the bar's lower edge, over the talk. */
+[data-ui~="talk-bar"] { flex: none; position: relative; z-index: 1; display: flex; align-items: center; gap: var(--ui-space-2); min-height: calc(var(--ui-talk-bar) + env(safe-area-inset-top, 0px)); box-sizing: border-box; padding: env(safe-area-inset-top, 0px) calc(var(--ui-space-4) + env(safe-area-inset-right, 0px)) 0 calc(var(--ui-space-1) + env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--ui-line); }
+[data-ui~="talk-bar"] h1 { flex: 0 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-text-body); font-weight: 640; line-height: 1.3; }
+[data-ui~="talk-detail"] { color: var(--ui-ink-2); font-size: var(--ui-text-small); font-weight: 450; }
+[data-ui~="talk-bar"] > [data-ui~="talk-detail"] { flex: 1 1000 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui~="talk-actions"] { flex: none; display: flex; align-items: center; gap: var(--ui-space-2); }
+:where([data-ui~="talk-leave"], [data-ui~="talk-aside-head"] > button, [data-ui~="talk-latest"]) { position: relative; flex: none; display: grid; place-items: center; width: var(--ui-target); height: var(--ui-target); padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; touch-action: manipulation; }
+[data-ui~="talk-bar"] > * { --ui-over: calc(var(--ui-target) - var(--ui-talk-bar)); }
+[data-ui~="talk-leave"] { align-self: flex-start; margin-bottom: min(0px, -1 * var(--ui-over)); padding-bottom: max(0px, var(--ui-over)); padding-top: max(0px, -1 * var(--ui-over)); }
+
+[data-ui~="talk-body"] { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+/* The talk scrolls over the whole width of its pane, so a swipe over the margin moves it and its scroll bar stands at the edge; its words are kept in
+   the middle by its padding, as every screen's are (shell.css). A scroll bar that takes width takes it from that padding (--ui-scrollbar, viewport.ts),
+   so the words and the field under them have the same edges. */
+[data-ui~="talk-column"] { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+[data-ui~="talk"] { padding-inline: var(--ui-talk-left) max(0px, var(--ui-talk-right) - var(--ui-scrollbar, 0px)); scrollbar-gutter: stable; }
+[data-ui~="talk-foot"] { padding-inline: var(--ui-talk-left) var(--ui-talk-right); }
+[data-ui~="talk"] { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; container-type: size; display: flex; flex-direction: column; outline-offset: -3px; }
+/* The newest turn is as high as the room: it can be drawn up to the top, and its answer has the space under it. */
+[data-ui~="turn"] { box-sizing: border-box; flex: none; display: flow-root; padding: var(--ui-space-5) 0 0; }
+[data-ui~="turn"]:last-of-type { min-height: 100cqh; padding-bottom: var(--ui-space-4); }
+[data-ui~="turn-said"] { width: fit-content; max-width: 85%; margin: 0 0 var(--ui-space-4) auto; padding: var(--ui-space-2) var(--ui-space-4); border-radius: var(--ui-radius-control); background: color-mix(in srgb, var(--ui-ink) 7%, transparent); overflow-wrap: anywhere; }
+[data-ui~="turn-halt"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2) var(--ui-space-4); }
+[data-ui~="turn-halt"] p { margin: 0; }
+[data-ui~="turn-foot"] { display: flex; align-items: center; min-height: var(--ui-target); margin-top: var(--ui-space-1); color: var(--ui-ink-2); font-size: var(--ui-text-small); }
+[data-ui~="turn-end"] { display: block; height: 0; }
+/* What can be asked, just over the field: where the thumb is, and where the eye goes next. */
+[data-ui~="talk-empty"] { margin-top: auto; padding-top: var(--ui-space-5); }
+
+[data-ui~="talk-foot"] { flex: none; display: grid; gap: var(--ui-space-2); padding-block: var(--ui-space-2) calc(var(--ui-space-3) + env(safe-area-inset-bottom, 0px)); }
+[data-ui~="talk-over"] { flex: none; position: relative; z-index: 1; height: 0; }
+:root[data-ui-keys] [data-ui~="talk-foot"] { padding-bottom: var(--ui-space-2); }
+:root[data-ui-keys] [data-ui~="talk-quick"] { display: none; }
+/* To the end of a talk that runs past the edge: small, with no room of its own and nothing faded for it. On a wide screen it stands beside the words, on a phone
+   over their right edge; drawn 32 px, it answers a finger over 44. */
+[data-ui~="talk-latest"] { position: absolute; bottom: 0; right: max(0px, var(--ui-talk-right) - var(--ui-target) - var(--ui-space-1)); width: var(--ui-target); height: var(--ui-target); font-size: 1.125rem; }
+[data-ui~="talk-latest"]::before { content: ""; position: absolute; z-index: -1; inset: 6px; border: 1px solid var(--ui-line); border-radius: 50%; background: var(--ui-raised); }
+:root[data-ui-side] [data-ui~="talk-over"] { display: none; }
+[data-ui~="talk-latest"][hidden] { display: none; }
+
+[data-ui~="talk-aside"] { min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--ui-talk-side) calc(var(--ui-space-5) + env(safe-area-inset-bottom, 0px)); outline-offset: -3px; }
+[data-ui~="talk-aside-head"] { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); min-height: var(--ui-target); margin-right: calc(-1 * var(--ui-space-3)); background: inherit; }
+[data-ui~="talk-aside-head"] h2 { margin: 0; font-size: var(--ui-text-label); font-weight: 620; line-height: 1.3; }
+
+/* An upright tablet: between the talk and the field. The talk gives up its lower part, and neither its words nor the field move. */
+[data-ui~="talk-aside"][hidden], [data-ui~="conversation"]:not([data-aside]) [data-ui~="talk-aside"] { display: none; }
+@media (min-width: 43.75em) and (max-width: 68.74em) and (min-height: 43.75em) {
+  [data-aside] > [data-ui~="talk-body"] { display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+  [data-aside] [data-ui~="talk-column"] { display: contents; }
+  [data-aside] [data-ui~="talk"] { grid-area: 1 / 1; }
+  [data-aside] [data-ui~="talk-over"] { grid-area: 1 / 1; align-self: end; }
+  [data-aside] [data-ui~="talk-foot"] { grid-row: 3; }
+  [data-aside] > [data-ui~="talk-body"] > [data-ui~="talk-aside"] { grid-row: 2; height: calc(0.4 * var(--ui-view, 100dvh)); }
+}
+[data-aside] > [data-ui~="talk-body"] > [data-ui~="talk-aside"] { padding-inline: max(var(--ui-talk-side), calc((100% - var(--ui-measure, 43rem)) / 2)); border-block: 1px solid var(--ui-line); background: var(--ui-raised); }
+
+/* While a keyboard is up for the field, the talk has what is left. */
+@media (max-width: 68.74em) { :root[data-ui-keys] [data-aside]:not([data-covered]) [data-ui~="talk-aside"]:not(:focus-within) { display: none; } }
+/* No room for both: it takes the talk's place, and the talk waits under it as it was. */
+@media (max-width: 68.74em) {
+  [data-covered] > [data-ui~="talk-body"] > [data-ui~="talk-aside"] { position: absolute; inset: 0; padding: var(--ui-space-4) var(--ui-talk-side) calc(var(--ui-space-5) + env(safe-area-inset-bottom, 0px)); border: 0; background: var(--ui-surface); }
+  [data-covered] [data-ui~="talk-column"] { visibility: hidden; }
+}
+/* A phone, upright or on its side: thin edges. */
+@media (max-width: 43.74em), (max-height: 30em) {
+  [data-ui~="conversation"] { --ui-talk-side: var(--ui-space-4); --ui-talk-bar: 2.25rem; }
+  [data-ui~="talk-bar"] h1 { font-size: 1rem; }
+  [data-ui~="turn"] { padding-top: var(--ui-space-4); }
+  [data-ui~="talk-foot"] { gap: var(--ui-space-1); padding-block: var(--ui-space-1) calc(var(--ui-space-2) + env(safe-area-inset-bottom, 0px)); }
+  :root[data-ui-keys] [data-ui~="talk-foot"] { padding-bottom: var(--ui-space-1); }
+}
+/* Wide: beside the talk, in a column that is there from the start, so what fills it moves nothing. The words stand in the middle of the screen where
+   there is room for that, and else as near to it as the column lets them. */
+@media (min-width: 68.75em) {
+  [data-ui~="conversation"] { --ui-talk-right: max(var(--ui-talk-side), (100% - var(--ui-aside-wide, 22rem) - var(--ui-measure, 43rem)) / 2); --ui-talk-left: max(var(--ui-talk-side), 100% - var(--ui-measure, 43rem) - var(--ui-talk-right)); }
+  [data-ui~="talk-body"] { flex-direction: row; }
+  [data-ui~="conversation"] [data-ui~="talk-body"] > [data-ui~="talk-aside"] { display: block; flex: 0 0 var(--ui-aside-wide, 22rem); box-sizing: border-box; padding: var(--ui-space-4) var(--ui-space-5) var(--ui-space-5) var(--ui-space-3); border: 0; background: none; }
+  [data-ui~="talk-aside-head"] { background: var(--ui-surface); }
+}
+/* A phone on its side (data-ui-side): width to spare and no height. What can be asked stands beside the field, in one row with it, and goes on past the edge. */
+:root[data-ui-side] [data-ui~="talk-foot"]:has(> [data-ui~="talk-quick"]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; column-gap: var(--ui-space-2); }
+:root[data-ui-side] [data-ui~="talk-quick"] { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+:root[data-ui-side] [data-ui~="talk-foot"] { --ui-composer-most: 4rem; }
+/* A window lower than 24rem with no keyboard up is most often one enlarged to 400%: nothing is held, and it scrolls whole. */
+:root[data-ui-low] [data-ui~="conversation"] { display: block; overflow-y: auto; }
+:root[data-ui-low] [data-ui~="talk"] { overflow: visible; container-type: normal; }
+:root[data-ui-low] [data-ui~="talk"] { padding-inline-end: var(--ui-talk-right); scrollbar-gutter: auto; }
+:root[data-ui-low] [data-ui~="turn"]:last-of-type { min-height: 0; }
+:root[data-ui-low] [data-aside] > [data-ui~="talk-body"] > [data-ui~="talk-aside"] { overflow: visible; }
+
+/* A screen of its own: the document behind it has nothing to scroll. */
+:root:has(> body [data-ui~="conversation"]:not([data-over])), :root:has(> body [data-ui~="conversation"]:not([data-over])) body { overflow: hidden; overscroll-behavior: none; }

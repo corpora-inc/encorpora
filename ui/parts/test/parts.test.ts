@@ -83,31 +83,34 @@ const middle = async (p: Page, selector: string) => {
 };
 
 test("what scrolls is as wide as the screen, and its words stand in one column with what is in the bar, beside a scrollbar that takes width too", { timeout: 60_000 }, async () => {
-  const desk = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
-  try {
-    // A Mac draws its scrollbars over the page unless a page gives them a width: here they are given one, as Windows does.
-    for (const width of [390, 1032, 1280, 1376]) {
-      const p = await desk.newPage({ viewport: { width, height: 800 } });
-      await p.goto(`${served.url}/composer.html`);
-      await p.addStyleTag({ content: "* { scrollbar-width: auto; scrollbar-color: auto } ::-webkit-scrollbar { width: 15px }" });
-      await p.locator(`${TALK} .msg`).first().waitFor();
-      await p.evaluate(() => window.dispatchEvent(new Event("resize")));
-      await p.waitForTimeout(200);
-      const at = await p.evaluate(([talk, foot]) => {
-        const sides = (q: string) => {
-          const r = (document.querySelector(q) as Element).getBoundingClientRect();
-          return [Math.round(r.left), Math.round(r.right)];
-        };
-        const el = document.querySelector(talk) as HTMLElement;
-        return { region: sides(talk), bar: sides(foot), words: sides(`${talk} .msg`), field: sides(`${foot} [data-ui~="composer"]`), rail: el.offsetWidth - el.clientWidth };
-      }, [TALK, FOOT] as const);
-      assert.ok(at.rail > 0, "this browser's scrollbar takes width");
-      assert.deepEqual([at.region, at.bar], [[0, width], [0, width]], `at ${width}: from edge to edge`);
-      assert.deepEqual(at.words, at.field, `at ${width}: one column`);
-      await p.close();
+  // With its bars shown, and with them hidden: a browser that hides them still keeps their room where a region asks for it, and the measure must say so.
+  for (const options of [{ ignoreDefaultArgs: ["--hide-scrollbars"] }, {}]) {
+    const desk = await chromium.launch(options);
+    try {
+      // A Mac draws its scrollbars over the page unless a page gives them a width: here they are given one, as Windows does.
+      for (const width of [390, 1032, 1280, 1376]) {
+        const p = await desk.newPage({ viewport: { width, height: 800 } });
+        await p.goto(`${served.url}/composer.html`);
+        await p.addStyleTag({ content: "* { scrollbar-width: auto; scrollbar-color: auto } ::-webkit-scrollbar { width: 15px }" });
+        await p.locator(`${TALK} .msg`).first().waitFor();
+        await p.evaluate(() => window.dispatchEvent(new Event("resize")));
+        await p.waitForTimeout(200);
+        const at = await p.evaluate(([talk, foot]) => {
+          const sides = (q: string) => {
+            const r = (document.querySelector(q) as Element).getBoundingClientRect();
+            return [Math.round(r.left), Math.round(r.right)];
+          };
+          const el = document.querySelector(talk) as HTMLElement;
+          return { region: sides(talk), bar: sides(foot), words: sides(`${talk} .msg`), field: sides(`${foot} [data-ui~="composer"]`), rail: el.offsetWidth - el.clientWidth };
+        }, [TALK, FOOT] as const);
+        assert.ok(at.rail > 0, "this browser's scrollbar takes width");
+        assert.deepEqual([at.region, at.bar], [[0, width], [0, width]], `at ${width}: from edge to edge`);
+        assert.deepEqual(at.words, at.field, `at ${width}: one column`);
+        await p.close();
+      }
+    } finally {
+      await desk.close();
     }
-  } finally {
-    await desk.close();
   }
 });
 

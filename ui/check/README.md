@@ -33,6 +33,8 @@ element, what is wrong, when, and at which sizes.
 | `field-text` | The text of a field a person types in is under 16 px, at rest or with the focus (a phone zooms the page on focus below that). |
 | `names` | A button, link, field, image or dialog has no accessible name. |
 | `clipping` | The page scrolls sideways, something runs off a side edge, or text is cut off inside its box. Words clipped to nothing for a screen reader (a `clip-path: inset()` whose sides meet, `clip: rect(0 0 0 0)`) are not cut, nor is a `Row`'s passage that stops at two lines (`brief`). A box drawn turned or scaled (a game's screen, a quarter turn on an upright phone) is measured where it is drawn. |
+| `talk-still` | In a talk (`data-ui="talk"` holding `data-ui="turn"`s, the words said marked `turn-said`, `aria-busy` while the answer comes), what a person has just said moves by more than 1 px while its answer comes, or is drawn out of sight by it. Looked at in every frame of a state's steps, from when the new turn has been drawn up to its place. |
+| `one-overlay` | A sheet is open over another sheet, or over a talk that covers the page. A dialog that asks one question may stand over a sheet. |
 | `on-a-line` | A button or field drawn as a box rests on a dividing line above or below it, or stands under 4 px from it. A line is a border with none at its sides, or a hard inset shadow, wider than the control. Found on an iPad, on a class's settings. |
 
 The sizes: 320, 360, 390, 412, 768, 820, 1024 and 1280 wide, each upright and on its side. All but 1280x800 are judged

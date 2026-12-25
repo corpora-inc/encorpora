@@ -94,6 +94,10 @@ interface Probe {
   shifted(): { value: number; moved: string[] } | null;
   settled(most: number): Promise<boolean>;
   quiet(still: number, most: number): Promise<boolean>;
+  talkWatch(): void;
+  answering(): boolean;
+  talkMoved(): Fault[];
+  stacked(): string[];
   overlay(selector: string | null): string | null;
   overlayStands(
     scrim: string | null,
@@ -304,6 +308,10 @@ class Judge {
     if (this.wants("on-a-line")) {
       for (const f of await page.evaluate(([room, ex, m]) => __ui.onLines(room, ex, m), [LINE_ROOM, this.excuses("on-a-line"), modal] as const)) this.add("on-a-line", when, f.what, f.fault);
     }
+    if (this.wants("one-overlay")) {
+      const open = await page.evaluate(() => __ui.stacked());
+      if (open.length > 1) this.add("one-overlay", when, open[open.length - 1] ?? "a sheet", `is open over ${open.slice(0, -1).join(" and ")}`);
+    }
     if (this.wants("names")) await this.names(when);
   }
 
@@ -509,9 +517,16 @@ class Judge {
       // Each state from the screen as it loads, not as the rules before left it.
       if (!(await this.load())) return;
       try {
-        await this.page.evaluate(() => __ui.shifted());
+        await this.page.evaluate(() => {
+          __ui.shifted();
+          __ui.talkWatch();
+        });
         await this.steps(state.steps);
         await this.calm();
+        // An answer that is written a while: to its end.
+        for (let waited = 0; waited < 5000 && (await this.page.evaluate(() => __ui.answering())); waited += 100) await this.page.waitForTimeout(100);
+        await this.calm();
+        for (const f of await this.page.evaluate(() => __ui.talkMoved())) this.add("talk-still", when, f.what, f.fault);
         await this.shift(`entering the state "${state.name}"`, state.moves);
         await this.still(when);
         await this.bars(when, false);

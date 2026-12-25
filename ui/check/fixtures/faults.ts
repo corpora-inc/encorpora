@@ -193,6 +193,48 @@ export const FAULTS: Fault[] = [
     fails: ["on-a-line"],
   },
   {
+    name: "talk-follows",
+    says: "The talk follows its answer down: what was asked rides up as each line of the answer comes, and the first line with it.",
+    js: `{
+      const notes = document.getElementById("notes");
+      notes.dataset.ui = "talk";
+      notes.style.padding = "0 16px";
+      document.getElementById("say").addEventListener("submit", () => {
+        const mine = notes.lastElementChild;
+        const turn = document.createElement("article");
+        turn.dataset.ui = "turn";
+        turn.setAttribute("aria-busy", "true");
+        turn.innerHTML = '<p data-ui="turn-said" style="margin:0 0 12px">What shall I buy?</p>';
+        notes.append(turn);
+        mine.remove();
+        notes.scrollTop = notes.scrollHeight;
+        const words = ["Milk.", "Bread, if there is none.", "And something for the cat."];
+        for (const [i, word] of [...words, ...words, ...words].entries()) setTimeout(() => {
+          const p = document.createElement("p");
+          p.textContent = word;
+          turn.append(p);
+          notes.scrollTop = notes.scrollHeight;
+          if (i === 8) turn.removeAttribute("aria-busy");
+        }, 900 + i * 60);
+      });
+    }`,
+    fails: ["talk-still"],
+  },
+  {
+    name: "sheet-on-sheet",
+    says: "A sheet is opened over a sheet that is still open under it.",
+    js: `document.getElementById("sheet").dataset.ui = "sheet";
+      document.getElementById("rename").addEventListener("click", () => {
+        const under = document.createElement("section");
+        under.dataset.ui = "sheet";
+        under.textContent = "Another sheet";
+        under.style.cssText = "position:fixed;left:0;right:0;bottom:0;padding:16px;background:#fff";
+        document.querySelector(".shell").append(under);
+        document.getElementById("sheet").addEventListener("close", () => under.remove(), { once: true });
+      });`,
+    fails: ["one-overlay"],
+  },
+  {
     name: "small-target",
     says: "The Rename button is 28 px high.",
     css: "#rename { min-height: 0; height: 28px }",
@@ -396,6 +438,46 @@ export const SOUND: Fault[] = [
       window.visualViewport.addEventListener("resize", () => {
         document.getElementById("own").style.visibility = window.visualViewport.height < tall - 100 ? "hidden" : "";
       });`,
+    fails: [],
+  },
+  {
+    name: "talk-drawn-up",
+    says: "What was asked is drawn up to the top of the talk, gliding, and stays there: the answer comes into the space kept under it.",
+    js: `{
+      const notes = document.getElementById("notes");
+      notes.dataset.ui = "talk";
+      notes.style.padding = "0 16px";
+      document.getElementById("say").addEventListener("submit", () => {
+        const mine = notes.lastElementChild;
+        const turn = document.createElement("article");
+        turn.dataset.ui = "turn";
+        turn.setAttribute("aria-busy", "true");
+        turn.innerHTML = '<p data-ui="turn-said" style="margin:0 0 12px">What shall I buy?</p>';
+        turn.style.minHeight = notes.clientHeight + "px";
+        notes.append(turn);
+        mine.remove();
+        turn.scrollIntoView({ block: "start", behavior: "smooth" });
+        const words = ["Milk.", "Bread, if there is none.", "And something for the cat."];
+        for (const [i, word] of [...words, ...words, ...words].entries()) setTimeout(() => {
+          const p = document.createElement("p");
+          p.textContent = word;
+          turn.append(p);
+          if (i === 8) turn.removeAttribute("aria-busy");
+        }, 900 + i * 60);
+      });
+    }`,
+    fails: [],
+  },
+  {
+    name: "drawer-put-away",
+    says: "A drawer is kept beside the screen, out of sight, while a sheet is open: one thing is open, not two.",
+    js: `document.getElementById("sheet").dataset.ui = "sheet";
+      const drawer = document.createElement("section");
+      drawer.dataset.ui = "sheet";
+      drawer.textContent = "A drawer";
+      drawer.style.cssText = "position:fixed;top:0;bottom:0;right:0;width:200px;transform:translateX(110%);visibility:visible";
+      drawer.inert = true;
+      document.querySelector(".shell").append(drawer);`,
     fails: [],
   },
   {
