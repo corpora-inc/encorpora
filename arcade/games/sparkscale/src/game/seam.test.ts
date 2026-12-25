@@ -8,7 +8,7 @@ import { test } from "node:test"
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
 import { earnedForScales } from "../model/economy.ts"
 import { emptySave, writeSave } from "../model/save.ts"
-import { rates } from "../model/state.ts"
+import { buy, rates, tick } from "../model/state.ts"
 import { SKUS } from "../model/wardrobe.ts"
 import { Seam, STORE_EVERY_MS } from "./seam.ts"
 
@@ -410,4 +410,120 @@ test("a save that could not be read: no decor is sold unless the host keeps the 
   const seam2 = new Seam(kept.arcade, clock())
   await seam2.load()
   assert.ok(seam2.shop("roof").some((i) => i.action === "buy"))
+})
+
+/** The page opened again on the save the host was last given. */
+async function opened(fake: ReturnType<typeof fakeArcade>, t: ReturnType<typeof clock>): Promise<Seam> {
+  const last = fake.of("save.store").at(-1)?.input as { data: Json; base: number } | undefined
+  assert.ok(last, "something was stored")
+  fake.answers.load.push({ ok: true, save: { data: last.data, revision: last.base + 1 } })
+  const seam = new Seam(fake.arcade, t)
+  await seam.load()
+  return seam
+}
+
+test("closing the page during each of the first goals takes none away", async () => {
+  // What a child does for each of the first three, in every order.
+  const steps = {
+    splash: (seam: Seam) => void tick(seam.state, 0.1, { taps: 20 }),
+    otters: (seam: Seam) => {
+      seam.state.run.pearls = 1e4
+      assert.ok(buy(seam.state, { kind: "otter", station: 0 }))
+      tick(seam.state, 0.1)
+    },
+    open: (seam: Seam) => {
+      seam.state.run.pearls = 1e4
+      assert.ok(buy(seam.state, { kind: "open", station: 1 }))
+      tick(seam.state, 0.1)
+    },
+  }
+  const orders = [["splash", "otters", "open"], ["splash", "open", "otters"], ["otters", "splash", "open"], ["otters", "open", "splash"], ["open", "splash", "otters"], ["open", "otters", "splash"]] as const
+  for (const gone of [2_000, 50_000]) {
+    for (const order of orders) {
+      const fake = fakeArcade()
+      const t = clock()
+      let seam = new Seam(fake.arcade, t)
+      await seam.load()
+      const kinds = seam.state.goals.map((g) => g.kind)
+      assert.deepEqual(kinds, ["splash", "otters", "open"])
+      for (const [n, step] of order.entries()) {
+        const said = `${order.join(", ")}: closed after ${n}, for ${gone} ms`
+        // Closed, and opened again.
+        await seam.store(true)
+        t.advance(gone)
+        const before = structuredClone(seam.state.goals)
+        seam = await opened(fake, t)
+        assert.deepEqual(seam.state.goals, before, said)
+        assert.equal(seam.state.goals.filter((g) => g.done).length, n, said)
+        const [goals, had] = [seam.state.life.goals, seam.state.goals.find((g) => g.kind === step)]
+        assert.ok(had && had.reward >= 20)
+        steps[step](seam)
+        assert.equal(seam.state.life.goals, goals + 1, `${said}: ${step} is met and pays`)
+      }
+      assert.ok(seam.state.goals.every((g) => !g.done) && seam.state.goals.length === 3, "and then come three more")
+    }
+  }
+})
+
+test("later goals too are as they were when the page is back within a minute; after longer, one never begun makes way", async () => {
+  for (const [gone, same] of [[5_000, true], [3 * HOUR, false]] as const) {
+    const fake = fakeArcade()
+    const t = clock()
+    let seam = new Seam(fake.arcade, t)
+    await seam.load()
+    const s = seam.state
+    s.life.goals = 9
+    s.run.lv[1] = 3
+    s.goals = [{ kind: "splash", target: 50, at: -1, from: 0, reward: 30, done: true }, { kind: "greet", target: 1, at: -1, from: 0, reward: 30, done: false }, { kind: "otters", target: 5, at: -1, from: 0, reward: 30, done: false }]
+    const before = structuredClone(s.goals)
+    await seam.store(true)
+    t.advance(gone)
+    seam = await opened(fake, t)
+    if (same) assert.deepEqual(seam.state.goals, before)
+    else assert.ok(seam.state.goals.every((g) => !g.done), "a new three")
+  }
+})
+
+test("a page opened again within a moment keeps its goals with the welcome card still open, and with the clock set back a little", async () => {
+  for (const [who, hours, back] of [["the welcome card open", 5, 2_000], ["the clock a second behind", 0, -1_000]] as const) {
+    const fake = fakeArcade()
+    const t = clock()
+    let seam = new Seam(fake.arcade, t)
+    await seam.load()
+    seam.state.run.ot[0] = 2
+    seam.state.run.lv[0] = 5
+    await seam.store(true)
+    t.advance(hours * HOUR)
+    seam = await opened(fake, t)
+    assert.equal(seam.away !== null, hours > 0, who)
+    const pearls = seam.away?.pearls
+    tick(seam.state, 0.1, { taps: 20 })
+    const before = structuredClone(seam.state.goals)
+    assert.ok(before.some((g) => g.done) && before.some((g) => !g.done), who)
+    await seam.store(true)
+    t.advance(back)
+    seam = await opened(fake, t)
+    assert.deepEqual(seam.state.goals, before, who)
+    // The pearls earned while away wait as they did.
+    if (pearls !== undefined) assert.ok((seam.away?.pearls ?? 0) >= pearls, "nothing of the welcome is lost")
+  }
+})
+
+test("a goal met on another device is not paid again here", async () => {
+  const fake = fakeArcade()
+  const seam = new Seam(fake.arcade, clock())
+  await seam.load()
+  const other = structuredClone(seam.save)
+  other.state.run.pearls = 1e4
+  other.state.run.earned = 1e4
+  assert.ok(buy(other.state, { kind: "open", station: 1 }))
+  tick(other.state, 0.1)
+  assert.equal(other.state.life.goals, 1)
+  fake.answers.store.push({ ok: false, code: "stale", save: { data: writeSave(other, NOW) as unknown as Json, revision: 7 } } as StoreResult)
+  await seam.store(true)
+  await seam.settled()
+  assert.equal(seam.state.run.lv[1], 1, "the further place is here now")
+  tick(seam.state, 0.1)
+  assert.equal(seam.state.life.goals, 1)
+  assert.equal(seam.state.goals.length, 3)
 })

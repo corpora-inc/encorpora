@@ -1400,9 +1400,6 @@ button:focus-visible {
 .hud.airborne .pad.left .pad-icon::before {
   content: "↺";
 }
-.hud.airborne .pad.right .pad-icon::before {
-  content: "↻";
-}
 /* The hand: it presses the pad the child should press, and says nothing. The game's own loop moves it (hud.ts), so a pause stops it dead. */
 .hand {
   position: absolute;

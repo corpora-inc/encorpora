@@ -1,4 +1,4 @@
-// The first lesson, and the gate's: shown by a hand on the pad that is free,
+// The first lesson, and the gate's: shown by a hand on the left pad,
 // and true. Whoever does just what the hand shows, flips.
 
 import assert from "node:assert/strict"
@@ -41,7 +41,7 @@ test("with gas held, only the left pad is shown, in every jump until a flip", ()
   }
 })
 
-test("with the left pad held since take-off, the right one is shown", () => {
+test("with the left pad held since take-off, the hand still shows it: pressed again, it flips", () => {
   const sim = createSim(trackOf(LEVELS[0] as LevelRef), scout)
   while (sim.wheelAir < 3) step(sim, sim.chassis.x > 40 ? GAS | BACK : GAS)
   let shown = ""
@@ -50,7 +50,11 @@ test("with the left pad held since take-off, the right one is shown", () => {
     step(sim, BACK)
     shown ||= lesson.pad(sim, false, false) ?? ""
   }
-  assert.equal(shown, "right")
+  assert.equal(shown, "left")
+  assert.equal(sim.leaning, 0)
+  step(sim, 0)
+  step(sim, BACK)
+  assert.equal(sim.leaning, 1)
 })
 
 /** Gas, and whatever pad the hand shows, a thumb's delay behind it. */

@@ -1082,8 +1082,9 @@ export function collectAway(s: State, away: { pearls: number; dragons: number },
   return pearls
 }
 
-/** A new session: the goals a child has begun go on where they were, and new ones are dealt for the rest; with none begun, counts from zero too. */
-export function startSession(s: State): void {
+/** A new session. The page opened again within a moment (`same`) is the same visit, and its goals are as they were. Else the goals a child has begun go on where they were, and new ones are dealt for the rest; with none begun, counts from zero too. */
+export function startSession(s: State, same = false): void {
+  if (s.goals.length > 0 && same) return
   if (s.goals.some((g) => !g.done && goalBegun(s, g))) {
     s.goals = renewGoals(s)
     // As many sets again as any visit has.

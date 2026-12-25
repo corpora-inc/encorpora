@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Rng } from "./rng.ts"
-import { AMERICAN, type Board, boardText, countOf, landing, type Move, movesFor, padAt, perft, play, pondOf, readBoard, type Rules, type Side, startBoard } from "./rules.ts"
+import { AMERICAN, type Board, boardText, countOf, givesAway, landing, type Move, movesFor, padAt, perft, play, pondOf, readBoard, type Rules, type Side, startBoard } from "./rules.ts"
 
 test("American checkers: the published number of positions after each move from the start", () => {
   // Published for English draughts from the opening position, depth 1 on.
@@ -152,6 +152,34 @@ test("a frog that reaches the far bank by a hop stops there, crowned", () => {
   assert.equal(landing(m), pad(3, 0))
   assert.equal(m.caps.length, 1)
   assert.equal(play(AMERICAN, b, m)[pad(3, 0)], 2)
+})
+
+test("a move gives a frog away when the other side can hop one after it", () => {
+  const rules: Rules = { ...AMERICAN, goal: "lose" }
+  const start = startBoard(rules)
+  assert.ok(movesFor(rules, start, 1).every((m) => !givesAway(rules, start, m)), "nobody is near at the start")
+  let given = 0
+  const rng = new Rng(3)
+  for (let g = 0; g < 20; g++) {
+    let b: Board = start
+    let side: Side = 1
+    for (let n = 0; n < 60; n++) {
+      const moves = movesFor(rules, b, side)
+      if (moves.length === 0) break
+      const m = rng.pick(moves)
+      const other: Side = side === 1 ? -1 : 1
+      const after = play(rules, b, m)
+      const hop: Move | undefined = movesFor(rules, after, other).find((x) => x.caps.length > 0)
+      assert.equal(givesAway(rules, b, m), hop !== undefined)
+      if (hop) {
+        given += 1
+        assert.ok(countOf(play(rules, after, hop), side) < countOf(after, side))
+      }
+      b = after
+      side = other
+    }
+  }
+  assert.ok(given > 50)
 })
 
 test("a board reads back from its text", () => {

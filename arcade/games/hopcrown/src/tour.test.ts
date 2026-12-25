@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { BOTS, type BotId, botRank } from "./core/bots.ts"
 import { KINDS, type KindId } from "./core/kinds.ts"
 import { beaten, emptySave, markStep, readStep, type SaveData } from "./save.ts"
-import { comfort, DRY, nextUp, TRIES } from "./tour.ts"
+import { comfort, DRY, forgetful, nextUp, TRIES } from "./tour.ts"
 
 const played = (s: SaveData, kind: KindId, bot: BotId, how: "w" | "l" | "d") => {
   const first = !beaten(s, bot)
@@ -83,6 +83,24 @@ test("a pond that opens is where Play goes next, with somebody the child can bea
   s.been = ["little", "classic", "dash", "leaps"]
   s.wins = 10
   assert.equal(names(s), "topsy:dabble")
+})
+
+test("where losing every frog wins, a rival forgets it till the child has won there, and again after losses", () => {
+  const kind = (id: KindId) => KINDS.find((k) => k.id === id) as (typeof KINDS)[number]
+  const [dabble, dozer, , , mossback] = BOTS as readonly [never, never, never, never, never]
+  const s = emptySave()
+  assert.equal(forgetful(s, kind("classic"), dabble), 0)
+  assert.equal(forgetful(s, kind("topsy"), dabble), 1, "the first ones show what the pond is about")
+  assert.equal(forgetful(s, kind("topsy"), mossback), 0, "not the sharp ones: whoever asks for them there knows")
+  played(s, "topsy", "dabble", "w")
+  assert.ok(forgetful(s, kind("topsy"), dabble) < 0.2)
+  const fresh = forgetful(s, kind("puddle"), dozer)
+  assert.equal(fresh, 0.5)
+  played(s, "puddle", "dozer", "l")
+  played(s, "classic", "zizz", "l")
+  assert.equal(forgetful(s, kind("puddle"), dozer), 0.75, "a loss there counts, one elsewhere does not")
+  played(s, "puddle", "dozer", "w")
+  assert.ok(forgetful(s, kind("puddle"), dozer) < 0.2)
 })
 
 test("the way back is read from the save, and nonsense in it is dropped", () => {

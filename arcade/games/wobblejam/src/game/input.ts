@@ -60,7 +60,7 @@ export class Controls {
     this.active = active
     this.knob = h("span", { class: "stick-knob" })
     this.stick = h("div", { class: "stick", attrs: { hidden: "", "aria-hidden": "true" } }, this.knob)
-    this.button = h("button", { class: "bonk", label: "Bonk", attrs: { "data-hud": "" } }, h("span", { class: "bonk-face" }), h("span", { class: "bonk-fill" }))
+    this.button = h("button", { class: "bonk", label: "Bop", attrs: { "data-hud": "" } }, h("span", { class: "bonk-face" }), h("span", { class: "bonk-fill" }))
     overlay.append(this.stick, this.button)
 
     surface.addEventListener("pointerdown", (e) => this.down(e))

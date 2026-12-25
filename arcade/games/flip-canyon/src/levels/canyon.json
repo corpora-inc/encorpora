@@ -16,7 +16,7 @@
     },
     {
       "name": "Big Drop",
-      "stars": [26, 35],
+      "stars": [26.5, 35],
       "track": [
         ["flat", 4], ["down", 20, 5], ["flat", 6], ["kicker", 8, 2, 22], ["gap", 12, -4, -18], ["down", 28, 4],
         ["flat", 10], ["checkpoint"], ["up", 20, 6], ["flat", 6], ["kicker", 7, 1.5, 20], ["gap", 20, -14, -30],
@@ -28,7 +28,7 @@
     },
     {
       "name": "Spring Fling",
-      "stars": [30.5, 43],
+      "stars": [30, 43],
       "track": [
         ["flat", 4], ["down", 16, 3], ["checkpoint"], ["flat", 10], ["spring", 8, 15], ["flat", 2], ["up", 2.5, 4],
         ["flat", 20], ["down", 16, 4], ["flat", 10], ["spring", 8, 16], ["gap", 14, 0, 0], ["flat", 14],

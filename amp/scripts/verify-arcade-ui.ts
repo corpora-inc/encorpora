@@ -436,7 +436,10 @@ async function releasePass(page: Page, name: string) {
   await steady(page, `${name} no server has it`, seen);
   await noOverflow(page, `${name} no server has it`);
   await targets(page, "[data-game-failed]", `${name} no server has it`);
-  await page.screenshot({ path: `${shots}/release-failed-${name}.png`, ...still });
+  await page.screenshot({
+    path: `${shots}/release-failed-${name}.png`,
+    ...still,
+  });
   assert.deepEqual(await failed.getByRole("button").allTextContents(), [
     "Try again",
     "Arcade",
@@ -639,7 +642,22 @@ async function problemPass(page: Page, name: string) {
   // Dive and play on, taking an upgrade at each level, until the game
   // asks: the sealed cache every third level, or rising again after a fall.
   const game = gameFrame(page);
-  await tapInGame(game.getByRole("button", { name: "DIVE" }), `${name} DIVE`);
+  // Exactly: DIVERS is a button beside it.
+  await tapInGame(
+    game.getByRole("button", { name: "DIVE", exact: true }),
+    `${name} DIVE`,
+  );
+  // One stroke, and then none: nothing comes until a child has swum, and one
+  // who swims no more falls.
+  const sea = (await page.locator("[data-game-page] iframe").boundingBox())!;
+  await page.waitForTimeout(1_000);
+  await page.mouse.move(sea.x + sea.width / 2, sea.y + sea.height * 0.6);
+  await page.mouse.down();
+  await page.mouse.move(sea.x + sea.width * 0.8, sea.y + sea.height * 0.6, {
+    steps: 8,
+  });
+  await page.waitForTimeout(700);
+  await page.mouse.up();
   const seal = game.locator("button.hz-seal-offer");
   const rise = game.getByRole("button", { name: "RISE AGAIN" });
   const upgrade = game.locator(".hz-open button.hz-card:not(.hz-sealed)");

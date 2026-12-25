@@ -184,6 +184,10 @@ export const NOTICES = {
   last: "Last hops!",
 } as const
 
+/** On a turned pond the rival counts, so what wins is said again at every hop: of the child's frogs still to lose, and of its own. */
+export const turnedLine = (left: number, whose: "yours" | "mine"): string =>
+  whose === "yours" ? (left === 1 ? "One left! Lose it and win!" : `${left} left! Lose them all!`) : left === 1 ? "Hooray! Only one left for me!" : `Hooray! ${left} left for me!`
+
 export class Talk {
   private readonly decks = new Map<string, string[]>()
   private readonly last = new Map<string, string>()

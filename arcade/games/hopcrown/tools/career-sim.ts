@@ -13,7 +13,7 @@ import { hashSeed, Rng } from "../src/core/rng.ts"
 import { bendAt } from "../src/core/upstream.ts"
 import { Seam } from "../src/game/seam.ts"
 import { flowersOf, kindOpen, type SaveData, today } from "../src/save.ts"
-import { nextUp } from "../src/tour.ts"
+import { forgetful, nextUp } from "../src/tour.ts"
 import { haveKeys, ITEMS, itemKey, openRivals } from "../src/wardrobe.ts"
 
 const bare = (): Arcade => ({
@@ -82,9 +82,9 @@ export function career(child: Child, seed: number, sessions: number, each: (sess
   let day = new Date(2027, 0, 4)
   const solves = child === "careless" ? 0.5 : child === "eager" ? 0.7 : 0.9
   let games = 0
-  const playOne = (rules: Rules, bot: Bot, first: Side, ease: number, me: Player, start?: Match["start"]): Match => {
+  const playOne = (rules: Rules, bot: Bot, first: Side, ease: number, me: Player, start?: Match["start"], forgets = 0): Match => {
     const match = new Match(rules, first, start)
-    const rival = botPlayer(bot, ease)
+    const rival = botPlayer(bot, ease, forgets)
     while (!match.over) match.play((match.turn === 1 ? me : rival)(match, match.turn, rng))
     games += 1
     return match
@@ -93,7 +93,7 @@ export function career(child: Child, seed: number, sessions: number, each: (sess
     const me = hand(child, session)
     const game = (kind: Kind, bot: Bot) => {
       save.last = { kind: kind.id, bot: bot.id }
-      seam.finishMatch(playOne(kind.rules, bot, save.games < 3 || save.games % 2 === 1 ? 1 : -1, seam.easeOf(bot), me), kind, bot)
+      seam.finishMatch(playOne(kind.rules, bot, save.games < 3 || save.games % 2 === 1 ? 1 : -1, seam.easeOf(bot), me, undefined, forgetful(save, kind, bot)), kind, bot)
     }
     const next = nextUp(save)
     game(next.kind, next.bot)
@@ -127,10 +127,12 @@ export type Tapped = { session: number; kind: string; bot: string; won: boolean;
  * A child who touches nothing but the big button, two games a session: Play on
  * the title, and the big one on each card. No river, no puzzle, no hint, and
  * the child gets no better. The save is stored and loaded between sessions.
+ * `asTaught`: a child who never sees that a turned pond is one, and takes
+ * hops and crowns there as everywhere.
  */
-export async function onlyPlay(child: Child, seed: number, sessions: number, games = 2, each: (session: number, save: SaveData) => void = () => {}): Promise<{ visits: Visits; tapped: Tapped[]; opened: Map<string, number>; save: SaveData }> {
+export async function onlyPlay(child: Child, seed: number, sessions: number, games = 2, each: (session: number, save: SaveData) => void = () => {}, asTaught = false): Promise<{ visits: Visits; tapped: Tapped[]; opened: Map<string, number>; save: SaveData }> {
   const rng = new Rng(hashSeed(`play ${child} ${seed}`))
-  const me = hand(child, 0)
+  const me = asTaught ? childPlayer(child) : hand(child, 0)
   const tapped: Tapped[] = []
   const opened = new Map<string, number>()
   let save!: SaveData
@@ -143,7 +145,7 @@ export async function onlyPlay(child: Child, seed: number, sessions: number, gam
         seam.choose({ last: { kind: kind.id, bot: bot.id } })
         const ease = seam.easeOf(bot)
         const match = new Match(kind.rules, seam.save.games < 3 || seam.save.games % 2 === 1 ? 1 : -1)
-        const rival = botPlayer(bot, ease)
+        const rival = botPlayer(bot, ease, forgetful(seam.save, kind, bot))
         while (!match.over) match.play((match.turn === 1 ? me : rival)(match, match.turn, rng))
         seam.beginRound()
         seam.finishMatch(match, kind, bot)
