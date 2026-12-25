@@ -33,8 +33,8 @@ test("nor has any other word written in the game or on its screens", () => {
     for (const file of readdirSync(new URL(dir, import.meta.url)).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"))) {
       const source = readFileSync(new URL(dir + file, import.meta.url), "utf8")
       for (const m of source.matchAll(/"([^"\n]*)"|`([^`]*)`/g)) {
-        const words = (m[1] ?? m[2] ?? "").replace(/\$\{[^}]*\}/g, " ")
-        // A word a child sees has a capital or stands with others: a bare small word is a key.
+        const words = (m[1] ?? m[2] ?? "").replace(/\$\{[^}]*\}/g, " ").replace(/<[^>]*>/g, " ")
+        // Markup is not read. A word a child sees has a capital or stands with others: a bare small word is a key.
         if (!/[A-Z]| /.test(words)) continue
         read++
         assert.deepEqual(rude(words), [], `${file}: ${words}`)
