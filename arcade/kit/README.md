@@ -110,13 +110,18 @@ ok, never forwarded).
 ## While the host is asking
 
 From `problems.ask` or `wallet.spend` until its answer is in, no press reaches
-the game: no finger, no mouse, no key ([`src/hold.ts`](src/hold.ts)). The host
-takes a moment to put its question up, and a "Done" pressed in that moment
-used to end the round the answer was for. A game needs no guard of its own for
-it. The focus stays where it was. A press already going on when the game asks is
-still told when it ends. It lets go with the answer, whatever that is, when time
-is up, when the host closes the game, and after three seconds if the host has
-put nothing up. A gamepad the game reads by itself is not held.
+what the game listens with, if it listens after `connect` has resolved: no
+finger, no mouse, no key ([`src/hold.ts`](src/hold.ts)). The host takes a
+moment to put its question up, and a "Done" pressed in that moment used to end
+the round the answer was for. The focus stays where it was. A press already
+going on when the game asks is still told when it ends, and one begun meanwhile
+does nothing when it lifts.
+
+It lets go with the answer, whatever that is, when time is up, and when the
+host closes the game. It also lets go when play has gone on for three seconds
+with no question up; while the host has the game paused, it waits. Not held: a
+gamepad the game reads by itself, and a listener on the window added before
+`connect`.
 
 ## After a problem
 

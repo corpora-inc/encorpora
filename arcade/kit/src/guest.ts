@@ -330,6 +330,7 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
       case "resume":
         if (!paused || over) return
         paused = false
+        for (const wait of waits) wait()
         syncAudio()
         fire("resume", undefined)
         return
@@ -454,16 +455,26 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
 
   // After the kit's own listeners: a touch under a question is still input.
   const hold = createHold(typeof window !== "undefined" && typeof window.addEventListener === "function" ? window : null)
+  /** For each question out: begin again to wait for the host to put it up. */
+  const waits = new Set<() => void>()
   /** A call the host answers by asking the child. Nothing in the game answers a press until its reply is in. */
   const question = async (method: Method, params: Record<string, unknown>) => {
     if (over) return await call(method, params)
     const release = hold.begin()
-    const unasked = setTimeout(() => {
-      if (!paused) release()
-    }, QUESTION_MS)
+    let unasked: ReturnType<typeof setTimeout> | undefined
+    // Play going on and no question up: the host has let it drop, or never took it up. Counted again after each pause.
+    const wait = () => {
+      clearTimeout(unasked)
+      unasked = setTimeout(() => {
+        if (!paused) release()
+      }, QUESTION_MS)
+    }
+    waits.add(wait)
+    wait()
     try {
       return await call(method, params)
     } finally {
+      waits.delete(wait)
       clearTimeout(unasked)
       release()
     }

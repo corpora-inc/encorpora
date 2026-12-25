@@ -48,7 +48,7 @@ async function framed(t: Context, overrides: Partial<SessionOptions> = {}, wire:
   const arcade = await connect(null, { timeoutMs: 1_000 })
   assert.ok(arcade, "the game did not connect")
   /** The child does something inside the frame. */
-  const touch = (type: string, event?: unknown) => {
+  const touch = (type: string, event: unknown = {}) => {
     for (const listener of others.get(type) ?? []) (listener as (event?: unknown) => void)(event)
   }
   return { ...recorded, session, arcade: arcade as Arcade, ready, touch }
@@ -587,4 +587,43 @@ test("a host that never puts its question up does not keep the game", async (t) 
   assert.equal(pressed(touch), true)
   t.mock.timers.reset()
   await asked
+})
+
+test("while a question is up nothing answers, however long; one lost under a pause lets go once play has gone on", async (t) => {
+  // A host of our own, that hears the ask and says nothing of it.
+  let host: MessagePort | null = null
+  let opened: unknown = null
+  const first = await framed(t, {}, (message) => (opened = message))
+  first.session.dispose()
+  const heard = new Map<string, ((event: unknown) => void)[]>()
+  const add = (type: string, listener: (event: unknown) => void) => void heard.set(type, [...(heard.get(type) ?? []), listener])
+  const tell = (type: string, event: unknown) => {
+    for (const listener of heard.get(type) ?? []) listener(event)
+  }
+  const parent = {
+    postMessage() {
+      const channel = new MessageChannel()
+      host = channel.port1
+      queueMicrotask(() => tell("message", { data: opened, ports: [channel.port2] }))
+    },
+  }
+  ;(globalThis as { window?: unknown }).window = { parent, addEventListener: add, removeEventListener: () => {} }
+  const arcade = (await connect(null, { timeoutMs: 1_000 })) as Arcade
+  t.after(() => host?.close())
+  t.mock.timers.enable({ apis: ["setTimeout"] })
+  const say = async (event: string) => {
+    host?.postMessage({ event })
+    for (let i = 0; i < 50 && arcade.paused !== (event === "pause"); i++) await new Promise((done) => setImmediate(done))
+  }
+  void arcade.problems.ask("revive")
+  await say("pause")
+  assert.equal(arcade.paused, true)
+  t.mock.timers.tick(QUESTION_MS * 10)
+  assert.equal(pressed(tell), false)
+  await say("resume")
+  t.mock.timers.tick(QUESTION_MS - 1)
+  assert.equal(pressed(tell), false)
+  t.mock.timers.tick(1)
+  assert.equal(pressed(tell), true)
+  t.mock.timers.reset()
 })

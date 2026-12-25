@@ -9,9 +9,8 @@
 
 type Target = { addEventListener(type: string, listener: (event: Event) => void, options: { capture: boolean; passive: boolean }): void }
 
-/** What a press begins with, and all that comes of it: a touch is told again as a mouse, after it. */
-const BEGINS = ["pointerdown", "keydown"] as const
-const FOLLOWS = ["touchstart", "mousedown", "keypress", "click", "dblclick"] as const
+/** After a finger or a key comes up, what still comes of that press: its click, and a touch told again as a mouse. */
+const AFTER_MS = 400
 
 export type Hold = {
   /** Nothing answers until the returned function is called, however often. */
@@ -20,27 +19,55 @@ export type Hold = {
   end(): void
 }
 
+/** One way of pressing: whether the press now going on began under a hold. What comes of it is not for the game, though the hold has ended. */
+class Press {
+  private until = Number.NEGATIVE_INFINITY
+  down(held: boolean): boolean {
+    this.until = held ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY
+    return held
+  }
+  up(): void {
+    if (this.until === Number.POSITIVE_INFINITY) this.until = performance.now() + AFTER_MS
+  }
+  get begunHeld(): boolean {
+    return performance.now() < this.until
+  }
+}
+
 export function createHold(target: Target | null): Hold {
   const holds = new Set<symbol>()
-  /** The press now going on began under a hold: what comes of it is not for the game, though the hold has ended. */
-  let begun = false
-  const listen = (type: string, run: (event: Event) => boolean) =>
-    target?.addEventListener(
-      type,
-      (event) => {
-        if (!run(event)) return
-        if (event.cancelable) event.preventDefault()
-        event.stopImmediatePropagation()
-      },
-      { capture: true, passive: false },
-    )
-  for (const type of BEGINS) {
-    listen(type, () => {
-      begun = holds.size > 0
-      return begun
-    })
+  const finger = new Press()
+  const key = new Press()
+  const held = () => holds.size > 0
+  /** `run`: whether to stop it here. */
+  const listen = (types: readonly string[], run: (event: Event) => boolean) => {
+    for (const type of types) {
+      target?.addEventListener(
+        type,
+        (event) => {
+          if (!run(event)) return
+          if (event.cancelable) event.preventDefault()
+          event.stopImmediatePropagation()
+        },
+        { capture: true, passive: false },
+      )
+    }
   }
-  for (const type of FOLLOWS) listen(type, () => holds.size > 0 || begun)
+  listen(["pointerdown"], () => finger.down(held()))
+  // A key held down repeats: that is the same press.
+  listen(["keydown"], (event) => ((event as KeyboardEvent).repeat ? held() || key.begunHeld : key.down(held())))
+  listen(["touchstart", "mousedown"], () => held() || finger.begunHeld)
+  listen(["keypress"], () => held() || key.begunHeld)
+  // A click with no pointer behind it is a key's, a screen reader's or a script's.
+  listen(["click", "dblclick"], (event) => held() || ((event as MouseEvent).detail === 0 ? key : finger).begunHeld)
+  listen(["pointerup", "pointercancel"], () => {
+    finger.up()
+    return false
+  })
+  listen(["keyup"], () => {
+    key.up()
+    return false
+  })
   return {
     begin() {
       const hold = Symbol("hold")
