@@ -29,6 +29,7 @@ import {
   type BrowserContext,
   type Page,
 } from "playwright";
+import { onlyNamed } from "./lib/only";
 
 const origin = process.env.AMP_PREVIEW_ORIGIN ?? "http://127.0.0.1:4970";
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))
@@ -42,12 +43,24 @@ const WIDTHS =
     : [320, 390, 768, 1280];
 const SCHEMES = ["light", "dark"] as const;
 const PASSWORD = "design pass persona passphrase";
-/** `--only` any of: day0, answer, level, family, live, served, levelmode,
- * maps, familylive, profiles. */
+/** `--only` any of these, with commas. */
+const PARTS = [
+  "day0",
+  "answer",
+  "level",
+  "family",
+  "live",
+  "served",
+  "levelmode",
+  "maps",
+  "familylive",
+  "profiles",
+];
 const onlyArg = process.argv.indexOf("--only");
-const ONLY =
-  onlyArg > 0 ? new Set(process.argv[onlyArg + 1]!.split(",")) : null;
-const part = (name: string) => !ONLY || ONLY.has(name);
+const part = onlyNamed(
+  onlyArg > 0 ? (process.argv[onlyArg + 1] ?? "") : undefined,
+  PARTS,
+);
 /** Words the Me space never shows in its chrome. */
 const NEVER_ME =
   /\b(family|kids|children|students?|roster|class code)\b|\bMy [A-Z]/;

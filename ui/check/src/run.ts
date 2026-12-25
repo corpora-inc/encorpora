@@ -5,7 +5,7 @@
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import type { Browser, BrowserContext, CDPSession, Page, Route } from "playwright";
-import { BROWSER_BARS, FIELD_TEXT, FULL_FIELDS, GLIDE_FRAMES, HELD_BACK, LINE_ROOM, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, SLACK, TARGET } from "./rules.ts";
+import { BROWSER_BARS, FIELD_TEXT, FULL_FIELDS, GLIDE_FRAMES, HELD_BACK, LINE_ROOM, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, sizeNamed, SLACK, TARGET } from "./rules.ts";
 import type { Advisory, Excuse, Known, Overlay, Product, Screen, Step } from "./screens.ts";
 
 const PROBE = fileURLToPath(new URL("./page.js", import.meta.url));
@@ -711,6 +711,9 @@ async function judgeOne(browser: Browser, product: Product, screen: Screen, size
 /** Judges every screen of the product at every size. */
 export async function check(product: Product, options: Options): Promise<Report> {
   const log = options.log ?? (() => {});
+  // A name that is not there is an error, also beside one that is: what was asked for and not judged must not read as passed.
+  for (const name of options.screens ?? []) if (!product.screens.some((screen) => screen.name === name)) throw new Error(`no screen named ${name}: one of ${product.screens.map((s) => s.name).join("; ")}`);
+  for (const name of options.sizes ?? []) sizeNamed(name);
   const work: { screen: Screen; size: Size }[] = [];
   for (const screen of product.screens) {
     if (options.screens && !options.screens.includes(screen.name)) continue;
