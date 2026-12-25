@@ -411,7 +411,10 @@ function hands() {
   const plain = fake.ctx.createBufferSource.bind(fake.ctx)
   fake.ctx.createBufferSource = () => {
     const i = stops.push(Number.POSITIVE_INFINITY) - 1
-    return Object.assign(plain(), { stop: (at = 0) => void (stops[i] = at) })
+    const stop = (at = 0) => {
+      stops[i] = at
+    }
+    return Object.assign(plain(), { stop })
   }
   const shop = new Workshop(tidepool.voices)
   const player = new Player(fake.ctx, tidepool as unknown as ScoreSpec, shop)
