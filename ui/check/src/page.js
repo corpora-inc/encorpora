@@ -719,7 +719,13 @@
     return { value: taken.reduce((sum, s) => sum + s.value, 0), moved: [...new Set(taken.flatMap((s) => s.moved))].slice(0, 4) };
   }
 
-  /** Resolves when nothing is animating and two frames have been drawn, or after `most` ms. What begins to move while it waits (a sheet
+  // When something last scrolled: the page, a region of it, or what is seen of it.
+  let scrolled = Number.NEGATIVE_INFINITY;
+  const lastScroll = () => (scrolled = performance.now());
+  window.addEventListener("scroll", lastScroll, { capture: true, passive: true });
+  view.addEventListener("scroll", lastScroll);
+
+  /** Resolves when nothing is animating or scrolling and two frames have been drawn, or after `most` ms. What begins to move while it waits (a sheet
    *  put on the page a moment after the press that opens it) is waited for too: measured at once, it is still where it slides in from. */
   function settled(most) {
     const frame = () => new Promise((done) => requestAnimationFrame(done));
@@ -734,6 +740,10 @@
       }
       await fonts;
       await frame();
+      // A page may glide something into view (a smooth scroll is no animation, and nothing says it is under way): on the way there it is
+      // not where a person will find it. It tells of a scroll at every frame, so it has come to rest when it has told of none for a while,
+      // longer than a page waits before it puts something back.
+      while (performance.now() - scrolled < 200) await frame();
     })();
     return Promise.race([still, new Promise((done) => setTimeout(done, most))]).then(() => true);
   }

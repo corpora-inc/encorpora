@@ -78,6 +78,17 @@ export function waysOf(sheet: Sheet, folded: number): readonly Action[] {
   return set[Math.floor(n / 2) % set.length] as readonly Action[]
 }
 
+/** Seconds a lesson or a fold stands still, or other moves that come, before the move is shown plainly; and how long it is shown so at the least. */
+const PLAIN_AFTER = 3
+const PLAIN_TRIES = 3
+const PLAIN_FOR = 1.8
+/** Then it is made for the child: after so many other moves, or seconds, or seconds with no touch at all. */
+const SHOW_TRIES = 6
+const SHOW_AFTER = 7
+const SHOW_IDLE = 12
+/** A sheet nobody has touched is in no hurry. */
+const SHOW_SHEET = 30
+
 export type WorldEvent =
   | { readonly type: "jump" }
   | { readonly type: "land"; readonly hard: boolean }
@@ -105,6 +116,8 @@ export type WorldEvent =
   | { readonly type: "boing"; readonly obstacle: Obstacle }
   /** A move that does nothing now: a lesson or a fold asks for another. */
   | { readonly type: "wobble" }
+  /** A move done for a child it would not come from. */
+  | { readonly type: "shown" }
   /** A press that cannot move the runner now: off the road's edge, or in the air. It still gets an answer. */
   | { readonly type: "nudge"; readonly action: Action }
 
@@ -230,6 +243,17 @@ export class World {
   /** The right move, pressed before its spot in a teaching moment: done at the spot. */
   private held: { action: Action; obstacle: Obstacle; move: Move } | null = null
   private readonly answered = new Set<number>()
+  /** What is asked for now, seconds it has stood still for it, other moves that came instead, and seconds it has been shown plainly. */
+  private asked = ""
+  private waited = 0
+  private tries = 0
+  private plain = 0
+  /** Moves done for the child in this run: asked for again, they are shown plainly at once. */
+  private readonly showed = new Set<Action>()
+  /** The last crease of this sheet was made for the child. */
+  private made = false
+  /** The move now made is the game's own. */
+  private showing = false
   /** A lesson's move carries the runner to here before another is taken. */
   private carried = 0
 
@@ -297,6 +321,7 @@ export class World {
   input(action: Action): void {
     if (this.status !== "running") return
     this.moved = true
+    this.askedFor()
     if (this.folding) {
       this.fold(action)
       return
@@ -341,9 +366,11 @@ export class World {
     const f = this.folding
     if (!f) return
     if (action !== f.want) {
+      this.tries += 1
       this.events.push({ type: "wobble" })
       return
     }
+    this.made = this.showing
     this.events.push({ type: "fold", step: f.step })
     const next = f.ways[f.step + 1]
     if (next) {
@@ -357,6 +384,64 @@ export class World {
     this.ghost = Math.max(this.ghost, 0.8)
     this.timeScale = 0.25
     this.buffered = null
+  }
+
+  /** How the move asked for is to be shown: plainly, once it has not come for a while or others came instead. */
+  get help(): "plain" | null {
+    return this.asked !== "" && this.plain > 0 ? "plain" : null
+  }
+
+  /**
+   * Time stands still for a lesson or a fold, but not for ever: a child who
+   * knows only how to tap, or does nothing, sees the move more plainly, and
+   * then it is made for them and the run goes on.
+   */
+  private helpOn(dt: number): void {
+    const move = this.askedFor()
+    if (move === null || (this.folding === null && this.timeScale > 0)) return
+    this.waited += dt
+    // A move made for them before is shown plainly at once, and theirs to make as long as any.
+    if (this.made || this.showed.has(move) || this.waited >= PLAIN_AFTER || this.tries >= PLAIN_TRIES) this.plain += dt
+    const tried = this.tries > 0 || this.made || (this.folding?.step ?? 0) > 0
+    if (this.plain < PLAIN_FOR || (this.tries < SHOW_TRIES && this.waited < (tried ? SHOW_AFTER : this.folding ? SHOW_SHEET : SHOW_IDLE))) return
+    if (this.folding === null && !this.runner.grounded) return
+    this.showed.add(move)
+    this.showing = true
+    this.events.push({ type: "shown" })
+    if (this.folding) this.fold(move)
+    else this.apply(move)
+    this.showing = false
+  }
+
+  /** The move a lesson or a crease asks for now. The waiting for it begins with it, and not a frame later. */
+  private askedFor(): Action | null {
+    const t = this.teaching
+    const f = this.folding
+    const ask = f ? `fold ${f.step}` : t ? `lesson ${t.obstacle.id}` : ""
+    if (ask !== this.asked) {
+      this.asked = ask
+      this.waited = 0
+      this.tries = 0
+      this.plain = 0
+      if (f === null || f.step === 0) this.made = false
+    }
+    if (f) return f.want
+    if (!t) return null
+    return t.move === "lane" ? (t.dir < 0 ? "left" : "right") : t.move === "jump" ? "jump" : "slide"
+  }
+
+  /** Time stopped for a lesson with the runner in the air: it is set down where it is, for nothing can be jumped from there. */
+  private setDown(dt: number): void {
+    const r = this.runner
+    if (r.grounded || this.teaching === null || this.timeScale > 0) return
+    r.y = Math.max(r.support, r.y - 9 * dt)
+    r.vy = 0
+    if (r.y > r.support) return
+    r.grounded = true
+    // A jump pressed on the way down.
+    const next = this.buffered?.action
+    this.buffered = null
+    if (next) this.apply(next)
   }
 
   /** After the host's pause: time comes back over about a second, so nobody lands in a wall. */
@@ -389,6 +474,7 @@ export class World {
     }
     // A lesson cannot be failed: any other move while it asks, or before what was asked is behind, is a wobble.
     if ((t && !this.answers(action)) || (!t && (this.held !== null || r.z < this.carried))) {
+      if (t) this.tries += 1
       this.events.push({ type: "wobble" })
       return true
     }
@@ -408,7 +494,10 @@ export class World {
 
   /** Advance by dt seconds of the frame. */
   update(dt: number): void {
-    if (this.status !== "running" || this.folding) return
+    if (this.status !== "running") return
+    this.setDown(Math.min(dt, 0.1))
+    this.helpOn(Math.min(dt, 0.1))
+    if (this.folding) return
     this.acc += Math.min(dt, 0.1) * this.timeScale
     while (this.acc >= TICK && this.status === "running" && !this.folding) {
       this.acc -= TICK
@@ -735,8 +824,10 @@ export class World {
     this.teaching = null
     // A lane change is learned once it reaches a free lane.
     if (t.move === "lane" && this.wallIn(this.runner.lane, t.obstacle)) return
-    this.learned.add(t.move)
-    this.justTaught = t.move
+    if (!this.showing) {
+      this.learned.add(t.move)
+      this.justTaught = t.move
+    }
     this.carried = t.obstacle.z + t.obstacle.len + HALF_D
   }
 

@@ -42,7 +42,7 @@ import {
 } from "playwright";
 import { secureChromium } from "../browser-security.mjs";
 import type { Product, Screen } from "../../ui/check/src/screens.ts";
-import { startShellFixture } from "./app-shell-fixture";
+import { type Seat, startShellFixture } from "./app-shell-fixture";
 import { GAMES, houseScreens } from "./house-screens";
 import { practicePath } from "../src/web/features/spaces/identity";
 import { closedToRewards, houseFamily } from "./lib/house-family";
@@ -112,7 +112,7 @@ const fixture = await startShellFixture({
     ),
 });
 const { product, as, local } = houseScreens(await houseFamily(fixture));
-/** How many sign-ins the paid parent's pages are spread over. */
+/** How many sign-ins each signed-in state's pages are spread over. */
 const SEATS = 8;
 let failed = true;
 try {
@@ -130,14 +130,29 @@ try {
       if (!wanted.includes(name)) throw new Error(`no screen ${name}`);
 
     // The API allows each credential so many requests a minute
-    // (src/server/rate-limits.ts): the paid parent's pages take turns on
-    // several sign-ins, or a run this wide is refused part way.
-    const seats = await fixture.seats(browser, SEATS);
+    // (src/server/rate-limits.ts): a signed-in state's pages take turns on
+    // several sign-ins, or a run this wide is refused part way. A refused
+    // page draws without what it asked for and fills in late, which reads
+    // as a fault of its layout: so a refusal is counted, and fails the run
+    // by its own name.
+    const seats: Partial<Record<string, Seat[]>> = {
+      paid: await fixture.seats(browser, SEATS),
+      starter: await fixture.seats(browser, SEATS, "starter"),
+    };
     let turn = 0;
+    const refused = new Map<string, number>();
 
     /** A browser dressed for a screen: signed in as it must be, keeping
      * what its browser keeps. */
     const prepare = async (context: BrowserContext, entry: Screen) => {
+      // What a page draws from is what it reads. A refused count or visit
+      // record (each has a limit of its own) changes nothing on the screen.
+      context.on("response", (response) => {
+        if (response.status() !== 429 || response.request().method() !== "GET")
+          return;
+        const at = `${entry.name}, ${new URL(response.url()).pathname}`;
+        refused.set(at, (refused.get(at) ?? 0) + 1);
+      });
       context.on("weberror", (e) => {
         // The fixture's own script, in a frame with no storage (a
         // game's, or the empty page before the first): not the app's.
@@ -150,11 +165,7 @@ try {
       // learner's; an address pictured for a visitor (`--guest`) is no one's.
       const state =
         as[entry.name] ?? (entry.name.startsWith("guest-") ? "guest" : "paid");
-      await fixture.dress(
-        context,
-        state,
-        state === "paid" ? seats[turn++ % seats.length] : undefined,
-      );
+      await fixture.dress(context, state, seats[state]?.[turn++ % SEATS]);
       const kept = local[entry.name];
       if (kept)
         // Each record is stamped with the day by the page itself, as
@@ -304,6 +315,13 @@ try {
       const steady = steadiness(reports);
       console.log(`\n${renderSteadiness(steady)}`);
       failed = steady.unsteady.length > 0;
+    }
+    if (refused.size) {
+      failed = true;
+      for (const [at, times] of refused)
+        console.log(
+          `FAIL  the API refused ${at}, ${times} times (429): the screen was judged without what it asked for, so what is said of it is not to be trusted. Its pages need more sign-ins (SEATS)`,
+        );
     }
   } finally {
     await browser.close();

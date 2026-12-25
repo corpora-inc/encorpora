@@ -5,14 +5,15 @@
 import { type Career, simulateVisits } from "../../../parts/career/index.ts"
 import { eased, FRIENDS, friendById, matchSetup } from "./core/friends.ts"
 import { landmarksBetween, THINGS, thingsFor } from "./core/garden.ts"
+import { askedFor } from "./core/errands.ts"
 import { Game } from "./core/game.ts"
-import { dailyHill, daisiesFor, GENTLE, type Hill, hillAt, LANTERNS, PER_WORLD, setupFor, walkSetup, WORLDS } from "./core/hills.ts"
+import { dailyHill, daisiesFor, GENTLE, type Hill, hillAt, LANTERNS, PER_WORLD, seedWith, setupFor, walkSetup, WORLDS } from "./core/hills.ts"
 import { FOLK, SETS, sizeOf } from "./core/pictures.ts"
 import { CHILDREN, playAlone, playMatch } from "./core/players.ts"
 import { waysFor } from "./core/ways.ts"
 import { TIER_NAMES, tierOf } from "./core/village.ts"
 import { Seam } from "./game/seam.ts"
-import { bookCount, findsItLong, friendOpen, goldAt, type Next, newestGame, nextHill, nextPlay, opened, type SaveData, today } from "./save.ts"
+import { bookCount, findsItLong, friendOpen, goldAt, helpNext, type Next, newestGame, nextHill, nextPlay, opened, type SaveData, today } from "./save.ts"
 import { haveKeys } from "./wardrobe.ts"
 
 /** Seconds a turn takes a child: two doors, and a look at what is behind them. */
@@ -76,7 +77,7 @@ export async function career(options: { visits?: number; child?: keyof typeof CH
     if (n.mode === "daily") {
       const d = dailyHill(date)
       const g = playAlone(d.setup, who, seed)
-      settle(g, d.host)
+      settle(g, askedFor(s().errands) ?? d.host)
       seam.finishDaily(date, daisiesFor(d.setup, g.slips), g.slips)
       return g.turns * TURN_S
     }
@@ -84,7 +85,7 @@ export async function career(options: { visits?: number; child?: keyof typeof CH
       // A hill of it at a time: a long walk goes on over several visits, out of the save.
       const w = walking() ?? { mode: "walk", seed, stage: 0, pairs: 0, lanterns: LANTERNS, was: s().walk.best }
       const g = playAlone(walkSetup(w.seed, w.stage, w.lanterns), who, w.seed + w.stage)
-      settle(g, (w.seed + w.stage) % FOLK.length)
+      settle(g, helpNext(s(), w.seed + w.stage))
       const pairs = w.pairs + g.found
       if (g.over === "dark") {
         seam.forget(w)
@@ -97,8 +98,11 @@ export async function career(options: { visits?: number; child?: keyof typeof CH
       return g.turns * TURN_S - CARD_S
     }
     const hill = hillAt(n.index, n.moon) as Hill
-    const g = playAlone(setupFor(hill, seed, findsItLong(s(), n.index, n.moon) ? GENTLE : undefined), who, seed)
-    settle(g, hill.index % FOLK.length)
+    // Dealt, and hosted, as the game does it (app.ts, `startHill` and `plan`).
+    const gentle = findsItLong(s(), n.index, n.moon) ? GENTLE : undefined
+    const at = seedWith(askedFor(s().errands), seed, (x) => setupFor(hill, x, gentle))
+    const g = playAlone(setupFor(hill, at, gentle), who, seed)
+    settle(g, helpNext(s(), at))
     seam.finishHill(hill, daisiesFor(g.setup, g.slips), g.slips, g)
     return g.turns * TURN_S
   }

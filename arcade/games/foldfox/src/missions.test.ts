@@ -3,8 +3,11 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { checkLive, endRun, type Mission, MAX_RANK, MISSION_KINDS, missionIcon, missionText, multiplierOf, newMission, progressOf, shownAfterRun, startingMissions, tire } from "./missions.ts"
-import { emptyCounts } from "./sim/world.ts"
+import { simulateVisits } from "../../../parts/career/index.ts"
+import { Seam } from "./game/seam.ts"
+import { CHILDREN, createChild } from "./sim/child.ts"
+import { checkLive, endRun, type Mission, MAX_RANK, MISSION_KINDS, missionIcon, missionText, multiplierOf, newMission, progressOf, shownAfterRun, startingMissions, tire, wayShown } from "./missions.ts"
+import { emptyCounts, World } from "./sim/world.ts"
 
 test("a new player starts with three easy, different missions", () => {
   const m = startingMissions()
@@ -90,4 +93,35 @@ test("rank multiplies the score and stops at its top", () => {
   assert.equal(multiplierOf(0), 1)
   assert.equal(multiplierOf(4), 5)
   assert.equal(multiplierOf(MAX_RANK + 10), MAX_RANK + 1)
+})
+
+test("the big number of a run passes what a mission for metres asks for when, and only when, that mission is met", async () => {
+  let held = 0
+  for (let seed = 1; seed <= 5; seed++) {
+    await simulateVisits({
+      sessions: 8,
+      open: (arcade) => new Seam(arcade, { seed: () => ++held + seed * 1000 }),
+      play: (seam) => {
+        for (let i = 0; i < 5; i++) {
+          const start = seam.startRun()
+          assert.ok(start)
+          const asked = seam.save.missions.find((m) => m.k === "distance" && !m.d)
+          const world = new World({ ...start })
+          const child = createChild(world, CHILDREN.middling, start.seed)
+          for (let t = 0; t < 600 && world.status === "running"; t += 1 / 60) {
+            child.step(1 / 60)
+            world.update(1 / 60)
+            for (const e of world.drain()) if (e.type === "taught") seam.learned(e.move)
+            const shown = wayShown(seam.save.missions, world.distance)
+            seam.liveMissions(world)
+            if (!asked) continue
+            assert.equal(asked.d, shown.metres >= asked.t, `${shown.metres} m of ${asked.t}`)
+            if (!asked.d) assert.equal(shown.of, asked.t)
+          }
+          seam.finishRun(world, "crash")
+        }
+      },
+      had: () => ({}),
+    })
+  }
 })

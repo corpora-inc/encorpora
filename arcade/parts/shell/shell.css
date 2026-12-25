@@ -577,9 +577,18 @@
     }
     /* It carries the mark as well as its picture and words. */
     .card-side .offer {
-      gap: 7px;
-      padding: 6px 13px;
-      font-size: 17px;
+      --problem-mark: 20px;
+      gap: 6px;
+      padding: 6px 10px;
+      font-size: 16px;
+    }
+  }
+  @media (max-width: 600px) {
+    .short .card-side .offer {
+      --problem-mark: 20px;
+      gap: 6px;
+      padding: 6px 10px;
+      font-size: 16px;
     }
   }
   @media (max-width: 700px) {

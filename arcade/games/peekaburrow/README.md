@@ -119,8 +119,10 @@ differ in a feature, never in color alone.
   each goes on from where it is found: a hill's own door, the walk, a friend. What
   a walk has reached counts at once.
 - **Pictures**: a book of every picture met.
-- **Errands**: three at a time ("4 matches in a row", "Help 3 foxes"), longer
-  as they go. Each plants a flower in the village, today's hill plants one, and so
+- **Errands**: three at a time ("4 matches in a row", "Help 9 foxes"), longer
+  as they go. The animal one asks for is the family helped least; it hosts every hill
+  of things while the errand is open, and lives on the next hill of animals, so the
+  hills Play leads to always move it (`errands.test.ts`: on more than nine in ten). Each plants a flower in the village, today's hill plants one, and so
   do every 25 pairs.
 - **Looks**: eight kinds of door, seven hills by season, six welcomes. Each is
   earned by play; points buy one sooner; a parcel gives the next one.

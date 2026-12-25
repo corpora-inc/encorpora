@@ -16,7 +16,7 @@ import { DAY_PLANT, findPlant, nextStageAt, type Plant, PLANTS, type Stage as Gr
 import { Hinting } from "../core/hinting.ts"
 import { notesToShow, type Outcome, Play } from "../core/play.ts"
 import { hashSeed, Rng } from "../core/rng.ts"
-import { type Lesson, lessonNow, reasonFor } from "../core/reason.ts"
+import { type Lesson, lessonNow, pointsAt, reasonFor } from "../core/reason.ts"
 import { deal, firstTurn, type Puzzle } from "../core/scramble.ts"
 import { digitsOf, PATTERNS, type Pattern, SIZES, type Size } from "../core/shape.ts"
 import { makeSong, type Note, singBack } from "../core/song.ts"
@@ -1904,7 +1904,8 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   // Nothing here is said. The numbers of a row (or a column, or a box) step
   // forward one after another, each on the board and on its key, and each key
   // goes dim. One key is left. The hand shows the square it is for. For the
-  // very first number it shows the key as well; after that the child finds it.
+  // very first number it shows the key as well; after that the child finds it,
+  // or is shown it after a good look. With another flower held, the key first.
   // Once a row, a column and a box have been shown, it waits longer.
 
   let lesson: Lesson | null = null
@@ -1964,18 +1965,17 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       handEl.hidden = true
       return
     }
-    // Shown. Now the hand: at the square; and for the first number of all, at its key.
+    // Shown. Now the hand (`pointsAt`).
     const cell = stage.board.cell
     let k = Math.max(0.6, Math.min(1.5, (cell * 0.6) / 54))
     let to: { x: number; y: number } | null = null
-    if (stage.chosen === lesson.goal || stage.hand === lesson.digit) {
-      const key = layout?.keys[lesson.digit - 1]
-      if (stage.hand === lesson.digit) to = { x: stage.cellMiddle(lesson.goal).x, y: stage.cellMiddle(lesson.goal).y - cell * 0.12 }
-      else if (lessonsMet === 0 && key) {
-        to = { x: key.x + key.w / 2, y: key.y + key.h * 0.8 }
-        k = Math.max(k, 0.8)
-      }
-    } else to = { x: stage.cellMiddle(lesson.goal).x, y: stage.cellMiddle(lesson.goal).y - cell * 0.12 }
+    const at = pointsAt(lesson, stage.chosen, stage.hand, lessonsMet, sinceTouch)
+    const key = layout?.keys[lesson.digit - 1]
+    if (at === "square") to = { x: stage.cellMiddle(lesson.goal).x, y: stage.cellMiddle(lesson.goal).y - cell * 0.12 }
+    else if (at === "key" && key) {
+      to = { x: key.x + key.w / 2, y: key.y + key.h * 0.8 }
+      k = Math.max(k, 0.8)
+    }
     guideT += dt
     handEl.hidden = to === null
     if (!to) return
