@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { z } from "zod";
 import type { Save } from "../../../arcade-kit/contract";
 import {
@@ -9,12 +9,12 @@ import {
 } from "../../../arcade-kit/host";
 import type { GameManifest } from "../../../arcade-kit/manifest";
 import type { rewardGameResource } from "../../../rewards/class-contracts";
-import { Button } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
 import { holdScrim } from "../../ui/scrim";
 import { CloseGlyph, MutedGlyph, safeArea, SoundGlyph } from "../games/chrome";
 import game from "../games/Game.module.css";
 import { useGameSound } from "../games/sound";
+import { GameNotStarted, GIVE_UP_MS, useGameStart } from "../games/start";
 import styles from "./Rewards.module.css";
 
 /** Trying a game, there is no learner: no bank, no problems, no rooms, and
@@ -39,6 +39,8 @@ function tryServices(onEnded: () => void): HostServices {
 
 export type GameTryProps = {
   game: z.infer<typeof rewardGameResource>;
+  /** The same game, read again (features/games/start.tsx). */
+  read: () => Promise<z.infer<typeof rewardGameResource>>;
   onClose: () => void;
 };
 
@@ -47,13 +49,13 @@ export type GameTryProps = {
  * (features/games/GameScreen.tsx: its bar, its frame, turned on an upright
  * phone), in the top layer, with no meter and no learner.
  */
-export function GameTry({ game: { manifest, entry }, onClose }: GameTryProps) {
+export function GameTry({ game: first, read, onClose }: GameTryProps) {
+  const start = useGameStart(first.manifest.id, first, read);
+  const { phase, turn } = start;
+  const { manifest, entry } = start.game;
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const kit = useRef<ArcadeSession | null>(null);
-  const [phase, setPhase] = useState<"loading" | "playing" | "failed">(
-    "loading",
-  );
   const sound = useGameSound("adult");
   const latest = useRef({ sound: sound.on, onClose });
   latest.current = { sound: sound.on, onClose };
@@ -95,7 +97,7 @@ export function GameTry({ game: { manifest, entry }, onClose }: GameTryProps) {
       problems: { enabled: false, cap: null },
       rooms: [],
       onChange: () => {
-        if (mounted.connected()) setPhase("playing");
+        if (mounted.connected()) start.connected();
       },
     });
     const mounted = mountGame({
@@ -103,11 +105,10 @@ export function GameTry({ game: { manifest, entry }, onClose }: GameTryProps) {
       src: entry,
       title: manifest.title,
       session,
-      onError: (reason) => {
-        console.error(`[arcade] ${manifest.id} did not start: ${reason}`);
-        setPhase("failed");
-      },
+      onError: start.silent,
+      handshakeMs: GIVE_UP_MS,
     });
+    const unwatch = start.watch(mounted.frame);
     kit.current = session;
     const measure = () =>
       session.setSettings({ safeArea: safeArea(container) });
@@ -117,14 +118,17 @@ export function GameTry({ game: { manifest, entry }, onClose }: GameTryProps) {
         : session.pause("hidden");
     window.addEventListener("resize", measure);
     document.addEventListener("visibilitychange", seen);
+    seen();
     return () => {
       window.removeEventListener("resize", measure);
       document.removeEventListener("visibilitychange", seen);
       kit.current = null;
+      unwatch();
       mounted.dispose();
     };
-    // One session for the game's life; `latest` holds what changes.
-  }, [entry]);
+    // One session for each try at starting, so one for the whole of play;
+    // `latest` holds what changes.
+  }, [turn]);
   useEffect(() => {
     kit.current?.setSettings({ sound: sound.on });
   }, [sound.on]);
@@ -174,12 +178,7 @@ export function GameTry({ game: { manifest, entry }, onClose }: GameTryProps) {
             </div>
           ) : null}
           {phase === "failed" ? (
-            <div className={game.cover}>
-              <p className={game.coverLine}>This game didn’t start.</p>
-              <Button variant="primary" onClick={onClose}>
-                Close
-              </Button>
-            </div>
+            <GameNotStarted onAgain={start.again} out="Close" onOut={onClose} />
           ) : null}
         </div>
       </div>

@@ -26,7 +26,9 @@
  * names a shelf already built (default artifacts/arcade-shelf, built here
  * when missing); `--port` moves the web server (the API takes the next
  * port); `--widths 390,1280` narrows the run; `--only problem` runs the
- * problem pass alone.
+ * problem pass alone, `--only release` a game opened while a release rolls
+ * out: from an address no server has, then one no server ever answers, with
+ * the meter told away until it plays.
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -393,6 +395,64 @@ async function expectActive(active: boolean, label: string) {
     assert.ok(Date.now() < deadline, `${label}: active=${active}`);
     await new Promise((done) => setTimeout(done, 250));
   }
+}
+
+/** A game opened while a release rolls out (features/games/start.tsx). */
+async function releasePass(page: Page, name: string) {
+  const id = "foldfox";
+  await reset();
+  await toArcade(page);
+  await openMarket(page);
+  // Read by a server of the release before: its address is no one's now.
+  await page.route(
+    new RegExp(`/rewards/games/${id}$`),
+    async (route) => {
+      const response = await route.fetch();
+      const game = (await response.json()) as { entry: string };
+      game.entry = game.entry.replace(/[0-9a-f]{20}/, "0".repeat(20));
+      await route.fulfill({ response, json: game });
+    },
+    { times: 1 },
+  );
+  await page.locator(`[data-game-card="${id}"]`).click();
+  await running(page, `${name} the release before`);
+  await expectActive(true, `${name} in play`);
+  await settle(page);
+  const seen = await steady(page, `${name} the release before`, 0);
+
+  // No server answers: said so, uncharged, and "Try again" starts it.
+  const files = new RegExp(`/api/arcade/${id}/.*/index\\.html$`);
+  await page.route(files, (route) =>
+    route.fulfill({ status: 404, contentType: "text/plain", body: "" }),
+  );
+  await page.locator("[data-game-close]").click();
+  await page.locator("[data-arcade-shelf]").waitFor();
+  await page.locator(`[data-game-card="${id}"]`).click();
+  await page.locator("[data-game-page][data-phase=loading]").waitFor();
+  await expectActive(false, `${name} waiting`);
+  const failed = page.locator("[data-game-failed]");
+  await failed.waitFor({ timeout: 45_000 });
+  await settle(page);
+  await steady(page, `${name} no server has it`, seen);
+  await noOverflow(page, `${name} no server has it`);
+  await targets(page, "[data-game-failed]", `${name} no server has it`);
+  await page.screenshot({ path: `${shots}/release-failed-${name}.png`, ...still });
+  assert.deepEqual(await failed.getByRole("button").allTextContents(), [
+    "Try again",
+    "Arcade",
+  ]);
+  assert.equal((await openSession())?.active, false, `${name}: uncharged`);
+  // Giving up is logged, once: the one error this pass is meant to cause.
+  const logged = `${name}: [arcade] ${id} did not start`;
+  assert.deepEqual(
+    errors.filter((error) => error === logged),
+    [logged],
+  );
+  errors.splice(errors.indexOf(logged), 1);
+  await page.unroute(files);
+  await failed.getByRole("button", { name: "Try again" }).click();
+  await running(page, `${name} tried again`);
+  await expectActive(true, `${name} tried again`);
 }
 
 /** Once: buy in Flip Canyon, its save, a sealed frame, and time's up. */
@@ -833,7 +893,7 @@ async function open(
 const only = argument("only");
 try {
   for (const { look, theme, name: lookName } of lookThemes())
-    for (const viewport of only === "problem" ? [] : widths) {
+    for (const viewport of only ? [] : widths) {
       const name = `${viewport.width}-${lookName}`;
       await wearLook(fixture.repository, fixture.paid.account, learner, look);
       const { context, page } = await open(name, viewport, theme);
@@ -847,7 +907,7 @@ try {
       console.log(`ok ${name}`);
     }
   // The problem pass: a phone, in each look.
-  if (widths.some((viewport) => viewport.width === 390))
+  if (only !== "release" && widths.some((viewport) => viewport.width === 390))
     for (const { look, theme, name: lookName } of lookThemes()) {
       const name = `390-${lookName}`;
       await wearLook(fixture.repository, fixture.paid.account, learner, look);
@@ -865,7 +925,20 @@ try {
       await context.close();
       console.log(`ok ${name} problem`);
     }
-  if (only !== "problem") {
+  if (only !== "problem")
+    for (const viewport of new Set([widths[0]!, widths.at(-1)!])) {
+      const name = `${viewport.width}-release`;
+      const { context, page } = await open(name, viewport, "light");
+      await releasePass(page, name).catch(async (error: unknown) => {
+        await page
+          .screenshot({ path: `${shots}/failed-${name}.png` })
+          .catch(() => undefined);
+        throw error;
+      });
+      await context.close();
+      console.log(`ok ${name}`);
+    }
+  if (!only) {
     const viewport = widths.at(-1)!;
     const name = `${viewport.width}-journey`;
     const { context, page } = await open(name, viewport, "light");
