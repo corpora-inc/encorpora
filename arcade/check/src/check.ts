@@ -700,7 +700,7 @@ export async function runCheck(options: {
       play({ stand: stand as Stand, game: manifest.id, mode, seconds: playSeconds.monkey, seed: 1, viewport: phone, record: false, every: 2, out: join(out, name), ...options })
     /** A game that plays itself is heard and soaked deep in play; any other, under the monkey. */
     let piloted: Played | null = null
-    if (wanted.has("pilot") || (manifest.pilot === true && (wanted.has("sound") || wanted.has("soak")))) {
+    if (wanted.has("pilot") || (manifest.pilot === true && (wanted.has("sound") || wanted.has("soak") || wanted.has("offers")))) {
       if (manifest.pilot !== true) record("pilot", { ok: true, detail: "not declared: this game cannot play itself yet", problems: [] })
       else
         await part(["pilot"], async () => {

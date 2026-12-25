@@ -163,7 +163,12 @@ export async function startDevhost(options: DevhostOptions): Promise<Devhost> {
     if (extname(file) === ".html") {
       // The shims must run before the game's own scripts.
       const shims = [OFFERS_SHIM, ...(slow > 1 ? [`${SLOW_SHIM}?factor=${slow}`] : [])]
-      body = body.toString("utf8").replace(/<head>/i, `<head>${shims.map((src) => `<script src="./${src}"></script>`).join("")}`)
+      const tags = shims.map((src) => `<script src="./${src}"></script>`).join("")
+      const page = body.toString("utf8")
+      // A page may leave its head out, or its html: then as early as it can be.
+      const at = /<head\b[^>]*>/i.exec(page) ?? /<html\b[^>]*>/i.exec(page) ?? /^\s*<!doctype[^>]*>/i.exec(page)
+      const after = at ? at.index + at[0].length : 0
+      body = page.slice(0, after) + tags + page.slice(after)
     }
     send(res, 200, body, { ...headers, "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" })
   }

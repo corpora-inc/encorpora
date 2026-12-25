@@ -64,6 +64,12 @@ test("the watch on offers runs before the game's own code, and what it asks for 
   const port = Number(new URL(host.url).port)
   const page = await get(port, `127.0.0.1:${port}`, "/game/index.html")
   assert.match(page.body, new RegExp(`^<!doctype html><head><script src="./${OFFERS_SHIM}"></script><title>`))
+  // However the page is written.
+  for (const [html, before] of [['<!doctype html><html lang="en"><head lang="en"><title>x</title>', '<head lang="en">'], ["<!doctype html><title>x</title>", "<!doctype html>"], ["<p>x</p>", ""]]) {
+    writeFileSync(join(gameDir, "dist", "index.html"), html as string)
+    const { body } = await get(port, `127.0.0.1:${port}`, "/game/index.html")
+    assert.ok(body.includes(`${before}<script src="./${OFFERS_SHIM}"></script>`), body)
+  }
   const shim = await get(port, `127.0.0.1:${port}`, `/game/${OFFERS_SHIM}`)
   assert.equal(shim.status, 200)
   assert.doesNotThrow(() => new Function(shim.body))
