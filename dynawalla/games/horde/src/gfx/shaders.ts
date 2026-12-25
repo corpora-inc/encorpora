@@ -360,6 +360,50 @@ vec4 beast(int id, vec2 p, float t, vec3 c) {
     lay(o, deep, cap(p, vec2(0.62, 0.00), vec2(0.40, -0.05), 0.012));
     lay(o, deep, cap(p, vec2(0.62, -0.05), vec2(0.42, -0.14), 0.012));
     eye(o, p, vec2(0.42, 0.22), 0.13);
+  } else if (id == 37) {                           // ink: a fat round drop with a dark heart, trailing two more
+    lay(o, vec3(1.0, 0.93, 0.95), length(p - vec2(-0.82, 0.03 * sin(t * 3.0))) - 0.13);
+    lay(o, vec3(1.0, 0.93, 0.95), length(p - vec2(-0.48, 0.05 * sin(t * 3.0 + 1.0))) - 0.22);
+    lay(o, vec3(1.0, 0.93, 0.95), length(p - vec2(0.24, 0.0)) - 0.60);
+    lay(o, c, length(p - vec2(0.24, 0.0)) - 0.49);
+    lay(o, vec3(0.10, 0.02, 0.12), length(p - vec2(0.26, -0.02)) - 0.32);
+    lay(o, c, length(p - vec2(-0.48, 0.05 * sin(t * 3.0 + 1.0))) - 0.13);
+  } else if (id == 38) {                           // bow
+    ink(o, c, tri(p, vec2(0.0, 0.0), vec2(-0.86, 0.50), vec2(-0.86, -0.50)));
+    ink(o, c, tri(p, vec2(0.0, 0.0), vec2(0.86, 0.50), vec2(0.86, -0.50)));
+    lay(o, pale, min(length(p - vec2(-0.60, 0.04)), length(p - vec2(0.60, 0.04))) - 0.11);
+    ink(o, deep, length(p) - 0.22);
+  } else if (id == 39) {                           // party hat
+    ink(o, c, tri(p, vec2(0.0, 0.70), vec2(-0.58, -0.62), vec2(0.58, -0.62)));
+    lay(o, pale, max(tri(p, vec2(0.0, 0.70), vec2(-0.58, -0.62), vec2(0.58, -0.62)), abs(fract(p.y * 1.9 + p.x * 0.7) - 0.5) - 0.15));
+    ink(o, vec3(1.0, 0.95, 0.7), length(p - vec2(0.0, 0.72)) - 0.20);
+  } else if (id == 40) {                           // top hat
+    ink(o, c, max(abs(p.x) - 0.46, abs(p.y - 0.12) - 0.62));
+    lay(o, vec3(1.0, 0.36, 0.42), max(abs(p.x) - 0.44, abs(p.y + 0.30) - 0.12));
+    ink(o, c, ell(p, vec2(0.0, -0.56), vec2(0.86, 0.15)));
+  } else if (id == 41) {                           // flower
+    for (int k = 0; k < 6; k++) {
+      float a = float(k) * 1.0472 + 0.15 * sin(t * 0.8);
+      ink(o, c, length(p - 0.50 * vec2(cos(a), sin(a))) - 0.30);
+    }
+    ink(o, vec3(1.0, 0.84, 0.30), length(p) - 0.30);
+  } else if (id == 42) {                           // propeller cap
+    ink(o, c, max(ell(p, vec2(0.0, -0.50), vec2(0.70, 0.72)), -p.y - 0.50));
+    lay(o, pale, max(ell(p, vec2(0.0, -0.50), vec2(0.24, 0.70)), -p.y - 0.48));
+    ink(o, deep, cap(p, vec2(0.0, 0.22), vec2(0.0, 0.46), 0.05));
+    ink(o, vec3(1.0, 0.40, 0.36), ell(p, vec2(0.0, 0.52), vec2(0.20 + 0.52 * abs(cos(t * 1.6)), 0.12)));
+  } else if (id == 43) {                           // pirate hat
+    ink(o, c, max(ell(p, vec2(0.0, -0.44), vec2(0.94, 1.02)), -p.y - 0.42 + 0.22 * p.x * p.x));
+    lay(o, vec3(1.0, 0.84, 0.36), abs(max(ell(p, vec2(0.0, -0.44), vec2(0.82, 0.88)), -p.y - 0.30 + 0.22 * p.x * p.x)) - 0.035);
+    lay(o, vec3(1.0, 0.98, 0.92), length(p - vec2(0.0, 0.12)) - 0.20);
+    lay(o, c, min(length(p - vec2(-0.08, 0.13)), length(p - vec2(0.08, 0.13))) - 0.05);
+  } else if (id == 44) {                           // wizard hat
+    ink(o, c, tri(p, vec2(0.34 + 0.05 * sin(t), 0.90), vec2(-0.48, -0.52), vec2(0.48, -0.52)));
+    lay(o, vec3(1.0, 0.90, 0.45), min(length(p - vec2(0.05, 0.10)) - 0.10, min(length(p - vec2(-0.16, -0.28)) - 0.07, length(p - vec2(0.24, -0.24)) - 0.06)));
+    ink(o, c, ell(p, vec2(0.0, -0.60), vec2(0.90, 0.17)));
+  } else if (id == 45) {                           // a ring of light
+    float hl = abs(ell(p, vec2(0.0, 0.06 * sin(t)), vec2(0.78, 0.30))) - 0.09;
+    lay(o, vec3(1.0, 0.96, 0.70), hl);
+    lay(o, vec3(1.0, 1.0, 0.95), hl + 0.06);
   } else {                                         // chest
     ink(o, c, max(abs(p.x) - 0.78, abs(p.y + 0.24) - 0.40));
     ink(o, c * 1.2, max(ell(p, vec2(0.0, 0.14), vec2(0.82, 0.56)), -p.y + 0.12));

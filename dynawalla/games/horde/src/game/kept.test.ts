@@ -64,7 +64,7 @@ test("kept five times over, a dive is counted once", () => {
   g.keepDive(false)
   g.invuln = 0
   g.hurt(1e6)
-  g.ui.onRestart()
+  g.wallT += 1; g.ui.onRestart()
   assert.equal(h.kept().runs, 1)
   assert.equal(h.kept().slain, 60)
   assert.equal(h.kept().deep?.cleared[0], 1)
@@ -78,7 +78,7 @@ test("a wish is kept when it is granted", () => {
   g.dive = { ...g.dive, wish: { kind: "gems", key: "", goal: 1, says: "GATHER 1 GEM" }, gems: 1 }
   g.waterStep(1 / 60, 0)
   assert.equal(h.kept().deep?.wishes, 1)
-  assert.equal(h.kept().deep?.short, 0, "a dive still going is not yet a short one")
+  assert.equal(h.kept().deep?.short[0], 0, "a dive still going is not yet a short one")
 })
 
 test("with RISE AGAIN on offer, the map still chooses the next dive", () => {
@@ -87,7 +87,7 @@ test("with RISE AGAIN on offer, the map still chooses the next dive", () => {
   g.invuln = 0
   g.hurt(1e6)
   g.ui.onChooseWater(1)
-  g.ui.onRestart()
+  g.wallT += 1; g.ui.onRestart()
   assert.equal(g.dive.stage.water, 1)
 })
 
@@ -154,13 +154,115 @@ test("a save that never comes does not keep a child on the title", () => {
   assert.deepEqual(h.rounds, ["begin"])
 })
 
+test("time running out in a new short dive: the farewell tells the whole visit, not a dive of nothing", () => {
+  const { h, g } = clearedAndFallen(false)
+  g.kills = 76
+  g.invuln = 0; g.hurt(1e6); g.step(1 / 60)
+  g.wallT += 1; g.ui.onRestart()
+  g.kills = 0
+  g.timeUp()
+  const [stats, , extras] = (h.told.last("showOver") ?? []) as [{ label: string; value: string }[], string, { line: string }]
+  assert.deepEqual(stats, [{ label: "AWAKE", value: "76" }])
+  assert.equal(extras.line, "SUNNY REEF, DEPTH 1: CLEARED")
+})
+
+test("a farewell after dives that each woke some adds them up", () => {
+  const h = headless({ seed: 4, offers: false })
+  const g = inside(h)
+  g.ui.onStart()
+  for (const n of [76, 5]) {
+    g.kills = n
+    if (n === 5) break
+    g.invuln = 0; g.hurt(1e6); g.step(1 / 60)
+    g.wallT += 1; g.ui.onRestart()
+  }
+  g.timeUp()
+  const [stats, , extras] = h.told.last("showOver") as [unknown, string, { line: string }]
+  assert.deepEqual(stats, [{ label: "AWAKE", value: "81" }, { label: "DIVES", value: "2" }])
+  // Nothing was cleared: the line is about this last dive, never the wish of one before.
+  assert.equal(extras.line, g.diveLine())
+})
+
+test("a page opened before the save arrives costs nothing: the sea stays as gentle, and the same water comes next", async () => {
+  const saved = { ...freshDeep(), cleared: [3, 1, 0, 0, 0, 0, 0], lit: { drifter: 90 }, short: [0, 4, 4, 0, 0, 0, 0], tries: [0, 1, 4, 0, 0, 0, 0] }
+  let give: (p: ReturnType<typeof freshProgress>) => void = () => {}
+  const h = headless({ load: new Promise((done) => { give = done }) })
+  const g = inside(h)
+  g.ui.onPage("book")
+  give({ ...freshProgress(), runs: 9, deep: saved })
+  await settle()
+  assert.deepEqual(g.progress.deep.short, saved.short)
+  assert.deepEqual(g.progress.deep.tries, saved.tries)
+  assert.deepEqual(g.progress.deep.cleared, saved.cleared)
+})
+
+test("an end card turned on its side says as much as it has room for, and the rest in pictures; none is lost", () => {
+  const { h, g } = clearedAndFallen(true)
+  Object.assign(g.dive.lit, { drifter: 90, darter: 9, sidle: 9 })
+  let room = 4
+  g.ui.newsRoom = () => room
+  g.invuln = 0; g.hurt(1e6); g.step(1 / 60)
+  const all = [...g.dive.card.lines, ...g.dive.card.more].map((n: { says: string }) => n.says).sort()
+  assert.ok(all.length > 4)
+  for (room of [1, 4, 2]) {
+    g.resize()
+    const [lines, more] = h.told.last("showNews") as { says: string }[][]
+    assert.equal(lines?.length, room)
+    assert.deepEqual([...(lines ?? []), ...(more ?? [])].map((n) => n.says).sort(), all)
+  }
+})
+
+test("the farewell is never shut: play stops with it up, and it must still be read out", () => {
+  const { h, g } = clearedAndFallen(false)
+  g.timeUp()
+  assert.deepEqual(h.told.last("setOverReady"), [true])
+})
+
+test("the second tap of a double tap on a page's Back starts nothing, on the title or behind the end card", () => {
+  const h = headless({ seed: 4, offers: true })
+  const g = inside(h)
+  g.ui.onShelf(true)
+  g.ui.onShelf(false)
+  g.wallT += 0.12
+  g.ui.onStart()
+  assert.equal(g.mode, "title")
+  g.wallT += 0.5
+  g.ui.onStart()
+  assert.equal(g.mode, "play")
+  g.invuln = 0; g.hurt(1e6); g.step(1 / 60)
+  g.wallT += 5
+  g.ui.onShelf(false)
+  g.wallT += 0.12
+  g.ui.onRestart()
+  g.ui.onRevive()
+  assert.equal(g.mode, "over")
+  assert.equal(g.asking, false)
+})
+
+test("a revive takes back nothing: the count, the level and the lights go on from where they were", async () => {
+  const { h, g } = clearedAndFallen(true)
+  g.kills = 32
+  g.level = 3
+  const lights = g.build.weapons.length
+  g.invuln = 0; g.hurt(1e6); g.step(1 / 60)
+  const stats = h.told.last("showOver")?.[0] as { label: string; value: string }[]
+  assert.equal(stats.find((s) => s.label === "AWAKE")?.value, "32")
+  g.wallT += 1; g.ui.onRevive()
+  await settle()
+  g.endMoment(g.moment.id)
+  g.step(1 / 60)
+  assert.equal(g.mode, "play")
+  assert.ok(g.kills >= 32, `${g.kills} awake`)
+  assert.ok(g.level >= 3 && g.build.weapons.length >= lights)
+})
+
 test("after a revive, the last card tells only what is new since the fallen one", async () => {
   const { h, g } = clearedAndFallen(true)
   const fall = () => { g.invuln = 0; g.hurt(1e6); g.step(1 / 60) }
   const news = () => (h.told.last("showOver")?.[2] as { news: { says: string }[] }).news.map((n) => n.says)
   fall()
   assert.ok(news().includes("KELP WOOD IS OPEN"))
-  g.ui.onRevive()
+  g.wallT += 1; g.ui.onRevive()
   await settle()
   g.endMoment(g.moment.id)
   g.dive.lit["husk"] = 1
@@ -219,6 +321,7 @@ test("opening the shelf while DIVE waits for the save calls the dive off", async
   assert.equal(g.mode, "title")
   assert.deepEqual(h.rounds, [])
   g.ui.onShelf(false)
+  g.wallT += 0.5
   g.ui.onStart()
   assert.equal(g.mode, "play")
 })

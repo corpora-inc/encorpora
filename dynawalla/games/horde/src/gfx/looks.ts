@@ -5,7 +5,8 @@
  */
 export const LOOK = {
   JELLY: 10, DART: 11, PUFFER: 12, SQUID: 13, STAR: 14, SWORD: 15, SHELL: 16, CRAB: 17, EEL: 18, RAY: 19,
-  URCHIN: 20, OCTO: 21, ANGLER: 22, SHRIMP: 23, TURTLE: 24, SEAHORSE: 25, NARWHAL: 26, LANTERN: 27, CROWN: 28, CHEST: 29, ROLY: 30, BALL: 31, WINGS: 32, LOP: 33, CALF: 34, PENGUIN: 35, SEAL: 36,
+  URCHIN: 20, OCTO: 21, ANGLER: 22, SHRIMP: 23, TURTLE: 24, SEAHORSE: 25, NARWHAL: 26, LANTERN: 27, CROWN: 28, CHEST: 29, ROLY: 30, BALL: 31, WINGS: 32, LOP: 33, CALF: 34, PENGUIN: 35, SEAL: 36, INK: 37,
+  BOW: 38, PARTY: 39, TOPPER: 40, FLOWER: 41, PROPELLER: 42, PIRATE: 43, WIZARD: 44, HALO: 45,
 } as const
 
 export type Look = {
@@ -54,6 +55,21 @@ export const LOOKS: Readonly<Record<string, Look>> = {
   curl: look(LOOK.SEAHORSE, "side"),
   pip: look(LOOK.PENGUIN, "side"),
   mam: look(LOOK.SEAL, "side"),
+  bow: look(LOOK.BOW, "up"), party: look(LOOK.PARTY, "up"), topper: look(LOOK.TOPPER, "up"), flower: look(LOOK.FLOWER, "up"), propeller: look(LOOK.PROPELLER, "up"),
+  pirate: look(LOOK.PIRATE, "up"), wizard: look(LOOK.WIZARD, "up"), halo: look(LOOK.HALO, "up"), crown: look(LOOK.CROWN, "up"),
+  "starfish-hat": look(LOOK.STAR, "up"), "crab-hat": look(LOOK.CRAB, "up"), "whorl-hat": look(LOOK.SHELL, "up"), "jelly-hat": look(LOOK.JELLY, "up"), "shrimp-hat": look(LOOK.SHRIMP, "up"),
+}
+
+export const HAT_COL: Readonly<Record<string, readonly [number, number, number]>> = {
+  bow: [1.0, 0.42, 0.62], party: [0.36, 0.78, 1.0], topper: [0.26, 0.24, 0.36], flower: [1.0, 0.62, 0.80], propeller: [0.32, 0.62, 1.0],
+  pirate: [0.20, 0.18, 0.28], wizard: [0.46, 0.34, 0.86], halo: [1.0, 0.94, 0.62], crown: [1.0, 0.80, 0.25],
+  "starfish-hat": [1.0, 0.62, 0.36], "crab-hat": [1.0, 0.46, 0.34], "whorl-hat": [0.62, 0.86, 0.80], "jelly-hat": [0.62, 0.82, 1.0], "shrimp-hat": [1.0, 0.70, 0.40],
+}
+
+/** Where a hat sits on each diver who faces right, and how large: in sizes of the diver. */
+export const HEADS: Readonly<Record<string, readonly [number, number, number]>> = {
+  lumi: [0.05, 0.70, 0.40], shelly: [0.62, 0.52, 0.32], nib: [0, 0.86, 0.38], tusk: [0.30, 0.56, 0.36],
+  otto: [0, 0.82, 0.42], curl: [0.18, 0.90, 0.34], pip: [0.40, 0.56, 0.34], mam: [0.42, 0.60, 0.36],
 }
 
 export const DIVER_COL: Readonly<Record<string, readonly [number, number, number]>> = {

@@ -2,7 +2,7 @@
 // guardian does what it is for. Rules first, then the real game.
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { DIVERS, freshDeep, LAMPS, lanternsAt, mercy, mergeDeep, readDeep, recordDive, TRAILS } from "./deep.ts"
+import { type Deep, DIVERS, freshDeep, LAMPS, lanternsAt, mercy, mergeDeep, readDeep, recordDive, TRAILS } from "./deep.ts"
 import { E_INDEX, ENEMIES } from "./enemies.ts"
 import { headless, inside } from "./headless.ts"
 import { freshProgress, mergeProgress, readProgress, recordRun } from "./progress.ts"
@@ -49,14 +49,20 @@ test("clearing what is offered opens every water in turn, and there is always a 
 
 test("a child stuck at one depth is offered another water, then comes back", () => {
   const cleared = [1, 1, 0, 0, 0, 0]
-  const offered = Array.from({ length: 8 }, (_, tries) => nextStage(cleared, tries).water)
+  const offered: number[] = []
+  let stuck: Deep = { ...freshDeep(), cleared }
+  for (let i = 0; i < 8; i++) {
+    const { water, depth } = nextStage(stuck.cleared, stuck.tries)
+    offered.push(water)
+    stuck = recordDive(stuck, { water, depth, seconds: 90, cleared: false, wish: false, lit: {} }).deep
+  }
   assert.equal(offered[0], offered[1])
   assert.notEqual(offered[1], offered[2])
   assert.equal(new Set(offered).size, 2, "both open waters, and only those")
   let d = { ...freshDeep(), cleared }
   for (let i = 0; i < 2; i++) d = recordDive(d, { water: offered[0] as number, depth: 2, seconds: 90, cleared: false, wish: false, lit: {} }).deep as typeof d
-  assert.equal(d.tries, 2)
-  assert.equal(recordDive(d, { water: 0, depth: 2, seconds: 90, cleared: true, wish: false, lit: {} }).deep.tries, 0)
+  assert.equal(d.tries[offered[0] as number], 2)
+  assert.equal(recordDive(d, { water: 0, depth: 2, seconds: 90, cleared: true, wish: false, lit: {} }).deep.tries[0], 0)
 })
 
 test("a save from before the waters loads with every number it had", () => {
@@ -103,23 +109,23 @@ test("a dive's news: who was met, what was cleared, what that opened, each once"
 test("two short dives make the sea gentler, without a word, and one good one puts it back", () => {
   let d = freshDeep()
   const short = { water: 0, depth: 1, seconds: 30, cleared: false, wish: false, lit: {} }
-  assert.deepEqual(mercy(d), { harm: 1, pace: 1 })
+  assert.deepEqual(mercy(d, 0), { harm: 1, pace: 1, guard: 1 })
   d = recordDive(d, short).deep
-  assert.deepEqual(mercy(d), { harm: 1, pace: 1 })
+  assert.deepEqual(mercy(d, 0), { harm: 1, pace: 1, guard: 1 })
   d = recordDive(d, short).deep
-  assert.ok(mercy(d).harm < 1 && mercy(d).pace < 1)
+  assert.ok(mercy(d, 0).harm < 1 && mercy(d, 0).pace < 1)
   for (let i = 0; i < 9; i++) d = recordDive(d, short).deep
-  assert.ok(mercy(d).harm >= 0.45, "gentle, never harmless")
-  assert.deepEqual(mercy(recordDive(d, { ...short, cleared: true }).deep), { harm: 1, pace: 1 })
+  assert.ok(mercy(d, 0).harm >= 0.45, "gentle, never harmless")
+  assert.deepEqual(mercy(recordDive(d, { ...short, cleared: true }).deep, 0), { harm: 1, pace: 1, guard: 1 })
 })
 
 test("a near win never makes the sea harder, and a guardian who wins always makes it gentler", () => {
   const near = { water: 0, depth: 5, seconds: 81, cleared: false, wish: false, lit: {} }
-  const d = { ...freshDeep(), short: 3 }
-  assert.equal(recordDive(d, near).deep.short, 3)
-  assert.equal(recordDive(d, { ...near, lost: true }).deep.short, 4)
-  assert.equal(recordDive(d, { ...near, seconds: 200, lost: true }).deep.short, 4, "a long fight lost is still lost")
-  assert.equal(recordDive(d, { ...near, seconds: 200 }).deep.short, 0)
+  const d = readDeep({ short: 3 })
+  assert.equal(recordDive(d, near).deep.short[0], 3)
+  assert.equal(recordDive(d, { ...near, lost: true }).deep.short[0], 4)
+  assert.equal(recordDive(d, { ...near, seconds: 200, lost: true }).deep.short[0], 4, "a long fight lost is still lost")
+  assert.equal(recordDive(d, { ...near, seconds: 200 }).deep.short[0], 0)
   // In the game: the guardian came, and the child fell.
   const g = inside(headless({ seed: 4 }))
   g.progress = { ...freshProgress(), deep: d }
@@ -129,7 +135,7 @@ test("a near win never makes the sea harder, and a guardian who wins always make
   g.invuln = 0
   g.hurt(1e6)
   g.step(1 / 60)
-  assert.equal(g.progress.deep.short, 4)
+  assert.equal(g.progress.deep.short[0], 4)
 })
 
 test("wishes are never the same kind twice running, and each can be counted to its end", () => {
@@ -213,7 +219,7 @@ for (const [i, w] of WATERS.entries()) {
     if (g.E.pool.alive[guard] === 1) g.slay(guard)
     assert.equal(g.dive.cleared, true)
     g.hurt(1e9)
-    g.ui.onRestart()
+    g.wallT += 1; g.ui.onRestart()
     assert.equal(g.progress.deep.cleared[i], 1)
   })
 }
@@ -361,6 +367,7 @@ function as(id: string) {
 test("bump PIP and he slides clear, untouched on the way; then he must rest; LUMI does not slide", () => {
   const bump = (id: string) => {
     const g = as(id)
+    g.dive.tides.update = () => [] // no current: only the slide moves him
     g.build.stats.hp = g.build.stats.maxHp = 1000
     for (let k = 0; k < 6; k++) g.spawnAt(g.px + 24, g.py + k * 4 - 10, 0, 0)
     const from = g.px
@@ -401,6 +408,10 @@ test("MAM's little one wakes what comes near her, by itself, and keeps up", () =
 
 test("what is collected keeps coming a long way out", () => {
   assert.ok((DIVERS.at(-1)?.at ?? 0) >= 20)
+  // Every trail a child of the first game could earn still comes, and no later.
+  const once = { bubbles: 0, mint: 1, coral: 4, lemon: 9, violet: 16, rose: 25, ember: 36, frost: 50, moss: 66, ruby: 84, pearl: 104, rainbow: 126 }
+  for (const [id, at] of Object.entries(once)) assert.ok((TRAILS.find((t) => t.id === id)?.at ?? 999) <= at, id)
+  assert.deepEqual(TRAILS.map((t) => t.at), TRAILS.map((t) => t.at).sort((a, b) => a - b))
   assert.ok((TRAILS.at(-1)?.at ?? 0) >= 70)
   for (const k of KINDS) {
     assert.equal(lanternsAt(k.key).length, LAMPS)

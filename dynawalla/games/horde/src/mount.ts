@@ -19,7 +19,7 @@ function ensureStyles(): void {
   document.head.appendChild(styleTag)
 }
 
-export function mountWith(el: HTMLElement, host: Host, shell: Shell, play: PlayHost | null): { unmount(): void } {
+export function mountWith(el: HTMLElement, host: Host, shell: Shell, play: PlayHost | null): { game(): Game | null; unmount(): void } {
   ensureStyles()
   mounts++
   const root = document.createElement("div")
@@ -43,6 +43,8 @@ export function mountWith(el: HTMLElement, host: Host, shell: Shell, play: PlayH
   }
 
   return {
+    /** For the tools that look at every screen; play never asks for it. */
+    game: () => game,
     unmount() {
       game?.destroy()
       game = null

@@ -22,7 +22,14 @@ export const ARCADE_CHROME_TOP = 14
 
 const same = (a: Insets, b: Insets) => a.top === b.top && a.right === b.right && a.bottom === b.bottom && a.left === b.left
 
-export function mountInArcade(el: HTMLElement, host: Host, play: PlayHost): { unmount(): void } {
+export type Mounted = {
+  unmount(): void
+  /** For the tools that look at every screen: the game itself, and other insets to lay it out in. */
+  game(): object | null
+  place(insets: Insets): void
+}
+
+export function mountInArcade(el: HTMLElement, host: Host, play: PlayHost): Mounted {
   let insets = play.settings.insets
   const watchers = new Set<(insets: Insets) => void>()
   // Registered before the game's own listener, so the game reads the new
@@ -48,6 +55,12 @@ export function mountInArcade(el: HTMLElement, host: Host, play: PlayHost): { un
   }
   const handle = mountWith(el, host, shell, play)
   return {
+    game: handle.game,
+    place(next) {
+      insets = next
+      for (const fn of [...watchers]) fn(insets)
+      window.dispatchEvent(new Event("resize"))
+    },
     unmount() {
       off()
       handle.unmount()
