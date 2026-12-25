@@ -87,16 +87,16 @@ type Said = Names<typeof SCORE>
 export type Band = Pick<Music<Said["state"], Said["cue"], Said["sound"]>, "to" | "set" | "cue" | "sound">
 
 /** Each place has a music of its own, and so has tonight's garden. `octave`: how many steps its scale has. */
-export const PLACE_STATES: Readonly<Record<Look | "night", { readonly state: Said["state"]; readonly octave: number }>> = {
-  meadow: { state: "dusk", octave: 8 },
-  falls: { state: "falls", octave: 5 },
-  peaks: { state: "peaks", octave: 5 },
-  moor: { state: "moor", octave: 7 },
-  dell: { state: "dell", octave: 5 },
-  canyon: { state: "canyon", octave: 7 },
-  frost: { state: "frost", octave: 5 },
-  comet: { state: "comet", octave: 7 },
-  night: { state: "night", octave: 5 },
+export const PLACE_STATES: Readonly<Record<Look | "night", { readonly state: Said["state"]; readonly octave: number; readonly arrive: Said["cue"]; readonly lantern: Said["state"] }>> = {
+  meadow: { state: "dusk", octave: 8, arrive: "arrive", lantern: "lantern" },
+  falls: { state: "falls", octave: 5, arrive: "fallsArrive", lantern: "fallsLantern" },
+  peaks: { state: "peaks", octave: 5, arrive: "peaksArrive", lantern: "peaksLantern" },
+  moor: { state: "moor", octave: 7, arrive: "moorArrive", lantern: "moorLantern" },
+  dell: { state: "dell", octave: 5, arrive: "dellArrive", lantern: "dellLantern" },
+  canyon: { state: "canyon", octave: 7, arrive: "canyonArrive", lantern: "canyonLantern" },
+  frost: { state: "frost", octave: 5, arrive: "frostArrive", lantern: "frostLantern" },
+  comet: { state: "comet", octave: 7, arrive: "cometArrive", lantern: "cometLantern" },
+  night: { state: "night", octave: 5, arrive: "nightArrive", lantern: "nightLantern" },
 }
 
 /** Between the notes of a flight played back at the lantern: a third of a beat. */
@@ -134,11 +134,18 @@ export class Player implements StageListener {
         return
       case "results":
       case "end":
+        // The flight's tune is still coming back: the music stays in its scale until the last of it.
+        if (this.at === this.here.lantern) {
+          this.later(() => {
+            if (!this.over() && this.at === this.here.lantern) this.go("results")
+          }, (ECHOES + 2) * ECHO_MS)
+          return
+        }
         this.go("results")
         return
       case "lantern":
         // The cue of the arrival leads there by itself.
-        this.at = "lantern"
+        this.at = this.here.lantern
         return
       default:
         this.here = PLACE_STATES[where.night ? "night" : where.look]
@@ -196,7 +203,7 @@ export class Player implements StageListener {
         band.sound("pad", { degree: this.turn("pad", 2) })
         return
       case "arrive":
-        band.cue("arrive")
+        band.cue(this.here.arrive)
         action.steps.slice(-ECHOES).forEach((degree, i) => {
           this.later(() => {
             if (!this.over()) band.sound("echo", { degree: this.fit(degree) })

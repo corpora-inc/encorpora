@@ -26,7 +26,7 @@ const BETWEEN_S = 8
 const LIMIT_S = 200
 
 /** How often each sees a moon drop ahead and flies for it. */
-const EYE: Readonly<Record<Child, number>> = { steady: 0.95, learner: 0.8, young: 0.4 }
+const EYE: Readonly<Record<Child, number>> = { steady: 0.95, learner: 0.7, young: 0.4 }
 
 export type Visit = { readonly session: number; readonly played: readonly string[] }
 

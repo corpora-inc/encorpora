@@ -1507,7 +1507,13 @@ button:disabled {
   gap: 5px;
 }
 .hud-berries.bump {
-  animation: pop 260ms ease-out;
+  animation: bump 260ms ease-out;
+}
+/* Up and back: a number that is being read is never drawn small. */
+@keyframes bump {
+  35% {
+    transform: scale(1.2);
+  }
 }
 .hud-num {
   font-variant-numeric: tabular-nums;

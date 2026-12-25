@@ -11,6 +11,8 @@ export class Hud {
   private readonly moons: HTMLElement[]
   private readonly moonRow: HTMLElement
   private readonly berries: HTMLElement
+  /** When the count last bumped, in milliseconds. */
+  private bumped = -1000
   private readonly berryText: HTMLElement
   private readonly far: HTMLElement
   private readonly farText: HTMLElement
@@ -80,9 +82,13 @@ export class Hud {
     if (berries !== this.shownBerries) {
       this.shownBerries = berries
       this.berryText.textContent = String(berries)
-      this.berries.classList.remove("bump")
-      void this.berries.offsetWidth
-      if (berries > 0) this.berries.classList.add("bump")
+      // In a rain of berries the last bump is let finish: begun again with each, the count would stay small.
+      if (now - this.bumped > 280) {
+        this.bumped = now
+        this.berries.classList.remove("bump")
+        void this.berries.offsetWidth
+        if (berries > 0) this.berries.classList.add("bump")
+      }
     }
     if (metres !== this.shownFar) {
       this.shownFar = metres
