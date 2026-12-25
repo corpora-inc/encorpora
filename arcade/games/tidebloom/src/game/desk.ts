@@ -80,8 +80,6 @@ export class Desk {
   private earlier: number | null = null
   /** This pool was put away before and carried on. */
   private carried = false
-  /** This pool's free undo has been used. */
-  private undone = false
   private readonly seed: () => number
 
   constructor(seam: Seam, seed: () => number = () => (Date.now() % 1_000_000) + 1) {
@@ -98,7 +96,6 @@ export class Desk {
     this.seam.dropOffer()
     this.current = current
     this.game = game
-    this.undone = false
     this.win = null
     this.summary = null
     this.shown = null
@@ -308,14 +305,14 @@ export class Desk {
   }
   /** The first in a pool costs nothing: a slip of the finger is no reason to pay. */
   get undoFree(): boolean {
-    return !this.undone
+    return this.game?.undone === false
   }
 
   /** The last move back, for a pearl after the first, and with it what the move had brought. */
   undo(): boolean {
     const { game } = this
     if (!game || !this.canUndo || (!this.undoFree && !this.seam.spendPearl())) return false
-    this.undone = true
+    game.undone = true
     const friends = [...game.friends]
     const pearls = game.pearls
     game.undo()

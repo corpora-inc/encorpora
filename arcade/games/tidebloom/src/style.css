@@ -1492,6 +1492,25 @@ button:disabled {
   transform-origin: 50% 50%;
   transform: translateY(13px) rotate(90deg) scale(0.8);
 }
+/* A narrow phone: the shells draw in, so that they stand clear of the menu and the pearls. */
+.hud.tall .moves:has(.moves-shells:not([hidden])) {
+  flex: none;
+}
+@media (max-width: 359px) {
+  .hud.tall .moves:has(.moves-shells:not([hidden])) {
+    padding: 4px 6px 5px;
+  }
+  .hud.tall .line-shell {
+    width: 20px;
+  }
+  .hud.tall .line-pic {
+    transform-origin: 60% 95%;
+  }
+  .hud.tall .line-pic > * {
+    width: 19px !important;
+    height: 19px !important;
+  }
+}
 .moves.low .moves-num {
   color: #ffc39a;
 }
