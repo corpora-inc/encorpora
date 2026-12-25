@@ -89,7 +89,7 @@ test("what scrolls is as wide as the screen, and its words stand in one column w
     for (const width of [390, 1032, 1280, 1376]) {
       const p = await desk.newPage({ viewport: { width, height: 800 } });
       await p.goto(`${served.url}/composer.html`);
-      await p.addStyleTag({ content: "::-webkit-scrollbar { width: 15px }" });
+      await p.addStyleTag({ content: "* { scrollbar-width: auto; scrollbar-color: auto } ::-webkit-scrollbar { width: 15px }" });
       await p.locator(`${TALK} .msg`).first().waitFor();
       await p.evaluate(() => window.dispatchEvent(new Event("resize")));
       await p.waitForTimeout(200);

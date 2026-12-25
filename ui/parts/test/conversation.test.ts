@@ -170,7 +170,7 @@ test("a question put while the last answer is still being written is drawn up to
   }, "?page", true);
 });
 
-test("a keyboard that shortens the layout takes the source away and leaves the field; a source opened in a low window begins at its top", async () => {
+test("a keyboard that shortens the layout takes the source away and leaves the field; a source opened on a phone held sideways begins at its top", async () => {
   await onPage([1024, 768], async (p) => {
     await ask(p, "How many bones are there?");
     await done(p);
@@ -184,7 +184,7 @@ test("a keyboard that shortens the layout takes the source away and leaves the f
   await onPage([568, 320], async (p) => {
     await ask(p, "A long one");
     await done(p);
-    const cite = p.locator(".cite").last(), box = p.locator("[data-ui~=conversation]");
+    const cite = p.locator(".cite").last(), box = p.locator("[data-ui~=talk]");
     await cite.click();
     assert.ok(((await p.locator("[data-ui~=talk-aside] mark").boundingBox())?.y ?? -1) > 0);
     const back = p.locator("[data-ui~=talk-leave]");
