@@ -66,15 +66,22 @@ test("a ten is one block, as high as its ten jellies, and gold when there is gol
 function painted(stack: readonly number[], w: number, tall: Tall): number {
   let top = 0
   let path = 0
-  const g = new Proxy({ lineWidth: 1 } as Record<string, unknown>, {
-    get: (t, name) =>
-      name in t ? t[name as string]
-      : name === "beginPath" ? () => void (path = 0)
-      : name === "moveTo" || name === "lineTo" ? (_x: number, y: number) => void (path = Math.min(path, y))
-      : name === "quadraticCurveTo" ? (_a: number, _b: number, _x: number, y: number) => void (path = Math.min(path, y))
-      : name === "stroke" ? () => void (top = Math.min(top, path - (t["lineWidth"] as number) / 2))
-      : () => {},
-  }) as unknown as CanvasRenderingContext2D
+  const to = (y: number) => {
+    path = Math.min(path, y)
+  }
+  const pen: Record<string, unknown> = {
+    lineWidth: 1,
+    beginPath: () => {
+      path = 0
+    },
+    moveTo: (_x: number, y: number) => to(y),
+    lineTo: (_x: number, y: number) => to(y),
+    quadraticCurveTo: (_a: number, _b: number, _x: number, y: number) => to(y),
+    stroke: () => {
+      top = Math.min(top, path - (pen["lineWidth"] as number) / 2)
+    },
+  }
+  const g = new Proxy(pen, { get: (t, name) => t[name as string] ?? (() => {}) }) as unknown as CanvasRenderingContext2D
   drawTower(g, stack, 0, 0, w, tall)
   return -top
 }
