@@ -425,6 +425,12 @@ export function goalsOf(data: LevelDef, board: ReturnType<typeof parsePool>): Go
   })
 }
 
+/** The sea's hand comes when one shell is all that is left to win; the pieces that can finish a few moves sooner, but never while three shells, or the hint's own way through, still can be had. */
+function reliefFor(budget: number, hint: number): { relief: number; finishers: number } {
+  const relief = Math.max(twoLine(budget), hint) + 1
+  return { relief, finishers: Math.max(budget + 1, hint, relief - 6) }
+}
+
 /** A fresh setup of a level. `budget` overrides the level's (the solver runs without one). */
 export function levelSetup(level: LevelRef, budget: number | null = level.budget): Setup {
   const board = parsePool(level.data.art, level.data.who ?? [])
@@ -433,7 +439,7 @@ export function levelSetup(level: LevelRef, budget: number | null = level.budget
     board,
     goals: goalsOf(level.data, board),
     budget,
-    ...(budget === null || level.hint === null ? {} : { relief: Math.max(twoLine(budget), level.hint) + 1 }),
+    ...(budget === null || level.hint === null ? {} : reliefFor(budget, level.hint)),
     pool: POOLS[level.data.pool],
     seed: level.data.seed,
     script: (level.data.script ?? []).map((deal) => deal.map((name) => shapeByName(name).id)),

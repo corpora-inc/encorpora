@@ -79,17 +79,20 @@ const five = (look: Look, state: string) => {
   return c.advance(300).filter((e): e is Note => "voice" in e)
 }
 
-test("every place has its own music, with room and without: its tune, its voice, and what goes under them", () => {
+test("every place has its own music, with room, without, and in the hush before a problem: its tune, its voice, and what goes under them", () => {
   assert.deepEqual([...LOOKS].sort(), WORLDS.map((w) => w.look).sort())
-  for (const state of ["play", "rising"]) {
+  for (const state of ["play", "rising", "problem"]) {
     const shares = LOOKS.map((look) => {
       const notes = five(look, state)
-      const tune = notes.filter((n) => n.layer.startsWith("tune"))
-      assert.ok(tune.length >= 30, `${look}, ${state}: the tune plays (${tune.length} notes)`)
-      assert.equal(new Set(tune.map((n) => n.layer)).size, 1, `${look}, ${state}: one tune, its own`)
-      // No hole: something struck or sung at least every six seconds.
-      const at = notes.filter((n) => n.freq !== null).map((n) => n.time).sort((a, b) => a - b)
-      for (let i = 1; i < at.length; i++) assert.ok((at[i] as number) - (at[i - 1] as number) < 6, `${look}, ${state}: silent at ${at[i - 1]}`)
+      // In the hush there is no tune, only a few far notes.
+      if (state !== "problem") {
+        const tune = notes.filter((n) => n.layer.startsWith("tune"))
+        assert.ok(tune.length >= 30, `${look}, ${state}: the tune plays (${tune.length} notes)`)
+        assert.equal(new Set(tune.map((n) => n.layer)).size, 1, `${look}, ${state}: one tune, its own`)
+        // No hole: something struck or sung at least every six seconds.
+        const at = notes.filter((n) => n.freq !== null).map((n) => n.time).sort((a, b) => a - b)
+        for (let i = 1; i < at.length; i++) assert.ok((at[i] as number) - (at[i - 1] as number) < 6, `${look}, ${state}: silent at ${at[i - 1]}`)
+      }
       // How much each voice has in each octave: 0 apart is the same, 2 shares nothing.
       const share = new Map<string, number>()
       const pitched = notes.filter((n) => n.freq !== null)

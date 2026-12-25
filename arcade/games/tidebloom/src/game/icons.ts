@@ -153,17 +153,26 @@ export function paintIcon(g: Ctx, name: IconName, s: number, species?: Species):
     case "kelp":
       drawKelp(g, 0, 0, s, 0)
       break
-    case "score":
-      g.fillStyle = "#ffe27a"
+    case "score": {
+      // Points: a drop of the splash. Stars are the sea stars'.
+      const drop = g.createLinearGradient(0, s * 0.1, 0, s * 0.9)
+      drop.addColorStop(0, "#c9f7ff")
+      drop.addColorStop(1, "#38b6e6")
+      g.fillStyle = drop
+      g.strokeStyle = "#ffffff"
+      g.lineWidth = s * 0.05
       g.beginPath()
-      for (let k = 0; k < 10; k++) {
-        const a = -Math.PI / 2 + (k * Math.PI) / 5
-        const r = k % 2 ? s * 0.2 : s * 0.44
-        if (k === 0) g.moveTo(s / 2 + Math.cos(a) * r, s / 2 + Math.sin(a) * r)
-        else g.lineTo(s / 2 + Math.cos(a) * r, s / 2 + Math.sin(a) * r)
-      }
-      g.closePath()
+      g.moveTo(s * 0.5, s * 0.08)
+      g.bezierCurveTo(s * 0.62, s * 0.32, s * 0.8, s * 0.46, s * 0.8, s * 0.63)
+      g.arc(s * 0.5, s * 0.63, s * 0.3, 0, Math.PI)
+      g.bezierCurveTo(s * 0.2, s * 0.46, s * 0.38, s * 0.32, s * 0.5, s * 0.08)
       g.fill()
+      g.stroke()
+      g.fillStyle = "rgba(255, 255, 255, 0.85)"
+      g.beginPath()
+      g.ellipse(s * 0.39, s * 0.62, s * 0.05, s * 0.11, 0.3, 0, Math.PI * 2)
+      g.fill()
+    }
       break
     case "lines":
       g.save()

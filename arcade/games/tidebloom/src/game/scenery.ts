@@ -514,3 +514,37 @@ export function drawKelp(g: Ctx, x: number, y: number, c: number, sway: number):
   g.bezierCurveTo(x + c * 0.45, y + c * 0.3, x + c * 0.6, y + c * 0.7, x + c * 0.82, y + c * 0.45)
   g.stroke()
 }
+
+/** Kelp about to root: a pale shoot with two round leaves in a ring of sand. Nothing like the kelp it may become, for its cell is free. `bow`: a piece held over its water. */
+export function drawSprout(g: Ctx, x: number, y: number, c: number, sway: number, bow = false): void {
+  const cx = x + c / 2
+  const base = y + c * 0.8
+  g.strokeStyle = "rgba(255, 255, 255, 0.85)"
+  g.lineWidth = Math.max(1, c * 0.035)
+  g.setLineDash([c * 0.09, c * 0.07])
+  g.beginPath()
+  g.ellipse(cx, base, c * 0.3, c * 0.11, 0, 0, Math.PI * 2)
+  g.stroke()
+  g.setLineDash([])
+  const tall = c * (bow ? 0.16 : 0.34)
+  const tx = cx + c * (sway + (bow ? 0.14 : 0))
+  const ty = base - tall
+  g.lineCap = "round"
+  for (const [color, width] of [["#2c6b3a", 0.13], ["#c9f29b", 0.07]] as const) {
+    g.strokeStyle = color
+    g.lineWidth = c * width
+    g.beginPath()
+    g.moveTo(cx, base)
+    g.quadraticCurveTo(cx, base - tall * 0.6, tx, ty)
+    g.stroke()
+  }
+  for (const side of [-1, 1]) {
+    g.fillStyle = "#dcf9ae"
+    g.strokeStyle = "#2c6b3a"
+    g.lineWidth = Math.max(1, c * 0.04)
+    g.beginPath()
+    g.ellipse(tx + side * c * 0.12, ty - c * 0.03, c * 0.13, c * 0.08, side * -0.5, 0, Math.PI * 2)
+    g.fill()
+    g.stroke()
+  }
+}

@@ -17,8 +17,8 @@ import { parsePool } from "../core/pool.ts"
 import { carefulMove, carelessMove, middleMove } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
 import { POOLS, shapeByName } from "../core/shapes.ts"
-import { TREASURES, treasuresAt } from "../core/treasures.ts"
-import { endlessOpen, friendsFound, friendsFreed, glowsFound, levelOpen, levelWaiting, nextPool, OPEN_AFTER, today, totalShells } from "../save.ts"
+import { type Treasure, TREASURES } from "../core/treasures.ts"
+import { endlessOpen, friendsFound, glowsFound, levelOpen, levelWaiting, nextPool, OPEN_AFTER, today, totalShells, treasuresOf } from "../save.ts"
 import { type Earn, type Item, nearness, type Shelf } from "../wardrobe.ts"
 import { drawCreature } from "./creatures-art.ts"
 import { coveScene } from "./cove.ts"
@@ -300,6 +300,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       view.goalMet(goalText(goal))
       sound.good("goal")
     }
+    const find = desk.find()
+    if (find && r.over === null) showFind(find)
     refreshHud(0)
   }
 
@@ -659,7 +661,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     hud.hide()
     const { save } = seam
     const glows = glowsFound(save)
-    const found = treasuresAt(friendsFreed(save)).length
+    const found = treasuresOf(save).length
     const count = (name: "friend" | "glow" | "chest", label: string, text: string) =>
       h("div", { class: "badge", label }, name === "chest" ? icon(22, (g, s) => drawTreasure(g, "castle", s / 2, s * 0.94, s * 0.42)) : icon(22, (g, s) => drawCreature(g, (name === "glow" ? friendOf(GLOW + 1) : SPECIES[5]) as Species, s / 2, s / 2, s * (name === "glow" ? 0.3 : 0.42), "happy")), h("span", { text }))
     showDemo("shallows")
@@ -1241,6 +1243,13 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     toastTimer = window.setTimeout(() => toast.classList.remove("on"), ms)
   }
 
+  /** The tide left something in the cove, in a visit that had brought nothing new: its picture and its name. */
+  const showFind = (t: Treasure) => {
+    say(`In your cove: ${t.name}`, 4000)
+    toast.prepend(icon(40, (g, s) => drawTreasure(g, t.key, s / 2, s * 0.94, s * 0.44, 0.6), "treasure-art"))
+    sound.good("treasure")
+  }
+
   // ─── Input ─────────────────────────────────────────────────────────────────
 
   // On the title, the whole pool is a Play button.
@@ -1335,6 +1344,11 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       g.over = "won"
       desk.settle({ outcome: g.board.sweep(new Uint16Array(g.board.h)), tide: [] })
       table()
+    } else if (what === "find") {
+      desk.startLevel(LEVELS[4] as LevelRef, true)
+      table()
+      // The longest name there is.
+      showFind(TREASURES.reduce((a, b) => (b.name.length > a.name.length ? b : a)))
     } else if (what === "star") {
       // Half a sea star, and the piece in the tray that makes the other half.
       const g = run()

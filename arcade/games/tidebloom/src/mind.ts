@@ -34,6 +34,7 @@ const tricks = {
   "column by column": first((m) => m[0] * 1000 + m[1] * 20 + m[2]),
   "from the last place": first((m) => m[0] * 1000 - m[2] * 20 - m[1]),
   "out from the corner": first((m) => m[0] * 1000 + (m[1] + m[2]) * 20 + m[1]),
+  "rows and columns in turn": first((m) => m[0] * 1000 + ((hand?.moves ?? 0) % 2 ? m[1] * 20 + m[2] : m[2] * 20 + m[1])),
   "biggest, first gap": first((m) => cells(m) * -1000 + m[2] * 20 + m[1]),
   "biggest, by columns": first((m) => cells(m) * -1000 + m[1] * 20 + m[2]),
   "biggest, last gap": first((m) => cells(m) * -1000 - m[2] * 20 - m[1]),

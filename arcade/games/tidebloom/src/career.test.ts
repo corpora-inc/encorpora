@@ -55,3 +55,12 @@ for (const child of ["careful", "middle", "careless", "young"] as const) {
     for (const v of all) met(v.went, 60)
   })
 }
+
+for (const child of ["young", "careless", "middle", "careful"] as const) {
+  test(`each of the first ten visits brings a ${child} child something new, whatever the luck`, async () => {
+    for (const luck of child === "careful" ? [41] : Array.from({ length: 12 }, (_, i) => 201 + i)) {
+      const { career, went } = await simulateChild(child, 10, luck)
+      for (const s of career.sessions) assert.ok(s.new.length > 0, `luck ${luck}, visit ${s.n}: only ${went[s.n - 1]?.join(", ")}`)
+    }
+  })
+}

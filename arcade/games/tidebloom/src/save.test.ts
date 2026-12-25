@@ -6,7 +6,8 @@ import { test } from "node:test"
 import { GLOW, SPECIES } from "./core/creatures.ts"
 import { Game } from "./core/game.ts"
 import { LEVELS, type LevelRef, levelSetup } from "./core/levels.ts"
-import { addFriend, copySave, dayBefore, emptySave, endlessOpen, friendsFound, GOAL_WAITS, glowsFound, levelOpen, meetGoal, mergeSaves, nextPool, nextUp, readSave, recordDaily, recordWin, START_PEARLS, today, totalShells, TOUR, turnGoals } from "./save.ts"
+import { TREASURES } from "./core/treasures.ts"
+import { addFriend, copySave, dayBefore, emptySave, endlessOpen, friendsFound, GOAL_WAITS, glowsFound, levelOpen, meetGoal, mergeSaves, nextPool, nextUp, readSave, recordDaily, recordWin, START_PEARLS, today, totalShells, TOUR, treasuresOf, turnGoals } from "./save.ts"
 
 test("anything unreadable reads as a fresh save, never a throw", () => {
   for (const junk of [null, undefined, 3, "x", [], [1, 2], { lv: 5 }, { lv: { 0: "x" } }, { cove: "no" }, { resume: { mode: "warp" } }]) {
@@ -241,4 +242,22 @@ test("two saves meet: every level part way on either waits, and one finished her
   mine.aside = [at(4)]
   assert.deepEqual(levels(mergeSaves(mine, theirs, base)), [4, 5, 6], "3 was finished here")
   assert.deepEqual(levels(mergeSaves(emptySave(), theirs, emptySave())), [3, 4, 5])
+})
+
+test("treasures on two devices: the same one given twice is one, none is taken back, and one that both bring is told", () => {
+  const base = emptySave()
+  const [a, b] = [copySave(base), copySave(base)]
+  a.washed = b.washed = 1
+  assert.deepEqual(treasuresOf(mergeSaves(a, b, base)).map((t) => t.key), ["castle"])
+  // Ten friends bring the castle; there the tide gave the mirror after it; here a friend is put back.
+  const ten = copySave(base)
+  ten.cove[0] = TREASURES[0]?.at ?? 0
+  const [here, there] = [copySave(ten), copySave(ten)]
+  there.washed = 1
+  here.cove[0] = (here.cove[0] as number) - 1
+  assert.equal(treasuresOf(mergeSaves(here, there, ten)).length, 2)
+  // Friends on one, the tide on the other: two in all, and the second is still news.
+  const both = mergeSaves(ten, a, base)
+  assert.equal(treasuresOf(both).length, 2)
+  assert.deepEqual(both.untold, [`treasure:${TREASURES[1]?.key}`])
 })

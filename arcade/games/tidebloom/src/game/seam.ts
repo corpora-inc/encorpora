@@ -19,8 +19,8 @@ import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import { GOAL_PEARLS } from "../core/goals.ts"
 import type { LevelRef } from "../core/levels.ts"
 import type { Mode } from "../core/game.ts"
-import { type Treasure, treasuresAt } from "../core/treasures.ts"
-import { addFriend, ASIDE_MOST, copySave, dropFriend, emptySave, friendsFreed, meetGoal, mergeSaves, readSave, recordDaily, recordWin, type Resume, type SaveData, turnGoals } from "../save.ts"
+import type { Treasure } from "../core/treasures.ts"
+import { addFriend, ASIDE_MOST, copySave, dropFriend, emptySave, meetGoal, mergeSaves, readSave, recordDaily, recordWin, type Resume, type SaveData, turnGoals, treasuresOf, WASHED_EARLY, WASHED_MOST } from "../save.ts"
 import { findItem, has, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -222,12 +222,21 @@ export class Seam {
 
   /** Friends freed join the cove at once, and pearls picked up are kept, whatever ends the puzzle. The treasures that brings to the cove. */
   bank(friends: readonly number[], pearls: number): Treasure[] {
-    const had = treasuresAt(friendsFreed(this.save)).length
+    const had = treasuresOf(this.save).length
     for (const f of friends) addFriend(this.save, f)
     this.visit.friends += friends.length
     if (pearls > 0) this.save.pearls = Math.min(9999, this.save.pearls + pearls)
     if (friends.length > 0 || pearls > 0) void this.store()
-    return treasuresAt(friendsFreed(this.save)).slice(had)
+    return treasuresOf(this.save).slice(had)
+  }
+
+  /** The tide leaves the next treasure in the cove, before its time. Null when all it may leave have come. */
+  leaveTreasure(): Treasure | null {
+    const had = treasuresOf(this.save).length
+    if (this.save.washed >= WASHED_MOST || had - this.save.washed >= WASHED_EARLY) return null
+    this.save.washed += 1
+    void this.store()
+    return treasuresOf(this.save)[had] ?? null
   }
 
   /** What a move brought, given back when the move is undone. */

@@ -24,9 +24,10 @@ finish a star, the star and its water show.
 
 And in endless **kelp sprouts in quiet water**: with each new hand, three small
 sprouts stand in any quarter of the pool where nothing was put down since the
-last one. One piece anywhere in that quarter sends them away, for ten points
-each; a piece held over it makes them bow. Left alone for another hand (the first
-of a run for two), they take root in the very cells where they stood. So filling
+last one: pale shoots in a ring of sand, for their cells are free. One piece
+anywhere in that quarter sends them away, for ten points each; a piece held over
+it makes them bow. Left alone for another hand (the first of a run for two), they
+take root in the very cells where they stood. So filling
 one corner over and over closes the rest of the pool. The star and the kelp are
 what make looking about pay (`src/thinking.test.ts`). A line in endless is worth 5, and a piece 1
 whatever its size, so that a score is worth what it was before there were
@@ -37,7 +38,10 @@ stars.
   moves), one for finishing at all. Each tide the pool needed costs a shell,
   never below one. A pool gone on so long that one shell is all it can bring
   gets a hand from the sea every five moves, at no cost, but not while it asks
-  for lines or points. So a young child finishes every level with a shell and an
+  for lines or points. A few moves before the first, and from then on, each new
+  hand brings a piece that can finish something where there is one, and the tide
+  waits a move if a piece in the hand could win: so the last splash is more often
+  the child's. So a young child finishes every level with a shell and an
   older one chases three; the bar shows the moves left before the next
   shell slips.
 - **Levels**: 80 in ten places of eight. The first four are drawn by hand;
@@ -95,7 +99,9 @@ stars.
   freed, one true thing about it, and its shimmering form once found. A friend
   not found yet is a pale shape. Twenty **treasures** (a sand castle, a ship's
   wheel, a little lighthouse) wash in by friends freed, all told
-  (`src/core/treasures.ts`), so they come to every child; the next one
+  (`src/core/treasures.ts`), so they come to every child; and in a visit that has
+  brought nothing else new after fourteen pieces the tide leaves the next one:
+  three at most, while a child's cove is young (`find` in `desk.ts`). The next one
   shows faintly where it will stand. In play, a friend
   from the cove swims past the pool now and then.
 - **Wardrobe**: piece looks (sea glass, candy, moonstone, ember, aurora,
@@ -216,7 +222,7 @@ first ten have no thought in them:
 `npm run career` plays a hundred visits of forty pieces each, the save stored
 and loaded between them, with no points and no problems, by a child who taps
 only Play and Next. `career.test.ts` holds that each of the first ten visits
-brings something new, that no more than five in a row bring nothing before the
+brings something new (for four children, twelve of each but the careful one, and visits half as long), that no more than five in a row bring nothing before the
 fiftieth, that every visit begins with a level, and that the turns elsewhere
 cost no more than a tenth of the pools won by visits 10 and 60 when Play never
 left the levels. How many new things so far, and the last
@@ -225,12 +231,12 @@ few of them:
 | Session | Careless | Middle | Careful |
 |---:|---|---|---|
 | 1 | 17: pool First Splash, pool Two Sleepers, pool Up and Down | 19: pool First Splash, pool Two Sleepers, pool Up and Down | 23: pool Up and Down, pool A Full Tray, pool Double Splash |
-| 5 | 35: friend Sea slug, pool Ring Pool, pool Coral Steps | 41: friend Urchin, pool Garden Gate, pool Twin Pools | 45: pool Twin Pools, pool Swell Garden, pool Coral Crown |
-| 10 | 58: pool Under the Crust, pool Barnacle Wall, pool Busy Bay | 64: place Moonlit Kelp, pool Bay Party, pool Kelp Knots | 69: pool Puffer Pals, pool Kelp Maze, pool Moon Pool |
-| 20 | 82: pool Wide Water, pool Orange Ripples, pool Sandbar | 92: pool Broken Mast, pool Rusty Hold, pool Captain's Table | 101: place Icy Inlet, pool Safe Harbour, pool Thin Ice |
-| 50 | 140: treasure Coral arch, way Endless, look pool:twilight | 146: goal Open 5 sea stars, goal Wake 5 friends, treasure Ship's wheel | 146: friend Shimmering manta, treasure Brass telescope, look pool:rosy |
-| 100 | 156: look splash:snow, goal 2 lines at once, treasure Sunken teapot | 158: treasure Treasure chest, look pieces:nightsea, treasure Tiny submarine | 161: treasure Tiny submarine, treasure Striped parasol, treasure Kelp swing |
-| longest with nothing new | 7 (after 93) | 9 (after 74) | 10 (after 83) |
+| 5 | 36: friend Sea slug, pool Ring Pool, pool Coral Steps | 42: friend Urchin, pool Garden Gate, pool Twin Pools | 45: pool Twin Pools, pool Swell Garden, pool Coral Crown |
+| 10 | 57: treasure Shell harp, pool Pearl Beds, pool Under the Crust | 66: place Moonlit Kelp, pool Bay Party, pool Kelp Knots | 69: pool Puffer Pals, pool Kelp Maze, pool Moon Pool |
+| 20 | 83: pool Moonrise, pool Low Sun, pool Wide Water | 94: treasure Lost barrel, pool Rusty Hold, pool Captain's Table | 101: place Icy Inlet, pool Safe Harbour, pool Thin Ice |
+| 50 | 144: look pool:twilight, pool All Friends, treasure Paper boat | 145: treasure Ship's wheel, look pool:rosy, treasure Brass telescope | 146: friend Shimmering manta, treasure Brass telescope, look pool:rosy |
+| 100 | 156: look splash:snow, treasure Striped parasol, friend Shimmering turtle hatchling | 160: treasure Striped parasol, goal Splash 15 lines, goal Find 6 pearls | 161: treasure Tiny submarine, treasure Striped parasol, treasure Kelp swing |
+| longest with nothing new | 9 (after 68) | 9 (after 76) | 10 (after 83) |
 
 ## The code
 

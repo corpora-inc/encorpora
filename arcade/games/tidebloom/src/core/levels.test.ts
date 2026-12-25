@@ -149,8 +149,8 @@ test("a pool that goes on and on gets a hand from the sea, and only when it can 
   const moves = (relief: boolean) => {
     let n = 0
     for (const level of LEVELS.slice(8)) for (let r = 0; r < 3; r++) {
-      const { relief: from, ...rest } = levelSetup(level)
-      const game = new Game(relief && from !== undefined ? { ...rest, relief: from } : rest)
+      const { relief: from, finishers, ...rest } = levelSetup(level)
+      const game = new Game(relief && from !== undefined && finishers !== undefined ? { ...rest, relief: from, finishers } : rest)
       const rng = new Rng(900 + r * 77)
       while (!game.over) {
         const m = carelessMove(game, rng)
@@ -175,6 +175,52 @@ test("the hint still thinks after a tide has come", () => {
   assert.deepEqual(carefulMove(game), carefulMove(again))
 })
 
+test("the last splash is the child's more often: late in a pool the sea brings a piece that can finish, and its tide waits a move for one", () => {
+  let [sea, wins, waited] = [0, 0, 0]
+  for (const level of LEVELS.slice(8)) for (let play = 0; play < 6; play++) {
+    const setup = levelSetup(level)
+    const game = new Game(setup)
+    const rng = new Rng(play * 977 + level.number)
+    let due = setup.relief as number
+    while (!game.over) {
+      const m = middleMove(game, rng)
+      assert.ok(m)
+      const r = game.playAhead(m[0], m[1], m[2])
+      // Kept half way and come back to, the tide is due when it was.
+      if (play === 0 && !game.over && game.moves >= due) {
+        const back = new Game(levelSetup(level))
+        assert.ok(back.restore(JSON.parse(JSON.stringify(game.toData()))))
+        assert.deepEqual(back.toData(), game.toData())
+      }
+      if (r.tide.length > 0 && game.moves === due + 1) waited += 1
+      while (due < game.moves) due += 5
+      if (game.over) {
+        wins += 1
+        if (r.tide.length > 0) sea += 1
+      }
+    }
+  }
+  console.log(`the sea made ${sea} of ${wins} last splashes; it waited ${waited} times`)
+  // It was 158 of these before the pieces came and the tide waited.
+  assert.ok(sea <= 135, `${sea} of ${wins}`)
+  assert.ok(waited > 0)
+})
+
+test("a pool kept by an older page, with no word of the next tide, gets it in turn", () => {
+  const level = LEVELS[20] as (typeof LEVELS)[number]
+  const game = new Game(levelSetup(level))
+  const rng = new Rng(5)
+  while (!game.over && game.moves < 4) {
+    const m = carelessMove(game, rng)
+    assert.ok(m)
+    game.playAhead(m[0], m[1], m[2])
+  }
+  const { hand, ...old } = game.toData()
+  const back = new Game(levelSetup(level))
+  assert.ok(back.restore(old))
+  assert.equal(back.toData().hand, hand)
+})
+
 /** Two children who need the sea's hand most: the game's own careless one, and one who thinks a little over half the time. */
 const SLOW: Record<string, (game: Game, rng: Rng) => ReturnType<typeof carelessMove>> = {
   young: carelessMove,
@@ -185,8 +231,8 @@ for (const [child, pick] of Object.entries(SLOW)) {
     // Without the hand a level is just as it was before there was one. The same luck in both: they part only where the hand comes.
     const PLAYS = 40
     for (const level of LEVELS) {
-      const { relief, ...rest } = levelSetup(level)
-      const from = relief as number
+      const { relief: _, finishers, ...rest } = levelSetup(level)
+      const from = finishers as number
       const more: number[] = []
       let [longest, was] = [0, 0]
       for (let play = 0; play < PLAYS; play++) {
@@ -202,6 +248,7 @@ for (const [child, pick] of Object.entries(SLOW)) {
           return game.moves
         }
         const off = run(false)
+        // The pieces that can finish come a little before the tide.
         const on = off < from ? off : run(true)
         more.push(on - off)
         longest = Math.max(longest, on)

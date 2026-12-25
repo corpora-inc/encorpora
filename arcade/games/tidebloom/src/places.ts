@@ -89,6 +89,19 @@ const HURRY: Record<Look, readonly [Voice, number]> = {
   forest: ["wood", 1],
   open: ["wood", 0],
 }
+/** Who is heard in the hush before a problem. */
+const HUSH: Record<Look, readonly [Voice, number]> = {
+  shallows: ["tine", 1],
+  garden: ["harp", 1],
+  bay: ["marimba", 1],
+  kelp: ["pipe", 0],
+  sunset: ["pipe", 1],
+  wreck: ["bell", 0],
+  ice: ["ice", 1],
+  trench: ["whale", 0],
+  forest: ["wood", 0],
+  open: ["horn", 0],
+}
 export const LOOKS = Object.keys(PLACES) as Look[]
 
 const base = BASE.layers as Layers
@@ -99,6 +112,13 @@ for (const [name, layer] of Object.entries(base)) {
   else if (name === "marimba") {
     // Under pressure it goes on in the first place only: the others press on with what is theirs, and `second` hurries each on a voice of its own.
     for (const look of LOOKS) if (!PLACES[look].without?.includes(name)) layers[`${name} in ${look}`] = { ...layer, in: look === "shallows" ? layer.in : "play", only: `place:${look}` }
+  } else if (name === "glass" || name === "drops") {
+    // The hush before a problem: a few far notes, on the voice that is this place's own. Out of the hush the drops are as they were.
+    for (const look of LOOKS) {
+      const only = `place:${look}`
+      if (name === "glass") layers[`${name} in ${look}`] = { ...layer, voice: HUSH[look][0], octave: HUSH[look][1], only } as Layers[string]
+      else if (!PLACES[look].without?.includes(name)) layers[`${name} in ${look}`] = { ...layer, in: "title play cove ebb", only }
+    }
   } else if (name === "second") {
     for (const look of LOOKS) layers[`${name} in ${look}`] = { ...layer, voice: HURRY[look][0], octave: HURRY[look][1], only: `place:${look}` } as Layers[string]
   } else if (!LOOKS.some((look) => PLACES[look].without?.includes(name))) layers[name] = layer
@@ -113,6 +133,7 @@ for (const look of LOOKS) {
   if (tune) layers[`tune in ${look}`] = { part: "line", in: "title play cove win", arc: "78768.798", pan: 0.08, ...tune, only }
   for (const [name, layer] of Object.entries(own)) {
     layers[name] = { ...layer, only }
+    layers[`${name} hushed`] = { ...layer, in: "problem", level: layer.level - 4, only }
     layers[`${name} pressed`] = { ...layer, in: "rising", level: layer.level - 2, only }
   }
 }
