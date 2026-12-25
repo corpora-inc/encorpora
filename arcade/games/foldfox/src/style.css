@@ -2256,6 +2256,18 @@ button:focus-visible {
 .paper-chip.window {
   background: conic-gradient(from 45deg, #9b5de5 0 23%, #2a2f45 0 25%, #3f8fd2 0 48%, #2a2f45 0 50%, #14b1ab 0 73%, #2a2f45 0 75%, #e8505b 0 86%, #2a2f45 0 88%, #f9d56e 0 98%, #2a2f45 0) 0 0 / 22px 22px;
 }
+.paper-chip.tartan {
+  background: linear-gradient(90deg, rgba(22, 52, 92, 0.55) 0 34%, transparent 34% 60%, rgba(214, 60, 60, 0.7) 60% 74%, transparent 74% 86%, #ffe08a 86% 92%, transparent 92%) 0 0 / 19px 19px, linear-gradient(rgba(22, 52, 92, 0.55) 0 34%, transparent 34% 60%, rgba(214, 60, 60, 0.7) 60% 74%, transparent 74% 86%, #ffe08a 86% 92%, transparent 92%) 0 0 / 19px 19px, #2f7a58;
+}
+.paper-chip.dunes {
+  background: repeating-radial-gradient(ellipse at 20% 130%, #f6cf92 0 5px, #fff0cf 6px 7px, #d1904e 8px 9px, #f6cf92 10px);
+}
+.paper-chip.berries {
+  background: radial-gradient(circle, #ffe08a 0 1px, transparent 1.4px) 0 0 / 14px 14px, radial-gradient(ellipse 5px 6px, #e8364f 92%, transparent) 0 0 / 14px 14px, #ffd9e4;
+}
+.paper-chip.zigzag {
+  background: linear-gradient(135deg, #ff7a59 25%, transparent 25%) 0 0 / 12px 12px, linear-gradient(225deg, #2bb3a3 25%, transparent 25%) 0 0 / 12px 12px, linear-gradient(315deg, #5468d4 25%, transparent 25%) 0 0 / 12px 12px, #fff6e0;
+}
 @media (max-height: 460px) {
   .result-card .prize {
     gap: 0;

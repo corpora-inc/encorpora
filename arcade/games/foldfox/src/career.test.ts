@@ -34,6 +34,24 @@ for (const [name, care] of Object.entries({ ...CHILDREN, ...NEWEST })) {
   })
 }
 
+// The same children by the clock: six minutes a visit, runs until the time is gone, however few they are.
+for (const [name, care] of Object.entries({ ...CHILDREN, ...NEWEST })) {
+  test(`${name}, six minutes a visit: at most two of the first ten bring nothing new, and never seven in a row`, async () => {
+    for (const seed of [1, 2, 3]) {
+      const { career } = await life(care, 60, seed, { seconds: 300, between: 15 })
+      const empty = career.sessions.map((s) => s.new.length === 0)
+      const early = empty.slice(0, 10).filter(Boolean).length
+      let row = 0
+      let longest = 0
+      for (const e of empty) {
+        row = e ? row + 1 : 0
+        longest = Math.max(longest, row)
+      }
+      assert.ok(early <= (name in CHILDREN ? 1 : 2) && longest <= 6, `seed ${seed}: ${early} of the first ten, ${longest} in a row`)
+    }
+  })
+}
+
 test("the furthest is only ever said of a run further than all before it", async () => {
   for (const care of Object.values(CHILDREN)) {
     for (const seed of [1, 2, 3]) {

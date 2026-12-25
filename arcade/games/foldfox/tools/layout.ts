@@ -326,6 +326,19 @@ async function main(): Promise<void> {
     }
 
     /** Measure the screen as it is now at every size. */
+    const inset = (insets: Insets) =>
+      game().evaluate((i: Insets) => {
+        for (const side of ["top", "right", "bottom", "left"] as const) document.documentElement.style.setProperty(`--arcade-safe-${side}`, `${i[side]}px`)
+      }, insets)
+    /** At one size: `screen` in the list of what fits, and a picture. */
+    const look = async (screen: string, width: number, height: number, insets: Insets) => {
+      const problems = await game().evaluate(measure, { minTarget: MIN_TARGET, insets })
+      await page.screenshot({ path: join(SHOTS, `${screen.replace(/[^a-z]+/g, "-")}-${width}x${height}.png`) })
+      checked += 1
+      console.log(`  ${problems.length === 0 ? "ok  " : "FAIL"}  ${screen.padEnd(16)} ${width}x${height}`)
+      for (const p of problems) console.log(`          ${p}`)
+      if (problems.length > 0) failures.push(`${screen} at ${width}x${height}: ${problems.length}`)
+    }
     const sweep = async (screen: string) => {
       if (process.argv.includes("--wide")) {
         await game().evaluate(() => {
@@ -338,9 +351,7 @@ async function main(): Promise<void> {
       }
       for (const [width, height, insets] of SIZES) {
         // The insets first, as a host sends them: the game lays itself out as the size arrives.
-        await game().evaluate((i: Insets) => {
-          for (const side of ["top", "right", "bottom", "left"] as const) document.documentElement.style.setProperty(`--arcade-safe-${side}`, `${i[side]}px`)
-        }, insets)
+        await inset(insets)
         await page.setViewportSize({ width, height })
         await page.waitForTimeout(250)
         const problems = await game().evaluate(measure, { minTarget: MIN_TARGET, insets })
@@ -503,7 +514,37 @@ async function main(): Promise<void> {
         await sweep(`wardrobe full ${"abcd"[i]} next`)
       }
     }
+    // The last page of papers, where the surprises are, at every size: a screen turned goes back to the first.
+    await game().click(`.screen.wardrobe [role=tab] >> nth=1`)
+    for (const [width, height, insets] of SIZES) {
+      await inset(insets)
+      await page.setViewportSize({ width, height })
+      await page.waitForTimeout(250)
+      // The pages go round: on until the last paper is there.
+      for (let i = 0; i < 12 && (await game().evaluate(() => document.querySelector(".paper-chip.zigzag") === null)); i++) await game().click(".page-on")
+      if (!(await game().evaluate(() => document.querySelector(".paper-chip.zigzag") !== null))) failures.push(`the last page of papers at ${width}x${height} has no last paper`)
+      await look("wardrobe papers last", width, height, insets)
+    }
+    await page.setViewportSize({ width: w0, height: h0 })
     await page.keyboard.press("Escape")
+
+    // A surprise, the longest single word and the longest pal's name on one card.
+    const rare = ["papers:tartan", "trails:snow", "pals:dragonlet"]
+    await seed({ ...won, got: [...got, ...rare], tell: rare, fresh: [] })
+    await game().click(".screen.title .play")
+    await runTo(".screen.revive .done")
+    await page.waitForTimeout(700)
+    await game().click(".screen.revive .done")
+    await game().waitForSelector(".result-card .prizes")
+    await page.waitForTimeout(700)
+    await sweep("results, rare prizes")
+
+    // Each of the newest papers on the runner.
+    for (const p of ["tartan", "dunes", "berries", "zigzag"]) {
+      await seed({ ...won, got: [...got, `papers:${p}`], tell: [], fresh: [], look: { a: "fox", p, t: "none", l: "none" } })
+      await page.waitForTimeout(500)
+      await page.screenshot({ path: join(SHOTS, `worn-${p}.png`) })
+    }
 
     await seed({ ...won, got: [...got, "form:hopper", "land:5"], tell: [...three, "form:hopper", "land:5"], fresh: three })
     await game().click(".screen.title .play")

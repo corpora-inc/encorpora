@@ -410,6 +410,39 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     return c
   }
 
+  /** An animal alone, as large as its tile lets it be: a small one low in the picture would leave the tile half empty. */
+  const animalFaces = new Map<string, HTMLCanvasElement>()
+  const animalFace = (animal: SceneLook["animal"], size: number): HTMLCanvasElement => {
+    const c = document.createElement("canvas")
+    c.width = c.height = size * 2
+    const key = `${animal}:${size}`
+    let drawn = animalFaces.get(key)
+    if (!drawn) {
+      const whole = preview(animal, paperLook(animal, "own"), size * 2)
+      drawn = document.createElement("canvas")
+      drawn.width = drawn.height = size * 2
+      const ink = whole.getContext("2d")?.getImageData(0, 0, whole.width, whole.height)
+      let [left, top, right, bottom] = [whole.width, whole.height, 0, 0]
+      if (ink)
+        for (let i = 3, n = 0; i < ink.data.length; i += 4, n++) {
+          if ((ink.data[i] as number) < 24) continue
+          const [x, y] = [n % whole.width, Math.floor(n / whole.width)]
+          left = Math.min(left, x)
+          right = Math.max(right, x + 1)
+          top = Math.min(top, y)
+          bottom = Math.max(bottom, y + 1)
+        }
+      if (right > left && bottom > top) {
+        const fit = (size * 2 * 0.96) / Math.max(right - left, bottom - top)
+        const [w, tall] = [(right - left) * fit, (bottom - top) * fit]
+        drawn.getContext("2d")?.drawImage(whole, left, top, right - left, bottom - top, size - w / 2, size - tall / 2, w, tall)
+      } else drawn.getContext("2d")?.drawImage(whole, 0, 0, size * 2, size * 2)
+      animalFaces.set(key, drawn)
+    }
+    c.getContext("2d")?.drawImage(drawn, 0, 0)
+    return c
+  }
+
   const trailFace = (id: string) => h("span", { class: `trail-chip ${id}` })
   const palFace = (id: string) => {
     if (id === "none") return h("span", { class: "trail-chip none" })
@@ -425,7 +458,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   }
   const pieceFace = (piece: Piece, size = 44): HTMLElement => {
     // Each animal in its own colours: a paper over them all would make them one another.
-    if (piece.shelf === "animals") return preview(piece.id as SceneLook["animal"], paperLook(piece.id as SceneLook["animal"], "own"), size)
+    if (piece.shelf === "animals") return animalFace(piece.id as SceneLook["animal"], size)
     return piece.shelf === "papers" ? paperFace(piece.id) : piece.shelf === "trails" ? trailFace(piece.id) : palFace(piece.id)
   }
   const paperFace = (id: string) => h("span", { class: `paper-chip ${id}` })

@@ -85,8 +85,9 @@ export const KINDS: readonly { readonly key: string; readonly name: string; read
   { key: "ribbon", name: "RIBBON", many: "RIBBONS", manner: "Swims in curls. Likes the long way." },
   { key: "mimsy", name: "MIMSY", many: "MIMSIES", manner: "Now here. Now nearer." },
   { key: "spitter", name: "INKLE", many: "INKLES", manner: "Keeps away, and blows ink." },
-  { key: "leech", name: "WHORL", many: "WHORLS", manner: "Goes round and round you." },
-  { key: "prick", name: "PRICK", many: "PRICKS", manner: "Sits still. Loses its spines when woken." },
+  { key: "leech", name: "TWIRL", many: "TWIRLS", manner: "Goes round and round you." },
+  // The key is in children's saves, and is never shown.
+  { key: "prick", name: "PINCUSHION", many: "PINCUSHIONS", manner: "Sits still. Loses its spines when woken." },
   { key: "lancer", name: "SKEWER", many: "SKEWERS", manner: "Lines up, then cannot stop." },
   { key: "glide", name: "GLIDE", many: "GLIDES", manner: "Only passing through." },
   { key: "glimmer", name: "GLIMMER", many: "GLIMMERS", manner: "A small lamp. Then a large mouth." },
