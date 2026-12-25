@@ -1,5 +1,5 @@
-// The one lesson of the road: in the air, press the pad you are not on. It is
-// shown by a hand on that pad, never said, in every jump until the first flip,
+// The one lesson of the road: in the air, press the left pad. It is
+// shown by a hand on it, never said, in every jump until the first flip,
 // and again wherever a gate is still shut.
 
 import { leanCaught, type Sim } from "../sim/sim.ts"
@@ -58,8 +58,8 @@ export class Lesson {
 
   /**
    * The pad to press now, or `null`. `flipped`: the child has made a flip,
-   * ever; `gateShut`: one is still needed here. A pedal held since take-off
-   * does not lean, so it is never the one that is shown.
+   * ever; `gateShut`: one is still needed here. Held since take-off it does not
+   * lean: the hand on it presses again, and so must the child.
    */
   pad(sim: Sim, flipped: boolean, gateShut: boolean): Pad | null {
     if (sim.wheelAir === 0 || sim.status !== "running") this.up = false
@@ -68,8 +68,6 @@ export class Lesson {
     if (leanCaught(sim) || Math.abs(sim.airTurn) > 4) return null
     // A hop or a bounce has no time to turn in: there the hand stays away.
     if (sim.leaning === 0) this.up = airLeft(sim) >= (this.up ? LATE : ROOM)
-    if (!this.up) return null
-    // One way at a time: back, unless that is the thumb that was already down, or the buggy is going over forward.
-    return sim.backHeld || (sim.airTurn < -1 && !sim.gasHeld) ? "right" : "left"
+    return this.up ? "left" : null
   }
 }

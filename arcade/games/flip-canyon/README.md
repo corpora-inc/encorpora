@@ -1,8 +1,8 @@
 # Flip Canyon
 
 A side-view stunt buggy game. Two buttons: gas on the right, back on the left.
-On the ground they drive and brake; in the air they lean the buggy, so the same
-two buttons do flips. Clean flips and perfect landings pay in boost. Reach the
+On the ground they drive and brake; in the air back turns the buggy over, and
+gas does nothing. Clean flips and perfect landings pay in boost. Reach the
 flag; stars come from the time.
 
 24 levels in three worlds of eight:
@@ -108,13 +108,20 @@ The handling lives in `src/sim/vehicles.ts` (per buggy) and at the top of
 | `JUMP_TICKS`, `PERFECT_AIR_TICKS` | sim.ts | air time that counts as a jump, that a perfect landing needs |
 | `AIM` | sim.ts | how hard the nose turns toward the flight path when nobody leans |
 | `NEARLY`, `ROUND`, `STEADY` | sim.ts | how a flip that has been made comes round by itself: from how near, how fast, how soon it steadies |
+| `ROLL_ON` | sim.ts | how long the wheels drive on after gas is let go |
 | `FLIP_SLACK` | sim.ts | how far short of a whole turn still is one: a buggy leaves a ramp nose up and lands on a slope nose down |
 | `RESPAWN_TICKS`, `STUCK_TICKS` | sim.ts | crash to checkpoint; seconds stopped before it counts as stuck |
 
-The air control has two rules worth knowing. A button already held when the
-wheels leave the ground does not lean until it is pressed again: holding gas
-over a jump sails straight, so level 1 is won by holding gas, and pressing back,
-with gas still down or not, flips.
+The air control has two rules worth knowing. Only back leans, and held when the
+wheels leave the ground it does not lean until it is pressed again. Gas in the
+air does nothing, held, let go or pressed again: small children press it in
+bursts, and until physics 8 a press in the air threw them on their roof. So
+level 1 is won by gas, however it is pressed (`bursts` in `src/sim/driver.ts`,
+held on every level by `src/fair.test.ts`), and pressing back, with gas still
+down or not, flips.
+
+On the ground a thumb that lifts and presses again keeps its speed: gas let go for
+less than `ROLL_ON` (0.6 s) still drives. Back ends it at once.
 
 And one press of back is one flip, however long it is held: the lean stops
 where the spin will carry the buggy round to its wheels, and it steadies there
@@ -127,7 +134,6 @@ lessons the hand on the pad lifts when it is time (`src/game/press.test.ts`).
 On the ground back is the brake: held with the gas for more than a quarter of a second it
 wastes a stunt's boost and slows the buggy on open road, never on the way to a
 jump, a loop or a climb.
-Leaning forward (gas, pressed again in the air) has no such help.
 
 A change to anything in `src/sim/` that changes a run must bump
 `PHYSICS_VERSION` in `tape.ts` and re-run `npm run solve -- --write`: saved ghosts from
@@ -224,10 +230,10 @@ each time.
 
 A gate is a lesson, never a wall, and the lesson has no words:
 
-- Turned back once, a hand presses the free pad in the air, and a second buggy
+- Turned back once, a hand presses the left pad in the air, and a second buggy
   leaves the flag beside the child's own and turns over in the jump
   (`Guide`: it drives ahead in secret, a little each frame, to find when to press).
-- Turned back twice, any lean in the air is enough.
+- Turned back twice, any press of back in the air is enough.
 - Turned back four times, the bar goes up by itself.
 
 How often is kept in the save (`miss`), so the help goes on where it was, on the
@@ -245,15 +251,15 @@ nearly half the time, on the road too, and no child drives like that.
 | Level | Holds gas | Best with no thought | Careless | Learning | Careful |
 |---|---|---|---|---|---|
 | 1 First Flight | 10, 2.0★, 20 s | holds gas: 10, 2.0★, 20 s | 9, 1.8★, 21 s | 10, 2.2★, 18 s | 10, 3.0★, 16 s |
-| 2 Big Drop | 10, 2.0★, 28 s | holds gas, back in every jump to the ground: 9, 2.3★, 24 s | 10, 1.8★, 28 s | 10, 2.6★, 25 s | 10, 2.8★, 26 s |
-| 3 Spring Fling | 10, 2.0★, 34 s | holds gas: 10, 2.0★, 34 s | 10, 1.5★, 49 s | 10, 2.0★, 34 s | 10, 2.5★, 31 s |
-| 4 Bounce Bridge | 10, 1.0★, 53 s | holds gas: 10, 1.0★, 53 s | 9, 0.9★, 53 s | 10, 2.0★, 29 s | 10, 2.5★, 25 s |
+| 2 Big Drop | 10, 2.0★, 28 s | holds gas, back in every jump to the ground: 9, 2.6★, 24 s | 10, 1.8★, 28 s | 10, 2.6★, 25 s | 10, 2.9★, 26 s |
+| 3 Spring Fling | 10, 2.0★, 34 s | holds gas: 10, 2.0★, 34 s | 10, 1.5★, 49 s | 10, 2.0★, 34 s | 10, 2.3★, 31 s |
+| 4 Bounce Bridge | 10, 1.0★, 53 s | holds gas: 10, 1.0★, 53 s | 9, 0.9★, 53 s | 10, 2.0★, 29 s | 10, 2.6★, 25 s |
 | 5 Rocket Road | 10, 1.0★, 50 s | holds gas: 10, 1.0★, 50 s | 9, 0.9★, 47 s | 10, 1.5★, 33 s | 10, 2.1★, 25 s |
 | 6 Flip Flop | 10, 1.0★, 58 s | holds gas: 10, 1.0★, 58 s | 10, 1.0★, 59 s | 10, 1.8★, 31 s | 10, 2.6★, 26 s |
 | 7 Mesa Hopper | 10, 1.0★, 60 s | holds gas: 10, 1.0★, 60 s | 9, 0.9★, 69 s | 10, 1.5★, 37 s | 10, 2.6★, 29 s |
 | 8 Grand Canyon | 10, 1.0★, 82 s | holds gas: 10, 1.0★, 82 s | 9, 0.9★, 83 s | 10, 2.0★, 42 s | 10, 2.8★, 37 s |
 | 9 Slippy Slopes | 10, 1.0★, 63 s | holds gas: 10, 1.0★, 63 s | 10, 1.0★, 56 s | 10, 1.4★, 36 s | 10, 2.5★, 23 s |
-| 10 Ice Rink | 10, 1.0★, 64 s | holds gas: 10, 1.0★, 64 s | 9, 0.9★, 64 s | 10, 1.4★, 40 s | 10, 2.7★, 26 s |
+| 10 Ice Rink | 10, 1.0★, 64 s | holds gas: 10, 1.0★, 64 s | 9, 0.9★, 64 s | 10, 1.5★, 38 s | 10, 2.7★, 26 s |
 | 11 Crumble Crossing | 10, 1.0★, 73 s | holds gas: 10, 1.0★, 73 s | 10, 1.0★, 68 s | 10, 1.6★, 53 s | 10, 3.0★, 34 s |
 | 12 Shaky Planks | 10, 1.0★, 53 s | holds gas: 10, 1.0★, 53 s | 9, 0.9★, 52 s | 10, 1.7★, 29 s | 10, 2.9★, 26 s |
 | 13 Loop-de-Loop | 10, 1.0★, 65 s | holds gas, back a second on and a second off: 10, 1.2★, 59 s | 10, 1.0★, 66 s | 10, 1.5★, 45 s | 10, 2.5★, 38 s |
@@ -264,15 +270,15 @@ nearly half the time, on the road too, and no child drives like that.
 | 18 Crater Hop | 10, 1.0★, 61 s | holds gas, back a second on and a second off: 10, 1.1★, 66 s | 10, 1.0★, 72 s | 10, 1.4★, 49 s | 10, 2.4★, 27 s |
 | 19 Space Ferry | 10, 1.0★, 70 s | holds gas: 10, 1.0★, 70 s | 10, 1.0★, 71 s | 10, 1.5★, 47 s | 10, 2.4★, 42 s |
 | 20 Going Up | 10, 1.0★, 67 s | holds gas, back a second and a half on and off: 10, 1.1★, 72 s | 10, 1.0★, 73 s | 10, 1.4★, 44 s | 10, 2.8★, 32 s |
-| 21 Tip Top | 10, 1.0★, 68 s | holds gas, back a second on and a second off: 10, 1.3★, 36 s | 10, 1.0★, 63 s | 10, 2.1★, 32 s | 10, 2.4★, 26 s |
+| 21 Tip Top | 10, 1.0★, 68 s | holds gas, back a second on and a second off: 10, 1.3★, 36 s | 10, 1.0★, 63 s | 10, 2.0★, 32 s | 10, 2.4★, 26 s |
 | 22 Rocket Garden | 10, 1.0★, 58 s | holds gas: 10, 1.0★, 58 s | 10, 1.0★, 58 s | 10, 1.3★, 40 s | 10, 2.3★, 27 s |
-| 23 Star Bridge | 10, 1.0★, 79 s | lets go every two seconds: 10, 1.5★, 52 s | 10, 1.0★, 71 s | 10, 1.9★, 42 s | 10, 2.8★, 35 s |
+| 23 Star Bridge | 10, 1.0★, 79 s | holds gas, back a second on and a second off: 10, 1.4★, 53 s | 10, 1.0★, 71 s | 10, 1.9★, 42 s | 10, 2.8★, 35 s |
 | 24 Moon Grand Prix | 10, 1.0★, 71 s | holds gas: 10, 1.0★, 71 s | 10, 1.0★, 72 s | 10, 1.5★, 49 s | 10, 2.7★, 31 s |
 | 1 Rumble Mesa | 10, 1.0★, 46 s | holds gas: 10, 1.0★, 46 s | 9, 0.9★, 44 s | 10, 1.6★, 20 s | 10, 2.2★, 19 s |
 | 2 Thunder Drop | 10, 1.0★, 51 s | holds gas, back a second and a half on and off: 10, 1.1★, 27 s | 10, 1.0★, 51 s | 10, 2.3★, 22 s | 10, 2.9★, 20 s |
 | 3 Tumble Run | 10, 1.0★, 68 s | holds gas, taps back: 10, 1.4★, 45 s | 9, 0.9★, 68 s | 10, 1.7★, 30 s | 9, 2.5★, 28 s |
 | 4 Sleepy Pass | 10, 1.0★, 54 s | holds gas, back a second on and a second off: 10, 1.1★, 41 s | 10, 1.0★, 54 s | 10, 1.8★, 27 s | 10, 3.0★, 23 s |
-| 5 Wobbly Bend | 10, 1.0★, 48 s | lets go every two seconds: 10, 1.2★, 35 s | 10, 1.0★, 48 s | 10, 2.1★, 20 s | 10, 2.6★, 17 s |
+| 5 Wobbly Bend | 10, 1.0★, 48 s | holds gas, back a second on and a second off: 10, 1.1★, 27 s | 10, 1.0★, 48 s | 10, 2.1★, 20 s | 10, 2.6★, 17 s |
 | 6 Whistling Lookout | 10, 1.0★, 70 s | holds gas: 10, 1.0★, 70 s | 9, 0.9★, 70 s | 10, 1.8★, 42 s | 9, 2.3★, 25 s |
 
 Two simulated drivers play each level through the real physics
@@ -416,7 +422,7 @@ clamped, so a bad message draws nothing strange.
   as it was") where the offer was.
 - A run that has passed a checkpoint is kept there (its inputs, replayed), so
   when time runs out or the page closes, Play goes on from that flag. One kept
-  on the roads before physics 7 is driven again on the new road: if it still
+  under the physics before this one is driven again on the new road: if it still
   takes a flag on its very last tick it goes on from there; if not, the road
   starts afresh, with a sign at its start that shows a road just made.
 - A finish is saved, reported and its round ended on the tick the flag is

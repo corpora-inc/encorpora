@@ -121,19 +121,19 @@ export class Hud {
     this.noteUntil = now + ms
   }
 
-  /** A hand presses this pad, for the child to do the same; `null`: none. The other pad goes quiet. */
-  hand(pad: Pad | null, now = 0, still = true): void {
+  /** A hand presses this pad, for the child to do the same; `null`: none. The other pad goes quiet. It rests on a pad that is down, unless that has to come up and go down `again`. */
+  hand(pad: Pad | null, now = 0, still = true, again = false): void {
     // Moved here and not by the stylesheet: an animation the browser runs can draw once more after a pause.
     if (pad) {
       const side = pad === "left" ? this.padLeft : this.padRight
       const drawn = side.querySelector<HTMLElement>(".hand")
-      if (drawn) drawn.style.transform = still || side.classList.contains("held") ? "" : handAt(now)
+      if (drawn) drawn.style.transform = still || (side.classList.contains("held") && !again) ? "" : handAt(now)
     }
     this.root.classList.toggle("show-left", pad === "left")
     this.root.classList.toggle("show-right", pad === "right")
   }
 
-  /** The pads: drive icons on the ground, flip icons in the air. */
+  /** The pads: drive icons on the ground; in the air the left one flips. */
   pads(left: boolean, right: boolean, airborne: boolean, keys: boolean): void {
     const mode = `${airborne ? "air" : "ground"}:${keys ? "keys" : ""}`
     if (mode !== this.padsMode) {
