@@ -189,8 +189,9 @@ never claims a deal is lost, only that it has lost the scent.
   when it is not gentle); so does a way
   back to an open path. A leaf grows back for what the child
   does alone: for every two new things, or ten new tries on the table that
-  bring none, so trying helps a child who is stuck (turning the pile, or going
-  back to a table seen before, does not count).
+  bring none, so trying helps a child who is stuck (turning the pile round, or
+  going back to a table seen before, does not count; a new row dealt from it in
+  Cobweb and Tangle is something new).
   The leaves are kept with the deal.
 - In a child's first two deals, and the first of each patience, the paw shows
   up to four moves unasked (two, if they are not gentle). After them a child who waits sees the cards lit.

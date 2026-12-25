@@ -34,6 +34,7 @@ export function leans(v: VariantId, mood: "gentle" | "kind", seed: number, hand:
   const game = new Game({ variant: v, mood, seed })
   const mind = new Mind()
   const help = new Help()
+  help.start(game)
   const rng = new Rng(luck)
   const patience = game.state.v.draw === 3 ? 20 : 52
   let asks = false

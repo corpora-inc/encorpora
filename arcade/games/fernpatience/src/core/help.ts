@@ -17,9 +17,9 @@
 //
 // Pure: the app draws it, and help.test.ts plays a child who does nothing else.
 
-import type { Deal, Game, Mood } from "./game.ts"
+import { type Deal, Game, type Mood } from "./game.ts"
 import type { Mind } from "./mind.ts"
-import { canMove, countOf, DRAW, fromOf, HOME, legalMoves, reach, type State, toOf, WASTE } from "./rules.ts"
+import { apply, canMove, countOf, DRAW, fromOf, HOME, legalMoves, reach, type State, toOf, WASTE } from "./rules.ts"
 
 /** Leaves on the lamp: each is a stretch with the paw when asked, or a way back to an open path. In Windfall nearly all lies open and something new comes at every turn: there two go as far as five elsewhere. So has a Fern Path deal that is not gentle, where chance does half the work. */
 export const leavesOf = ({ variant, mood }: Pick<Deal, "variant" | "mood">): number => (variant === "windfall" || (variant === "classic" && mood !== "gentle") ? 2 : 5)
@@ -84,12 +84,18 @@ export class Help {
   /** The tables seen in this deal: going back to one is not trying something. */
   private readonly seen = new Set<string>()
 
-  /** Another game on the table. */
-  start(): void {
+  /** Another game on the table, or one taken up again: the tables on its way here have been seen. */
+  start(game: Game): void {
     this.asked = ""
     this.since = -1
     this.told = false
     this.seen.clear()
+    const way = new Game(game.deal)
+    this.seen.add(tableOf(way.state))
+    for (const m of game.moves) {
+      apply(way.state, m)
+      this.seen.add(tableOf(way.state))
+    }
   }
 
   private where(game: Game): string {

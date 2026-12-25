@@ -22,7 +22,9 @@ const begin = (v: (typeof VARIANTS)[number]["id"], mood: "gentle" | "kind", i: n
   const mind = new Mind()
   mind.start(game)
   think(mind)
-  return { game, mind, help: new Help() }
+  const help = new Help()
+  help.start(game)
+  return { game, mind, help }
 }
 
 test("the first press lights the cards that can be moved and says nothing of which; the second leads until something new comes, and takes a leaf", () => {
@@ -112,6 +114,13 @@ test("a leaf grows back for trying, too, when nothing new comes of it; but not f
     game.undo()
   }
   assert.deepEqual([game.shown, game.grown], [2, TRIED])
+  // Left, and taken up again with a card laid: neither the opening table nor the one it was left at is new.
+  lay(first)
+  help.start(game)
+  const { grown } = game
+  game.undo()
+  lay(first)
+  assert.equal(game.grown, grown)
   const rng = new Rng(3)
   let tries = 0
   while (game.shown === 2 && tries < 100) {
