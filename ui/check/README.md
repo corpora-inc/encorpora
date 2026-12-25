@@ -40,6 +40,9 @@ as touch screens with a keyboard. 390, 820 and 1024 wide, both ways, have a home
 of 34 px on a phone upright, 21 px on its side, 20 px on a tablet); the others have none. A bar reaches the bottom edge
 at all of them, and pads its own controls above the inset: a shell that pads itself holds the bar off the edge.
 
+`384x632` and `384x688` are the page of a Galaxy S26 Ultra in Chrome, as its browser gave it (address bar shown and gone).
+A screen is judged at them where its `sizes` name them.
+
 ## The keyboard
 
 Headless Chromium has no on-screen keyboard. The check makes room for one the two ways browsers do:

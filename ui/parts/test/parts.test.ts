@@ -124,6 +124,18 @@ test("a browser's own bar, told late and never corrected, moves nothing: the num
     return { keyboard: root.style.getPropertyValue("--ui-keyboard"), keys: root.dataset["uiKeys"] ?? null, foot: Math.round((document.querySelector(foot) as Element).getBoundingClientRect().bottom) };
   }, FOOT);
   assert.deepEqual(at, { keyboard: "0px", keys: null, foot: 1244 });
+  // The focus in a field, with keys of its own joined to the device: nothing more is covered, and nothing moves. Then the strip a tablet shows over the page.
+  const foot = async (seen: number) => {
+    await p.evaluate((seen) => {
+      Object.defineProperty(window.visualViewport, "height", { get: () => seen, configurable: true });
+      window.visualViewport?.dispatchEvent(new Event("resize"));
+    }, seen);
+    await p.waitForTimeout(1200);
+    return p.locator(FOOT).evaluate((el) => Math.round(el.getBoundingClientRect().bottom));
+  };
+  await p.getByLabel("Say something").focus();
+  assert.equal(await foot(1202), 1244, "the focus alone lifts nothing");
+  assert.equal(await foot(1147), 1147, "the strip over the page is stood on");
 }));
 
 for (const [width, height] of SIZES) {

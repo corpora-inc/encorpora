@@ -239,10 +239,12 @@
    *  Its pane is what is seen, less what stands beside it: beside the region itself, or beside anything it is in. */
   function edges(extra) {
     const v = box(), out = [];
-    const main = scrollers().filter((el) => el !== document.scrollingElement && !el.closest('dialog, [role="dialog"], [role="alertdialog"], [data-ui~="sheet"]')).filter((el) => {
+    // A marked one is judged with little in it too: it scrolls as soon as there is more.
+    const marked = all('[data-ui~="fit-scroll"], [data-ui~="talk"], [data-ui~="talk-aside"]').filter((el) => shown(el) && /auto|scroll/.test(style(el).overflowY));
+    const main = [...new Set([...marked, ...scrollers()])].filter((el) => el !== document.scrollingElement && !el.closest('dialog, [role="dialog"], [role="alertdialog"], [data-ui~="sheet"]')).filter((el) => {
       const r = el.getBoundingClientRect();
       const seen = Math.max(0, Math.min(r.right, v.right) - Math.max(r.left, v.left)) * Math.max(0, Math.min(r.bottom, v.bottom) - Math.max(r.top, v.top));
-      return el.matches('[data-ui~="fit-scroll"], [data-ui~="talk"], [data-ui~="talk-aside"]') ? seen > 0 : seen >= ((v.right - v.left) * (v.bottom - v.top)) / 2;
+      return marked.includes(el) ? seen > 0 : seen >= ((v.right - v.left) * (v.bottom - v.top)) / 2;
     });
     const tell = (el, left, right, what) => {
       const r = el.getBoundingClientRect(), short = Math.max(r.left - left, right - r.right);
@@ -253,14 +255,14 @@
       let left = v.left, right = v.right;
       for (let at = el; at && at !== document.body; at = at.parentElement)
         for (const by of at.parentElement ? at.parentElement.children : []) {
-          if (by === at || !shown(by) || /fixed|absolute/.test(style(by).position)) continue;
+          if (by === at || !shown(by)) continue;
           const b = by.getBoundingClientRect();
           if (Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) < r.height / 2) continue;
           if (b.right <= r.left + 1) left = Math.max(left, b.right);
           else if (b.left >= r.right - 1) right = Math.min(right, b.left);
         }
       tell(el, left, right, "its pane: the scrollbar stands inside, and the margin beside it does not scroll");
-      for (const bar of barParts(extra)) if (bar.parentElement === el.parentElement) tell(bar, r.left, r.right, "what scrolls above it");
+      for (const bar of barParts(extra)) if (!el.contains(bar) && (el.closest('[data-ui~="fit-col"]') || el.parentElement).contains(bar)) tell(bar, r.left, r.right, "what scrolls above it");
     }
     return out;
   }

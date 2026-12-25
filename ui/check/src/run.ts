@@ -5,7 +5,7 @@
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import type { Browser, BrowserContext, CDPSession, Page, Route } from "playwright";
-import { BROWSER_BARS, FIELD_TEXT, FULL_FIELDS, GLIDE_FRAMES, HELD_BACK, LINE_ROOM, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, SLACK, TARGET } from "./rules.ts";
+import { BROWSER_BARS, EVERY_SIZE, FIELD_TEXT, FULL_FIELDS, GLIDE_FRAMES, HELD_BACK, LINE_ROOM, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, SLACK, TARGET } from "./rules.ts";
 import type { Advisory, Excuse, Known, Overlay, Product, Screen, Step } from "./screens.ts";
 
 const PROBE = fileURLToPath(new URL("./page.js", import.meta.url));
@@ -722,7 +722,8 @@ export async function check(product: Product, options: Options): Promise<Report>
   const work: { screen: Screen; size: Size }[] = [];
   for (const screen of product.screens) {
     if (options.screens && !options.screens.includes(screen.name)) continue;
-    for (const size of SIZES) {
+    // The sixteen; the held ones only where the screen names them.
+    for (const size of screen.sizes ? EVERY_SIZE : SIZES) {
       if (screen.sizes && !screen.sizes.includes(size.name)) continue;
       if (options.sizes && !options.sizes.includes(size.name)) continue;
       work.push({ screen, size });

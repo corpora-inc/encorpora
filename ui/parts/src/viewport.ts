@@ -1,6 +1,6 @@
 /** What of the page can be seen, and what a keyboard covers. Call `watchViewport()` once, before the first screen is drawn. It keeps on the root element:
  *
- *    --ui-view        the height that can be seen, in px (the visual viewport's), while a keyboard is up or a field has the focus. Else it is not there, and
+ *    --ui-view        the height that can be seen, in px (the visual viewport's), while a keyboard is up. Else it is not there, and
  *                     `var(--ui-view, 100dvh)` is the browser's own word: it moves with the browser's bars, and what the visual viewport says of them can be
  *                     old. Safari on an iPad, its bar shrunk by a scroll and back, said 1202 px were seen of a layout of 1244 for minutes, at rest
  *    --ui-view-top    where that begins, in px from the top of the layout (an iPhone pans the page when its keyboard opens)
@@ -29,6 +29,7 @@ export function watchViewport(): () => void {
     if (at instanceof HTMLInputElement) return !at.readOnly && !["checkbox", "radio", "range", "button", "submit", "reset", "file", "color", "image"].includes(at.type);
     return at instanceof HTMLTextAreaElement ? !at.readOnly : at instanceof HTMLElement && at.isContentEditable;
   };
+  let old = 0; // what the browser said was not seen while nothing was typed: its own bars, told late
   const measure = () => {
     page.style.setProperty("--ui-scrollbar", `${rail.offsetWidth - rail.clientWidth}px`);
     if (!view) {
@@ -42,11 +43,14 @@ export function watchViewport(): () => void {
     // seen, and draws the page up over the keys (offsetTop) where Chrome leaves it and covers it. So what the keys cover of the layout's lower end
     // may be nothing while a keyboard is up, and a keyboard is up when far less is seen than the layout is high.
     const whole = glass.getBoundingClientRect().height, keys = Math.max(0, Math.round(whole - view.height - view.offsetTop)), up = whole - view.height > 120;
+    if (!up && !typing()) old = keys;
+    const held = up || (typing() && keys - old > 8);
+    // `held`: a keyboard is there.
     // A phone's browser tells of its own bars before it lays the page out for them: for a moment less is seen than the layout is high, by a bar's
     // height, and nothing is typed in. That is no keyboard: a part stood on it would hop up and back at every change of the finger's direction. With
     // the focus in a field a small part covered is a keyboard's (the strip an iPad shows over the page when real keys are joined to it).
-    page.style.setProperty("--ui-keyboard", `${up || typing() ? keys : 0}px`);
-    if (up || typing()) {
+    page.style.setProperty("--ui-keyboard", `${held ? keys : 0}px`);
+    if (held) {
       page.style.setProperty("--ui-view", `${Math.round(view.height * 100) / 100}px`);
       page.style.setProperty("--ui-view-top", `${Math.round(view.offsetTop * 100) / 100}px`);
     } else for (const name of ["--ui-view", "--ui-view-top"]) page.style.removeProperty(name);

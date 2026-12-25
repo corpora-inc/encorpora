@@ -157,8 +157,17 @@ export const SIZES: readonly Size[] = UPRIGHT.flatMap(([w, h, kind]) => {
 /** How long, in ms, what a page asks its server for is held back while an overlay opens: longer than an overlay takes to come in. */
 export const HELD_BACK = 500;
 
+/** Pages as they are held, judged only where a screen names them: a Galaxy S26 Ultra in Chrome, its address bar shown and gone (his phone's own
+ *  numbers, 2026-12-25). A screen's size is not its page's: what the browser keeps for itself is taken off. */
+export const HELD: readonly Size[] = [
+  { name: "384x632", width: 384, height: 632, touch: true, keys: 310, inset: 0 },
+  { name: "384x688", width: 384, height: 688, touch: true, keys: 310, inset: 0 },
+];
+/** Every size a list may name. */
+export const EVERY_SIZE: readonly Size[] = [...SIZES, ...HELD];
+
 export function sizeNamed(name: string): Size {
-  const size = SIZES.find((s) => s.name === name);
-  if (!size) throw new Error(`no size ${name}: one of ${SIZES.map((s) => s.name).join(", ")}`);
+  const size = EVERY_SIZE.find((s) => s.name === name);
+  if (!size) throw new Error(`no size ${name}: one of ${EVERY_SIZE.map((s) => s.name).join(", ")}`);
   return size;
 }
