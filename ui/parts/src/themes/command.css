@@ -7,8 +7,10 @@
   --ui-text-small: var(--s-1, 0.8125rem);
   --ui-text-label: var(--s0, 0.9375rem);
   --ui-text-body: var(--s1, 1.0625rem);
+  --ui-text-read: var(--read-size, 1.1875rem);
   --ui-text-title: var(--s2, 1.375rem);
   --ui-text-display: var(--s3, 1.75rem);
+  --ui-text-hero: var(--s4, 2.5rem);
   --ui-radius-control: 8px;
   --ui-radius-panel: 18px;
   --ui-ease: var(--ease, cubic-bezier(0.2, 0.8, 0.2, 1));
@@ -20,6 +22,7 @@
   --ui-accent: var(--action, #00308f);
   --ui-on-accent: var(--on-action, #ffffff);
   --ui-danger: var(--red, #b3261e);
+  --ui-warning: var(--amber, #85560a);
   --ui-scrim: rgb(10 22 40 / 0.45);
   --ui-shade: var(--shade, 0 1px 2px rgb(12 35 64 / 0.08), 0 12px 40px rgb(12 35 64 / 0.14));
   --ui-focus-color: var(--action, #00308f);

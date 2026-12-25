@@ -331,6 +331,15 @@ export const SOUND: Fault[] = [
     fails: [],
   },
   {
+    name: "brief-row",
+    says: "A row's passage stops at two lines (`Row`, `brief`): the row opens the whole of it, so nothing is lost.",
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><p data-ui="row-detail" data-brief="true" style="width:200px;height:48px;overflow:hidden">A passage of the manual that is a good deal longer than two lines of a narrow row can hold.</p>',
+    ],
+    fails: [],
+  },
+  {
     name: "unseen-label",
     says: "Words kept for a screen reader are clipped to nothing, with padding left on them: nothing a person sees is cut.",
     swap: [
