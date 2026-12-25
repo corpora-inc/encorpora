@@ -1501,14 +1501,26 @@ button:disabled {
     padding: 4px 6px 5px;
   }
   .hud.tall .line-shell {
-    width: 20px;
+    width: 18px;
   }
   .hud.tall .line-pic {
     transform-origin: 60% 95%;
   }
   .hud.tall .line-pic > * {
-    width: 19px !important;
-    height: 19px !important;
+    width: 18px !important;
+    height: 18px !important;
+  }
+  .hud.tall .line-shell.off .line-pic {
+    transform: translateY(12px) rotate(90deg) scale(0.6);
+  }
+  .hud.tall .pearls {
+    gap: 2px;
+    padding: 0 6px 0 3px;
+    font-size: 13px;
+  }
+  .hud.tall .pearls > .icon {
+    width: 15px !important;
+    height: 15px !important;
   }
 }
 .moves.low .moves-num {
