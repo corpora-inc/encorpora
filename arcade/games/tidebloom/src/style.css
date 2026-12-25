@@ -1760,12 +1760,19 @@ button:disabled {
   top: calc(var(--top) + 110px);
   transform: translate(-50%, -10px);
   padding: 8px 18px;
-  border-radius: 999px;
+  border-radius: 24px;
   background: rgba(3, 26, 38, 0.88);
   color: var(--sun);
   font-weight: 900;
   font-size: 18px;
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  text-align: center;
   opacity: 0;
   pointer-events: none;
   transition:
@@ -1778,4 +1785,6 @@ button:disabled {
 }
 #app.wide .toast {
   top: calc(var(--top) + 14px);
+  /* Over the pool, which is as wide as the screen is high, and off the counters beside it. */
+  max-width: 92vh;
 }
