@@ -23,6 +23,7 @@
 // every third fall, a mushroom grows where Bobbin sank, or the bramble that
 // caught Bobbin falls asleep.
 
+import { atan2, hypot } from "./exact.ts"
 import { type Anchor, type Berry, type Cap, type Drop, type Hoop, moveX, moveY, type Perch, type Thorn, type World } from "./world.ts"
 
 export const TICK_HZ = 120
@@ -50,11 +51,13 @@ export const REEL_SNAP = 0.6
 /** Air drag, a share of speed per second. */
 export const DRAG = 0.04
 /** How near Bobbin comes to a moon drop to have it: it leaps the last bit. */
-export const DROP_REACH = 1.6
+export const DROP_REACH = 1.9
 /** While a child is learning to aim, a drop floats to meet Bobbin from as far as this at first... */
 export const DROP_CALL = 4.6
 /** ...less with each drop the child has, and from this many on not at all. */
 export const CALLS_UNTIL = 12
+/** To a flight let go of at the sign, from as far as this, while the way is shown. */
+export const DROP_PROMISE = 6
 /** How fast it comes. */
 const DROP_FLOAT = 27
 /** From how far a drop comes to a child who has `had` of them. */
@@ -162,6 +165,8 @@ export class Sim {
   private reelTo = 0
   /** Seconds since Bobbin last let go or hopped. */
   airTime = 0
+  /** This flight answered the sign (`answered`): how far the drop will come to it. */
+  private promise = 0
   /** Seconds since the pop. */
   private popTime = 0
   /** Swings in a row without a fall. */
@@ -328,9 +333,10 @@ export class Sim {
   }
 
   private attach(a: Anchor): void {
+    this.promise = 0
     const dx = this.x - a.x
     const dy = this.y - a.y
-    const d = Math.hypot(dx, dy) || 1e-6
+    const d = hypot(dx, dy) || 1e-6
     this.len = Math.min(RANGE, Math.max(LEN_MIN, d))
     this.reelTo = Math.max(LEN_MIN, Math.min(this.len - REEL_SNAP, REEL_TO))
     if (d >= this.len - 1e-6) this.turn(dx / d, dy / d)
@@ -364,6 +370,11 @@ export class Sim {
   }
 
   /** Let go. `thrown`: a puff, a cap or a snapdragon let go, not the child. */
+  /** The child let go while the sign said so: the drop keeps its half of the promise. */
+  answered(): void {
+    if (this.mode === "air") this.promise = DROP_PROMISE
+  }
+
   private release(thrown = false): void {
     const a = this.anchor
     if (a) a.held = 0
@@ -377,8 +388,8 @@ export class Sim {
       this.regrow = REGROW
       this.slipped = true
     }
-    const deg = (Math.atan2(this.vy, this.vx) * 180) / Math.PI
-    const speed = Math.hypot(this.vx, this.vy)
+    const deg = (atan2(this.vy, this.vx) * 180) / Math.PI
+    const speed = hypot(this.vx, this.vy)
     if (!thrown && !quick && this.vx > 0 && this.vy > 0 && speed >= SWEET_MIN_SPEED) {
       if (deg >= SWEET_MIN_DEG && deg <= SWEET_MAX_DEG) {
         sweet = true
@@ -403,7 +414,7 @@ export class Sim {
     if (a && this.mode === "swing") {
       const dx = this.x - a.x
       const dy = this.y - a.y
-      const d = Math.hypot(dx, dy) || 1e-6
+      const d = hypot(dx, dy) || 1e-6
       if (d >= this.len - 0.05) {
         const below = -dy / d
         if (below > 0) {
@@ -420,7 +431,7 @@ export class Sim {
     const keep = 1 - DRAG * DT
     this.vx *= keep
     this.vy *= keep
-    const speed = Math.hypot(this.vx, this.vy)
+    const speed = hypot(this.vx, this.vy)
     if (speed > MAX_SPEED) {
       this.vx *= MAX_SPEED / speed
       this.vy *= MAX_SPEED / speed
@@ -430,8 +441,8 @@ export class Sim {
       // A slack vine snapping taut this tick: turn the speed, do not lose it.
       const nx = this.x + this.vx * DT - a.x
       const ny = this.y + this.vy * DT - a.y
-      const nd = Math.hypot(nx, ny)
-      const cd = Math.hypot(this.x - a.x, this.y - a.y)
+      const nd = hypot(nx, ny)
+      const cd = hypot(this.x - a.x, this.y - a.y)
       if (nd > this.len && cd < this.len - 0.02) this.turn(nx / nd, ny / nd)
     }
     let px = this.x + this.vx * DT
@@ -439,7 +450,7 @@ export class Sim {
     if (a && this.mode === "swing") {
       const dx = px - a.x
       const dy = py - a.y
-      const d = Math.hypot(dx, dy)
+      const d = hypot(dx, dy)
       if (d > this.len) {
         px = a.x + (dx / d) * this.len
         py = a.y + (dy / d) * this.len
@@ -493,14 +504,14 @@ export class Sim {
       const ey = c.ry + R
       const sx = (this.x - c.x) / ex
       const sy = (this.y - c.y) / ey
-      const s = Math.hypot(sx, sy)
+      const s = hypot(sx, sy)
       if (s < 1) {
         const k = s > 1e-6 ? 1 / s : 1
         this.x = c.x + sx * k * ex
         this.y = c.y + (s > 1e-6 ? sy * k : 1) * ey
         let nx = sx / ex
         let ny = sy / ey
-        const nl = Math.hypot(nx, ny) || 1
+        const nl = hypot(nx, ny) || 1
         nx /= nl
         ny /= nl
         const vn = this.vx * nx + this.vy * ny
@@ -551,9 +562,10 @@ export class Sim {
       }
     }
     for (const d of this.world.drops) {
-      if (!d.taken && this.call > 0 && this.mode === "air") {
-        const far = Math.hypot(this.x - d.x, this.y - d.y)
-        if (far < this.call && far > 0.1) {
+      const call = Math.max(this.call, this.promise)
+      if (!d.taken && call > 0 && this.mode === "air") {
+        const far = hypot(this.x - d.x, this.y - d.y)
+        if (far < call && far > 0.1) {
           const go = Math.min(1, (DROP_FLOAT * DT) / far)
           d.x += (this.x - d.x) * go
           d.y += (this.y - d.y) * go
@@ -576,7 +588,7 @@ export class Sim {
       const dy = h.y - this.y
       if (dx * dx + dy * dy > h.r * h.r) continue
       h.used = true
-      const speed = Math.hypot(this.vx, this.vy) || 1
+      const speed = hypot(this.vx, this.vy) || 1
       this.vx = Math.max(HOOP_VX, this.vx + (this.vx / speed) * HOOP_PUSH)
       this.vy = Math.max(this.vy + (this.vy / speed) * HOOP_PUSH, 3) + 2
       this.events.push({ k: "hoop", h })
@@ -681,7 +693,7 @@ export class Sim {
   private settle(): void {
     const f = this.world.finish
     if (!f) return
-    const k = 1 - Math.exp(-3.5 * DT)
+    const k = 3.5 * DT
     const tx = f.x + 1.6
     const ty = f.y
     this.vx += ((tx - this.x) * 6 - this.vx) * k
@@ -716,13 +728,17 @@ export class Sim {
       this.tick, this.t, modeIndex(this.mode), this.x, this.y, this.vx, this.vy, this.world.anchors.indexOf(this.anchor as Anchor), this.len, this.reelTo, this.airTime,
       this.popTime, this.chain, this.combo, this.comboTime, this.sweets, this.falls, this.perch, this.started ? 1 : 0, this.startTick, this.endTick, this.maxX,
       this.world.anchors.indexOf(this.last as Anchor), this.wasHolding ? 1 : 0, this.needFresh ? 1 : 0,
-      this.berriesTaken, this.sweetRun, this.regrow, this.heldFor, this.slipped ? 1 : 0, this.inDraft ? 1 : 0, this.inMoon ? 1 : 0,
+      this.berriesTaken, this.sweetRun, this.regrow, this.heldFor, this.slipped ? 1 : 0, this.promise, this.inDraft ? 1 : 0, this.inMoon ? 1 : 0,
     ]
     for (const a of this.world.anchors) s.push(a.gone, a.held, a.flare)
     for (const b of this.world.berries) s.push(b.taken ? 1 : 0)
     for (const d of this.world.drops) s.push(d.taken ? 1 : 0, d.x, d.y)
     for (const p of this.world.perches) s.push(p.lit ? 1 : 0)
     for (const h of this.world.hoops) s.push(h.used ? 1 : 0)
+    // What a fall brings: a mushroom more, a bramble asleep.
+    s.push(this.stuck, this.helped.length, this.world.caps.length)
+    for (const c of this.world.caps) s.push(c.squash)
+    for (const th of this.world.thorns) s.push(th.asleep ? 1 : 0)
     return s
   }
 
@@ -761,6 +777,7 @@ export class Sim {
     this.regrow = n()
     this.heldFor = n()
     this.slipped = n() === 1
+    this.promise = n()
     this.inDraft = n() === 1
     this.inMoon = n() === 1
     for (const a of this.world.anchors) {
@@ -776,6 +793,11 @@ export class Sim {
     }
     for (const p of this.world.perches) p.lit = n() === 1
     for (const h of this.world.hoops) h.used = n() === 1
+    this.stuck = n()
+    this.helped.length = n()
+    this.world.caps.length = n()
+    for (const c of this.world.caps) c.squash = n()
+    for (const th of this.world.thorns) th.asleep = n() === 1
     this.moveThings(0)
   }
 }
@@ -797,7 +819,7 @@ export function pickAnchor(anchors: readonly Anchor[], x: number, y: number, las
     if (dx > RANGE || dx < -RANGE) continue
     const dy = a.y - y
     if (dy < 0.4) continue
-    const d = Math.hypot(dx, dy)
+    const d = hypot(dx, dy)
     if (d > RANGE) continue
     let score = d - 0.45 * dx
     if (dx < 0) score += -dx * 0.8
@@ -827,5 +849,5 @@ export function segmentDistance(px: number, py: number, ax: number, ay: number, 
   const vy = by - ay
   const len2 = vx * vx + vy * vy
   const t = len2 > 0 ? Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / len2)) : 0
-  return Math.hypot(px - (ax + vx * t), py - (ay + vy * t))
+  return hypot(px - (ax + vx * t), py - (ay + vy * t))
 }

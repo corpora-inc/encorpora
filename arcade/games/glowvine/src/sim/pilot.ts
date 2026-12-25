@@ -2,6 +2,7 @@
 // stress check times. It holds when a bloom ahead is in reach and Bobbin is
 // falling, and lets go on the rise, as a child learns to.
 
+import { atan2, cos, sin } from "./exact.ts"
 import { dropAhead, flight, HIT, missOf, momentOf } from "./aim.ts"
 import { rng } from "./endless.ts"
 import { type Sim, TICK_HZ } from "./sim.ts"
@@ -35,7 +36,7 @@ export function pilot(sim: Seen, style: PilotStyle = PILOT): boolean {
       // Round and round, and never a rise to let go on: let go anywhere forward.
       if (sim.airTime > TOO_LONG && sim.vx > 3 && sim.y > a.y - 9) return false
       if (sim.x < a.x + 0.5 || sim.vx <= 0) return true
-      const deg = (Math.atan2(sim.vy, sim.vx) * 180) / Math.PI
+      const deg = (atan2(sim.vy, sim.vx) * 180) / Math.PI
       return !(deg >= style.releaseMin && deg <= style.releaseMax)
     }
     default:
@@ -56,8 +57,8 @@ function ahead(sim: Sim, s: number): Seen {
   const rx = sim.x - a.x
   const ry = sim.y - a.y
   const turn = ((rx * sim.vy - ry * sim.vx) / Math.max(1, rx * rx + ry * ry)) * s
-  const c = Math.cos(turn)
-  const n = Math.sin(turn)
+  const c = cos(turn)
+  const n = sin(turn)
   return { mode: sim.mode, anchor: a, airTime: sim.airTime, x: a.x + rx * c - ry * n, y: a.y + rx * n + ry * c, vx: sim.vx * c - sim.vy * n, vy: sim.vx * n + sim.vy * c, reachable: () => sim.reachable() }
 }
 
@@ -96,7 +97,7 @@ function person(seed: number, lateS: number, sees: readonly [number, number], sw
       }
       if (goAt < 0 && sim.t >= lookAt) {
         // The eye runs ahead along the swing to where letting go meets the drop; the hand is a little early or late.
-        const moment = momentOf(sim, 0.02)
+        const moment = momentOf(sim, 0.02, false)
         lookAt = sim.t + 0.5
         if (moment) goAt = moment.best + (r() + r() - 1) * loose
       }

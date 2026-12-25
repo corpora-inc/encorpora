@@ -7,6 +7,7 @@
 // nothing thorny sits on the line a calm swing takes (endless.test.ts flies
 // each pattern with the pilot).
 
+import { cos, sin } from "./exact.ts"
 import { type Grower, MIST_Y } from "./sim.ts"
 import { type Anchor, arcBerries, makeAnchor, makeThorn, type World } from "./world.ts"
 
@@ -250,7 +251,7 @@ export class EndlessGrower implements Grower {
         const ring = 5 + Math.floor(r() * 3)
         for (let i = 0; i < ring; i++) {
           const a = (i / ring) * Math.PI * 2
-          world.berries.push({ x: nx + 3 + Math.cos(a) * 2.6, y: 17.5 + Math.sin(a) * 2.6, taken: false })
+          world.berries.push({ x: nx + 3 + cos(a) * 2.6, y: 17.5 + sin(a) * 2.6, taken: false })
         }
         this.x = nx + 9.5
         this.y = 12.5 + r() * 0.5
@@ -264,8 +265,8 @@ export class EndlessGrower implements Grower {
         const phase = r() * Math.PI * 2
         const base = 12.5
         for (let i = 0; i < n; i++) {
-          const ny = base + Math.sin(phase + i * 1.1) * amp
-          const nx = this.x + 7.8 + Math.cos(phase + i * 1.1) * 0.8
+          const ny = base + sin(phase + i * 1.1) * amp
+          const nx = this.x + 7.8 + cos(phase + i * 1.1) * 0.8
           world.berries.push(...arcBerries(this.x + 2.5, this.y - 4, nx - 2.5, ny - 4, 1.4, 3))
           world.anchors.push(makeAnchor(nx, ny))
           this.x = nx

@@ -13,7 +13,7 @@ import { ENDLESS_AFTER, endlessOpen, levelOpen, nextLevelIndex, type Next, nextP
 import { CALLS_UNTIL, SWEET_MAX_DEG, SWEET_MIN_DEG, SWEET_MIN_SPEED, TICK_HZ } from "../sim/sim.ts"
 import { dayKey, specialOf } from "../sim/tonight.ts"
 import { buildWorld } from "../sim/world.ts"
-import { type Earn, type Item, nearness, type Shelf } from "../wardrobe.ts"
+import { type Earn, earnOf, type Item, nearness, type Shelf } from "../wardrobe.ts"
 import { type Backdrop, makeBackdrop } from "./backdrop.ts"
 import type { Frame } from "./camera.ts"
 import { dropRow, h, timeText } from "./dom.ts"
@@ -173,6 +173,8 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     const { look, next, mix } = r.scene
     // For the layout walk: where the lantern stands, so that it can hold the card off it.
     canvas.dataset["aim"] = screen === "play" && r.aim ? (r.aim.now ? "now" : "soon") : ""
+    // For the layout walk's pictures: what kinds of thing are on the screen.
+    if ((globalThis as { glowvineAutopilot?: unknown }).glowvineAutopilot) canvas.dataset["near"] = r.nearby().join(" ")
     if (screen === "results") canvas.dataset["lantern"] = r.lanternAt(frame).map(Math.round).join()
     r.draw(ctx, dpr, frame, backdropFor(look), next ? backdropFor(next) : null, mix)
     still = r.scenery ? r : null
@@ -805,7 +807,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       g.scale(2, 2)
       paintItem(g, item, 28, 28, 26)
     }
-    const earn = item.earn
+    const earn = earnOf(seam.save, item)
     const label = entry.have ? name : [name, earn ? measure(earn).label : null, entry.price !== null ? `${format(entry.price)} points` : null].filter((x) => x !== null).join(", ")
     const parts: (HTMLElement | null)[] = [
       c,
