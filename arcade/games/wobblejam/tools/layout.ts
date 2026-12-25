@@ -424,7 +424,7 @@ async function main(): Promise<void> {
     await page.waitForTimeout(300)
     await game().waitForSelector(".revive-card .offer")
     await sweep("revive, declined")
-    await click(".revive-card .secondary")
+    await click(".revive-card .primary")
     await page.waitForTimeout(600)
 
     await host$("timeUp()")

@@ -635,9 +635,14 @@ function bodyOf(skin: Skin, r: number, scale: number): HTMLCanvasElement {
 }
 
 /** A frog sitting at x, y. `stretch` above 1 is tall and thin, below 1 squashed; `scale` is the canvas's pixels per unit. */
-export function drawFrog(g: G, skin: Skin, x: number, y: number, r: number, face: Face, options: { crown?: string | null; stretch?: number; tilt?: number; scale?: number; puff?: number } = {}): void {
-  const { crown = null, stretch = 1, tilt = 0, scale = 2, puff = 0 } = options
+export function drawFrog(g: G, skin: Skin, x: number, y: number, r: number, face: Face, options: { crown?: string | null; stretch?: number; tilt?: number; scale?: number; puff?: number; /** On its head, feet in the air. */ over?: boolean } = {}): void {
+  const { crown = null, stretch = 1, tilt = 0, scale = 2, puff = 0, over = false } = options
   g.save()
+  if (over) {
+    g.translate(x, y)
+    g.rotate(Math.PI)
+    g.translate(-x, -y)
+  }
   g.translate(x, y + r * 0.55)
   if (tilt) g.rotate(tilt)
   g.scale(1 / Math.sqrt(stretch), stretch)

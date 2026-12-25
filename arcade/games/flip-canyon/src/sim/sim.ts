@@ -72,6 +72,10 @@ const OVER_LEAN = 0.4
 const HARD_LANDING = 0.22
 /** Let go this near (radians) to where a lean stops by itself, a flip is made all the same. */
 const NEARLY = 1.2
+/** Gas let go for less than this (ticks) still drives, on the ground: a small thumb that lifts and presses again keeps its speed. The brake ends it at once. */
+const ROLL_ON = 0.6 * TICK_HZ
+/** Slower than this (m/s) with gas up, a boost pad does not send the buggy off. */
+const AT_REST = 2
 /** How hard the nose turns toward the flight path when nobody leans (1/s per radian). */
 const AIM = 2.2
 
@@ -126,15 +130,15 @@ export type Sim = {
   airTurn: number
   /** Ticks since a wheel last touched (for the lean control's grace). */
   wheelAir: number
-  /** Gas or back held since the wheels left the ground: it does not lean until pressed again. */
-  gasHeld: boolean
+  /** Ticks since gas was last down (`ROLL_ON` and more: it is up). */
+  gasUp: number
+  /** Back held since the wheels left the ground: it does not lean until pressed again. */
   backHeld: boolean
   /**
    * One press of back, one flip: a lean held on stops by itself where the turn
-   * goes round to the wheels. The way this press leans (1 back, -1 forward, 0
-   * none), and the turn it stops at. Pressing again goes round again. Leaning
-   * forward has no such help: gas is held all the time, and a flip nobody
-   * meant should not land itself.
+   * goes round to the wheels. Whether a press leans now (1 or 0), and the turn it
+   * stops at. Pressing again goes round again. Gas never leans: small children
+   * press it in bursts, and going on driving is not asking for a flip.
    */
   leaning: number
   leanUntil: number
@@ -245,7 +249,7 @@ export function createSim(track: Track, vehicle: Vehicle, options: SimOptions = 
     air: 0,
     airTurn: 0,
     wheelAir: 0,
-    gasHeld: false,
+    gasUp: ROLL_ON,
     backHeld: false,
     leaning: 0,
     leanUntil: 0,
@@ -360,6 +364,7 @@ function physicsTick(sim: Sim, input: Input, live: boolean): void {
   sim.slip[0] = sim.slip[1] = 0
   sim.ground[0] = sim.ground[1] = sim.ground[2] = sim.ground[3] = 0
   sim.onBoostPad = false
+  sim.gasUp = (input & GAS) !== 0 ? 0 : (input & BACK) !== 0 || !live ? ROLL_ON : Math.min(ROLL_ON, sim.gasUp + 1)
   for (let i = 0; i < SUBSTEPS; i++) substep(sim, input, live)
   // Platforms on their way travel on, at the pace they set off with.
   for (let i = 0; i < sim.movers.length; i++) {
@@ -375,10 +380,8 @@ function physicsTick(sim: Sim, input: Input, live: boolean): void {
   if (touchingWheel) {
     sim.leaning = 0
     sim.rounding = false
-    sim.gasHeld = (input & GAS) !== 0
     sim.backHeld = (input & BACK) !== 0
   } else {
-    if ((input & GAS) === 0) sim.gasHeld = false
     if ((input & BACK) === 0) sim.backHeld = false
   }
 }
@@ -673,7 +676,7 @@ function substep(sim: Sim, input: Input, live: boolean): void {
   const v = sim.vehicle
   const ch = sim.chassis
   const g = sim.track.gravity
-  const gas = (input & GAS) !== 0
+  const gas = (input & GAS) !== 0 || (sim.wheelAir === 0 && sim.gasUp < ROLL_ON)
   const back = (input & BACK) !== 0
 
   // Gravity.
@@ -701,25 +704,24 @@ function substep(sim: Sim, input: Input, live: boolean): void {
     ch.w -= ch.ii * impulse * (ox * dy - oy * dx)
   }
 
-  // Air control: the same two inputs lean the buggy once no wheel touches.
-  // Right (gas) leans forward, left leans back. A button already held when
-  // the wheels left the ground does not lean until it is pressed again, so a
-  // child holding gas sails straight; with no lean, the nose eases toward
-  // the direction of flight, which is what makes landings forgiving. A press
-  // held on and on makes one flip and no more (see `leaning`).
+  // Air control: back leans the buggy back once no wheel touches. Held when
+  // the wheels left the ground, it does not lean until it is pressed again.
+  // Gas does nothing here, held, let go or pressed again, so a child driving
+  // in bursts sails straight; with no lean, the nose eases toward the
+  // direction of flight, which is what makes landings forgiving. A press held
+  // on and on makes one flip and no more (see `leaning`).
   if (live && sim.wheelAir > 2 && sim.status === "running") {
-    // Let go when the turn is nearly made, it is made; and with the flip made,
-    // gas is only the thumb coming back for the landing.
+    // Let go when the turn is nearly made, it is made.
     const leansBack = back && !sim.backHeld
     if (!leansBack && sim.leaning > 0 && sim.airTurn > sim.leanUntil - NEARLY) sim.rounding = true
-    const pressed = (leansBack ? 1 : 0) - (gas && !sim.gasHeld && !sim.rounding ? 1 : 0)
+    const pressed = leansBack ? 1 : 0
     if (pressed !== sim.leaning) {
       if (pressed !== 0) {
         sim.rounding = false
         sim.over = 0
         // Short of a whole turn by what the spin still carries.
         let until = TAU - v.airSpin / v.airSettle
-        while (until <= sim.airTurn * pressed + 0.4) until += TAU
+        while (until <= sim.airTurn + 0.4) until += TAU
         sim.leanUntil = until
       }
       sim.leaning = pressed
@@ -728,7 +730,6 @@ function substep(sim: Sim, input: Input, live: boolean): void {
     const lean = leanCaught(sim) ? 0 : pressed
     if (lean !== 0) sim.gateTry += 1
     if (lean > 0 && ch.w < v.airSpin) ch.w = Math.min(v.airSpin, ch.w + v.airAccel * H)
-    else if (lean < 0 && ch.w > -v.airSpin) ch.w = Math.max(-v.airSpin, ch.w - v.airAccel * H)
     else if (lean === 0) {
       const speed = Math.sqrt(ch.vx * ch.vx + ch.vy * ch.vy)
       let target = 0
@@ -1216,6 +1217,7 @@ function respawn(sim: Sim): void {
   sim.onMover = -1
   sim.layer = 1
   sim.status = "running"
+  sim.gasUp = ROLL_ON
   sim.air = 0
   sim.airTurn = 0
   sim.wheelAir = 0
@@ -1260,7 +1262,7 @@ function judge(sim: Sim, input: Input): void {
   }
 
   // A flip gate opens for a flip landed since the last one. Turned back twice,
-  // a child only has to try: any lean in the air opens it. Turned back four
+  // a child only has to try: any press of back in the air opens it. Turned back four
   // times, the bar goes up by itself.
   const gate = track.flipGates[sim.gatesOpen]
   if (gate && ch.x + GATE_REACH >= gate.x) {
@@ -1288,6 +1290,8 @@ function judge(sim: Sim, input: Input): void {
   // that gas does.
   sim.braking = (input & BACK) !== 0 && sim.wheelAir === 0 ? sim.braking + 1 : 0
   if (sim.padBoost > 0) sim.padBoost -= 1
+  // A buggy at rest on a pad (set back at a flag beside one) waits for the child.
+  if (sim.gasUp >= ROLL_ON && Math.abs(ch.vx) < AT_REST) sim.onBoostPad = false
   if (sim.onBoostPad) sim.padBoost = Math.round(TICK_HZ * 0.7)
   if (sim.braking > BRAKE_TICKS && sim.boost > sim.padBoost) sim.boost = Math.max(sim.padBoost, sim.boost - 5)
   sim.slowing = sim.braking > BRAKE_TICKS && ch.vy < 0.5 && !sim.groundSurface.includes(SURFACE.ice) && !track.features.some((f) => f.x > ch.x - 8 && f.x < ch.x + OPEN_ROAD)
@@ -1302,14 +1306,16 @@ function judge(sim: Sim, input: Input): void {
   else sim.stuck = 0
   // Caught on an edge with its wheels still touching, or on ice it cannot
   // climb: the pedals do nothing, so it goes back too. A ride on a platform is neither.
+  // Gas just let go still drives, so it counts.
+  const rolls = sim.gasUp < ROLL_ON
   if (sim.onMover >= 0 || Math.abs(ch.x - sim.heldX) > STUCK_REACH) {
     sim.held = 0
     sim.heldX = ch.x
-  } else if (input !== 0) sim.held += 1
+  } else if (input !== 0 || rolls) sim.held += 1
   if (sim.onMover >= 0 || ch.x > sim.farX + 0.5) {
     sim.noGain = 0
     sim.farX = Math.max(sim.farX, ch.x)
-  } else if ((input & GAS) !== 0) sim.noGain += 1
+  } else if (rolls) sim.noGain += 1
   if (sim.stuck > STUCK_TICKS || sim.held > HELD_TICKS || sim.noGain > NO_GAIN_TICKS) {
     crash(sim, "stuck")
     return

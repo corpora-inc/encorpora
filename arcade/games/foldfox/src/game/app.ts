@@ -8,7 +8,7 @@ import type { Arcade } from "../../../../kit/src/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
 import { SCORE } from "../../../../parts/music/scores/foldfox.ts"
 import { BIOME_NAMES, paletteOf } from "../biomes.ts"
-import { MAX_RANK, type Mission, missionIcon, missionText, PER_RANK, progressOf } from "../missions.ts"
+import { MAX_RANK, type Mission, missionIcon, missionText, PER_RANK, progressOf, wayShown } from "../missions.ts"
 import { autopilot } from "../sim/autopilot.ts"
 import { type Care, CHILDREN, createChild } from "../sim/child.ts"
 import { type Action, laneX, type Move } from "../sim/physics.ts"
@@ -34,6 +34,8 @@ const SHELF_NAMES: readonly (readonly [Shelf, string])[] = [
   ["pals", "Pals"],
 ]
 
+/** Seconds of a run between two keepings of its stars and metres. */
+const KEEP_EVERY = 2
 /** Seconds the crumple plays before what comes next. */
 const CRUMPLE = 0.95
 /** A moment that says what a problem meant: this long, or a tap. */
@@ -83,6 +85,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   let lastAnswer: OfferAnswer | null = null
   let shelf: Shelf = "animals"
   let liveCheck = 0
+  /** Seconds to the next keeping of what the run has gathered. */
+  let keepIn = KEEP_EVERY
   let furthestShown = false
   let grace = false
   /** The run on screen has been finished (its card shown, its round ended). */
@@ -736,7 +740,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "card revive-card" },
-        h("div", { class: "revive-top" }, portrait("oops", 84), h("div", { class: "revive-score", text: format(world.score) })),
+        h("div", { class: "revive-top" }, portrait("oops", 84), h("div", { class: "revive-score", text: `${format(wayShown([], world.distance).metres)} m` })),
         h(
           "button",
           // Never the button a stray key would press: it takes a choice.
@@ -848,11 +852,11 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "result-words" },
           h("div", { class: "result-line", text: lastLine }),
-          h("div", { class: "result-score", text: format(r.score) }),
+          h("div", { class: "result-score" }, r.furthest ? h("span", { class: "i-crown" }) : null, h("span", { text: `${format(r.distance)} m` })),
           h(
             "div",
             { class: "result-stats" },
-            h("span", { class: `chip-stat${r.furthest ? " crowned" : ""}` }, r.furthest ? h("span", { class: "i-crown small" }) : mark("paw"), h("span", { text: `${format(r.distance)} m` })),
+h("span", { class: "chip-stat", label: `Score ${format(r.score)}` }, h("span", { class: "times", text: `×${world.multiplier}` }), h("span", { text: format(r.score) })),
             h("span", { class: "chip-stat" }, h("span", { class: "i-star small" }), h("span", { text: format(r.stars) })),
             r.furthest || seam.save.far <= r.distance ? null : h("span", { class: "chip-stat", label: `Your furthest: ${format(seam.save.far)} m` }, h("span", { class: "i-crown small" }), h("span", { text: `${format(seam.save.far)} m` })),
           ),
@@ -923,12 +927,15 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
 
   // ─── The HUD ───────────────────────────────────────────────────────────────
 
+  // The big number is metres, which is what missions and the crown ask for; the points are the small one under it.
+  const wayEl = h("span", { class: "way-num", text: "0" })
+  const ofEl = h("span", { class: "way-of", text: "m" })
   const scoreEl = h("span", { class: "score-num", text: "0" })
   const multEl = h("span", { class: "mult" })
   const starsEl = h("span", { class: "stars-num", text: "0" })
   const powersEl = h("div", { class: "powers" })
-  hud.append(h("div", { class: "hud-score plate" }, scoreEl, multEl), h("div", { class: "hud-stars plate" }, h("span", { class: "i-star" }), starsEl), powersEl)
-  const hudState = { score: -1, stars: -1, at: 0, powers: "" }
+  hud.append(h("div", { class: "hud-score plate" }, h("div", { class: "hud-way" }, wayEl, ofEl), h("div", { class: "hud-points" }, multEl, scoreEl)), h("div", { class: "hud-stars plate" }, h("span", { class: "i-star" }), starsEl), powersEl)
+  const hudState = { score: -1, way: "", stars: -1, at: 0, powers: "" }
   const powerChips = new Map<string, HTMLElement>()
 
   function updateHud(now: number): void {
@@ -940,6 +947,13 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       scoreEl.textContent = format(score)
       const m = `×${world.multiplier}`
       if (multEl.textContent !== m) multEl.textContent = m
+    }
+    const { metres, of } = wayShown(seam.save.missions, world.distance)
+    const way = `${metres} ${of}`
+    if (way !== hudState.way) {
+      hudState.way = way
+      wayEl.textContent = format(metres)
+      ofEl.textContent = of === null ? "m" : `/${format(of)} m`
     }
     if (world.counts.stars !== hudState.stars) {
       hudState.stars = world.counts.stars
@@ -989,6 +1003,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   }
 
   let hintMove: string | null = null
+  let hintPlain = false
 
   function updateHint(): void {
     const t = world.teaching
@@ -996,11 +1011,13 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     const show = screen === "play" && t !== null && world.timeScale < 0.7
     const way: Action | null = screen !== "play" ? null : fold ? fold.want : show && t ? (t.move === "lane" ? (t.dir < 0 ? "left" : "right") : t.move === "jump" ? "jump" : "slide") : null
     const move = way === "jump" ? "up" : way === "slide" ? "down" : way
-    if (move === hintMove) return
+    const plain = move !== null && world.help === "plain"
+    if (move === hintMove && plain === hintPlain) return
     hintMove = move
+    hintPlain = plain
     hint.hidden = move === null
-    hint.className = `hint${move ? ` ${move}` : ""}${controls.lastWasKey ? " keys" : ""}${fold ? " folding" : ""}`
-    if (move && !fold) sound.teach(move === "up" || move === "right")
+    hint.className = `hint${move ? ` ${move}` : ""}${controls.lastWasKey ? " keys" : ""}${fold ? " folding" : ""}${plain ? " plain" : ""}`
+    if (move && (!fold || plain)) sound.teach(move === "up" || move === "right")
   }
 
   // ─── World events: sound, paper, shake ─────────────────────────────────────
@@ -1198,6 +1215,12 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       if (world.status === "running") reportPlay(dt)
       updateHud(now)
       updateHint()
+      // Stars and metres are the child's as they come: whatever closes the page, no more than a moment of them is gone.
+      keepIn -= dt
+      if (keepIn <= 0 && !stress && world.status === "running") {
+        keepIn = KEEP_EVERY
+        seam.keep(world)
+      }
       liveCheck -= dt
       if (liveCheck <= 0 && !stress) {
         liveCheck = 0.25
@@ -1304,9 +1327,14 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   })
   // Held by the host: every CSS animation stops where it is, and goes on after.
   let held: Animation[] = []
+  // The page may be going for good: what the run has gathered is kept.
+  const keepNow = () => {
+    if (screen === "play" && !attract && !runOver && !arcade.over) seam.keep(world)
+  }
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && keepNow())
+  window.addEventListener("pagehide", keepNow)
   arcade.on("pause", () => {
     controls.release()
-    // The page may be going for good: what the run has gathered is kept.
     if (!attract && !runOver) seam.keep(world)
     held = document.getAnimations().filter((a) => a.playState === "running")
     for (const a of held) a.pause()

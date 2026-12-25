@@ -259,12 +259,14 @@ export class Overlay {
     again.onclick = () => this.onRestart()
     this.againBtn = again
     this.overNews = h("div", "hz-news")
-    this.reviveBtn = h("button", "hz-btn hz-gold", "RISE AGAIN")
+    // It asks for a problem, and looks it: the sealed cache's wood, and the arcade's mark (`useMark`). The free way on comes first.
+    this.reviveBtn = h("button", "hz-btn hz-ask")
+    this.reviveBtn.appendChild(h("span", "", "RISE AGAIN"))
     this.reviveBtn.type = "button"
     this.reviveBtn.onclick = () => this.onRevive()
     this.reviveBtn.hidden = true
     this.overButtons = h("div", "hz-overbtns")
-    this.overButtons.append(this.reviveBtn, again)
+    this.overButtons.append(again, this.reviveBtn)
     this.overLine = h("div", "hz-overline")
     this.overLine.hidden = true
     if (arcade) this.overModal.append(this.overTitle, this.overStats, this.overLine, this.overNews, this.overButtons)
@@ -496,6 +498,19 @@ export class Overlay {
     return el
   }
 
+  /** The mark of a button that asks for a problem: the same in every game of the arcade. */
+  useMark(mark: (button: HTMLElement, words: string) => void): void {
+    this.mark = mark
+    mark(this.reviveBtn, "Rise again")
+  }
+  private mark: (button: HTMLElement, words: string) => void = () => {}
+
+  /** No problem follows any more: the mark goes, and the name says what does. */
+  private unmark(el: HTMLElement, name: string): void {
+    el.querySelector("[data-problem-mark]")?.remove()
+    el.setAttribute("aria-label", name)
+  }
+
   /** The arcade's sealed card: a card like the others, with one word to press. */
   private buildOffer(offer: SealOffer): HTMLElement {
     const el = h("button", `hz-card hz-pic hz-sealed hz-card-r2 hz-seal-${offer.kind}`)
@@ -505,10 +520,11 @@ export class Overlay {
     const text = h("div", "hz-pic-text")
     text.append(
       h("div", "hz-card-title", "SEALED CACHE"),
-      h("div", "hz-seal-note", offer.kind === "offer" ? "SOLVE ONE TO OPEN" : "OPENS AS YOU SWIM"),
+      h("div", "hz-seal-note", offer.kind === "offer" ? "SOMETHING RARE INSIDE" : "OPENS AS YOU SWIM"),
       h("span", "hz-seal-action", offer.kind === "offer" ? "OPEN" : "KEEP"),
     )
     el.append(art, text)
+    if (offer.kind === "offer") this.mark(el, "Open the sealed cache")
     el.onclick = () => this.onSealOffer()
     this.sealCard = el
     return el
@@ -522,6 +538,7 @@ export class Overlay {
     el.classList.add("hz-shut")
     const action = el.querySelector(".hz-seal-action")
     if (action) action.textContent = "SHUT"
+    this.unmark(el, "Sealed cache, shut")
     const note = el.querySelector(".hz-seal-note")
     if (note) note.textContent = "PICK A CARD"
     const first = this.cardRow.querySelector<HTMLElement>("button:not(:disabled)")
@@ -535,6 +552,7 @@ export class Overlay {
     el.classList.replace("hz-seal-offer", "hz-seal-carry")
     const action = el.querySelector(".hz-seal-action")
     if (action) action.textContent = "KEEP"
+    this.unmark(el, "Keep the sealed cache: it opens as you swim")
     const note = el.querySelector(".hz-seal-note")
     if (note) note.textContent = "OPENS AS YOU SWIM"
     this.turn(el)

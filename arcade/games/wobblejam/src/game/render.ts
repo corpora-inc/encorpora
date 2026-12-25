@@ -7,12 +7,13 @@ import type { Arena } from "../sim/arenas.ts"
 import { dashRange, type Intent } from "../sim/bots.ts"
 import { RIVALS } from "../sim/cast.ts"
 import { BASE_SPEED, CHARGE_FULL, type Critter, GOLD, hopping, inPlay, JAM_R, JAM_TICKS, OUT_TICKS, type Piece, PUFF_R, STAR, score, type State, standings, windy } from "../sim/sim.ts"
-import { colorsOf, drawCritter, drawTopper, JellySprites, type Layer, layerHeight, layerWidth, type Look, type Pose, restPose, shadow, star, towerLayers } from "./art.ts"
+import { colorsOf, drawCritter, drawTopper, JellySprites, layerWidth, type Look, type Pose, restPose, shadow, star } from "./art.ts"
 import { Crowd } from "./crowd.ts"
 import type { Fx } from "./fx.ts"
 import { drawFloor, type Floor, makeFloor, outline } from "./scenery.ts"
 import { words } from "./lines.ts"
 import type { Box } from "./place.ts"
+import { layerHeights, type Tall, tallFor, towerLayers } from "./tall.ts"
 import { ellipseAt } from "./theme.ts"
 import { project, TILT, toAxes, type View } from "./view.ts"
 
@@ -90,6 +91,8 @@ export class Renderer {
   over: { readonly winners: ReadonlySet<number>; readonly at: number } | null = null
   /** The numbers no call may cover, as last drawn, crowns and all, in CSS pixels: the child's own, and after the bell the winners'. */
   badges: Box[] = []
+  /** This frame's height for a score: one for every tower in it. */
+  private tall: Tall = () => 0
   /** Where the child's "You" is in the count-in. */
   label: Box | null = null
 
@@ -186,6 +189,7 @@ export class Renderer {
   draw(g: CanvasRenderingContext2D, scene: Scene, fx: Fx): void {
     const { state, view, arena } = scene
     this.fx = fx
+    this.tall = tallFor(view.scale, view.height - scene.ceiling)
     while (this.vis.length < state.cs.length)
       this.vis.push({ step: 0, wob: 0, squash: 0, oof: 0, proud: 0, blink: 2 + this.vis.length * 0.7, pop: 0, lastN: 0, bend: 0, bendV: 0, kx: 0, kt: 0, hold: 0, set: 0, tens: 0, hop: 0, leap: 0, topX: 0, topY: 0, topZ: 1, badgeX: 0, badgeY: 0 })
     for (const c of state.cs) this.animate(c, scene)
@@ -911,36 +915,30 @@ export class Renderer {
   /**
    * The tower: big jellies set from tens at the bottom, small ones on top,
    * bending with the lean, whipping after a knock, jiggling after a grab.
-   * Never taller than the room above it: a tower that would leave the screen
-   * is pressed down to fit (its number says how tall it really is).
+   * How high it stands is its score's alone (tall.ts), the same for all: none
+   * is ever pressed to fit, or a taller one could stand lower.
    */
   private tower(g: CanvasRenderingContext2D, scene: Scene, c: Critter, v: Vis, x: number, y: number, r: number, sx: number, sy: number, knock: number): void {
     const s = scene.view.scale
-    const all = towerLayers(c.stack)
-    // Jellies still flying over to this tower are not on it yet.
-    const cut = c.stack.length - v.hold
-    const layers: Layer[] = all.filter((l) => l.from < cut)
+    // As high as its score from the tick it changes: jellies still flying over are counted, and only land on it.
+    const layers = towerLayers(c.stack, GOLD)
     const w = Math.max(10, r * 1.45)
-    const heights = layers.map((l, j) => layerHeight(j, s, l.tier))
-    let total = heights.reduce((a, b) => a + b, 0)
-    // Room above the tray, below the HUD, for the tower and its number (and the leader's crown).
+    const heights = layerHeights(layers, this.tall)
+    const total = heights.reduce((a, b) => a + b, 0)
     const size = Math.max(11, Math.min(20, s * 0.42))
-    const room = sy + y - (scene.ceiling + size * 3.2)
-    const fit = total > room && room > 0 ? Math.max(0.25, room / total) : 1
-    total *= fit
     const [la] = toAxes(scene.view.turned, c.lx, c.ly)
     const bend = Math.max(-1.5, Math.min(1.5, la * 1.5 + v.bend * 0.12))
     let h = 0
     let topX = x
     for (let j = 0; j < layers.length; j++) {
-      const l = layers[j] as Layer
+      const l = layers[j] as (typeof layers)[number]
       const t = total > 0 ? h / total : 0
       const off = bend * total * t * t
       const jig = scene.calm ? 0 : v.wob * Math.sin(scene.time * 17 - j * 0.55) * 0.12
       // The newest big one pops as it sets.
       const set = l.tier > 0 && j === layers.findLastIndex((q) => q.tier > 0) && v.set > 0 ? 1 + Math.sin((v.set / 0.45) * Math.PI) * 0.18 : 1
-      this.sprites.draw(g, l.k, x + off, y - h + 2, layerWidth(l.tier, w) * set, this.ratio, 1 + jig, (1 - jig * 0.6) * fit * set, l.tier)
-      h += (heights[j] as number) * fit
+      this.sprites.layer(g, l.k, x + off, y - h + 1, w, layerWidth(l.tier, w), heights[j] as number, this.ratio, (1 + jig) * set, 1 - jig * 0.6, l.tier)
+      h += heights[j] as number
       topX = x + bend * total * (h / Math.max(1, total)) ** 2
     }
     const look = scene.looks[c.id] as Look

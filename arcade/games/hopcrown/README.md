@@ -87,6 +87,31 @@ against anybody the duckling is next, on a pond where he has been beaten, easing
 a step for each game of the run (`comfort`): in the careers below nobody waits
 past five games for a win.
 
+## Turned ponds
+
+On Topsy Pond and Topsy Puddle losing every frog wins, and a child who misses
+that plays them backward. So it is in sight all through the game. Every frog on
+the pond stands on its head; one that is hopped turns right way up and sits on
+its own side's log, smiling, where a faint place waits for each and a crown
+stands over the last. A landing where a frog would be hopped has a gold star, in
+place of the usual warning (the same setting turns both off). The rule stays in
+the rival's bubble, and at every hop the rival counts what is left to lose
+(`turnedLine`). Runs of hops are cheered when they are made over the child's
+frogs. Until the child has won on one, a hand shows a good move after a wait.
+
+And the rival forgets which pond it is on (`forgetful` in `src/tour.ts`): it
+hops every frog it can, always until the child has won there once, then half the
+time while it has not been beaten there, more after losses there in a row,
+seldom after. The four sharp ones hardly do.
+
+Children who only tap Play (`onlyPlay` in `tools/career-sim.ts`), twelve of each, 40 sessions of
+two games, before this and now, games won on turned ponds and the first game there:
+
+    plays as everywhere else    18 of 123   35 of 115    first  3 of 12   12 of 12
+    moves anywhere              30 of 106   43 of 99     first  9 of 12   12 of 12
+    looks for frogs to give     69 of 95    73 of 91     first 12 of 12   12 of 12
+    thinks                      91 of 141   100 of 139   first 12 of 12   12 of 12
+
 ## The rivals
 
 | Rival | Manner | Looks at | Its mind wanders |

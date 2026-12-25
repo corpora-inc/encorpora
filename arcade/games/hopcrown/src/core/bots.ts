@@ -68,6 +68,13 @@ export const HEAVY = 0.4
 /** How many steps a loss counts for. `by`: that share (`Match.lostBy`), or null where frogs left are not what counts. */
 export const stepsFor = (bot: Bot, by: number | null): number => (sharp(bot) && (by === null || by >= HEAVY) ? 2 : 1)
 
+/**
+ * How a rival plays a turned pond when it has forgotten that it is one: the
+ * usual game, and hungry. It hops away every frog it can, and the child sees
+ * what it is to lose them all, and wins.
+ */
+const hungry = (bot: Bot): Bot => ({ ...bot, depth: 2, nodes: 300, blur: 40, slip: 0.15, gift: 0 })
+
 /** A bot's thinking about one move: `step` it between frames, then `choose`. */
 export class Thought {
   readonly search: Search
@@ -76,8 +83,14 @@ export class Thought {
   private readonly slip: number
   private readonly gift: number
 
-  /** `ease` (0 to `EASE_MOST`, see `softened`): a rival who has won a few in a row lets its mind wander a little more. */
-  constructor(bot: Bot, rules: Rules, board: Board, side: Side, past: readonly string[], ease = 0) {
+  /**
+   * `ease` (0 to `EASE_MOST`, see `softened`): a rival who has won a few in a row lets its mind wander a little more.
+   * `forgets`: where losing every frog wins, it plays this move as if it did not (`forgetful` in tour.ts).
+   */
+  constructor(self: Bot, played: Rules, board: Board, side: Side, past: readonly string[], ease = 0, forgets = false) {
+    const lapse = forgets && played.goal === "lose"
+    const bot = lapse ? hungry(self) : self
+    const rules: Rules = lapse ? { ...played, goal: "last" } : played
     this.bot = bot
     this.blur = bot.blur + ease * Math.min(8, bot.blur * 0.2)
     this.slip = Math.min(0.62, bot.slip + ease * bot.yields)

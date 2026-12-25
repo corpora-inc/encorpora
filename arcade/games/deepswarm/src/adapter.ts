@@ -22,6 +22,7 @@ import type { Band } from "../../../../dynawalla/games/horde/src/core/band.ts"
 import type { Offered, PlayEvents, PlayHost, PlaySettings } from "../../../../dynawalla/games/horde/src/play.ts"
 import type { Arcade, Json, ProblemResult, Settings } from "../../../kit/src/index.ts"
 import { Music } from "../../../parts/music/index.ts"
+import { markOffer } from "../../../parts/offer/index.ts"
 import { SCORE } from "../../../parts/music/scores/deepswarm.ts"
 
 /**
@@ -170,6 +171,7 @@ export function playFor(arcade: Arcade): PlayHost {
       return arcade.problems.available
     },
     offer: async (reason) => offered(await arcade.problems.ask(reason)),
+    markOffer: (button, words) => void markOffer(button, words),
     beginRound: () => arcade.round.begin(),
     endRound: (n) => arcade.round.end(score(n)),
     audio: () => arcade.audio(),

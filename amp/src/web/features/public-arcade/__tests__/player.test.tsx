@@ -3,7 +3,8 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { ArcadeSession, MountOptions } from "../../../../arcade-kit/host";
 import type { GameManifest } from "../../../../arcade-kit/manifest";
 import { SCHEDULES, type Schedule } from "../../../../public-arcade/schedule";
-import { GamePlayer, minutesLeft } from "../GamePlayer";
+import { GIVE_UP_MS } from "../../games/start";
+import { GamePlayer, minutesLeft, type PlayedGame } from "../GamePlayer";
 import { freeLeftNow, keptSave, playedFree } from "../kept";
 
 /* The day's ladder (docs/public-arcade.md), on the kit's own session: only
@@ -17,14 +18,21 @@ const {
 } = SCHEDULES.eachMinute;
 
 let session: ArcadeSession;
+/** Every frame mounted, with the address it was given, oldest first. */
+const frames: { src: string; frame: HTMLIFrameElement; gone: boolean }[] = [];
 vi.mock("../../../../arcade-kit/host", async (original) => ({
   ...(await original<typeof import("../../../../arcade-kit/host")>()),
   mountGame: (options: MountOptions) => {
-    session = options.session;
+    const own = (session = options.session);
+    const mounted = { src: options.src, frame: document.createElement("iframe"), gone: false };
+    frames.push(mounted);
     return {
-      frame: document.createElement("iframe"),
-      connected: () => session.state().connected,
-      dispose: () => session.dispose(),
+      frame: mounted.frame,
+      connected: () => own.state().connected,
+      dispose: () => {
+        mounted.gone = true;
+        own.dispose();
+      },
     };
   },
 }));
@@ -57,24 +65,34 @@ const asked = () => counted.filter(({ what }) => what === "asked").map(({ ask })
 const over = () => document.querySelector("[data-arcade-ask]")?.getAttribute("data-arcade-ask");
 const bar = () => document.querySelector("[data-arcade-bar]")?.getAttribute("data-arcade-bar");
 
-async function open(schedule: Schedule = SCHEDULES.eachMinute) {
-  render(
-    <GamePlayer manifest={manifest} entry="/game" picture="/card" earns schedule={schedule} onClose={() => {}} />,
-  );
-  if (freeLeftNow() <= 0) return;
-  await act(async () => {
+const game: PlayedGame = { manifest, entry: "/game" };
+const answers = () =>
+  act(async () => {
     session.open({
       postMessage: (message: { event?: string }) => void (message.event && sent.push(message.event)),
       start() {},
       close() {},
     } as unknown as MessagePort);
   });
+async function open(schedule: Schedule = SCHEDULES.eachMinute) {
+  render(
+    <GamePlayer
+      game={game}
+      read={async () => game}
+      picture="/card"
+      earns
+      schedule={schedule}
+      onClose={() => {}}
+    />,
+  );
+  if (freeLeftNow() <= 0) return;
+  await answers();
 }
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(2026, 11, 22, 12) });
   localStorage.clear();
-  counted.length = sent.length = 0;
+  counted.length = sent.length = frames.length = 0;
   document.documentElement.removeAttribute("data-ask");
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("fetch", async (_: string, init: { body: string }) => {
@@ -222,8 +240,8 @@ test("an ask is outside the screen that turns, which is out of reach under it", 
   playedFree(ASK_PAUSE_AT_SECONDS - 5);
   render(
     <GamePlayer
-      manifest={{ ...manifest, orientation: "landscape" }}
-      entry="/game"
+      game={{ ...game, manifest: { ...manifest, orientation: "landscape" } }}
+      read={async () => game}
       picture="/card"
       earns
       schedule={SCHEDULES.eachMinute}
@@ -262,6 +280,106 @@ test("a browser signed in to AMP gets no line and no pause, and its last ask is 
   expect(asked()).toEqual(["member"]);
   screen.getByRole("link", { name: "Practice in AMP" });
   expect(screen.queryByRole("link", { name: "Plans and prices" })).toBeNull();
+});
+
+/* A release rolling out (features/games/start.tsx): the frame loads, and
+   what it loaded is a 404. */
+const phase = () => document.querySelector("[data-game-page]")?.getAttribute("data-phase");
+const loads = () => act(async () => void frames.at(-1)!.frame.dispatchEvent(new Event("load")));
+const opened = (read: () => Promise<PlayedGame>) =>
+  render(
+    <GamePlayer game={game} read={read} picture="/card" earns schedule={SCHEDULES.eachMinute} onClose={() => {}} />,
+  );
+const quiet = () => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  return vi.spyOn(console, "error").mockImplementation(() => {});
+};
+
+test("a build no server has any more: the shelf is read again, and its new address plays", async () => {
+  quiet();
+  const read = vi.fn(async () => ({ ...game, entry: "/game-next" }));
+  opened(read);
+  await loads();
+  expect(phase()).toBe("loading");
+  await play(1);
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(frames.map(({ src, gone }) => [src, gone])).toEqual([["/game", true], ["/game-next", false]]);
+  expect(phase()).toBe("loading");
+  expect(freeLeftNow(), "waiting is not play").toBe(FREE_PLAY_SECONDS);
+  await answers();
+  expect(phase()).toBe("playing");
+  await loads();
+  await play(GIVE_UP_MS / 1000 + 5);
+  expect(phase(), "a game in play is left alone").toBe("playing");
+  expect(frames).toHaveLength(2);
+  expect(counted.filter(({ what }) => what === "started")).toHaveLength(1);
+});
+
+test("the same address a second time, with the shelf unreadable between", async () => {
+  quiet();
+  opened(async () => Promise.reject(new Error("503")));
+  await loads();
+  await play(1);
+  expect(frames.map(({ src }) => src)).toEqual(["/game", "/game"]);
+  await answers();
+  expect(phase()).toBe("playing");
+});
+
+test("a game slow to say it is ready is not taken away once it has", async () => {
+  quiet();
+  opened(async () => game);
+  await loads();
+  await play(0.2);
+  await answers();
+  await play(5);
+  expect(phase()).toBe("playing");
+  expect(frames).toHaveLength(1);
+});
+
+test("a game that never answers: a few tries, then Try again, which starts afresh", async () => {
+  const errors = quiet();
+  const read = vi.fn(async () => game);
+  opened(read);
+  for (let waited = 0; waited < GIVE_UP_MS / 1000; waited += 0.25) {
+    if (phase() === "loading") await loads();
+    await play(0.25);
+  }
+  expect(phase()).toBe("failed");
+  expect(errors).toHaveBeenCalled();
+  const tries = frames.length;
+  expect(tries).toBeGreaterThan(5);
+  expect(tries).toBeLessThan(14);
+  await loads();
+  await play(120);
+  expect(frames, "nothing goes on asking").toHaveLength(tries);
+  expect(freeLeftNow(), "nor is any of it play").toBe(FREE_PLAY_SECONDS);
+  expect(counted).toEqual([]);
+  expect(screen.getAllByRole("button").at(-1)!.textContent).toBe("Close");
+  await act(async () => screen.getByRole("button", { name: "Try again" }).click());
+  expect(phase()).toBe("loading");
+  expect(frames).toHaveLength(tries + 1);
+  await answers();
+  expect(phase()).toBe("playing");
+});
+
+test("a document that never loads gives up too", async () => {
+  quiet();
+  opened(async () => game);
+  await play(GIVE_UP_MS / 1000 - 1);
+  expect(phase()).toBe("loading");
+  expect(frames).toHaveLength(1);
+  await play(2);
+  expect(phase()).toBe("failed");
+});
+
+test("closed while it waits, it asks no more", async () => {
+  quiet();
+  const read = vi.fn(async () => game);
+  const { unmount } = opened(read);
+  await loads();
+  unmount();
+  await play(60);
+  expect(read).not.toHaveBeenCalled();
 });
 
 test("the time left is said in whole minutes", () => {

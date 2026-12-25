@@ -31,16 +31,16 @@ const NOD: Record<Moment, readonly string[]> = {
 
 export type FriendMoment = "start" | "mine" | "theirs" | "miss" | "missYou" | "won" | "wonClose" | "lost" | "tied"
 const COMMON: Record<FriendMoment, readonly string[]> = {
-  start: ["Shall we?", "Nice hill, this.", "Hello, hello!", "Which door, which door…", "I brought biscuits.", "Lovely doors.", "After you, or after me?", "My paws are warm."],
-  mine: ["Ooh, got them!", "In they go!", "That’s a pair!", "Lucky knock.", "Yes!", "There they are!", "My good ear helped.", "Hooray, a pair!"],
+  start: ["Shall we?", "Nice hill, this.", "Hello, hello!", "Which door, which door…", "I brought biscuits.", "Lovely doors.", "After you, or after me?", "I’m all warmed up."],
+  mine: ["Ooh, got them!", "In they go!", "That’s a pair!", "Lucky knock.", "Yes!", "There they are!", "Listening helped.", "Hooray, a pair!"],
   theirs: ["Nice one!", "Oh, well found!", "I was looking for those.", "They like you.", "Good ears!", "Oh, sharp eyes!", "I nearly had those.", "Hooray for them!"],
   miss: ["Hm, no.", "Not them.", "Your turn!", "Oh, bother.", "Thought so. No.", "Nobody I know.", "Wrong slippers.", "Close the door, brr.", "Over to you!"],
-  missYou: ["My go!", "Thank you, noted.", "Ooh, let me.", "I saw that one.", "Ooh, thank you.", "Now, where was that…", "My paw’s turn.", "I’ll take a peek."],
+  missYou: ["My go!", "Thank you, noted.", "Ooh, let me.", "I saw that one.", "Ooh, thank you.", "Now, where was that…", "My turn to knock.", "I’ll take a peek."],
   won: ["Good game! Cake?", "Lovely game. Again?", "Come back soon!", "That was fun. More?", "I like this hill.", "Let’s go round again!", "You made me think.", "Same time tomorrow?"],
   /** Won by a pair or two: one pair the other way, and it is a tie or the child's. */
   wonClose: ["That was close. Again?", "Phew. You had me there.", "So close! Cake?", "One pair the other way!", "My heart’s still thumping.", "A hair’s breadth. Tea?", "You nearly had me."],
   lost: ["You found so many!", "Wonderful! Again?", "I’ll practice. Well played!", "Hip hip hooray for you!", "How do you hold them all?", "I’ll tell everyone at tea.", "That was a treat to watch."],
-  tied: ["Tea for both!", "Shake paws!", "Snap! Same.", "Half a cake each!", "Even as two socks.", "Nobody lost a thing."],
+  tied: ["Tea for both!", "Shake on it!", "Snap! Same.", "Half a cake each!", "Even as two socks.", "Nobody lost a thing."],
 }
 const OWN: Record<string, Partial<Record<FriendMoment, readonly string[]>>> = {
   dabble: { miss: ["Oops! Hee hee!", "Was that a door?", "I forgot what I was doing!", "Puddles are easier.", "Quack! No."], mine: ["Did I do that?!", "A pair! By accident!", "Quack-a-doo!"], theirs: ["Ooh, I saw those! Maybe!", "Wheee!", "How did you know?"], won: ["I won? I WON? How?", "Even I’m surprised!"] },
@@ -95,8 +95,8 @@ const TITLES = ["All home!", "What a day!", "Every door found!", "Full house!", 
 /** Over golden daisies: every petal kept, Nod left asleep, and no pair shown by the wind. Each is so of every such hill. */
 const GOLD = ["Not a petal out of place!", "Golden, every one!", "Nod slept right through.", "Not one petal fell!", "Pure gold.", "The bees came to look.", "Nine petals, three times!", "Every petal, every door!", "He never even stirred.", "Three small suns!", "Shh. He’s still asleep.", "That’s what gold looks like."]
 /** Over a match won, after the first; lost; and tied. Each is so of any such match. */
-const WON = ["You found more!", "What a match!", "More of the flags are yours!", "Well found!", "Your half is the big half!", "A fine day for you!", "You knew those doors!", "Hats off to you!", "Sharp ears today!", "Look at all your homes!", "You had this hill!", "Paws up for you!"]
-const LOST = ["Good match!", "What a hill that was!", "Everybody’s home!", "Tea for everyone!", "Nobody left outside!", "Well knocked!", "A full hill! Thank you!", "Shake paws!", "That was a good one!", "Lamps on, everybody!", "Every door found!", "A hill for two!"]
+const WON = ["You found more!", "What a match!", "More of the flags are yours!", "Well found!", "Your half is the big half!", "A fine day for you!", "You knew those doors!", "Hats off to you!", "Sharp ears today!", "Look at all your homes!", "You had this hill!", "Three cheers for you!"]
+const LOST = ["Good match!", "What a hill that was!", "Everybody’s home!", "Tea for everyone!", "Nobody left outside!", "Well knocked!", "A full hill! Thank you!", "Shake on it!", "That was a good one!", "Lamps on, everybody!", "Every door found!", "A hill for two!"]
 const TIED = ["A tie!", "Same for both!", "Level!", "As many as each other!", "Half a hill each!", "Even as two socks!"]
 /** What is said when something is set out in a garden. */
 const LOVED = ["{who} love it!", "Just what {who} wanted!", "{who} cannot stop smiling.", "Look at {who} go!", "How did you know?"]

@@ -4,14 +4,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { arenaOpen, assistOf, BOOK_SIZE, bookStamps, modeOpen, rankOf, recordRound, rivalsMet, TROPHIES } from "./career.ts"
+import { arenaOpen, assistOf, BOOK_SIZE, bookStamps, hasTrophy, isFriend, modeOpen, rankOf, recordRound, rivalsMet, TROPHIES } from "./career.ts"
 import { type Goal, goalMet, goalText, pickGoals, RoundLog } from "./goals.ts"
 import { botsFor, buildLineup, dailyPlan, dayKey } from "./lineup.ts"
 import { emptySave, mergeSaves, readSave, type SaveData } from "./save.ts"
 import { PROFILES } from "../tools/players.ts"
 import { ARENA_ORDER } from "./sim/arenas.ts"
 import { Bot } from "./sim/bots.ts"
-import { RIVAL_ORDER } from "./sim/cast.ts"
+import { RIVAL_ORDER, RIVALS } from "./sim/cast.ts"
 import { Match } from "./sim/match.ts"
 import { createRound, type RoundConfig, type State, step } from "./sim/sim.ts"
 import { suggest } from "./tour.ts"
@@ -406,4 +406,20 @@ test("a rank a child has seen stays seen: a rival beaten twelve times shows thre
   save.rivals.fizz = { beats: 4, lost: 0, met: 4 }
   const back = readSave(JSON.parse(JSON.stringify(save)))
   assert.deepEqual([rankOf(back, "gobbo"), rankOf(back, "fizz")], [3, 2])
+})
+
+test("the first round asks for nothing a new child cannot do", () => {
+  for (let i = 0; i < 300; i++) {
+    const goals = pickGoals({ mode: "first", arena: "green", critters: 2, against: ["gobbo"], tier: 0 }, { s: i * 977 })
+    assert.equal(goals.length, 3)
+    for (const g of goals) assert.ok(!["topple", "pins", "snatch"].includes(g.kind), `${g.kind} against Gobbo alone`)
+  }
+})
+
+test("a friend, a rank and a trophy from before the rival had its new name are kept, under the name it has now", () => {
+  const save = readSave({ v: 2, rounds: 60, friends: 0b100, trophies: 0b100, rivals: { bonko: { beats: 12, lost: 2, met: 20 } } })
+  assert.ok(isFriend(save, "bonko") && hasTrophy(save, "pinner"))
+  assert.equal(rankOf(save, "bonko"), 3)
+  assert.equal(RIVALS.bonko.name, "Boppo")
+  assert.equal(TROPHIES.find((t) => t.id === "pinner")?.name, "Wall squisher")
 })

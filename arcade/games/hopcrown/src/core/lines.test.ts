@@ -8,7 +8,7 @@ import { test } from "node:test"
 import { BOTS, type Bot } from "./bots.ts"
 import { reasonOf, reasonsFor } from "./endings.ts"
 import { KINDS, kindOf } from "./kinds.ts"
-import { AWAY, CLAIMS, DREW, factsOf, LINES, LOST, type Moment, NO_FACTS, SOLVED, SOLVED_ALONE, Talk, WON } from "./lines.ts"
+import { AWAY, CLAIMS, DREW, factsOf, LINES, LOST, type Moment, NO_FACTS, SOLVED, SOLVED_ALONE, Talk, turnedLine, WON } from "./lines.ts"
 import { Match } from "./match.ts"
 import { botPlayer, childPlayer } from "./players.ts"
 import { crowns, readBoard, type Rules } from "./rules.ts"
@@ -124,6 +124,12 @@ test("in thousands of games on every pond, whatever is said is so when it is sai
   }
   assert.ok(games > 2000 && heard > 20_000, `${games} games, ${heard} lines`)
   assert.ok(used.size >= by.size * 0.7, `${used.size} of ${by.size} claims came up`)
+})
+
+test("on a turned pond the rival counts what is still to lose", () => {
+  assert.equal(turnedLine(11, "yours"), "11 left! Lose them all!")
+  assert.equal(turnedLine(1, "yours"), "One left! Lose it and win!")
+  assert.match(turnedLine(1, "mine"), /one left for me/)
 })
 
 test("a rival's hello is another for a dozen games, whoever closes the game between them", () => {

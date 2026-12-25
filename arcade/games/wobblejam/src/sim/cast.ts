@@ -85,7 +85,7 @@ export const RIVALS: Record<Exclude<CastId, "you">, Rival> = {
   },
   bonko: {
     id: "bonko",
-    name: "Bonko",
+    name: "Boppo",
     line: "Charges at whoever bumped him last.",
     body: body({ r: 0.6, mass: 1.25, speed: 0.98 }),
     mind: mind({ greed: 0.7, aggression: 1.4, fear: 0.15, scavenge: 0.6, grudge: 1.6, memory: 14, cunning: 0.25, windup: 1, counter: 0.3 }),
@@ -94,7 +94,7 @@ export const RIVALS: Record<Exclude<CastId, "you">, Rival> = {
   clank: {
     id: "clank",
     name: "Clank",
-    line: "A tidy robot. Collects, and bonks back.",
+    line: "A tidy robot. Collects, and bops back.",
     body: body({ r: 0.56, mass: 1.1 }),
     mind: mind({ greed: 1.25, aggression: 0.55, fear: 0.4, scavenge: 0.8, grudge: 0.6, memory: 6, cunning: 0.4, windup: 0.45, counter: 1 }),
     colors: { body: "#7fb2e8", belly: "#e2f0ff", accent: "#3d6fa8", dark: "#1a2f4a" },
@@ -102,7 +102,7 @@ export const RIVALS: Record<Exclude<CastId, "you">, Rival> = {
   zigzag: {
     id: "zigzag",
     name: "Zigzag",
-    line: "Sneaks round the side and bonks towers into walls.",
+    line: "Sneaks round the side and bops towers into walls.",
     body: body({ r: 0.52, mass: 0.95, speed: 1.08 }),
     mind: mind({ greed: 0.9, aggression: 0.9, fear: 0.7, scavenge: 1, grudge: 0.5, memory: 6, cunning: 1.5, windup: 0.6, counter: 0.5 }),
     colors: { body: "#ff8a3d", belly: "#fff0dc", accent: "#c24a12", dark: "#4a1a04" },
@@ -118,7 +118,7 @@ export const RIVALS: Record<Exclude<CastId, "you">, Rival> = {
   snoot: {
     id: "snoot",
     name: "Snoot",
-    line: "Follows the tallest tower and never forgets a bonk.",
+    line: "Follows the tallest tower. Bop Snoot, and Snoot never forgets.",
     body: body({ r: 0.54, mass: 1, speed: 1.04 }),
     mind: mind({ greed: 0.8, aggression: 0.9, fear: 0.45, scavenge: 1.4, grudge: 2, memory: 30, cunning: 0.6, windup: 0.5, counter: 0.4, shadow: 1.4 }),
     colors: { body: "#f08ab4", belly: "#ffe0ee", accent: "#b04a7a", dark: "#4a1430" },

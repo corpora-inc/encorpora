@@ -12,13 +12,20 @@ const SIZES: Record<ErrandKind, readonly number[]> = {
   pairs: [12, 20, 30, 40, 50, 60],
   streak: [2, 3, 3, 4, 4, 5],
   clean: [1, 1, 1, 2, 2, 2],
-  folk: [2, 3, 4, 5, 6, 6],
+  // A hill of things is hosted by the animal asked for (`helpNext`, save.ts): each pair on it counts.
+  folk: [6, 9, 12, 15, 18, 20],
   friend: [1, 1, 1, 2, 2, 2],
   walk: [8, 14, 22, 32, 44, 58],
 }
 
 /** What play has opened: an errand never asks for what is still shut, nor for a walk much past this child's own. */
-export type Open = { readonly friends: boolean; readonly walk: boolean; readonly walkBest?: number }
+export type Open = {
+  readonly friends: boolean
+  readonly walk: boolean
+  readonly walkBest?: number
+  /** The family helped least: the next errand for an animal is for that one. */
+  readonly least?: number
+}
 
 export function nextErrand(done: number, others: readonly Errand[], open: Open): Errand {
   const size = Math.min(5, Math.floor(done / 6))
@@ -28,7 +35,7 @@ export function nextErrand(done: number, others: readonly Errand[], open: Open):
     if (k === "friend" && !open.friends) continue
     if (k === "walk" && !open.walk) continue
     const full = SIZES[k][size] as number
-    return { k, need: k === "walk" && open.walkBest !== undefined ? Math.max(8, Math.min(full, Math.round(open.walkBest * 0.75))) : full, have: 0, who: k === "folk" ? (done * 7 + 3) % FOLK.length : 0 }
+    return { k, need: k === "walk" && open.walkBest !== undefined ? Math.max(8, Math.min(full, Math.round(open.walkBest * 0.75))) : full, have: 0, who: k === "folk" ? (open.least ?? (done * 7 + 3) % FOLK.length) : 0 }
   }
   return { k: "pairs", need: SIZES.pairs[size] as number, have: 0, who: 0 }
 }
@@ -45,7 +52,7 @@ export const manyOf = (name: string) => plural[name] ?? `${name}s`
 export function errandText(e: Errand): string {
   switch (e.k) {
     case "pairs":
-      return `Move in ${e.need} families`
+      return `Move ${e.need} families in`
     case "streak":
       return `${e.need} matches in a row`
     case "clean":
@@ -60,6 +67,9 @@ export function errandText(e: Errand): string {
       return `${e.need} on one walk`
   }
 }
+
+/** The animal an errand asks for, if one does; still so when it is met, until it makes way after the hill. */
+export const askedFor = (list: readonly Errand[]): number | null => list.find((e) => e.k === "folk")?.who ?? null
 
 /** What just happened in play. */
 export type Deed = { readonly pairs?: number; readonly streak?: number; readonly clean?: boolean; readonly folk?: number; readonly friendWon?: boolean; readonly walk?: number }

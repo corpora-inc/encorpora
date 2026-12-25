@@ -11,7 +11,7 @@ import { test } from "node:test"
 import { careful, careless, learner, tally } from "../tools/gates.ts"
 import { LEVELS, type LevelRef, trackOf } from "./levels.ts"
 import { starsFor } from "./progress.ts"
-import { driveWith, MINDLESS, seeded } from "./sim/driver.ts"
+import { bursts, driveWith, MINDLESS, seeded } from "./sim/driver.ts"
 import { BACK, createSim, GAS, GATE_RISE, step, TICK_HZ } from "./sim/sim.ts"
 import { VEHICLES, type Vehicle } from "./sim/vehicles.ts"
 import { FINDS, wildLevel } from "./wild.ts"
@@ -82,6 +82,19 @@ test("the first level is kind: a careless child gets to the flag, and one who ho
   const first = LEVELS[0] as LevelRef
   assert.ok(tally(first, careless).finished >= 0.8)
   assert.equal(tally(first, () => () => GAS, 1).finished, 1)
+})
+
+test("a thumb that presses gas in bursts, long or short, gets to every flag and never lands on its roof", () => {
+  const wrong: string[] = []
+  for (const level of ROADS) {
+    for (const on of [3, 2, 1, 0.4]) {
+      for (let seed = 1; seed <= 5; seed++) {
+        const run = driveWith(trackOf(level), scout, bursts(on)(seeded(seed)))
+        if (!run || run.crashes > 0) wrong.push(`${nameOf(level)}, ${on} s, child ${seed}: ${run ? `${run.crashes} crashes` : "no flag"}`)
+      }
+    }
+  }
+  assert.deepEqual(wrong, [])
 })
 
 test("holding gas gets through every road with a gate, turned back five times at most, for one star", () => {

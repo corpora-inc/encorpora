@@ -59,32 +59,13 @@ test("strings are found among comments, patterns, templates and markup", () => {
   assert.deepEqual(said("const p = `PR\\u0049CK`"), ["PRICK"])
 })
 
-/** Games whose words are changing in another pull request; each is read here until its own test does it. */
-const WAITING: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  wobblejam: {
-    boink: "being replaced",
-    bong: "being replaced",
-    bonk: "being replaced",
-    bonko: "being replaced",
-    dong: "being replaced",
-    poof: "being replaced",
-    snatch: "being replaced",
-  },
-}
-
 test("every game reads its own words", () => {
   for (const id of readdirSync(join(ARCADE, "games"))) {
     const dir = join(ARCADE, "games", id)
     if (!existsSync(join(dir, "game.json")) || id === "hello") continue
     const own = join(dir, "src", "words.test.ts")
-    if (existsSync(own)) assert.match(readFileSync(own, "utf8"), /readWords\(/, id)
-    else {
-      const allow = WAITING[id]
-      assert.ok(allow, `${id} has no src/words.test.ts: copy parts/starter/src/words.test.ts`)
-      const read = readWords([join(dir, "src"), join(dir, "game.json"), join(dir, "index.html")], { allow })
-      // While it changes, a leave may be needless: only the words count.
-      assert.deepEqual(read.faults.filter((f) => !f.includes("said nowhere")), [], id)
-    }
+    assert.ok(existsSync(own), `${id} has no src/words.test.ts: copy parts/starter/src/words.test.ts`)
+    assert.match(readFileSync(own, "utf8"), /readWords\(/, id)
   }
 })
 
@@ -92,8 +73,6 @@ test("the shared words, the sample, and AMP's words around the games", () => {
   const parts = ["seam", "shell", "wardrobe", "turns", "deck", "grid", "save"].map((p) => join(ARCADE, "parts", p))
   assert.deepEqual(readWords([...parts, join(ARCADE, "kit", "src"), join(ARCADE, "games", "hello", "src")], { least: 100 }).faults, [])
   const amp = [join("public-arcade"), join("web", "features", "public-arcade"), join("web", "features", "games"), join("web", "features", "market")].map((p) => join(AMP, p))
-  const waiting = WAITING["wobblejam"] ?? {}
-  const read = readWords(amp, { least: 150, allow: waiting })
-  assert.deepEqual(read.faults.filter((f) => !f.includes("said nowhere")), [])
+  assert.deepEqual(readWords(amp, { least: 150 }).faults, [])
   assert.ok(shown(...amp).some((s) => s.text.includes("Not now")), "words between tags are read")
 })

@@ -60,7 +60,7 @@ const WORLD_DEFS: readonly (readonly Def[])[] = [
     ["eel", "Garden eel", "eel", "#f2f0e6", "#ffffff", "#2a2a3a", "Garden eels sway together like grass."],
     ["lobster", "Lobster", "crab", "#3f7fd6", "#9cc6ff", "#e8f2ff", "A lobster can grow back a lost claw."],
     ["sealion", "Sea lion pup", "pup", "#c9a77d", "#f2e2c8", "#6b5136", "A sea lion pup knows its mom by her call."],
-    ["sculpin", "Sculpin", "fish", "#9bd65a", "#e8ffc4", "#4f8a2a", "A sculpin can change colour to hide."],
+    ["sculpin", "Sculpin", "fish", "#9bd65a", "#e8ffc4", "#4f8a2a", "A sculpin can change color to hide."],
   ],
   [
     ["otter", "Otter pup", "pup", "#a8774f", "#e9cfae", "#5b3a24", "Sea otters hold paws while they sleep."],

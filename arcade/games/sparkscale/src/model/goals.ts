@@ -122,7 +122,7 @@ export function goalText(g: Goal): string {
     case "scrub":
       return "Scrub the sleepy ridge"
     case "pip":
-      return "Say hello to Pip"
+      return "Tap Pip on the roof"
     case "look":
       return `${firstWord(g.at)}: a new look`
     case "garden":

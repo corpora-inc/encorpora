@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "title": "Wobblejam",
   "pitch": {
-    "child": "Stack wobbly jellies, bonk towers into walls. Tallest tower at the bell wins!",
-    "adult": "Stack a jelly tower and bonk the bot rivals' towers. Five arenas, six ways to play, a daily challenge, rivals to befriend and a cup with no end."
+    "child": "Stack wobbly jellies, bop towers into walls. Tallest tower at the bell wins!",
+    "adult": "Stack a jelly tower and bop the bot rivals' towers. Five arenas, six ways to play, a daily challenge, rivals to befriend and a cup with no end."
   },
   "play": "rounds",
   "categories": [

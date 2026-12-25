@@ -15,10 +15,13 @@ conflicting Node trust selection and verification-bypass settings are refused.
 Java keystores, embedded application stores and browser verification require
 separate controls.
 
-The helper's downloads (the CA asset and, on Windows, its sibling assets) get
-four attempts, about 1, 3 and 6 seconds apart with up to a second of jitter, and
-no attempt starts more than about a minute after the first. Only a 5xx status, a
-timeout or a dropped connection is retried, always at the same pinned address.
+Every bootstrap download (the helper itself in the workflow loader, then the CA
+asset and, on Windows, the helper's sibling assets) gets six attempts, about 5,
+15, 30, 60 and 60 seconds apart with up to a second of jitter, because the
+host's 503s come in spells. No attempt starts more than 190 seconds after the
+first. A `Retry-After` in seconds lengthens a wait, up to 60 seconds; it never
+shortens one or adds an attempt. Only a 5xx status, a timeout or a dropped
+connection is retried, always at the same pinned address.
 A 4xx, a redirect, a DNS, TLS or certificate failure, a truncated body and a
 checksum mismatch are final. Redirects are refused before following them. Bytes are verified after every download that delivers any, before use.
 Each failed attempt logs one line of at most 200 characters with the status code

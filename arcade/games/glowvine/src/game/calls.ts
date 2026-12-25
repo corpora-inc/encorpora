@@ -4,9 +4,9 @@
 export const CALLS = {
   sweet: ["Sweet!", "Whee!", "Wheee!", "So smooth!", "Up you go!", "Zoom!", "Swish!", "Ooh!", "Lovely!", "Woosh!", "Like a bird!", "Sky high!", "Floaty!", "What a swing!"],
   perfect: ["Perfect!", "Just so!", "Wow!", "Dazzling!", "Pure glow!", "Moonward!", "Star swing!", "Oh, beautiful!", "Magic!", "Right on the note!", "Silky!", "Shining!"],
-  drop: ["Moon drop!", "Got it!", "Hello, moon!", "Shiny!", "Twinkle!", "A bit of moon!", "Caught it!", "Ooh, moonlight!", "Sleepy moon!", "Moon hug!", "Bright one!", "In the pocket!"],
+  drop: ["Moon drop!", "Got it!", "Hello, moon!", "Shiny!", "Twinkle!", "A bit of moon!", "Caught it!", "Ooh, moonlight!", "Sleepy moon!", "Moon hug!", "Bright one!", "All yours!"],
   fling: ["Snap!", "Boing!", "Off you go!", "Flung!", "Wahoo!", "Snapped up!", "Dragon ride!", "Yahoo!", "Chomp!", "Hop on!", "Ptoo!", "Big throw!"],
-  hoop: ["Through!", "Ring!", "Golden!", "Threaded it!", "Hoopla!", "Ding!", "Bright way!", "Loop!", "Round one!", "Shimmer!", "Right through!", "Glowing!"],
+  hoop: ["Through!", "Ring!", "Golden!", "In and out!", "Hoopla!", "Ding!", "Bright way!", "Loop!", "Round one!", "Shimmer!", "Right through!", "Glowing!"],
   back: ["Up again!", "Here we go!", "And hop!", "Ready!", "Soft landing!", "Once more!", "Fluff is fine!", "Hello again!", "Shake it off!", "Off we go!", "Back on the pad!", "Ta-da!"],
   help: ["A mushroom grew!", "The garden helps!", "Something soft!", "A friend popped up!", "Look, a cap!", "Bounce here!", "A springy one!", "Pop! A mushroom!", "Fresh red cap!", "Soft spot!", "Grown for you!", "A bouncy cushion!"],
   sleep: ["Shh, it sleeps!", "The bramble nods off!", "All clear!", "Sleepy thorns!", "Goodnight, thorns!", "It curls up!", "Snooze!", "No more prickles!", "The way is soft!", "Bramble bedtime!", "Yawn!", "It lets you by!"],

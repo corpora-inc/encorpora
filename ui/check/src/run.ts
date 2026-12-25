@@ -394,7 +394,7 @@ class Judge {
   private async keysUp(mode: "shrinks" | "covers", pan = 0): Promise<void> {
     if (mode === "shrinks") await this.page.setViewportSize({ width: this.size.width, height: this.size.height - this.size.keys });
     else await this.page.evaluate(([k, p]) => __ui.keyboard(k, p), [this.size.keys, pan] as const);
-    await this.settle(500);
+    await this.settle(GLIDE);
   }
 
   private async keysDown(): Promise<void> {
@@ -417,7 +417,7 @@ class Judge {
         await this.keysUp(mode);
         const pan = await page.evaluate((n) => __ui.reveal(n), id);
         if (mode === "covers" && pan > 0) await this.keysUp(mode, pan);
-        else await this.settle(300);
+        else await this.settle(GLIDE);
         const field = await page.evaluate(([n, slack]) => __ui.fieldStands(n, slack), [id, SLACK] as const);
         if (field.gone) {
           if (how.judged) this.add("keyboard", when, `field ${id}`, "the field went away when the keyboard came up");
@@ -618,6 +618,10 @@ class Judge {
 function round(n: number): number {
   return Math.round(n * 10) / 10;
 }
+
+/** The most, in ms, a page is given to glide what is typed in into view: a smooth scroll takes a quarter of a second, and longer on a slow
+ *  machine. It is judged as soon as it rests. */
+const GLIDE = 2500;
 
 /** The colour codes a terminal error carries. */
 const COLOUR = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");

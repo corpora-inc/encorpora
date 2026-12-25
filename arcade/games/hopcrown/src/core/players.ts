@@ -13,9 +13,9 @@ export const CHILDREN = ["careless", "eager", "thinking"] as const
 export type Child = (typeof CHILDREN)[number]
 
 export const botPlayer =
-  (bot: Bot, ease = 0): Player =>
+  (bot: Bot, ease = 0, forgetful = 0): Player =>
   (match, side, rng) => {
-    const t = new Thought(bot, match.rules, match.board, side, match.keys, ease)
+    const t = new Thought(bot, match.rules, match.board, side, match.keys, ease, forgetful > 0 && rng.next() < forgetful)
     t.search.finish()
     return t.choose(rng).move
   }

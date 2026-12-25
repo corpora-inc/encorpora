@@ -1,13 +1,13 @@
 # Wobblejam
 
 An arena game against bot rivals. Every critter carries a wobbling tower of
-jellies on a tray. Walk over jellies to stack them. Hold the bonk button to
-wind up, let go to dash: a bonk knocks jellies off the tower it hits, and
-the bonker snatches half of them. The tallest tower at the bell wins.
+jellies on a tray. Walk over jellies to stack them. Hold the bop button to
+wind up, let go to dash: a bop knocks jellies off the tower it hits, and
+the bopper snatches half of them. The tallest tower at the bell wins.
 
-**The twist is the wall.** A tower bonked into a wall, a stump, a mushroom,
+**The twist is the wall.** A tower bopped into a wall, a stump, a mushroom,
 the factory's spoon or another critter is *pinned*: it spills nearly twice
-as much, with a big "PINNED!", and the bonker keeps every jelly of it. So the play is about where, not only when:
+as much, with a big "PINNED!", and the bopper keeps every jelly of it. So the play is about where, not only when:
 line the big one up against the wall, keep your own back off it, lure a
 charger into a stump. A tall tower is also slower and leans; steer it hard
 and the top jellies wobble off. Being the leader is a target on your back.
@@ -22,14 +22,14 @@ the others about, and the round has at most 12 seconds left.
 
 A first round on Picnic Green against Gobbo alone, the gentlest rival. A
 thumb picture shows where to drag; it goes once the child has steered. When
-Gobbo carries three or more and is near, a second picture presses the bonk
-button; it goes once the child has bonked. No text tutorial. Gobbo never
+Gobbo carries three or more and is near, a second picture presses the bop
+button; it goes once the child has bopped. No text tutorial. Gobbo never
 starts a fight, leaves the jellies near the child alone, and dawdles while
 ahead, and most new jellies drop near the child. Every simulated player
 wins it; so does a child who only pushes the stick round in circles, in 13
 of 20 rounds (`bots.test.ts` requires 11).
 The results card then opens Scramble, and the next rounds bring in Fizz,
-then Bonko, one new rival at a time. On a laptop the pictures are keys: the
+then Boppo, one new rival at a time. On a laptop the pictures are keys: the
 arrows, then the space bar.
 
 ## The rivals
@@ -41,25 +41,25 @@ each one's signature down over many simulated rounds:
 
 | Rival | Book line | What the simulation shows |
 |---|---|---|
-| Gobbo | Grabs every jelly. Never starts a fight. | most fresh jellies, the fewest bonks |
-| Fizz | Quick and jumpy. Runs from big towers, steals spills. | the fewest bonks taken; runs from a charge (9+ of 12) |
-| Bonko | Charges at whoever bumped him last. | the most bonks of all but Snoot |
-| Clank | A tidy robot. Collects, and bonks back. | answers a charge with a charge |
-| Zigzag | Sneaks round the side and bonks towers into walls. | the most pins per bonk (0.30, next best 0.20) |
+| Gobbo | Grabs every jelly. Never starts a fight. | most fresh jellies, the fewest bops |
+| Fizz | Quick and jumpy. Runs from big towers, steals spills. | the fewest bops taken; runs from a charge (9+ of 12) |
+| Boppo | Charges at whoever bumped him last. | the most bops of all but Snoot |
+| Clank | A tidy robot. Collects, and bops back. | answers a charge with a charge |
+| Zigzag | Sneaks round the side and bops towers into walls. | the most pins per bop (0.30, next best 0.20) |
 | Gloop | Slow and sticky. Shoves towers off the edge. | the tallest tower (hardest to spill) |
-| Snoot | Follows the tallest tower and never forgets a bonk. | more of its bonks on the leader than the other fighters; the longest grudge |
-| Big Wob | The jelly giant. Stomps the ground to shake towers. | the boss: shrugs off small bonks |
+| Snoot | Follows the tallest tower and never forgets a bop. | more of its bops on the leader than the other fighters; the longest grudge |
+| Big Wob | The jelly giant. Stomps the ground to shake towers. | the boss: shrugs off small bops |
 | Pip | A moon moth. Only out for the daily. Jellies drift to it. | in the daily on about half the days, never elsewhere, not in the book |
 
 Every bot shows what it means to do: a "!" over a rival that has just
 picked its target (red when the target is the child), then a crouch and an
 arrow on the floor for the wind-up, at least a fifth of a second before the
 dash lands. Bots steer with their own reaction time, aim error, fumbles and
-grudges (a bonk taken raises the grudge against the bonker, and it fades at
+grudges (a bop taken raises the grudge against the bopper, and it fades at
 each rival's own rate). They never wind up near the child in a round's
 first 20 seconds, never dash at the child by accident then, and Big Wob
 does not stomp then. Over 720 simulated rounds (three players, 8 careers of
-30) the career simulation counts one bot bonk on the child in a round's
+30) the career simulation counts one bot bop on the child in a round's
 first 20 seconds: a dash at someone else that the simulated child walked
 into (one jelly lost, round 29). None knocked the child out.
 
@@ -75,13 +75,13 @@ each one):
 
 | Rival | Trick | Tell | Answer |
 |---|---|---|---|
-| Gobbo | Slurp: winds up and pulls loose jellies in | breath lines toward its mouth | bonk mid-slurp |
-| Fizz | Hop: jumps clear of a bonk | bubbles under its feet | wait for the landing |
-| Bonko | Again!: a landed bonk allows a second bonk at once | "Again!" overhead | step aside after the first |
-| Clank | Shell: blocks a bonk from the front, the bonker bounces off dizzy | a shell arc during the wind-up | go round the side |
+| Gobbo | Slurp: winds up and pulls loose jellies in | breath lines toward its mouth | bop mid-slurp |
+| Fizz | Hop: jumps clear of a bop | bubbles under its feet | wait for the landing |
+| Boppo | Again!: a landed bop allows a second bop at once | "Again!" overhead | step aside after the first |
+| Clank | Shell: blocks a bop from the front, the bopper bounces off dizzy | a shell arc during the wind-up | go round the side |
 | Zigzag | Bank shot: one bounce off a wall or stump per dash | "Zing!" on the bounce | stay off the wall it aims at |
-| Gloop | Jam: a big bonk leaves a sticky puddle (up to 3) | a glossy pink puddle | go round it |
-| Snoot | Swipe: keeps every jelly it knocks off | glowing paws | bonk first |
+| Gloop | Jam: a big bop leaves a sticky puddle (up to 3) | a glossy pink puddle | go round it |
+| Snoot | Swipe: keeps every jelly it knocks off | glowing paws | bop first |
 | Big Wob | Cross (from round 23): at half time, faster, wider stomps | red glow and steam, "Big Wob is cross!" | keep moving, stay out of reach |
 
 ## The quiet difficulty
@@ -94,7 +94,7 @@ aim error and fumbles to dashes at the child, makes them pick other targets
 before the child, and leans a share of new jellies toward the child. A
 negative assist does the opposite. A positive one, near an open edge, also
 gives the child's feet a little grip once the knock of
-a bonk has passed (more in Splash Out, where a slip ends a life), so a
+a bop has passed (more in Splash Out, where a slip ends a life), so a
 child who keeps losing on the ice is not swept off by momentum alone. In
 the first four rounds after the lesson, a child with at most one win meets
 two rivals instead of three or four. Later, a child who keeps losing meets
@@ -102,11 +102,11 @@ one or two rivals fewer.
 
 The help goes to whoever keeps losing, however they play: a child who only
 gathers, and one who presses often and misses, get the same as any other. A
-bonk that hits nothing takes nothing off the bonker's tray. A child who has let
+bop that hits nothing takes nothing off the bopper's tray. A child who has let
 half a minute go by without landing one is shown the button being pressed again
 when a rival worth it is near: in its first twenty rounds, and after them until
 it has landed its first. In Splash Out nobody is left alone for having no
-jellies: one who only stands there is bonked like the rest.
+jellies: one who only stands there is bopped like the rest.
 
 Assist never changes anyone's body, speed or
 the rules, and nothing on screen shows it.
@@ -126,11 +126,12 @@ the rules, and nothing on screen shows it.
   are placed by who stayed on longest; 9), Duels (one rival alone; from 30)
   and the Jam Cup (rung after rung, no end; 51).
 - **Powers**, picked before a round (open with stars): Sticky tray (spill
-  less), Zoomies (run faster), Big bonk (bonk harder; 5), Magnet (pull
-  jellies in; 12), Quick paws (bonk again sooner; 22), Bouncy (bounce back;
+  less), Zoomies (run faster), Big bop (bop harder; 5), Magnet (pull
+  jellies in; 12), Quick paws (bop again sooner; 22), Bouncy (bounce back;
   34).
 - **Goals**: three a round, picked to fit the mode and arena ("Pin a tower",
-  "Bonk Gobbo", "Stay dry", "Carry 16"); a star each, a star for a win, and
+  "Bop Gobbo", "Stay dry", "Carry 16"), and in the first round only what a new
+  child can do there; a star each, a star for a win, and
   one for a tie in the team modes. Their numbers grow with the career. The
   count-in tells them, a picture and its words each; at "go" they fly to the
   corner and stay as pictures with their numbers, a ring filling round each.
@@ -159,7 +160,7 @@ shows it):
 | 15 | Night rounds: lanterns, fireflies, pools of light |
 | 16 | The big gold jelly: worth five, everyone sees where it will land |
 | 17 | Fizz's hop |
-| 19 | Bonko's double bonk |
+| 19 | Boppo's double bop |
 | 20 | Second layouts: four stumps in a diamond, a ring of mushrooms, snowmen on the pond, posts in the clouds, side belts and a three-armed spoon |
 | 21 | The squeeze: the field closes in over the last 20 seconds |
 | 22 | Clank's shell |
@@ -192,9 +193,9 @@ pennant on the title.
 |---|---|---|---|
 | 31 | Gobbo's duel | 67 | Snoot's duel |
 | 34 | Giants | 70 | Big Wob's golden tower |
-| 37 | Fizz's duel | 73 | Quick bonks |
+| 37 | Fizz's duel | 73 | Speedy bopping |
 | 40 | Third layouts | 76 | Full house: all seven rivals |
-| 43 | Bonko's duel | 79 | Jelly storm |
+| 43 | Boppo's duel | 79 | Jelly storm |
 | 46 | Moon day: everything flies further | 82 | Three big golds |
 | 49 | Clank's duel | 85 | Falling gold |
 | 52 | The Jam Cup | 88 | Big Wob's duel |
@@ -204,7 +205,7 @@ pennant on the title.
 | 64 | Head start: ten on every tray | 100 | Steady towers |
 
 A golden rival is all gold, at its smartest, with gold on its tray for
-whoever bonks it. The other six follow at rounds 105, 113, 123, 135, 149 and
+whoever bops it. The other six follow at rounds 105, 113, 123, 135, 149 and
 165.
 
 ### What Play plays
@@ -229,11 +230,11 @@ out; after that who wins is drawn at the rate that child had been winning.
 
 | Session | Things met or won so far | New since the row above |
 |---|---|---|
-| 1 | 19 | way first, arena green, rival gobbo, perk sticky, perk zoomies, item topper:candle, trophy first-win, way scramble, rival fizz, perk bigbonk, item coat:mint, trophy tall, arena bloom, rival bonko and 5 more |
+| 1 | 19 | way first, arena green, rival gobbo, perk sticky, perk zoomies, item topper:candle, trophy first-win, way scramble, rival fizz, perk bigbop, item coat:mint, trophy tall, arena bloom, rival bopo and 5 more |
 | 5 | 63 | arena pond, rival clank, way daily, rival snoot, rival pip, twist slick, item tray:waffle, item topper:star, trophy pip, way boss, rival zigzag, rival wob, perk quick, item coat:night and 30 more |
 | 10 | 82 | happening squeeze, trick clank, Big Wob cross, item coat:gold, trick zigzag, twist breezy, twist giant, trick gloop, trick snoot, way duel, duel gobbo, item topper:sprout, trophy friend, friend gobbo and 5 more |
-| 20 | 102 | duel bonko, twist moon, duel clank, way cup, duel zigzag, item coat:jam, friend zigzag, friend clank, duel gloop, head start, duel snoot, trophy book-full, item tray:drum, friend bonko and 6 more |
-| 50 | 125 | gold shower, item topper:flag, pennant 1, twist gold, duel wob, twist tiny, golden gobbo, twist steady, pennant 2, golden fizz, trophy friends, friend wob, golden bonko, item tray:moon and 9 more |
+| 20 | 102 | duel bopo, twist moon, duel clank, way cup, duel zigzag, item coat:jam, friend zigzag, friend clank, duel gloop, head start, duel snoot, trophy book-full, item tray:drum, friend bopo and 6 more |
+| 50 | 125 | gold shower, item topper:flag, pennant 1, twist gold, duel wob, twist tiny, golden gobbo, twist steady, pennant 2, golden fizz, trophy friends, friend wob, golden bopo, item tray:moon and 9 more |
 | 100 | 131 | pennant 7, pennant 8, pennant 9, pennant 10, pennant 11, pennant 12 |
 
 The longest wait for something new: 8 sessions, after session 62.
@@ -255,10 +256,10 @@ every jelly and goes straight to the nearest, which no real child does:
 
 | Hand | Wins |
 |---|---|
-| Idle, or holds the bonk | 0% to 3% |
+| Idle, or holds the bop | 0% to 3% |
 | Random stick, mashes | 6% |
 | Circles and mashes | 13% |
-| Nearest jelly, never bonks | 39% |
+| Nearest jelly, never bops | 39% |
 | Nearest jelly, mashes | 44% |
 | Clumsy child | 40% |
 | Middle child | 50% |
@@ -266,7 +267,7 @@ every jelly and goes straight to the nearest, which no real child does:
 
 Young hands, which look again once or twice a second and steer a good way off
 (`YOUNG` in `tools/players.ts`), rounds 5 to 40 of twelve careers, 432 rounds a
-row, beside the same hands on the same seeds before the bonk was made to pay
+row, beside the same hands on the same seeds before the bop was made to pay
 (5fbcc3fc8):
 
 | Child | Wins before | Wins now | Longest losing run, before and now |
@@ -288,7 +289,7 @@ least one friend made.
 
 ## The feel
 
-- **A bonk lands.** Hit-stop (a few frames, longer for a hit on or by the
+- **A bop lands.** Hit-stop (a few frames, longer for a hit on or by the
   child), squash on both critters, the struck tower whipping over with its
   jellies flying off in arcs, a starburst, a low thump, a kick of the screen
   the way the hit went, and the crowd at the edge jumping.
@@ -302,7 +303,7 @@ least one friend made.
   burst, "+5" and a cheer.
 - **A big call** never lies on the child's own number (`src/game/place.ts`).
 - **A tap a moment too soon** (a fifth of a second before the rest after a
-  bonk ends) is kept, and the bonk comes as soon as it can.
+  bop ends) is kept, and the bop comes as soon as it can.
 - **A splash-out** is a comic beat: the critter tumbles over the edge, a
   splash (or a whoosh over the clouds), then bobs in a striped rubber ring
   while the camera stays to watch, and only then does anything ask.
@@ -310,13 +311,18 @@ least one friend made.
   and any rival winding up at the child, zooming out fast when something
   comes near and in slowly when it is quiet. Edge bubbles point to the
   rest; the leader's has a star.
-- **Tall towers** set every ten jellies into one big jelly of the next size,
-  every fifty into a bigger one, so a tower is a few big ones and some
-  small ones; a bonk cracks a big one back into small ones. The number stays
-  on every tower, the leader's badge is gold with a crown, and a tower is
-  clamped to the screen.
+- **The higher tower has the higher score.** So where each plays alone the tallest
+  one wins (in Buddies the side's towers together do; in Splash Out, staying on).
+  How high a tower stands is a sum of its score alone (`src/game/tall.ts`), the same for every critter on the screen, and
+  it always rises: a gold jelly, worth three, stands three high. It rises a jelly
+  a jelly at first, and slower as towers grow, so that 75 still fits a phone on
+  its side; a taller one goes on up behind the strip, and none is pressed to fit.
+  Every ten jellies set into one ribbed block as high as the ten were; a bop
+  cracks it back. The number stays on every tower and the leader's is gold with a
+  crown. The card's towers are drawn the same way. `tall.test.ts` holds it for
+  every count to 300 at eight sizes and every zoom.
 - **The place**: spectators on two rows round the edge cheer the leader and
-  react to bonks, bunting along the far side, fish and light in the pond
+  react to bops, bunting along the far side, fish and light in the pond
   water, butterflies, petals, snow or steam by arena, soft shadows under
   everything.
 - **Reduced motion**: no shake, kick, flash, slow motion or ambient motion;
@@ -349,7 +355,7 @@ least one friend made.
 - **Saves**: one small JSON document, read defensively, merged field by
   field when another device saved first (`src/save.ts`). Version 2; a version
   1 save loads whole. A round left part-way (closed, reloaded, out of time) is
-  in it too, stored on a pause and every 30 s of play (`src/game/held.ts`):
+  in it too, stored on a pause, five seconds in, and every 15 s of play (`src/game/held.ts`):
   the title then says Keep playing.
 - **Cards**: a key or a thumb still playing never answers a card
   (`src/game/guard.ts`): it waits for a moment of quiet.
@@ -362,7 +368,7 @@ least one friend made.
   for each arena. `src/game/sound.ts` tells it where the child is and what has
   just happened; every sound of the hand is played in the key of the moment.
   How a round ends is danced once. A pin is the signature.
-- **Reports**: `round-finished` (mode, arena, place, score, bonks) and
+- **Reports**: `round-finished` (mode, arena, place, score, bops) and
   `offer`.
 - **Stress**: `settings.stress` plays the fullest round: Jam Factory, eight
   critters with towers of 26 to 40, the Jelly storm twist, endless.
@@ -372,7 +378,7 @@ least one friend made.
 - `src/sim/`: pure, deterministic, no DOM.
   - `sim.ts`: the model, a fixed 60 Hz step driven only by per-player
     inputs (`{x, y, charge}`, cut to a 1/64 grid) and a seed. Walking,
-    stacking, the lean, the bonk, the pin, the snatch, splashes, the arenas'
+    stacking, the lean, the bop, the pin, the snatch, splashes, the arenas'
     hazards, Big Wob, scoring. `serialise`/`restore`, `fingerprint`.
   - `bots.ts`: a bot is an `InputSource`: it reads the state and returns an
     input, nothing more. `cast.ts`: bodies and personalities.

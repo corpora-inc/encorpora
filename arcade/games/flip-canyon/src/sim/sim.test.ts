@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { BACK, cloneSim, createSim, GAS, leanCaught, type Sim, step, TICK_HZ } from "./sim.ts"
+import { BACK, cloneSim, createSim, GAS, type Input, leanCaught, type Sim, step, TICK_HZ } from "./sim.ts"
 import { LEVELS, trackOf } from "../levels.ts"
 import { decodeTape, encodeTape, Recorder, runTape } from "./tape.ts"
 import { buildTrack, LIP_RUN, type LevelData, type WorldData } from "./track.ts"
@@ -61,8 +61,8 @@ test("a recorded tape replays to the same finish", () => {
 test("left alone on a slope, the buggy never gains energy", () => {
   const track = buildTrack(level([["flat", 4], ["down", 40, 12], ["flat", 20], ["up", 30, 6], ["flat", 40], ["finish"]]), world())
   const sim = createSim(track, scout)
-  // Drive onto the slope, then let go.
-  for (let t = 0; t < 0.8 * TICK_HZ; t++) step(sim, GAS)
+  // Drive onto the slope, the last of it with gas just let go (it drives on for 0.6 s); then the motor is off.
+  for (let t = 0; t < 0.8 * TICK_HZ; t++) step(sim, t < 0.2 * TICK_HZ ? GAS : 0)
   const v = scout
   const energy = () => {
     const ch = sim.chassis
@@ -227,4 +227,27 @@ test("with a flip made, a thumb that comes back to the gas before the landing up
     }
     assert.equal(sim.stats.flips, 1, `${vehicle.name}: ${sim.status}`)
   }
+})
+
+test("gas let go for a moment still drives; let go for longer the buggy rolls, and back brakes at once", () => {
+  const track = buildTrack(level([["flat", 200], ["finish"]]), world())
+  const after = (input: Input, ticks: number) => {
+    const sim = createSim(track, scout)
+    for (let t = 0; t < 0.5 * TICK_HZ; t++) step(sim, GAS)
+    for (let t = 0; t < ticks; t++) step(sim, input)
+    return sim.chassis.vx
+  }
+  const moment = Math.round(0.4 * TICK_HZ)
+  assert.equal(after(0, moment), after(GAS, moment))
+  assert.ok(after(0, 1.5 * TICK_HZ) < after(GAS, 1.5 * TICK_HZ) - 1)
+  assert.ok(after(BACK, moment) < after(0, moment) - 1)
+})
+
+test("a buggy set back at a flag waits there until it is told to go", () => {
+  const sim = createSim(buildTrack(level([["flat", 20], ["checkpoint"], ["flat", 20], ["gap", 40, 0, 0], ["flat", 20], ["finish"]]), world()), scout)
+  while (sim.status !== "crashed") step(sim, GAS)
+  while (sim.status === "crashed") step(sim, 0)
+  const from = sim.chassis.x
+  for (let t = 0; t < TICK_HZ; t++) step(sim, 0)
+  assert.ok(Math.abs(sim.chassis.x - from) < 0.05, `it drove ${(sim.chassis.x - from).toFixed(2)} m`)
 })

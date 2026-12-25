@@ -10,7 +10,8 @@ import { Bot, type BotMemory, dashRange, type Intent, rivalSkill } from "../sim/
 import { type CastId, RIVALS } from "../sim/cast.ts"
 import { HeldInput, type InputSource, Match } from "../sim/match.ts"
 import { CHARGE_FULL, createRound, type Critter, DT, type Event, GOLD, IDLE, type Input, inPlay, OUT_TICKS, type RoundConfig, score, STAR, type State, TICK_HZ, winnersOf } from "../sim/sim.ts"
-import { JELLIES, type Look, towerHeight, towerLayers } from "./art.ts"
+import { JELLIES, type Look } from "./art.ts"
+import { tallFor } from "./tall.ts"
 import { Fx } from "./fx.ts"
 import { words } from "./lines.ts"
 import { type Box, kickAfter } from "./place.ts"
@@ -357,7 +358,7 @@ export class Round {
         }
         case "again": {
           const c = s.cs[e.c]
-          if (c) this.fx.word(words.draw("again"), c.x, c.y, 2.6, "#e3d4ff", true, 0.9)
+          if (c) this.fx.word(words.draw("again"), c.x, c.y, 2.6, "#e3d4ff", true, 0.9, true)
           break
         }
         case "block":
@@ -545,7 +546,7 @@ export class Round {
         fy += (nearest.y - fy) * 0.3
       }
       want = this.kind === "play" ? framing(range, frame, points) : range.scale
-      if (!home) lift = towerHeight(towerLayers(focus.stack), this.zoom || range.scale) * 0.45
+      if (!home) lift = tallFor(this.zoom || range.scale, frame.height - frame.top)(score(focus)) * 0.45
     }
     if (calm) want = (range.scale + range.near) / 2
     if (!this.camReady) {

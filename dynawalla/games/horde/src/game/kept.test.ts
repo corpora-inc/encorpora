@@ -3,8 +3,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { E_INDEX, ENEMIES } from "./enemies.ts"
-import { freshDeep } from "./deep.ts"
-import { freshProgress, type Progress } from "./progress.ts"
+import { type Deep, freshDeep, pagesOf } from "./deep.ts"
+import { freshProgress, type Progress, readProgress } from "./progress.ts"
 import { headless, inside, type Insides } from "./headless.ts"
 
 function guardians(g: Insides): number[] {
@@ -237,6 +237,83 @@ test("the second tap of a double tap on a page's Back starts nothing, on the tit
   g.ui.onRevive()
   assert.equal(g.mode, "over")
   assert.equal(g.asking, false)
+})
+
+test("a page closed in the middle of a dive loses no one who was met: kept within a second, counted once, and still told on the card", async () => {
+  const h = headless({ seed: 4 })
+  const g = inside(h)
+  await settle()
+  g.ui.onStart()
+  g.swum = true
+  g.wallT = 20
+  g.keepAsItGoes()
+  assert.equal(h.kept().runs, 0, "nothing woken yet, nothing kept")
+  Object.assign(g.dive.lit, { drifter: 40, darter: 4 })
+  g.kills = 44
+  g.runT = 36
+  g.keepAsItGoes()
+  const back = readProgress(JSON.parse(JSON.stringify(h.kept())))
+  assert.deepEqual(back.deep?.lit, { drifter: 40, darter: 4 })
+  assert.equal(back.slain, 44)
+  assert.ok(pagesOf(back.deep as Deep).book > (back.deep as Deep).seen.book, "the book has a dot")
+  assert.deepEqual([back.deep?.tries, back.deep?.short], [freshDeep().tries, freshDeep().short], "a dive cut off is not a dive lost")
+  // A few more of the same wait a little; someone new does not.
+  g.dive.lit["drifter"] = 45
+  g.kills = 49
+  g.wallT += 2
+  g.keepAsItGoes()
+  assert.equal(h.kept().slain, 44)
+  g.dive.lit["husk"] = 1
+  g.kills = 50
+  g.keepAsItGoes()
+  assert.equal(h.kept().slain, 50)
+  assert.equal(h.kept().deep?.lit["husk"], 1)
+  // It goes on to its end: counted once, and the card tells of everyone.
+  g.invuln = 0; g.hurt(1e6); g.step(1 / 60)
+  assert.equal(h.kept().slain, 50)
+  assert.equal(h.kept().runs, 1)
+  const { news, more } = h.told.last("showOver")?.[2] as { news: { says: string }[]; more: { says: string }[] }
+  for (const who of ["BOBBLE", "ZIP", "PUFFER"]) assert.ok([...news, ...more].some((n) => n.says === `YOU MET ${who}`), who)
+})
+
+test("a page closed before the child has swum: who was met is kept, and the first lesson comes again", async () => {
+  const h = headless({ seed: 4, newcomer: true })
+  const g = inside(h)
+  await settle()
+  g.ui.onStart()
+  assert.equal(g.dive.lesson, true)
+  g.dive.lit["drifter"] = 28
+  g.kills = 28
+  g.wallT += 9
+  // The burst has earned a level: the cards are up, and it is kept all the same.
+  g.mode = "levelup"
+  g.keepAsItGoes()
+  assert.equal(h.kept().deep?.lit["drifter"], 28)
+  assert.equal(h.kept().runs, 0)
+  const again = inside(headless({ seed: 5, newcomer: true, progress: h.kept() }))
+  await settle()
+  again.ui.onStart()
+  assert.equal(again.dive.lesson, true)
+})
+
+test("a save that comes in the middle of a dive finds nothing of that dive in it: counted once", async () => {
+  let give: (p: Progress) => void = () => {}
+  const h = headless({ load: new Promise<Progress>((done) => { give = done }) })
+  const g = inside(h)
+  g.saveIsIn()
+  g.ui.onStart()
+  g.swum = true
+  g.dive.lit["drifter"] = 40
+  g.kills = 40
+  g.wallT += 9
+  g.keepAsItGoes()
+  assert.equal(h.kept().slain, 0, "not before the save is read")
+  give(h.kept())
+  await settle()
+  g.keepAsItGoes()
+  assert.equal(h.kept().slain, 40)
+  g.invuln = 0; g.hurt(1e6); g.step(1 / 60)
+  assert.deepEqual([h.kept().slain, h.kept().runs, h.kept().deep?.lit["drifter"]], [40, 1, 40])
 })
 
 test("a revive takes back nothing: the count, the level and the lights go on from where they were", async () => {

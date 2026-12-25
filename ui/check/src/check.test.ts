@@ -163,6 +163,29 @@ test("a control on a dividing line: what is one, what is not, and how near", { t
   }
 });
 
+test("the check waits for a page that is gliding something into view to come to rest", { timeout: 60_000 }, async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 400, height: 600 } });
+    await page.addInitScript({ path: fileURLToPath(new URL("page.js", import.meta.url)) });
+    await page.goto(`${url}/fine`);
+    const tops = await page.evaluate(async () => {
+      const { __ui } = window as unknown as { __ui: { settled(most: number): Promise<boolean> } };
+      const notes = document.getElementById("notes")!;
+      const out: number[] = [];
+      for (const to of [300, 0]) {
+        requestAnimationFrame(() => notes.scrollTo({ top: to, behavior: "smooth" }));
+        await __ui.settled(2500);
+        out.push(Math.round(notes.scrollTop));
+      }
+      return out;
+    });
+    assert.deepEqual(tops, [300, 0]);
+  } finally {
+    await browser.close();
+  }
+});
+
 test("two screens whose names differ by a number are two screens in the report", () => {
   const finding = { rule: "names" as const, size: "360x740", when: "as loaded", what: "button#save", fault: "has no accessible name (role button)" };
   const lines = gather([{ ...finding, screen: "account1" }, { ...finding, screen: "account2" }]);
