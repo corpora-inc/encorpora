@@ -1,5 +1,6 @@
 """Prevent pre-checkout trust regressions and unsafe database-service ordering."""
 import contextlib
+from email.message import Message
 import hashlib
 import http.client
 import importlib.util
@@ -27,8 +28,11 @@ SCRIPT = EXPECTED['run'].split("python3 -I - <<'PY'\n", 1)[1].rsplit('\nPY', 1)[
 HELPER_FIXTURE = b"print('verified fixture')\n"
 
 
-def http_error(code, reason='Backend.max_conn reached'):
-    return urllib.error.HTTPError('https://example.invalid', code, reason, None, io.BytesIO(b'::error::remote body'))
+def http_error(code, reason='Backend.max_conn reached', retry_after=None):
+    headers = Message()
+    if retry_after is not None:
+        headers['Retry-After'] = retry_after
+    return urllib.error.HTTPError('https://example.invalid', code, reason, headers, io.BytesIO(b'::error::remote body'))
 
 
 def validate(workflow):
@@ -173,14 +177,42 @@ class WorkflowTrust(unittest.TestCase):
         self.executed.assert_called_once()
         self.assertEqual(self.log.getvalue(), 'CI trust helper download attempt 1 failed: HTTP 503\n')
 
-    def test_loader_fails_after_four_503s(self):
+    def test_loader_fails_after_six_503s_over_three_minutes(self):
         with self.assertRaisesRegex(SystemExit, 'download failed'):
-            self.run_loader(*[http_error(503) for _ in range(4)], HELPER_FIXTURE)
-        self.assertEqual(len(self.requests), 4)
-        self.assertEqual(len(self.sleeps), 3)
-        for slept, delay in zip(self.sleeps, (1, 3, 6)):
+            self.run_loader(*[http_error(503) for _ in range(6)], HELPER_FIXTURE)
+        self.assertEqual(len(self.requests), 6)
+        self.assertEqual(len(self.sleeps), 5)
+        self.assertTrue(120 <= sum(self.sleeps) <= 180)
+        for slept, delay in zip(self.sleeps, (5, 15, 30, 60, 60)):
             self.assertTrue(delay <= slept < delay + 1)
         self.executed.assert_not_called()
+
+    def test_loader_passes_on_the_sixth_attempt(self):
+        self.run_loader(*[http_error(503) for _ in range(5)], HELPER_FIXTURE)
+        self.assertEqual(self.requests, [(self.url, 30)] * 6)
+        self.executed.assert_called_once()
+
+    def test_loader_retry_after_only_lengthens_a_wait_within_the_window(self):
+        for value, low in (('20', 20), ('86400', 60), ('1', 5), ('-9', 5), ('9' * 5000, 5), ('\u0663\u0660', 5),
+                           ('Fri, 25 Dec 2026 12:00:00 GMT', 5), ('', 5)):
+            with self.subTest(value=value[:40]):
+                self.run_loader(http_error(503, retry_after=value), HELPER_FIXTURE)
+                self.assertTrue(low <= self.sleeps[0] < low + 1, self.sleeps)
+        with self.assertRaisesRegex(SystemExit, 'download failed'):
+            self.run_loader(*[http_error(503, retry_after='60') for _ in range(6)])
+        self.assertEqual(len(self.requests), 4)
+        with self.assertRaisesRegex(SystemExit, 'download failed'):
+            self.run_loader(http_error(429, retry_after='1'), HELPER_FIXTURE)
+        self.assertEqual(self.sleeps, [])
+
+    def test_loader_and_helper_share_one_schedule(self):
+        specification = importlib.util.spec_from_file_location('ci_trust', Path(__file__).with_name('ci_trust.py'))
+        helper = importlib.util.module_from_spec(specification)
+        specification.loader.exec_module(helper)
+        waits = ', '.join(map(str, helper.DOWNLOAD_BACKOFF_SECONDS))
+        self.assertIn(f'enumerate(({waits}, None), 1)', SCRIPT)
+        self.assertIn(f'started + pause > {helper.DOWNLOAD_RETRY_WINDOW}:', SCRIPT)
+        self.assertIn(f'min(int(asked), {max(helper.DOWNLOAD_BACKOFF_SECONDS)})', SCRIPT)
 
     def test_loader_retries_timeouts_and_dropped_connections(self):
         class Dropped(io.BytesIO):
@@ -222,7 +254,6 @@ class WorkflowTrust(unittest.TestCase):
 
     def test_loader_opener_refuses_a_redirect_that_would_end_in_a_503(self):
         import urllib.request
-        from email.message import Message
         from urllib.response import addinfourl
         requests = []
         class Redirecting(urllib.request.HTTPSHandler):
@@ -247,7 +278,6 @@ class WorkflowTrust(unittest.TestCase):
 
     def test_loader_malformed_redirect_is_final_and_leaks_nothing(self):
         import urllib.request
-        from email.message import Message
         from urllib.response import addinfourl
         requests = []
         class Redirecting(urllib.request.HTTPSHandler):
@@ -270,8 +300,8 @@ class WorkflowTrust(unittest.TestCase):
 
     def test_loader_slow_timeouts_stop_at_the_retry_window(self):
         with self.assertRaisesRegex(SystemExit, 'download failed'):
-            self.run_loader(*[TimeoutError() for _ in range(4)], elapsed=30)
-        self.assertEqual(len(self.requests), 2)
+            self.run_loader(*[TimeoutError() for _ in range(6)], elapsed=30)
+        self.assertEqual(len(self.requests), 4)
 
     def test_loader_log_never_carries_remote_text(self):
         hostile = 'x\n::error::y\r##[command]z' + 'a' * 400
