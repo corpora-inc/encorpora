@@ -151,20 +151,24 @@ class WorkflowTrust(unittest.TestCase):
         url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/' + sync.HELPER_COMMIT + '/.github/scripts/ci_trust.py'
         script = SCRIPT.replace(sync.HELPER_SHA256, hashlib.sha256(HELPER_FIXTURE).hexdigest())
         remaining, self.requests, self.sleeps, clock = list(outcomes), [], [], [0.0]
-        def open_(address, timeout):
-            self.requests.append((address, timeout))
+        self.sent = []
+        def open_(request, timeout):
+            self.requests.append((request.full_url, timeout))
+            self.sent.append(request)
             clock[0] += elapsed
             outcome = remaining.pop(0)
             if isinstance(outcome, BaseException):
                 raise outcome
             response = outcome if hasattr(outcome, 'read') else io.BytesIO(outcome)
-            response.url = getattr(response, 'url', url)
+            response.url = getattr(response, 'url', request.full_url)
             return response
         def sleep(seconds):
             self.sleeps.append(seconds)
             clock[0] += seconds
         self.url, self.log = url, io.StringIO()
-        with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ, {'RUNNER_TEMP': temporary}), \
+        self.second = ('https://api.github.com/repos/corpora-inc/encorpora/contents/.github/scripts/ci_trust.py?ref='
+                       + sync.HELPER_COMMIT)
+        with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ, {'RUNNER_TEMP': temporary, 'GITHUB_TOKEN': 'ghs_unused'}), \
              patch('urllib.request.build_opener') as opener, patch('subprocess.run') as self.executed, \
              patch('time.sleep', sleep), patch('time.monotonic', lambda: clock[0]), \
              contextlib.redirect_stderr(self.log):
@@ -175,17 +179,55 @@ class WorkflowTrust(unittest.TestCase):
         self.run_loader(http_error(503), HELPER_FIXTURE)
         self.assertEqual(self.requests, [(self.url, 30)] * 2)
         self.executed.assert_called_once()
-        self.assertEqual(self.log.getvalue(), 'CI trust helper download attempt 1 failed: HTTP 503\n')
+        self.assertEqual(self.log.getvalue(), 'CI trust helper download attempt 1 failed: HTTP 503 (raw.githubusercontent.com)\n')
 
-    def test_loader_fails_after_six_503s_over_three_minutes(self):
+    def test_loader_fails_when_both_addresses_are_unavailable(self):
         with self.assertRaisesRegex(SystemExit, 'download failed'):
-            self.run_loader(*[http_error(503) for _ in range(6)], HELPER_FIXTURE)
-        self.assertEqual(len(self.requests), 6)
-        self.assertEqual(len(self.sleeps), 5)
-        self.assertTrue(120 <= sum(self.sleeps) <= 180)
-        for slept, delay in zip(self.sleeps, (5, 15, 30, 60, 60)):
+            self.run_loader(*[http_error(503) for _ in range(9)], HELPER_FIXTURE)
+        self.assertEqual([url for url, _ in self.requests], [self.url] * 6 + [self.second] * 3)
+        self.assertEqual(len(self.sleeps), 7)
+        self.assertTrue(120 <= sum(self.sleeps[:5]) <= 180)
+        for slept, delay in zip(self.sleeps, (5, 15, 30, 60, 60, 5, 15)):
             self.assertTrue(delay <= slept < delay + 1)
         self.executed.assert_not_called()
+
+    def test_loader_second_address_serves_the_same_verified_helper(self):
+        self.run_loader(*[http_error(503) for _ in range(6)], HELPER_FIXTURE)
+        self.assertEqual(self.requests[-1], (self.second, 30))
+        self.executed.assert_called_once()
+
+    def test_loader_wrong_bytes_from_the_second_address_are_final(self):
+        with self.assertRaisesRegex(SystemExit, 'checksum mismatch'):
+            self.run_loader(*[http_error(503) for _ in range(6)], b'forged', HELPER_FIXTURE)
+        self.assertEqual(len(self.requests), 7)
+        self.executed.assert_not_called()
+
+    def test_loader_empty_or_wrong_bytes_from_the_first_address_never_reach_the_second(self):
+        for body in (b'', b'forged'):
+            with self.subTest(body=body):
+                with self.assertRaisesRegex(SystemExit, 'checksum mismatch'):
+                    self.run_loader(body, HELPER_FIXTURE)
+                self.assertEqual(self.requests, [(self.url, 30)])
+                self.executed.assert_not_called()
+
+    def test_loader_final_failures_never_reach_or_leave_the_second_address(self):
+        redirected = io.BytesIO(HELPER_FIXTURE)
+        redirected.url = 'https://example.invalid/ci_trust.py'
+        for failure in (http_error(404), http_error(403), http_error(429), ssl.SSLCertVerificationError(1, 'x'), redirected):
+            for before in (0, 6):
+                with self.subTest(failure=repr(failure), before=before):
+                    with self.assertRaises(SystemExit):
+                        self.run_loader(*[http_error(503) for _ in range(before)], failure, HELPER_FIXTURE)
+                    self.assertEqual(len(self.requests), before + 1)
+                    self.executed.assert_not_called()
+
+    def test_loader_never_sends_a_credential(self):
+        self.assertNotIn('env', EXPECTED)
+        self.assertNotIn('TOKEN', SCRIPT)
+        self.run_loader(*[http_error(503) for _ in range(8)], HELPER_FIXTURE)
+        self.assertEqual({request.host for request in self.sent}, {'raw.githubusercontent.com', 'api.github.com'})
+        for request in self.sent:
+            self.assertLessEqual({*request.headers, *request.unredirected_hdrs}, {'Accept'})
 
     def test_loader_passes_on_the_sixth_attempt(self):
         self.run_loader(*[http_error(503) for _ in range(5)], HELPER_FIXTURE)
@@ -199,8 +241,8 @@ class WorkflowTrust(unittest.TestCase):
                 self.run_loader(http_error(503, retry_after=value), HELPER_FIXTURE)
                 self.assertTrue(low <= self.sleeps[0] < low + 1, self.sleeps)
         with self.assertRaisesRegex(SystemExit, 'download failed'):
-            self.run_loader(*[http_error(503, retry_after='60') for _ in range(6)])
-        self.assertEqual(len(self.requests), 4)
+            self.run_loader(*[http_error(503, retry_after='60') for _ in range(9)])
+        self.assertEqual([url for url, _ in self.requests], [self.url] * 4 + [self.second])
         with self.assertRaisesRegex(SystemExit, 'download failed'):
             self.run_loader(http_error(429, retry_after='1'), HELPER_FIXTURE)
         self.assertEqual(self.sleeps, [])
@@ -210,8 +252,9 @@ class WorkflowTrust(unittest.TestCase):
         helper = importlib.util.module_from_spec(specification)
         specification.loader.exec_module(helper)
         waits = ', '.join(map(str, helper.DOWNLOAD_BACKOFF_SECONDS))
-        self.assertIn(f'enumerate(({waits}, None), 1)', SCRIPT)
-        self.assertIn(f'started + pause > {helper.DOWNLOAD_RETRY_WINDOW}:', SCRIPT)
+        self.assertIn(f'fetch(first, ({waits}), {helper.DOWNLOAD_RETRY_WINDOW})', SCRIPT)
+        waits = ', '.join(map(str, helper.SECOND_BACKOFF_SECONDS))
+        self.assertIn(f'fetch(second, ({waits}), {helper.SECOND_RETRY_WINDOW})', SCRIPT)
         self.assertIn(f'min(int(asked), {max(helper.DOWNLOAD_BACKOFF_SECONDS)})', SCRIPT)
 
     def test_loader_retries_timeouts_and_dropped_connections(self):
@@ -293,22 +336,22 @@ class WorkflowTrust(unittest.TestCase):
              patch('time.sleep') as sleep, contextlib.redirect_stderr(log):
             with self.assertRaisesRegex(SystemExit, '^CI trust helper download failed$'):
                 exec(compile(SCRIPT, '<loader>', 'exec'), {})
-        self.assertEqual(log.getvalue(), 'CI trust helper download attempt 1 failed: ValueError\n')
+        self.assertEqual(log.getvalue(), 'CI trust helper download attempt 1 failed: ValueError (raw.githubusercontent.com)\n')
         self.assertEqual(len(requests), 1)
         sleep.assert_not_called()
         run.assert_not_called()
 
     def test_loader_slow_timeouts_stop_at_the_retry_window(self):
         with self.assertRaisesRegex(SystemExit, 'download failed'):
-            self.run_loader(*[TimeoutError() for _ in range(6)], elapsed=30)
-        self.assertEqual(len(self.requests), 4)
+            self.run_loader(*[TimeoutError() for _ in range(9)], elapsed=30)
+        self.assertEqual([url for url, _ in self.requests], [self.url] * 4 + [self.second])
 
     def test_loader_log_never_carries_remote_text(self):
         hostile = 'x\n::error::y\r##[command]z' + 'a' * 400
         with self.assertRaises(SystemExit) as caught:
             self.run_loader(http_error(404, hostile))
         self.assertEqual(str(caught.exception), 'CI trust helper download failed')
-        self.assertEqual(self.log.getvalue(), 'CI trust helper download attempt 1 failed: HTTP 404\n')
+        self.assertEqual(self.log.getvalue(), 'CI trust helper download attempt 1 failed: HTTP 404 (raw.githubusercontent.com)\n')
 
     def test_postgres_runs_after_bootstrap_with_owned_cleanup_and_original_database(self):
         for name, identifier in (('ci.yml', 'amp-database'), ('amp-deep-checks.yml', 'amp-browser'),
