@@ -1288,7 +1288,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     if (st) {
       if (st.best > news.score) did.push(`Tallest ${format(st.best)}`)
       if (st.pins > 0) did.push(st.pins === 1 ? "1 pin" : `${format(st.pins)} pins`)
-      if (st.bonks > 0) did.push(st.bonks === 1 ? "1 bonk" : `${format(st.bonks)} bonks`)
+      if (st.bonks > 0) did.push(st.bonks === 1 ? "Bopped once" : `Bopped ${format(st.bonks)} times`)
       if (did.length === 0 && st.grabs > 0) did.push(st.grabs === 1 ? "1 jelly grabbed" : `${format(st.grabs)} jellies grabbed`)
     }
     // In Buddies the teams' towers decide; in Splash Out, no tower does.
