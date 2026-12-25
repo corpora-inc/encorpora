@@ -88,6 +88,11 @@ test("a second question is drawn up to the top of the room and stays there, howe
     assert.deepEqual([...tops], [first]);
     await latest.waitFor();
     await done(p, 2);
+    const cover = await p.locator("[data-ui~=talk-over]").evaluate((el) => {
+      const fade = getComputedStyle(el, "::before"), round = (el.firstElementChild as HTMLElement).getBoundingClientRect();
+      return { solid: el.getBoundingClientRect().bottom - Number.parseFloat(fade.height) + 32, top: round.top };
+    });
+    assert.ok(cover.solid <= cover.top, "the words have run out above the round button");
     await latest.click();
     await latest.waitFor({ state: "hidden" });
     assert.equal(await p.locator("[data-ui~=turn-foot]").last().evaluate((el) => el.getBoundingClientRect().bottom <= (el.closest("[data-ui~=talk]")?.getBoundingClientRect().bottom ?? 0)), true);

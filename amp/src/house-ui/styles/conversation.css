@@ -36,6 +36,8 @@
 
 [data-ui~="talk-foot"] { flex: none; display: grid; gap: var(--ui-space-2); padding-block: var(--ui-space-2) calc(var(--ui-space-3) + env(safe-area-inset-bottom, 0px)); }
 [data-ui~="talk-over"] { flex: none; position: relative; z-index: 1; height: 0; padding-inline: var(--ui-talk-left) var(--ui-talk-right); }
+/* The words run out under the round button: it lies over none of them. */
+[data-ui~="talk-over"]:has(> :not([hidden]))::before { content: ""; position: absolute; left: 0; right: var(--ui-scrollbar, 0px); bottom: 0; height: 5.5rem; background: linear-gradient(transparent, var(--ui-surface) 2rem); pointer-events: none; }
 :root[data-ui-keys] [data-ui~="talk-foot"] { padding-bottom: var(--ui-space-2); }
 :root[data-ui-keys] [data-ui~="talk-quick"] { display: none; }
 [data-ui~="talk-latest"] { position: absolute; bottom: var(--ui-space-2); left: calc((var(--ui-talk-left) + 100% - var(--ui-talk-right) - var(--ui-target)) / 2); width: var(--ui-target); height: var(--ui-target); border: 1px solid var(--ui-line); border-radius: 50%; background: var(--ui-raised); box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); }
