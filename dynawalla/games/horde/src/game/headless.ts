@@ -42,6 +42,8 @@ export function headless(options: {
   w?: number; h?: number; seed?: number; progress?: Progress; offers?: boolean; settings?: Partial<PlaySettings>
   /** When the save answers: at once unless given. */
   load?: Promise<Progress>
+  /** A child who has never swum: the first lesson is on. */
+  newcomer?: boolean
   /** `false`: under Dynawalla's host, with no arcade mode. */
   arcade?: boolean
 } = {}): Headless {
@@ -94,6 +96,8 @@ export function headless(options: {
   const game = new Game(fakeElement(w, h) as unknown as HTMLElement, host, shell, options.arcade === false ? null : play, { ui, renderer, seed: options.seed ?? 1 })
   // The save is in before the first press, unless a test holds it back.
   if (!options.load) (game as unknown as { loaded: boolean }).loaded = true
+  // And the child knows how to swim, unless a test is about finding out.
+  if (!options.newcomer) (game as unknown as { swum: boolean }).swum = true
   return Object.assign(out, {
     game, told, reports, rounds,
     kept: () => progress,

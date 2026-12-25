@@ -924,7 +924,7 @@
   mask: radial-gradient(circle, #000 18%, transparent 62%);
   opacity: 0;
 }
-.hz-moment-ring { inset: 0; border: 2px solid var(--tone); opacity: 0; }
+.hz-moment-ring { inset: 0; pointer-events: none; border: 2px solid var(--tone); opacity: 0; }
 .hz-moment-core {
   width: 46%;
   height: 46%;
@@ -1024,7 +1024,7 @@
   100% { transform: none; letter-spacing: 0.08em; }
 }
 .hz-moment-sub {
-  font-size: clamp(11px, 2.8vw, 16px);
+  font-size: clamp(14px, 3.6vmin, 24px);
   font-weight: 800;
   letter-spacing: 0.22em;
   padding-left: 0.22em;
@@ -1065,19 +1065,22 @@
 /* Light: the sunlit shallows. The water lifts to teal (see the abyss shader);
    the panels become frosted daylight with ink-dark lettering. */
 .hz-root[data-hz-scheme="light"] { background: #133850; }
-.hz-root[data-hz-scheme="light"] .hz-modal {
-  background: radial-gradient(120% 90% at 50% 40%, rgba(214, 236, 246, 0.8), rgba(176, 210, 228, 0.94));
+/* Not the title: its picture is the sea itself, and a veil would hide it. */
+.hz-root[data-hz-scheme="light"] .hz-modal:not(.hz-tapstart) {
+  background: radial-gradient(120% 90% at 50% 40%, rgba(222, 241, 249, 0.93), rgba(186, 218, 234, 0.97));
   color: #0d2236;
 }
-.hz-root[data-hz-scheme="light"] .hz-big { color: #0b3550; text-shadow: 0 0 30px rgba(255, 255, 255, 0.9); }
-.hz-root[data-hz-scheme="light"] .hz-tagline,
-.hz-root[data-hz-scheme="light"] .hz-hint { color: #2c5470; }
-.hz-root[data-hz-scheme="light"] .hz-hint b { color: #0b3550; }
+.hz-root[data-hz-scheme="light"] .hz-modal:not(.hz-tapstart) .hz-big { color: #0b3550; text-shadow: 0 0 30px rgba(255, 255, 255, 0.9); }
+.hz-root[data-hz-scheme="light"] .hz-pic { border-color: rgba(11, 74, 110, 0.45); }
+.hz-root[data-hz-scheme="light"] .hz-pic-line { color: #2f5a77; }
+.hz-root[data-hz-scheme="light"] .hz-pips i { border-color: #0d6a94; opacity: 1; }
+.hz-root[data-hz-scheme="light"] .hz-pips i.hz-lit { background: #0d6a94; }
+.hz-root[data-hz-scheme="light"] .hz-pips i.hz-next { background: #f08a00; border-color: #a85f00; }
 .hz-root[data-hz-scheme="light"] .hz-title { color: #075d78; text-shadow: none; }
 .hz-root[data-hz-scheme="light"] .hz-newsline { color: #8a5a00; text-shadow: none; }
 .hz-root[data-hz-scheme="light"] .hz-stat b { color: #0b3550; text-shadow: none; }
 .hz-root[data-hz-scheme="light"] .hz-stat span { color: #3d6684; }
-.hz-root[data-hz-scheme="light"] .hz-chipbtn:not(.hz-chosen) { background: rgba(255, 255, 255, 0.7); color: #0b3550; border-color: rgba(11, 53, 80, 0.3); }
+.hz-root[data-hz-scheme="light"] .hz-modal .hz-chipbtn:not(.hz-chosen) { background: rgba(255, 255, 255, 0.7); color: #0b3550; border-color: rgba(11, 53, 80, 0.3); }
 .hz-root[data-hz-scheme="light"] .hz-card:not(.hz-sealed) {
   background: linear-gradient(170deg, rgba(255, 255, 255, 0.96), rgba(232, 244, 250, 0.96));
   border-color: rgba(11, 53, 80, 0.2);
@@ -1093,7 +1096,12 @@
   background: radial-gradient(70% 55% at 50% 44%, var(--tone-deep), rgba(176, 210, 228, 0.9) 72%);
 }
 .hz-root[data-hz-scheme="light"] .hz-moment-title { color: #0b3550; text-shadow: 0 0 24px rgba(255, 255, 255, 0.95); }
-.hz-root[data-hz-scheme="light"] .hz-moment-sub { color: #2c5470; }
+.hz-root[data-hz-scheme="light"] .hz-moment-sub { color: #1f4660; }
+/* In the light scheme the middle of a moment is its palest part: dark lettering stands on it. */
+.hz-root[data-hz-scheme="light"] .hz-moment-open { --tone-deep: rgba(255, 243, 208, 0.96); }
+.hz-root[data-hz-scheme="light"] .hz-moment-sealed { --tone-deep: rgba(243, 237, 224, 0.96); }
+.hz-root[data-hz-scheme="light"] .hz-moment-rise { --tone-deep: rgba(240, 253, 255, 0.96); }
+.hz-root[data-hz-scheme="light"] .hz-moment-dark { --tone-deep: rgba(222, 234, 244, 0.96); }
 .hz-root[data-hz-scheme="light"] .hz-moment-kicker { color: #7a4f00; }
 .hz-root[data-hz-scheme="light"] .hz-moment-time { color: #00513a; background: rgba(220, 255, 242, 0.85); border-color: #12a878; text-shadow: none; }
 
@@ -1109,7 +1117,8 @@
 .hz-root[data-hz-host="arcade"] .hz-modal:not(.hz-tapstart) > .hz-big { font-size: clamp(22px, min(8.6vw, 12vh), 76px); letter-spacing: 0.08em; }
 .hz-root[data-hz-host="arcade"] .hz-stats { margin-top: clamp(6px, 2.6vh, 24px); }
 .hz-root[data-hz-host="arcade"] .hz-stat b { font-size: clamp(20px, min(7vw, 9vh), 46px); }
-.hz-root[data-hz-host="arcade"] .hz-stat span { font-size: clamp(9px, 2vw, 12px); }
+.hz-root[data-hz-host="arcade"] .hz-stat span { font-size: clamp(14px, 2.5vmin, 24px); letter-spacing: 0.1em; }
+.hz-root[data-hz-host="arcade"][data-hz-scheme="dark"] .hz-stat span { color: #b9d8ec; }
 .hz-root[data-hz-host="arcade"] .hz-btn {
   margin-top: clamp(8px, 2.6vh, 24px);
   min-height: 48px;
@@ -1117,6 +1126,30 @@
   border-radius: 999px;
 }
 .hz-root[data-hz-host="arcade"] .hz-overbtns { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
+
+/* Read at arm's length: what is on screen in play is 14 px or more, and nothing anywhere is under 13. */
+.hz-root[data-hz-host="arcade"] .hz-weps, .hz-root[data-hz-host="arcade"] .hz-where, .hz-root[data-hz-host="arcade"] .hz-wish { font-size: clamp(14px, 2.4vmin, 24px); letter-spacing: 0.04em; }
+.hz-root[data-hz-host="arcade"] .hz-top { letter-spacing: 0.03em; }
+.hz-root[data-hz-host="arcade"] .hz-chip { font-size: clamp(14px, 2.5vmin, 24px); letter-spacing: 0.04em; color: #c4e0f2; }
+.hz-root[data-hz-host="arcade"] .hz-chip b { font-size: clamp(17px, 3.4vmin, 32px); }
+.hz-root[data-hz-host="arcade"] .hz-lvl { color: #ffe08a; }
+.hz-root[data-hz-host="arcade"] .hz-clock.hz-left::after { font-size: max(13px, 0.36em); letter-spacing: 0.06em; color: #c4e0f2; }
+.hz-root[data-hz-host="arcade"] .hz-newsline { font-size: clamp(14px, 3.6vmin, 28px); }
+.hz-root[data-hz-host="arcade"] .hz-lifetext { font-size: 14px; letter-spacing: 0.08em; }
+.hz-root[data-hz-host="arcade"] .hz-sub { font-size: clamp(14px, 3.6vmin, 30px); letter-spacing: 0.1em; }
+.hz-root[data-hz-host="arcade"] :is(.hz-tagline, .hz-btn.hz-ghost, .hz-moment-kicker) { font-size: clamp(13px, 2.5vw, 16px); }
+.hz-root[data-hz-host="arcade"] .hz-cache { font-size: 14px; }
+
+/* The name never breaks; `fitName` (overlay.ts) makes it fit letters wider than these. */
+.hz-root[data-hz-host="arcade"] .hz-tapstart > .hz-big { width: 100%; white-space: nowrap; text-align: center; overflow-wrap: normal; }
+
+/* Three cards or four, never under the sensor housing of a phone on its side. */
+.hz-root[data-hz-host="arcade"] .hz-cards { max-width: 100%; }
+
+/* The first picture: dark water, then the sea comes up out of it. */
+.hz-root[data-hz-host="arcade"] { background: linear-gradient(#0a4a62, #052236); }
+.hz-root[data-hz-host="arcade"] .hz-canvas { transition: opacity 360ms ease-out; }
+.hz-root.hz-settling .hz-canvas { opacity: 0; }
 
 /* ---- the title: the sea itself, alive, with the name over it ---- */
 .hz-root.hz-attitle .hz-hud { display: none; }
@@ -1132,13 +1165,13 @@
 .hz-titlesea { flex: 1 1 auto; min-height: 60px; }
 .hz-goto {
   margin-top: 8px;
-  font-size: clamp(12px, 3.2vw, 16px);
+  font-size: clamp(15px, 3.6vmin, 28px);
   font-weight: 900;
   letter-spacing: 0.14em;
   color: #ffe9a8;
   text-shadow: 0 1px 6px rgba(0, 10, 24, 0.9);
 }
-.hz-tapstart .hz-hint { margin-top: 4px; font-size: clamp(11px, 2.6vw, 13px); color: #cfe6f4; text-shadow: 0 1px 6px rgba(0, 10, 24, 0.9); }
+.hz-root[data-hz-host="arcade"] .hz-tapstart .hz-hint { display: none; margin-top: 4px; font-size: 14px; color: #cfe6f4; text-shadow: 0 1px 6px rgba(0, 10, 24, 0.9); }
 .hz-shelf { display: flex; gap: clamp(8px, 3vw, 18px); margin: clamp(6px, 2vh, 20px) 0 clamp(2px, 1vh, 10px); }
 .hz-tab {
   position: relative;
@@ -1154,14 +1187,17 @@
   border-radius: 16px;
   background: rgba(4, 20, 42, 0.72);
   color: #dff4ff;
-  font: 900 11px/1.2 inherit;
+  font-size: clamp(13px, 2.1vmin, 20px);
+  font-weight: 900;
+  line-height: 1.2;
   font-family: inherit;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   cursor: pointer;
 }
 .hz-tabart { display: grid; place-items: center; width: 32px; height: 32px; }
 .hz-tabart .hz-art, .hz-tabart .hz-portrait { width: 32px; height: 32px; }
-.hz-tab.hz-fresh::after {
+.hz-peg { position: relative; }
+.hz-tab.hz-fresh::after, .hz-peg.hz-fresh::after {
   --dw-safe-exempt: "corner of .hz-tab, which is position:relative inside a panel that pays the safe area";
   content: "";
   position: absolute;
@@ -1176,14 +1212,15 @@
 .hz-art { display: block; width: 100%; height: 100%; }
 .hz-portrait { display: block; width: 100%; height: auto; }
 
+/* The hand in the first dive shows a finger how; keys need saying, where there are keys and room. */
+@media (hover: hover) and (pointer: fine) and (min-height: 441px) { .hz-root[data-hz-host="arcade"] .hz-tapstart .hz-hint { display: block; } }
+
 /* A phone on its side: the same things, lower and closer. */
 @media (max-height: 440px) {
   .hz-tab { min-width: 48px; min-height: 48px; flex-direction: row; gap: 6px; }
   .hz-tabart, .hz-tabart .hz-art, .hz-tabart .hz-portrait { width: 24px; height: 24px; }
-  .hz-tapstart .hz-hint { display: none; }
   .hz-goto { margin-top: 3px; }
   .hz-titlesea { min-height: 20px; }
-  .hz-news .hz-newsline:nth-child(n + 2), .hz-newsmore { display: none; }
 }
 
 /* ---- the pages behind the title ---- */
@@ -1199,12 +1236,13 @@
   cursor: default;
 }
 .hz-sheet.hz-open { display: flex; }
+.hz-sheet:focus { outline: none; }
 .hz-sheethead { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
 .hz-sheettitle { font-size: clamp(18px, 5vw, 26px); font-weight: 900; letter-spacing: 0.14em; }
 .hz-close { width: 48px; height: 48px; padding: 13px; border: 0; border-radius: 50%; background: rgba(160, 220, 255, 0.16); color: #fff; cursor: pointer; }
 .hz-sheetbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 6px 2px max(16px, var(--dw-safe-bottom, 0px)); }
-.hz-sheetline { margin: 18px 2px 8px; font-size: 12px; font-weight: 900; letter-spacing: 0.16em; color: #9fd0ea; }
-.hz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; max-width: 1000px; margin: 0 auto; }
+.hz-sheetline { margin: 18px 2px 8px; font-size: clamp(14px, 2.1vmin, 20px); font-weight: 900; letter-spacing: 0.16em; color: #9fd0ea; }
+.hz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(138px, 24vmin, 220px), 1fr)); gap: 10px; max-width: 1200px; margin: 0 auto; }
 .hz-tile {
   display: flex;
   flex-direction: column;
@@ -1220,11 +1258,11 @@
   text-align: center;
   cursor: pointer;
 }
-.hz-tile .hz-portrait { width: clamp(62px, 15vw, 92px); }
-.hz-tile b { font-size: 13px; font-weight: 900; letter-spacing: 0.06em; }
-.hz-tile span { font-size: 12px; line-height: 1.3; color: #bfe0f2; }
+.hz-tile .hz-portrait { width: clamp(62px, 14vmin, 132px); }
+.hz-tile b { font-size: clamp(15px, 2.3vmin, 22px); font-weight: 900; letter-spacing: 0.06em; }
+.hz-tile span { font-size: clamp(14px, 2.1vmin, 20px); line-height: 1.3; color: #bfe0f2; }
 .hz-page { cursor: default; }
-.hz-tile.hz-chosen, .hz-chipbtn.hz-chosen, .hz-dot.hz-chosen { border-color: #ffd166; }
+.hz-tile.hz-chosen, .hz-chipbtn.hz-chosen, .hz-dot.hz-chosen, .hz-peg.hz-chosen { border-color: #ffd166; }
 .hz-locked { opacity: 0.8; cursor: default; }
 .hz-unmet { filter: brightness(0) opacity(0.45); }
 .hz-lamps { display: flex; gap: 4px; margin-top: auto; padding-top: 5px; }
@@ -1234,9 +1272,51 @@
 .hz-sheet .hz-chipbtn { display: inline-flex; align-items: center; gap: 8px; min-width: 48px; justify-content: center; border-width: 3px; border-radius: 14px; }
 .hz-sheet .hz-chipbtn .hz-art { width: 24px; height: 24px; }
 .hz-dot { width: 48px; height: 48px; border-radius: 50%; border: 4px solid rgba(160, 220, 255, 0.24); background: rgba(20, 70, 120, 0.42); color: #bfe0f2; font: 900 16px/1 inherit; font-family: inherit; cursor: pointer; }
-.hz-chipbtn:disabled, .hz-dot:disabled { opacity: 0.6; cursor: default; }
-.hz-tab:focus, .hz-tile:focus, .hz-dot:focus, .hz-close:focus { outline: none; }
-.hz-tab:focus-visible, .hz-tile:focus-visible, .hz-dot:focus-visible, .hz-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.hz-peg { display: grid; place-items: center; width: 60px; height: 60px; padding: 4px; border-radius: 16px; border: 3px solid rgba(160, 220, 255, 0.24); background: rgba(20, 70, 120, 0.42); color: #bfe0f2; font: 900 16px/1 inherit; font-family: inherit; cursor: pointer; }
+.hz-peg .hz-portrait { width: 44px; height: 44px; }
+.hz-dot { display: grid; place-items: center; padding: 0; }
+.hz-dot .hz-portrait { width: 32px; height: 32px; }
+.hz-chipbtn:disabled, .hz-dot:disabled, .hz-peg:disabled { opacity: 0.6; cursor: default; }
+.hz-tab:focus, .hz-tile:focus, .hz-dot:focus, .hz-peg:focus, .hz-close:focus { outline: none; }
+.hz-tab:focus-visible, .hz-tile:focus-visible, .hz-dot:focus-visible, .hz-peg:focus-visible, .hz-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* The end card and the cards have the frame to themselves: words behind words are read as one. */
+.hz-root[data-hz-host="arcade"].hz-ended .hz-hud { display: none; }
+.hz-root[data-hz-host="arcade"].hz-choosing .hz-hud > :not(.hz-life) { visibility: hidden; }
+
+/* How to swim, shown and not said: a hand presses, a ring grows under it, and
+   it pulls the way of the nearest gem. Keys beside it where there are keys. */
+.hz-teach {
+  position: absolute;
+  left: 50%;
+  top: 68%;
+  width: 132px;
+  height: 132px;
+  margin: -66px 0 0 -66px;
+  display: none;
+}
+.hz-teach.hz-on { display: block; }
+.hz-teach-ring, .hz-teach-knob, .hz-teach-hand { position: absolute; left: 50%; top: 50%; }
+.hz-teach-ring { width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.85); background: rgba(120, 220, 255, 0.2); animation: hz-teach-press 2200ms ease-in-out infinite; }
+.hz-teach-knob { width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255, 233, 168, 0.95); box-shadow: 0 0 22px rgba(255, 209, 102, 0.9); }
+.hz-teach-hand { width: 66px; height: 66px; margin: -6px 0 0 -24px; color: #fff; filter: drop-shadow(0 2px 3px rgba(2, 16, 32, 0.9)); }
+.hz-teach-knob, .hz-teach-hand { animation: hz-teach-pull 2200ms ease-in-out infinite; }
+@keyframes hz-teach-press { 0%, 8% { opacity: 0; transform: scale(0.4); } 22%, 88% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes hz-teach-pull {
+  0% { opacity: 0; transform: translate(0, 14px); }
+  14%, 28% { opacity: 1; transform: translate(0, 0); }
+  70%, 88% { opacity: 1; transform: translate(var(--hz-pull-x, 40px), var(--hz-pull-y, 0px)); }
+  100% { opacity: 0; transform: translate(var(--hz-pull-x, 40px), var(--hz-pull-y, 0px)); }
+}
+.hz-teach-keys { position: absolute; left: 50%; top: 100%; display: none; grid-template-columns: repeat(3, 30px); gap: 4px; margin: 2px 0 0 -49px; }
+.hz-teach-keys i { width: 30px; height: 28px; display: grid; place-items: center; border-radius: 7px; background: rgba(255, 255, 255, 0.92); color: #0b3550; font: 900 15px/1 system-ui, sans-serif; box-shadow: 0 3px 0 rgba(11, 53, 80, 0.8); }
+.hz-teach-keys i:first-child { grid-column: 2; }
+.hz-teach-keys i:nth-child(2) { grid-column: 1; }
+@media (hover: hover) and (pointer: fine) { .hz-teach-keys { display: grid; } }
+/* On its side the diver is in the middle of a low frame: the hand works beside it. */
+@media (max-height: 440px) { .hz-teach { left: 74%; top: 44%; } .hz-teach-keys { display: none; } }
+.hz-root[data-hz-motion="reduce"] .hz-teach * { animation: none; }
+.hz-root[data-hz-motion="reduce"] .hz-teach-knob, .hz-root[data-hz-motion="reduce"] .hz-teach-hand { transform: translate(var(--hz-pull-x, 40px), var(--hz-pull-y, 0px)); }
 
 /* ---- in the water ---- */
 .hz-where {
@@ -1253,7 +1333,7 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + clamp(34px, 4.4vw, 48px));
+  top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + clamp(36px, 7.4vw, 60px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1271,12 +1351,12 @@
 .hz-wish i b { display: block; height: 100%; width: 0; border-radius: 3px; background: #ffd166; transition: width 160ms linear; }
 .hz-wish.hz-done { background: #ffd166; color: #2a1c04; }
 .hz-wish.hz-done i { display: none; }
-.hz-root[data-hz-host="arcade"] .hz-cache { top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + clamp(84px, 10vw, 104px)); }
+.hz-root[data-hz-host="arcade"] .hz-cache { top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + clamp(86px, 15vw, 122px)); }
 .hz-root[data-hz-host="arcade"] .hz-banner { font-size: clamp(24px, min(8vw, 12vh), 62px); padding: 0 12px; text-shadow: 0 2px 0 rgba(2, 16, 32, 0.8), 0 0 26px currentColor; }
 .hz-root[data-hz-host="arcade"] .hz-sub { top: calc(26% + clamp(58px, 17vh, 132px)); padding: 0 12px; color: #fff; text-shadow: 0 1px 5px rgba(2, 16, 32, 0.95); letter-spacing: 0.1em; }
 .hz-root[data-hz-host="arcade"] .hz-life { border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.75); background: rgba(40, 6, 20, 0.7); }
 .hz-root[data-hz-host="arcade"] .hz-xpbar { height: 9px; background: rgba(3, 18, 38, 0.55); }
-.hz-root[data-hz-host="arcade"] .hz-weps { color: #dff4ff; text-shadow: 0 1px 4px rgba(2, 16, 32, 0.9); }
+.hz-root[data-hz-host="arcade"] .hz-weps { bottom: calc(46px + var(--dw-safe-bottom, 0px)); color: #dff4ff; text-shadow: 0 1px 4px rgba(2, 16, 32, 0.9); }
 
 /* ---- the picture cards ---- */
 .hz-pic {
@@ -1302,28 +1382,42 @@
 .hz-badge { --dw-safe-exempt: "corner of .hz-pic-art, which is position:relative inside a card inside .hz-picks"; position: absolute; right: -7px; bottom: -5px; display: block; width: 44%; height: 44%; padding: 4px; border-radius: 50%; background: var(--hue); color: #04142c; }
 .hz-badge svg { display: block; width: 100%; height: 100%; }
 .hz-pic-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: clamp(2px, 0.6vh, 6px); align-items: flex-start; }
-.hz-pic .hz-card-title { padding: 0; font-size: clamp(14px, 4.4vw, 21px); letter-spacing: 0.06em; white-space: normal; }
-.hz-pic .hz-card-tag { padding: 0; font-size: clamp(12px, 3.4vw, 16px); letter-spacing: 0.03em; }
-.hz-pic-line { font-size: clamp(11px, 3vw, 14px); font-weight: 700; color: #a9cbe2; }
+.hz-pic .hz-card-title { padding: 0; font-size: clamp(14px, 4.4vmin, 32px); letter-spacing: 0.06em; white-space: normal; }
+.hz-pic .hz-card-tag { padding: 0; font-size: clamp(14px, 3.8vmin, 26px); letter-spacing: 0.02em; }
+.hz-pic-line { font-size: clamp(13px, 3.4vmin, 22px); font-weight: 700; color: #a9cbe2; }
 .hz-pips { display: flex; gap: 5px; }
-.hz-pips i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--hue); opacity: 0.55; }
+.hz-pips { width: 100%; }
+.hz-pips i { flex: 0 1 11px; min-width: 0; height: auto; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--hue); opacity: 0.55; }
 .hz-pips i.hz-lit { background: var(--hue); opacity: 1; }
 .hz-pips i.hz-next { background: #fff; border-color: #fff; opacity: 1; }
-.hz-pic .hz-seal-note { font-size: clamp(11px, 3vw, 14px); letter-spacing: 0.04em; text-align: left; }
+.hz-pic .hz-seal-note { font-size: clamp(13px, 3.4vw, 16px); letter-spacing: 0.04em; text-align: left; }
 .hz-pic .hz-seal-action { padding: 3px 14px; border-radius: 999px; background: #ffd166; color: #2a1c04; font-size: 13px; font-weight: 900; letter-spacing: 0.1em; }
 @media (min-aspect-ratio: 4/5) {
   .hz-pic { flex-direction: column; text-align: center; }
   .hz-pic-text { align-items: center; }
+  .hz-pips { justify-content: center; }
   .hz-pic-art { width: clamp(50px, 19vh, 124px); height: clamp(50px, 19vh, 124px); }
-  .hz-pic .hz-card-title { font-size: clamp(12px, 1.9vw, 22px); }
-  .hz-pic .hz-card-tag { font-size: clamp(11px, 1.5vw, 16px); }
-  .hz-pic .hz-pic-line, .hz-pic .hz-seal-note { font-size: clamp(11px, 1.3vw, 14px); text-align: center; }
+  .hz-pic .hz-card-title { font-size: clamp(14px, 1.9vw, 22px); }
+  .hz-pic .hz-card-tag { font-size: clamp(13px, 1.6vw, 18px); }
+  .hz-pic .hz-pic-line, .hz-pic .hz-seal-note { font-size: clamp(13px, 1.4vw, 16px); text-align: center; }
 }
 
 /* ---- what the dive brought ---- */
 .hz-newsline { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .hz-newsline .hz-portrait { width: clamp(30px, 6.5vh, 54px); }
-.hz-newsmore { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: #bfe0f2; }
+.hz-newsart { flex: none; width: clamp(26px, 6vh, 46px); height: clamp(26px, 6vh, 46px); padding: 4px; border-radius: 50%; background: #06264a; color: #ffd166; }
+/* What else the dive brought: faces side by side, eight to a row (ten on a phone's side), none over another. */
+.hz-more { --face: clamp(24px, 3.9vh, 46px); display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; max-width: calc(8 * (var(--face) + 4px)); }
+.hz-more > * { flex: none; width: var(--face); height: var(--face); }
+.hz-more .hz-newsart { padding: 2px; }
+@media (max-height: 440px) {
+  .hz-root[data-hz-host="arcade"] .hz-news { flex-direction: row; justify-content: center; gap: 12px; }
+  .hz-more { --face: 19px; flex: none; gap: 1px 2px; max-width: calc(10 * (var(--face) + 2px)); }
+}
+.hz-newsart.hz-newsdot { border: 4px solid #06264a; }
+.hz-overline { margin-top: clamp(3px, 1.4vh, 14px); font-size: clamp(14px, 3.6vmin, 28px); font-weight: 900; letter-spacing: 0.04em; text-align: center; color: #dff4ff; }
+.hz-overline[hidden] { display: none; }
+.hz-root[data-hz-scheme="light"] .hz-overline { color: #0b3550; }
 .hz-root[data-hz-host="arcade"] .hz-news { margin-top: clamp(4px, 1.8vh, 18px); gap: clamp(1px, 0.6vh, 6px); }
 
 /* In the arcade nothing may scroll the game: `hidden` still lets focus or a

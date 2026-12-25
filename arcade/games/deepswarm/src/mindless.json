@@ -1,0 +1,142 @@
+[
+ {
+  "hand": "still",
+  "water": 0,
+  "cleared": 0
+ },
+ {
+  "hand": "still",
+  "water": 1,
+  "cleared": 0.17
+ },
+ {
+  "hand": "still",
+  "water": 2,
+  "cleared": 0
+ },
+ {
+  "hand": "still",
+  "water": 3,
+  "cleared": 0
+ },
+ {
+  "hand": "still",
+  "water": 4,
+  "cleared": 0.5
+ },
+ {
+  "hand": "still",
+  "water": 5,
+  "cleared": 0
+ },
+ {
+  "hand": "still",
+  "water": 6,
+  "cleared": 0
+ },
+ {
+  "hand": "anywhere",
+  "water": 0,
+  "cleared": 0
+ },
+ {
+  "hand": "anywhere",
+  "water": 1,
+  "cleared": 0.5
+ },
+ {
+  "hand": "anywhere",
+  "water": 2,
+  "cleared": 0
+ },
+ {
+  "hand": "anywhere",
+  "water": 3,
+  "cleared": 0.17
+ },
+ {
+  "hand": "anywhere",
+  "water": 4,
+  "cleared": 0.17
+ },
+ {
+  "hand": "anywhere",
+  "water": 5,
+  "cleared": 0
+ },
+ {
+  "hand": "anywhere",
+  "water": 6,
+  "cleared": 0.33
+ },
+ {
+  "hand": "circles",
+  "water": 0,
+  "cleared": 0
+ },
+ {
+  "hand": "circles",
+  "water": 1,
+  "cleared": 0
+ },
+ {
+  "hand": "circles",
+  "water": 2,
+  "cleared": 0
+ },
+ {
+  "hand": "circles",
+  "water": 3,
+  "cleared": 0
+ },
+ {
+  "hand": "circles",
+  "water": 4,
+  "cleared": 0
+ },
+ {
+  "hand": "circles",
+  "water": 5,
+  "cleared": 0
+ },
+ {
+  "hand": "circles",
+  "water": 6,
+  "cleared": 0
+ },
+ {
+  "hand": "one way",
+  "water": 0,
+  "cleared": 0
+ },
+ {
+  "hand": "one way",
+  "water": 1,
+  "cleared": 0
+ },
+ {
+  "hand": "one way",
+  "water": 2,
+  "cleared": 0
+ },
+ {
+  "hand": "one way",
+  "water": 3,
+  "cleared": 0
+ },
+ {
+  "hand": "one way",
+  "water": 4,
+  "cleared": 0
+ },
+ {
+  "hand": "one way",
+  "water": 5,
+  "cleared": 0
+ },
+ {
+  "hand": "one way",
+  "water": 6,
+  "cleared": 0
+ }
+]

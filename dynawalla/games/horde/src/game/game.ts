@@ -27,12 +27,12 @@ import { contactHarm, shotHarm } from "./damage.ts"
 import { bloomScale, clusterDeaths, type Death, type FxBudget, fxBudget, shareBudget } from "./effects.ts"
 import { Feel } from "./feel.ts"
 import { deal, deckXp, type Ranks, treasure } from "./deck.ts"
-import { type Deep, DIVERS, divers, freshDeep, type Mercy, mercy, type News, recordDive, TRAILS, trails } from "./deep.ts"
-import { guardianOf, isOpen, kindOf, nextStage, type Stage, Tides, toughness, type Water, WATERS } from "./waters.ts"
+import { type Deep, DIVERS, divers, freshDeep, hats, type Mercy, mercy, type News, onCard, pagesOf, recordDive, TRAILS, trails } from "./deep.ts"
+import { CHANGES_AT, guardianOf, isOpen, kindOf, lightAt, nextStage, type Stage, Tides, toughness, type Water, WATERS, wayOf, waysOf } from "./waters.ts"
 import { type Doings, makeWish, type Wish, wishAt, type WishKind } from "./wishes.ts"
 import { Words } from "./words.ts"
 import { Pilot } from "./pilot.ts"
-import { DIVER_COL, LOOK, LOOKS } from "../gfx/looks.ts"
+import { DIVER_COL, HAT_COL, HEADS, LOOK, LOOKS } from "../gfx/looks.ts"
 import { type Facts, type ScoreState, stateOf } from "../core/score.ts"
 import {
   cooldown, makeBuild, makeWeapon, realDamage, reach, rollCards, WEAPON_HUE, xpForLevel,
@@ -59,12 +59,20 @@ const GUARD_AGAIN = 58
  * The check watches for a minute and a half and wants dives that end. Its child
  * plays well for this many seconds, then swims to meet the nearest creature.
  */
-const PILOT_TIRES = 22
+const PILOT_TIRES = 20
 const PILOT_HARM = 6
 /** A child steering has a finger down when cards arrive: they take no press this soon. */
 const CARD_GUARD_SECONDS = 0.4
+/** The same for the end card, whose button in the middle asks for a problem. */
+const OVER_GUARD_SECONDS = 0.45
+/** Seconds the diver lies still before a hand shows how to swim. */
+const STILL_SECONDS = 3
+/** Into a first dive: after its burst nothing more comes, and nothing hurts, until the child has swum. */
+const LESSON_AT = 3.2
 /** The longest a first dive waits for the save. */
 const SAVE_WAIT_SECONDS = 5
+/** The longest the first picture stays dark while its look is chosen. */
+const SETTLE_SECONDS = 1.2
 
 /**
  * The arcade's runs, against Dynawalla's. A child there has five to twenty
@@ -132,6 +140,20 @@ type Dive = {
   earned: number
   /** News already on a card. */
   readonly told: Set<string>
+  /** What the end card said, to say again if it comes back. */
+  card: { lines: News[]; more: News[] } | null
+  /** Seconds near a guardian and unhurt; and seconds it stays open to the light for that. */
+  calm: number
+  open: number
+  /** How far the diver has been swimming straight away from the guardian, of late: 1 is flat out. */
+  away: number
+  /** The way swum of late, 0 to 1 long: near 1 is a single course held for many seconds. */
+  courseX: number
+  courseY: number
+  /** A child's very first dive, until they swim. */
+  lesson: boolean
+  /** Seconds the diver has lain still. */
+  still: number
   readonly does: "slide" | "pup" | null
   /** PIP: seconds of slide left, and the way it goes. */
   slide: number
@@ -149,6 +171,14 @@ const SLIDE_REST = 5
 /** OLD ROLY: seconds rolling shut, and seconds dizzy and open after it. */
 const ROLL_SECONDS = 3.8
 const DIZZY_SECONDS = 4.2
+/** Any other guardian: seconds unhurt within reach of it before it opens, seconds open, and how much more light it takes then. */
+const CHARM_SECONDS = 6
+const CHARM_NEAR = 360
+const OPEN_SECONDS = 4
+const GUARD_FOLLOWS = 380
+/** INKWELL keeps its distance: it comes nearer, or a child who takes care would never be in reach of it. */
+const INKWELL_FOLLOWS = 270
+const OPEN_HARM = 2.5
 
 type Drifter = { type: number; x: number; y: number; vx: number; vy: number; phase: number; size: number }
 
@@ -187,14 +217,25 @@ export class Game {
   private asking = false
   /** The same, for the sealed cache. */
   private sealAsked = false
+  /** The dives of this visit that woke anything, and the last depth cleared: what the farewell tells, so a last short dive hides nothing. */
+  private visit = { dives: 0, awake: 0, line: "" }
+  private pageShutAt = Number.NEGATIVE_INFINITY
   /** A revive was won and the light is on its way up. */
   private rising = false
+  /** The way the teaching hand pulls now, so the page is told only of a change. */
+  private teaching: number | null = null
   /** What each great wave has already reached, by its place in the pool. */
   private readonly swept: (Set<number> | undefined)[] = []
   /** The save has answered. */
   private loaded = false
   /** DIVE was pressed before it did. */
   private eager = false
+  /** This child has swum: the first lesson is over, for good. */
+  private swum = false
+  private lastShape = 0
+  /** The sea is still dark, while the governor sees what this device can draw. */
+  private settling = false
+  private readonly shownAt = performance.now()
   /** When the diver fell, on the game's clock. */
   private fellAt = 0
   /** What time-up said, for the card that follows to say again. */
@@ -359,8 +400,13 @@ export class Game {
     this.stressed = play?.settings.stress === true
 
     this.canvas = document.createElement("canvas")
-    this.canvas.className = "hz-canvas"
+    // `stage`: the layout tool knows the sea by it.
+    this.canvas.className = "hz-canvas stage"
     root.appendChild(this.canvas)
+    if (play) {
+      this.settling = true
+      root.classList.add("hz-settling")
+    }
 
     const name: TierName = detectTier()
     this.T = tier(name)
@@ -488,7 +534,7 @@ export class Game {
 
   private wireUi(): void {
     this.ui.onStart = () => {
-      if (this.play && (this.mode !== "title" || this.play.over)) return
+      if (this.play && (this.mode !== "title" || this.play.over || this.pageJustShut())) return
       void this.audio.init().then(() => this.audio.markStarted())
       if (this.play && !this.loaded) {
         // The child's own water, diver and light are on their way: the dive waits for them, not for long.
@@ -505,7 +551,7 @@ export class Game {
       this.sayDive()
     }
     this.ui.onRestart = () => {
-      if (this.play && (this.mode !== "over" || this.play.over || this.asking)) return
+      if (this.play && (this.mode !== "over" || this.play.over || this.asking || this.overTooSoon())) return
       // From the fallen panel with the revive still on offer: the run counts
       // as it stood. Diving again is free and immediate either way.
       if (this.play) this.closeRun("fell")
@@ -538,6 +584,7 @@ export class Game {
     this.ui.onRevive = () => void this.askRevive()
     this.ui.onMomentSkip = () => this.skipMoment()
     this.ui.onShelf = (open) => {
+      if (!open) this.pageShutAt = this.wallT
       this.shelf = open
       // Looking round instead: a dive asked for before the save came must not begin behind the page.
       if (open && this.eager) {
@@ -559,6 +606,15 @@ export class Game {
     }
     this.ui.onChooseTrail = (id) => {
       if (trails(this.deep).some((d) => d.id === id)) this.keepDeep({ ...this.deep, trail: id })
+    }
+    this.ui.onChooseHat = (id) => {
+      if (id === "" || hats(this.deep).some((d) => d.id === id)) this.keepDeep({ ...this.deep, hat: id })
+    }
+    this.ui.onPage = (page) => {
+      const deep = this.deep
+      const now = pagesOf(deep)
+      this.progress = { ...this.progress, deep: { ...deep, seen: { ...deep.seen, [page]: now[page], ...(page === "divers" ? { hats: now.hats } : {}) } } }
+      this.store()
     }
     this.ui.onChooseLoadout = (key) => {
       const chosen = BONUS_WEAPONS.find((w) => w.key === key)
@@ -587,6 +643,7 @@ export class Game {
     // The level-up cards are cut to the frame they are dealt into; a rotation
     // is a different frame. See `ui/cards.ts`.
     this.ui.relayout()
+    this.dealAgain()
     const aspect = w / h
     const area = this.play ? ARCADE_AREA : AREA
     this.halfW = area * Math.sqrt(aspect)
@@ -682,6 +739,7 @@ export class Game {
     // One frame at a time: the next begins when the last is on the screen, so
     // `frame` is what drawing really costs, and a pause never waits for a queue.
     if (this.play && this.r.busy()) return
+    const began = performance.now()
 
     let frame = (now - this.lastT) / 1000
     this.lastT = now
@@ -707,8 +765,15 @@ export class Game {
     // child sees: a device that cannot hold it steps down there, before the
     // first dive. Menus and level-ups pause the swarm and are not judged.
     if (this.mode === "play" || this.mode === "title") {
-      const t = this.gov.sample(this.play ? took : frameMs)
+      const t = this.play ? this.gov.sample(took, this.r.work) : this.gov.sample(frameMs)
       if (t) this.retier(t)
+    }
+    // The first picture comes up out of the dark once its look is chosen, so no
+    // child sees a plain sea change into a rich one.
+    // By the clock on the wall: frames that take a second each must not keep the sea hidden for ten.
+    if (this.settling && (this.gov.settled || now - this.shownAt > SETTLE_SECONDS * 1000)) {
+      this.settling = false
+      this.root.classList.remove("hz-settling")
     }
 
     this.wallT += frame
@@ -757,7 +822,9 @@ export class Game {
     // — on the first frame the game is back in ordinary play — and never in the
     // middle of the step that earned it. See `levelup.ts`.
     // And never over the farewell: the last gems still count, and deal nothing.
-    if (!reading && this.finale <= 0 && this.levels.take(this.mode)) this.levelUp()
+    // Nor over the first lesson: a child swims before they are asked to choose.
+    if (!reading && this.finale <= 0 && !this.dive?.lesson && this.levels.take(this.mode)) this.levelUp()
+    if (this.play) this.showHand()
 
     // Every creature slain counts at once, written at most once a frame.
     if (this.kills !== this.shownKills) {
@@ -767,7 +834,7 @@ export class Game {
 
     this.tellMood()
     this.draw(frame)
-    if (this.play) this.r.send()
+    if (this.play) this.r.send(began)
   }
 
   /** How far the escalation clock has run: the run's time, at the host's pace. */
@@ -848,7 +915,8 @@ export class Game {
     // reward for reaching the core.
     const pdt = rawDt * (0.62 + 0.38 * this.timeScale)
 
-    if (this.mode === "play") this.runT += dt
+    // A first dive waits, after its burst, for the child to find out how to swim.
+    if (this.mode === "play" && !this.waits()) this.runT += dt
     const minutes = this.minutes()
 
     this.movePlayer(pdt)
@@ -869,7 +937,7 @@ export class Game {
         this.sweep -= dt
         for (let k = 0; k < this.G.pool.cap; k++) if (this.G.pool.alive[k] === 1) this.G.pulled[k] = 1
       }
-      if (!this.windDown && this.finale <= 0) this.director(dt, minutes)
+      if (!this.windDown && this.finale <= 0 && !this.waits()) this.director(dt, minutes)
       this.regen(dt)
       this.checkCore()
       if (this.dive && this.finale <= 0) this.waterStep(dt, minutes)
@@ -913,15 +981,67 @@ export class Game {
     this.pvx = d.vx
     this.pvy = d.vy
     if (st.mag > 0.02) this.pAng = Math.atan2(this.pvy, this.pvx)
+    if (this.dive) {
+      this.dive.still = st.mag > 0.2 ? 0 : this.dive.still + dt
+      if (st.mag > 0.2 && this.dive.lesson) {
+        this.dive.lesson = false
+        this.swum = true
+        this.invuln = Math.max(this.invuln, 1.5)
+      }
+    }
 
     // Wake bubbles.
-    if (st.mag > 0.3 && this.rng() < 0.5) {
+    const little = this.play ? LOOKS[TRAILS.find((x) => x.id === this.deep.trail)?.of ?? ""] : undefined
+    if (st.mag > 0.3 && this.rng() < (little ? 0.16 : 0.5)) {
       this.particle(
         this.px - this.pvx * 0.04, this.py - this.pvy * 0.04,
         -this.pvx * 0.12 + (this.rng() - 0.5) * 26, -this.pvy * 0.12 + (this.rng() - 0.5) * 26,
-        0.5, 5 + this.rng() * 4, ...this.trailColour(), SHAPE.DISC, 0.3,
+        little ? 0.9 : 0.5, (little ? 10 : 5) + this.rng() * 4, ...this.trailColour(), little ? little.shape : SHAPE.DISC, little ? 0 : 0.3,
       )
     }
+  }
+
+  /** The first lesson: the burst has been, and the water waits for a first stroke. */
+  private waits(): boolean {
+    return this.dive !== null && this.dive.lesson && this.runT >= LESSON_AT
+  }
+
+  /** Of eight ways, the one with the fewest creatures in it; of those, the nearest to `angle`. */
+  private clearWay(angle: number): number {
+    let best = 0
+    let least = Number.POSITIVE_INFINITY
+    for (let k = 0; k < 8; k++) {
+      const way = (k * Math.PI) / 4
+      const off = Math.abs(Math.atan2(Math.sin(way - angle), Math.cos(way - angle)))
+      let crowd = 0
+      for (let i = 0; i < this.E.pool.cap; i++) {
+        if (this.E.pool.alive[i] === 0) continue
+        const dx = this.E.x[i] - this.px
+        const dy = this.E.y[i] - this.py
+        const d = Math.hypot(dx, dy)
+        if (d < 420 && dx * Math.cos(way) + dy * Math.sin(way) > d * 0.7) crowd += ENEMIES[this.E.type[i]].elite ? 6 : 1
+      }
+      if (crowd * 10 + off >= least) continue
+      least = crowd * 10 + off
+      best = way
+    }
+    return Math.atan2(Math.sin(best), Math.cos(best))
+  }
+
+  /** The hand that shows how to swim: early in a first dive, and whenever the diver has lain still a while. */
+  private showHand(): void {
+    const d = this.dive
+    const on = d !== null && this.mode === "play" && this.finale <= 0 && !this.pilot && !this.stressed && (d.lesson ? this.runT > 1 : d.still > STILL_SECONDS)
+    let way: number | null = null
+    if (on) {
+      const g = this.nearGem(this.px, this.py, 900)
+      const angle = g >= 0 ? Math.atan2(this.G.y[g] - this.py, this.G.x[g] - this.px) : 0.6
+      way = this.clearWay(angle)
+    }
+    // One way for as long as it is up: a hand that turns with every gem teaches nothing.
+    if ((way === null) === (this.teaching === null)) return
+    this.teaching = way
+    this.ui.setTeach(way)
   }
 
   private buildGrid(): void {
@@ -1454,8 +1574,8 @@ export class Game {
           if (i === exclude || this.shut(i)) continue
           const dx = E.x[i] - x
           const dy = E.y[i] - y
-          // OLD ROLY, open, draws the light: it seems three times nearer than it is.
-          const d2 = (dx * dx + dy * dy) * (ENEMIES[E.type[i]].guard === ROLY ? 0.11 : 1)
+          // A guardian that is open draws the light: it seems three times nearer than it is.
+          const d2 = (dx * dx + dy * dy) * (ENEMIES[E.type[i]].guard === ROLY || this.opened(i) ? 0.11 : 1)
           if (d2 < bestD) { bestD = d2; best = i }
         }
       }
@@ -1555,9 +1675,9 @@ export class Game {
   private shock(
     x: number, y: number, rMax: number, dmg: number, life: number, kind: number,
     r: number, g: number, b: number, knock: number,
-  ): void {
+  ): number {
     const i = this.S.pool.spawn()
-    if (i < 0) return
+    if (i < 0) return i
     this.swept[i]?.clear()
     this.S.x[i] = x
     this.S.y[i] = y
@@ -1571,6 +1691,7 @@ export class Game {
     this.S.cg[i] = g
     this.S.cb[i] = b
     this.S.knock[i] = knock
+    return i
   }
 
   private updateShocks(dt: number): void {
@@ -1600,7 +1721,7 @@ export class Game {
             // A sun's wave passes once, and reaches everything once, whatever else is touching it.
             const great = this.dive !== null && S.dmg[i] >= 9999
             const swept = this.swept[i]
-            if (great ? swept?.has(j) : E.hitCd[j] > 0) continue
+            if (swept?.has(j) || (!great && E.hitCd[j] > 0)) continue
             if (great) (this.swept[i] ??= new Set()).add(j)
             else E.hitCd[j] = 0.22
             const all = this.dive !== null && S.dmg[i] >= 9999 && ENEMIES[E.type[j]].elite === true
@@ -1631,7 +1752,7 @@ export class Game {
     const roly = ENEMIES[E.type[i]].guard === ROLY
     const third = E.maxHp[i] / 3
     const floor = roly ? Math.max(0, (Math.ceil(E.hp[i] / third - 1e-4) - 1) * third) : 0
-    const full = crit ? amount * this.build.stats.critMul : amount
+    const full = (crit ? amount * this.build.stats.critMul : amount) * (this.opened(i) ? OPEN_HARM : 1)
     const dmg = roly ? Math.min(full, E.hp[i] - floor) : full
     if (roly && floor > 0 && full >= E.hp[i] - floor) this.rollUp(i)
     // The arcade shows what the hit took, not a wave's nominal 9999.
@@ -1732,10 +1853,12 @@ export class Game {
   private hurt(amount: number, harm = shotHarm(amount, this.build.stats.armor)): void {
     if (this.invuln > 0 || this.mode !== "play") return
     // Under stress the diver stays in the swarm for as long as frames are timed.
+    // And nothing hurts a child who has not yet found out how to swim.
     if (this.stressed) return
+    if (this.dive?.lesson) return
     const s = this.build.stats
     s.hp -= harm
-    if (this.dive) this.dive.unhurt = 0
+    if (this.dive) this.dive.unhurt = this.dive.calm = 0
     if (this.dive?.does === "slide" && this.dive.slide <= -SLIDE_REST) this.slideAway()
     if (this.hurtCd <= 0) {
       this.hurtCd = 0.24
@@ -1995,7 +2118,7 @@ export class Game {
     E.vy[i] = 0
     E.type[i] = type
     const tough = this.dive?.tough
-    E.hp[i] = Math.round(def.hp * (def.guard === undefined ? hpScale(minutes) * (tough?.hp ?? 1) : (def.guard === ROLY ? 1.5 + 0.05 * Math.min(12, (this.dive?.stage.depth ?? 5) - 5) : (tough?.guard ?? 1)) + 0.4 * (this.dive?.guards ?? 0)))
+    E.hp[i] = Math.round(def.hp * (def.guard === undefined ? hpScale(minutes) * (tough?.hp ?? 1) : (def.guard === ROLY ? 1.5 + 0.05 * Math.min(12, (this.dive?.stage.depth ?? 5) - 5) : (tough?.guard ?? 1)) * (this.dive?.mercy.guard ?? 1) + 0.4 * (this.dive?.guards ?? 0)))
     E.maxHp[i] = E.hp[i]
     E.radius[i] = def.radius
     E.flash[i] = 0.6
@@ -2399,6 +2522,7 @@ export class Game {
   private revive(): void {
     this.revives++
     this.rising = false
+    if (this.dive) this.dive.card = null
     this.ui.hideRift()
     this.mode = "play"
     this.lastT = performance.now()
@@ -2583,6 +2707,11 @@ export class Game {
     const EB = this.EB
     for (let i = 0; i < EB.pool.cap; i++) {
       if (EB.pool.alive[i] === 0) continue
+      if (this.play) {
+        // Round and dark-hearted, with a tail: nothing that hurts is shaped like a gem.
+        r.sprite(EB.x[i], EB.y[i], 21, 21, Math.atan2(EB.vy[i], EB.vx[i]), 1, 0.22, 0.42, 1, LOOK.INK, this.reduced ? 0 : t * 2, 0)
+        continue
+      }
       r.sprite(EB.x[i], EB.y[i], 11, 11, t * 4, 1, 0.34, 0.24, 0.95, SHAPE.SHARD, 0.3, 0.2)
       r.sprite(EB.x[i], EB.y[i], 26, 26, 0, 1, 0.3, 0.2, 0.28, SHAPE.DISC, 1.9, 0)
     }
@@ -2663,6 +2792,8 @@ export class Game {
 
     const intensity = Math.min(1, this.runT / (this.dive ? 300 : 540))
     const at = this.dive?.water ?? null
+    const { deep, glow } = lightAt(this.dive?.stage.water ?? 0, this.dive?.stage.depth ?? 1)
+    const hour = { deep, glow }
     r.endFrame({
       time: t,
       intensity,
@@ -2677,7 +2808,7 @@ export class Game {
       desat: this.desat,
       bloom: 1 + (this.overcharge > 0 ? 0.42 : 0),
       light: this.scheme,
-      ...(at ? { water: { index: WATERS.indexOf(at), deep: at.deep, glow: at.glow } } : {}),
+      ...(at ? { water: { index: WATERS.indexOf(at), ...hour } } : {}),
       dark: this.dive?.tides.rule === "dark" && this.mode !== "title" ? 1 : 0,
     })
 
@@ -2806,7 +2937,8 @@ export class Game {
     if (!d) return 1
     // A deep dive lets a child find their feet: half the harm at first, all of it by twenty seconds.
     const settling = d.stage.depth > 1 ? Math.min(1, 0.5 + this.runT / 40) : 1
-    return d.tough.harm * d.mercy.harm * settling * (this.pilot ? PILOT_HARM : 1)
+    // The check's own child is not eased: every dive of its is as short as the first.
+    return d.tough.harm * settling * (this.pilot ? PILOT_HARM : d.mercy.harm)
   }
 
   private get deep(): Deep {
@@ -2833,10 +2965,11 @@ export class Game {
     s.critPct += diver.luck
     s.areaPct *= 1 + diver.wide / 100
     return {
-      stage, water, tides: new Tides(water.rule, stage.depth, this.rng), // With OLD ROLY the fight is the hard part: the water round him is never tougher than the fifth depth's.
-      tough: toughness(guardianOf(stage) === "roly" ? 5 : stage.depth, stage.water), mercy: mercy(this.progress.deep),
+      stage, water, tides: new Tides(water.rule, stage.depth, this.rng, stage.depth > CHANGES_AT ? water.also : null), // With OLD ROLY the fight is the hard part: the water round him is never tougher than the fifth depth's.
+      tough: toughness(guardianOf(stage) === "roly" ? 5 : stage.depth, stage.water), mercy: mercy(this.progress.deep, stage.water),
       wish: makeWish(stage, deep.wishes, this.lastWish, this.rng), wished: false, cleared: false, guardAt: stage.depth === 1 || guardianOf(stage) === "roly" ? GUARD_FIRST : GUARD_AT, guards: 0,
-      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0, told: new Set(), does: diver.does ?? null, slide: -SLIDE_REST, slideX: 0, slideY: 0, pupX: 0, pupY: 0, pupT: 0,
+      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0, told: new Set(), card: null,
+      calm: 0, open: 0, away: 0, courseX: 0, courseY: 0, lesson: this.progress.runs === 0 && !this.swum && !this.stressed, still: 0, does: diver.does ?? null, slide: -SLIDE_REST, slideX: 0, slideY: 0, pupX: 0, pupY: 0, pupT: 0,
     }
   }
 
@@ -2878,6 +3011,7 @@ export class Game {
   /** The dive's own clockwork, one step. */
   private waterStep(dt: number, minutes: number): void {
     const d = this.dive as Dive
+    this.charm(dt)
     d.slide -= dt
     if (d.slide > 0) {
       const k = d.slide / SLIDE_SECONDS
@@ -2898,11 +3032,13 @@ export class Game {
         const s = this.build.stats
         s.hp = Math.min(s.maxHp, s.hp + 20)
         this.ui.setLife(s.hp, s.maxHp)
-        this.ui.say("TREASURE", "", "#ffd166")
+        this.ui.say(this.words.say("treasure"), "", "#ffd166")
         continue
       }
       this.audio.vent()
-      this.shock(e.x, e.y, e.r, 30 * hpScale(minutes), 0.4, 1, 1, 0.62, 0.25, 160)
+      const ring = this.shock(e.x, e.y, e.r, 30 * hpScale(minutes), 0.4, 1, 1, 0.62, 0.25, 160)
+      // The floor does not send a guardian home. That is for the diver's light.
+      if (ring >= 0) for (let i = 0; i < this.E.pool.cap; i++) if (this.E.pool.alive[i] === 1 && ENEMIES[this.E.type[i]].guard !== undefined) (this.swept[ring] ??= new Set()).add(i)
       for (let k = 0; k < 12; k++) {
         const a = this.rng() * Math.PI * 2
         this.particle(e.x, e.y, Math.cos(a) * 190, Math.sin(a) * 190, 0.5, 8, 1, 0.6, 0.25, SHAPE.DISC, 0.4, "moment")
@@ -2919,7 +3055,7 @@ export class Game {
         d.wished = true
         this.keepDive(false)
         this.audio.wish()
-        this.ui.say("WISH GRANTED", "", "#ffe08a")
+        this.ui.say(this.words.say("granted"), d.wish.says, "#ffe08a")
       }
     }
   }
@@ -3015,7 +3151,7 @@ export class Game {
     const first = !d.cleared
     d.cleared = true
     d.guardAt = this.runT + GUARD_AGAIN
-    this.ui.say(first ? "THIS DEPTH IS CLEAR" : name, first ? `${name} ${this.words.say("home")}` : this.words.say("home"), "#ffd166")
+    this.ui.say(first ? this.words.say("clear") : name, first ? `${name} ${this.words.say("home")}` : this.words.say("home"), "#ffd166")
     if (first) {
       d.clearT = 6
       this.keepDive(false)
@@ -3081,6 +3217,38 @@ export class Game {
     return ENEMIES[this.E.type[i]].guard === ROLY && this.E.st2[i] <= 0
   }
 
+  /** A guardian who has seen the diver dodge for a while opens to the light. OLD ROLY has a way of his own. */
+  private opened(i: number): boolean {
+    const how = ENEMIES[this.E.type[i]].guard
+    return how !== undefined && how !== ROLY && (this.dive?.open ?? 0) > 0
+  }
+
+  /** Near a guardian and unhurt: it grows curious, and opens. Far away it never does. */
+  private charm(dt: number): void {
+    const d = this.dive as Dive
+    const k = Math.min(1, dt / 5) / this.build.stats.speed
+    d.courseX += this.pvx * k - d.courseX * Math.min(1, dt / 5)
+    d.courseY += this.pvy * k - d.courseY * Math.min(1, dt / 5)
+    if (d.open > 0) {
+      d.open -= dt
+      return
+    }
+    let who = -1
+    for (let i = 0; i < this.E.pool.cap && who < 0; i++) {
+      if (this.E.pool.alive[i] === 0) continue
+      const how = ENEMIES[this.E.type[i]].guard
+      if (how !== undefined && how !== ROLY && Math.hypot(this.E.x[i] - this.px, this.E.y[i] - this.py) < CHARM_NEAR) who = i
+    }
+    // Lying still is not dodging, and nor is swimming away.
+    if (who < 0 || d.still > 0.4 || d.away > 0.6) return
+    d.calm += dt
+    if (d.calm < CHARM_SECONDS) return
+    d.calm = 0
+    d.open = OPEN_SECONDS
+    this.audio.turn()
+    this.shock(this.E.x[who], this.E.y[who], 130, 0, 0.5, 1, 1, 0.9, 0.55, 0)
+  }
+
   /** A guardian's turn. `true` when it has moved itself this step. */
   private guard(i: number, how: number, dx: number, dy: number, d: number, dt: number, minutes: number): boolean {
     const E = this.E
@@ -3089,6 +3257,16 @@ export class Game {
       if (E.hitCd[i] > 0) E.hitCd[i] -= dt
     }
     if (how === ROLY) return this.roll(i, dx, dy, d, dt)
+    // It came to meet the diver: left behind, it hurries until it is in sight again, and no nearer.
+    // After one who only swims straight away it does not go.
+    const dive = this.dive
+    if (dive) dive.away += ((this.pvx * dx + this.pvy * dy) / (d * this.build.stats.speed) - dive.away) * Math.min(1, dt / 5)
+    const follows = how === 2 ? INKWELL_FOLLOWS : GUARD_FOLLOWS
+    if (d > follows) {
+      const hurry = Math.min(1, (d - follows) / 160) * this.build.stats.speed * Math.min(1, Math.max(0, (0.85 - (dive?.away ?? 0)) * 3))
+      E.x[i] += (dx / d) * hurry * dt
+      E.y[i] += (dy / d) * hurry * dt
+    }
     if (how === 6 && E.st2[i] > 0) {
       // MOONCALF: one long breath draws the diver in; then out it comes, in bubbles.
       E.st2[i] -= dt
@@ -3114,7 +3292,8 @@ export class Game {
       if (E.st2[i] > 0.75) {
         E.flash[i] = 0.35 + 0.35 * Math.sin(this.runT * 24)
         const at = Math.atan2(dy, dx)
-        const speed = how === 4 ? 620 : 520
+        // One who has long swum a single course is not steering: THE GREAT SAIL does not keep up with that.
+        const speed = how === 4 ? 620 * (1 - 0.75 * Math.min(1, Math.max(0, (Math.hypot(dive?.courseX ?? 0, dive?.courseY ?? 0) - 0.55) * 4))) : 520
         E.vx[i] = Math.cos(at) * speed
         E.vy[i] = Math.sin(at) * speed
         E.rot[i] = at
@@ -3238,6 +3417,12 @@ export class Game {
       // Which way it looks: the way it swims, or at the diver when it hardly moves.
       const vx = Math.abs(E.vx[i]) > 6 ? E.vx[i] : this.px - x
       if (going) r.sprite(x, y, rad * 3, rad * 0.9, Math.atan2(E.vy[i], E.vx[i]), 1, 0.7, 0.3, 0.45, SHAPE.CAPSULE, 0.35, 0.4)
+      if (this.opened(i)) {
+        // Open: a warm light behind it, and a ring that draws in.
+        const k = ((this.dive?.open ?? 0) * 0.9) % 1
+        r.sprite(x, y, rad * 3.1, rad * 3.1, 0, 1, 0.86, 0.45, 0.5, SHAPE.DISC, 1.2, 0.2)
+        r.sprite(x, y, rad * (1.3 + 1.2 * k), rad * (1.3 + 1.2 * k), 0, 1, 0.92, 0.6, 0.8 * (1 - k), SHAPE.RING, 0.07, 0.2)
+      }
       this.creature(this.shut(i) ? "roly-shut" : def.key, x, y, rad * swell, vx, E.vy[i], t * 5 + i * 1.7, E.flash[i] * 0.7, alpha, def.col)
       if (def.behaviour === BEHAVIOUR.THIEF && E.st2[i] > 0) r.sprite(x, y + rad * 1.5, 9, 9, t * 2, 0.34, 1, 0.86, 1, SHAPE.GEM, 1, 0.3)
       if (def.elite) {
@@ -3267,11 +3452,11 @@ export class Game {
       r.sprite(c.x, c.y, 34, 34, 0, 0.72, 0.42, 0.18, 1, LOOK.CHEST, t, 0)
       this.drawOffscreenMarker(c.x, c.y, hw, hh, 1, 0.8, 0.34)
     }
-    if (d.water.rule === "breath" && this.reduced && this.mode === "play") {
+    if (d.tides.has("breath") && this.reduced && this.mode === "play") {
       // Held still for less motion: one ring that brightens on the breath in, and goes dim on the breath out.
       r.sprite(this.px, this.py, 210, 210, 0, 0.86, 0.84, 1, 0.1 + 0.22 * (1 + d.tides.breath), SHAPE.RING, 0.03, 0.1)
     }
-    if (d.water.rule === "breath" && !this.reduced && this.mode === "play") {
+    if (d.tides.has("breath") && !this.reduced && this.mode === "play") {
       // Rings closing on the diver as it breathes in, opening as it breathes out.
       const b = d.tides.breath
       for (let k = 0; k < 3; k++) {
@@ -3279,7 +3464,7 @@ export class Game {
         r.sprite(this.px, this.py, 90 + at * 300, 90 + at * 300, 0, 0.86, 0.84, 1, 0.3 * Math.abs(b) * (1 - at), SHAPE.RING, 0.02, 0.1)
       }
     }
-    if (d.water.rule === "current" && !this.reduced && this.mode === "play") {
+    if (d.tides.has("current") && !this.reduced && this.mode === "play") {
       const speed = Math.hypot(d.tides.cx, d.tides.cy)
       const a = Math.atan2(d.tides.cy, d.tides.cx)
       for (let k = 0; k < 16; k++) {
@@ -3319,6 +3504,17 @@ export class Game {
     }
     const s = size * 1.3
     r.sprite(this.px, y, look.turn === "side" && this.facing < 0 ? -s : s, s, this.lean * this.facing * (look.turn === "side" ? 1 : 0.5), ...(DIVER_COL[id] ?? DIVER_COL["lumi"]!) as [number, number, number], blink, look.shape, this.reduced ? 0 : t * (2 + Math.hypot(this.pvx, this.pvy) * 0.03), shine ? 0.25 : 0)
+    const hat = LOOKS[this.deep.hat]
+    const head = HEADS[id]
+    if (hat && head) {
+      // It tips with the head it sits on.
+      const way = look.turn === "side" ? this.facing : 1
+      const tip = this.lean * this.facing * (look.turn === "side" ? 1 : 0.5)
+      const hx = head[0] * s * way
+      const hy = head[1] * s
+      const wide = s * head[2]
+      r.sprite(this.px + hx * Math.cos(tip) - hy * Math.sin(tip), y + hx * Math.sin(tip) + hy * Math.cos(tip), wide * way, wide, tip, ...(HAT_COL[this.deep.hat] ?? [1, 1, 1]) as [number, number, number], blink, hat.shape, this.reduced ? 0 : t * 2, 0)
+    }
   }
 
   /** What the score seam is told, once a frame. */
@@ -3494,6 +3690,10 @@ export class Game {
     const d = this.dive
     if (d && !d.wished && wishAt(d.wish, this.doings()) >= d.wish.goal) d.wished = true
     this.lastWish = d?.wish.kind ?? null
+    if (this.kills > 0) {
+      const { dives, awake, line } = this.visit
+      this.visit = { dives: dives + 1, awake: awake + this.kills, line: d?.cleared ? this.diveLine() : line }
+    }
     return { news: this.keepDive(true) }
   }
 
@@ -3515,21 +3715,100 @@ export class Game {
       lost: d.guards > 0 && !d.cleared && this.build.stats.hp <= 0,
     })
     // Still swimming: whether this dive was short is not known yet.
-    const deep = over ? dived.deep : { ...dived.deep, short: d.cleared ? 0 : was.short, tries: d.cleared ? 0 : was.tries }
+    const deep = over ? dived.deep : { ...dived.deep, short: d.cleared ? dived.deep.short : was.short, tries: d.cleared ? dived.deep.tries : was.tries }
     // Whatever was chosen on the shelf since the dive began stands. A light just earned is handed over once.
     const now = this.deep
     const start = record.earned.length > d.earned ? record.progress.start : this.progress.start
     d.earned = record.earned.length
-    this.progress = { ...record.progress, start, deep: { ...deep, diver: now.diver, trail: now.trail, picks: now.picks } }
+    this.progress = { ...record.progress, start, deep: { ...deep, diver: now.diver, trail: now.trail, hat: now.hat, picks: now.picks, ways: now.ways, seen: now.seen } }
     this.store()
     const news: News[] = [...dived.news]
-    for (const name of record.earned) news.unshift({ kind: "depth", id: name, says: `${name} DIVES WITH YOU NOW` })
-    if (record.newBest) news.push({ kind: "depth", id: "best", says: "YOUR BRIGHTEST DIVE" })
-    if (!over) return news
-    // Told on the fallen card, then the child rose and swam on: the last card says only what came after.
-    const fresh = this.revives > 0 ? news.filter((n) => !d.told.has(n.says)) : news
-    for (const n of news) d.told.add(n.says)
-    return fresh
+    for (const name of record.earned) news.unshift({ kind: "light", id: BONUS_WEAPONS.find((w) => w.name === name)?.key ?? "", says: `${name} DIVES WITH YOU NOW` })
+    // The first line says the depth is clear; the wish then has a line of its own.
+    if (d.wished && d.cleared) news.push({ kind: "wish", id: "starfish-hat", says: `WISH GRANTED: ${d.wish.says}` })
+    if (record.newBest) news.push({ kind: "best", id: "crown", says: "YOUR BRIGHTEST DIVE" })
+    return news
+  }
+
+  /**
+   * What this dive brought, for its own card (`onCard`). After a revive the last
+   * card tells only what came since; the same card shown again (the dark held,
+   * time ran out) says what it said.
+   */
+  private tell(news: readonly News[]): { lines: News[]; more: News[] } {
+    const d = this.dive
+    if (!d) return { lines: [...news], more: [] }
+    const fresh = news.filter((n) => !d.told.has(n.says))
+    if (d.card && fresh.length === 0) return d.card
+    for (const n of fresh) d.told.add(n.says)
+    d.card = onCard(fresh, this.ui.newsRoom() ?? 4)
+    if (d.card.lines.some((n) => n.kind === "manner")) this.toldWays(d.stage.water)
+    return d.card
+  }
+
+  /** The frame turned with the end card up: the same news, as many lines of it in words as there is room for now. */
+  private dealAgain(): void {
+    const d = this.dive
+    if (this.mode !== "over" || !d?.card) return
+    d.card = onCard([...d.card.lines, ...d.card.more], this.ui.newsRoom() ?? 4)
+    this.ui.showNews(d.card.lines, d.card.more)
+  }
+
+  /** The changes of this water have been said in words: not again. */
+  private toldWays(water: number): void {
+    const deep = this.deep
+    this.progress = { ...this.progress, deep: { ...deep, ways: deep.ways.map((n, i) => (i === water ? waysOf(deep.cleared[i] ?? 0) : n)) } }
+    this.store()
+  }
+
+  /** The card's first line, true of this dive: its depth is clear, or its wish, or how near its guardian was to home. */
+  private diveLine(): string {
+    const d = this.dive
+    if (!d) return ""
+    if (d.cleared) return `${d.water.name}, DEPTH ${d.stage.depth}: CLEARED`
+    if (d.wished) return `WISH GRANTED: ${d.wish.says}`
+    const at = this.ownGuardian()
+    if (at >= 0) {
+      const name = kindOf(ENEMIES[this.E.type[at]].key)?.name ?? ""
+      const left = this.E.hp[at] / this.E.maxHp[at]
+      return `${name} ${left <= 0.34 ? "WAS NEARLY HOME" : left <= 0.67 ? "WAS HALFWAY HOME" : left < 1 ? "SAW YOUR LIGHT" : "CAME TO MEET YOU"}`
+    }
+    const have = wishAt(d.wish, this.doings())
+    return have > 0 ? `${d.wish.says}: ${have} OF ${d.wish.goal}` : `${d.water.name}, DEPTH ${d.stage.depth}`
+  }
+
+  /** The guardian of this dive, if it is in the water; else -1. */
+  private ownGuardian(): number {
+    const key = this.dive ? guardianOf(this.dive.stage) : ""
+    for (let i = 0; i < this.E.pool.cap; i++) if (this.E.pool.alive[i] === 1 && ENEMIES[this.E.type[i]].key === key) return i
+    return -1
+  }
+
+  /** The end card. It takes no press at first: a child still tapping means the water. */
+  private endCard(title: string, extras: { news?: readonly News[]; revive: boolean; again: string | null; swap?: boolean }): void {
+    this.fellAt = this.wallT
+    const card = extras.news ? this.tell(extras.news) : null
+    const farewell = extras.again === null
+    // The farewell says what was cleared in this visit, if the last dive has nothing better.
+    const line = farewell && !this.dive?.cleared && !this.dive?.wished && this.visit.line !== "" ? this.visit.line : this.diveLine()
+    this.ui.showOver(this.runStats(farewell), title, { ...extras, ...(card ? { news: card.lines, more: card.more } : {}), line })
+    // The farewell has nothing to press, and play stops with it up: it is never shut.
+    if (farewell) return this.ui.setOverReady(true)
+    this.ui.setOverReady(false)
+    const at = this.fellAt
+    this.after(OVER_GUARD_SECONDS, () => {
+      if (this.mode === "over" && this.fellAt === at) this.ui.setOverReady(true)
+    })
+  }
+
+  /** The end card has only just come up. */
+  private overTooSoon(): boolean {
+    return this.play !== null && this.mode === "over" && (this.wallT - this.fellAt < OVER_GUARD_SECONDS || this.pageJustShut())
+  }
+
+  /** A page has only just been shut: the second tap of a double tap on its Back was meant for it, not for the dive behind. */
+  private pageJustShut(): boolean {
+    return this.wallT - this.pageShutAt < OVER_GUARD_SECONDS
   }
 
   private store(): void {
@@ -3544,11 +3823,19 @@ export class Game {
       .catch((err: unknown) => console.error("[horde] the save was not kept", err))
   }
 
-  private runStats(): { label: string; value: string }[] {
+  /** The numbers on the end card: this dive's; on the farewell after more dives than one, the whole visit's. */
+  private runStats(farewell = false): { label: string; value: string }[] {
+    if (farewell && this.visit.dives > 0 && (this.visit.dives > 1 || this.kills === 0)) {
+      return [
+        { label: "AWAKE", value: this.visit.awake.toLocaleString("en-US") },
+        ...(this.visit.dives > 1 ? [{ label: "DIVES", value: String(this.visit.dives) }] : []),
+      ]
+    }
     return [
       { label: "AWAKE", value: this.kills.toLocaleString("en-US") },
       { label: "LEVEL", value: String(this.level) },
-      { label: "MOST AWAKE", value: Math.max(this.progress.best.slain, this.kills).toLocaleString("en-US") },
+      // Only when it is another number: the same one twice says nothing.
+      ...(this.progress.best.slain > this.kills ? [{ label: "MOST AWAKE", value: this.progress.best.slain.toLocaleString("en-US") }] : []),
     ]
   }
 
@@ -3561,7 +3848,13 @@ export class Game {
     this.water = null
     this.ui.setWater(d.water.name, d.stage.depth)
     this.ui.setWish(d.wish.says, 0, d.wish.goal)
-    this.ui.say(this.words.say("opening"), (this.deep.cleared[d.stage.water] ?? 0) === 0 ? d.water.line.toUpperCase() : `${d.water.name}, DEPTH ${d.stage.depth}`, "#9fe8ff", 1500)
+    // A change in this water that no card has told in words is told as the dive begins.
+    const at = d.stage.water
+    const told = this.deep.ways[at] ?? 0
+    const now = waysOf(this.deep.cleared[at] ?? 0)
+    const line = now > told ? wayOf(at, told === 0 ? 1 : now) : d.stage.depth === 1 ? d.water.line.toUpperCase() : `${d.water.name}, DEPTH ${d.stage.depth}`
+    this.ui.say(this.words.say("opening"), line, "#9fe8ff", now > told ? 2600 : 1500)
+    if (now > told) this.toldWays(at)
     this.audio.dive()
   }
 
@@ -3576,7 +3869,7 @@ export class Game {
 
   /** A creature or a diver, for the page: drawn by the same hand as the sea. */
   private portrait(key: string, size: number): HTMLCanvasElement | null {
-    const col = DIVER_COL[key] ?? ENEMIES[E_INDEX[key]]?.col
+    const col = DIVER_COL[key] ?? HAT_COL[key] ?? ENEMIES[E_INDEX[key]]?.col
     const look = LOOKS[key]
     return col && look ? this.r.portrait(look.shape, col, size) : null
   }
@@ -3588,21 +3881,20 @@ export class Game {
   private fall(): void {
     if (!this.play) return
     this.mode = "over"
-    this.fellAt = this.wallT
     const line = this.words.say("fell")
     const revive = this.revives === 0 && this.play.offersOpen && !this.play.clock.grace && !this.play.over
     if (!revive) {
       const { news } = this.closeRun("fell")
-      this.ui.showOver(this.runStats(), line, { news, revive: false, again: "DIVE AGAIN" })
+      this.endCard(line, { news, revive: false, again: "DIVE AGAIN" })
       return
     }
     this.report({ name: "seal", kind: "revive", step: "offered" })
     // Kept and told now: the news is not behind the problem.
-    this.ui.showOver(this.runStats(), line, { news: this.keepDive(true), revive: true, again: "DIVE AGAIN" })
+    this.endCard(line, { news: this.keepDive(true), revive: true, again: "DIVE AGAIN" })
   }
 
   private async askRevive(): Promise<void> {
-    if (!this.play || this.mode !== "over" || !this.roundOpen || this.revives > 0 || this.asking) return
+    if (!this.play || this.mode !== "over" || !this.roundOpen || this.revives > 0 || this.asking || this.overTooSoon()) return
     const line = this.words.say("fell")
     this.ui.holdRevive()
     this.asking = true
@@ -3622,7 +3914,7 @@ export class Game {
       // No problem can be shown now: the run counts as it stood, and DIVE AGAIN is the way on.
       this.ui.withdrawRevive()
       const { news } = this.closeRun("fell")
-      this.ui.showOver(this.runStats(), line, { news, revive: false, again: "DIVE AGAIN" })
+      this.endCard(line, { news, revive: false, again: "DIVE AGAIN" })
       return
     }
     // Answered: the fallen card goes at once, and the moment says what it meant.
@@ -3640,7 +3932,7 @@ export class Game {
     const { news } = this.closeRun("fell")
     this.celebrateTime(result.secondsAdded)
     this.showMoment(momentFor(step, result.secondsAdded), () =>
-      this.ui.showOver(this.runStats(), line, { news, revive: false, again: "DIVE AGAIN", swap: true }),
+      this.endCard(line, { news, revive: false, again: "DIVE AGAIN", swap: true }),
     )
   }
 
@@ -3767,14 +4059,17 @@ export class Game {
     this.ui.hideMoment()
   }
 
-  /** The arcade's opening: a full ring of drifters, close, all at once. */
+  /** The arcade's opening: a full ring of the water's first creatures, close, all at once. After the first dive, one of five shapes. */
   private shoal(minutes: number): void {
     this.shoaled = true
     const rad = Math.max(this.halfW, this.halfH) * OPENING.reach
     const turn = this.rng() * Math.PI * 2
+    const shape = this.progress.runs === 0 ? 0 : (this.lastShape = (this.lastShape + 1 + Math.floor(this.rng() * 4)) % 5)
     for (let k = 0; k < OPENING.shoal; k++) {
       const a = turn + (k / OPENING.shoal) * Math.PI * 2
-      const i = this.spawnAt(this.px + Math.cos(a) * rad, this.py + Math.sin(a) * rad, E_INDEX[this.dive?.water.cast[0]?.key ?? "drifter"], minutes)
+      // A ring, a flower, two rings, a curl, a star: none reaches past the wave that wakes them.
+      const far = shape === 1 ? 0.86 + 0.14 * Math.cos((a - turn) * 4) : shape === 2 ? (k % 2 ? 0.7 : 1) : shape === 3 ? 0.66 + (0.34 * k) / OPENING.shoal : shape === 4 ? 1 - 0.3 * Math.abs(Math.sin((a - turn) * 2)) : 1
+      const i = this.spawnAt(this.px + Math.cos(a) * rad * far, this.py + Math.sin(a) * rad * far, E_INDEX[this.dive?.water.cast[0]?.key ?? "drifter"], minutes)
       if (i < 0) continue
       // One splinter each: the first thing the light touches bursts.
       this.E.hp[i] = OPENING.shoalHp
@@ -3879,7 +4174,7 @@ export class Game {
     if (this.mode === "over") {
       // Fallen, with the revive still on offer: count the run as it stood.
       const { news } = this.closeRun("fell")
-      this.ui.showOver(this.runStats(), this.farewell, { news, revive: false, again: null })
+      this.endCard(this.farewell, { news, revive: false, again: null })
       return
     }
     if (this.mode === "levelup") {
@@ -3904,7 +4199,7 @@ export class Game {
     this.finale = 0
     this.mode = "over"
     const { news } = this.closeRun("time-up")
-    this.ui.showOver(this.runStats(), this.farewell, { news, revive: false, again: null })
+    this.endCard(this.farewell, { news, revive: false, again: null })
   }
 
   /**
@@ -3918,9 +4213,9 @@ export class Game {
       this.finale = 0
       this.mode = "over"
       const { news } = this.closeRun(fell ? "fell" : "time-up")
-      this.ui.showOver(this.runStats(), this.farewell, { news, revive: false, again: null })
+      this.endCard(this.farewell, { news, revive: false, again: null })
     } else if (this.mode === "over") {
-      this.ui.showOver(this.runStats(), this.farewell, { revive: false, again: null })
+      this.endCard(this.farewell, { revive: false, again: null })
     } else if (this.mode === "title") {
       this.ui.hideTitle()
       this.mode = "over"
