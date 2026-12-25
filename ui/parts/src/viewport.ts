@@ -18,6 +18,12 @@ export function watchViewport(): () => void {
   const glass = document.body.appendChild(Object.assign(document.createElement("div"), { className: "ui-glass" }));
   glass.style.cssText = "position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none";
   const tall = new Map<number, number>(); // the highest the layout has been at each width: turned and turned back, a screen keeps what it knew
+  // What has the focus takes words. A box to tick, a slider or a field that is only read brings up no keyboard.
+  const typing = () => {
+    const at = document.activeElement;
+    if (at instanceof HTMLInputElement) return !at.readOnly && !["checkbox", "radio", "range", "button", "submit", "reset", "file", "color", "image"].includes(at.type);
+    return at instanceof HTMLTextAreaElement ? !at.readOnly : at instanceof HTMLElement && at.isContentEditable;
+  };
   const measure = () => {
     if (!view) {
       // A browser that does not tell what is seen: nothing is known of a keyboard, and a low window is a low window.
@@ -30,7 +36,10 @@ export function watchViewport(): () => void {
     // seen, and draws the page up over the keys (offsetTop) where Chrome leaves it and covers it. So what the keys cover of the layout's lower end
     // may be nothing while a keyboard is up, and a keyboard is up when far less is seen than the layout is high.
     const whole = glass.getBoundingClientRect().height, keys = Math.max(0, Math.round(whole - view.height - view.offsetTop)), up = whole - view.height > 120;
-    page.style.setProperty("--ui-keyboard", `${keys}px`);
+    // A phone's browser tells of its own bars before it lays the page out for them: for a moment less is seen than the layout is high, by a bar's
+    // height, and nothing is typed in. That is no keyboard: a part stood on it would hop up and back at every change of the finger's direction. With
+    // the focus in a field a small part covered is a keyboard's (the strip an iPad shows over the page when real keys are joined to it).
+    page.style.setProperty("--ui-keyboard", `${up || typing() ? keys : 0}px`);
     page.style.setProperty("--ui-view", `${Math.round(view.height * 100) / 100}px`);
     page.style.setProperty("--ui-view-top", `${Math.round(view.offsetTop * 100) / 100}px`);
     // Where a keyboard shortens the layout itself (an app's web view that resizes, a page that asks for it), nothing is covered and all of it is seen:
@@ -38,7 +47,7 @@ export function watchViewport(): () => void {
     // not a window enlarged to 400%. A low screen that was never higher (a phone on its side with keys of its own) is not.
     const wide = page.clientWidth, high = page.clientHeight, most = Math.max(tall.get(wide) ?? 0, high);
     tall.set(wide, most);
-    const low = matchMedia("(max-height: 24rem)").matches, field = document.activeElement?.matches("textarea, input, select, [contenteditable]") ?? false;
+    const low = matchMedia("(max-height: 24rem)").matches, field = typing();
     const shortened = !up && low && field && navigator.maxTouchPoints > 0 && most - high > 120;
     if (up || shortened) page.dataset["uiKeys"] = view.height < 560 ? "low" : "";
     else delete page.dataset["uiKeys"];

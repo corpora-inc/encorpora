@@ -3,6 +3,7 @@
 
 export type RuleId =
   | "bar-bottom"
+  | "bar-still"
   | "keyboard"
   | "overlay-covers"
   | "overlay-scroll"
@@ -30,6 +31,11 @@ export const RULES: readonly Rule[] = [
     id: "bar-bottom",
     fails:
       "A bottom bar or composer is not on the bottom edge of the visual viewport, is not held there, or is lost: as loaded, after scrolling every region each way by hand and by finger, when the window's height disagrees with the visual viewport's, and with a keyboard up.",
+  },
+  {
+    id: "bar-still",
+    fails:
+      "A bottom bar stands over a page that itself scrolls, so a phone's browser moves its own bars under a finger and carries the bar with them; or the bar moves in any frame while the screen's regions scroll. As loaded and in each state.",
   },
   {
     id: "keyboard",
@@ -84,6 +90,8 @@ export const SLACK = 1;
 /** A window lower than this (24rem) with no keyboard up is most often one enlarged to 400%. There a page may let go of
  *  its bottom bars and scroll whole (WCAG 1.4.10); everywhere else a bar that is not held is a fault. */
 export const LOW = 384;
+/** How many frames a screen is scrolled to its end and back in, its bars measured in each. */
+export const GLIDE_FRAMES = 40;
 /** How many fields of a screen get the whole keyboard trial, with the page dragged under the keys. The rest are tried
  *  with a keyboard up, both ways, without the drags. */
 export const FULL_FIELDS = 4;

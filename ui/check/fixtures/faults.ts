@@ -30,7 +30,49 @@ export const FAULTS: Fault[] = [
       .composer { position: sticky; bottom: 0 }
       body::after { content: ""; display: block; height: 124px }`,
     // A document that scrolls also scrolls behind an open sheet.
-    fails: ["bar-bottom", "keyboard", "overlay-scroll"],
+    fails: ["bar-bottom", "bar-still", "keyboard", "overlay-scroll"],
+  },
+  {
+    name: "page-scrolls-under",
+    says: "The document scrolls under a sticky composer that every still measurement finds on the bottom edge: on a phone the browser's own bars come and go under the finger, and the composer jumps with them. Found on an iPad and an Android phone.",
+    css: `html, body { height: auto; overflow: visible; overscroll-behavior: auto }
+      .shell { position: static; height: auto; min-height: 100dvh }
+      main { overflow: visible; flex: none }
+      .composer { position: sticky; bottom: var(--keys, 0px) }`,
+    js: `const stand = () => {
+        const v = window.visualViewport;
+        document.documentElement.style.setProperty("--keys", Math.max(0, document.documentElement.clientHeight - v.height - v.offsetTop) + "px");
+      };
+      window.visualViewport.addEventListener("resize", stand);
+      window.visualViewport.addEventListener("scroll", stand);`,
+    fails: ["bar-still", "overlay-scroll"],
+    also: ["bar-bottom", "keyboard"],
+  },
+  {
+    name: "bar-hops",
+    says: "The composer lifts by 14 px as the notes begin to scroll and settles when they stop: at rest it is where it should be.",
+    js: `let settle = 0;
+      document.getElementById("notes").addEventListener("scroll", () => {
+        const bar = document.querySelector(".composer");
+        bar.style.transform = "translateY(-14px)";
+        clearTimeout(settle);
+        settle = setTimeout(() => (bar.style.transform = ""), 120);
+      });`,
+    fails: ["bar-still"],
+    // Measured straight after a finger's drag it may still be up.
+    also: ["bar-bottom"],
+  },
+  {
+    name: "bar-hops-at-the-top",
+    says: "The composer hops as the notes come back to their beginning, and has settled a moment later.",
+    js: `document.getElementById("notes").addEventListener("scroll", (event) => {
+        if (event.target.scrollTop > 0) return;
+        const bar = document.querySelector(".composer");
+        bar.style.transform = "translateY(-14px)";
+        setTimeout(() => (bar.style.transform = ""), 120);
+      });`,
+    fails: ["bar-still"],
+    also: ["bar-bottom"],
   },
   {
     name: "under-keyboard",
@@ -66,7 +108,8 @@ export const FAULTS: Fault[] = [
     says: "The page behind the open sheet scrolls.",
     css: `html, body { height: auto; overflow: visible; overscroll-behavior: auto }
       body::after { content: ""; display: block; height: 2400px }`,
-    fails: ["overlay-scroll"],
+    // The composer is over a page that scrolls, too.
+    fails: ["bar-still", "overlay-scroll"],
   },
   {
     name: "focus-leaves",
@@ -246,10 +289,10 @@ export type DeviceFault = Fault & {
  *  page is drawn back down. Chrome on Android draws it up too, and where the page lets no scroll out of its regions a
  *  finger cannot draw it back: there the same shell shows no fault. */
 export const DEVICE_FAULTS: DeviceFault[] = [
-  ...FAULTS.filter((fault) => ["loose-bar", "under-keyboard", "sheet-under-keyboard", "short-scrim", "let-go", "small-target", "small-text", "sideways", "cut-text", "on-a-line"].includes(fault.name)).map(
+  ...FAULTS.filter((fault) => ["loose-bar", "page-scrolls-under", "bar-hops", "under-keyboard", "sheet-under-keyboard", "short-scrim", "let-go", "small-target", "small-text", "sideways", "cut-text", "on-a-line"].includes(fault.name)).map(
     (fault): DeviceFault => ({
       ...fault,
-      fails: fault.fails.filter((rule) => ["bar-bottom", "overlay-covers", "touch-target", "field-text", "clipping", "on-a-line"].includes(rule)),
+      fails: fault.fails.filter((rule) => ["bar-bottom", "bar-still", "overlay-covers", "touch-target", "field-text", "clipping", "on-a-line"].includes(rule)),
       also: ["keyboard", "bar-bottom", "overlay-covers"],
       ...(fault.name === "under-keyboard" ? { shows: "safari" as const } : {}),
     }),
@@ -269,6 +312,15 @@ export const DEVICE_FAULTS: DeviceFault[] = [
 /** Pages that differ from the one that passes and are sound all the same: no rule may fail on them. Each was once a false finding
  *  on a product's real screen. */
 export const SOUND: Fault[] = [
+  {
+    name: "list-button",
+    says: "A button that opens a list (`role=combobox`) has text of 15 px and stands low on the page: no keyboard comes up for it, so nothing is asked of it as a field.",
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><button type="button" role="combobox" aria-label="Kind" aria-expanded="false" aria-controls="notes" style="font-size:15px;margin-top:16px">All kinds</button>',
+    ],
+    fails: [],
+  },
   {
     name: "turned-box",
     says: "A panel drawn a quarter turn round (a game's screen on an upright phone) holds a line that fits it: nothing is cut, though the panel's width on the glass is its height as laid out.",

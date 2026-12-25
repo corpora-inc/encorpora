@@ -5,7 +5,7 @@
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import type { Browser, BrowserContext, CDPSession, Page, Route } from "playwright";
-import { BROWSER_BARS, FIELD_TEXT, FULL_FIELDS, HELD_BACK, LINE_ROOM, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, SLACK, TARGET } from "./rules.ts";
+import { BROWSER_BARS, FIELD_TEXT, FULL_FIELDS, GLIDE_FRAMES, HELD_BACK, LINE_ROOM, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, SLACK, TARGET } from "./rules.ts";
 import type { Advisory, Excuse, Known, Overlay, Product, Screen, Step } from "./screens.ts";
 
 const PROBE = fileURLToPath(new URL("./page.js", import.meta.url));
@@ -19,6 +19,14 @@ export interface Finding {
   /** The element, in a few words. */
   what: string;
   fault: string;
+}
+
+/** How far a held bar went from where it stood while the screen was scrolled, down and up, and in how many frames it was not there. */
+export interface Glided {
+  what: string;
+  low: number;
+  high: number;
+  gone: number;
 }
 
 export interface Report {
@@ -66,6 +74,9 @@ interface Probe {
   box(): { top: number; left: number; width: number; height: number; bottom: number; right: number };
   bars(extra: string[]): { what: string; held: boolean; off: number; x: number; y: number; typing: boolean; under: string }[];
   scrollAll(where: "start" | "middle" | "end"): void;
+  pageScrolls(): number;
+  glide(extra: string[], frames: number): boolean;
+  glided(): Glided[] | null;
   scrollWatch(root: string | null): void;
   scrollMoved(): { what: string; by: number }[];
   stops(): number;
@@ -349,6 +360,30 @@ class Judge {
     }
   }
 
+  /** The bars stay where they are while the screen scrolls. What a finger does to a phone's own browser bars cannot be made here, so what lets it
+   *  happen is judged: they move when the document scrolls, and only then. */
+  private async stay(when: string): Promise<void> {
+    if (!this.wants("bar-still")) return;
+    const bars = (await this.page.evaluate((extra) => __ui.bars(extra), this.screen.bars ?? [])).filter((bar) => bar.held);
+    // A low window may let go of its bars (`bar-bottom`): then they are not held. One that is held there stays still like any other.
+    if (bars.length === 0) return;
+    const room = await this.page.evaluate(() => __ui.pageScrolls());
+    if (room > SLACK) for (const bar of bars) this.add("bar-still", when, bar.what, `the page itself scrolls under it, by ${round(room)} px: a phone's browser moves its own bars as a page scrolls, and the bar with them. Scroll a region above the bar instead`);
+    await this.page.evaluate(([extra, frames]) => __ui.glide(extra, frames), [this.screen.bars ?? [], GLIDE_FRAMES] as const);
+    const end = Date.now() + 10_000;
+    let seen: Glided[] | null = null;
+    while (seen === null) {
+      if (Date.now() > end) throw new Error("the page drew too few frames in 10 s to say whether its bars stay still");
+      await this.page.waitForTimeout(100);
+      seen = await this.page.evaluate(() => __ui.glided());
+    }
+    for (const bar of seen) {
+      if (bar.gone > 0) this.add("bar-still", when, bar.what, "goes away while the screen scrolls");
+      else if (bar.low > SLACK || bar.high > SLACK) this.add("bar-still", when, bar.what, `moves ${round(Math.max(bar.low, bar.high))} px ${bar.high > bar.low ? "up" : "down"} while the screen scrolls`);
+    }
+    await this.settle(300); // what the scroll set off is over before anything else is measured
+  }
+
   private async drag(x: number, y: number, by: number): Promise<void> {
     await drag(this.page, this.cdp, this.size.touch ? this.finger : "wheel", x, y, by);
   }
@@ -474,6 +509,7 @@ class Judge {
         await this.shift(`entering the state "${state.name}"`, state.moves);
         await this.still(when);
         await this.bars(when, false);
+        await this.stay(when);
       } catch (error) {
         this.add("loads", when, state.name, firstLine(error));
       }
@@ -604,6 +640,7 @@ class Judge {
     if (!(await this.load())) return;
     await this.shift("while loading", undefined);
     await this.still("as loaded");
+    await this.stay("as loaded");
     await this.sweep();
     await this.keyboard();
     await this.states();

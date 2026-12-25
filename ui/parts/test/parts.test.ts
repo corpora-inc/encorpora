@@ -139,6 +139,11 @@ for (const [width, height] of SIZES) {
     await disagree(p, true);
     await stands("the window's height 124 px more than what is seen");
     await disagree(p, false);
+    // A phone's browser says its own bar is back a moment before the layout knows it: with nothing typed in, that is no keyboard to stand on.
+    const covered = () => p.evaluate(() => document.documentElement.style.getPropertyValue("--ui-keyboard"));
+    await keyboard(p, 56);
+    assert.equal(await covered(), "0px", "56 px less seen and no field in use: the browser's own bar, not a keyboard");
+    await keyboard(p, 0);
 
     // A keyboard.
     const keys = width < 700 ? Math.round(height * 0.55) : 400;

@@ -181,11 +181,14 @@
 
   /** Each bottom bar that is shown, how far its bottom edge is from the visual viewport's, and whether the page holds it
    *  (`held`: one that is neither fixed nor sticky scrolls away with the page). */
-  function bars(extra) {
+  function barParts(extra) {
     const found = new Set(all(BARS));
     for (const selector of extra || []) for (const el of all(selector)) found.add(el);
+    return [...found].filter(shown);
+  }
+  function bars(extra) {
     const v = box();
-    return [...found].filter(shown).map((el) => {
+    return barParts(extra).map((el) => {
       const r = el.getBoundingClientRect();
       const x = Math.min(Math.max(r.left + r.width / 2, v.left + 1), v.right - 1);
       const hit = under(x, v.bottom - 3);
@@ -221,6 +224,55 @@
       const most = el.scrollHeight - el.clientHeight;
       el.scrollTop = where === "end" ? most : where === "middle" ? most / 2 : 0;
     }
+  }
+
+  /** How far a finger can scroll the document itself, in px: 0 where the page holds it (a shell whose regions scroll). */
+  function pageScrolls() {
+    const root = page();
+    // The window takes its overflow from the root element, or from the body where the root says nothing.
+    const own = style(document.documentElement).overflowY;
+    const o = own === "visible" && document.body ? style(document.body).overflowY : own;
+    return o === "hidden" || o === "clip" ? 0 : Math.max(0, root.scrollHeight - root.clientHeight);
+  }
+
+  let gliding = null;
+  /** Scrolls every region to its end and back over `frames` frames, and measures each held bar in every one of them, as soon as the regions have
+   *  moved: a bar put back by a script a moment later has jumped for a person all the same. `hand`: a finger scrolls, and this only looks on. `glided` gives what was seen, or null until it is done. */
+  function glide(extra, frames, hand) {
+    const regions = hand ? [] : scrollers().map((el) => ({ el, from: el.scrollTop }));
+    // Each bar is its own element, whatever its words say meanwhile: two alike are two, and one that says Stop where it said Send is one.
+    const off = (el) => el.getBoundingClientRect().bottom - box().bottom;
+    const seen = new Map(barParts(extra).filter(held).map((el) => [el, { what: describe(el), first: off(el), low: 0, high: 0, gone: 0 }]));
+    // A script that answers the last of the scrolling does so after it: a few frames more are looked at.
+    const last = hand ? frames : frames + 15;
+    const run = { done: false, out: seen };
+    gliding = run;
+    let n = 0;
+    const step = () => {
+      if (gliding !== run) return;
+      n++;
+      const part = n >= frames ? 0 : 1 - Math.abs((2 * n) / frames - 1);
+      if (n <= frames) for (const { el, from } of regions) el.scrollTo({ top: n === frames ? from : part * (el.scrollHeight - el.clientHeight), behavior: "instant" });
+      for (const [el, was] of seen) {
+        if (!el.isConnected || !shown(el)) {
+          was.gone++;
+          continue;
+        }
+        const by = off(el) - was.first;
+        was.low = Math.max(was.low, by);
+        was.high = Math.max(was.high, -by);
+      }
+      if (n < last) requestAnimationFrame(step);
+      else run.done = true;
+    };
+    requestAnimationFrame(step);
+    return true;
+  }
+  function glided() {
+    if (!gliding || !gliding.done) return null;
+    const out = [...gliding.out.values()].map((s) => ({ what: s.what, gone: s.gone, low: Math.round(s.low * 10) / 10, high: Math.round(s.high * 10) / 10 }));
+    gliding = null;
+    return out;
   }
 
   // Where each scrolling region outside the open overlay stood, and the farthest it has been from there since: a region
@@ -273,8 +325,9 @@
 
   // --- fields ---------------------------------------------------------------
 
+  // A button that opens a list (`button[role=combobox]`) is not one: nothing is typed in it, and no keyboard comes up for it.
   const FIELDS =
-    'textarea, select, [contenteditable]:not([contenteditable="false"]), [role=textbox], [role=searchbox], [role=combobox], input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]):not([type=file]):not([type=color]):not([type=image])';
+    'textarea, select, [contenteditable]:not([contenteditable="false"]), [role=textbox], [role=searchbox], [role=combobox]:not(button), input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]):not([type=file]):not([type=color]):not([type=image])';
 
   /** The fields in view of a person, each given a number the check can ask about. */
   function fields(rootSelector, excuses) {
@@ -903,5 +956,5 @@
     return { inside: Boolean(root && active && root.contains(active)), onTrigger: Boolean(active && active.hasAttribute("data-ui-check-trigger")), what: describe(active), open: Boolean(root && shown(root)) };
   }
 
-  window.__ui = { keyboard, tall, box, bars, scrollAll, scrollWatch, scrollMoved, stops, grips, fields, reveal, fieldStands, targets, clipping, onLines, shifted, settled, quiet, overlay, overlayStands, focusAt, describe };
+  window.__ui = { keyboard, tall, box, bars, scrollAll, pageScrolls, glide, glided, scrollWatch, scrollMoved, stops, grips, fields, reveal, fieldStands, targets, clipping, onLines, shifted, settled, quiet, overlay, overlayStands, focusAt, describe };
 })();
