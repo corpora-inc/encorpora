@@ -156,6 +156,16 @@ try {
   assert.equal(await inGame("document.querySelector('.hint-left').textContent"), "3", "no hint spent")
   assert.equal(await inGame("document.querySelector('.sheet').hidden"), true)
   said("Again in the menu asks before it throws a game away")
+  // A hint asked for, and the frog sent off before it is found: at the fork nothing has been spent.
+  await inGame("hopcrownTest.set('........rr......r...m...........', 'classic', 'dabble')")
+  await until("hopcrownTest.state().turn === 1 && hopcrownTest.moves().length > 0")
+  await page.waitForTimeout(600)
+  await inGame("(() => { document.querySelector('.hint-btn').click(); for (const key of ['n', 'Enter', 'ArrowUp', 'Enter']) window.dispatchEvent(new KeyboardEvent('keydown', { key })) })()")
+  await until("hopcrownTest.state().forked")
+  await page.waitForTimeout(800)
+  assert.equal(await inGame("document.querySelector('.hint-left').textContent"), "3", "a hint that could not be shown is not spent")
+  assert.equal(await inGame("document.querySelector('.hint-btn').classList.contains('thinking')"), false)
+  said("a hint the frog has run ahead of costs nothing")
   // The lamp has an end.
   await inGame("hopcrownTest.play('little', 'dabble')")
   await until("hopcrownTest.state().turn === 1 && hopcrownTest.moves().length > 0")
@@ -174,6 +184,15 @@ try {
   await page.touchscreen.tap(195, 420)
   await until("hopcrownTest.state().screen === 'play'")
   assert.equal(times(await log(), '"round.begin"') > 0, true)
+  // The first game's hand and the lamp do not point at two moves at once.
+  await until("hopcrownTest.hand()")
+  await game().click(".hint-btn", { force: true })
+  await until("hopcrownTest.lit() !== null")
+  for (let i = 0; i < 12; i++) {
+    await page.waitForTimeout(250)
+    assert.equal(await inGame("hopcrownTest.hand()"), false, "the hand waits while the lamp shows a move")
+  }
+  said("the hand waits while the lamp shows a move")
   await inGame("hopcrownTest.quick = true")
   await playGame("tap")
   await game().waitForSelector(".result .card")

@@ -95,6 +95,14 @@ export function drawPicture(g: G, id: Picture, s: number, skin: Skin = FROG_SKIN
       stop(0.31, 0.46, 0.08)
       stop(0.69, 0.46, 0.08)
       break
+    case "jammed":
+      pad(0.5, 0.74, 0.22)
+      pad(0.22, 0.3)
+      pad(0.78, 0.3)
+      frog(0.5, 0.68, 0.2, !lost, "glad", "gold")
+      frog(0.22, 0.26, 0.15, lost)
+      frog(0.78, 0.26, 0.15, lost)
+      break
     case "crown":
     case "dash":
       pad(0.68, 0.28, 0.24)

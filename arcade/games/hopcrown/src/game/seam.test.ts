@@ -9,9 +9,10 @@ import { test } from "node:test"
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
 import { twoVisits } from "../../../../parts/seam/fake.ts"
 import { fullSave } from "../full.ts"
-import { BOTS, type Bot, EASE_MOST } from "../core/bots.ts"
+import { BOTS, type Bot, EASE_MOST, softened } from "../core/bots.ts"
 import { KINDS, type Kind } from "../core/kinds.ts"
 import { Match } from "../core/match.ts"
+import { readBoard } from "../core/rules.ts"
 import { emptySave, type SaveData } from "../save.ts"
 import { GIFT_ORDER, SKUS } from "../wardrobe.ts"
 import { BUD_EVERY, flowersFor, PUZZLES_A_GAME, Seam } from "./seam.ts"
@@ -347,16 +348,18 @@ test("flowers: a win, frogs to spare, and no help", () => {
 
 test("a loss ends its round with nothing, and from the second in a row the rival eases; a win takes one step of it back", async () => {
   const { seam, of } = await ready()
+  // One not beaten before: those who have been ease for a run without a win too (tour.ts).
+  const zizz = BOTS[2] as Bot
   const eases: number[] = []
   for (let i = 0; i < 9; i++) {
-    playOne(seam, -1)
-    eases.push(seam.easeOf(dabble))
+    playOne(seam, -1, zizz)
+    eases.push(seam.easeOf(zizz))
   }
   assert.deepEqual(eases, [0, 1, 2, 3, 4, 5, 6, 6, 6])
-  playOne(seam, 1)
-  assert.equal(seam.easeOf(dabble), 5)
-  for (let i = 0; i < 6; i++) playOne(seam, 1)
-  assert.equal(seam.easeOf(dabble), 0)
+  playOne(seam, 1, zizz)
+  assert.equal(seam.easeOf(zizz), 5)
+  for (let i = 0; i < 6; i++) playOne(seam, 1, zizz)
+  assert.equal(seam.easeOf(zizz), 0)
   assert.deepEqual(seam.save.ease, {})
   assert.equal(of("round.end")[0]?.input, 0)
 })
@@ -660,6 +663,22 @@ test("every pond and every rival is told when it opens, and nothing that was the
   }
   assert.deepEqual([...told].filter((k) => k.startsWith("pond:")).sort(), KINDS.slice(2).map((k) => `pond:${k.id}`).sort())
   assert.deepEqual([...told].filter((k) => k.startsWith("rival:")).sort(), BOTS.slice(3).map((b) => `rival:${b.id}`).sort())
+})
+
+test("a loss by a lot to one of the sharp ones counts for two steps; by a little, for one", async () => {
+  const turtle = BOTS[4] as Bot
+  const big = KINDS[1] as Kind
+  const lose = (seam: Seam, board: string) => {
+    const m = new Match(big.rules, 1)
+    m.board = readBoard(board.padEnd(32, "."), 32) as never
+    m.over = { winner: -1, why: "stuck" }
+    seam.finishMatch(m, big, turtle)
+    return seam.easeOf(turtle)
+  }
+  const { seam: heavy } = await ready()
+  assert.deepEqual([1, 2, 3, 4, 5].map(() => lose(heavy, "rrrrr")), [1, 3, 5, 6, 6].map((step) => softened(turtle, step)))
+  const { seam: light } = await ready()
+  assert.deepEqual([1, 2, 3].map(() => lose(light, "rrr.......................mm")), [0, 1, 2].map((step) => softened(turtle, step)))
 })
 
 test("a bend lost eases and brings a friend; passed, some of it stays for the next; an old bend is as it was", async () => {

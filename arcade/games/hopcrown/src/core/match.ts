@@ -51,6 +51,8 @@ export class Match {
   // What the child did, for flowers and feats.
   bestHop = 0
   crowned = 0
+  /** Frogs and toads crowned, by either side. */
+  crownsMade = 0
   /** Crowned at the end of a hop. */
   hopCrown = false
   /** The longest hop by a crowned frog. */
@@ -89,6 +91,7 @@ export class Match {
     const crowned = crowns(this.rules, this.board, m)
     this.quiet = m.caps.length > 0 || kind === 1 ? 0 : this.quiet + 1
     this.board = play(this.rules, this.board, m)
+    if (crowned) this.crownsMade += 1
     if (this.turn === 1) {
       this.sinceHint = Math.min(99, this.sinceHint + 1)
       this.bestHop = Math.max(this.bestHop, m.caps.length)
@@ -160,7 +163,7 @@ export class Match {
     this.board = this.start.slice()
     this.turn = this.first
     this.over = null
-    this.quiet = this.bestHop = this.crowned = this.crownHop = this.behind = 0
+    this.quiet = this.bestHop = this.crowned = this.crownHop = this.behind = this.crownsMade = 0
     this.hopCrown = false
     this.log.length = 0
     this.keys.length = 0
@@ -168,6 +171,18 @@ export class Match {
     for (const m of log) this.play(m)
     // Taking back does not hurry the lamp.
     this.sinceHint = since
+  }
+
+  /** What a side has on the pond, a crown for half a frog more. */
+  strength(side: Side): number {
+    return this.frogs(side) + this.crowns(side) / 2
+  }
+
+  /** How much more the rival has than the child, of the frogs a side began with; null where frogs left are not what counts. */
+  get lostBy(): number | null {
+    if (this.rules.goal !== "last") return null
+    const began = this.start.reduce((n: number, v) => n + (v > 0 ? 1 : 0), 0)
+    return (this.strength(-1) - this.strength(1)) / Math.max(1, began)
   }
 
   crowns(side: Side): number {

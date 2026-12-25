@@ -20,7 +20,7 @@ export type Skin = {
   readonly ink: string
   readonly toad?: boolean
   /** What its body has that no other has: each kind of frog is its own shape, not only its own colour. */
-  readonly shape?: "slit" | "tufts" | "clear" | "round" | "horns" | "webs" | "snout" | "tail" | "nose" | "pouch" | "tall" | "rider" | "pads"
+  readonly shape?: "slit" | "tufts" | "clear" | "round" | "horns" | "webs" | "snout" | "tail" | "nose" | "pouch" | "tall" | "rider" | "pads" | "hump" | "knees" | "cheeks" | "feelers" | "low" | "ball"
 }
 
 export const FROG_SKINS: Record<string, Skin> = {
@@ -29,20 +29,20 @@ export const FROG_SKINS: Record<string, Skin> = {
   berry: { body: "#ff6a5e", shade: "#cf3540", belly: "#ffd3c4", toes: "#5d8cff", iris: "#2a1c2a", mark: "speckle", ink: "#8f1f35", shape: "rider" },
   tomato: { body: "#ff8a4a", shade: "#db5426", belly: "#ffe9b8", toes: "#ff9d5c", iris: "#ffe27a", mark: "stripe", ink: "#d2461f", shape: "round" },
   milk: { body: "#eef3f4", shade: "#a9bcc6", belly: "#ffffff", toes: "#8fe0d8", iris: "#ffd86b", mark: "bands", ink: "#8b6b58", shape: "pads" },
-  sky: { body: "#69c6ff", shade: "#2f86df", belly: "#d6f2ff", toes: "#4aa6f5", iris: "#1d2540", mark: "spots", ink: "#173a7c" },
-  wood: { body: "#e9b98a", shade: "#b9804f", belly: "#fff3df", toes: "#dda270", iris: "#ffcf66", mark: "mask", ink: "#6a3f28" },
+  sky: { body: "#69c6ff", shade: "#2f86df", belly: "#d6f2ff", toes: "#4aa6f5", iris: "#1d2540", mark: "spots", ink: "#173a7c", shape: "hump" },
+  wood: { body: "#e9b98a", shade: "#b9804f", belly: "#fff3df", toes: "#dda270", iris: "#ffcf66", mark: "mask", ink: "#6a3f28", shape: "knees" },
   redeye: { body: "#86e65a", shade: "#3fae3f", belly: "#ffffff", toes: "#ff8b2e", iris: "#ff3b30", mark: "sides", ink: "#4a7dff", shape: "slit" },
-  moor: { body: "#a9c0ff", shade: "#6c86e6", belly: "#eef1ff", toes: "#93abff", iris: "#ffe08a", mark: "stripe", ink: "#dfe7ff" },
+  moor: { body: "#a9c0ff", shade: "#6c86e6", belly: "#eef1ff", toes: "#93abff", iris: "#ffe08a", mark: "stripe", ink: "#dfe7ff", shape: "cheeks" },
   moss: { body: "#c3cf7a", shade: "#83944a", belly: "#eef1cf", toes: "#a9b765", iris: "#f2e6a0", mark: "moss", ink: "#7f9a48", shape: "tufts" },
   glass: { body: "#c9f5c4", shade: "#86cf9c", belly: "#f3fff2", toes: "#dcfbd2", iris: "#ffe27a", mark: "glass", ink: "#ff6f86", shape: "clear" },
-  moon: { body: "#dcd3ff", shade: "#9a8be0", belly: "#ffffff", toes: "#fff0b8", iris: "#ffe9a0", mark: "stars", ink: "#fff6c9" },
+  moon: { body: "#dcd3ff", shade: "#9a8be0", belly: "#ffffff", toes: "#fff0b8", iris: "#ffe9a0", mark: "stars", ink: "#fff6c9", shape: "feelers" },
   horned: { body: "#c8e08a", shade: "#7f9a3f", belly: "#fff6da", toes: "#d9a866", iris: "#ffcf5a", mark: "bands", ink: "#8a4f2c", shape: "horns" },
   flyer: { body: "#7fe3a8", shade: "#2fa578", belly: "#fff3b8", toes: "#ffd23f", iris: "#fff0a0", mark: "sides", ink: "#ffef9a", shape: "webs" },
-  rainy: { body: "#f6dfb8", shade: "#c99f6a", belly: "#fffaf0", toes: "#ecc99a", iris: "#3a2a1c", mark: "mask", ink: "#b98a58", shape: "round" },
+  rainy: { body: "#f6dfb8", shade: "#c99f6a", belly: "#fffaf0", toes: "#ecc99a", iris: "#3a2a1c", mark: "mask", ink: "#b98a58", shape: "ball" },
   paradox: { body: "#9fdc6e", shade: "#4f9a5a", belly: "#fdf3c4", toes: "#86c46a", iris: "#ffd86b", mark: "stripe", ink: "#d8b34a", shape: "tail" },
   purple: { body: "#c99ae0", shade: "#8a5bb0", belly: "#f3e2fa", toes: "#b283cf", iris: "#2a1c2a", mark: "none", ink: "#ffffff", shape: "snout" },
   pinocchio: { body: "#e8c86a", shade: "#a98534", belly: "#fff7d8", toes: "#d3a94a", iris: "#ff9f6b", mark: "speckle", ink: "#7c5a1e", shape: "nose" },
-  striped: { body: "#ffe14d", shade: "#d9a31e", belly: "#fff9d6", toes: "#f2c52e", iris: "#fff0a0", mark: "stripes", ink: "#2b2a22" },
+  striped: { body: "#ffe14d", shade: "#d9a31e", belly: "#fff9d6", toes: "#f2c52e", iris: "#fff0a0", mark: "stripes", ink: "#2b2a22", shape: "low" },
   pouch: { body: "#d8b98f", shade: "#9a7448", belly: "#fff4e2", toes: "#c8a474", iris: "#ffd86b", mark: "spots", ink: "#8d6a3f", shape: "pouch" },
 }
 
@@ -198,6 +198,79 @@ function paintBehind(g: G, skin: Skin, rim: string): void {
           g.stroke()
         }
       }
+      return
+    case "slit":
+      // One arm up a stem: it climbs by night.
+      g.fillStyle = skin.body
+      g.beginPath()
+      g.moveTo(0.6, -0.02)
+      g.quadraticCurveTo(0.98, -0.2, 0.86, -0.66)
+      g.lineTo(1.0, -0.68)
+      g.quadraticCurveTo(1.14, -0.1, 0.74, 0.2)
+      g.closePath()
+      g.fill()
+      g.stroke()
+      g.fillStyle = skin.toes
+      for (const [x, y] of [[0.8, -0.8], [0.93, -0.88], [1.05, -0.78]] as const) {
+        g.beginPath()
+        g.arc(x, y, 0.075, 0, Math.PI * 2)
+        g.fill()
+        g.stroke()
+      }
+      return
+    case "hump":
+      // The high round back it is known by.
+      g.fillStyle = skin.shade
+      g.beginPath()
+      g.moveTo(-0.62, -0.3)
+      g.bezierCurveTo(-0.5, -1.22, 0.5, -1.22, 0.62, -0.3)
+      g.closePath()
+      g.fill()
+      g.stroke()
+      return
+    case "knees":
+      // Legs folded tall, ready for a long leap through the leaves.
+      g.fillStyle = skin.shade
+      for (const s of [-1, 1]) {
+        g.beginPath()
+        g.moveTo(s * 0.5, 0.42)
+        g.quadraticCurveTo(s * 0.74, -0.5, s * 0.96, -0.52)
+        g.quadraticCurveTo(s * 1.12, -0.4, s * 0.98, 0.56)
+        g.closePath()
+        g.fill()
+        g.stroke()
+      }
+      return
+    case "cheeks":
+      // Two round bubbles: how it sings.
+      g.fillStyle = mix(skin.belly, skin.body, 0.25)
+      for (const s of [-1, 1]) {
+        g.beginPath()
+        g.arc(s * 0.84, -0.04, 0.25, 0, Math.PI * 2)
+        g.fill()
+        g.stroke()
+      }
+      return
+    case "feelers":
+      // Two lights of its own.
+      for (const s of [-1, 1]) {
+        g.beginPath()
+        g.moveTo(s * 0.42, -0.6)
+        g.quadraticCurveTo(s * 0.5, -1.0, s * 0.82, -0.94)
+        g.stroke()
+        g.fillStyle = "#fff2a0"
+        g.beginPath()
+        g.arc(s * 0.88, -0.92, 0.12, 0, Math.PI * 2)
+        g.fill()
+        g.stroke()
+      }
+      return
+    case "ball":
+      g.fillStyle = skin.shade
+      g.beginPath()
+      g.arc(0, -0.08, 0.92, 0, Math.PI * 2)
+      g.fill()
+      g.stroke()
       return
     case "round":
       g.fillStyle = skin.shade
@@ -570,6 +643,8 @@ export function drawFrog(g: G, skin: Skin, x: number, y: number, r: number, face
   g.scale(1 / Math.sqrt(stretch), stretch)
   // Slim, and sitting up straight for all to see.
   if (skin.shape === "tall") g.scale(0.8, 1.16)
+  // Long and flat: it would rather walk.
+  else if (skin.shape === "low") g.scale(1.12, 0.8)
   g.translate(0, -r * 0.55)
   const body = bodyOf(skin, r, scale)
   if (puff > 0) {

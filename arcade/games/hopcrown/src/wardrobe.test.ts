@@ -53,7 +53,10 @@ test("the frogs a child meets first are each a shape of their own, not one frog 
   const first = ["lemon", "berry", "milk", "tomato"].map((id) => FROG_SKINS[id]?.shape)
   assert.ok(first.every(Boolean))
   assert.equal(new Set(first).size, first.length)
-  assert.ok(byGames.filter((i) => FROG_SKINS[i.id]?.shape).length >= 14)
+  // And all of them, down to the last: a shape each, none of them twice.
+  const shapes = byGames.map((i) => FROG_SKINS[i.id]?.shape)
+  assert.ok(shapes.every(Boolean), byGames.filter((i) => !FROG_SKINS[i.id]?.shape).map((i) => i.id).join())
+  assert.equal(new Set(shapes).size, shapes.length)
 })
 
 test("a look won by puzzles, days or bends comes by games played too, for a child who taps only Play; only The Spring is the river's own", () => {
