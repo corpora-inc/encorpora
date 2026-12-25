@@ -79,7 +79,7 @@ test(
           stage: "welcome",
           stopped_reason: null,
           sent: false,
-          template_version: "welcome-v2",
+          template_version: "welcome-v3",
         },
       ]);
       // The default the job runs with is on.
@@ -96,7 +96,7 @@ test(
           stage: "welcome",
           stopped_reason: null,
           sent: true,
-          template_version: "welcome-v2",
+          template_version: "welcome-v3",
         },
       ]);
     }),
@@ -122,7 +122,7 @@ test(
         (
           await runPipelineCommand(pool, {
             action: "approve-template",
-            templateVersion: "welcome-v2",
+            templateVersion: "welcome-v3",
             reference: "founder read the rendered previews, test",
           })
         ).replay,
@@ -131,7 +131,7 @@ test(
       await assert.rejects(
         runPipelineCommand(pool, {
           action: "approve-template",
-          templateVersion: "welcome-v2",
+          templateVersion: "welcome-v3",
           reference: "another",
         }),
         /already approved/,
@@ -188,7 +188,7 @@ test(
           subject: "Your next step is waiting",
           receipt: true,
           approval_reference:
-            "template:welcome-v2:founder read the rendered previews, test",
+            "template:welcome-v3:founder read the rendered previews, test",
         },
       ]);
       // A hand batch can no longer record a second welcome.

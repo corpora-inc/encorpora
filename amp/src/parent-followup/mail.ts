@@ -307,7 +307,10 @@ const WORKBOOKS: Record<Persona, string> = {
   teacher: `Need a break from the screen? Print a stack for the whole class. Each workbook is made fresh for one student, at their exact level, with ${PARTS}.`,
   school: `Need a break from the screen? Print a stack for a whole class. Each workbook is made fresh for one student, at their exact level, with ${PARTS}.`,
 };
+/** How many: no limit with access. A free account's five are `FREE`'s. */
 const FOREVER = "Print as many as you like, forever. Every one is unique.";
+const WITH_A_PLAN =
+  "With a plan, print as many as you like. Every one is unique.";
 
 /** The free start, as the product gives it: a learner's free assessment, with
  * a workbook before the first answer and another every 20 answers, five in
@@ -497,8 +500,7 @@ function welcome(
         },
       },
       WORKBOOKS[persona],
-      FOREVER,
-      ...(content.prospect ? [FREE[persona]] : []),
+      ...(content.prospect ? [FREE[persona], WITH_A_PLAN] : [FOREVER]),
       "A few minutes and the Next button. That’s all it takes.",
       ...(school ? clever(origin) : []),
       ...(funds
