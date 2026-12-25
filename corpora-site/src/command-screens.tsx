@@ -17,27 +17,23 @@ export const commandScreens = {
   library: {
     taken: false,
     alt: "Command’s library: a list of modules, each with the body that published its manual, its edition and its chapters",
-    caption: "The library, with every module in one place.",
   },
   tutor: {
     taken: false,
     alt: "Command’s tutor teaching from a manual, with a question for the learner and a citation to the passage",
-    caption: "The tutor, teaching from the manual.",
   },
   job: {
     taken: false,
     alt: "On the job in Command: one question, and the passages that match it, grouped by manual with each manual’s edition",
-    caption: "On the job: one question, passages grouped by manual.",
   },
   note: {
     taken: false,
     alt: "A passage of a manual in Command with an approved note under it, marked as not part of the manual",
-    caption:
-      "An approved note under its passage. The person and the unit are demonstration data.",
+    caption: "The person and the unit are demonstration data.",
   },
 } as const satisfies Record<
   string,
-  { taken: boolean; alt: string; caption: string }
+  { taken: boolean; alt: string; caption?: string }
 >;
 export type ScreenId = keyof typeof commandScreens;
 
@@ -58,7 +54,9 @@ export function CommandScreen({
   first?: boolean;
 }) {
   if (!screenShown(id, preview)) return null;
-  const { taken, alt, caption } = commandScreens[id];
+  const screen: { taken: boolean; alt: string; caption?: string } =
+    commandScreens[id];
+  const { taken, alt, caption } = screen;
   const { wide, phone } = screenSizes;
   return (
     <figure className="command-screen">
@@ -82,7 +80,7 @@ export function CommandScreen({
       ) : (
         <div className="command-screen-place">Picture to come</div>
       )}
-      <figcaption>{caption}</figcaption>
+      {caption && <figcaption>{caption}</figcaption>}
     </figure>
   );
 }

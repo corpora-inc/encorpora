@@ -61,7 +61,7 @@ test("every figure on the Command page comes from the configured list", () => {
     "2027 list prices",
     "February 2027",
     "No agency has reviewed or endorsed these modules",
-    "Working today:",
+
     "a price list, not a contract",
     "databases, learning-system libraries and APIs",
     "hosting and a hosted model",
@@ -282,10 +282,14 @@ test("a picture of Command is published only once it is taken", () => {
     createElement(Page, { route: commandPath, config: withList }),
   );
   assert.ok(!production.includes("Picture to come"));
+  assert.equal(
+    preview.split("Picture to come").length - 1,
+    Object.values(commandScreens).filter(({ taken }) => !taken).length,
+  );
   for (const id of Object.keys(commandScreens) as ScreenId[]) {
-    const { taken, alt, caption } = commandScreens[id];
-    assert.ok(alt && preview.includes(caption), id);
-    assert.equal(production.includes(caption), taken, id);
+    const { taken, alt } = commandScreens[id];
+    assert.ok(alt, id);
+    assert.equal(production.includes(screenFile(id, "wide")), taken, id);
     for (const size of ["wide", "phone"] as const)
       assert.equal(existsSync(`public${screenFile(id, size)}`), taken, id);
   }

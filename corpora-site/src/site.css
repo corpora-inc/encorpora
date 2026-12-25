@@ -1140,11 +1140,8 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 .command-hero .page-intro h1 {
   font-size: clamp(2.8rem, 4.6vw, 4rem);
 }
-.command-points h2 {
+[data-site-theme="command"] .section h2 {
   font-size: 2.3rem;
-}
-.command-points h3 {
-  margin-top: 30px;
 }
 .command-points p,
 .command-points li {
@@ -1164,34 +1161,15 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 .command-points > :last-child {
   margin-bottom: 0;
 }
-.command-steps,
-.command-options {
+.command-columns {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   list-style: none;
   margin: 40px 0 0;
   padding: 0;
-  gap: 36px;
+  gap: 36px 64px;
 }
-.command-steps {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.command-options {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-.command-options > li {
-  grid-column: span 2;
-}
-.command-options > li:nth-last-child(-n + 2) {
-  grid-column: span 3;
-}
-.command-steps > li,
-.command-options > li {
-  border-top: 2px solid var(--primary);
-  padding-top: 16px;
-}
-.command-steps p,
-.command-options p {
-  font-size: 0.95rem;
+.command-columns p {
   color: var(--ink-2);
   margin: 0;
 }
@@ -1210,7 +1188,6 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface-2);
-  box-shadow: 0 14px 40px var(--color-shadow);
 }
 .command-screen-place {
   display: grid;
@@ -1219,8 +1196,7 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   color: var(--ink-2);
 }
 .command-screen figcaption {
-  font-size: 0.81rem;
-  line-height: 1.6;
+  font-size: 0.875rem;
   color: var(--ink-2);
   margin-top: 14px;
 }
@@ -1258,30 +1234,14 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   .command-hero .page-intro {
     padding-bottom: 0;
   }
-  .command-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .command-options > li,
-  .command-options > li:nth-last-child(-n + 2) {
-    grid-column: span 3;
-  }
-  .command-options > li:last-child {
-    grid-column: span 6;
-  }
 }
 @media (max-width: 680px) {
-  .command-points h2 {
+  [data-site-theme="command"] .section h2 {
     font-size: 2rem;
   }
-  .command-steps,
-  .command-options {
+  .command-columns {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
-  }
-  .command-options > li,
-  .command-options > li:nth-last-child(-n + 2),
-  .command-options > li:last-child {
-    grid-column: auto;
   }
 }
 @media (max-width: 600px) {
@@ -1299,7 +1259,6 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   width: 100%;
   margin-top: 35px;
   border-collapse: collapse;
-  font-size: 0.95rem;
 }
 .price-list th,
 .price-list td {
@@ -1309,10 +1268,8 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   border-bottom: 1px solid var(--line);
 }
 .price-list thead th {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--ink-2);
   padding-bottom: 10px;
 }
@@ -1322,8 +1279,6 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 }
 .price-list td:nth-child(2) {
   width: 27%;
-  font-family: Georgia, serif;
-  font-size: 1.05rem;
 }
 .price-list td:last-child {
   padding-right: 0;
@@ -1331,8 +1286,6 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 }
 .price-list.quoted-list td:last-child {
   width: auto;
-  font-family: inherit;
-  font-size: inherit;
 }
 .price-examples {
   max-width: 780px;

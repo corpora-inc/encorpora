@@ -1010,7 +1010,7 @@ export function Page({
               <a href="/tutors/">Tutors</a><a href="/adult-learners/">Adult learners</a>
             </div></details>
             {order ? (
-              <a className="button" href={order}>{commandOrderLabel}<span aria-hidden="true">↗</span></a>
+              <a className="button" href={order}>{commandOrderLabel}</a>
             ) : (
               <Try config={config} label="Try AMP free" />
             )}

@@ -165,7 +165,6 @@ export function CommandPage({ config }: { config: SiteConfig }) {
     <>
       <div className={row("command-row command-hero", "library")}>
         <div className="page-intro">
-          <p className="eyebrow">{commandCopy.label}</p>
           <h1>{commandCopy.heading}</h1>
           <p className="lead">
             Corpora Command builds your corpus into a module you own. The module
@@ -173,15 +172,8 @@ export function CommandPage({ config }: { config: SiteConfig }) {
             teaches cites its source.
           </p>
           <div className="actions">
-            {order ? (
-              <a className="button" href={order}>
-                {commandOrderLabel} <span aria-hidden="true">↗</span>
-              </a>
-            ) : (
-              <p>Orders will open when contact details are published.</p>
-            )}
-            <a className="text-link" href="#prices">
-              See the prices →
+            <a className="button" href="#prices">
+              See the prices
             </a>
           </div>
         </div>
@@ -189,63 +181,38 @@ export function CommandPage({ config }: { config: SiteConfig }) {
       </div>
       <section className="section">
         <div className="section-heading">
-          <p className="eyebrow">The module</p>
           <h2>One module, for training and for the job.</h2>
           <p>
-            The answers your people need are in manuals of hundreds or thousands
-            of pages. Your people have to learn those answers, find them again
-            at work, and pass on what experience adds. One module does all
-            three.
+            Your people have to learn what is in the manuals, find it again at
+            work, and pass on what experience adds.
           </p>
         </div>
-        <ol className="command-steps">
+        <ul className="command-columns">
           <li>
-            <span className="step-number">01</span>
             <h3>Your corpus.</h3>
             <p>
-              The manuals, rules and procedures your work rests on. Start with a
-              document: a text PDF with its tables and figures, HTML, Markdown,
-              XML, or federal regulations from the eCFR. A corpus in another
-              form, such as a database, a learning-system library or an API, is
-              quoted by its size and scope.
+              Manuals, rules and procedures, as text PDF with tables and
+              figures, HTML, Markdown, XML, or federal regulations from the
+              eCFR. Databases, learning-system libraries and APIs are quoted.
             </p>
           </li>
           <li>
-            <span className="step-number">02</span>
             <h3>Your module.</h3>
             <p>
-              The manual’s own passages, with knowledge items built from them
-              ahead of time: explanations, examples and questions. Each
-              knowledge item is checked against the source. The module is stored
-              in an open, documented JSON format.
+              The manual’s own passages, with knowledge items built from them:
+              explanations, examples and questions, each checked against the
+              source. The format is open, documented JSON.
             </p>
           </li>
-          <li>
-            <span className="step-number">03</span>
-            <h3>Your people.</h3>
-            <p>
-              One module serves your people in training and on the job, in a
-              browser or in the app on a device.
-            </p>
-          </li>
-          <li>
-            <span className="step-number">04</span>
-            <h3>What your people know.</h3>
-            <p>
-              Technicians and experts write notes on the manual’s passages. Once
-              a reviewer approves a note, the note appears under its passage on
-              every joined device.
-            </p>
-          </li>
-        </ol>
+        </ul>
       </section>
       <section className={row("section command-row", "tutor")}>
         <div className="command-points">
           <h2>In training.</h2>
           <ul>
             <li>
-              <strong>Lessons.</strong> Explanations and examples, with a
-              citation on every statement that opens the manual’s own words.
+              <strong>Lessons.</strong> Explanations and examples. The citation
+              on each statement opens the manual’s own words.
             </li>
             <li>
               <strong>Adaptive practice.</strong> Command records the points
@@ -261,12 +228,11 @@ export function CommandPage({ config }: { config: SiteConfig }) {
               marked against the manual’s points.
             </li>
             <li>
-              <strong>The tutor.</strong> A tutor teaches a chapter and answers
-              the learner’s questions, in text or on a live call.
+              <strong>The tutor.</strong> Teaches a chapter and answers
+              questions, in text or on a live call.
             </li>
             <li>
-              <strong>Listen.</strong> Command reads a chapter aloud:
-              explanations, examples, the manual’s own words, and questions to
+              <strong>Listen.</strong> Reads a chapter aloud, with questions to
               answer.
             </li>
           </ul>
@@ -290,12 +256,7 @@ export function CommandPage({ config }: { config: SiteConfig }) {
             </li>
             <li>
               <strong>Procedures.</strong> Where a module carries a procedure,
-              Command goes through it one step at a time, each step with its
-              citation.
-            </li>
-            <li>
-              <strong>The manual itself.</strong> Read the manual’s passages, or
-              tap a citation to open the passage it rests on.
+              Command goes through it step by step, each step with its citation.
             </li>
           </ul>
         </div>
@@ -303,59 +264,49 @@ export function CommandPage({ config }: { config: SiteConfig }) {
       </section>
       <section className={row("section command-row", "note")}>
         <div className="command-points">
-          <h2>What your experts and technicians add.</h2>
+          <h2>What your people add.</h2>
           <ul>
             <li>
-              <strong>Notes on the manual.</strong> A technician or an expert
-              writes a note on a passage. A reviewer approves the note at the
-              Sync Hub, and each joined device receives it when it syncs. The
-              note appears under its passage, marked as not part of the manual.
+              <strong>Notes.</strong> A technician or an expert writes a note on
+              a passage. A reviewer approves the note at the Sync Hub. The note
+              then appears under its passage on every joined device, marked as
+              not part of the manual.
             </li>
             <li>
               <strong>Expert review.</strong> Your experts can rate and comment
               on any knowledge item and, with a model, ask for one item to be
               rewritten from a note.
             </li>
+            <li>
+              <strong>Sync.</strong> Back at base, a device sends its records
+              and notes to the hub and receives the approved notes.
+            </li>
+            <li>
+              <strong>Progress.</strong> Leaders see their people’s progress by
+              module and, with a model, ask about it in plain words. Learning
+              records carry an ID in place of a name.
+            </li>
           </ul>
-          <p>
-            Forward, with no network, a device teaches, tests and searches its
-            modules. Back at base, the device sends its records and notes to the
-            hub and receives the notes your reviewers have approved. What
-            experienced people write down stays with the manual when they move
-            on.
-          </p>
-          <h3>For leaders.</h3>
-          <p>
-            Through the Sync Hub, leaders see their people’s progress by module
-            and, with a model, ask about it in plain words. Learning records
-            carry an ID in place of a name.
-          </p>
         </div>
         <CommandScreen id="note" preview={preview} />
       </section>
       <section className="section">
         <div className="section-heading">
-          <p className="eyebrow">Your mission</p>
           <h2>Command runs where you work.</h2>
-          <p>
-            Choose the hosting and the model that fit your needs, budget,
-            infrastructure and compliance requirements.
-          </p>
+          <p>In a browser, or in the app on a device.</p>
         </div>
-        <ul className="command-options">
+        <ul className="command-columns">
           <li>
             <h3>Hosted by Corpora.</h3>
-            <p>
-              We run Command for you, with a model that fits your requirements.
-              Hosting is quoted.
-            </p>
+            <p>We run Command for you. Hosting is quoted.</p>
           </li>
           <li>
             <h3>Self-hosted.</h3>
             <p>
-              You run Command on your own servers. The Sync Hub is a database
-              and an API in containers, behind your own sign-in. The hub serves
-              modules to browsers, holds the model key and collects records.
+              You run Command on your own servers. The Sync Hub is optional: a
+              database and an API in containers, behind your own sign-in. The
+              hub serves modules to browsers, holds the model key and collects
+              records.
             </p>
           </li>
           <li>
@@ -371,64 +322,46 @@ export function CommandPage({ config }: { config: SiteConfig }) {
             <p>
               Use a frontier model, or open-weight models on your own servers
               through any OpenAI-compatible server. The model marks typed
-              answers, answers questions from cited passages and gives the tutor
-              its answers. With no model, lessons and closed questions work as
-              before, the learner marks a typed answer against the stored one,
-              and a question on the job gets the exact passages that match its
-              words.
+              answers, answers questions and gives the tutor its answers. With
+              no model, lessons and closed questions still work, the learner
+              marks a typed answer against the stored one, and a question on the
+              job gets the exact passages that match its words.
             </p>
           </li>
           <li>
             <h3>Your other systems.</h3>
             <p>
-              A module exports, chapter by chapter, as SCORM 1.2 and 2004, QTI
-              and Common Cartridge packages. A module also runs in SPARC and
-              MoFaCTS, the open-source learning system from the University of
-              Memphis.
+              A module exports by chapter as SCORM 1.2 and 2004, QTI and Common
+              Cartridge packages. A module also runs in SPARC and MoFaCTS, the
+              open-source learning system from the University of Memphis.
             </p>
           </li>
         </ul>
       </section>
-      <section className="section command-row">
-        <div className="command-points">
+      <section className="section">
+        <div className="section-heading">
           <h2>What Corpora has built.</h2>
           <p>
-            The Corpora library holds eleven modules built from public manuals
-            and publications of the Navy, the Army, the Air Force, the FAA,
-            NIST, FEMA, OSHA and USCIS: 151 chapters and more than 30,000
-            knowledge items. One is the Navy’s Hospital Corpsman manual, the
-            public 2000 edition: 16 chapters and more than 4,900 knowledge
-            items. Corpora built each module from the public text. No agency has
-            reviewed or endorsed these modules.
-          </p>
-        </div>
-        <div className="command-points">
-          <p>
-            <strong>Working today:</strong> module building, the Command app,
-            lessons and adaptive practice, Ask the manual, search across every
-            module with no network, procedures, reviewed notes, the tutor in
-            text and on a live call, Listen, module updates, the exports,
-            open-weight models on your own server, and the Sync Hub with its
-            view for leaders.
-          </p>
-          <p>
-            <strong>When a manual changes,</strong> an update compares the two
-            editions, finds the passages that changed and rewrites the knowledge
-            items they affect. Updates are priced per page, below.
+            Eleven modules from public manuals and publications of the Navy, the
+            Army, the Air Force, the FAA, NIST, FEMA, OSHA and USCIS: 151
+            chapters and more than 30,000 knowledge items. One is the Navy’s
+            Hospital Corpsman manual, the public 2000 edition: 16 chapters and
+            more than 4,900 knowledge items. No agency has reviewed or endorsed
+            these modules.
           </p>
         </div>
       </section>
       <section className="section" id="prices">
         <div className="section-heading">
-          <p className="eyebrow">{prices.listYear} list prices</p>
-          <h2>One price list, for government and commercial buyers.</h2>
+          <h2>
+            {prices.listYear} list prices, for government and commercial buyers.
+          </h2>
           <p>
             <strong>A first order.</strong> {firstOrderLine}
           </p>
           <p>
-            The list covers learners, standard setup and module building. Work
-            particular to one contract, such as integration, authorization and
-            special installs, is quoted for that contract.
+            Work particular to one contract, such as integration, authorization
+            and special installs, is quoted for that contract.
           </p>
           <p>
             Early access. First deliveries are planned for{" "}
@@ -486,7 +419,11 @@ export function CommandPage({ config }: { config: SiteConfig }) {
                 The same per-page rate, for each changed or added source page.
                 We agree the count before work starts
               </td>
-              <td>The module brought to the new edition, when you ask.</td>
+              <td>
+                The module brought to the new edition, when you ask. An update
+                compares the two editions, finds the passages that changed and
+                rewrites the knowledge items they affect.
+              </td>
             </tr>
           </tbody>
         </table>
@@ -516,8 +453,7 @@ export function CommandPage({ config }: { config: SiteConfig }) {
           <p>
             <strong>Two first orders,</strong> each with standard setup and
             Command for up to {count(learnersAtMinimum)} learners for a year.{" "}
-            {orders.map((o) => `With ${o.what}: ${$(o.total)}.`).join(" ")}{" "}
-            Quoted work, if any, is extra.
+            {orders.map((o) => `With ${o.what}: ${$(o.total)}.`).join(" ")}
             {limit && orders.every((o) => o.total < limit.amountMinor)
               ? ` Each is under the ${limit.name} of ${$(limit.amountMinor)} (${limit.source}), before any quoted work. Lower limits apply to some purchases, and your contracting office decides which applies.`
               : ""}
@@ -529,21 +465,14 @@ export function CommandPage({ config }: { config: SiteConfig }) {
             written agreement sets the scope, the delivery date and the terms
             before any work starts.
           </p>
-          {order ? (
-            <p>
-              Orders start by email: <a href={order}>{config.supportEmail}</a>.
-            </p>
-          ) : null}
+          <a className="button" href={order}>
+            {commandOrderLabel}
+          </a>
         </div>
       </section>
       <section className="section" id="quoted">
         <div className="section-heading">
-          <p className="eyebrow">Quoted work</p>
           <h2>Work we quote.</h2>
-          <p>
-            We quote this work after a review of the material or your
-            requirements.
-          </p>
         </div>
         <table className="price-list quoted-list">
           <thead>
