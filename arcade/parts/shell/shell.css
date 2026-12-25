@@ -575,6 +575,12 @@
       padding: 6px 12px;
       font-size: 17px;
     }
+    /* It carries the mark as well as its picture and words. */
+    .card-side .offer {
+      gap: 7px;
+      padding: 6px 13px;
+      font-size: 17px;
+    }
   }
   @media (max-width: 700px) {
     .short .screen.result .card {
