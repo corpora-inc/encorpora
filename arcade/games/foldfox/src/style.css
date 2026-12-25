@@ -1223,14 +1223,17 @@ button:focus-visible {
 }
 /* The rank's times, before the points on a run's card as on the run. */
 .chip-stat .times {
-  color: #b35c00;
+  color: var(--fox-deep);
+}
+:root[data-scheme="dark"] .chip-stat .times {
+  color: var(--sun);
 }
 .way-of {
   font-size: 0.62em;
 }
 .hud-score {
   font-size: 32px;
-  line-height: 1.12;
+  line-height: 1.24;
   font-variant-numeric: tabular-nums;
 }
 .mult {
