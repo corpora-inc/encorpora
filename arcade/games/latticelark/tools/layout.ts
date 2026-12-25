@@ -635,13 +635,21 @@ async function main(): Promise<void> {
     await see(".screen.home .play")
     await dressed()
     await test$('start(6, "plain", 1)')
-    await test$("fill(0)")
-    await see(".card .offer")
     await host$('set({ next: "correct" })')
-    // A press as the card comes, before it can be seen, opens no problem; one after does.
+    // A press the moment the card comes, before it can be seen, opens no problem; one after does.
     const problemsAsked = () => page.evaluate<number>("devhost.log().filter((x) => /problem.ask/.test(JSON.stringify(x.data))).length")
     const askedBefore = await problemsAsked()
-    await click(".card .offer")
+    await game().evaluate(() => {
+      const early = new MutationObserver(() => {
+        const offer = document.querySelector<HTMLButtonElement>(".card .offer")
+        if (!offer) return
+        early.disconnect()
+        offer.click()
+      })
+      early.observe(document.body, { childList: true, subtree: true })
+    })
+    await test$("fill(0)")
+    await see(".card .offer")
     await page.waitForTimeout(700)
     if ((await problemsAsked()) !== askedBefore) failures.push("won: a press on a card not yet seen opened a problem")
     await click(".card .offer")
