@@ -55,7 +55,7 @@ const CLAIMS: readonly (readonly [RegExp, (t: Truth, helped: boolean) => boolean
   [/^Two rows/, (t) => t.rows >= 2],
   [/more than you need/, (t) => t.rows >= 2],
   [/^Quick|You were faster/, (t) => t.quick],
-  [/\blong\b|filled up|in the end|out-waited/i, (t) => t.long],
+  [/\blong\b|filled up|in the end|at last|out-waited/i, (t) => t.long],
   [/^Just in time|one fruit away|close one|had my tail|tripped/, (t) => t.close],
   [/^They began/, (t) => t.second],
   [/own work/, (_, helped) => !helped],

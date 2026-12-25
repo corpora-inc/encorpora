@@ -30,14 +30,21 @@ export function strings(source: string, tags = false): { readonly line: number; 
   let i = 0
   /** The last thing that was code: after a value a slash divides, after anything else it begins a pattern. */
   let last = ""
-  const escaped = (c: string) => (c === "n" || c === "t" || c === "r" ? " " : c)
+  /** For each round bracket still open: does it follow `if`, `for` or `while`? After such a one a slash begins a pattern. */
+  const heads: boolean[] = []
+  const decoded = (raw: string) =>
+    raw.replace(/\\(?:u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|([\s\S]))/g, (_, a?: string, b?: string, c?: string, d?: string) => {
+      const hex = a ?? b ?? c
+      if (hex !== undefined) return String.fromCodePoint(Math.min(0x10ffff, Number.parseInt(hex, 16)))
+      return d === undefined || /[ntr\n]/.test(d) ? " " : d
+    })
   const template = () => {
     const from = line
     let text = ""
     i++
     while (i < source.length && source[i] !== "`") {
       if (source[i] === "\\") {
-        text += escaped(source[i + 1] ?? "")
+        text += source.slice(i, i + 2)
         i += 2
       } else if (source[i] === "$" && source[i + 1] === "{") {
         text += " … "
@@ -49,7 +56,7 @@ export function strings(source: string, tags = false): { readonly line: number; 
       }
     }
     i++
-    out.push({ line: from, text })
+    out.push({ line: from, text: decoded(text) })
   }
   const code = (until: string) => {
     let depth = 0
@@ -76,14 +83,13 @@ export function strings(source: string, tags = false): { readonly line: number; 
           i++
           continue
         }
-        const text = source.slice(i + 1, end).replace(/\\u([0-9a-fA-F]{4})/g, (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16))).replace(/\\(.)/g, (_, e: string) => escaped(e))
-        out.push({ line, text })
+        out.push({ line, text: decoded(source.slice(i + 1, end)) })
         i = end + 1
         last = ")"
       } else if (c === "`") {
         template()
         last = ")"
-      } else if (c === "/" && !/[\w$)\]]/.test(last)) {
+      } else if (c === "/" && !/[\w$)\]]/.test(last) && !(tags && (last === "<" || source[i + 1] === ">"))) {
         let inSet = false
         for (i++; i < source.length && source[i] !== "\n" && (inSet || source[i] !== "/"); i++) {
           if (source[i] === "\\") i++
@@ -95,11 +101,12 @@ export function strings(source: string, tags = false): { readonly line: number; 
       } else if (/[\w$]/.test(c)) {
         const word = /^[\w$]+/.exec(source.slice(i, i + 200))?.[0] ?? c
         i += word.length
-        last = /^(return|case|typeof|in|of|else|do|void|delete)$/.test(word) ? "(" : "a"
+        last = /^(if|for|while)$/.test(word) ? "head" : /^(return|case|typeof|in|of|else|do|void|delete)$/.test(word) ? "(" : "a"
       } else {
         if (c === "{") depth++
         if (c === "}") depth--
-        last = c
+        if (c === "(") heads.push(last === "head")
+        last = c === ")" && heads.pop() ? "(" : c
         i++
       }
     }
@@ -113,7 +120,9 @@ export function strings(source: string, tags = false): { readonly line: number; 
   }
   code("")
   if (tags) {
-    for (const m of source.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)(?=[<{])/g)) out.push({ line: source.slice(0, m.index).split("\n").length, text: m[1] as string })
+    // Text follows a tag or a filled-in part. What is code between braces is read too, and does no harm.
+    const plain = source.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, (c) => c.replace(/[^\n]/g, " "))
+    for (const m of plain.matchAll(/[>}]([^<>{}]*[A-Za-z][^<>{}]*)(?=[<{])/g)) out.push({ line: source.slice(0, m.index).split("\n").length, text: m[1] as string })
   }
   return out
 }

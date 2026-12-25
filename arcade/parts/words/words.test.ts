@@ -50,6 +50,13 @@ test("strings are found among comments, patterns, templates and markup", () => {
   assert.deepEqual(strings(source).map((s) => s.text.replace(/\s+/g, " ")), ["It's one", "Two", "Four", "Five … ", "Three … six", "Seven", "Eight"])
   assert.deepEqual(strings(source).map((s) => s.line), [2, 3, 4, 4, 4, 5, 5])
   assert.ok(strings('const e = <p title="Nine">Don\'t stop {n} now</p>', true).some((s) => s.text === "Don't stop "))
+  const said = (code: string, tags = false) => strings(code, tags).map((s) => s.text.trim())
+  assert.ok(said("const e = <p>{count} Ten more</p>", true).includes("Ten more"))
+  assert.ok(said('const e = <><b>First</b><i a={x} /><i title="Eleven">Last</i></>', true).includes("Eleven"))
+  assert.ok(!said("// <p>Twelve</p>\n", true).includes("Twelve"))
+  assert.deepEqual(said("if (ok(1)) /[\"a]/.test(s); const p = \"Thirteen\""), ["Thirteen"])
+  assert.deepEqual(said(String.raw`const p = "PR\x49CK" + "PR\u0049CK" + "\\u0061ss"`), ["PRICK", "PRICK", String.raw`\u0061ss`])
+  assert.deepEqual(said("const p = `PR\\u0049CK`"), ["PRICK"])
 })
 
 /** Games whose words are changing in another pull request; each is read here until its own test does it. */
