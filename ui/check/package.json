@@ -15,7 +15,7 @@
   "exports": "./src/index.ts",
   "scripts": {
     "lint": "biome lint .",
-    "test": "node --test --test-concurrency=1 \"src/**/*.test.ts\"",
+    "test": "node --test --test-force-exit --test-concurrency=1 \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
   "nx": {

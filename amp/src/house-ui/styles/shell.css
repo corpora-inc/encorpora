@@ -8,6 +8,8 @@
    A window lower than 24rem with no keyboard up (data-ui-low, from viewport.ts) is most often one enlarged to 400%:
    there nothing is held and the page scrolls as a page.
 
+   What is placed in the region (a hidden box to tick, under its mark) is placed by it, and scrolls with it.
+
    Marks: [data-ui~="shell"] (the app's outermost part) > anything, then [data-ui~="fit"] (the screen) >
    [data-ui~="fit-col"] > [data-ui~="fit-scroll"], [data-ui~="bar"]. */
 /* The screen is a row with its column in it, unless the product's own class says otherwise (:where weighs nothing). */
@@ -18,7 +20,7 @@
 :root[data-ui-fit]:not([data-ui-low]) [data-ui~="shell"] > :not([data-ui~="fit"]) { flex: none; }
 :root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit"] { flex: 1; min-height: 0; }
 :root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit-col"] { display: flex; flex-direction: column; min-height: 0; }
-:root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit-scroll"] { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; container-type: size; }
+:root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit-scroll"] { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; container-type: size; }
 :root[data-ui-fit]:not([data-ui-low]) [data-ui~="fit-col"] > [data-ui~="bar"] { flex: none; position: static; margin-top: 0; }
 /* A keyboard on a low screen (a phone on its side): what stands over the screen that fits (a bar at the top) gives its place to it,
    unless the field being typed in is there. */
