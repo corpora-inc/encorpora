@@ -4,7 +4,7 @@
 // the lantern walk, which has no end; and today's hill, made from the date.
 
 import { Game, type Setup, type Twists } from "./game.ts"
-import { familyOf, FOLK, type Near, type SetId, setOf, shadowKinds } from "./pictures.ts"
+import { familyOf, FOLK, type Near, type SetId, setOf, shadowKinds, sizeOf } from "./pictures.ts"
 import { hashSeed, Rng } from "../../../../parts/rng/index.ts"
 
 export type Look = "meadow" | "bramble" | "ridge" | "hollow" | "terrace" | "moor" | "fell" | "crest"
@@ -204,8 +204,10 @@ export const setupFor = (hill: Hill, seed: number, gentle?: Gentle): Setup =>
  * (kept.test.ts). A hill of things has a host instead (`helpNext`, save.ts).
  */
 export function seedWith(who: number | null, seed: number, deal: (seed: number) => Setup): number {
-  if (who === null || familyOf({ set: deal(seed).set, i: 0, tone: 0 }) === null) return seed
-  for (let i = 0; i < 80; i++) if (new Game(deal(seed + i)).pics.some((p) => familyOf(p) === who)) return seed + i
+  const { set } = deal(seed)
+  if (who === null || !Array.from({ length: sizeOf(setOf(set)) }, (_, i) => familyOf({ set, i, tone: 0 })).includes(who)) return seed
+  // On the smallest hill one seed in seven has it: this many never all miss.
+  for (let i = 0; i < 2000; i++) if (new Game(deal(seed + i)).pics.some((p) => familyOf(p) === who)) return seed + i
   return seed
 }
 

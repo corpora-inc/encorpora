@@ -227,6 +227,12 @@ const helpedLeast = (s: SaveData, nth: number): number => {
  */
 export const helpNext = (s: SaveData, seed: number): number => askedFor(s.errands) ?? helpedLeast(s, seed % 4)
 
+/** Whose hill a game left in progress is: as it was when it began. */
+export const hostKept = (resume: Resume | null, fresh: number): number => {
+  const host = resume?.game.host
+  return Number.isInteger(host) && FOLK[host as number] !== undefined ? (host as number) : fresh
+}
+
 export const errandsOpen = (s: SaveData): Open => ({ friends: opened(s, "friends"), walk: opened(s, "walk"), walkBest: s.walk.best, least: helpedLeast(s, 0) })
 /** A friend knocks once the one before has been beaten. */
 export const friendOpen = (s: SaveData, i: number) => i === 0 || (s.friends[FRIENDS[i - 1]?.id ?? ""]?.w ?? 0) > 0

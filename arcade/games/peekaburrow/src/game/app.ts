@@ -28,7 +28,7 @@ import { CHILDREN } from "../core/players.ts"
 import { type Folk, FOLK, type Pic, SETS, setOf, sizeOf } from "../core/pictures.ts"
 import { newWay, type Way, waysFor } from "../core/ways.ts"
 import { aboutFolk, familyName, nextTier, TIER_NAMES, tierOf } from "../core/village.ts"
-import { bookCount, bookFound, bookHas, bookTotal, familiesIn, findsItLong, friendOpen, goldAt, helpNext, hillOpen, moonOpen, type Next, nextHill, nextPlay, opened, OPENS, keptGame, newestGame, type Ref, type Resume, sameGame, today, totalDaisies } from "../save.ts"
+import { bookCount, bookFound, bookHas, bookTotal, familiesIn, findsItLong, friendOpen, goldAt, helpNext, hillOpen, hostKept, moonOpen, type Next, nextHill, nextPlay, opened, OPENS, keptGame, newestGame, type Ref, type Resume, sameGame, today, totalDaisies } from "../save.ts"
 import { type Item, progressOf, type Shelf } from "../wardrobe.ts"
 import { Fx, type Welcome } from "./fx.ts"
 import { cellCenter, layoutFor, titleLayout } from "./layout.ts"
@@ -277,7 +277,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     waits.cancel()
     shell.closeSheet()
     seam.dropOffer()
-    current = p.current
+    current = { ...p.current, host: hostKept(kept, p.current.host) }
     game = g
     if (!kept && ref.mode === "friend") g.turn = ref.first
     mind = null
@@ -317,7 +317,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     if (!game || !current || game.over) return
     if (current.ref.mode === "walk") seam.reached(current.ref.pairs + game.found)
     const shown = view.unshown
-    seam.keep({ ref: current.ref, game: { ...game.toData(), ...(shown ? { shown } : {}) }, mind: mind?.toData() ?? null })
+    seam.keep({ ref: current.ref, game: { ...game.toData(), host: current.host, ...(shown ? { shown } : {}) }, mind: mind?.toData() ?? null })
   }
   /** Go on with this game if it was left in progress; or begin it. */
   const goOn = (ref: Ref): boolean => {

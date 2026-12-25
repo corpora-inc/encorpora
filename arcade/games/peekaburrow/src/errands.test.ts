@@ -10,10 +10,10 @@ import { fakeArcade } from "../../../parts/seam/fake.ts"
 import { askedFor, type Errand, nextErrand } from "./core/errands.ts"
 import { Game } from "./core/game.ts"
 import { daisiesFor, GENTLE, type Hill, HILLS, seedWith, setupFor } from "./core/hills.ts"
-import { familyOf } from "./core/pictures.ts"
+import { familyOf, FOLK } from "./core/pictures.ts"
 import { type Child, CHILDREN, playAlone } from "./core/players.ts"
 import { Seam } from "./game/seam.ts"
-import { emptySave, errandsOpen, findsItLong, helpNext, readSave, type SaveData } from "./save.ts"
+import { emptySave, errandsOpen, findsItLong, helpNext, hostKept, keepGame, keptGame, readSave, type Resume, type SaveData } from "./save.ts"
 import { SKUS } from "./wardrobe.ts"
 
 export type Asked = { hills: number; still: number; met: number[]; open: number }
@@ -74,6 +74,23 @@ test("an errand kept from before goes on: the same animal, the same number, the 
   for (let seed = 0; seed < 8; seed++) assert.equal(helpNext(back, seed), 6, "every hill of things is its hill")
 })
 
+test("a hill left half done is still the same animal's when it is gone on with, though the errand has made way since", () => {
+  const s = emptySave()
+  const hill = HILLS[4] as Hill
+  const ref = { mode: "hill", index: 4, moon: false, seed: 77 } as const
+  s.errands[2] = { k: "folk", need: 6, have: 5, who: 3 }
+  const host = helpNext(s, ref.seed)
+  assert.equal(host, 3)
+  keepGame(s, { ref, game: { ...new Game(setupFor(hill, ref.seed)).toData(), host }, mind: null })
+  s.errands[2] = { k: "clean", need: 1, have: 0, who: 0 }
+  const back = readSave(JSON.parse(JSON.stringify(s)) as Json) as SaveData
+  const kept = keptGame(back, ref)
+  assert.equal(hostKept(kept, helpNext(back, ref.seed)), 3)
+  // Kept before hills said so, or said wrongly: chosen as ever.
+  assert.equal(hostKept(null, 8), 8)
+  for (const bad of [undefined, 20, -1, 1.5, "3"]) assert.equal(hostKept({ ...(kept as Resume), game: { ...(kept as Resume).game, host: bad as number } }, 8), 8)
+})
+
 test("the next errand for an animal is for the family helped least; a hill with none open is hosted as ever", () => {
   const s = emptySave()
   s.village = s.village.map((_, i) => (i === 13 ? 2 : 40 + i))
@@ -94,4 +111,8 @@ test("a fresh hill is dealt with the animal asked for, and what any seed deals i
     for (const who of [0, 4, 19]) assert.ok(on(seedWith(who, 99, deal), who), `${hill.name}: no ${who}`)
     assert.equal(seedWith(null, 99, deal), 99)
   }
+  // Seeds with none for more than eighty after them.
+  const has = (hill: Hill, seed: number, who: number, gentle?: typeof GENTLE) => new Game(setupFor(hill, seedWith(who, seed, (n) => setupFor(hill, n, gentle)), gentle)).pics.some((p) => familyOf(p) === who)
+  assert.ok(has(HILLS[37] as Hill, 10561, FOLK.indexOf("ladybird"), GENTLE))
+  assert.ok(has(HILLS[0] as Hill, 81659, FOLK.indexOf("skunk")))
 })
