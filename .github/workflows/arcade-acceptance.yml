@@ -60,7 +60,7 @@ jobs:
                           raise SystemExit('Unexpected CI trust helper redirect')
                       source = response.read(50001)
                   break
-              except (OSError, http.client.HTTPException) as error:
+              except (OSError, ValueError, http.client.HTTPException) as error:
                   status = error.code if isinstance(error, urllib.error.HTTPError) else None
                   cause = error.reason if type(error) is urllib.error.URLError else error
                   name = type(cause).__name__ if status is None else f'HTTP {int(status)}'
@@ -135,7 +135,7 @@ jobs:
                           raise SystemExit('Unexpected CI trust helper redirect')
                       source = response.read(50001)
                   break
-              except (OSError, http.client.HTTPException) as error:
+              except (OSError, ValueError, http.client.HTTPException) as error:
                   status = error.code if isinstance(error, urllib.error.HTTPError) else None
                   cause = error.reason if type(error) is urllib.error.URLError else error
                   name = type(cause).__name__ if status is None else f'HTTP {int(status)}'
@@ -245,7 +245,7 @@ jobs:
                           raise SystemExit('Unexpected CI trust helper redirect')
                       source = response.read(50001)
                   break
-              except (OSError, http.client.HTTPException) as error:
+              except (OSError, ValueError, http.client.HTTPException) as error:
                   status = error.code if isinstance(error, urllib.error.HTTPError) else None
                   cause = error.reason if type(error) is urllib.error.URLError else error
                   name = type(cause).__name__ if status is None else f'HTTP {int(status)}'

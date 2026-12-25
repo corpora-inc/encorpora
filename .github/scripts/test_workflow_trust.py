@@ -245,6 +245,29 @@ class WorkflowTrust(unittest.TestCase):
         sleep.assert_not_called()
         run.assert_not_called()
 
+    def test_loader_malformed_redirect_is_final_and_leaks_nothing(self):
+        import urllib.request
+        from email.message import Message
+        from urllib.response import addinfourl
+        requests = []
+        class Redirecting(urllib.request.HTTPSHandler):
+            def https_open(inner, request):
+                requests.append(request.full_url)
+                headers = Message()
+                headers['Location'] = 'https://[REMOTE]/'  # urllib fails to parse this before redirect_request
+                response = addinfourl(io.BytesIO(b''), headers, request.full_url, 302)
+                response.msg = 'Found'
+                return response
+        log = io.StringIO()
+        with patch('urllib.request.HTTPSHandler', Redirecting), patch('subprocess.run') as run, \
+             patch('time.sleep') as sleep, contextlib.redirect_stderr(log):
+            with self.assertRaisesRegex(SystemExit, '^CI trust helper download failed$'):
+                exec(compile(SCRIPT, '<loader>', 'exec'), {})
+        self.assertEqual(log.getvalue(), 'CI trust helper download attempt 1 failed: ValueError\n')
+        self.assertEqual(len(requests), 1)
+        sleep.assert_not_called()
+        run.assert_not_called()
+
     def test_loader_slow_timeouts_stop_at_the_retry_window(self):
         with self.assertRaisesRegex(SystemExit, 'download failed'):
             self.run_loader(*[TimeoutError() for _ in range(4)], elapsed=30)
