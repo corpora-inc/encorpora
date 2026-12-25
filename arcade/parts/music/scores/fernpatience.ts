@@ -67,7 +67,7 @@ export const SCORE = defineScore({
   feel: { swing: 0.54, swingUnit: 2, human: 9 },
   rush: 0.05,
   space: { seconds: 1.8, bright: 3900, before: 14, level: -8 },
-  trim: 12,
+  trim: 10,
 
   voices: {
     spinet: string({ at: 0.09, edge: 0.95, sustain: 1.5, gut: 0.2, stiff: 0.00008, body: [[290, 2, 0.6], [820, 2, 0.6], [2300, 3, 0.4]], release: 0.1, bright: 17, room: 0.35 }),

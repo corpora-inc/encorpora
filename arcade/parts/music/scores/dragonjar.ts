@@ -66,7 +66,7 @@ export const SCORE = defineScore({
   feel: { swing: 0.52, human: 6 },
   rush: 0.06,
   space: { seconds: 1.3, bright: 5600, before: 8, level: -10, echo: { steps: 3, back: 0.26, bright: 2800, level: -13 } },
-  trim: 9,
+  trim: 8.5,
 
   voices: {
     oud: string({ at: 0.21, edge: 0.5, sustain: 1.5, gut: 0.8, stiff: 0.00005, body: [[130, 3, 0.8], [290, 3, 0.8], [640, 2, 0.4]], ring: false, release: 0.22, bright: 15, room: 0.2 }),

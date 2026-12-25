@@ -59,7 +59,7 @@ export const SCORE = defineScore({
   feel: { swing: 0.54, human: 9 },
   rush: 0.06,
   space: { seconds: 2.2, bright: 4600, before: 20, level: -9, echo: { steps: 3, back: 0.24, bright: 2000, level: -13 } },
-  trim: 10,
+  trim: 6.5,
 
   voices: {
     zheng: string({ at: 0.13, edge: 0.7, sustain: 3.1, gut: 0.24, stiff: 0.00008, body: [[230, 3, 0.7], [520, 3, 0.6], [1250, 2, 0.3]], ring: true, glide: 0.17, vibrato: { rate: 4.4, cents: 15, after: 0.35 }, bright: 15, room: 0.34, echo: 0.12 }),

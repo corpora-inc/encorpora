@@ -200,7 +200,7 @@ hand's sounds really is, alone, and where it sits. Set levels from that. A tune 
 
 | It says | It means |
 |---|---|
-| `lufs` outside -26 to -16 | set `trim`; one number moves the whole |
+| `lufs` outside -26 to -16 | set `trim`; one number moves the whole. In play aim at -20, where every game is: the acceptance check allows 3 dB either side |
 | `loud` minus `quiet` under 4 | it never breathes: lengthen the rests, deepen the arcs |
 | ... over 16 | a cue or a drum is out of the picture |
 | `bass` within 3 dB of the whole | it will be thin on a tablet: more `drive`, or an octave up |
