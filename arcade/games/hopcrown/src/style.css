@@ -2015,3 +2015,22 @@ button:disabled {
     margin-top: 0;
   }
 }
+
+/* A phone on its side with a card full of news: a smaller face, and the room is the words'. */
+.wide.short .card:has(.new:nth-child(2)) {
+  padding: 8px 10px 10px 76px;
+  gap: 5px;
+}
+.wide.short .card:has(.new:nth-child(2)) .card-face {
+  top: calc(50% - 34px);
+  left: 6px;
+}
+.wide.short .card:has(.new:nth-child(2)) .card-face .portrait {
+  --s: 66px;
+}
+.wide.short .card:has(.new:nth-child(2)) .card-words {
+  font-size: 19px;
+}
+.wide.short .card:has(.new:nth-child(2)) .flowers.big .ic {
+  --s: 30px;
+}

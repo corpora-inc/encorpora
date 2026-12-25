@@ -32,8 +32,9 @@ import { fileURLToPath } from "node:url"
 import { startDevhost } from "../../../devhost/src/server.ts"
 import { BOTS } from "../src/core/bots.ts"
 import { KINDS } from "../src/core/kinds.ts"
-import { CLAIMS, LINES, NOTICES } from "../src/core/lines.ts"
+import { CLAIMS, DREW, LINES, LOST, NOTICES, SOLVED, SOLVED_ALONE, WON } from "../src/core/lines.ts"
 import { TEXT } from "../src/core/upstream.ts"
+import { REASONS } from "../src/core/endings.ts"
 import { twentieth } from "../src/career.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
@@ -577,6 +578,31 @@ async function main(): Promise<void> {
     await insets(first.inset)
     await page.setViewportSize({ width: first.w, height: first.h })
     await sweep("won, two open")
+    // The card is dealt one headline and one reason: every one of them is tried on it, at its fullest.
+    const reasons = Object.values(REASONS).flatMap((r) => [...r.won, ...r.lost]).map((t) => t.replace("@", "Moonfin"))
+    const headlines = [...WON, ...LOST, ...DREW, ...SOLVED, ...SOLVED_ALONE]
+    for (const size of SIZES) {
+      await insets(size.inset)
+      await page.setViewportSize({ width: size.w, height: size.h })
+      await page.waitForTimeout(250)
+      const problems = new Set<string>()
+      for (let i = 0; i < Math.max(headlines.length, reasons.length); i++) {
+        await game().evaluate((arg: { words: string; why: string }) => {
+          const put = (q: string, text: string) => {
+            const el = document.querySelector(q)
+            if (el) el.textContent = text
+          }
+          put(".result .card-words", arg.words)
+          put(".result .why > span", arg.why)
+        }, { words: headlines[i % headlines.length] as string, why: reasons[i % reasons.length] as string })
+        for (const p of await game().evaluate(measure, { minTarget: MIN_TARGET, inset: size.inset })) problems.add(p)
+      }
+      checked += 1
+      console.log(`  ${problems.size > 0 ? "FAIL" : "ok  "}  every headline      ${size.w}x${size.h}`)
+      for (const p of problems) failures.push(`a headline at ${size.w}x${size.h}: ${p}`)
+    }
+    await insets(first.inset)
+    await page.setViewportSize({ width: first.w, height: first.h })
     for (let i = 0; i < 2; i++) {
       await call("set", "rrrrrRrr................m.......", "classic", "tumble")
       await playOut("lose")
