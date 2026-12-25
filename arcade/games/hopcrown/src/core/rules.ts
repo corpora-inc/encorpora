@@ -211,6 +211,9 @@ export function play(rules: Rules, b: Board, m: Move): Board {
   return out
 }
 
+/** Whether the other side can hop a frog of this one after the move: what a turned pond is won by. */
+export const givesAway = (rules: Rules, b: Board, m: Move): boolean => movesFor(rules, play(rules, b, m), (b[m.from] as number) > 0 ? -1 : 1).some((x) => x.caps.length > 0)
+
 export const countOf = (b: Board, side: Side): number => {
   let n = 0
   for (const v of b) if (v * side > 0) n += 1
