@@ -36,7 +36,7 @@ export class Game {
   shown = 0
   /** Whole moves the paw has shown by itself. */
   taught = 0
-  /** Moves left in the stretch the paw is leading; new things done alone toward the next leaf; and how far the deal has ever come. */
+  /** Moves left in the stretch the paw is leading; what was done alone toward the next leaf (help.ts); and how far the deal has ever come. */
   led = 0
   grown = 0
   far: number
@@ -147,7 +147,8 @@ export class Game {
     game.shown = few(d["w"])
     game.taught = few(d["t"])
     game.led = few(d["l"])
-    game.grown = few(d["g"])
+    // An older save counted new things, one of the two it took: half a leaf.
+    game.grown = few(d["g"]) === 1 ? 15 : few(d["g"])
     game.far = reach(game.state)
     game.jammed = d["k"] === 1
     if (typeof d["i"] === "number" && Number.isInteger(d["i"]) && d["i"] > 0) game.id = d["i"]

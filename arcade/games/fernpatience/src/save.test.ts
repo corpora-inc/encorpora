@@ -228,7 +228,7 @@ function full(): SaveData {
     const g = new Game({ variant: "classic", mood: "kind", seed, ...(day ? { day } : {}) })
     for (let i = 0; i < 4; i++) g.play(DRAW)
     g.undo()
-    Object.assign(g, { id, asked: 3, shown: 2, taught: 1, led: 5, grown: 1, jammed: true, left })
+    Object.assign(g, { id, asked: 3, shown: 2, taught: 1, led: 5, grown: 18, jammed: true, left })
     return g.toData()
   }
   const rungs = (at: number) => Object.fromEntries(VARIANTS.map((v, i) => [v.id, { at: at + i, dealt: "0102030a" }])) as SaveData["climb"]["gentle"]
