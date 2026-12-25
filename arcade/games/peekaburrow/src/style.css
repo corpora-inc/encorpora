@@ -1513,7 +1513,7 @@ body {
 }
 
 /* The side column of a laptop, a desktop, or a tablet on its side. */
-@media (min-width: 1000px) and (min-height: 760px) {
+@media (min-width: 1100px) and (min-height: 760px) {
   .wide .hud-score {
     padding: 0 12px;
   }
