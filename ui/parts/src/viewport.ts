@@ -18,7 +18,12 @@ export function watchViewport(): () => void {
   const glass = document.body.appendChild(Object.assign(document.createElement("div"), { className: "ui-glass" }));
   glass.style.cssText = "position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none";
   const tall = new Map<number, number>(); // the highest the layout has been at each width: turned and turned back, a screen keeps what it knew
-  const typing = () => document.activeElement?.matches("textarea, input, select, [contenteditable]") ?? false;
+  // What has the focus takes words. A box to tick, a slider or a field that is only read brings up no keyboard.
+  const typing = () => {
+    const at = document.activeElement;
+    if (at instanceof HTMLInputElement) return !at.readOnly && !["checkbox", "radio", "range", "button", "submit", "reset", "file", "color", "image"].includes(at.type);
+    return at instanceof HTMLTextAreaElement ? !at.readOnly : at instanceof HTMLElement && at.isContentEditable;
+  };
   const measure = () => {
     if (!view) {
       // A browser that does not tell what is seen: nothing is known of a keyboard, and a low window is a low window.

@@ -63,6 +63,18 @@ export const FAULTS: Fault[] = [
     also: ["bar-bottom"],
   },
   {
+    name: "bar-hops-at-the-top",
+    says: "The composer hops as the notes come back to their beginning, and has settled a moment later.",
+    js: `document.getElementById("notes").addEventListener("scroll", (event) => {
+        if (event.target.scrollTop > 0) return;
+        const bar = document.querySelector(".composer");
+        bar.style.transform = "translateY(-14px)";
+        setTimeout(() => (bar.style.transform = ""), 120);
+      });`,
+    fails: ["bar-still"],
+    also: ["bar-bottom"],
+  },
+  {
     name: "under-keyboard",
     says: "The shell is sized to the layout viewport, so a keyboard that covers the page covers the composer.",
     css: ".shell { top: 0 !important; height: 100dvh !important }",

@@ -347,11 +347,11 @@ class Judge {
     const room = await this.ask<number>("__ui.pageScrolls()");
     if (room > SLACK) for (const bar of bars) this.add("bar-still", when, bar.what, `the page itself scrolls under it, by ${round(room)} px: a phone's browser moves its own bars as a page scrolls, and the bar with them. Scroll a region above the bar instead`);
     await this.ask<boolean>(`__ui.glide(${text(this.screen.bars ?? [])}, ${GLIDE_FRAMES})`);
-    await this.stayed(when, GLIDE_FRAMES);
+    await this.stayed(when);
   }
 
   /** What the page saw of its bars while it, or a finger, scrolled. */
-  private async stayed(when: string, frames: number): Promise<void> {
+  private async stayed(when: string): Promise<void> {
     const end = Date.now() + 10_000;
     let seen: Glided[] | null = null;
     while (seen === null) {
@@ -360,7 +360,7 @@ class Judge {
       seen = await this.ask<Glided[] | null>("__ui.glided()");
     }
     for (const bar of seen) {
-      if (bar.frames < frames) this.add("bar-still", when, bar.what, "goes away while the screen scrolls");
+      if (bar.gone > 0) this.add("bar-still", when, bar.what, "goes away while the screen scrolls");
       else if (bar.low > SLACK || bar.high > SLACK) this.add("bar-still", when, bar.what, `moves ${round(Math.max(bar.low, bar.high))} px ${bar.high > bar.low ? "up" : "down"} while the screen scrolls`);
     }
     await pause(300); // what the scroll set off is over before anything else is measured
@@ -414,7 +414,7 @@ class Judge {
         const look = this.wants("bar-still") && (await this.ask<boolean>(`__ui.glide(${text(this.screen.bars ?? [])}, ${FINGER_FRAMES}, true)`));
         await swipe(by);
         await pause(900);
-        if (look) await this.stayed(`as a finger drew the page ${what}`, FINGER_FRAMES);
+        if (look) await this.stayed(`as a finger drew the page ${what}`);
         await this.bars(`after a finger drew the page ${what}`, false, true);
       }
     }

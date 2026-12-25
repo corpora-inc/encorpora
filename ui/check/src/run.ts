@@ -21,12 +21,12 @@ export interface Finding {
   fault: string;
 }
 
-/** How far a held bar went from where it stood while the screen was scrolled, down and up, and in how many frames it was there. */
+/** How far a held bar went from where it stood while the screen was scrolled, down and up, and in how many frames it was not there. */
 export interface Glided {
   what: string;
   low: number;
   high: number;
-  frames: number;
+  gone: number;
 }
 
 export interface Report {
@@ -378,7 +378,7 @@ class Judge {
       seen = await this.page.evaluate(() => __ui.glided());
     }
     for (const bar of seen) {
-      if (bar.frames < GLIDE_FRAMES) this.add("bar-still", when, bar.what, "goes away while the screen scrolls");
+      if (bar.gone > 0) this.add("bar-still", when, bar.what, "goes away while the screen scrolls");
       else if (bar.low > SLACK || bar.high > SLACK) this.add("bar-still", when, bar.what, `moves ${round(Math.max(bar.low, bar.high))} px ${bar.high > bar.low ? "up" : "down"} while the screen scrolls`);
     }
     await this.settle(300); // what the scroll set off is over before anything else is measured
