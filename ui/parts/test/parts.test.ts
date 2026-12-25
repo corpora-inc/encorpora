@@ -19,13 +19,14 @@ let served: Served;
 let browser: Browser;
 let how: Finger;
 before(async () => {
-  served = await serve(BUILT);
+  // The browser first: where none is installed this throws, and a server opened before it would keep the run from ever ending.
   browser = await chromium.launch();
+  served = await serve(BUILT);
   how = await finger(browser); // what moves a page in this browser: the check finds out once
 });
 after(async () => {
-  await browser.close();
-  await served.close();
+  await browser?.close();
+  await served?.close();
 });
 
 async function onPage(width: number, height: number, work: (p: Page) => Promise<void>, page = "/sheet.html"): Promise<void> {

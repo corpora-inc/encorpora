@@ -21,6 +21,8 @@ let browser: Browser;
 let url = "";
 
 before(async () => {
+  // The browser first: where none is installed this throws, and a server opened before it would keep the run from ever ending.
+  browser = await chromium.launch();
   const page = await readFile(FINE, "utf8");
   server = createServer((request, response) => {
     const name = (request.url ?? "/").replace(/^\/+/, "").split(/[?#]/)[0] ?? "";
@@ -30,11 +32,11 @@ before(async () => {
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  browser = await chromium.launch();
 });
 
 after(async () => {
-  await browser.close();
+  await browser?.close();
+  if (!server) return;
   server.closeAllConnections();
   await new Promise((done) => server.close(done));
 });

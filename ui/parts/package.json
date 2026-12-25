@@ -19,7 +19,7 @@
     "lint": "biome lint .",
     "typecheck": "tsc --noEmit",
     "build": "vite build --logLevel warn",
-    "test": "vite build --logLevel warn && node --test --test-concurrency=1 \"test/**/*.test.ts\"",
+    "test": "vite build --logLevel warn && node --test --test-force-exit --test-concurrency=1 \"test/**/*.test.ts\"",
     "device": "vite build --logLevel warn && node ../check/bin/device.ts demo/screens.json --serve dist",
     "vendor": "node bin/vendor.ts"
   },
