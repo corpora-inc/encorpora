@@ -1,4 +1,4 @@
-/* A dialog (Dialog.tsx). Its frame is what can be seen (--ui-view and --ui-view-top, from viewport.ts; the whole screen before that is known), and
+/* A dialog (Dialog.tsx). Its frame is what can be seen (--ui-view and --ui-view-top, from viewport.ts; the whole screen, 100dvh, while no keyboard is up), and
    the dialog stands in the middle of it, so a keyboard never covers it and it is never larger than what is left. Nothing is placed by a transform.
    --ui-dialog-wide (30rem): its greatest width. --ui-dialog-z (60): over a sheet; a scrim and its dialog share it, so a dialog opened from a dialog lies over all of the first. Should its head and
    buttons alone be higher than what is left, the dialog scrolls whole. --ui-dialog-scrim: what lies over the page behind. */

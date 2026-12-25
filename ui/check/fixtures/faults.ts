@@ -49,6 +49,12 @@ export const FAULTS: Fault[] = [
     also: ["bar-bottom", "keyboard"],
   },
   {
+    name: "inner-scroller",
+    says: "The notes scroll in a column in the middle of the screen: the scrollbar stands beside the words with an empty margin past it, and a finger on the margin scrolls nothing. Found on an iPad on its side.",
+    css: "main { align-self: center; width: calc(100% - 60px) }",
+    fails: ["scroll-edge"],
+  },
+  {
     name: "bar-hops",
     says: "The composer lifts by 14 px as the notes begin to scroll and settles when they stop: at rest it is where it should be.",
     js: `let settle = 0;
@@ -289,10 +295,10 @@ export type DeviceFault = Fault & {
  *  page is drawn back down. Chrome on Android draws it up too, and where the page lets no scroll out of its regions a
  *  finger cannot draw it back: there the same shell shows no fault. */
 export const DEVICE_FAULTS: DeviceFault[] = [
-  ...FAULTS.filter((fault) => ["loose-bar", "page-scrolls-under", "bar-hops", "under-keyboard", "sheet-under-keyboard", "short-scrim", "let-go", "small-target", "small-text", "sideways", "cut-text", "on-a-line"].includes(fault.name)).map(
+  ...FAULTS.filter((fault) => ["loose-bar", "page-scrolls-under", "bar-hops", "inner-scroller", "under-keyboard", "sheet-under-keyboard", "short-scrim", "let-go", "small-target", "small-text", "sideways", "cut-text", "on-a-line"].includes(fault.name)).map(
     (fault): DeviceFault => ({
       ...fault,
-      fails: fault.fails.filter((rule) => ["bar-bottom", "bar-still", "overlay-covers", "touch-target", "field-text", "clipping", "on-a-line"].includes(rule)),
+      fails: fault.fails.filter((rule) => ["bar-bottom", "bar-still", "scroll-edge", "overlay-covers", "touch-target", "field-text", "clipping", "on-a-line"].includes(rule)),
       also: ["keyboard", "bar-bottom", "overlay-covers"],
       ...(fault.name === "under-keyboard" ? { shows: "safari" as const } : {}),
     }),
@@ -312,6 +318,17 @@ export const DEVICE_FAULTS: DeviceFault[] = [
 /** Pages that differ from the one that passes and are sound all the same: no rule may fail on them. Each was once a false finding
  *  on a product's real screen. */
 export const SOUND: Fault[] = [
+  {
+    name: "a-list-beside",
+    says: "A list of pages stands beside the notes: the notes scroll up to it, and that is the edge of their pane.",
+    js: `const row = document.createElement("div"), list = document.createElement("aside"), notes = document.getElementById("notes");
+      row.style.cssText = "flex:1;min-height:0;display:flex";
+      list.style.cssText = "width:84px;padding:12px";
+      list.textContent = "Pages";
+      notes.before(row);
+      row.append(list, notes);`,
+    fails: [],
+  },
   {
     name: "list-button",
     says: "A button that opens a list (`role=combobox`) has text of 15 px and stands low on the page: no keyboard comes up for it, so nothing is asked of it as a field.",

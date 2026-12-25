@@ -22,6 +22,7 @@ element, what is wrong, when, and at which sizes.
 | `loads` | The screen never shows what its entry says is ready, or a step cannot be done. |
 | `bar-bottom` | A bottom bar or composer is off the bottom edge of the visual viewport, is not held there (neither fixed nor sticky), or is lost: as loaded, with every region scrolled each way by script and by finger, when the window's height disagrees with the visual viewport's, and with a keyboard up. Only a window under 384 px high with no keyboard up, which is most often one enlarged to 400%, may let its bars go. |
 | `bar-still` | A bottom bar stands over a page that itself scrolls, or moves in any frame while the screen scrolls. A phone's browser hides and shows its own bars as the *document* scrolls, and a fixed or sticky bar goes with them; it does not when a region above the bar scrolls. No browser here has such bars, so the document's scrolling is what fails; on an Android device the lane also looks at every frame of a finger's drag (Chrome, 2026-12-25: a sticky bar hopped 56 px as the address bar came back). A bar let go in a low window is not held, and not judged. |
+| `scroll-edge` | A screen's main scrolling region (marked `fit-scroll`, or half of what is seen or more) stops short of its pane's edges, which are the screen's, or those of what stands beside it; or the bar under it is narrower than it. The scrollbar then stands inside the pane with a dead margin past it (found on an iPad on its side). Overlays are not asked. |
 | `keyboard` | With a keyboard up, a focused field or its form's submit button is not wholly in view, is covered at its middle or a corner, loses the focus or goes away. Every field of the screen is tried. The button is asked for where it and the field fit together in what the keyboard leaves (beside a composer's field, under a short form), and wherever it cannot be scrolled to from the field (held at the bottom, or in a box that does not scroll); a field with `inputmode="none"` brings up no keyboard and is not tried. |
 | `overlay-covers` | An open dialog or sheet is not wholly in the visual viewport, or the page shows through anywhere between the top and the keyboard or the bottom of the screen (25 points are asked). |
 | `overlay-scroll` | The page, or any region behind an open modal overlay, scrolls: even if it springs back. |
@@ -70,7 +71,7 @@ is the device's own.
 
     ui-check-device: pass. 9 screens on iPad Pro 13-inch (M5), Safari; its keyboard came up 10 times, 403 to 499 px.
 
-`node ui/check/bin/device.ts --rules` prints what is judged: `loads`, `bar-bottom`, `bar-still`, `keyboard`,
+`node ui/check/bin/device.ts --rules` prints what is judged: `loads`, `bar-bottom`, `bar-still`, `scroll-edge`, `keyboard`,
 `overlay-covers`, `touch-target`, `field-text`, `clipping` and `on-a-line` as above, and `safe-area`, which only a device has. Each screen is judged
 with the screens its list names for the size the device is nearest to: as loaded, in each state, and with each overlay
 open, each from a fresh load. Where the rig can turn the device (an iPad), it is judged upright and sideways.
@@ -98,7 +99,7 @@ What it shows that the browser suite cannot:
 A measurement that could not be made is a finding, whatever rules were asked for: a field no keyboard came up for, a
 keyboard that would not go, a device that did not turn. One field's keyboard does not answer for another's.
 
-`--prove` is the lane's own test on the device. It serves the page that passes and fourteen faults put into it
+`--prove` is the lane's own test on the device. It serves the page that passes and fifteen faults put into it
 (`DEVICE_FAULTS` in `fixtures/faults.ts`): each way up, the page must pass, and each fault must fail its own rules and
 no others. A fault the device's browser does not show (Chrome on Android draws a page up over its keys and lets no
 finger draw it back, so a shell as high as the layout shows no fault there) is named as not asked. Run it once on a

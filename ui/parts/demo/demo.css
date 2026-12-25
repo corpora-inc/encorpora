@@ -9,11 +9,10 @@ button, textarea { font: inherit; }
 .plain, .primary { min-height: var(--ui-target); padding: 0 var(--ui-space-4); border: 1.5px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-raised); }
 .primary { border-color: var(--ui-accent); background: var(--ui-accent); color: var(--ui-on-accent); }
 .primary[aria-disabled] { border-color: var(--ui-line); background: var(--ui-raised); color: var(--ui-ink-2); }
-.screen { justify-content: center; padding: 0 var(--ui-space-4); }
-.column { max-width: 43rem; }
+.screen { --ui-measure: 43rem; --ui-gutter-left: var(--ui-space-4); --ui-gutter-right: var(--ui-space-4); }
 .msg { margin: 0; padding: var(--ui-space-3) 0; }
 .msg.mine { text-align: right; }
-.foot { display: grid; gap: var(--ui-space-2); padding: var(--ui-space-3) 0 calc(var(--ui-space-4) + env(safe-area-inset-bottom, 0px)); background: var(--ui-surface); }
+.foot { display: grid; gap: var(--ui-space-2); padding-block: var(--ui-space-3) calc(var(--ui-space-4) + env(safe-area-inset-bottom, 0px)); background: var(--ui-surface); }
 .chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-2); }
 .chips button { padding: 0 var(--ui-space-1); overflow-wrap: anywhere; }
 :root[data-ui-keys="low"] .chips { display: none; }
@@ -25,10 +24,13 @@ button, textarea { font: inherit; }
 /* Wide, the sheet is a panel at the side. It keeps to what can be seen, top and bottom, and the screen always leaves its room free:
    opening it covers nothing and moves nothing. */
 .sheet.panel { position: fixed; z-index: 40; top: calc(var(--ui-view-top, 0px) + 3.5rem); right: 0; bottom: var(--ui-keyboard, 0px); width: 24rem; border-radius: 0; }
-@media (min-width: 68.75em) { .sheet-page .screen { padding-right: calc(24rem + var(--ui-space-4)); } }
+@media (min-width: 68.75em) {
+  .sheet-page .screen { --edge: max(var(--ui-space-4), (100vw - 24rem - 43rem) / 2); --ui-measure: 100%; --ui-gutter-left: var(--edge); --ui-gutter-right: calc(24rem + var(--edge)); }
+  .sheet-page:has(> .panel) .screen { padding-right: 24rem; --ui-gutter-right: var(--edge); }
+}
 .sheet-part { padding: var(--ui-space-2) var(--ui-space-4); }
 .sheet h2 { margin: 0; font-size: 1.2rem; }
 .close { border: 0; background: none; font-size: 1.5rem; }
-.form { display: grid; align-content: start; gap: var(--ui-space-3); padding: var(--ui-space-4) 0; }
+.form { display: grid; align-content: start; gap: var(--ui-space-3); padding-block: var(--ui-space-4); }
 .row { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 .foot > [data-ui~="button"] { width: 100%; }

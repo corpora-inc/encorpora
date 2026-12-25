@@ -235,6 +235,36 @@
     return o === "hidden" || o === "clip" ? 0 : Math.max(0, root.scrollHeight - root.clientHeight);
   }
 
+  /** Main scrolling regions that stop short of their pane, and bars that do. The main one is marked (`fit-scroll`), or takes half of what is seen.
+   *  Its pane is what is seen, less what stands beside it: beside the region itself, or beside anything it is in. */
+  function edges(extra) {
+    const v = box(), out = [];
+    const main = scrollers().filter((el) => el !== document.scrollingElement && !el.closest('dialog, [role="dialog"], [role="alertdialog"], [data-ui~="sheet"]')).filter((el) => {
+      const r = el.getBoundingClientRect();
+      const seen = Math.max(0, Math.min(r.right, v.right) - Math.max(r.left, v.left)) * Math.max(0, Math.min(r.bottom, v.bottom) - Math.max(r.top, v.top));
+      return el.matches('[data-ui~="fit-scroll"], [data-ui~="talk"], [data-ui~="talk-aside"]') ? seen > 0 : seen >= ((v.right - v.left) * (v.bottom - v.top)) / 2;
+    });
+    const tell = (el, left, right, what) => {
+      const r = el.getBoundingClientRect(), short = Math.max(r.left - left, right - r.right);
+      if (short > 2) out.push({ what: describe(el), fault: `stops ${Math.round(short)} px short of the ${r.left - left > right - r.right ? "left" : "right"} edge of ${what}` });
+    };
+    for (const el of main) {
+      const r = el.getBoundingClientRect();
+      let left = v.left, right = v.right;
+      for (let at = el; at && at !== document.body; at = at.parentElement)
+        for (const by of at.parentElement ? at.parentElement.children : []) {
+          if (by === at || !shown(by) || /fixed|absolute/.test(style(by).position)) continue;
+          const b = by.getBoundingClientRect();
+          if (Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) < r.height / 2) continue;
+          if (b.right <= r.left + 1) left = Math.max(left, b.right);
+          else if (b.left >= r.right - 1) right = Math.min(right, b.left);
+        }
+      tell(el, left, right, "its pane: the scrollbar stands inside, and the margin beside it does not scroll");
+      for (const bar of barParts(extra)) if (bar.parentElement === el.parentElement) tell(bar, r.left, r.right, "what scrolls above it");
+    }
+    return out;
+  }
+
   let gliding = null;
   /** Scrolls every region to its end and back over `frames` frames, and measures each held bar in every one of them, as soon as the regions have
    *  moved: a bar put back by a script a moment later has jumped for a person all the same. `hand`: a finger scrolls, and this only looks on. `glided` gives what was seen, or null until it is done. */
@@ -956,5 +986,5 @@
     return { inside: Boolean(root && active && root.contains(active)), onTrigger: Boolean(active && active.hasAttribute("data-ui-check-trigger")), what: describe(active), open: Boolean(root && shown(root)) };
   }
 
-  window.__ui = { keyboard, tall, box, bars, scrollAll, pageScrolls, glide, glided, scrollWatch, scrollMoved, stops, grips, fields, reveal, fieldStands, targets, clipping, onLines, shifted, settled, quiet, overlay, overlayStands, focusAt, describe };
+  window.__ui = { keyboard, tall, box, bars, scrollAll, pageScrolls, edges, glide, glided, scrollWatch, scrollMoved, stops, grips, fields, reveal, fieldStands, targets, clipping, onLines, shifted, settled, quiet, overlay, overlayStands, focusAt, describe };
 })();

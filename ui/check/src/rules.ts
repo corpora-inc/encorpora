@@ -4,6 +4,7 @@
 export type RuleId =
   | "bar-bottom"
   | "bar-still"
+  | "scroll-edge"
   | "keyboard"
   | "overlay-covers"
   | "overlay-scroll"
@@ -36,6 +37,11 @@ export const RULES: readonly Rule[] = [
     id: "bar-still",
     fails:
       "A bottom bar stands over a page that itself scrolls, so a phone's browser moves its own bars under a finger and carries the bar with them; or the bar moves in any frame while the screen's regions scroll. As loaded and in each state.",
+  },
+  {
+    id: "scroll-edge",
+    fails:
+      "A screen's main scrolling region, or the bar under it, stops short of the edges of its pane (the screen, or up to what stands beside it): the scrollbar stands in the middle of nothing, and the margin does not scroll.",
   },
   {
     id: "keyboard",

@@ -82,6 +82,50 @@ const middle = async (p: Page, selector: string) => {
   return { ...box, cx: box.x + box.width / 2, cy: box.y + box.height / 2 };
 };
 
+test("what scrolls is as wide as the screen, and its words stand in one column with what is in the bar, beside a scrollbar that takes width too", { timeout: 60_000 }, async () => {
+  const desk = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+  try {
+    // A Mac draws its scrollbars over the page unless a page gives them a width: here they are given one, as Windows does.
+    for (const width of [390, 1032, 1280, 1376]) {
+      const p = await desk.newPage({ viewport: { width, height: 800 } });
+      await p.goto(`${served.url}/composer.html`);
+      await p.addStyleTag({ content: "::-webkit-scrollbar { width: 15px }" });
+      await p.locator(`${TALK} .msg`).first().waitFor();
+      await p.evaluate(() => window.dispatchEvent(new Event("resize")));
+      await p.waitForTimeout(200);
+      const at = await p.evaluate(([talk, foot]) => {
+        const sides = (q: string) => {
+          const r = (document.querySelector(q) as Element).getBoundingClientRect();
+          return [Math.round(r.left), Math.round(r.right)];
+        };
+        const el = document.querySelector(talk) as HTMLElement;
+        return { region: sides(talk), bar: sides(foot), words: sides(`${talk} .msg`), field: sides(`${foot} [data-ui~="composer"]`), rail: el.offsetWidth - el.clientWidth };
+      }, [TALK, FOOT] as const);
+      assert.ok(at.rail > 0, "this browser's scrollbar takes width");
+      assert.deepEqual([at.region, at.bar], [[0, width], [0, width]], `at ${width}: from edge to edge`);
+      assert.deepEqual(at.words, at.field, `at ${width}: one column`);
+      await p.close();
+    }
+  } finally {
+    await desk.close();
+  }
+});
+
+test("a browser's own bar, told late and never corrected, moves nothing: the numbers of an iPad at rest", { timeout: 60_000 }, () => onPage(1032, 1244, async (p) => {
+  // Safari, iPadOS 27.2, 2026-12-25, its bar shrunk by a scroll and back, nothing typed in: the layout 1244, the window 1237, seen 1202, for as long as it lay there.
+  await p.evaluate(() => {
+    Object.defineProperty(window, "innerHeight", { get: () => 1237, configurable: true });
+    Object.defineProperty(window.visualViewport, "height", { get: () => 1202, configurable: true });
+    window.visualViewport?.dispatchEvent(new Event("resize"));
+  });
+  await p.waitForTimeout(1200);
+  const at = await p.evaluate((foot) => {
+    const root = document.documentElement;
+    return { keyboard: root.style.getPropertyValue("--ui-keyboard"), keys: root.dataset["uiKeys"] ?? null, foot: Math.round((document.querySelector(foot) as Element).getBoundingClientRect().bottom) };
+  }, FOOT);
+  assert.deepEqual(at, { keyboard: "0px", keys: null, foot: 1244 });
+}));
+
 for (const [width, height] of SIZES) {
   test(`the shell and the composer: only the talk scrolls, the foot keeps to the bottom edge and stands on a keyboard, at ${width} by ${height}`, { timeout: 120_000 }, () => onPage(width, height, async (p) => {
     const edge = () => p.evaluate(([talkAt, footAt]) => {

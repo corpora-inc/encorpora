@@ -57,6 +57,10 @@ export const DEVICE_RULES: readonly DeviceRule[] = [
       "A bottom bar stands over a page that itself scrolls, so the browser's own bars move under a finger and carry it with them; or the bar moves in any frame while the screen's regions scroll. As loaded and in each state.",
   },
   {
+    id: "scroll-edge",
+    fails: "The screen's main scrolling region, or the bar under it, stops short of the edges of its pane: the scrollbar stands inside it, and the margin does not scroll.",
+  },
+  {
     id: "keyboard",
     fails:
       "With the device's own keyboard up, the focused field or its submit button is not wholly in what is seen, or is covered: as the keyboard comes up, and with the page drawn down and up under it. Or no keyboard came up for a field, or it would not go: what could not be measured is a finding.",
@@ -366,6 +370,11 @@ class Judge {
     await pause(300); // what the scroll set off is over before anything else is measured
   }
 
+  private async edges(when: string): Promise<void> {
+    if (!this.wants("scroll-edge")) return;
+    for (const f of await this.ask<{ what: string; fault: string }[]>(`__ui.edges(${text(this.screen.bars ?? [])})`)) this.add("scroll-edge", when, f.what, f.fault);
+  }
+
   /** The device's own insets, and each bar's controls against them. */
   private async safe(when: string): Promise<void> {
     if (!this.wants("safe-area")) return;
@@ -643,6 +652,7 @@ class Judge {
         await pause(500);
         await this.down(when);
         await this.bars(when, false, true);
+        await this.edges(when);
         await this.stay(when);
         await this.safe(when);
         await this.still(when);
@@ -654,6 +664,7 @@ class Judge {
 
   async judge(): Promise<void> {
     if (!(await this.load())) return;
+    await this.edges("as loaded");
     await this.stay("as loaded");
     await this.sweep();
     await this.still("as loaded");
