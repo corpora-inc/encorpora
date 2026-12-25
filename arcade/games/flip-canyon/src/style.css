@@ -555,7 +555,7 @@ button:focus-visible {
 .card {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto 1fr;
   grid-template-rows: auto auto auto;
   align-items: center;
   column-gap: 6px;
@@ -1633,12 +1633,6 @@ button:focus-visible {
     font-size: 15px;
   }
 }
-/* Four roads to a row on a narrow frame: their names a little smaller, and whole. */
-@media (max-height: 460px) and (max-width: 560px) {
-  .card-name {
-    font-size: 11px;
-  }
-}
 /* Beside the longest of names, six buggies stand in two rows. */
 @media (max-height: 460px) and (max-width: 760px) {
   .shelf.cars {
@@ -1669,7 +1663,7 @@ button:focus-visible {
 }
 
 /* A laptop or a tablet, either way up: the garage and the levels fill the room they have. */
-@media (min-width: 700px) and (min-height: 600px) {
+@media (min-width: 900px) and (min-height: 600px), (min-width: 700px) and (min-height: 740px) {
   .garage-body {
     zoom: 1.6;
   }

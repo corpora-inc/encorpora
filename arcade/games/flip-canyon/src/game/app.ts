@@ -489,7 +489,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   /** How many swatches one page holds in this frame: a full shelf is over fifty, and every one has to be on screen. */
   const paintsPerPage = () => {
     const short = frame.height <= 460
-    const wide = frame.width >= 700 && frame.height >= 600 ? 1.6 : 1
+    const wide = (frame.width >= 900 && frame.height >= 600) || (frame.width >= 700 && frame.height >= 740) ? 1.6 : 1
     const width = Math.min(560, (short ? frame.width - 230 : frame.width) / wide - 34)
     const height = (frame.height - (short ? 122 : 296)) / wide
     return Math.max(4, Math.floor((width + 6) / 58) * Math.max(1, Math.floor((height + 6) / 64)))

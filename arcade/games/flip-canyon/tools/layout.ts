@@ -50,7 +50,6 @@ export const SIZES: readonly (readonly [number, number])[] = [
   [1280, 756],
   [768, 980],
   [768, 700],
-  [512, 384],
 ]
 
 const MIN_TARGET = 44
