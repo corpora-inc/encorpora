@@ -46,10 +46,11 @@ PULL_BACKOFF_SECONDS = (5, 15)
 INCIDENT_PULL_TIMEOUT = 20
 INCIDENT_RETRY_BUDGET = 6
 CONTROL_PULL_TIMEOUT = 30
-# A pinned download gets four attempts. None starts more than a minute after the
-# first, so slow timeouts cannot use up a five-minute job.
-DOWNLOAD_BACKOFF_SECONDS = (1, 3, 6)
-DOWNLOAD_RETRY_WINDOW = 60
+# The host's 503s come in spells, so six attempts are spread over about three
+# minutes. No attempt starts after the window: test_workflow_timeouts.py keeps
+# every job's limit above two full retries.
+DOWNLOAD_BACKOFF_SECONDS = (5, 15, 30, 60, 60)
+DOWNLOAD_RETRY_WINDOW = 190
 # Go's form for a request that failed before any HTTP response: Get "url": cause
 TRANSPORT_FAILURE = re.compile(r'\b(?:get|head) "https://[^"]+": ')
 # Positive evidence that a registry answered over HTTP (lowercased daemon
@@ -97,6 +98,17 @@ def transient_download_failure(error):
                               BrokenPipeError))
 
 
+def requested_wait(error):
+    """Seconds from a 5xx response's Retry-After, capped at the longest wait.
+
+    Only the plain seconds form counts. The value can lengthen a wait, never
+    shorten one, add an attempt or extend the window.
+    """
+    headers = error.headers if isinstance(error, urllib.error.HTTPError) else None
+    value = (headers.get('Retry-After') or '').strip() if headers else ''
+    return min(int(value), max(DOWNLOAD_BACKOFF_SECONDS)) if re.fullmatch('[0-9]{1,9}', value) else 0
+
+
 def download(opener, url, limit, redirect_message):
     """Read at most limit bytes from one pinned address.
 
@@ -115,7 +127,7 @@ def download(opener, url, limit, redirect_message):
             cause = error.reason if type(error) is urllib.error.URLError else error
             name = f'HTTP {error.code}' if isinstance(error, urllib.error.HTTPError) else type(cause).__name__
             print(log_line(f'CI trust download attempt {attempt} failed: {name}'), file=sys.stderr, flush=True)
-            pause = None if delay is None else delay + random.random()
+            pause = None if delay is None else max(delay, requested_wait(error)) + random.random()
             if (pause is None or not transient_download_failure(error) or
                     time.monotonic() - started + pause > DOWNLOAD_RETRY_WINDOW):
                 # Unchained: http.client exceptions can quote remote text in a traceback.

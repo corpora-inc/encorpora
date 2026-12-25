@@ -1,5 +1,6 @@
 """Security controls for trust activation, host selection and daemon isolation."""
 import contextlib
+from email.message import Message
 import http.client
 import importlib.util
 import io
@@ -418,8 +419,11 @@ class DockerRetryTests(unittest.TestCase):
             self.assertEqual(trust.failure_report(failure), {'ok': False, 'error': 'CalledProcessError'})
 
 
-def http_error(code, reason='Backend.max_conn reached'):
-    return urllib.error.HTTPError(trust.CA_URL, code, reason, None, io.BytesIO(b'::error::remote body'))
+def http_error(code, reason='Backend.max_conn reached', retry_after=None):
+    headers = Message()
+    if retry_after is not None:
+        headers['Retry-After'] = retry_after
+    return urllib.error.HTTPError(trust.CA_URL, code, reason, headers, io.BytesIO(b'::error::remote body'))
 
 
 class DownloadRetryTests(unittest.TestCase):
@@ -465,14 +469,37 @@ class DownloadRetryTests(unittest.TestCase):
         self.assertEqual(self.requests, [(trust.CA_URL, 30)] * 2)
         self.assertEqual(self.log.getvalue(), 'CI trust download attempt 1 failed: HTTP 503\n')
 
-    def test_four_503s_fail_after_short_jittered_backoff(self):
+    def test_six_503s_over_three_minutes_fail(self):
         with self.assertRaisesRegex(RuntimeError, 'download failed: HTTP 503'):
-            self.invoke(*[http_error(503) for _ in range(4)], CA)
-        self.assertEqual(len(self.requests), 4)
-        self.assertEqual(len(self.sleeps), 3)
-        for slept, delay in zip(self.sleeps, (1, 3, 6)):
+            self.invoke(*[http_error(503) for _ in range(6)], CA)
+        self.assertEqual(len(self.requests), 6)
+        self.assertEqual(len(self.sleeps), 5)
+        self.assertTrue(120 <= sum(self.sleeps) <= 180)
+        for slept, delay in zip(self.sleeps, (5, 15, 30, 60, 60)):
             self.assertTrue(delay <= slept < delay + 1)
         self.assert_nothing_activated()
+
+    def test_success_on_the_sixth_attempt_passes(self):
+        self.invoke(*[http_error(503) for _ in range(5)], CA)
+        self.assertEqual(self.requests, [(trust.CA_URL, 30)] * 6)
+
+    def test_retry_after_only_lengthens_a_wait_up_to_the_longest(self):
+        for value, low in (('20', 20), ('60', 60), ('86400', 60), ('1', 5), ('0', 5), ('-9', 5), ('1e9', 5),
+                           ('9' * 5000, 5), ('\u0663\u0660', 5), ('Fri, 25 Dec 2026 12:00:00 GMT', 5), ('', 5)):
+            with self.subTest(value=value[:40]):
+                self.reset()
+                self.invoke(http_error(503, retry_after=value), CA)
+                self.assertTrue(low <= self.sleeps[0] < low + 1, self.sleeps)
+        self.reset()
+        with self.assertRaisesRegex(RuntimeError, 'HTTP 429'):
+            self.invoke(http_error(429, retry_after='1'), CA)
+        self.assertEqual(self.sleeps, [])
+
+    def test_retry_after_cannot_extend_the_window(self):
+        with self.assertRaisesRegex(RuntimeError, 'HTTP 503'):
+            self.invoke(*[http_error(503, retry_after='60') for _ in range(6)])
+        self.assertEqual(len(self.requests), 4)
+        self.assertLessEqual(sum(self.sleeps), trust.DOWNLOAD_RETRY_WINDOW)
 
     def test_timeouts_and_dropped_connections_are_retried(self):
         class Dropped(io.BytesIO):
@@ -581,8 +608,8 @@ class DownloadRetryTests(unittest.TestCase):
 
     def test_slow_timeouts_stop_at_the_retry_window(self):
         with self.assertRaisesRegex(RuntimeError, 'TimeoutError'):
-            self.invoke(*[TimeoutError() for _ in range(4)], elapsed=30)
-        self.assertEqual(len(self.requests), 2)
+            self.invoke(*[TimeoutError() for _ in range(6)], elapsed=30)
+        self.assertEqual(len(self.requests), 4)
 
     def test_log_never_carries_remote_text(self):
         hostile = 'x\n::error::y\r##[command]z' + 'a' * 400
