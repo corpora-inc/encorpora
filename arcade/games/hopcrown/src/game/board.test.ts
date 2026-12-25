@@ -69,6 +69,31 @@ test("a frog is dragged to a pad, whether or not it was picked up first", () => 
   assert.deepEqual(steps(hinted.made[0]), [12, 9], "picked by a hint, then dragged")
 })
 
+test("the lamp has picked a frog up: a tap on it is the child taking it, and what is lit stays lit", () => {
+  const p = pond(START, LITTLE)
+  const m = movesFor(LITTLE, p.board, 1).find((x) => x.from === 12) as Move
+  p.view.hint(m)
+  p.tap(12)
+  assert.equal(p.view.holding, true)
+  assert.ok(p.view.lit)
+  p.tap(m.path[0] as number)
+  assert.deepEqual(steps(p.made[0]), [12, m.path[0]])
+})
+
+test("a frog the lamp picked up is put down by a second tap, as any other is, and picked up again by a third", () => {
+  const p = pond(START, LITTLE)
+  p.view.hint(movesFor(LITTLE, p.board, 1).find((x) => x.from === 12) as Move)
+  p.tap(12)
+  assert.equal(p.view.holding, true)
+  p.tap(12)
+  assert.equal(p.view.holding, false)
+  assert.ok(p.view.lit, "the hint was paid for, and stays")
+  p.tap(12)
+  assert.equal(p.view.holding, true)
+  p.tap(12)
+  assert.equal(p.view.holding, false)
+})
+
 test("a second tap on a picked frog puts it down, and a drag let go over water keeps it", () => {
   const p = pond(START, LITTLE)
   p.tap(12)
