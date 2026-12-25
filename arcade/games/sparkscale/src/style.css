@@ -709,6 +709,28 @@ button:disabled {
   border-radius: 999px;
   white-space: nowrap;
 }
+.card-wait.flows {
+  background: #1f9a8c;
+}
+/* One line for both where there is not the height for two: how many otters is on the scene as well. */
+@media (max-height: 300px) {
+  .goal-line.long .goal-count {
+    display: none;
+  }
+  .card-row:has(.card-wait:not([hidden])) .card-info {
+    display: none;
+  }
+}
+.new-help {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 17px;
+  height: 17px;
+  background: #ffc93a;
+  filter: drop-shadow(0 0 1px #7a4a10);
+  clip-path: polygon(50% 0, 62% 35%, 98% 35%, 69% 57%, 80% 92%, 50% 71%, 20% 92%, 31% 57%, 2% 35%, 38% 35%);
+}
 .card-buys {
   display: flex;
   gap: 6px;
@@ -1234,7 +1256,22 @@ button:disabled {
   gap: 4px;
   font-weight: 900;
   font-size: 14px;
-  white-space: nowrap;
+  flex: 0 1 auto;
+  max-width: 42%;
+  text-align: right;
+}
+/* On the narrowest phones what a goal gives stands under it. */
+@media (max-width: 360px) {
+  .goal-row {
+    flex-wrap: wrap;
+  }
+  .goal-row-body {
+    flex-basis: 60%;
+  }
+  .goal-reward {
+    max-width: 100%;
+    margin-left: auto;
+  }
 }
 .swatch-pic {
   width: 34px;
@@ -2080,6 +2117,12 @@ button:disabled {
 .move-bar {
   width: auto;
   min-width: 108px;
+  max-width: 138px;
+}
+/* A long amount in two lines, the number and its size, so that the goal beside it keeps its room. */
+.move-num {
+  white-space: normal;
+  line-height: 1.05;
 }
 .goal-ribbon {
   flex: 1 1 0;

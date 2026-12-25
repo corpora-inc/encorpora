@@ -9,7 +9,7 @@ import { COMMONS, commonsAt, friendship, guestsOf, SPECIES, type Species, sparkl
 import { GEYSERS, STATIONS } from "../model/economy.ts"
 import { short } from "../model/numbers.ts"
 import { SCRUBS, SLEEPER_AT, starsUp } from "../model/places.ts"
-import { awake, loosePart, type Rates, type State } from "../model/state.ts"
+import { awake, loosePart, type Rates, SMOOTH_ENOUGH, type State } from "../model/state.ts"
 import { found, nextWing, roofSeats, WINGS } from "../model/wings.ts"
 import { paintBalloon, paintCrateBox } from "./crate.ts"
 import { Deal, type Exit, EXITS, MANNERS, type Reaction, REACTION_SECONDS, reactionPose, REACTIONS, SPLASHES } from "./reactions.ts"
@@ -53,6 +53,8 @@ export type SceneInput = {
   pip: string
   /** Rooms in the nest cliff. */
   rooms: number
+  /** An empty nest is worth a look: a friend would bring a new way to help. */
+  nestCalls: boolean
   /** Whether the crate may show (a problem could open it). */
   crate: boolean
   /** The best purchase now: a bouncing arrow over it. */
@@ -1343,6 +1345,16 @@ export class Scene {
     const out = this.exit(4)
     g.quadraticCurveTo(px, py, out.x, out.y + S * 0.05)
     g.stroke()
+    // The line runs smoothly: water-lights run along the path with it, more the smoother.
+    if (input.rates.smooth >= SMOOTH_ENOUGH) {
+      g.strokeStyle = withAlpha("#fff0a8", 0.25 + 0.5 * Math.min(1, input.rates.smooth - 1))
+      g.lineWidth = Math.max(2, S * 0.045)
+      g.setLineDash([0.1, S * 0.2])
+      g.lineDashOffset = input.calm ? 0 : -this.time * S * 0.5
+      g.stroke()
+      g.setLineDash([])
+      g.lineDashOffset = 0
+    }
 
     // Stations back to front.
     const order = this.wide ? WIDE_ORDER : TALL_ORDER
@@ -1981,6 +1993,11 @@ export class Scene {
         g.beginPath()
         g.ellipse(p.x, p.y - p.s * 0.06, p.s * 0.3, p.s * 0.09, 0, 0, Math.PI * 2)
         g.fill()
+        if (input.nestCalls) {
+          g.globalAlpha = 0.6 + Math.sin(t * 2.4) * 0.25
+          g.drawImage(glow("#fff3a0"), p.x - p.s * 0.6, p.y - p.s * 0.75, p.s * 1.2, p.s * 1.2)
+          g.globalAlpha = 1
+        }
         g.fillStyle = withAlpha("#fff4e0", 0.75 + Math.sin(t * 3 + i) * 0.2)
         g.fillRect(p.x - p.s * 0.1, p.y - p.s * 0.29, p.s * 0.2, p.s * 0.05)
         g.fillRect(p.x - p.s * 0.025, p.y - p.s * 0.37, p.s * 0.05, p.s * 0.21)

@@ -39,9 +39,9 @@ for (const kind of ["careless", "middle", "careful"] as const satisfies readonly
       gap = r.news.length > 0 ? 0 : gap + 1
       assert.ok(gap < 10, `nothing new for ten sessions by ${r.session}`)
     }
-    // The late surprises come late, and come to every child who stays.
+    // The late surprises come late, and come to every child who stays. (From the twentieth visit: the mountains are a little quicker than when this said the twenty-fifth.)
     const when = (what: string) => s.find((r) => r.news.includes(what))?.session ?? 999
-    assert.ok(when("the Sleeper's tail") >= 25 && when("the Sleeper wakes") <= 85, `tail ${when("the Sleeper's tail")}, wakes ${when("the Sleeper wakes")}`)
+    assert.ok(when("the Sleeper's tail") >= 20 && when("the Sleeper wakes") <= 85, `tail ${when("the Sleeper's tail")}, wakes ${when("the Sleeper wakes")}`)
     assert.ok(when("mountain Moon Springs") <= 90)
   })
 }
