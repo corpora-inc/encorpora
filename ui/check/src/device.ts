@@ -10,7 +10,7 @@
 // A measurement that could not be made is a finding, never a pass.
 
 import { readFile } from "node:fs/promises";
-import { FIELD_TEXT, LOW, type RuleId, SIZES, SLACK, TARGET } from "./rules.ts";
+import { FIELD_TEXT, LINE_ROOM, LOW, type RuleId, SIZES, SLACK, TARGET } from "./rules.ts";
 import { type Finding, type Report, sorted } from "./run.ts";
 import type { Overlay, Product, Screen, Step } from "./screens.ts";
 
@@ -64,6 +64,7 @@ export const DEVICE_RULES: readonly DeviceRule[] = [
   { id: "touch-target", fails: "With the device's own fonts, a control answers a finger over less than 44 px each way, is covered at its middle, or overlaps another." },
   { id: "field-text", fails: "The text in a field is smaller than 16 px on the device, at rest or with the focus." },
   { id: "clipping", fails: "With the device's own fonts, the page scrolls sideways, or text or a control is partly cut off." },
+  { id: "on-a-line", fails: "With the device's own fonts, a button or field with a box of its own rests on a dividing line above or below it, or stands under 4 px from it." },
 ];
 
 export interface DeviceOptions {
@@ -303,6 +304,9 @@ class Judge {
     }
     if (this.wants("clipping")) {
       for (const f of await this.ask<{ what: string; fault: string }[]>(`__ui.clipping(true, ${text(this.excuses("clipping"))}, ${modal})`)) this.add("clipping", when, f.what, f.fault);
+    }
+    if (this.wants("on-a-line")) {
+      for (const f of await this.ask<{ what: string; fault: string }[]>(`__ui.onLines(${LINE_ROOM}, ${text(this.excuses("on-a-line"))}, ${modal})`)) this.add("on-a-line", when, f.what, f.fault);
     }
   }
 

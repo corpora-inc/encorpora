@@ -43,14 +43,6 @@
   font-weight: 600;
   font-variant-numeric: var(--numeric);
 }
-.leaveOff {
-  grid-template-columns: minmax(0, 1fr);
-}
-.none {
-  margin: 0;
-  color: var(--color-subtle-text);
-  font-size: var(--text-table);
-}
 
 /* The arcade's games: each a picture and a name (one target, what the game
    is) with its switch at the row's end. */

@@ -1304,6 +1304,28 @@ async function sweep(
     await settled(teacher.page);
     await geometry(teacher.page, `${label} class experience`);
     await shoot(teacher.page, engine, "experience-class", width, theme);
+    // The names stand where every other row's control does: beside what
+    // they mean where there is room, under it on a narrow screen.
+    const stands = await teacher.page.evaluate(() => {
+      const names = document
+        .querySelector('[aria-label="Students left off standings"]')!
+        .getBoundingClientRect();
+      const title = document
+        .querySelector("#left-off")!
+        .getBoundingClientRect();
+      const other = document
+        .querySelector('[role=radiogroup][aria-label="Standings"]')!
+        .getBoundingClientRect();
+      return {
+        column: Math.abs(names.left - other.left) <= 1,
+        beside: names.top < title.bottom,
+      };
+    });
+    check(
+      `${label} the names left off stand in the controls' column`,
+      stands.column && stands.beside === width >= 880,
+      stands,
+    );
     // Leaving a student off moves nothing.
     const leftOffBefore = await boxes(teacher.page, stable);
     await resetRecord(teacher.page);

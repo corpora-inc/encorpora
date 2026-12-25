@@ -48,6 +48,7 @@ export function ClassRewardsSection({
       className={`${schoolStyles.settingsSection} ${styles.section}`}
       aria-labelledby="class-rewards"
       data-rewards-section=""
+      data-rows-end=""
     >
       <h2 id="class-rewards">Rewards</h2>
       <RewardsControls
