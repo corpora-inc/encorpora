@@ -361,6 +361,31 @@ async function main(): Promise<void> {
     await host$("pause()")
     await sweep("run, paused")
     await host$("resume()")
+    // What is called for a chain that was aimed, for one that luck set off, and for a row of matches: held by the host's pause while it is measured.
+    for (const call of ["aimed", "lucky", "row"]) {
+      await autopilot(call)
+      await game().waitForSelector(".call-plate .call-more")
+      await page.waitForTimeout(250)
+      await host$("pause()")
+      await sweep(`call, ${call}`)
+      await host$("resume()")
+      await page.waitForTimeout(1800)
+    }
+    // What the screen says is won is in the save a moment after the child stops: many a page is closed on the best chain.
+    await host$("pause()")
+    await page.waitForTimeout(300)
+    await host$("resume()")
+    await autopilot("careful")
+    await page.waitForTimeout(2200)
+    await autopilot(null)
+    await page.waitForTimeout(2600)
+    const says = await game().evaluate(() => Number((document.querySelector(".hud-num")?.textContent ?? "").replace(/\D/g, "")))
+    const save = (await host$("save()")) as { data?: { kept?: Record<string, { game?: { stats?: { score?: number } } } | null> } } | null
+    const scores = Object.values(save?.data?.kept ?? {}).map((k) => k?.game?.stats?.score)
+    checked += 1
+    const same = says > 0 && scores.includes(says)
+    console.log(`  ${same ? "ok  " : "FAIL"}  the screen says ${says}, and the save has ${scores.join(", ")}`)
+    if (!same) failures.push("what the screen says is won was not in the save")
     await game().click(".hud-menu")
     await game().waitForSelector(".menu:not([hidden])")
     await sweep("menu")
