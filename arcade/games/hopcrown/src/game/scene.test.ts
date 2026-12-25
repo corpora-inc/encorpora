@@ -73,6 +73,7 @@ function listener() {
     cue: (name) => void said.push(`cue ${name}`),
     sound: (name, how) => void said.push(`${name} ${how?.degree ?? 0}`),
     desk: () => null,
+    beat: () => null,
   }
   return { said, levels, sound: new Sound(band) }
 }
@@ -162,6 +163,14 @@ test("every croak and every rival's voice is a note of what is playing: on each 
     homes.add(Math.round(keyOf(pond).home))
   }
   assert.ok(homes.size >= 6, "the home note moves from pond to pond")
+  // Another pond is put on: until its music comes in, the old one's key holds.
+  const heard = (sound as unknown as { band: { beat: () => { state: string } | null } }).band
+  heard.beat = () => ({ state: "morning" })
+  sound.scene(scene("calm", { pond: "spring" }), 0.02)
+  sung.length = 0
+  all()
+  inKey("morning")
+  heard.beat = () => null
   sound.lose()
   sound.scene(scene("loss"), 0.02)
   sung.length = 0

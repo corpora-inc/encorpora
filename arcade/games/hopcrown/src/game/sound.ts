@@ -20,7 +20,7 @@ type CueName = keyof typeof SCORE.cues & string
 type SoundName = keyof typeof SCORE.sounds & string
 
 /** The score, playing: what this file asks of it. */
-export type Band = Pick<Music<StateName, CueName, SoundName>, "to" | "set" | "cue" | "sound" | "desk">
+export type Band = Pick<Music<StateName, CueName, SoundName>, "to" | "set" | "cue" | "sound" | "desk" | "beat">
 
 /** A little either side of 1, so nothing sounds the same three times running. */
 const near = (by: number) => 1 + (Math.random() - 0.5) * 2 * by
@@ -155,9 +155,9 @@ export class Sound {
   /** Told of every note the game sings itself, before it is sung: the pitch it begins on and the one it ends on. */
   onSung: (from: number, to: number) => void = () => {}
 
-  /** What is sounding now is played in this. */
+  /** What is sounding now is played in this: a new pond's music waits for its bar, and until then the old key holds. */
   private get key(): Key {
-    return keyOf(this.at || "title")
+    return keyOf(this.band?.beat()?.state ?? (this.at || "title"))
   }
 
   /** A croak near this pitch, in the key of what is playing: from one step of the scale up to the next. */

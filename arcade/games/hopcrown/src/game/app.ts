@@ -198,7 +198,11 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     onHop: (side, n, of, pad) => hopped(side, n, of, pad),
     onCrown: (side, pad, by) => crownedAt(side, pad, by),
     onTouch: (what) => touched(what),
-    onFork: () => refreshTools(),
+    onFork: () => {
+      // The hint being looked for was for the whole move: it is let go, and costs nothing.
+      hinting = null
+      refreshTools()
+    },
   })
 
   view.chance = () => dice.next()
@@ -963,7 +967,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     hinting = null
     refreshTools()
     // The only move there is costs nothing.
-    if (!shown || view.moves.length === 0 || (!shown.free && !spendHint(match, losing()))) return
+    if (!shown || view.moves.length === 0 || view.forked || (!shown.free && !spendHint(match, losing()))) return
     if (shown.pad) view.hint(shown.move)
     else view.point(shown.move.from)
     sound.hint()
@@ -1880,21 +1884,15 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
 
   let toastFor = 0
   /**
-   * In play a notice never lies over the pond, where a frog may be: upright it is where the
-   * rival speaks, and on a wide frame on the child's own bank. Elsewhere, over the middle.
+   * In play a notice never lies over the pond, where a frog may be, nor over a button: it
+   * is where the rival speaks. Elsewhere, over the middle.
    */
   function placeToast(): void {
     const beside = screen === "play"
     toast.classList.toggle("beside", beside)
     for (const p of ["left", "top", "width", "height"] as const) toast.style[p] = ""
-    if (beside && !layout.wide) place(toast, layout.bubble)
-    else if (beside) {
-      const t = layout.mineTray
-      const w = Math.min(t.w, 300)
-      toast.style.left = `${t.x + (t.w - w) / 2}px`
-      toast.style.top = `${t.y + t.h + 6}px`
-      toast.style.width = `${w}px`
-    } else {
+    if (beside) place(toast, layout.bubble)
+    else {
       const b = layout.board
       toast.style.left = `${b.x + b.w / 2}px`
       toast.style.top = `${b.y + b.h / 2}px`
@@ -2019,7 +2017,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   const test: Test = holder.hopcrownTest ?? {}
   holder.hopcrownTest = test
   test.relayout = () => resize()
-  test.state = () => ({ screen, turn: match?.turn ?? null, over: match?.over ?? null, moves: match?.log.length ?? 0, busy: view.busy, thinking: thought !== null, ending, mode: current?.mode ?? null, feats: featPage })
+  test.state = () => ({ screen, turn: match?.turn ?? null, over: match?.over ?? null, moves: match?.log.length ?? 0, busy: view.busy, forked: view.forked, thinking: thought !== null, ending, mode: current?.mode ?? null, feats: featPage })
   test.run = (seed, bend) => startBend(seed, bend)
   test.play = (kind, bot) => startMatch(kindOf(kind) as Kind, botOf(bot) as Bot)
   test.set = (board, kind, bot) => {
