@@ -130,6 +130,11 @@ test("a garden put on while another plays comes in on its beat, and only then is
   sound.wear("rose")
   sound.step(9, 0)
   assert.deepEqual(told, ["garden rose", "to title", "dispose"])
+  // Time is up with a garden on its way: it is let go, and the one that plays is stopped.
+  told.length = 0
+  sound.wear("frost")
+  sound.score.setMood("end")
+  assert.deepEqual(told, ["garden frost", "to title", "dispose", "stop"])
 })
 
 test("the bulb's third tap and a board done together do not sound like its first tap and a board found alone", () => {

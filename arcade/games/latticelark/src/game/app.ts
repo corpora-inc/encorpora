@@ -2165,6 +2165,8 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       seam.endRound(squares)
     }
     seam.timeUp()
+    // The loop that tells the music how things stand runs no more: it hears it here, and a garden on its way is let go.
+    sound.score.setMood("end")
     locked = true
     closeSheet()
     hideHud()

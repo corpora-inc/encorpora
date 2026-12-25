@@ -25,15 +25,16 @@ export type Band = Pick<Music<States, Cues, Sounds>, "to" | "set" | "cue" | "sou
 export type Entrance = (at: number) => number
 /** Begins on a beat of the garden before it. */
 class OnTheBeat extends Conductor {
-  private readonly entrance: Entrance
-  private entered = false
+  /** Asked once and let go: it holds the garden before, which would otherwise be kept as long as this one. */
+  private entrance: Entrance | null
   constructor(score: typeof SCORE, enter: Entrance) {
     super(score, Math.floor(Math.random() * 2 ** 32))
     this.entrance = enter
   }
   override start(at: number, state: string): void {
-    super.start(this.entered ? at : this.entrance(at), state)
-    this.entered = true
+    const { entrance } = this
+    this.entrance = null
+    super.start(entrance ? entrance(at) : at, state)
   }
 }
 /** Seconds a step lasts in a garden: four to a beat. */
