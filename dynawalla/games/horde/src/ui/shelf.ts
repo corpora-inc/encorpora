@@ -3,9 +3,9 @@
  * (with their trails and first lights), and the book of creatures. Everything
  * not found yet is there as a shape, with what would bring it.
  */
-import { type Deep, DIVERS, divers, LAMPS, lanterns, TRAILS, trails } from "../game/deep.ts"
+import { type Deep, DIVERS, divers, HATS, hats, LAMPS, lanterns, pagesOf, TRAILS, trails } from "../game/deep.ts"
 import type { WeaponKey } from "../game/loadout.ts"
-import { clearsOf, isOpen, KINDS, opensAt, WATERS } from "../game/waters.ts"
+import { clearsOf, isOpen, KINDS, lightAt, opensAt, WATERS } from "../game/waters.ts"
 import { BOOK_ART, CLOSE_ART, lightArt, MAP_ART } from "./icons.ts"
 
 export type Page = "map" | "divers" | "book"
@@ -27,6 +27,10 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: s
   return e
 }
 
+/** A trail's colour, for a dot on a page. */
+export const trailPaint = (t: (typeof TRAILS)[number]): string =>
+  t.id === "rainbow" ? "conic-gradient(#ff5a5a,#ffd84a,#5aff8a,#5ac8ff,#b06aff,#ff5a5a)" : `rgb(${t.col.map((x) => Math.round(x * 255)).join(",")})`
+
 export class Shelf {
   readonly row: HTMLElement
   readonly sheet: HTMLElement
@@ -36,14 +40,20 @@ export class Shelf {
   private readonly cache = new Map<string, HTMLCanvasElement | null>()
   private info: TitleInfo | null = null
   private page: Page | null = null
-  /** What each page held when last looked at: a dot says there is more now. */
-  private seen: Partial<Record<Page, number>> = {}
+  /** Lights on the divers' page when it was last looked at in this visit. What else is new is in the save (`Deep.seen`). */
+  private lights = -1
+
+  /** Things to wear seen before this page was opened: the newer ones keep their dot for as long as it is open. */
+  private worn = 0
 
   portrait: Portrait = () => null
   onOpen: (open: boolean) => void = () => {}
   onWater: (i: number) => void = () => {}
   onDiver: (id: string) => void = () => {}
   onTrail: (id: string) => void = () => {}
+  onHat: (id: string) => void = () => {}
+  /** A page was opened: what is on it has been seen. */
+  onSeen: (page: Page) => void = () => {}
   onLight: (key: string) => void = () => {}
 
   constructor() {
@@ -61,6 +71,9 @@ export class Shelf {
     }
     this.sheet = el("div", "hz-sheet")
     this.sheet.setAttribute("role", "region")
+    this.sheet.setAttribute("data-modal", "")
+    // A press between two buttons keeps the keyboard on the page.
+    this.sheet.tabIndex = -1
     const head = el("div", "hz-sheethead")
     this.heading = el("div", "hz-sheettitle")
     const close = el("button", "hz-close")
@@ -79,7 +92,9 @@ export class Shelf {
       const by = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0
       if (by === 0) return
       e.preventDefault()
-      moveFocus(this.sheet, by)
+      // The book has nothing to choose: its arrows turn it, a good half page at a time.
+      if (this.page === "book") this.body.scrollTop += by * this.body.clientHeight * 0.6
+      else moveFocus(this.sheet, by)
     }
   }
 
@@ -97,36 +112,36 @@ export class Shelf {
     return this.picture(key)
   }
 
-  private count(page: Page, i: TitleInfo): number {
-    if (page === "map") return WATERS.filter((_, k) => isOpen(i.deep.cleared, k)).length
-    if (page === "divers") return divers(i.deep).length + trails(i.deep).length + i.weapons.filter((w) => w.unlocked).length
-    return KINDS.reduce((n, k) => n + lanterns(k.key, i.deep.lit[k.key] ?? 0), 0)
+  private isFresh(page: Page, i: TitleInfo): boolean {
+    const now = pagesOf(i.deep)
+    if (now[page] > i.deep.seen[page]) return true
+    return page === "divers" && (now.hats > i.deep.seen.hats || i.weapons.filter((w) => w.unlocked).length > this.lights)
   }
 
   set(info: TitleInfo): void {
-    const first = this.info === null
     this.info = info
+    if (this.lights < 0 || this.page === "divers") this.lights = info.weapons.filter((w) => w.unlocked).length
     const art = this.buttons.get("divers")?.querySelector(".hz-tabart")
     art?.replaceChildren(this.picture(info.deep.diver))
-    for (const page of ["map", "divers", "book"] as const) {
-      const n = this.count(page, info)
-      if (first || this.page === page) this.seen[page] = n
-      this.buttons.get(page)?.classList.toggle("hz-fresh", n > (this.seen[page] ?? n))
-    }
+    for (const page of ["map", "divers", "book"] as const) this.buttons.get(page)?.classList.toggle("hz-fresh", this.page !== page && this.isFresh(page, info))
     if (this.page) this.fill(this.page)
   }
 
   open(page: Page): void {
     if (!this.info) return
     this.page = page
-    this.seen[page] = this.count(page, this.info)
+    this.worn = this.info.deep.seen.hats
     this.buttons.get(page)?.classList.remove("hz-fresh")
     this.fill(page)
-    this.body.scrollTop = 0
+    if (page === "divers") this.lights = this.info.weapons.filter((w) => w.unlocked).length
     this.sheet.classList.add("hz-open")
-    const at = this.sheet.querySelector<HTMLElement>(".hz-tile.hz-chosen") ?? this.sheet.querySelector<HTMLElement>("button")
+    // Something new to wear is a way down the page: it opens there.
+    const worn = this.body.querySelector<HTMLElement>(".hz-peg.hz-fresh")
+    this.body.scrollTop = worn ? Math.max(0, worn.offsetTop - this.body.offsetTop - 60) : 0
+    const at = worn ?? this.sheet.querySelector<HTMLElement>(".hz-tile.hz-chosen") ?? this.sheet.querySelector<HTMLElement>("button")
     at?.focus({ preventScroll: true })
     this.onOpen(true)
+    this.onSeen(page)
   }
 
   /** Back to the screen it was opened from. Does nothing when none is open. */
@@ -159,8 +174,9 @@ export class Shelf {
       const b = el("button", `hz-tile hz-water${k === i.water ? " hz-chosen" : ""}${open ? "" : " hz-locked"}`)
       b.type = "button"
       b.disabled = !open
+      const hour = lightAt(k, (i.deep.cleared[k] ?? 0) + 1)
       const c = (v: readonly number[], m: number) => `rgb(${v.map((x) => Math.round(Math.min(1, x * m) * 255)).join(",")})`
-      b.style.background = `radial-gradient(90% 90% at 50% 0%, ${c(w.glow, 0.95)}, ${c(w.deep, 1.9)} 75%)`
+      b.style.background = `radial-gradient(90% 90% at 50% 0%, ${c(hour.glow, 0.95)}, ${c(hour.deep, 1.9)} 75%)`
       const pic = this.picture(w.guardian)
       if ((i.deep.lit[w.guardian] ?? 0) === 0) pic.classList.add("hz-unmet")
       b.appendChild(pic)
@@ -211,6 +227,24 @@ export class Shelf {
       this.body.appendChild(row)
     }
 
+    this.body.appendChild(el("div", "hz-sheetline", "THINGS TO WEAR, FOR LANTERNS IN THE BOOK"))
+    const pegs = el("div", "hz-chips")
+    const mine = hats(i.deep)
+    for (const [n, x] of HATS.entries()) {
+      const open = mine.includes(x)
+      const on = x.id === i.deep.hat
+      const b = el("button", `hz-peg${on ? " hz-chosen" : ""}${open && n >= this.worn ? " hz-fresh" : ""}`, open ? "" : "?")
+      b.type = "button"
+      b.disabled = !open
+      b.setAttribute("aria-label", open ? x.name : "Not found yet")
+      b.setAttribute("aria-pressed", String(on))
+      if (open) b.appendChild(this.picture(x.id))
+      // The one it wears comes off again.
+      b.onclick = () => this.onHat(on ? "" : x.id)
+      pegs.appendChild(b)
+    }
+    this.body.appendChild(pegs)
+
     this.body.appendChild(el("div", "hz-sheetline", "TRAILS, ONE FOR EVERY FEW WISHES"))
     const row = el("div", "hz-chips")
     const got = trails(i.deep)
@@ -220,7 +254,8 @@ export class Shelf {
       b.type = "button"
       b.disabled = !open
       b.setAttribute("aria-label", open ? t.name : "Not found yet")
-      if (open) b.style.background = t.id === "rainbow" ? "conic-gradient(#ff5a5a,#ffd84a,#5aff8a,#5ac8ff,#b06aff,#ff5a5a)" : `rgb(${t.col.map((x) => Math.round(x * 255)).join(",")})`
+      if (open) b.style.background = trailPaint(t)
+      if (open && t.of) b.replaceChildren(this.picture(t.of))
       b.onclick = () => this.onTrail(t.id)
       row.appendChild(b)
     }

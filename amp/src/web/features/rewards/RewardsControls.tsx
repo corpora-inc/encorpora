@@ -16,6 +16,7 @@ import { Stepper } from "../../ui/Stepper";
 import { Switch } from "../../ui/Switch";
 import { Toast } from "../../ui/Toast";
 import experience from "../school/classroom/Experience.module.css";
+import { LeaveOffRow } from "../school/classroom/LeaveOffRow";
 import {
   rewardClassOptions,
   rewardsFailure,
@@ -120,7 +121,9 @@ export function RewardsControls({
   };
   const basis = dialOf<"right-answers" | "active-time">(rewards, "earn.basis");
   const earnId: DialId =
-    basis === "active-time" ? "earn.secondsPerActiveMinute" : "earn.secondsPerRightAnswer";
+    basis === "active-time"
+      ? "earn.secondsPerActiveMinute"
+      : "earn.secondsPerRightAnswer";
   const earn = dialOf<number>(rewards, earnId);
   const entry = dialOf<number>(rewards, "bank.entrySeconds");
   const limit = dialOf<number | null>(rewards, "limit.dailySeconds");
@@ -230,7 +233,9 @@ export function RewardsControls({
                   min={0}
                   max={limitRange.max}
                   step={LIMIT_STEP}
-                  format={(seconds) => (seconds ? shortTime(seconds) : "No limit")}
+                  format={(seconds) =>
+                    seconds ? shortTime(seconds) : "No limit"
+                  }
                   onChange={(value) =>
                     dial("limit.dailySeconds", value === 0 ? null : value)
                   }
@@ -321,50 +326,23 @@ export function RewardsControls({
             words={words}
             onError={setError}
           />
-          <section
-            className={`${experience.row} ${styles.leaveOff}`}
-            aria-labelledby="rewards-left-off"
-            data-setting="left-off"
+          <LeaveOffRow
+            id="rewards-left-off"
+            title="Leave off rewards"
+            label="Left off rewards"
+            none={`${Many} added to this ${words.place} show here.`}
+            students={students}
+            disabled={!canEdit}
+            onChange={(change) =>
+              leaveOff.mutate(change, {
+                onError: (failure) =>
+                  setError(rewardsFailure(failure, "That change")),
+              })
+            }
           >
-            <div className={experience.rowText}>
-              <h2 id="rewards-left-off">Leave off rewards</h2>
-              <p>
-                {Many} left off earn no time and see no market. Their practice
-                doesn’t change.
-              </p>
-            </div>
-            {students.length ? (
-              <Chips
-                label="Left off rewards"
-                disabled={!canEdit}
-                options={students.map((student) => ({
-                  value: student.id,
-                  label: student.name,
-                }))}
-                value={students
-                  .filter((student) => student.leftOff)
-                  .map((student) => student.id)}
-                onChange={(next) => {
-                  const chosen = new Set(next);
-                  const changed = students.find(
-                    (student) => student.leftOff !== chosen.has(student.id),
-                  );
-                  if (changed)
-                    leaveOff.mutate(
-                      { id: changed.id, leftOff: chosen.has(changed.id) },
-                      {
-                        onError: (failure) =>
-                          setError(rewardsFailure(failure, "That change")),
-                      },
-                    );
-                }}
-              />
-            ) : (
-              <p className={styles.none}>
-                {Many} added to this {words.place} show here.
-              </p>
-            )}
-          </section>
+            {Many} left off earn no time and see no market. Their practice
+            doesn’t change.
+          </LeaveOffRow>
         </div>
       </Reveal>
       <Toast message={error} onDismiss={() => setError("")} />

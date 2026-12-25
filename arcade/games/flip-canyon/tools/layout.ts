@@ -49,6 +49,7 @@ export const SIZES: readonly (readonly [number, number])[] = [
   [320, 524],
   [1280, 756],
   [768, 980],
+  [768, 700],
 ]
 
 const MIN_TARGET = 44
@@ -530,6 +531,24 @@ async function main(): Promise<void> {
     await game().waitForSelector(".result-card .offer", { timeout: 60_000 })
     await page.keyboard.up("ArrowRight")
     await sweep("results, news and offer")
+    // The answer stands in the offer's place: nothing a thumb is on its way to moves.
+    const nextAt = async () => {
+      const at: string[] = []
+      for (const [width, height] of [[832, 340], [568, 276], [384, 788], [320, 524]] as const) {
+        await page.setViewportSize({ width, height })
+        await page.waitForTimeout(250)
+        at.push(`${width}x${height} ${await game().evaluate(() => { const r = document.querySelector(".result-actions .primary")?.getBoundingClientRect(); return r ? `${Math.round(r.left)},${Math.round(r.top)}` : "none" })}`)
+      }
+      return at.join("; ")
+    }
+    const beforeAnswer = await nextAt()
+    await host$('set({ next: "incorrect" })')
+    await game().click(".result-card .offer")
+    await game().waitForSelector(".offer-result", { timeout: 10_000 })
+    const afterAnswer = await nextAt()
+    check("Next stays where it was when the offer is answered", beforeAnswer === afterAnswer, `before ${beforeAnswer}, after ${afterAnswer}`)
+    await sweep("results, answered")
+    await host$('set({ next: "correct" })')
     await page.setViewportSize({ width: 568, height: 276 })
     await twice("Levels on the results, 568x276", ".result-actions .round", "map")
     await page.setViewportSize({ width: w0, height: h0 })

@@ -85,6 +85,7 @@ test("every action is a sound or a cue of the score", () => {
   for (const mine of [true, false]) {
     sound.grab(5, mine, false)
     sound.grab(5, mine, true)
+    sound.bigGold(mine)
     sound.charge(mine)
     sound.dash(0.5, mine)
     sound.topple(mine)

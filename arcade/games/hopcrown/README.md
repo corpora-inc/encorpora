@@ -53,10 +53,24 @@ other side's log and dries off there, watching.
 - Take-backs are free and unlimited. The lamp (`src/core/hints.ts`) teaches and
   does not play: three hints a game, five while a rival has been easing, with
   two moves between, and the button shows how many are left. It shows a move
-  that is safe and not the best; where only one move will do it lights the frog
-  and leaves the pad to be found. In a puzzle it lights the frog first, and the
-  pad on a second ask, once in the whole puzzle. A win with no hint and no
-  take-back earns the third flower.
+  that is not the best and is safe: found with 120,000 positions, every move
+  weighed, then followed 200,000 further beside the best one, and dropped if it
+  loses by force, gives a frog away, or lets go of a win by force. Where only one
+  move will do it rings the frog and leaves the pad to be found. The only move
+  there is costs no hint. While the lamp shows something the first game's hand
+  does not point. In a puzzle it rings the frog first, and shows the pad on a
+  second ask, once in the whole puzzle. A win with no hint and no take-back
+  earns the third flower. `node tools/hints.ts 40 7`
+  checks them against a referee who looks further: of 580 pads shown on nine
+  ponds, one led into a forced loss, four gave a frog away and five let go of a
+  forced win. `--lamp` plays a child who takes every hint against the same child alone.
+  Wins in 100, alone and with every hint (80 games a pair):
+
+      thinking  Little Pond   Nibble 74, 73    Mossback 23, 24   Tumble 5, 4
+      thinking  Big Pond      Nibble 78, 75    Mossback 18, 18   Tumble 0, 5
+      eager     Big Pond      Zizz 4, 10       Nibble 1, 0       Mossback 0, 0
+      thinking  eased 3       Mossback 78, 88  Tumble 76, 79     (Big Pond)
+      eager     eased 3       Zizz 50, 69      Nibble 39, 51     (Big Pond)
 - A press on a screen that has only just come does nothing (`src/game/guard.ts`),
   whoever sends it: the second of two quick taps comes back from the pack SDK as
   a script's click, not as the browser's own.
@@ -68,7 +82,10 @@ and has not been seen, with somebody they can beat; then the next rival not yet
 beaten; and between them, games on the ponds longest away with rivals they know,
 the gentlest first after more losses than wins. A game lost is offered again.
 Two in a row without a win against one rival, and somebody else is next: the
-hard one comes back later, and still eased.
+hard one comes back later, and still eased. After three games without a win
+against anybody the duckling is next, on a pond where he has been beaten, easing
+a step for each game of the run (`comfort`): in the careers below nobody waits
+past five games for a win.
 
 ## The rivals
 
@@ -89,19 +106,28 @@ thinks at most 4 ms a frame, and not at all while the host holds the game.
 Strength is counted in positions, not time, so a slow phone meets the same
 rival. From the second loss in a row to one rival it eases, a step for each loss
 up to six (more wandering, and it looks less far, two moves at the last), and a
-win takes back one step. Games won in 100 at each step, from none to six (Big
+win takes back one step. The four sharp ones (Mossback and on) begin slowly and
+make it up at the end, so that a child who thinks has games that could go either
+way (`softened`); and a loss to one of them by four tenths of the frogs a side
+began with, which is how a child who moves by eye loses, counts for two steps
+(`stepsFor`), so nobody waits longer for an easier game. The river eases by equal
+steps (`bendEase`). Games won in 100 at each step, from none to six (Big
 Pond, 80 games each, so within ten or so):
 
     careless  v Zizz        5  10  39  38  46  54  60
     eager     v Zizz        6  26  54  44  70  74  78
     careless  v Nibble      0   0   9  21  40  49  66
     eager     v Nibble      0  15  30  51  69  75  79
-    careless  v Mossback    0   1   8  18  16  38  58
-    eager     v Mossback    0   1  11  25  43  65  81
-    thinking  v Mossback   16  76  99  99 100 100 100
-    careless  v Tumble      0   0   3  13  25  45  59
-    eager     v Tumble      0   0   9  29  46  65  79
-    thinking  v Tumble      1  68  98  98 100 100 100
+    careless  v Mossback    0   0   0   0   5  21  49
+    eager     v Mossback    0   0   0   0   9  41  78
+    thinking  v Mossback   18  53  64  81  93 100 100
+    careless  v Tumble      0   0   0   1   5  20  46
+    eager     v Tumble      0   1   0   1  14  39  76
+    thinking  v Tumble      1  14  48  75  93 100 100
+
+One child against one rival, 30 games in a row, easing as the game does: the
+careless child wins 31 to 38 in 100 of them, the eager one 41 to 46, the thinking
+one 41 to 64, against Mossback, Tumble and Duskwing on three ponds.
 
 `src/core/curve.test.ts` holds every rival to it (the eager child wins four in
 ten or more at the last step), and holds thinking above tapping, and whoever
@@ -126,9 +152,10 @@ three simulated children (`src/core/players.ts`). Big Pond, 40 games a pair,
     thinking  v Nibble     59 won   4 lost  17 drawn     looks a move and its answer ahead
     thinking  v Mossback   12 won  45 lost  23 drawn
 
-A rival says a game was close only when it was (`isClose`: one or two frogs
-between them). Every rival has its own lines for nine moments (a hop, a long hop, a crown,
-the end): twelve or more for what is heard often, six or more for what comes
+What a line claims is so when it is said: those that claim something (a close
+game, the first crown, three in one hop) stand in `CLAIMS` with what must be so.
+Every rival has its own lines for nine moments (a hop, a long hop, a crown, the
+end): twelve or more for what is heard often, six or more for what comes
 once a game, dealt like a deck, so a line does not return until the rest of its
 list has been heard. None says anything about how well the child plays.
 
@@ -168,7 +195,7 @@ a win with no hint and no take-back. 216 in all.
   the same way, the same for everyone. Gentle on Monday, hardest on Sunday.
 - **Feats**: 24 things to do once.
 - **Looks**: twenty frogs (nineteen real ones, each with one true thing about
-  it and most with a shape of their own, and one that is ours), nine ponds,
+  it and a shape of its own, and one that is ours), nine ponds,
   twelve crowns. All earned by play, half of them by games played, won or not. Points buy
   most of them sooner; six (the five last frogs and the Teacup)
   are never sold.
@@ -185,10 +212,11 @@ rule, or a look; a flower or a feat more is not. The middling child (`eager`):
 |---|---|---|
 | 1 | 2 | Golden Poison Frog, Daisy Ring |
 | 5 | 8 | Crown Dash, Lotus Pond, Leaf Crown, Acorn Cap, Strawberry Frog, Wood Frog |
-| 10 | 17 | Nibble, Long Leaps, Milk Frog, Paper Boat, Maple Pond, Toadstool, Red-Eyed Tree Frog, Tomato Frog, Blue Dart Frog |
-| 20 | 28 | Mossback, Topsy Pond, Shell Crown, Star Crown, Moor Frog, Rainy Pond, Boulder Pond, Horned Frog, Snowy Pond, Tumble, Mossy Frog |
-| 50 | 38 | Glass Frog, Duskwing, Whirl Pond, Sunset Pond, Crescent, Moonfin, Topsy Puddle, Flying Frog, Moonlit Frog, Northern Pond |
+| 10 | 20 | Long Leaps, Milk Frog, Paper Boat, Nibble, Tomato Frog, Maple Pond, Shell Crown, Toadstool, Star Crown, Red-Eyed Tree Frog, Topsy Pond, Blue Dart Frog |
+| 20 | 25 | Mossback, Moor Frog, Rainy Pond, Boulder Pond, Horned Frog |
+| 50 | 38 | Tumble, Mossy Frog, Snowy Pond, Glass Frog, Duskwing, Whirl Pond, Sunset Pond, Moonfin, Crescent, Topsy Puddle, Moonlit Frog, Flying Frog, Northern Pond |
 | 100 | 44 | Bluebell, Four Rocks, Sun Crown, Desert Rain Frog, Bamboo Pond, Paradox Frog |
+
 `tools/career.test.ts` holds a careless, an eager and a thinking child who tap
 only Play to something new in each of the first ten sessions, never ten in a row
 with nothing before the fiftieth, each pond played within three sessions of
@@ -230,7 +258,9 @@ river and solve puzzles. Upstream and the daily puzzle do not run out.
   (`arcade/parts/music/scores/hopcrown.ts`): a tune, a scale and a pace for each
   pond, tighter as frogs go, darker when the child is behind. Every action is a
   sound or a flourish of the score; the croaks and the rivals' voices are made
-  here (`src/game/sound.ts`) and join its mix.
+  here (`src/game/sound.ts`) and join its mix, each note on a step of the scale
+  of what is playing, over that pond's own home note. The score alone, with a
+  child who only thinks, is never silent on any pond (`render.ts --intensity 0.15`).
 - **Stress**: `settings.stress` fills the pond and both logs, sets the frogs
   singing and sends one hopping across through petals and spray, on and on.
 

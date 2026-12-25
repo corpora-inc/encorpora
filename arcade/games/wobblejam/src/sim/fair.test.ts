@@ -86,6 +86,10 @@ test("a child who is out floats as a bubble and can puff; the round then ends so
   assert.ok(s.left > GHOST_LEFT, "a second chance may still come")
   for (let t = 0; t < OUT_TICKS + 1; t++) step(s, still(s))
   assert.ok(s.left <= GHOST_LEFT, "nobody waits long")
+  // A round kept by an older version, which let it wait longer.
+  const old = restore(serialise({ ...s, left: 24 * 60 }))
+  step(old, still(old))
+  assert.ok(old.left <= GHOST_LEFT, "nor does one who comes back to it")
   const foe = s.cs[1] as Critter
   const go = (charge: boolean) => {
     const d = Math.hypot(foe.x - me.x, foe.y - me.y) || 1

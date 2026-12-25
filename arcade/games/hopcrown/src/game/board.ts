@@ -388,6 +388,11 @@ export class BoardView {
     this.hintAt = { from: pad, path: [], t: 0 }
   }
 
+  /** Whether the hand is pointing. */
+  get teaching(): boolean {
+    return this.teachAt !== null
+  }
+
   /** A hand shows this move until something is touched. */
   teach(m: Move | null): void {
     const done = this.path.length
@@ -413,6 +418,7 @@ export class BoardView {
     const f = this.at(m.from)
     if (!f) return
     this.picked = null
+    this.hintAt = null
     this.path = []
     this.targets = []
     this.moves = []
@@ -951,6 +957,7 @@ export class BoardView {
     }
 
     this.drawFrogs(g)
+    if (this.hintAt) this.drawHinted(g)
     if (this.stuckAt) {
       // Each way out has a bar across it, and what stands there is ringed; nobody's face is covered.
       const k = Math.min(1, (this.t - this.stuckAt.t) / 0.25)
@@ -1026,6 +1033,43 @@ export class BoardView {
         g.quadraticCurveTo(c.x + cell * 0.07, c.y + cell * (k + 0.08), c.x + cell * 0.15, c.y + cell * k)
         g.stroke()
       }
+    }
+  }
+
+  /** Where the ring of the lamp is, and how wide: for the walk, which looks whether it can be seen. */
+  get lit(): { x: number; y: number; rx: number; ry: number } | null {
+    if (!this.hintAt) return null
+    const c = this.where(this.hintAt.from)
+    const r = (this.layout.cell * PAD) / 2
+    return { x: c.x, y: c.y - this.layout.cell * 0.06, rx: r * 1.02, ry: r * 1.02 }
+  }
+
+  /** The frog the lamp means: a bright ring round it, over everything, beating until something is touched. */
+  private drawHinted(g: G): void {
+    const at = this.lit
+    if (!at || this.hops.length > 0) return
+    const { cell } = this.layout
+    const beat = this.calm ? 0 : 0.5 + 0.5 * Math.sin((this.hintAt?.t ?? 0) * 6)
+    for (const [color, w] of [["rgba(70, 40, 2, 0.9)", 0.17], ["#ffe24d", 0.1]] as const) {
+      g.strokeStyle = color
+      g.lineWidth = cell * w
+      g.beginPath()
+      g.ellipse(at.x, at.y, at.rx + beat * cell * 0.05, at.ry + beat * cell * 0.05, 0, 0, TAU)
+      g.stroke()
+    }
+    // Four short rays, so it is not only a color.
+    g.lineCap = "round"
+    for (const [color, w] of [["rgba(70, 40, 2, 0.9)", 0.13], ["#fff6b0", 0.07]] as const) {
+      g.strokeStyle = color
+      g.lineWidth = cell * w
+      g.beginPath()
+      for (let i = 0; i < 4; i++) {
+        const a = Math.PI / 4 + (i * Math.PI) / 2
+        const near = at.rx + cell * (0.14 + beat * 0.05)
+        g.moveTo(at.x + Math.cos(a) * near, at.y + Math.sin(a) * near)
+        g.lineTo(at.x + Math.cos(a) * (near + cell * 0.12), at.y + Math.sin(a) * (near + cell * 0.12))
+      }
+      g.stroke()
     }
   }
 

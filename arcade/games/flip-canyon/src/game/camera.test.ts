@@ -6,9 +6,10 @@ import { test } from "node:test"
 
 import { LEVELS, type LevelRef, trackOf } from "../levels.ts"
 import { drive } from "../sim/driver.ts"
-import { TICK, TICK_HZ } from "../sim/sim.ts"
+import { createSim, GAS, step, TICK, TICK_HZ } from "../sim/sim.ts"
 import { VEHICLES, type Vehicle } from "../sim/vehicles.ts"
-import { BUGGY_LONG, BUGGY_PX, type Frame } from "./camera.ts"
+import { BUGGY_LONG, BUGGY_PX, Camera, type Frame } from "./camera.ts"
+import { landingAt } from "./lesson.ts"
 import { Particles } from "./particles.ts"
 import { LevelRun } from "./play.ts"
 import { FINISHES, finishShow } from "./shows.ts"
@@ -75,6 +76,45 @@ test("half a second after the flag the arch, the buggy and the confetti are in t
       }
     }
   }
+})
+
+test("in every long jump of every level the place the buggy comes down is on screen well before it does", () => {
+  const late: string[] = []
+  for (const [width, height] of [...WIDE, [1180, 768], [390, 790], [820, 1120]] as const) {
+    const frame = frameOf(width, height)
+    for (const level of LEVELS) {
+      const track = trackOf(level)
+      const sim = createSim(track, scout, { openGates: true })
+      const camera = new Camera()
+      camera.snap(sim.chassis.x, sim.chassis.y, frame)
+      let looks: { x: number; y: number; ppm: number }[] = []
+      while (sim.status !== "finished") {
+        step(sim, GAS)
+        step(sim, GAS)
+        sim.events.length = 0
+        const ch = sim.chassis
+        const next = track.features.find((f) => f.to && f.to.x >= ch.x)
+        camera.update(1 / 60, ch.x, ch.y, ch.vx, ch.vy, frame, sim.wheelAir > 10, next?.to && next.x - ch.x < (Camera.upright(frame) ? 24 : 40) ? next.to : null, null, sim.wheelAir > 6 ? landingAt(sim) : null)
+        if (sim.wheelAir > 0) {
+          looks.push({ x: camera.x, y: camera.y, ppm: camera.ppm })
+          continue
+        }
+        // Back from the touch: how long this place has been in the picture, and how long above the pads too.
+        const seen = (floor: number) => {
+          const hidden = looks.findLastIndex(({ x, y, ppm }) => {
+            const px = width / 2 + (ch.x - x) * ppm
+            const py = (height - frame.safeBottom) / 2 - (ch.y - 0.8 - y) * ppm
+            return px < 0 || px > width || py < 0 || py > floor
+          })
+          return (looks.length - 1 - hidden) / 60
+        }
+        const [there, clear] = [seen(height), seen(height - frame.safeBottom)]
+        if (looks.length > 48 && (there < 0.42 || clear < 0.24)) late.push(`level ${level.number} at ${width}x${height}: ${there.toFixed(2)} s, clear of the pads ${clear.toFixed(2)} s`)
+        looks = []
+      }
+    }
+  }
+  assert.deepEqual(late, [])
 })
 
 test("a finish is a finish with reduced motion too: every one of its dozen looks, every time", () => {

@@ -79,7 +79,9 @@ button.preset[aria-pressed="true"]:disabled {
   padding-block: var(--space-4);
   border-top: 1px solid var(--color-border);
 }
-.row:last-child {
+/* The list's last line. A row that folds away (ui/Reveal) is not the
+   list's own child: its neighbour below draws the line between them. */
+.rows > .row:last-child {
   border-bottom: 1px solid var(--color-border);
 }
 @media (min-width: 880px) {
@@ -199,10 +201,6 @@ button.lock[aria-pressed="true"] {
 }
 button.lock[aria-pressed="true"] .lockMark {
   fill: var(--color-figure-accent-fill);
-}
-.leftOff {
-  display: grid;
-  gap: var(--space-3);
 }
 .none {
   color: var(--color-subtle-text);

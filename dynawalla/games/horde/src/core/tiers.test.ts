@@ -92,6 +92,56 @@ test("a machine that draws without a GPU is never asked for more than it can do"
   }
 })
 
+/** Frames `gap` apart, each with `work` in it. */
+function run(gov: TierGovernor, n: number, gap: number, work: number) {
+  const changes: TierName[] = []
+  for (let i = 0; i < n; i++) {
+    const to = gov.sample(gap, work)
+    if (to) changes.push(to)
+  }
+  return changes
+}
+
+test("a display that shows 30 frames a second, with time to spare, gets the sharp picture and keeps it", () => {
+  for (const gap of [1000 / 60, 1000 / 30]) {
+    const gov = new TierGovernor("ultra", "bare", true)
+    assert.deepEqual(run(gov, 10, gap, 6), ["ultra"], `${gap.toFixed(1)} ms between frames`)
+    assert.equal(gov.settled, true)
+    assert.deepEqual(run(gov, 5 * 60 * 30, gap, 9), [], "and never leaves it")
+  }
+})
+
+test("30 frames a second that are all work are not a slow display", () => {
+  const gov = new TierGovernor("ultra", "bare", true)
+  assert.deepEqual(run(gov, 600, 1000 / 30, 31), [])
+  assert.equal(gov.current, "bare")
+})
+
+test("a 60 Hz display that drops to 30 under too rich a picture steps down", () => {
+  const gov = new TierGovernor("ultra", "bare", true)
+  run(gov, 60, 1000 / 60, 5)
+  assert.equal(gov.current, "ultra")
+  assert.equal(run(gov, 40, 1000 / 30, 24)[0], "mid")
+})
+
+test("a phone that goes to 30 a second to save its battery gets its picture back by itself", () => {
+  const gov = new TierGovernor("mid", "bare", true)
+  run(gov, 3600, 1000 / 60, 5)
+  run(gov, 30 * 60, 1000 / 30, 5)
+  assert.equal(gov.current, "mid")
+})
+
+test("a device that can hold low and not mid shows a child two tries at most, not one every minute", () => {
+  const gov = new TierGovernor("mid", "bare", true)
+  let changes = 0
+  for (let i = 0; i < 5 * 60 * 60; i++) {
+    const rich = gov.current === "mid"
+    if (gov.sample(rich ? 50 : 1000 / 60, rich ? 48 : 8)) changes++
+  }
+  assert.ok(changes <= 5, `${changes} changes in five minutes`)
+  assert.notEqual(gov.current, "mid")
+})
+
 test("a picture that stops moving gives up everything it can within three frames", () => {
   const gov = new TierGovernor("ultra", "bare", true)
   feed(gov, frames(200, 16))

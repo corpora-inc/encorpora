@@ -153,6 +153,12 @@ const STUCK_MS = 120
 const STUCK_FRAMES = 3
 /** An opening on the lowest tier: this many frames, of which nearly all must be calm, and it takes the device's own. */
 const PROOF_FRAMES = 10
+/** The slowest display there is: 30 a second, and a little. A longer gap is never the screen's doing. */
+const SLOWEST_DISPLAY_MS = 36
+/** A frame done in this much of its time has time to spare. */
+const SPARE = 0.7
+/** Falls soon after a climb, before the arcade stops climbing. */
+const MOST_FALLS = 2
 
 /**
  * A running frame-time judge. It steps down on two kinds of evidence: a slow
@@ -181,6 +187,12 @@ export class TierGovernor {
   private stuck = 0
   private proving: boolean
   private proof: number[] = []
+  /** The last few gaps between frames: the shortest is the display's own pace. */
+  private readonly gaps = new Float32Array(30)
+  private gapAt = 0
+  /** Climbs that were soon lost again, and whether the last change was a climb. */
+  private falls = 0
+  private climbed = false
 
   /**
    * `floor`: the lowest it may go. `prove`: begin there, and take `current`
@@ -194,9 +206,35 @@ export class TierGovernor {
     this.current = this.proving ? floor : current
   }
 
-  /** @returns the new tier if it changed, else null. */
-  sample(dtMs: number): TierName | null {
-    this.clock += dtMs
+  /**
+   * What a frame cost, whatever the display's rate. A screen that shows 30
+   * frames a second leaves 33 ms between them however little there is to draw:
+   * that gap is the screen's, not the game's. So a frame that came as soon as
+   * this display ever gives one, with time to spare in it, costs its work. Any
+   * other costs the whole gap.
+   */
+  private costOf(gapMs: number, workMs: number): number {
+    this.gaps[this.gapAt] = gapMs
+    this.gapAt = (this.gapAt + 1) % this.gaps.length
+    let pace = Number.POSITIVE_INFINITY
+    for (const g of this.gaps) if (g > 0 && g < pace) pace = g
+    const onTime = pace <= SLOWEST_DISPLAY_MS && gapMs <= pace * 1.3
+    return onTime && workMs <= gapMs * SPARE ? Math.min(gapMs, workMs) : gapMs
+  }
+
+  /** The first picture is settled: the tier it opened to prove itself on is behind it, or is all it can do. */
+  get settled(): boolean {
+    return !this.proving
+  }
+
+  /**
+   * `gapMs`: since the last frame. `workMs`: from its start to the last pixel
+   * drawn, where the renderer can say; else the gap.
+   * @returns the new tier if it changed, else null.
+   */
+  sample(gapMs: number, workMs = gapMs): TierName | null {
+    this.clock += gapMs
+    const dtMs = this.costOf(gapMs, workMs)
     this.stuck = dtMs > STUCK_MS ? this.stuck + 1 : 0
     if (this.floor === "bare" && this.stuck >= STUCK_FRAMES && this.current !== this.floor) {
       this.stuck = 0
@@ -219,8 +257,11 @@ export class TierGovernor {
 
     // The calm, for coming back up.
     if (dtMs > LONG_MS) this.calm = 0
-    else if (dtMs <= CALM_MS) this.calm += dtMs
-    if (this.calm >= this.recoverMs && this.current !== this.ceiling) return this.step(1)
+    else if (dtMs <= CALM_MS) this.calm += gapMs
+    // The arcade: a look that was tried and lost twice is not tried again this
+    // visit. A child would see every try.
+    const givenUp = this.floor === "bare" && this.falls >= MOST_FALLS
+    if (this.calm >= this.recoverMs && this.current !== this.ceiling && !givenUp) return this.step(1)
 
     // The long view.
     this.samples[this.i] = dtMs
@@ -249,7 +290,12 @@ export class TierGovernor {
 
   private to(next: TierName): TierName {
     const by = ORDER.indexOf(next) - ORDER.indexOf(this.current)
-    if (by < 0 && this.clock - this.lastUp < RELAPSE_MS) this.recoverMs = Math.min(RECOVER_MAX_MS, this.recoverMs * 2)
+    if (by < 0 && this.clock - this.lastUp < RELAPSE_MS) {
+      this.recoverMs = Math.min(RECOVER_MAX_MS, this.recoverMs * 2)
+      if (this.climbed) this.falls++
+      this.climbed = false
+    }
+    if (by > 0) this.climbed = true
     if (by > 0) this.lastUp = this.clock
     this.current = next
     this.burst = 0

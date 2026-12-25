@@ -374,3 +374,36 @@ test("a child already far along hears once that friends and the cup are there; a
   assert.equal(told.filter((id) => id === "duel-gobbo").length, 1)
   assert.equal(told.filter((id) => id === "cup").length, 1)
 })
+
+test("a tie with the other side: no win, a star all the same, and the rounds stay as hard as they were", () => {
+  const save = emptySave()
+  const lineup = buildLineup({ ...emptySave(), rounds: 8 }, { mode: "buddies", arena: "green", perk: null }, 3)
+  const state = createRound(lineup.cfg, 3)
+  for (const c of state.cs) c.stack = []
+  for (const team of [0, 1]) (state.cs.find((c) => c.team === team) as { stack: number[] }).stack = [0, 1, 2]
+  state.phase = "done"
+  const news = recordRound(save, { mode: "buddies", arena: "green", state, log: new RoundLog(state, 0), goals: [], child: 0 })
+  assert.deepEqual([news.won, news.tied, news.stars, save.stars], [false, true, 1, 1])
+  assert.equal(save.skill, emptySave().skill)
+})
+
+test("whoever keeps losing gets the whole of the quiet help, whether a bonk of theirs ever landed or not", () => {
+  const lose = (bonks: number) => {
+    const save = emptySave()
+    for (let i = 0; i < 20; i++) {
+      const { state, log } = finished("scramble", 0, [4, 6])
+      ;(state.cs[0] as { st: { bonks: number } }).st.bonks = bonks
+      recordRound(save, { mode: "scramble", arena: "green", state, log, goals: [], child: 0 })
+    }
+    return assistOf(save)
+  }
+  assert.deepEqual([lose(2), lose(0)], [1, 1])
+})
+
+test("a rank a child has seen stays seen: a rival beaten twelve times shows three pips, and four times two", () => {
+  const save = emptySave()
+  save.rivals.gobbo = { beats: 12, lost: 0, met: 12 }
+  save.rivals.fizz = { beats: 4, lost: 0, met: 4 }
+  const back = readSave(JSON.parse(JSON.stringify(save)))
+  assert.deepEqual([rankOf(back, "gobbo"), rankOf(back, "fizz")], [3, 2])
+})

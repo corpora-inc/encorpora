@@ -19,7 +19,7 @@ export type Bend = {
   readonly start: Board
 }
 
-const TEXT: Record<Twist, string> = {
+export const TEXT: Record<Twist, string> = {
   plain: "Six frogs each",
   friend: "You start with a crown",
   crowned: "The rival starts with a crown",

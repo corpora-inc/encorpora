@@ -7,9 +7,9 @@ import type { Moment } from "../game/returns.ts"
 import type { Question } from "../contract.ts"
 import type { Shell } from "../shell.ts"
 import type { DeckCard } from "../game/deck.ts"
-import type { News } from "../game/deep.ts"
-import { CACHE_ART, cardArt } from "./icons.ts"
-import { moveFocus, type Portrait, Shelf, type TitleInfo } from "./shelf.ts"
+import { type News, TRAILS } from "../game/deep.ts"
+import { CACHE_ART, cardArt, HAND_ART, lightArt } from "./icons.ts"
+import { moveFocus, type Portrait, Shelf, type TitleInfo, trailPaint } from "./shelf.ts"
 import { WATERS } from "../game/waters.ts"
 import { applyCardVars } from "./cards.ts"
 import { applyChromeVars, watchChromeVars } from "./layout.ts"
@@ -40,6 +40,10 @@ export type SealOffer = { kind: "offer" | "carry" }
 export type OverExtras = {
   /** What is new, the best first. */
   news?: readonly News[]
+  /** What else this dive brought, as small pictures. */
+  more?: readonly News[]
+  /** One true thing about this dive. */
+  line?: string
   /** Offer a revive through the host's problem. */
   revive?: boolean
   /** The free restart. `null` when play is over and nothing restarts. */
@@ -92,6 +96,8 @@ export class Overlay {
   private arcade: boolean
 
   private overNews: HTMLElement
+  private overLine: HTMLElement
+  private titleName: HTMLElement
   private overButtons: HTMLElement
   private againBtn: HTMLButtonElement
   private reviveBtn: HTMLButtonElement
@@ -100,6 +106,7 @@ export class Overlay {
   private shelf: Shelf
   private wish: HTMLElement
   private water: HTMLElement
+  private teach: HTMLElement
   private cache: HTMLElement
   private cacheFill: HTMLElement
   private sealCard: HTMLButtonElement | null = null
@@ -120,6 +127,9 @@ export class Overlay {
   onChooseWater: (i: number) => void = () => {}
   onChooseDiver: (id: string) => void = () => {}
   onChooseTrail: (id: string) => void = () => {}
+  /** What the diver wears; "" takes it off. */
+  onChooseHat: (id: string) => void = () => {}
+  onPage: (page: "map" | "divers" | "book") => void = () => {}
   /** A page behind the title was opened or closed. */
   onShelf: (open: boolean) => void = () => {}
   onPortrait: Portrait = () => null
@@ -206,13 +216,19 @@ export class Overlay {
     this.wish.lastElementChild?.appendChild(h("b"))
     this.wish.hidden = true
     this.water = h("div", "hz-where")
-    if (arcade) hud.append(this.wish, this.water)
+    this.teach = h("div", "hz-teach")
+    this.teach.setAttribute("aria-hidden", "true")
+    this.teach.innerHTML =
+      `<i class="hz-teach-ring"></i><i class="hz-teach-knob"></i><span class="hz-teach-hand">${HAND_ART}</span>` +
+      `<span class="hz-teach-keys"><i>▲</i><i>◀</i><i>▼</i><i>▶</i></span>`
+    if (arcade) hud.append(this.wish, this.water, this.teach)
 
     /* ---- level-up ---- */
     // `hz-picks` is what carries the host-chrome clearance and the computed
     // lettering. The other three panels are short and narrow and keep the
     // design's own sizes — see `style.css`.
     this.cardModal = h("div", "hz-modal hz-picks")
+    this.cardModal.setAttribute("data-modal", "")
     this.cardTitle = h("div", "hz-title", "CHOOSE")
     this.cardRow = h("div", "hz-cards")
     this.cardModal.append(this.cardTitle, this.cardRow)
@@ -249,12 +265,15 @@ export class Overlay {
     this.reviveBtn.hidden = true
     this.overButtons = h("div", "hz-overbtns")
     this.overButtons.append(this.reviveBtn, again)
-    if (arcade) this.overModal.append(this.overTitle, this.overStats, this.overNews, this.overButtons)
+    this.overLine = h("div", "hz-overline")
+    this.overLine.hidden = true
+    if (arcade) this.overModal.append(this.overTitle, this.overStats, this.overLine, this.overNews, this.overButtons)
     else this.overModal.append(this.overTitle, this.overStats, again)
 
     /* ---- title ---- */
     this.titleModal = h("div", "hz-modal hz-open")
     const big = h("div", "hz-big", "DEEPSWARM")
+    this.titleName = big
     const tag = h("div", "hz-tagline", "THE LIGHT IS YOURS. THE DARK IS EVERYTHING ELSE.")
     const go = h("button", "hz-btn", "DIVE")
     go.type = "button"
@@ -268,11 +287,13 @@ export class Overlay {
     this.shelf.onWater = (i) => this.onChooseWater(i)
     this.shelf.onDiver = (id) => this.onChooseDiver(id)
     this.shelf.onTrail = (id) => this.onChooseTrail(id)
+    this.shelf.onHat = (id) => this.onChooseHat(id)
+    this.shelf.onSeen = (page) => this.onPage(page)
     this.shelf.onLight = (key) => this.onChooseLoadout(key)
     if (arcade) {
       // No reading needed to start: the whole screen is the DIVE button, and
-      // the one line under it is how to move.
-      hint.innerHTML = "<b>DRAG</b> to swim &nbsp;·&nbsp; <b>ARROWS</b> or <b>WASD</b>"
+      // the one line under it, where there are keys, is how to move.
+      hint.innerHTML = "SWIM WITH <b>ARROWS</b> OR <b>WASD</b>, OR <b>DRAG</b>"
       root.classList.add("hz-attitle")
       this.titleModal.classList.add("hz-tapstart")
       this.titleModal.onclick = (e) => {
@@ -296,6 +317,7 @@ export class Overlay {
     // and nothing under it can be reached while it is up.
     this.momentEl = h("div", "hz-moment")
     this.momentEl.setAttribute("role", "status")
+    this.momentEl.setAttribute("data-modal", "")
     this.momentEl.setAttribute("aria-live", "polite")
     this.momentEl.onclick = (e) => {
       e.stopPropagation()
@@ -411,6 +433,7 @@ export class Overlay {
 
     if (sealed) this.cardRow.appendChild("prompt" in sealed ? this.buildSealed(sealed) : this.buildOffer(sealed))
     this.cardModal.classList.add("hz-open")
+    this.root.classList.add("hz-choosing")
     const first = this.cardRow.querySelector("button")
     if (first) (first as HTMLElement).focus({ preventScroll: true })
   }
@@ -558,6 +581,7 @@ export class Overlay {
 
   hideCards(): void {
     this.cardModal.classList.remove("hz-open", "hz-swap")
+    this.root.classList.remove("hz-choosing")
   }
 
   /**
@@ -570,6 +594,18 @@ export class Overlay {
    */
   relayout(): void {
     applyCardVars(this.root, this.dealt, this.sealedDealt, this.shell.insets.current(), this.shell.chromeTop)
+    this.fitName()
+  }
+
+  /** The game's name is one line at every width, in whatever letters the device has: measured, and made to fit. */
+  private fitName(): void {
+    if (!this.arcade) return
+    this.titleName.style.fontSize = ""
+    const room = this.titleName.clientWidth
+    const wide = this.titleName.scrollWidth
+    if (room <= 0 || wide <= room) return
+    const size = Number.parseFloat(getComputedStyle(this.titleName).fontSize)
+    this.titleName.style.fontSize = `${Math.floor((size * room * 98) / wide) / 100}px`
   }
 
   /* ---------------------------------------------------------------- rift */
@@ -636,18 +672,9 @@ export class Overlay {
     if (extras) {
       // No news given: what the card already says stays (time-up after a run
       // was counted keeps that run's news).
-      if (extras.news !== undefined) {
-        this.overNews.textContent = ""
-        for (const n of extras.news.slice(0, 4)) {
-          const line = h("div", "hz-newsline")
-          const face = n.kind === "creature" || n.kind === "guardian" || n.kind === "diver" ? n.id : n.kind === "lantern" ? (n.id.split(":")[0] as string) : null
-          if (face) line.appendChild(this.shelf.pictureOf(face))
-          line.appendChild(h("span", "", n.says))
-          this.overNews.appendChild(line)
-        }
-        if (extras.news.length > 4) this.overNews.appendChild(h("div", "hz-newsmore", "AND MORE IN THE BOOK"))
-        this.overNews.hidden = this.overNews.childElementCount === 0
-      }
+      if (extras.news !== undefined) this.showNews(extras.news, extras.more ?? [])
+      this.overLine.textContent = extras.line ?? ""
+      this.overLine.hidden = !extras.line
       this.reviveBtn.hidden = extras.revive !== true
       this.reviveBtn.disabled = false
       this.againBtn.hidden = extras.again === null
@@ -663,10 +690,68 @@ export class Overlay {
     }
     this.overModal.classList.toggle("hz-swap", extras?.swap === true)
     this.overModal.classList.add("hz-open")
-    if (this.arcade) {
-      const first = this.overButtons.querySelector<HTMLElement>("button:not([hidden])")
-      first?.focus({ preventScroll: true })
+    this.root.classList.add("hz-ended")
+  }
+
+  /** What the dive brought: the best of it in words, the rest as small pictures. */
+  showNews(news: readonly News[], more: readonly News[]): void {
+    this.overNews.textContent = ""
+    for (const n of news) {
+      const line = h("div", "hz-newsline")
+      const art = this.pictureFor(n)
+      if (art) line.appendChild(art)
+      line.appendChild(h("span", "", n.says))
+      this.overNews.appendChild(line)
     }
+    if (more.length > 0) {
+      const row = h("div", "hz-more")
+      row.setAttribute("role", "img")
+      row.setAttribute("aria-label", more.map((n) => n.says).join(", "))
+      for (const n of more) row.appendChild(this.pictureFor(n) ?? h("span", "hz-newsart"))
+      this.overNews.appendChild(row)
+    }
+    this.overNews.hidden = this.overNews.childElementCount === 0
+  }
+
+  /** How many lines of news the end card holds at this size. */
+  newsRoom(): number {
+    const tall = this.root.clientHeight
+    return tall < 330 ? 1 : tall < 440 ? 2 : tall < 640 ? 3 : 4
+  }
+
+  /** The picture beside a line of news: its creature, its light, its trail, its water's guardian. */
+  private pictureFor(n: News): HTMLElement | null {
+    if (n.kind === "creature" || n.kind === "guardian" || n.kind === "diver" || n.kind === "hat" || n.kind === "wish" || n.kind === "best") return this.shelf.pictureOf(n.id)
+    if (n.kind === "lantern") return this.shelf.pictureOf(n.id.split(":")[0] as string)
+    if (n.kind === "water" || n.kind === "depth" || n.kind === "manner") {
+      const w = WATERS.find((x) => x.id === n.id.split(":")[0])
+      return w ? this.shelf.pictureOf(w.guardian) : null
+    }
+    if (n.kind === "light") {
+      const el = h("span", "hz-newsart")
+      el.innerHTML = lightArt(n.id as Parameters<typeof lightArt>[0])
+      return el
+    }
+    if (n.kind === "trail") {
+      const el = h("span", "hz-newsart hz-newsdot")
+      const t = TRAILS.find((x) => x.id === n.id)
+      if (t?.of) return this.shelf.pictureOf(t.of)
+      if (t) el.style.background = trailPaint(t)
+      return el
+    }
+    return null
+  }
+
+  /**
+   * Whether the end card may be pressed. A child still tapping when the diver
+   * falls means the water and not the card: until this says so nothing on it
+   * hears a tap or a key, and then the free way on has the keyboard.
+   */
+  setOverReady(ready: boolean): void {
+    this.overModal.inert = !ready
+    if (!ready) return
+    const on = this.againBtn.hidden ? this.overButtons.querySelector<HTMLElement>("button:not([hidden])") : this.againBtn
+    on?.focus({ preventScroll: true })
   }
 
   /** The revive was tried, taken or declined: it is not offered again this run. */
@@ -767,6 +852,14 @@ export class Overlay {
     this.wish.classList.toggle("hz-done", have >= goal)
   }
 
+  /** Show a hand pressing and pulling toward `angle` (0 right, up is positive); `null` for none. */
+  setTeach(angle: number | null): void {
+    this.teach.classList.toggle("hz-on", angle !== null)
+    if (angle === null) return
+    this.teach.style.setProperty("--hz-pull-x", `${Math.round(Math.cos(angle) * 44)}px`)
+    this.teach.style.setProperty("--hz-pull-y", `${Math.round(-Math.sin(angle) * 44)}px`)
+  }
+
   setWater(name: string, depth: number): void {
     this.water.textContent = `${name} ${depth}`
   }
@@ -783,6 +876,7 @@ export class Overlay {
 
   hideOver(): void {
     this.overModal.classList.remove("hz-open", "hz-swap")
+    this.root.classList.remove("hz-ended")
   }
 
   hideTitle(): void {

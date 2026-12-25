@@ -48,5 +48,7 @@ export const lightArt = (key: Icon): string => svg(ART[key], "hz-art")
 export const MAP_ART = svg(`<path ${S} d="M6 14l16-6 20 8 16-6v40l-16 6-20-8-16 6zM22 8v40M42 16v40"/>`, "hz-art")
 export const BOOK_ART = svg(`<path ${S} d="M32 14C24 8 14 8 6 10v42c8-2 18-2 26 4 8-6 18-6 26-4V10c-8-2-18-2-26 4zM32 14v42"/>`, "hz-art")
 export const CLOSE_ART = svg(`<path ${S} stroke-width="8" d="M14 14l36 36M50 14L14 50"/>`, "hz-art")
+/** A hand with one finger out, its tip at the middle top: it shows how to swim. */
+export const HAND_ART = `<svg viewBox="0 0 64 64" width="66" height="66" aria-hidden="true"><path fill="#fff" stroke="#0b3550" stroke-width="3.5" stroke-linejoin="round" d="M20 32V9a5.500 5.500 0 0111 0v17l1-3a5 5 0 019 2l1-1a5 5 0 018 3l1 0a5 5 0 016 5v10c0 12-8 19-19 19-9 0-14-4-18-12L9 37c-3-6 4-10 8-6z"/></svg>`
 /** The sealed cache: a chest with a question in its lock. */
 export const CACHE_ART = svg(`<path ${F} d="M8 28C8 12 20 8 32 8s24 4 24 20H8z"/><path ${F} opacity=".7" d="M6 32h52v22a4 4 0 01-4 4H10a4 4 0 01-4-4z"/><circle fill="#2a1c04" cx="32" cy="36" r="11"/><path fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" d="M28 33c0-6 9-6 9 0 0 3-5 3-5 6"/><circle ${F} cx="32" cy="43" r="2"/>`, "hz-art")

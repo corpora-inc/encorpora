@@ -262,15 +262,32 @@ void main(){ vec3 c = texture(u_tex, v_uv).rgb; o_col = vec4(c, 1.0); }`)
     if (s === gl.TIMEOUT_EXPIRED) return true
     gl.deleteSync(this.sent)
     this.sent = null
+    this.work = performance.now() - this.startedAt
     return false
   }
 
-  /** Mark the end of a frame, for `busy`. */
-  send(): void {
+  /** Milliseconds the last whole frame took, from its start to its last pixel: work, not waiting for the display. */
+  work = 0
+  private startedAt = 0
+  private looking = false
+
+  /** Mark the end of a frame begun at `startedAt`, for `busy` and `work`. */
+  send(startedAt: number): void {
     const gl = this.gl
     if (this.sent) gl.deleteSync(this.sent)
     this.sent = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
     gl.flush()
+    this.startedAt = startedAt
+    if (!this.looking) this.look()
+  }
+
+  /** Look again every few milliseconds, so `work` ends when the drawing does and not at the display's next frame. */
+  private look(): void {
+    this.looking = true
+    setTimeout(() => {
+      this.looking = false
+      if (this.sent && !this.gl.isContextLost() && this.busy()) this.look()
+    }, 3)
   }
 
   /* ------------------------------------------------------------- writing */

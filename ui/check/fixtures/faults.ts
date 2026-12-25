@@ -135,6 +135,15 @@ export const FAULTS: Fault[] = [
     fails: ["layout-shift"],
   },
   {
+    name: "on-a-line",
+    says: "Two chips at the foot of a setting rest on the line that begins the next one.",
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><div style="display:flex;gap:8px;margin-top:16px"><button type="button">Bob</button><button type="button">Jim</button></div><p style="border-top:1px solid #c5d6e0;padding-top:16px">The next setting.</p>',
+    ],
+    fails: ["on-a-line"],
+  },
+  {
     name: "small-target",
     says: "The Rename button is 28 px high.",
     css: "#rename { min-height: 0; height: 28px }",
@@ -237,10 +246,10 @@ export type DeviceFault = Fault & {
  *  page is drawn back down. Chrome on Android draws it up too, and where the page lets no scroll out of its regions a
  *  finger cannot draw it back: there the same shell shows no fault. */
 export const DEVICE_FAULTS: DeviceFault[] = [
-  ...FAULTS.filter((fault) => ["loose-bar", "under-keyboard", "sheet-under-keyboard", "short-scrim", "let-go", "small-target", "small-text", "sideways", "cut-text"].includes(fault.name)).map(
+  ...FAULTS.filter((fault) => ["loose-bar", "under-keyboard", "sheet-under-keyboard", "short-scrim", "let-go", "small-target", "small-text", "sideways", "cut-text", "on-a-line"].includes(fault.name)).map(
     (fault): DeviceFault => ({
       ...fault,
-      fails: fault.fails.filter((rule) => ["bar-bottom", "overlay-covers", "touch-target", "field-text", "clipping"].includes(rule)),
+      fails: fault.fails.filter((rule) => ["bar-bottom", "overlay-covers", "touch-target", "field-text", "clipping", "on-a-line"].includes(rule)),
       also: ["keyboard", "bar-bottom", "overlay-covers"],
       ...(fault.name === "under-keyboard" ? { shows: "safari" as const } : {}),
     }),

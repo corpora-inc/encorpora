@@ -135,6 +135,12 @@ export class Search {
     return this.roots[this.order[0] ?? -1] ?? null
   }
 
+  private high = -INF
+  /** The most the side to move is known to have: a better move found in a depth not finished counts in full here, where `choice` only puts it first. */
+  get known(): number {
+    return Math.max(this.high, this.choice?.score ?? -INF)
+  }
+
   /** Look at about `budget` more positions. True when finished. */
   step(budget: number): boolean {
     const until = this.nodes + budget
@@ -219,6 +225,7 @@ export class Search {
       if (top !== this.order[0]) {
         const old = this.roots[this.order[0] as number] as RootMove
         const r = this.roots[top] as RootMove
+        this.high = this.next[top]?.score ?? -INF
         r.score = old.score + 1
         r.exact = true
         this.sort()

@@ -25,8 +25,8 @@ test("Enter on RISE AGAIN is RISE AGAIN: the page's button takes it, and the run
   const { h, g } = fallen()
   g.focused = () => true
   g.input.presses.add("enter")
-  g.ui.onRevive()
-  g.keyboard()
+  g.wallT += 1; g.ui.onRevive()
+  g.wallT += 1; g.keyboard()
   assert.deepEqual(h.rounds, ["begin"], "Enter also dived again")
   await settle()
   g.endMoment(g.moment.id)
@@ -38,11 +38,11 @@ test("Enter on RISE AGAIN is RISE AGAIN: the page's button takes it, and the run
 test("no key dives again while the host's problem is up", () => {
   const { h, g } = fallen()
   h.answer = { outcome: "declined", secondsAdded: 0 }
-  g.ui.onRevive()
+  g.wallT += 1; g.ui.onRevive()
   g.focused = () => false
   g.input.presses.add(" ")
-  g.keyboard()
-  g.ui.onRestart()
+  g.wallT += 1; g.keyboard()
+  g.wallT += 1; g.ui.onRestart()
   assert.deepEqual(h.rounds, ["begin"])
 })
 
@@ -50,7 +50,7 @@ test("with no button in focus, Enter dives", () => {
   const { h, g } = fallen()
   g.focused = () => false
   g.input.presses.add("enter")
-  g.keyboard()
+  g.wallT += 1; g.keyboard()
   assert.deepEqual(h.rounds, ["begin", 40, "begin"])
 })
 
@@ -94,7 +94,7 @@ test("between dives the map still chooses: the next dive goes there, and the one
   g.ui.onChooseWater(1)
   assert.equal(g.mode, "over", "choosing threw the end card away")
   assert.equal(g.kills, kills)
-  g.ui.onRestart()
+  g.wallT += 1; g.ui.onRestart()
   assert.deepEqual(g.dive.stage, { water: 1, depth: 2 })
 })
 

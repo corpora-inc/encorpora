@@ -8,7 +8,7 @@ short, a dialog turned sideways, a page that jumps.
 
 The rules are in the check, not in the product. A product lists its screens and gets every rule, at sixteen sizes.
 
-    ui-check: pass. 3 screens, 48 screen-sizes, 12 rules, 140 s of judging.
+    ui-check: pass. 3 screens, 48 screen-sizes, 13 rules, 140 s of judging.
 
 Exit 0 when every rule holds, 1 when one fails, 2 when the command is wrong. Each fault is one line: the rule, the
 element, what is wrong, when, and at which sizes.
@@ -31,6 +31,7 @@ element, what is wrong, when, and at which sizes.
 | `field-text` | The text of a field a person types in is under 16 px, at rest or with the focus (a phone zooms the page on focus below that). |
 | `names` | A button, link, field, image or dialog has no accessible name. |
 | `clipping` | The page scrolls sideways, something runs off a side edge, or text is cut off inside its box. Words clipped to nothing for a screen reader (a `clip-path: inset()` whose sides meet, `clip: rect(0 0 0 0)`) are not cut. A box drawn turned or scaled (a game's screen, a quarter turn on an upright phone) is measured where it is drawn. |
+| `on-a-line` | A button or field drawn as a box rests on a dividing line above or below it, or stands under 4 px from it. A line is a border with none at its sides, or a hard inset shadow, wider than the control. Found on an iPad, on a class's settings. |
 
 The sizes: 320, 360, 390, 412, 768, 820, 1024 and 1280 wide, each upright and on its side. All but 1280x800 are judged
 as touch screens with a keyboard. 390, 820 and 1024 wide, both ways, have a home indicator (`env(safe-area-inset-bottom)`
@@ -69,7 +70,7 @@ is the device's own.
     ui-check-device: pass. 9 screens on iPad Pro 13-inch (M5), Safari; its keyboard came up 10 times, 403 to 499 px.
 
 `node ui/check/bin/device.ts --rules` prints what is judged: `loads`, `bar-bottom`, `keyboard`, `overlay-covers`,
-`touch-target`, `field-text` and `clipping` as above, and `safe-area`, which only a device has. Each screen is judged
+`touch-target`, `field-text`, `clipping` and `on-a-line` as above, and `safe-area`, which only a device has. Each screen is judged
 with the screens its list names for the size the device is nearest to: as loaded, in each state, and with each overlay
 open, each from a fresh load. Where the rig can turn the device (an iPad), it is judged upright and sideways.
 
@@ -96,7 +97,7 @@ What it shows that the browser suite cannot:
 A measurement that could not be made is a finding, whatever rules were asked for: a field no keyboard came up for, a
 keyboard that would not go, a device that did not turn. One field's keyboard does not answer for another's.
 
-`--prove` is the lane's own test on the device. It serves the page that passes and eleven faults put into it
+`--prove` is the lane's own test on the device. It serves the page that passes and twelve faults put into it
 (`DEVICE_FAULTS` in `fixtures/faults.ts`): each way up, the page must pass, and each fault must fail its own rules and
 no others. A fault the device's browser does not show (Chrome on Android draws a page up over its keys and lets no
 finger draw it back, so a shell as high as the layout shows no fault there) is named as not asked. Run it once on a
@@ -163,7 +164,7 @@ What the lane does not do:
   a phone opens for what a wider screen shows on the page).
 - `bars`: selectors of bottom bars the check cannot find by their marks.
 - `sizes`: a screen that exists only at some sizes names them.
-- `excuse`: `{ "rule", "selector", "why" }`. Only `keyboard`, `touch-target`, `field-text`, `names` and `clipping` can be
+- `excuse`: `{ "rule", "selector", "why" }`. Only `keyboard`, `touch-target`, `field-text`, `names`, `clipping` and `on-a-line` can be
   excused, and every excuse is printed with the result. The other rules hold everywhere.
 - A step is `{ "click" }`, `{ "fill", "text" }`, `{ "press" }`, `{ "wait" }`, `{ "gone" }` or `{ "pause" }`.
 - `init`: a script file run in each page before the product's own, for a signed-in person or a canned answer.

@@ -12,6 +12,7 @@
 // rounds a day, so the daily takes its turn.
 //
 //     node tools/players.ts [rounds=30] [careers=8] [clumsy|middle|skilled]
+//     node tools/players.ts table [careers=5]     and the hands with no thought in them
 //
 // Prints, for each, win rate and place by stretch of rounds, the round of the
 // first win, how long the child keeps a tower before the first bonk taken,
@@ -28,10 +29,56 @@ import { Bot, type Skill } from "../src/sim/bots.ts"
 import type { Personality } from "../src/sim/cast.ts"
 import { Match, type InputSource } from "../src/sim/match.ts"
 import { rand, type Stream } from "../src/sim/rng.ts"
-import { createRound, score, type State, TICK_HZ } from "../src/sim/sim.ts"
+import { createRound, IDLE, type Input, score, type State, TICK_HZ } from "../src/sim/sim.ts"
 import { suggest } from "../src/tour.ts"
+import { childTable, type Table } from "../../../parts/children/index.ts"
 
 export type Profile = { readonly name: string; readonly mind: Personality; readonly skill: Skill; readonly pace: number }
+
+/**
+ * Hands with no thought of the bonk in them, or no thought at all: what a child
+ * who is learning must do better than. The walker sees every jelly at once and
+ * goes straight to the nearest, which no real child does; it never bonks.
+ */
+export type Mindless = { readonly name: string; readonly hand: (seed: number) => InputSource }
+const hand = (next: (state: Readonly<State>, id: number) => Input): InputSource => ({ next, save: () => null })
+/** Toward the nearest jelly on the floor. */
+const toNearest = (state: Readonly<State>, id: number): { x: number; y: number } => {
+  const me = state.cs[id]
+  let best = Number.POSITIVE_INFINITY
+  let to = { x: 0, y: 0 }
+  if (!me) return to
+  for (const p of state.ps) {
+    if (p.wash > 0 || p.z > 0.6 || (p.lock > 0 && p.from === id)) continue
+    const d = Math.hypot(p.x - me.x, p.y - me.y)
+    if (d < best && d > 1e-6) {
+      best = d
+      to = { x: (p.x - me.x) / d, y: (p.y - me.y) / d }
+    }
+  }
+  return to
+}
+/** Pressing and letting go, a little under twice a second, whatever is going on. */
+const mashing = (tick: number) => tick % 36 < 18
+
+export const MINDLESS: readonly Mindless[] = [
+  { name: "idle", hand: () => hand(() => IDLE) },
+  { name: "holds the bonk", hand: () => hand(() => ({ x: 1, y: 0, charge: true })) },
+  { name: "circles and mashes", hand: () => hand((s) => ({ x: Math.cos(s.tick / 40), y: Math.sin(s.tick / 40), charge: mashing(s.tick) })) },
+  {
+    name: "random stick, mashes",
+    hand: (seed) => {
+      const rng: Stream = { s: seed }
+      let a = 0
+      return hand((s) => {
+        if (s.tick % 20 === 1) a = rand(rng) * Math.PI * 2
+        return { x: Math.cos(a), y: Math.sin(a), charge: mashing(s.tick) }
+      })
+    },
+  },
+  { name: "nearest jelly, never bonks", hand: () => hand((s, id) => ({ ...toNearest(s, id), charge: false })) },
+  { name: "nearest jelly, mashes", hand: () => hand((s, id) => ({ ...toNearest(s, id), charge: mashing(s.tick) })) },
+]
 
 const base: Personality = { greed: 1, aggression: 0.5, fear: 0.5, scavenge: 0.6, grudge: 0.4, memory: 6, cunning: 0, windup: 0.5, counter: 0, shadow: 0 }
 
@@ -55,6 +102,91 @@ export const PROFILES: Record<"clumsy" | "middle" | "skilled", Profile> = {
     pace: 1,
   },
 }
+
+/**
+ * Young hands: they look again once or twice a second, see jellies roughly,
+ * steer a good way off and walk at four fifths of full speed. `press`: how
+ * often they go for a rival; `far`: from how far off they let fly; `wide`: how
+ * far off their line is (radians); `quick`: the most they wind up (ticks).
+ * After the second reader's (audit 6): what is easy to forget is a child who
+ * only gathers, and one who tries most and misses most.
+ */
+export type Young = { readonly name: string; readonly hand: (seed: number) => InputSource }
+const young = (press: number, far = 3.6, wide = 0.9, quick = 30) => (seed: number): InputSource => {
+  let z = seed >>> 0
+  let look = 0
+  let tx = 0
+  let ty = 0
+  let err = 0
+  let hunt = -1
+  let hold = 0
+  let rest = 60
+  const r = () => {
+    z = (Math.imul(z, 1664525) + 1013904223) >>> 0
+    return z / 2 ** 32
+  }
+  return hand((s, id) => {
+    const me = s.cs[id]
+    if (!me) return IDLE
+    look -= 1
+    if (look <= 0) {
+      look = 30 + Math.floor(r() * 30)
+      hunt = -1
+      err = (r() - 0.5) * wide
+      let near = 7
+      tx = -me.x + (r() - 0.5) * 6
+      ty = -me.y + (r() - 0.5) * 6
+      for (const p of s.ps) {
+        if (p.wash > 0 || p.z > 0.6) continue
+        const d = Math.hypot(p.x - me.x, p.y - me.y) * (0.7 + r() * 0.6)
+        if (d >= near) continue
+        near = d
+        tx = p.x - me.x
+        ty = p.y - me.y
+      }
+      if (r() < press) {
+        let close = 5
+        for (const c of s.cs) {
+          if (c.id === id || c.team === me.team || c.out || c.gone || c.stack.length === 0) continue
+          const d = Math.hypot(c.x - me.x, c.y - me.y)
+          if (d >= close) continue
+          close = d
+          hunt = c.id
+        }
+      }
+    }
+    let charge = false
+    const c = s.cs[hunt]
+    if (c) {
+      tx = c.x - me.x
+      ty = c.y - me.y
+      if (hold > 0) {
+        hold -= 1
+        charge = hold > 0
+        if (hold === 0) rest = 25 + Math.floor(r() * 40)
+      } else {
+        rest -= 1
+        if (rest <= 0 && Math.hypot(tx, ty) < far) {
+          hold = 6 + Math.floor(r() * quick)
+          charge = true
+        }
+      }
+    } else if (hold > 0) {
+      hold -= 1
+      charge = hold > 0
+    }
+    const l = Math.hypot(tx, ty) || 1
+    const a = Math.atan2(ty / l, tx / l) + err
+    return { x: Math.cos(a) * 0.8, y: Math.sin(a) * 0.8, charge }
+  })
+}
+export const YOUNG: readonly Young[] = [
+  { name: "young, only gathers", hand: young(0) },
+  { name: "young, misses most", hand: young(0.6, 9, 3.4, 14) },
+  { name: "young, misses often", hand: young(0.45, 5.5, 1.8, 14) },
+  { name: "young, tries now and then", hand: young(0.12) },
+  { name: "young, goes for rivals", hand: young(0.45) },
+]
 
 export type RoundResult = {
   readonly round: number
@@ -113,7 +245,7 @@ function atTheBell(state: State, won: boolean): void {
  * hundred sessions take a minute, not ten). Which round comes, what is in it
  * and what it opens are the game's own all the way.
  */
-export function career(profile: Profile, rounds: number, seed: number, save: SaveData = emptySave(), real = rounds): RoundResult[] {
+export function career(profile: Profile | Mindless, rounds: number, seed: number, save: SaveData = emptySave(), real = rounds): RoundResult[] {
   const seen = new Set<string>()
   const draw: Stream = { s: seed * 31 + 9 }
   const out: RoundResult[] = []
@@ -121,7 +253,7 @@ export function career(profile: Profile, rounds: number, seed: number, save: Sav
     const day = dayKey(new Date(2027, 0, 1 + Math.floor(r / 8)))
     const choice = suggest(save, day)
     const lineup = buildLineup(save, choice, seed * 1000 + r * 17 + 1)
-    const pilot = new Bot({ mind: profile.mind, skill: profile.skill, seed: seed * 7 + r, child: -1, assist: 0, pace: profile.pace })
+    const pilot: InputSource = "hand" in profile ? profile.hand(seed * 7 + r) : new Bot({ mind: profile.mind, skill: profile.skill, seed: seed * 7 + r, child: -1, assist: 0, pace: profile.pace })
     const sources: InputSource[] = botsFor(lineup).map((b) => b ?? pilot)
     const match = new Match(createRound(lineup.cfg, lineup.seed), sources)
     const log = new RoundLog(match.state, lineup.child)
@@ -234,7 +366,35 @@ function report(profile: Profile, rounds: number, careers: number): void {
   console.log(`  bot bonks or bot splashes on the child in a round's first 20 s: ${early}`)
 }
 
-if (import.meta.main) {
+/**
+ * Careers by every hand, thoughtless and thinking, as a table the shared
+ * checks read (`parts/children`): the clumsy child is its careless one and the
+ * skilled child its careful one. Rounds before `from` do not count.
+ */
+export function curve(spec: { readonly careers: number; readonly rounds: number; readonly from: number; readonly only?: readonly string[] }): Table {
+  const { careers, rounds, from, only } = spec
+  const hands: readonly { child: string; mindless: boolean; who: Profile | Mindless }[] = [
+    ...MINDLESS.map((who) => ({ child: who.name, mindless: true, who })),
+    { child: "careless", mindless: false, who: PROFILES.clumsy },
+    { child: "middle", mindless: false, who: PROFILES.middle },
+    { child: "careful", mindless: false, who: PROFILES.skilled },
+  ]
+  const games = careers * (rounds - from + 1)
+  return {
+    name: `Wobblejam, rounds ${from} to ${rounds} of ${careers} careers`,
+    games,
+    rows: hands
+      .filter((h) => !only || only.includes(h.child))
+      .map(({ child, mindless, who }) => {
+        const rs = Array.from({ length: careers }, (_, c) => career(who, rounds, 201 + c * 13)).flatMap((x) => x.filter((r) => r.round >= from))
+        const mean = (f: (r: RoundResult) => number) => rs.reduce((n, r) => n + f(r), 0) / rs.length
+        return { child, mindless, wins: mean((r) => (r.won ? 1 : 0)), progress: mean((r) => (r.of > 1 ? (r.of - r.place) / (r.of - 1) : 1)), rewards: mean((r) => r.score), stuck: 0, moves: 0 }
+      }),
+  }
+}
+
+if (import.meta.main && process.argv[2] === "table") console.log(childTable(curve({ careers: Number(process.argv[3] ?? 5), rounds: 60, from: 5 })))
+else if (import.meta.main) {
   const rounds = Number(process.argv[2] ?? 30)
   const careers = Number(process.argv[3] ?? 8)
   const only = process.argv[4]

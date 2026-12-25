@@ -31,7 +31,10 @@ import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
 import { BOTS } from "../src/core/bots.ts"
-import { CLOSE, LINES } from "../src/core/lines.ts"
+import { KINDS } from "../src/core/kinds.ts"
+import { CLAIMS, DREW, LINES, LOST, NOTICES, SOLVED, SOLVED_ALONE, WON } from "../src/core/lines.ts"
+import { TEXT } from "../src/core/upstream.ts"
+import { REASONS } from "../src/core/endings.ts"
 import { twentieth } from "../src/career.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
@@ -229,6 +232,58 @@ function said(all: { name: string; lines: string[] }[]): string[] {
   return problems
 }
 
+/** Runs inside the game's frame: how much of the ring round the frog the lamp means can be seen, 0 to 1. */
+function litShare(): number {
+  const at = (globalThis as unknown as { hopcrownTest: { lit(): { x: number; y: number; rx: number; ry: number } | null } }).hopcrownTest.lit()
+  const canvas = document.querySelector(".stage") as HTMLCanvasElement
+  const g = canvas.getContext("2d")
+  if (!at || !g) return 0
+  const scale = canvas.width / canvas.clientWidth
+  let seen = 0
+  const around = 72
+  for (let i = 0; i < around; i++) {
+    const a = (i / around) * Math.PI * 2
+    // It beats: look a little way in and out.
+    for (let k = 0.92; k < 1.16; k += 0.02) {
+      const [r = 0, green = 0, b = 0] = g.getImageData(Math.round((at.x + Math.cos(a) * at.rx * k) * scale), Math.round((at.y + Math.sin(a) * at.ry * k) * scale), 1, 1).data
+      if (r > 235 && green > 200 && green < 245 && b < 120) {
+        seen += 1
+        break
+      }
+    }
+  }
+  return seen / around
+}
+
+/** Runs inside the game's frame: a notice in play keeps its words in its box, its box in the frame, and both off the pond and the buttons. */
+function noticed(arg: { texts: string[]; inset: Insets }): string[] {
+  const test = (globalThis as unknown as { hopcrownTest: { say(text: string, picture: string | null): void; pad(i: number): { x: number; y: number }; pondWide(): number; pads(): number } }).hopcrownTest
+  const toast = document.querySelector(".toast") as HTMLElement
+  const problems: string[] = []
+  const words = document.createRange()
+  for (const text of arg.texts) {
+    test.say(text, "repeat")
+    toast.style.transition = "none"
+    const b = toast.getBoundingClientRect()
+    words.selectNodeContents(toast.querySelector("span:last-child") as Element)
+    const w = words.getBoundingClientRect()
+    if (w.left < b.left + 3 || w.right > b.right - 3 || w.top < b.top + 1 || w.bottom > b.bottom - 1) problems.push(`"${text}" out of its box: ${[w.left, w.top, w.right, w.bottom].map(Math.round)} in ${[b.left, b.top, b.right, b.bottom].map(Math.round)}`)
+    if (b.left < arg.inset.left || b.top < arg.inset.top || b.right > innerWidth - arg.inset.right || b.bottom > innerHeight - arg.inset.bottom) problems.push(`"${text}" out of the frame`)
+    for (let i = 0; i < test.pads(); i++) {
+      const p = test.pad(i)
+      if (p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom) {
+        problems.push(`"${text}" over pad ${i}`)
+        break
+      }
+    }
+    for (const button of document.querySelectorAll(".tools button, .clock")) {
+      const r = button.getBoundingClientRect()
+      if (r.width > 0 && getComputedStyle(button).visibility !== "hidden" && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top) problems.push(`"${text}" over ${button.getAttribute("aria-label") ?? "the clock"}`)
+    }
+  }
+  return problems
+}
+
 async function main(): Promise<void> {
   const built = spawnSync("npm", ["run", "build"], { cwd: HERE, encoding: "utf8" })
   if (built.status !== 0) throw new Error(`the build failed:\n${built.stdout}\n${built.stderr}`)
@@ -362,6 +417,20 @@ async function main(): Promise<void> {
     await click(".puzzle >> nth=3")
     await game().waitForSelector(".hud:not([hidden])")
     await sweep("puzzle")
+    // The lamp's first answer is a frog: a second later the ring round it is still there, whole, over the frog and not under it.
+    await click(".hud .hint-btn")
+    for (const size of SIZES) {
+      await insets(size.inset)
+      await page.setViewportSize({ width: size.w, height: size.h })
+      await page.waitForTimeout(1000)
+      const share = await game().evaluate(litShare)
+      await page.screenshot({ path: join(SHOTS, `lamp-on-a-frog-${size.w}x${size.h}.png`) })
+      checked += 1
+      console.log(`  ${share > 0.9 ? "ok   " : "FAIL "} lamp on a frog     ${size.w}x${size.h}: ${Math.round(share * 100)}% of its ring in sight`)
+      if (share <= 0.9) failures.push(`the lamp's ring at ${size.w}x${size.h}: ${Math.round(share * 100)}% in sight`)
+    }
+    await insets(first.inset)
+    await page.setViewportSize({ width: first.w, height: first.h })
     await call("pilot", "careful")
     await card()
     await call("pilot", null)
@@ -396,8 +465,23 @@ async function main(): Promise<void> {
       if (line) line.textContent = text
     }, longest)
     await sweep("play, long line")
+    const texts = [...Object.values(NOTICES), ...Object.values(TEXT), ...KINDS.map((k) => k.rule)]
+    for (const size of SIZES) {
+      await insets(size.inset)
+      await page.setViewportSize({ width: size.w, height: size.h })
+      await page.waitForTimeout(300)
+      const problems = [...new Set(await game().evaluate(noticed, { texts, inset: size.inset }))]
+      await page.waitForTimeout(100)
+      await page.screenshot({ path: join(SHOTS, `notice-${size.w}x${size.h}.png`) })
+      checked += 1
+      console.log(`  ${problems.length > 0 ? "FAIL" : "ok  "}  every notice        ${size.w}x${size.h}`)
+      for (const p of problems) failures.push(`a notice at ${size.w}x${size.h}: ${p}`)
+    }
+    await game().evaluate(() => document.querySelector(".toast")?.classList.remove("on"))
+    await insets(first.inset)
+    await page.setViewportSize({ width: first.w, height: first.h })
     // Every line of every rival, at every size: the walk's stills show only one.
-    const all = BOTS.map((b) => ({ name: b.name, lines: [...Object.values(LINES[b.id]).flat(), ...CLOSE[b.id]] }))
+    const all = BOTS.map((b) => ({ name: b.name, lines: [...Object.values(LINES[b.id]).flat(), ...CLAIMS.filter((c) => c.bot === b.id).flatMap((c) => c.lines)] }))
     for (const size of SIZES) {
       await insets(size.inset)
       await page.setViewportSize({ width: size.w, height: size.h })
@@ -481,7 +565,44 @@ async function main(): Promise<void> {
     await wide()
     await call("set", ".......r...m.....mm.mMm.........", "classic", "zizz")
     await playOut("careful")
+    // How it ended is in sight over the card: the pond is at least half as wide as the frame, held upright.
+    for (const size of SIZES.filter((s) => s.w < 420)) {
+      await insets(size.inset)
+      await page.setViewportSize({ width: size.w, height: size.h })
+      await page.waitForTimeout(300)
+      const wide = await game().evaluate(() => (globalThis as unknown as { hopcrownTest: { pondWide(): number } }).hopcrownTest.pondWide())
+      checked += 1
+      console.log(`  ${wide >= size.w * 0.5 ? "ok   " : "FAIL "} pond over the card ${size.w}x${size.h}: ${Math.round(wide)} px wide`)
+      if (wide < size.w * 0.5) failures.push(`the pond over a full card at ${size.w}x${size.h}: ${Math.round(wide)} px`)
+    }
+    await insets(first.inset)
+    await page.setViewportSize({ width: first.w, height: first.h })
     await sweep("won, two open")
+    // The card is dealt one headline and one reason: every one of them is tried on it, at its fullest.
+    const reasons = Object.values(REASONS).flatMap((r) => [...r.won, ...r.lost]).map((t) => t.replace("@", "Moonfin"))
+    const headlines = [...WON, ...LOST, ...DREW, ...SOLVED, ...SOLVED_ALONE]
+    for (const size of SIZES) {
+      await insets(size.inset)
+      await page.setViewportSize({ width: size.w, height: size.h })
+      await page.waitForTimeout(250)
+      const problems = new Set<string>()
+      for (let i = 0; i < Math.max(headlines.length, reasons.length); i++) {
+        await game().evaluate((arg: { words: string; why: string }) => {
+          const put = (q: string, text: string) => {
+            const el = document.querySelector(q)
+            if (el) el.textContent = text
+          }
+          put(".result .card-words", arg.words)
+          put(".result .why > span", arg.why)
+        }, { words: headlines[i % headlines.length] as string, why: reasons[i % reasons.length] as string })
+        for (const p of await game().evaluate(measure, { minTarget: MIN_TARGET, inset: size.inset })) problems.add(p)
+      }
+      checked += 1
+      console.log(`  ${problems.size > 0 ? "FAIL" : "ok  "}  every headline      ${size.w}x${size.h}`)
+      for (const p of problems) failures.push(`a headline at ${size.w}x${size.h}: ${p}`)
+    }
+    await insets(first.inset)
+    await page.setViewportSize({ width: first.w, height: first.h })
     for (let i = 0; i < 2; i++) {
       await call("set", "rrrrrRrr................m.......", "classic", "tumble")
       await playOut("lose")

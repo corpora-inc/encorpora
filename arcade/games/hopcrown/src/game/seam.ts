@@ -17,12 +17,13 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import type { Bot } from "../core/bots.ts"
-import { BOTS, botRank, EASE_MOST } from "../core/bots.ts"
+import { BOTS, botRank, EASE_MOST, softened, stepsFor } from "../core/bots.ts"
 import { type FeatId, FEATS, featsOfMatch, featsOfSave } from "../core/feats.ts"
 import { type Kind, KINDS } from "../core/kinds.ts"
 import type { Match } from "../core/match.ts"
 import { bendEase, friendsAt } from "../core/upstream.ts"
 import { beaten, emptySave, flowerKey, flowersOf, joinSaves, kindOpen, markEnded, markStep, park, readSave, recordDaily, type Resume, type SaveData, tell, unpark } from "../save.ts"
+import { comfort } from "../tour.ts"
 import { findItem, freeItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, openRivals, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest"
@@ -336,7 +337,7 @@ export class Seam {
         const eased = Math.min(EASE_MOST, (this.save.ease[bot.id] ?? 0) - 1)
         if (eased > 0) this.save.ease[bot.id] = eased
         else delete this.save.ease[bot.id]
-      } else if (match.over?.winner === -1) this.save.ease[bot.id] = Math.min(EASE_MOST + 1, (this.save.ease[bot.id] ?? 0) + 1)
+      } else if (match.over?.winner === -1) this.save.ease[bot.id] = Math.min(EASE_MOST + 1, (this.save.ease[bot.id] ?? 0) + stepsFor(bot, match.lostBy))
       return { bits, newBits, feats: featsOfMatch(match, kind.id, bot) }
     })
     this.visit.games += 1
@@ -379,9 +380,9 @@ export class Seam {
     if (!this.arcade.over) this.arcade.report("upstream", { bends: Math.min(9999, passed) })
   }
 
-  /** How much a rival eases after wins of its own: from the second in a row. */
+  /** How much a rival eases after wins of its own: from the second in a row; or, for one beaten before, because the child has not won for a while. */
   easeOf(bot: Bot): number {
-    return Math.min(EASE_MOST, Math.max(0, (this.save.ease[bot.id] ?? 0) - 1))
+    return softened(bot, Math.max(0, (this.save.ease[bot.id] ?? 0) - 1, comfort(this.save, bot)))
   }
 
   /** How much the rival at this bend eases. */

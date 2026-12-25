@@ -304,7 +304,13 @@ flip. Each clean landing in a row rings a step higher. `src/game/sound.ts` tells
 the score where play is, how fast and what happened; the engine, tyres and wind
 are the game's own, quiet under the band, the engine's idle in key.
 
-The camera leads the buggy and pulls back as speed builds. Before a gap, a
+Clean landings in a row grow a ribbon behind the buggy, a colour each and two for each turn
+of a flip, up to seven (`src/game/ribbon.ts`): it pays nothing, a crash or a hard landing lets it go,
+and the bell climbs with it.
+
+The camera leads the buggy and pulls back as speed builds. In the air it
+looks down to where the buggy comes down, so there is time to judge a flip
+(`landingAt`; `src/game/camera.test.ts` holds every long jump to it at six sizes). Before a gap, a
 ferry or a lift it pulls back and leads toward the far side, so a child sees
 where a platform goes, and where to land. It never pulls back so far that the
 buggy is a speck, and held sideways the buggy always keeps to the right of the
