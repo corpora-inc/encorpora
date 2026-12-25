@@ -210,9 +210,9 @@ rule, or a look; a flower or a feat more is not. The middling child (`eager`):
 |---|---|---|
 | 1 | 2 | Golden Poison Frog, Daisy Ring |
 | 5 | 8 | Crown Dash, Lotus Pond, Leaf Crown, Acorn Cap, Strawberry Frog, Wood Frog |
-| 10 | 17 | Nibble, Long Leaps, Milk Frog, Paper Boat, Maple Pond, Toadstool, Red-Eyed Tree Frog, Tomato Frog, Blue Dart Frog |
-| 20 | 28 | Mossback, Topsy Pond, Shell Crown, Star Crown, Moor Frog, Rainy Pond, Boulder Pond, Horned Frog, Snowy Pond, Tumble, Mossy Frog |
-| 50 | 38 | Glass Frog, Duskwing, Whirl Pond, Sunset Pond, Crescent, Moonfin, Topsy Puddle, Flying Frog, Moonlit Frog, Northern Pond |
+| 10 | 20 | Long Leaps, Milk Frog, Paper Boat, Nibble, Tomato Frog, Maple Pond, Shell Crown, Toadstool, Star Crown, Red-Eyed Tree Frog, Topsy Pond, Blue Dart Frog |
+| 20 | 25 | Mossback, Moor Frog, Rainy Pond, Boulder Pond, Horned Frog |
+| 50 | 38 | Tumble, Mossy Frog, Snowy Pond, Glass Frog, Duskwing, Whirl Pond, Sunset Pond, Moonfin, Crescent, Topsy Puddle, Moonlit Frog, Flying Frog, Northern Pond |
 | 100 | 44 | Bluebell, Four Rocks, Sun Crown, Desert Rain Frog, Bamboo Pond, Paradox Frog |
 
 `tools/career.test.ts` holds a careless, an eager and a thinking child who tap
