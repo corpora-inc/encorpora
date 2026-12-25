@@ -325,10 +325,16 @@ export async function startShellFixture({
       await signedIn(context, state);
       return context;
     },
-    /** More sign-ins of the paid parent. The API's limit is per credential
-     * (src/server/rate-limits.ts): a check that opens hundreds of pages at
-     * once spreads them over these, as a family's devices are spread. */
-    async seats(browser: Browser, count: number): Promise<Seat[]> {
+    /** More sign-ins of the paid parent, or of the starter. The API's limit
+     * is per credential (src/server/rate-limits.ts): a check that opens
+     * hundreds of pages at once spreads them over these, as a family's
+     * devices are spread. */
+    async seats(
+      browser: Browser,
+      count: number,
+      state: "paid" | "starter" = "paid",
+    ): Promise<Seat[]> {
+      const { email } = state === "paid" ? paidParent : starter;
       const made: Seat[] = [];
       for (let i = 0; i < count; i++) {
         const context = await browser.newContext();
@@ -337,7 +343,7 @@ export async function startShellFixture({
             `${origin}/api/auth/sign-in/email`,
             {
               headers: { Origin: origin },
-              data: { email: paidParent.email, password: PASSPHRASE },
+              data: { email, password: PASSPHRASE },
             },
           );
           if (!response.ok())
@@ -359,7 +365,7 @@ export async function startShellFixture({
     },
     /** `state`'s sign-in on a context made elsewhere, before its first page:
      * the house check (verify-house-ui.ts) makes its own contexts, one a
-     * screen and size. `seat`: one of the paid parent's other sign-ins. */
+     * screen and size. `seat`: one of `state`'s other sign-ins. */
     async dress(context: BrowserContext, state: ShellState, seat?: Seat) {
       const saved = states[state];
       const cookies = seat?.cookies ?? saved?.cookies ?? [];
