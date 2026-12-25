@@ -882,8 +882,9 @@ button.danger:focus-visible {
   list-style: none;
   box-shadow: inset 0 1px 0 var(--color-border);
 }
-/* After a section of rows, the last row's line is the links' first. */
-.settingsSection + .settingsLinks {
+/* After a section that ends in rows, their last line is the links' first. A
+   section still loading, or that did not load, draws none. */
+.settingsSection:is([data-rows-end], :has([data-rows-end])) + .settingsLinks {
   box-shadow: none;
 }
 .settingsLink {

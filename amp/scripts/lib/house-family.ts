@@ -77,19 +77,42 @@ export async function houseFamily(fixture: ShellFixture): Promise<{
   };
 }
 
-/** The class rewards are not open to: what it asks of them is answered as
- * the server answers for such a class (src/rewards/class-routes.ts), since
- * the fixture's own server opens them to every class. */
+/** The class rewards are not open to. The fixture's own server opens them to
+ * every class, so its two answers about this one are given here as the
+ * server gives them for a class that is not listed (`AMP_REWARDS`): the
+ * experience does not say `rewards`, and the class's rewards say they are
+ * not available. */
 let plain: string | undefined;
+let api = "";
 export const closedToRewards: Connect.NextHandleFunction = (
   request,
   response,
   next,
 ) => {
-  if (!plain || !request.url?.includes(`/classes/${plain}/rewards`))
+  const base = `/api/v1/school/classes/${plain}`;
+  const path = request.url?.split("?")[0];
+  const asked = plain && request.method === "GET" ? path : undefined;
+  if (asked !== `${base}/rewards` && asked !== `${base}/experience`)
     return next();
-  response.writeHead(404, { "content-type": "application/json" });
-  response.end(JSON.stringify({ error: "not_found" }));
+  const answer = (status: number, body: object) => {
+    response.writeHead(status, {
+      "content-type": "application/json",
+      "cache-control": "no-store",
+    });
+    response.end(JSON.stringify(body));
+  };
+  if (asked.endsWith("/rewards")) return answer(200, { available: false });
+  void fetch(api + request.url, {
+    headers: {
+      cookie: request.headers.cookie ?? "",
+      authorization: request.headers.authorization ?? "",
+    },
+  }).then(async (got) => {
+    const { rewards: _open, ...rest } = (await got.json()) as {
+      rewards?: boolean;
+    };
+    answer(got.status, rest);
+  }, next);
 };
 
 /** Two classes of a school, their teacher the fixture's starter (who is on
@@ -145,7 +168,7 @@ async function classrooms(
     "Bob",
     "Caleb",
     "Jim",
-    "Maximiliana",
+    "Maximiliana Alexandrina Wilhelmina Bartholomew-Featherstonehaugh Montgomery",
     "Theo",
   ]);
   await fixture.pool.query(
@@ -153,6 +176,9 @@ async function classrooms(
      ON CONFLICT (class_id) DO UPDATE SET enabled=true`,
     [rewarded],
   );
+  // The server itself: beside the page's, one port on.
+  const web = new URL(fixture.origin);
+  api = `http://127.0.0.1:${Number(web.port) + 1}`;
   plain = await classOf("Grade 7 Math", ["Bob", "Jim"]);
   return { classroom: at(rewarded), plainClassroom: at(plain) };
 }

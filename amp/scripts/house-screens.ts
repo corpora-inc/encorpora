@@ -186,7 +186,8 @@ export function houseScreens({
     screen("starter", {
       name: "class-settings",
       path: classroom,
-      ready: "[data-setting=left-off] [role=group]",
+      ready:
+        'main:has([aria-label="Students left off standings"]) [role=group][aria-label="Left off rewards"]',
       overlays: [
         {
           name: "a game's settings",
@@ -199,7 +200,8 @@ export function houseScreens({
     screen("starter", {
       name: "class-settings-plain",
       path: plainClassroom,
-      ready: '[role=group][aria-label="Students left off standings"]',
+      ready:
+        'main:not(:has([data-rewards-section])) [role=group][aria-label="Students left off standings"]',
     }),
     // The arcade, signed in, before the visit to the market opens: the
     // shelf under the market's way in, and AMP's screen round a game with

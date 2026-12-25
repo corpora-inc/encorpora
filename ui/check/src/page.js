@@ -601,52 +601,87 @@
 
   // --- lines ----------------------------------------------------------------
 
-  const clear = (colour) => colour === "transparent" || /,\s*0\)$|\/\s*0\)$/.test(colour);
+  /** Drawn as nothing: `transparent`, or an alpha of 0 (the fourth part of `rgba()`, or what follows a slash). */
+  const clear = (colour) => colour === "transparent" || /^rgba\((?:[^,]+,){3}\s*0(?:\.0+)?\)$/.test(colour) || /\/\s*0(?:\.0+)?%?\s*\)$/.test(colour);
 
-  /** The dividing lines an element draws across itself, each `{ y, from, to }`: a border above or below with none at its sides (one with
-   *  sides is a box), or a hard inset shadow used as one. */
-  function linesOf(el) {
-    const s = style(el);
-    const wide = (side) => (s[`border${side}Style`] === "none" || clear(s[`border${side}Color`]) ? 0 : Number.parseFloat(s[`border${side}Width`]) || 0);
-    const r = el.getBoundingClientRect();
-    const out = [];
-    if (!wide("Left") && !wide("Right")) {
-      const above = wide("Top");
-      const below = wide("Bottom");
-      if (above) out.push({ from: r.top, to: r.top + above });
-      if (below) out.push({ from: r.bottom - below, to: r.bottom });
+  /** Whether any of a line or a control is left to see: a box round it that cuts (a row folded away) may leave none. */
+  function leftToSee(el, r) {
+    if (unseen(el)) return false;
+    for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) {
+      if (unseen(at)) return false;
+      if (!/hidden|clip/.test(style(at).overflowY)) continue;
+      const c = at.getBoundingClientRect();
+      if (r.top >= c.bottom - 0.5 || r.bottom <= c.top + 0.5) return false;
     }
-    for (const shadow of s.boxShadow === "none" ? [] : s.boxShadow.split(/,(?![^(]*\))/)) {
-      const m = /^\s*(\S+\([^)]*\)|#?\w+)\s+0px\s+(-?[\d.]+)px\s+0px\s+0px\s+inset\s*$/.exec(shadow);
-      const by = m && !clear(m[1]) ? Number.parseFloat(m[2]) : 0;
-      if (by > 0) out.push({ from: r.top, to: r.top + by });
-      if (by < 0) out.push({ from: r.bottom + by, to: r.bottom });
-    }
-    return out.map((line) => ({ ...line, left: r.left, right: r.right, el }));
+    return true;
   }
 
-  /** Controls drawn as boxes that rest on a dividing line, or all but do. A line wider than the control by `more` divides rows; one as
-   *  wide as it is its own underline. A control that lies across a line on purpose (on both sides of it) is not resting on it. */
-  function onLines(room, excuses, modal) {
-    const more = 24;
-    const inside = scope(modal);
-    const lines = [...inside.querySelectorAll("*")].filter(shown).flatMap(linesOf);
+  /** The dividing lines an element draws across itself, each from a `top` to a `bottom`: a border above or below with none at its sides
+   *  (one with sides is a box), or a hard inset shadow used as one, which is drawn inside the border. */
+  function linesOf(el) {
+    const s = style(el);
+    const size = (side) => Number.parseFloat(s[`border${side}Width`]) || 0;
+    const drawn = (side) => (s[`border${side}Style`] === "none" || clear(s[`border${side}Color`]) ? 0 : size(side));
+    const shadowed = s.boxShadow !== "none" && s.boxShadow.includes("inset");
+    if (!drawn("Top") && !drawn("Bottom") && !shadowed) return [];
+    const r = el.getBoundingClientRect();
     const out = [];
-    for (const el of controls(inside)) {
-      if (excused(el, excuses)) continue;
+    if (!drawn("Left") && !drawn("Right")) {
+      if (drawn("Top")) out.push({ top: r.top, bottom: r.top + drawn("Top") });
+      if (drawn("Bottom")) out.push({ top: r.bottom - drawn("Bottom"), bottom: r.bottom });
+    }
+    for (const shadow of shadowed ? s.boxShadow.split(/,(?![^(]*\))/) : []) {
+      const m = /^\s*(\S+?\([^)]*\)|#?\w+)\s+0px\s+(-?[\d.]+)px\s+0px\s+0px\s+inset\s*$/.exec(shadow);
+      const by = m && !clear(m[1]) ? Number.parseFloat(m[2]) : 0;
+      if (by > 0) out.push({ top: r.top + size("Top"), bottom: r.top + size("Top") + by });
+      if (by < 0) out.push({ top: r.bottom - size("Bottom") + by, bottom: r.bottom - size("Bottom") });
+    }
+    return out.map((line) => ({ ...line, left: r.left, right: r.right, el })).filter((line) => leftToSee(el, line));
+  }
+
+  /** What an element moves with when something scrolls, a box that could scroll and has nothing to being no such thing. */
+  function movesWith(el) {
+    let at = frame(el);
+    while (at !== document.documentElement && !/fixed|sticky/.test(style(at).position) && at.scrollHeight <= at.clientHeight + 1 && at.parentElement) at = frame(at.parentElement);
+    return at;
+  }
+
+  /** Controls drawn as boxes that rest on a dividing line, or stand under `room` px from it. A line hardly wider than the control is its
+   *  own underline, and one it lies across (on both sides of it) is not rested on. A control that is off is drawn all the same. */
+  function onLines(room, excuses, modal) {
+    const own = 8;
+    const inside = scope(modal);
+    const lines = [...inside.querySelectorAll("*")]
+      .filter(shown)
+      .flatMap(linesOf)
+      .sort((a, b) => a.top - b.top);
+    const out = [];
+    for (const el of all(CONTROLS, inside)) {
+      if (!shown(el) || el.closest("[inert], [aria-hidden=true]") || excused(el, excuses)) continue;
       const s = style(el);
       const edge = (side) => Number.parseFloat(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== "none" && !clear(s[`border${side}Color`]);
       if (!(edge("Top") && edge("Bottom") && edge("Left") && edge("Right")) && clear(s.backgroundColor)) continue;
       const r = el.getBoundingClientRect();
-      for (const line of lines) {
-        if (el === line.el || el.contains(line.el)) continue;
-        if (line.right - line.left < r.width + more || line.left > r.left + 1 || line.right < r.right - 1) continue;
-        const under = line.from - r.bottom;
-        const over = r.top - line.to;
-        const gap = under > -2 && under < room ? under : over > -2 && over < room ? over : null;
+      if (r.width <= 2 || r.height <= 2 || !leftToSee(el, r)) continue;
+      // The lines are in order down the page: the first that could be near is looked up, not walked to.
+      let low = 0;
+      let high = lines.length;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if (lines[mid].top < r.top - room - 16) low = mid + 1;
+        else high = mid;
+      }
+      for (let i = low; i < lines.length && lines[i].top < r.bottom + room; i++) {
+        const line = lines[i];
+        if (line.right - line.left < r.width + own || line.left > r.left + 1 || line.right < r.right - 1) continue;
+        // Below: it begins at the control's foot, or reaches past it. Above: the same, the other way up.
+        const below = line.bottom >= r.bottom - 0.5 && line.top > r.top + r.height / 2;
+        const above = line.top <= r.top + 0.5 && line.bottom < r.top + r.height / 2;
+        const gap = below ? line.top - r.bottom : above ? r.top - line.bottom : null;
+        if (gap === null || gap >= room || el.contains(line.el)) continue;
         // What scrolls passes under what is held: that is no layout of the two.
-        if (gap === null || frame(el) !== frame(line.el)) continue;
-        out.push({ what: describe(el), fault: `${gap < 0.5 ? "rests on" : `stands ${Math.round(gap)} px from`} the line ${gap === under ? "below" : "above"} it, drawn by ${describe(line.el)}` });
+        if (movesWith(el) !== movesWith(line.el)) continue;
+        out.push({ what: describe(el), fault: `${gap < 0.5 ? "rests on" : `stands ${Math.round(gap)} px from`} the line ${below ? "below" : "above"} it, drawn by ${describe(line.el)}` });
         break;
       }
     }

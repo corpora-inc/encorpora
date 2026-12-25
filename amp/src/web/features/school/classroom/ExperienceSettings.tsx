@@ -444,7 +444,7 @@ export function ExperienceSettings({
           );
         })}
       </div>
-      <div className={styles.rows}>
+      <div className={styles.rows} data-rows-end="">
         {row("levels")}
         {row("standings")}
         {row("measure")}
