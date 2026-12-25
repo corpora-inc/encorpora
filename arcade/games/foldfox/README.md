@@ -68,17 +68,19 @@ in the sky. Small detail thins out when the quality governor steps down.
 - **Missions**, three at a time, each sized to the child's own typical run. One
   held long comes down to the child; any can be swapped for another, free.
   Every three finished raise the rank; the rank multiplies the score.
-- **The wardrobe**: eight animals (by rank), twenty papers (two by stars, twelve
-  by runs run, five as surprises), eight trails (by sheets folded), nine pals (by pal pieces, never
+- **The wardrobe**: eight animals (by rank), twenty-four papers (two by stars, twelve
+  by runs run, nine as surprises), eight trails (by sheets folded), nine pals (by pal pieces, never
   sold). Each animal has its own body and way of going: the frog hops, the
   penguin waddles and slides on its belly, the bear is broad, the bunny's ears
   stream out in a jump. Every piece is earned by play and kept for good. Where
   the host has a wallet, points open an animal, paper or trail sooner, but for the
-  last five papers.
-- **Surprises.** Five papers have no goal on the shelf, only a gift. When five
+  last nine papers.
+- **Surprises.** Nine papers have no goal on the shelf, only a gift. When five
   runs in a row have brought nothing new, no prize, no land, no shape, the fifth
-  brings the first of them; the others take 25 or 30. Every run with a move in
-  it counts, however short (`QUIET` in `src/wardrobe.ts`).
+  brings the first of them; the others take from 10 to 40. A child whose runs are
+  long has few of them in a visit, so minutes count as well, whichever is sooner:
+  three for the first, up to thirty. Every run with a move in it counts, however
+  short (`QUIET`, `QUIET_SECONDS` in `src/wardrobe.ts`).
 - **Prizes are seen.** Each is a picture on the run's card, and one that can be
   worn is a button: on, or off again. When time ends the run they are on the end
   card. A run's card shows four, or three on the narrowest phones, the rank among
@@ -153,10 +155,10 @@ sessions brings something, for each of the five. The middling child
 |---|---|---|---|---|---|---|---|
 | 1 | 5 | 2 | 1 | 2 | 1 | 1 | 11 |
 | 5 | 5 | 3 | 3 | 5 | 2 | 3 | 9 |
-| 10 | 6 | 3 | 4 | 10 | 3 | 4 | 9 |
-| 20 | 7 | 3 | 5 | 11 | 4 | 5 | 5 |
-| 50 | 8 | 3 | 6 | 17 | 7 | 8 | 14 |
-| 100 | 8 | 3 | 7 | 19 | 8 | 8 | 4 |
+| 10 | 6 | 3 | 4 | 11 | 3 | 4 | 10 |
+| 20 | 7 | 3 | 5 | 13 | 4 | 5 | 6 |
+| 50 | 8 | 3 | 6 | 20 | 7 | 8 | 15 |
+| 100 | 8 | 3 | 7 | 23 | 8 | 8 | 5 |
 
 When the game plays itself for a watcher (the check's `pilot`, `sound` and
 `soak`) it is the middling child. In its first two runs it tires after 25

@@ -172,7 +172,7 @@ for (const config of CONFIGS) {
     seam.save.pals = 500
     for (let i = 0; i < 60; i++) {
       // The surprises come one by one, each when nothing else is new.
-      seam.save.quiet = 30
+      seam.save.quiet = 40
       seam.told(ran(seam, 100, 0).result.prizes)
     }
     for (const item of all()) {
@@ -828,6 +828,17 @@ test("a surprise comes when five runs have brought nothing new, however short, a
   for (let i = 0; i < 20; i++) assert.deepEqual(quiet(false), [])
   assert.deepEqual(quiet(), ["papers:picnic"], "on the card of the fifth")
   // The next takes longer.
-  for (let i = 0; i < 24; i++) assert.deepEqual(quiet(), [], `${i}`)
+  for (let i = 0; i < 9; i++) assert.deepEqual(quiet(), [], `${i}`)
   assert.deepEqual(quiet(), ["papers:waves"])
+  // Long runs count by their time: a few of them are as long a wait.
+  assert.equal(seam.save.still, 0)
+  seam.save.still = 599
+  assert.deepEqual(quiet(), ["papers:aurora"])
+  assert.deepEqual([seam.save.quiet, seam.save.still], [0, 0])
+})
+
+test("an animal from a newer game does not change the paper on the runner", async () => {
+  const { seam } = await ready({ wallet: false, problems: false })
+  Object.assign(seam.save, { chose: 0, tell: [], got: ["papers:sky", "animals:from-tomorrow"] })
+  assert.equal(seam.look().paper, "sky")
 })

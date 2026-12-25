@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { emptySave, fitSave, learn, learnedMoves, MAX_HEADS, mergeSaves, readSave } from "./save.ts"
+import { emptySave, fitSave, joinSaves, learn, learnedMoves, MAX_HEADS, mergeSaves, readSave } from "./save.ts"
 import { ALL_PIECES, keyOf, SKUS } from "./wardrobe.ts"
 
 test("nothing, or nonsense, reads as a new save", () => {
@@ -131,4 +131,28 @@ test("a full save stays small", () => {
   s.got = ALL_PIECES.map(keyOf)
   s.own = [...SKUS]
   assert.ok(JSON.stringify(fitSave(s)).length < 4000)
+})
+
+test("a prize a newer game gave is kept by a page that does not know it, and is not shown there", () => {
+  const s = readSave({ ...emptySave(), runs: 40, got: ["papers:sky", "papers:from-tomorrow", "nonsense", 7, "papers:<b>"], tell: ["papers:from-tomorrow"] })
+  assert.deepEqual(s.got, ["papers:sky", "papers:from-tomorrow"])
+  assert.deepEqual(s.tell, [])
+  assert.ok(fitSave(s).got.includes("papers:from-tomorrow"), "stored again whole")
+})
+
+test("however many strange names a save holds, a prize this page knows is never pushed out", () => {
+  const strange = Array.from({ length: 300 }, (_, i) => `papers:strange-${i}`)
+  const s = readSave({ ...emptySave(), got: [...strange, "papers:picnic"] })
+  assert.ok(s.got.includes("papers:picnic") && s.got.length <= 61, `${s.got.length}`)
+})
+
+test("two devices that each met something new and waited since keep the longer wait", () => {
+  const base = { ...emptySave(), quiet: 4, still: 160, got: ["papers:sky"] }
+  const mine = { ...base, got: ["papers:sky", "papers:picnic"], quiet: 2, still: 100 }
+  const theirs = { ...base, got: ["papers:sky", "papers:picnic"], quiet: 3, still: 120 }
+  const both = joinSaves(base, mine, theirs)
+  assert.deepEqual([both.quiet, both.still], [3, 120])
+  // With nothing new on either, the waits add up.
+  const more = joinSaves(base, { ...base, quiet: 5, still: 200 }, { ...base, quiet: 6, still: 230 })
+  assert.deepEqual([more.quiet, more.still], [7, 270])
 })
