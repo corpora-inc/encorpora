@@ -5,6 +5,7 @@
 // against a fake Arcade; the rules in core/; the picture in stage.ts. This
 // file joins them.
 
+import { SETTLE_MS } from "../../../../parts/input/index.ts"
 import { markOffer } from "../../../../parts/offer/index.ts"
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { type Earn, findItem, type Item, longWord, nearness, type Worn } from "../catalog.ts"
@@ -1432,8 +1433,11 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
 
   // ─── The card after a puzzle ───────────────────────────────────────────────
 
+  /** When the card came: its egg opens nothing until the card has been there to see, for a tap then was meant for the board. */
+  let cardAt = Number.NEGATIVE_INFINITY
   function showResult(again: boolean): void {
     if (!won) return
+    if (!again) cardAt = performance.now()
     if (!again && won.named.length === 0) won.named = nameTwo()
     const { result, kind, date, answer, up } = won
     hud.hidden = true
@@ -1523,6 +1527,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   let hatched = false
   let momentThen: (() => void) | null = null
   async function hatch(): Promise<void> {
+    if (performance.now() - cardAt < SETTLE_MS) return
     sound.score.setMood("problem")
     const answer = await seam.hatch()
     if (arcade.over || !won) return

@@ -77,6 +77,7 @@ type Frame = {
   addStyleTag(options: { content: string }): Promise<unknown>
 }
 type Page = {
+  evaluate<T>(expression: string): Promise<T>
   goto(url: string): Promise<unknown>
   frames(): Frame[]
   mainFrame(): Frame
@@ -637,6 +638,12 @@ async function main(): Promise<void> {
     await test$("fill(0)")
     await see(".card .offer")
     await host$('set({ next: "correct" })')
+    // A press as the card comes, before it can be seen, opens no problem; one after does.
+    const problemsAsked = () => page.evaluate<number>("devhost.log().filter((x) => /problem.ask/.test(JSON.stringify(x.data))).length")
+    const askedBefore = await problemsAsked()
+    await click(".card .offer")
+    await page.waitForTimeout(700)
+    if ((await problemsAsked()) !== askedBefore) failures.push("won: a press on a card not yet seen opened a problem")
     await click(".card .offer")
     await see(".moment-card")
     await see(".card.won .chip-wear")
@@ -750,6 +757,7 @@ async function main(): Promise<void> {
     }
     await see(".card .offer")
     await host$('set({ next: "incorrect" })')
+    await page.waitForTimeout(700)
     await click(".card .offer")
     await see(".moment-card")
     await host$("pause()")

@@ -742,7 +742,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: "card revive-card" },
         h("div", { class: "revive-top" }, portrait("oops", 84), h("div", { class: "revive-score", text: `${format(wayShown([], world.distance).metres)} m` })),
-        h("button", { class: "secondary done", on: () => finish("crash"), label: "Finish the run" }, h("span", { class: "flag-icon" }), h("span", { text: "Finish" })),
+        // Once a problem is asked for, the run waits for its answer: this does nothing until then.
+        h("button", { class: "secondary done", on: () => screen === "revive" && finish("crash"), label: "Finish the run" }, h("span", { class: "flag-icon" }), h("span", { text: "Finish" })),
         markOffer(
           h(
             "button",
