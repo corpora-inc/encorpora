@@ -27,6 +27,19 @@ checksum mismatch are final. Redirects are refused before following them. Bytes 
 Each failed attempt logs one line of at most 200 characters with the status code
 or error type only, never the response's reason phrase or body.
 
+When the CA asset's address, on `raw.githubusercontent.com`, has used all its
+attempts on those failures, the same file at the same commit is requested from
+GitHub's API (`api.github.com`, raw contents), with up to three attempts 5 and 15
+seconds apart inside 30 seconds. The address is a constant in the code. The same
+SHA-256 decides: a mismatch from either address is final and never leads to the
+other, as is every failure listed above. No redirect is followed from either.
+`github.com/.../raw` and `raw.github.com` only redirect to the first host, and the
+API allows 60 anonymous requests an hour per address, so the request carries the
+job's own `GITHUB_TOKEN` when the step provides it. It needs no permission beyond
+reading a public repository, goes in one header to `api.github.com` only, and is
+never logged, written to a file or passed to a command. The Windows sibling
+assets have no second address.
+
 On Ubuntu hosts, the helper checks the root-owned distribution CA source tree.
 It removes group/other write permission from `/usr/share` itself and that bounded
 CA subtree before reading sources, preserving certificate bytes, other mode bits

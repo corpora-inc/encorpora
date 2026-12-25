@@ -27,6 +27,11 @@ import urllib.request
 CA_URL = ('https://raw.githubusercontent.com/corpora-inc/encorpora/'
           '33231bb934b125f4386b7ab00a112259e5eb29f6/'
           'corpan/infra/terraform/tls-trust/ca-certificates.pem')
+# The same file at the same commit from GitHub's API. Used only when CA_URL is
+# unavailable, and held to the same CA_SHA256.
+CA_SECOND_URL = ('https://api.github.com/repos/corpora-inc/encorpora/contents/'
+                 'corpan/infra/terraform/tls-trust/ca-certificates.pem'
+                 '?ref=33231bb934b125f4386b7ab00a112259e5eb29f6')
 CA_SHA256 = '796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe'
 WINDOWS_ASSETS = {'windows_trust_inventory.py': ('82afa68fa562894d041de9b92e94ae7152838ca85f1fa6ab291b37b899d7cc51', 20000), 'windows_trust_repair.py': ('fb286be0facd0c752bf9910cdcd2ef739e022dc6e7fa4cd6b1e152ca635ed8c5', 40000), 'windows-trust-public-certificates.json': ('38b76c3e74dc30c2feb31bcd81f194b8cc03d49f2e25a06b8769b34c9d37bb8e', 40000)}
 BLOCKED = {
@@ -51,6 +56,8 @@ CONTROL_PULL_TIMEOUT = 30
 # every job's limit above two full retries.
 DOWNLOAD_BACKOFF_SECONDS = (5, 15, 30, 60, 60)
 DOWNLOAD_RETRY_WINDOW = 190
+SECOND_BACKOFF_SECONDS = (5, 15)
+SECOND_RETRY_WINDOW = 30
 # Go's form for a request that failed before any HTTP response: Get "url": cause
 TRANSPORT_FAILURE = re.compile(r'\b(?:get|head) "https://[^"]+": ')
 # Positive evidence that a registry answered over HTTP (lowercased daemon
@@ -109,30 +116,61 @@ def requested_wait(error):
     return min(int(value), max(DOWNLOAD_BACKOFF_SECONDS)) if re.fullmatch('[0-9]{1,9}', value) else 0
 
 
-def download(opener, url, limit, redirect_message):
-    """Read at most limit bytes from one pinned address.
+def fetch(opener, request, limit, redirect_message, waits, window):
+    """Read at most limit bytes from one address; None once its tries run out.
 
-    The caller verifies the returned bytes. Only a failure that delivered none
-    is retried, so a checksum mismatch is always final.
+    Only a transient failure is retried or leads to None. Every other failure
+    raises, so it can reach neither another try nor another address.
     """
     started = time.monotonic()
-    for attempt, delay in enumerate((*DOWNLOAD_BACKOFF_SECONDS, None), 1):
+    for attempt, delay in enumerate((*waits, None), 1):
         try:
-            with opener.open(url, timeout=30) as response:
-                require(response.url == url, redirect_message)
+            with opener.open(request, timeout=30) as response:
+                require(response.url == request.full_url, redirect_message)
                 return response.read(limit)
-        except (OSError, http.client.HTTPException) as error:
+        except (OSError, ValueError, http.client.HTTPException) as error:
             # Name the failure by status or type. The reason phrase and body are
-            # remote text and stay out of the log.
+            # remote text, and a header error can quote the token.
             cause = error.reason if type(error) is urllib.error.URLError else error
             name = f'HTTP {error.code}' if isinstance(error, urllib.error.HTTPError) else type(cause).__name__
-            print(log_line(f'CI trust download attempt {attempt} failed: {name}'), file=sys.stderr, flush=True)
-            pause = None if delay is None else max(delay, requested_wait(error)) + random.random()
-            if (pause is None or not transient_download_failure(error) or
-                    time.monotonic() - started + pause > DOWNLOAD_RETRY_WINDOW):
-                # Unchained: http.client exceptions can quote remote text in a traceback.
+            print(log_line(f'CI trust download attempt {attempt} failed: {name} ({request.host})'),
+                  file=sys.stderr, flush=True)
+            if not transient_download_failure(error):
+                # Unchained: these exceptions can quote remote text in a traceback.
                 raise RuntimeError(f'CI trust download failed: {name}') from None
+            pause = None if delay is None else max(delay, requested_wait(error)) + random.random()
+        if pause is None or time.monotonic() - started + pause > window:
+            return None
         time.sleep(pause)
+
+
+def api_request(url):
+    """A raw-contents request, with the job's token to escape the anonymous limit.
+
+    The token travels only in this header, to api.github.com. Redirects are
+    refused, and the header is one urllib never copies to a redirected request.
+    """
+    require(url.startswith('https://api.github.com/'), 'unexpected API address')
+    request = urllib.request.Request(url, headers={'Accept': 'application/vnd.github.raw+json'})
+    token = os.environ.get('GITHUB_TOKEN', '')
+    if re.fullmatch(r'[A-Za-z0-9_.-]+', token):
+        request.add_unredirected_header('Authorization', 'Bearer ' + token)
+    return request
+
+
+def download(opener, url, limit, redirect_message, second_url=None):
+    """Bytes from the pinned address, or from the second when it is unavailable.
+
+    The caller verifies whatever arrives against one digest. Bytes from either
+    address end the download, so a mismatch is always final.
+    """
+    data = fetch(opener, urllib.request.Request(url), limit, redirect_message,
+                 DOWNLOAD_BACKOFF_SECONDS, DOWNLOAD_RETRY_WINDOW)
+    if data is None and second_url:
+        data = fetch(opener, api_request(second_url), limit, redirect_message,
+                     SECOND_BACKOFF_SECONDS, SECOND_RETRY_WINDOW)
+    require(data is not None, 'CI trust download failed: no address answered')
+    return data
 
 
 def fingerprints(data):
@@ -454,7 +492,7 @@ def bootstrap(clients_only=False, source_commit=None):
     root.mkdir(mode=0o700)  # Existing/symlinked state is refused before download or activation.
     root.chmod(0o700)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), RejectRedirect())
-    data = download(opener, CA_URL, 300001, 'unexpected CA redirect')
+    data = download(opener, CA_URL, 300001, 'unexpected CA redirect', CA_SECOND_URL)
     verify_ca(data)  # No bundle activation or environment output before the digest check.
     bundle, empty = root / 'ca-certificates.pem', root / 'empty'
     bundle.write_bytes(data)

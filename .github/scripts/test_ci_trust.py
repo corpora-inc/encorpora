@@ -430,24 +430,28 @@ class DownloadRetryTests(unittest.TestCase):
     """Drive the whole bootstrap, so verification and activation are exercised."""
     setUp = BootstrapTests.setUp
 
-    def invoke(self, *outcomes, elapsed=0):
+    def invoke(self, *outcomes, elapsed=0, token=None):
         """Each outcome is an exception to raise or the bytes to serve."""
         self.requests, self.sleeps, clock = [], [], [0.0]
         remaining = list(outcomes)
-        def open_(url, timeout):
+        def open_(request, timeout):
+            url = request.full_url
             self.requests.append((url, timeout))
+            self.sent.append(request)
             clock[0] += elapsed
             outcome = remaining.pop(0)
             if isinstance(outcome, BaseException):
                 raise outcome
             response = outcome if hasattr(outcome, 'read') else io.BytesIO(outcome)
-            response.url = getattr(response, 'url', trust.CA_URL)
+            response.url = getattr(response, 'url', url)
             return response
+        self.sent = []
         def sleep(seconds):
             self.sleeps.append(seconds)
             clock[0] += seconds
         self.log = io.StringIO()
-        with patch.dict(os.environ, self.environment, clear=True), \
+        environment = {**self.environment, **({} if token is None else {'GITHUB_TOKEN': token})}
+        with patch.dict(os.environ, environment, clear=True), \
              patch.object(trust.sys, 'platform', 'darwin'), \
              patch.object(trust.time, 'sleep', sleep), \
              patch.object(trust.time, 'monotonic', lambda: clock[0]), \
@@ -467,17 +471,65 @@ class DownloadRetryTests(unittest.TestCase):
         result = self.invoke(http_error(503), CA)
         self.assertEqual(Path(result['selected_bundle']).read_bytes(), CA)
         self.assertEqual(self.requests, [(trust.CA_URL, 30)] * 2)
-        self.assertEqual(self.log.getvalue(), 'CI trust download attempt 1 failed: HTTP 503\n')
+        self.assertEqual(self.log.getvalue(), 'CI trust download attempt 1 failed: HTTP 503 (raw.githubusercontent.com)\n')
 
-    def test_six_503s_over_three_minutes_fail(self):
-        with self.assertRaisesRegex(RuntimeError, 'download failed: HTTP 503'):
-            self.invoke(*[http_error(503) for _ in range(6)], CA)
-        self.assertEqual(len(self.requests), 6)
-        self.assertEqual(len(self.sleeps), 5)
-        self.assertTrue(120 <= sum(self.sleeps) <= 180)
-        for slept, delay in zip(self.sleeps, (5, 15, 30, 60, 60)):
+    def test_both_addresses_unavailable_fail_within_their_bounds(self):
+        with self.assertRaisesRegex(RuntimeError, 'no address answered'):
+            self.invoke(*[http_error(503) for _ in range(9)], CA)
+        self.assertEqual([url for url, _ in self.requests], [trust.CA_URL] * 6 + [trust.CA_SECOND_URL] * 3)
+        self.assertEqual(len(self.sleeps), 7)
+        self.assertTrue(120 <= sum(self.sleeps[:5]) <= 180)
+        for slept, delay in zip(self.sleeps, (5, 15, 30, 60, 60, 5, 15)):
             self.assertTrue(delay <= slept < delay + 1)
         self.assert_nothing_activated()
+
+    def test_second_address_serves_the_same_verified_bytes(self):
+        result = self.invoke(*[http_error(503) for _ in range(6)], CA)
+        self.assertEqual(Path(result['selected_bundle']).read_bytes(), CA)
+        self.assertEqual(self.requests[-1], (trust.CA_SECOND_URL, 30))
+        self.assertIn('attempt 6 failed: HTTP 503 (raw.githubusercontent.com)', self.log.getvalue())
+
+    def test_second_address_names_the_same_file_and_commit(self):
+        first = re.fullmatch(r'https://raw\.githubusercontent\.com/([^/]+/[^/]+)/([0-9a-f]{40})/(.+)', trust.CA_URL)
+        second = re.fullmatch(r'https://api\.github\.com/repos/([^/]+/[^/]+)/contents/(.+)\?ref=([0-9a-f]{40})',
+                              trust.CA_SECOND_URL)
+        self.assertEqual(first.group(1, 2, 3), second.group(1, 3, 2))
+
+    def test_wrong_bytes_from_the_second_address_are_final(self):
+        with self.assertRaisesRegex(RuntimeError, 'checksum'):
+            self.invoke(*[http_error(503) for _ in range(6)], CA + b' ', CA)
+        self.assertEqual(len(self.requests), 7)
+        self.assert_nothing_activated()
+
+    def test_final_failures_never_reach_or_leave_the_second_address(self):
+        redirected = io.BytesIO(CA)
+        redirected.url = 'https://example.invalid/'
+        for failure in (http_error(404), http_error(403), http_error(429), ssl.SSLCertVerificationError(1, 'x'), redirected):
+            for before in (0, 6):
+                with self.subTest(failure=repr(failure), before=before):
+                    self.reset()
+                    with self.assertRaises(RuntimeError):
+                        self.invoke(*[http_error(503) for _ in range(before)], failure, CA)
+                    self.assertEqual(len(self.requests), before + 1)
+                    self.assert_nothing_activated()
+
+    def test_token_goes_only_to_the_api_header_and_never_to_output(self):
+        token = 'ghs_' + 'a1' * 18
+        result = self.invoke(*[http_error(503) for _ in range(7)], CA, token=token)
+        for request in self.sent:
+            self.assertNotIn(token, request.full_url + repr(request.headers))
+            expected = 'Bearer ' + token if request.host == 'api.github.com' else None
+            self.assertEqual(request.unredirected_hdrs.get('Authorization'), expected)
+        self.assertEqual({request.host for request in self.sent}, {'raw.githubusercontent.com', 'api.github.com'})
+        written = b''.join(path.read_bytes() for path in self.root.rglob('*') if path.is_file())
+        self.assertNotIn(token, self.log.getvalue() + json.dumps(result) + written.decode('latin-1'))
+
+    def test_malformed_or_missing_token_is_not_sent(self):
+        for token in (None, '', 'a b', 'x\r\nHost: example.invalid'):
+            with self.subTest(token=token):
+                self.reset()
+                self.invoke(*[http_error(503) for _ in range(6)], CA, token=token)
+                self.assertFalse(self.sent[-1].has_header('Authorization'))
 
     def test_success_on_the_sixth_attempt_passes(self):
         self.invoke(*[http_error(503) for _ in range(5)], CA)
@@ -496,9 +548,9 @@ class DownloadRetryTests(unittest.TestCase):
         self.assertEqual(self.sleeps, [])
 
     def test_retry_after_cannot_extend_the_window(self):
-        with self.assertRaisesRegex(RuntimeError, 'HTTP 503'):
-            self.invoke(*[http_error(503, retry_after='60') for _ in range(6)])
-        self.assertEqual(len(self.requests), 4)
+        with self.assertRaisesRegex(RuntimeError, 'no address answered'):
+            self.invoke(*[http_error(503, retry_after='60') for _ in range(9)])
+        self.assertEqual([url for url, _ in self.requests], [trust.CA_URL] * 4 + [trust.CA_SECOND_URL])
         self.assertLessEqual(sum(self.sleeps), trust.DOWNLOAD_RETRY_WINDOW)
 
     def test_timeouts_and_dropped_connections_are_retried(self):
@@ -607,19 +659,19 @@ class DownloadRetryTests(unittest.TestCase):
         self.assert_nothing_activated()
 
     def test_slow_timeouts_stop_at_the_retry_window(self):
-        with self.assertRaisesRegex(RuntimeError, 'TimeoutError'):
-            self.invoke(*[TimeoutError() for _ in range(6)], elapsed=30)
-        self.assertEqual(len(self.requests), 4)
+        with self.assertRaisesRegex(RuntimeError, 'no address answered'):
+            self.invoke(*[TimeoutError() for _ in range(9)], elapsed=30)
+        self.assertEqual([url for url, _ in self.requests], [trust.CA_URL] * 4 + [trust.CA_SECOND_URL])
 
     def test_log_never_carries_remote_text(self):
         hostile = 'x\n::error::y\r##[command]z' + 'a' * 400
         with self.assertRaises(RuntimeError) as caught:
             self.invoke(http_error(404, hostile))
         self.assertEqual(str(caught.exception), 'CI trust download failed: HTTP 404')
-        self.assertEqual(self.log.getvalue(), 'CI trust download attempt 1 failed: HTTP 404\n')
+        self.assertEqual(self.log.getvalue(), 'CI trust download attempt 1 failed: HTTP 404 (raw.githubusercontent.com)\n')
         self.reset()
         self.invoke(ConnectionResetError(hostile), CA)
-        self.assertEqual(self.log.getvalue(), 'CI trust download attempt 1 failed: ConnectionResetError\n')
+        self.assertEqual(self.log.getvalue(), 'CI trust download attempt 1 failed: ConnectionResetError (raw.githubusercontent.com)\n')
 
 
 class DistributionPermissionsTests(unittest.TestCase):
@@ -713,7 +765,8 @@ class WindowsAssetLoaderTests(unittest.TestCase):
     def invoke(self, fault=None, replace_file=False, failures=()):
         events, failures = [], list(failures)
         self.events = events
-        def download(url, **kwargs):
+        def download(request, **kwargs):
+            url = request.full_url
             self.assertIn('/' + self.commit + '/.github/scripts/', url)
             name = url.rsplit('/', 1)[-1]
             if failures:
