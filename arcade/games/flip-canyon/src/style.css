@@ -1131,6 +1131,9 @@ button:focus-visible {
 }
 /* On the narrowest frames Again is its icon alone, like Levels beside it. */
 @media (max-width: 360px) {
+  .result-card {
+    padding: 10px 14px 12px;
+  }
   .result-actions .again {
     padding: 0;
     width: 52px;
@@ -1646,15 +1649,15 @@ button:focus-visible {
     max-width: 780px;
   }
   .screen.map .card canvas {
-    height: 50px;
+    height: 44px;
   }
   .shelf.cars {
-    --cell: 118px;
-    grid-template-columns: repeat(3, var(--cell));
+    grid-template-columns: repeat(3, minmax(66px, 118px));
   }
   .car canvas {
-    width: 90px;
+    width: min(90px, 100%);
     height: 60px;
+    object-fit: contain;
   }
   .garage-hero canvas {
     width: 150px;
