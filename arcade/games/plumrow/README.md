@@ -24,9 +24,10 @@ color.
   The first four are made to be beaten: they miss things, as a person does. To
   a child who keeps losing to it, any animal grows sleepier (`eased`): the first
   four a little after each of three losses, the deeper ones from the third loss
-  to the eighth, looking less far and beginning to miss things, slants most of
-  all. None of them ever misses a plain tower more than it did, so tapping one
-  column over and over wins no more than before. One win, and it
+  to the eighth, looking less far and beginning to miss things. Towers they
+  miss a little more too, just so much that a child who keeps losing wins as
+  often as before the animals were taught to see them (`ease.test.ts`), while
+  tapping one column over and over wins less than it did. One win, and it
   is itself again. Each speaks in its own words (a dozen lines or more for every
   moment that comes often, a line said not said again until the others have
   been, and none that counts to four where it takes five) and its own voice.
@@ -34,7 +35,8 @@ color.
   (no hint, no undo, ladybirds off).
 - **Help**: undo is free. The drop that lost a game can be taken back too, once
   a game, from its card, where it is the big button; the loss goes with it, and
-  it counts as help. Hints are three a game with two drops between them, the dots
+  it counts as help. A row the child can stop or finish now lights up by itself,
+  and the animal's next answer is its gentlest. Hints are three a game with two drops between them, the dots
   under the hand say how many are left. Where there is a row to finish or to stop,
   or a win that can be forced, a hint lights up its fruit and says nothing of the
   place; the same where only one drop will do. Else it points at a good drop
@@ -102,7 +104,8 @@ meanwhile the easiest animal, for one game hardly able to keep its eyes open (`D
 
 Something is kept back for a quiet day. A visit that has finished five things and
 found nothing new opens the next way to play, or once all are open gives a look: in
-any of the first dozen visits, and later in one of four.
+any of the first dozen visits, and later in the third quiet visit running. The
+last six looks are kept for a long career: one of them in the ninth.
 
 "Take it back" is the big button only when the turn it returns to is not already
 lost, looked at eight drops ahead (`backHelps`).

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { ANIMALS } from "../core/animals.ts"
+import { ANIMALS, DROWSY } from "../core/animals.ts"
 import { DROP, moveOf } from "../core/board.ts"
 import { CHILDREN } from "../core/players.ts"
 import { Thinker } from "../core/animals.ts"
@@ -223,6 +223,29 @@ test("the drop that lost comes back once, the child to move, and never in a run"
   assert.equal(lose("run").canTakeBack(), false)
   const won = new Match({ mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 1, moves: [0, 3, 0, 3, 1, 3, 6, 3] })
   assert.equal(won.canTakeBack(), false, "nor is a win")
+})
+
+test("a drop taken back shows what was not seen, spends no hint, and is answered gently, once", () => {
+  const m = new Match({ mode: "game", who: "russetail", twist: "classic", seed: 1, side: 0, moves: [0, 3, 0, 3, 1, 3, 6, 3] })
+  m.takeBack()
+  const lit = m.hinted()
+  assert.ok(lit?.kind === "look" && !lit.mine && lit.cells.length === 3, JSON.stringify(lit))
+  assert.equal(m.hints.used, 0)
+  assert.equal(m.sleepy, DROWSY)
+  // The page closed before the child drops, or before the animal answers: nothing of it is lost.
+  const kept = () => {
+    const { resume } = readSave({ resume: JSON.parse(JSON.stringify(m.resume())) })
+    assert.ok(resume)
+    return new Match(resume)
+  }
+  assert.deepEqual(kept().hinted(), lit)
+  assert.equal(kept().sleepy, DROWSY)
+  m.play(moveOf(3, DROP))
+  assert.equal(kept().sleepy, DROWSY)
+  assert.equal(kept().hinted(), null)
+  until(m)
+  assert.equal(m.sleepy, 0, "and then it is itself again")
+  if (!m.over) assert.equal(kept().sleepy, 0)
 })
 
 test("taking it back is worth the while only when the turn it returns to is not lost already", () => {

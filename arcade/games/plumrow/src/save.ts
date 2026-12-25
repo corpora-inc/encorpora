@@ -29,6 +29,8 @@ export type Resume = {
   revived: boolean
   /** The losing drop was taken back, once. Absent from older saves. */
   taken?: boolean
+  /** Taken back just now: the animal's next answer is its gentlest. */
+  kind?: boolean
   /** Losses in a row the animal had eased for when the game began. Absent from older saves. */
   ease?: number
   /** Hints spent, and drops since the last. Absent when there were none. */
@@ -71,6 +73,8 @@ export type SaveData = {
   early: number
   /** Visits in which something was finished. */
   visits: number
+  /** Visits in a row, this one too, that have brought nothing new. */
+  quiet: number
   seen: number
   ladybirds: boolean
   start: StartChoice
@@ -105,6 +109,7 @@ export const emptySave = (): SaveData => ({
   left: { n: 0, puzzles: [], day: "" },
   early: 0,
   visits: 0,
+  quiet: 0,
   seen: 0,
   ladybirds: true,
   start: "turns",
@@ -145,7 +150,7 @@ function readResume(v: unknown): Resume | null {
   const boards: Boards = r["boards"] === 2 ? 2 : 1
   const p = Position.replay(rulesFor(twist.id, seed, boards), moves)
   if (!p || p.result !== -1) return null
-  return { mode, who: who.id, twist: twist.id, seed, side: r["side"] === 1 ? 1 : 0, moves, helped: r["helped"] === true, revived: r["revived"] === true, ...(r["taken"] === true ? { taken: true } : {}), ...(ease > 0 ? { ease } : {}), ...(used > 0 ? { hints: { used, since: int(hints["since"], 99) } } : {}), ...(r["bare"] === true ? { bare: true } : {}), ...(twist.id === "wide" || twist.id === "mix" ? { boards } : {}) }
+  return { mode, who: who.id, twist: twist.id, seed, side: r["side"] === 1 ? 1 : 0, moves, helped: r["helped"] === true, revived: r["revived"] === true, ...(r["taken"] === true ? { taken: true } : {}), ...(r["taken"] === true && r["kind"] === true ? { kind: true } : {}), ...(ease > 0 ? { ease } : {}), ...(used > 0 ? { hints: { used, since: int(hints["since"], 99) } } : {}), ...(r["bare"] === true ? { bare: true } : {}), ...(twist.id === "wide" || twist.id === "mix" ? { boards } : {}) }
 }
 
 /** Whatever came back from the host, as a save. Anything unreadable is dropped, never thrown on. */
@@ -182,6 +187,7 @@ export function readSave(data: unknown): SaveData {
   const puzzles = left["puzzles"]
   save.left = { n: int(left["n"], 1e6), puzzles: Array.isArray(puzzles) ? puzzles.map((x) => int(x, 1e7)).slice(-LEFT) : [], day: date(left["day"]) }
   save.early = int(d["early"], TWISTS.length)
+  save.quiet = int(d["quiet"], 1e6)
   save.visits = int(d["visits"], 1e6)
   save.seen = int(d["seen"], 2 ** 30)
   save.ladybirds = d["ladybirds"] !== false
@@ -226,6 +232,8 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.seen = mine.seen | theirs.seen
   out.left = mine.left.n >= theirs.left.n ? mine.left : theirs.left
   out.early = Math.max(mine.early, theirs.early)
+  // The same visit on both: something new on either ends the run of quiet ones.
+  out.quiet = mine.visits === theirs.visits ? Math.min(mine.quiet, theirs.quiet) : mine.visits > theirs.visits ? mine.quiet : theirs.quiet
   out.visits = Math.max(mine.visits, theirs.visits)
   out.form = mine.games >= theirs.games ? mine.form : theirs.form
   // Nor is a game finished since: the other save's is taken only if it has not fallen behind.
