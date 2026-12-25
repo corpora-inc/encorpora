@@ -109,13 +109,14 @@ export function judgeTargets(small: readonly Small[], sizes: readonly string[], 
  * What was never asked for was not judged, and is named.
  */
 export function judgeOffers(runs: readonly Pick<Summary, "asked" | "errors">[], declared: readonly string[]): Finding & { partial?: string } {
-  if (declared.length === 0) return { ok: true, detail: "the game asks for no problem", problems: [] }
+  const problems = [...new Set(runs.flatMap((run) => run.errors.filter((error) => error.includes(OFFER_FAULT))))]
+  if (declared.length === 0) return { ok: true, detail: "the game declares no problem", problems }
   const asked = runs.flatMap((run) => run.asked)
   const never = declared.filter((reason) => !asked.includes(reason))
   return {
     ok: true,
     detail: declared.map((reason) => `${reason} asked for ${asked.filter((one) => one === reason).length} times`).join(", "),
-    problems: [...new Set(runs.flatMap((run) => run.errors.filter((error) => error.includes(OFFER_FAULT))))],
+    problems,
     ...(never.length > 0 ? { partial: `offers: ${never.join(" and ")} never asked for in these runs, so not judged here; the game's layout walk presses it` } : {}),
   }
 }

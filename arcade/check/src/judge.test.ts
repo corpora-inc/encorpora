@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { judgePilot, judgeSound, pilotRounds, pilotSeconds } from "./judge.ts"
+import { judgeOffers, judgePilot, judgeSound, pilotRounds, pilotSeconds } from "./judge.ts"
 import type { Summary } from "./play.ts"
 import type { SoundReport } from "./sound.ts"
 
@@ -39,4 +39,12 @@ test("a pilot that scores nothing, or is hardly in play, is not playing", () => 
   assert.match(judgePilot(run([0, 0], 80), 30, 90).problems.join(), /^every round the pilot played ended with 0/)
   assert.match(judgePilot(run([3, 4], 9), 30, 90).problems.join(), /^the pilot was in play for 10% of the time; at least 40%/)
   assert.match(judgePilot(run([3], 80), 30, 90).problems.join(), /^the pilot ended 1 rounds in 90 s; at least 2/)
+})
+
+test("an offer that did not say so fails; a reason never asked for is said, not passed", () => {
+  const fault = 'the game logged an error: a problem was asked for (chest) by "Open the box": it does not wear the mark'
+  assert.deepEqual(judgeOffers([{ asked: ["chest"], errors: [] }], ["chest"]), { ok: true, detail: "chest asked for 1 times", problems: [] })
+  assert.deepEqual(judgeOffers([{ asked: ["chest"], errors: [fault, "another"] }, { asked: ["chest"], errors: [fault] }], ["chest"]).problems, [fault])
+  assert.deepEqual(judgeOffers([{ asked: ["chest"], errors: [fault] }], []).problems, [fault])
+  assert.match(judgeOffers([{ asked: ["chest"], errors: [] }], ["chest", "revive"]).partial ?? "", /^offers: revive never asked for/)
 })
