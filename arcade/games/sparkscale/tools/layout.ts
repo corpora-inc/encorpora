@@ -353,6 +353,20 @@ async function main(): Promise<void> {
     checked += 1
     console.log(`        splashes: ${taken.join(", ")}`)
     if (taken.some((x, i) => x === null || x === taken[i - 1]) || new Set(taken).size < 12) failures.push("splashes on a dragon are taken alike")
+    // A line with nobody held up: its card says so, at its longest.
+    await game().evaluate(`(() => { const r = window.sparkscale.state().run; r.ot = [40, 80, 40, 120, 0]; window.sparkscale.refresh(); window.sparkscale.select(1) })()`)
+    await page.waitForTimeout(300)
+    const says = await game().evaluate(() => (document.querySelector(".card-wait.flows:not([hidden])")?.textContent ?? ""))
+    if (!says.startsWith("Smooth line")) failures.push(`a smooth line is not said: "${says}"`)
+    await sweep("springs, smooth")
+    await hook("select(0)")
+    // And one that is held up: the card of the station they wait at says that.
+    await game().evaluate(`(() => { const r = window.sparkscale.state().run; r.ot = [40, 80, 4, 120, 0]; window.sparkscale.refresh(); window.sparkscale.select(2) })()`)
+    await page.waitForTimeout(300)
+    if (!(await game().evaluate(() => (document.querySelector(".card-wait:not(.flows):not([hidden])")?.textContent ?? "").startsWith("Dragons wait")))) failures.push("dragons waiting are not said")
+    await sweep("springs, waiting")
+    await hook("select(0)")
+    await game().evaluate(MID)
     await hook("area(1)")
     await sweep("geysers")
     await hook("area(2)")
@@ -360,6 +374,7 @@ async function main(): Promise<void> {
     await hook("select(1)")
     await sweep("nests, empty")
     await hook(`sheet("nest")`)
+    if ((await game().evaluate(() => document.querySelectorAll(".new-help").length)) === 0) failures.push("no friend has a star, though some would help in a new way")
     await sweep("nest friends")
     await hook("close()")
     await hook("area(3)")

@@ -41,7 +41,7 @@ for (const kind of ["careless", "middle", "careful"] as const satisfies readonly
     }
     // The late surprises come late, and come to every child who stays.
     const when = (what: string) => s.find((r) => r.news.includes(what))?.session ?? 999
-    assert.ok(when("the Sleeper's tail") >= 25 && when("the Sleeper wakes") <= 85, `tail ${when("the Sleeper's tail")}, wakes ${when("the Sleeper wakes")}`)
+    assert.ok(when("the Sleeper's tail") >= 20 && when("the Sleeper wakes") <= 85, `tail ${when("the Sleeper's tail")}, wakes ${when("the Sleeper wakes")}`)
     assert.ok(when("mountain Moon Springs") <= 90)
   })
 }

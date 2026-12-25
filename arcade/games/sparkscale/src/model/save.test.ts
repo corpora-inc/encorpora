@@ -4,6 +4,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { fullSave } from "../../tools/full-save.ts"
 import { earnedForScales, leastScales, moveEarned } from "./economy.ts"
 import { emptySave, mergeSaves, readSave, SAVE_VERSION, writeSave } from "./save.ts"
 import { goalProgress, goalText } from "./goals.ts"
@@ -54,6 +55,18 @@ test("a save stays far under the host's limit, even late in the game", () => {
   save.own = Array.from({ length: 12 }, (_, i) => `sku-${i}`)
   const size = JSON.stringify(writeSave(save, Date.now())).length
   assert.ok(size < LIMIT / 4, `${size} bytes`)
+})
+
+test("a full save: every field away from a new child's, far under the host's limit, and read back whole", () => {
+  const full = fullSave()
+  const size = JSON.stringify(full).length
+  if (process.env["TABLE"]) console.log(`a full save is ${size} bytes of ${LIMIT}`)
+  // An eighth of what the host keeps, however far a child goes.
+  assert.ok(size < LIMIT / 8, `${size} bytes`)
+  const back = readSave(JSON.parse(JSON.stringify(full)))
+  assert.deepEqual(writeSave(back, full.t), full)
+  const blank = writeSave(emptySave(1), 0)
+  for (const [key, value] of Object.entries(full.state)) if (key !== "v" && key !== "festival" && key !== "fireworks") assert.notDeepEqual(value, blank.state[key as keyof typeof blank.state], key)
 })
 
 test("anything unreadable is dropped, never thrown on", () => {

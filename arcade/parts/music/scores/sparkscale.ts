@@ -22,6 +22,8 @@
 //   act(act, weight, pitch):
 //     leave     sound("payout", { degree: -pitch, weight })   the signature: bigger is lower
 //     splash    sound("splash", { degree: any })     wash      sound("wash", { degree: pitch })
+//     a dragon's way of taking a splash (wriggle, sneeze, shake, duck, giggle ...)
+//               sound(its name, { degree: pitch })
 //     buy       sound("buy", { degree: pitch, weight }); at weight 1 (a new look) cue("grand") too
 //     burst     sound("burst", { degree: pitch, weight })     visitor   sound("visitor")
 //     greet     sound("greet")                       goal      sound("goal")
@@ -157,6 +159,23 @@ export const SCORE = defineScore({
     payout: { phrase: "0:4", voice: "kettlegong", on: "chord", level: -11, body: { voice: "puff", level: -31 }, gap: 0.5 },
     splash: { phrase: "0", voice: "bubble", on: "chord", octave: 2, level: -15, body: { voice: "puff", level: -21 }, gap: 0.07 },
     wash: { phrase: "2:1 4:1", voice: "bubble", on: "chord", octave: 1, level: -16, body: { voice: "brush", level: -20 }, gap: 0.07 },
+    // Sixteen ways a dragon takes a splash, each heard as it is done.
+    wriggle: { phrase: "2:1 4:1 3:1", voice: "bubble", on: "chord", octave: 1, level: -16, body: { voice: "brush", level: -20 }, gap: 0.07 },
+    sneeze: { phrase: "1:3 5:1", voice: "whistle", on: "scale", level: -17, body: { voice: "puff", level: -15 }, gap: 0.07 },
+    shake: { phrase: "0 0 0 0", voice: "brush", on: "drum", level: -13, body: { voice: "puff", level: -21 }, gap: 0.07 },
+    duck: { phrase: "4 2 0:3", voice: "bubble", on: "chord", level: -14, gap: 0.07 },
+    giggle: { phrase: "3 5 3 5 6", voice: "kettle", on: "chord", octave: 1, level: -19, gap: 0.07 },
+    splashback: { phrase: "0:3", voice: "gush", on: "drum", level: -17, body: { voice: "bubble", level: -16 }, gap: 0.07 },
+    spin: { phrase: "0 1 2 3 4 5", voice: "leaf", on: "scale", level: -20, gap: 0.07 },
+    hiccup: { phrase: "1:1 .:1 6:1", voice: "bubble", on: "chord", octave: 1, level: -14, body: { voice: "palm", level: -22 }, gap: 0.07 },
+    puff: { phrase: "0:4", voice: "puff", on: "drum", level: -14, body: { voice: "deep", level: -23 }, gap: 0.07 },
+    flap: { phrase: "0:1 .:1 0:1 .:1 0:1", voice: "palm", on: "drum", level: -17, body: { voice: "gush", level: -25 }, gap: 0.07 },
+    hop: { phrase: "0:2 4:2", voice: "wood", on: "chord", octave: 1, level: -15, body: { voice: "bubble", level: -22 }, gap: 0.07 },
+    suds: { phrase: "5 3 6 4 7", voice: "bubble", on: "chord", octave: 1, level: -18, gap: 0.07 },
+    shiver: { phrase: "6 7 6 7 6 7", voice: "leaf", on: "scale", level: -23, body: { voice: "brush", level: -23 }, gap: 0.07 },
+    yawn: { phrase: "5:4 1:5", voice: "whistle", on: "scale", octave: -1, level: -17, gap: 0.07 },
+    sway: { phrase: "2:2 0:2 2:3", voice: "zither", on: "chord", level: -17, body: { voice: "bubble", level: -23 }, gap: 0.07 },
+    somersault: { phrase: "0 2 4 6 4 2 0:3", voice: "kettle", on: "chord", level: -18, body: { voice: "bubble", level: -21 }, gap: 0.07 },
     buy: { phrase: "0:1 2:1", voice: "wood", on: "chord", octave: 1, level: -15, body: { voice: "palm", level: -21 }, gap: 0.05 },
     burst: { phrase: "0:3", voice: "deep", on: "chord", octave: -1, level: -13, body: { voice: "gush", level: -17 }, duck: 2, gap: 0.2 },
     visitor: { phrase: "4:3 6:5", voice: "leaf", on: "chord", level: -13 },

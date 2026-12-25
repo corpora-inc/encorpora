@@ -709,6 +709,25 @@ button:disabled {
   border-radius: 999px;
   white-space: nowrap;
 }
+.card-wait.flows {
+  background: #1f9a8c;
+}
+/* One line for both where there is not the height for two: how many otters is on the scene as well. */
+@media (max-height: 300px) {
+  .card-row:has(.card-wait:not([hidden])) .card-info {
+    display: none;
+  }
+}
+.new-help {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 17px;
+  height: 17px;
+  background: #ffc93a;
+  filter: drop-shadow(0 0 1px #7a4a10);
+  clip-path: polygon(50% 0, 62% 35%, 98% 35%, 69% 57%, 80% 92%, 50% 71%, 20% 92%, 31% 57%, 2% 35%, 38% 35%);
+}
 .card-buys {
   display: flex;
   gap: 6px;

@@ -91,6 +91,8 @@ export const CARE: Readonly<Record<Kind, number>> = { careless: 0.35, middle: 0.
 export type SimOptions = {
   /** A place already under way, as its save was read; else a new child's. Its first visit begins at once. */
   from?: State
+  /** How the nests are filled, when not in the child's own way. */
+  nests?: (s: State) => void
   /** Stop once this many moves are made (from here). */
   moves?: number
    sessions?: number; minutes?: number; step?: number; seed?: number; hand?: number }
@@ -235,7 +237,7 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
           thinks = roll() < CARE[kind]
         }
       }
-      if (roomCount(s) > 0 && i % 40 === 0) fillNests(s, kind)
+      if (roomCount(s) > 0 && i % 40 === 0) (options.nests ?? ((x) => fillNests(x, kind)))(s)
       if (moveReady(s)) {
         const choices = moveChoices(s)
         const pick = kind === "careless" ? choices[0] : (choices.find((c) => c.id === "soap") ?? choices.find((c) => c.id === "paws") ?? choices[0])
