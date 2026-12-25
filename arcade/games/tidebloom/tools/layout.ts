@@ -136,6 +136,15 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
     }
     if (rect.width < minTarget - 0.5 || rect.height < minTarget - 0.5) problems.push(`small    "${name(el)}" ${px(rect.width)}x${px(rect.height)}`)
   }
+  // The shells in the bar stand clear of what is beside them, tipped or not.
+  const shells = document.querySelector(".moves-shells")
+  if (shells && shown(shells)) {
+    const a = shells.getBoundingClientRect()
+    for (const el of document.querySelectorAll(".hud .menu-btn, .hud .pearls, .hud .hud-tools")) {
+      const c = el.getBoundingClientRect()
+      if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 0 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 0) problems.push(`overlap  the shells and .${el.className}`)
+    }
+  }
   for (let i = 0; i < controls.length; i++) {
     for (let j = i + 1; j < controls.length; j++) {
       const a = (controls[i] as Element).getBoundingClientRect()

@@ -104,7 +104,7 @@ export const SCORE = defineScore({
   feel: { swing: 0.53, human: 4 },
   rush: 0.2,
   space: { seconds: 0.9, bright: 6800, before: 5, level: -11, echo: { steps: 3, back: 0.26, bright: 3400, level: -13 } },
-  trim: 8,
+  trim: 11.5,
 
   voices: {
     lute: string({ at: 0.13, edge: 0.66, sustain: 0.95, gut: 0.85, stiff: 0.00009, body: [[310, 3, 1], [760, 3, 0.7], [1650, 2, 0.4]], bright: 15, ring: false, release: 0.14, room: 0.2 }),

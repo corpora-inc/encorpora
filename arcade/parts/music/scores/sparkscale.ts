@@ -55,7 +55,7 @@ export const SCORE = defineScore({
   feel: { swing: 0.53, human: 7 },
   rush: 0.05,
   space: { seconds: 1.9, bright: 4600, before: 14, level: -9, echo: { steps: 3, back: 0.28, bright: 2400, level: -16 } },
-  trim: 10.5,
+  trim: 15.5,
 
   voices: {
     gong: struck({ rings: [[1, 1, 5], [1.52, 0.2, 2.4], [2.03, 0.55, 3.8], [2.74, 0.2, 1.9], [3.1, 0.25, 1.7], [4.3, 0.12, 0.9]], around: 60, beater: [230, 16, 0.05], pair: 1.2, rough: 16, drive: 0.2, attack: 0.018, room: 0.35 }),

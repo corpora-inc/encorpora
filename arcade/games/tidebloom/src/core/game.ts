@@ -197,6 +197,8 @@ export class Game {
   over: Over | null = null
   /** A wave was called this game (a revive). */
   revived = false
+  /** The one free undo of this pool has been used. No undo gives it back. */
+  undone = false
   /** Species freed this game, in order. */
   friends: number[] = []
   /** Counts the goals started from. */
@@ -728,6 +730,7 @@ export class Game {
       touched: [...this.touched],
       sprouts: this.sprouts.map((c) => [c.x, c.y]),
       revived: this.revived,
+      ...(this.undone ? { undone: true } : {}),
       friends: [...this.friends],
     }
   }
@@ -780,6 +783,7 @@ export class Game {
     this.sprouts = sprouts.flatMap((c) => (Array.isArray(c) && half(c[0], board.w) >= 0 && half(c[1], board.h) >= 0 && board.grid.isOpen(c[0], c[1]) ? [{ x: c[0] as number, y: c[1] as number }] : []))
     this.touched = [0, 1, 2, 3].map((i) => (typeof touched[i] === "number" && Number.isInteger(touched[i]) ? Math.max(0, Math.min(this.moves, touched[i])) : this.moves))
     this.revived = d["revived"] === true
+    this.undone = d["undone"] === true
     const friends = d["friends"]
     this.friends = Array.isArray(friends) ? friends.filter((f): f is number => typeof f === "number" && Number.isInteger(f) && friendOf(f) !== undefined).slice(0, 200) : []
     this.undoStack.length = 0
@@ -816,6 +820,7 @@ export type GameData = {
   star?: number[]
   /** The move of the next helping tide. */
   hand?: number
+  undone?: boolean
   touched?: number[]
   sprouts?: number[][]
   revived: boolean

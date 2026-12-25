@@ -3,6 +3,7 @@
 // sparks, squash, a shake, a note), keeps the camera, and draws.
 
 import type { LevelRef } from "../levels.ts"
+import type { Flight } from "../save.ts"
 import { EndlessGrower, emptyWorld, type Way } from "../sim/endless.ts"
 import { type Dot, dropAhead, looking, type Moment, SIGN, wayOf } from "../sim/aim.ts"
 import { learner, pilot, steady } from "../sim/pilot.ts"
@@ -231,6 +232,25 @@ export class Run {
     this.py = this.sim.y
     this.bubble = 1
     this.sound.respawn()
+  }
+
+  /** Endless: this flight as it is now, to be gone on with if the page is closed. */
+  get flight(): Flight | null {
+    if (this.kind.kind !== "endless") return null
+    const { seed, places, ways } = this.kind
+    const s = this.sim
+    return { seed, places: [...places], ways: [...ways], m: this.metres, berries: s.berriesTaken, ticks: s.tick - s.startTick, revives: this.revives, best: this.best ?? 0 }
+  }
+
+  /** Go on with a flight the page was closed on. */
+  goOn(from: Flight): void {
+    this.sim.flyOn(from.m, from.berries, from.ticks)
+    this.revives = from.revives
+    this.best = from.best
+    this.passedBest = from.best > 0 && from.m > from.best
+    this.nextMilestone = (Math.floor(from.m / MILESTONE) + 1) * MILESTONE
+    this.px = this.sim.x
+    this.py = this.sim.y
   }
 
   /** The lantern on the screen: its middle, and half its height, in pixels. */

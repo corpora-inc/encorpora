@@ -50,7 +50,7 @@ export const SCORE = defineScore({
   feel: { swing: 0.53, human: 6 },
   rush: 0.1,
   space: { seconds: 1.5, bright: 5200, before: 24, level: -13, echo: { steps: 3, back: 0.26, bright: 2400, level: -12 } },
-  trim: 8,
+  trim: 5.5,
 
   voices: {
     flattop: string({ at: 0.17, edge: 0.78, sustain: 2.1, gut: 0.3, stiff: 0.00016, body: [[104, 3, 0.8], [208, 3, 0.7], [410, 2, 0.4]], ring: false, release: 0.16, bright: 17, room: 0.16 }),

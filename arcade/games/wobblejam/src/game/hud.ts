@@ -14,7 +14,7 @@ import { RIVALS } from "../sim/cast.ts"
 import { countOf, score, type State, standings, teamScores } from "../sim/sim.ts"
 import { type Look, paintPortrait } from "./art.ts"
 import { h } from "./dom.ts"
-import { goalIcon } from "./icons.ts"
+import { goalIcon, handPicture } from "./icons.ts"
 import { type Box, placeCall, type Spot } from "./place.ts"
 
 type Chip = { root: HTMLElement; face: HTMLCanvasElement; num: HTMLElement; id: number; shown: number }
@@ -62,8 +62,8 @@ export class Hud {
     this.call = h("div", { class: "hud-call", attrs: { "aria-live": "polite" } })
     this.count = h("div", { class: "hud-count", attrs: { "aria-hidden": "true" } })
     this.toast = h("div", { class: "hud-toast" })
-    this.teachDrag = h("div", { class: "teach teach-drag", attrs: { hidden: "", "aria-hidden": "true" } }, h("span", { class: "teach-ring" }), h("span", { class: "teach-thumb" }), h("span", { class: "teach-keys" }, ...["▲", "◀", "▼", "▶"].map((k) => h("span", { class: "key", text: k }))))
-    this.teachPress = h("div", { class: "teach teach-press", attrs: { hidden: "", "aria-hidden": "true" } }, h("span", { class: "teach-thumb" }), h("span", { class: "teach-keys" }, h("span", { class: "key space" })))
+    this.teachDrag = h("div", { class: "teach teach-drag", attrs: { hidden: "", "aria-hidden": "true" } }, h("span", { class: "teach-ring" }), h("span", { class: "teach-thumb" }, handPicture(60)), h("span", { class: "teach-keys" }, ...["▲", "◀", "▼", "▶"].map((k) => h("span", { class: "key", text: k }))))
+    this.teachPress = h("div", { class: "teach teach-press", attrs: { hidden: "", "aria-hidden": "true" } }, h("span", { class: "teach-thumb" }, handPicture(60)), h("span", { class: "teach-keys" }, h("span", { class: "key space" })))
     // A laptop's first picture is its keys, not a thumb.
     if (typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches) for (const t of [this.teachDrag, this.teachPress]) t.classList.add("keys")
     this.root = h(

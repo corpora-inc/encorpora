@@ -288,7 +288,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   // ─── In play ───────────────────────────────────────────────────────────────
 
   const refreshHud = (dt: number) => {
-    if (desk.game) hud.update(desk.game, dt, { pearls: seam.save.pearls, teach: desk.hintFree, canUndo: desk.canUndo, flying: view.inFlight })
+    if (desk.game) hud.update(desk.game, dt, { pearls: seam.save.pearls, teach: desk.hintFree, canUndo: desk.canUndo, undoFree: desk.undoFree, flying: view.inFlight })
     // The host shows the time in its bar; a host that does not, gets it here.
     const remaining = arcade.clock.remaining
     hud.clock(arcade.settings.hostClock || remaining === null ? null : clockText(remaining))
@@ -1110,7 +1110,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
                 "button",
                 {
                   class: "secondary",
-                  label: "Undo for a pearl",
+                  label: desk.undoFree ? "Undo" : "Undo for a pearl",
                   on: () => {
                     if (!desk.undo()) return
                     sound.undo()
@@ -1119,7 +1119,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
                   },
                 },
                 ic("undo", 22),
-                h("span", { class: "cost-inline" }, ic("pearl", 16), h("span", { text: "1" })),
+                desk.undoFree ? null : h("span", { class: "cost-inline" }, ic("pearl", 16), h("span", { text: "1" })),
               )
             : null,
           h("button", { class: "secondary", on: () => showSummary() }, h("span", { text: "Done" })),

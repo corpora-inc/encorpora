@@ -75,7 +75,7 @@ export const SCORE = defineScore({
   feel: { human: 7 },
   rush: 0.08,
   space: { seconds: 2.3, bright: 4600, before: 16, level: -8, echo: { steps: 9, back: 0.36, bright: 2400, level: -10 } },
-  trim: 8,
+  trim: 7,
 
   voices: {
     hum: air({ partials: [1, 0.8, 0.72, 0.5, 0.52, 0.34, 0.4, 0.26, 0.22, 0.18, 0.2, 0.12, 0.1], wide: 11, breath: 0.14, breathAt: [1500, 1.2], body: [[420, 4, 1], [980, 5, 1.2], [2500, 5, 0.8]], spread: 0.5, attack: 1.6, release: 2.2, bright: 12, room: 0.35 }),

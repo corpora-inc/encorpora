@@ -10,7 +10,7 @@ import { Music } from "../../../../parts/music/index.ts"
 import { SCORE } from "../../../../parts/music/scores/glowvine.ts"
 import { markOffer } from "../../../../parts/offer/index.ts"
 import { LEVELS, LEVELS_PER_WORLD, type LevelRef, waysOf, WORLDS } from "../levels.ts"
-import { ENDLESS_AFTER, endlessOpen, levelOpen, nextLevelIndex, type Next, nextPlay, type Place, tonightOpen, TONIGHT_AFTER, totalDrops, totalGold } from "../save.ts"
+import { ENDLESS_AFTER, endlessOpen, type Flight, levelOpen, nextLevelIndex, type Next, nextPlay, type Place, tonightOpen, TONIGHT_AFTER, totalDrops, totalGold } from "../save.ts"
 import { CALLS_UNTIL, SWEET_MAX_DEG, SWEET_MIN_DEG, SWEET_MIN_SPEED, TICK_HZ } from "../sim/sim.ts"
 import { dayKey, specialOf } from "../sim/tonight.ts"
 import { buildWorld } from "../sim/world.ts"
@@ -215,6 +215,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     onPop: (r) => {
       bankBerries(r)
       keepPlace(r)
+      if (r.kind.kind === "endless") seam.endFlight(r.metres)
     },
   }
 
@@ -242,12 +243,31 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     }
   }
 
-  const begin = (kind: RunKind, from: Place | null = null) => {
+  /** Seconds of play between two keepings of what the flight has gathered. */
+  const KEEP_EVERY = 2
+  let keptAgo = 0
+  let keptAt = ""
+  /** The flight as it goes: its berries, its distance, its place. Whatever closes the page, no more than a few seconds of it are gone. */
+  const keepGoing = () => {
+    keptAgo = 0
+    const r = run
+    if (!r || r.banked || screen !== "play" || arcade.over || !r.sim.started || r.piloted || r.sim.mode === "popped" || r.sim.mode === "fallen") return
+    const now = `${r.sim.berriesTaken} ${r.metres} ${r.sim.falls}`
+    if (now === keptAt) return
+    keptAt = now
+    bankBerries(r)
+    keepPlace(r)
+    if (r.flight) seam.keepFlight(r.flight)
+  }
+
+  const begin = (kind: RunKind, from: Place | null = null, flight: Flight | null = null) => {
     if (arcade.over) return
     seam.dropOffer()
     closeMenu()
     run = new Run(kind, heroLook(), glowLook(), hooks, sound, settings, trailLook(), totalDrops(seam.save))
-    berriesBanked = from?.berries ?? 0
+    berriesBanked = from?.berries ?? flight?.berries ?? 0
+    keptAgo = 0
+    keptAt = ""
     fallsBefore = from?.falls ?? 0
     if (from) run.sim.resumeAt(from.perch, from.drops, from.berries, from.ticks, from.stuck, from.helped)
     if (arcade.settings.pilot) {
@@ -257,13 +277,14 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     run.friend = friendLook()
     run.particles.budget = effects
     if (kind.kind === "endless") run.best = seam.save.best
+    if (flight) run.goOn(flight)
     run.snapCamera(frame)
     attract = null
     screen = "play"
     still = null
     screenEl.replaceChildren()
     screenEl.hidden = true
-    hud.show(kind.kind === "endless" || kind.kind === "stress" ? "endless" : "level", seam.save.best, run.palette.berry)
+    hud.show(kind.kind === "endless" || kind.kind === "stress" ? "endless" : "level", run.best ?? seam.save.best, run.palette.berry)
     // The drops the child has already: pale in the sky, marked at the top.
     const had = kind.kind === "level" ? (seam.save.lv[String(kind.level.index)]?.d ?? 0) : kind.kind === "night" && seam.save.night.day === kind.day ? seam.save.night.d : 0
     for (const d of run.sim.world.drops) if ((had >> d.index) & 1) d.owned = true
@@ -284,6 +305,11 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   }
   /** Endless flies through the places a child has been to, and a glimpse of the next. */
   const startEndless = () => {
+    const { flight } = seam.save
+    if (flight) {
+      begin({ kind: "endless", seed: flight.seed, places: WORLDS.map((w) => w.look).filter((l) => flight.places.includes(l)).sort((a, b) => flight.places.indexOf(a) - flight.places.indexOf(b)), ways: waysOf(WORLDS.length).filter((w) => flight.ways.includes(w)) }, null, flight)
+      return
+    }
     const seed = (Date.now() % 100000) + 1
     const open = worldsOpen()
     const looks = WORLDS.slice(0, Math.min(WORLDS.length, open + 1)).map((w) => w.look)
@@ -315,7 +341,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       r.banked = true
       bankBerries(r)
       keepPlace(r)
-      if (r.kind.kind === "endless") seam.finishRun(r.metres, 0, r.revives)
+      if (r.kind.kind === "endless") seam.finishRun(r.metres, 0, r.revives, r.best ?? undefined)
       else seam.endRound(0)
     }
     if (r) {
@@ -363,7 +389,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     const berries = r.sim.berriesTaken
     r.banked = true
     bankBerries(r)
-    const best = seam.finishRun(r.metres, 0, r.revives)
+    const best = seam.finishRun(r.metres, 0, r.revives, r.best ?? undefined)
     lastRun = { metres: r.metres, berries, best, items: seam.news() }
     showSummary()
   }
@@ -635,13 +661,17 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
             label: openEndless ? "Endless" : `Endless: finish level ${ENDLESS_AFTER}`,
             on: () => seam.whenLoaded(startEndless),
           },
-          h("span", { class: openEndless ? "icon loop-icon" : "icon lock" }),
-          h("span", { class: "tile-text", text: openEndless ? (seam.save.best > 0 ? `${format(seam.save.best)} m` : "Endless") : `Level ${ENDLESS_AFTER}` }),
+          // Shut, it still shows what it is.
+          h("span", { class: "icon loop-icon" }),
+          openEndless ? null : h("span", { class: "lock tile-lock" }),
+          h("span", { class: "tile-text", text: openEndless ? "Endless" : `Level ${ENDLESS_AFTER}` }),
+          openEndless && seam.save.best > 0 ? h("span", { class: "tile-sub", text: `${format(seam.save.best)} m` }) : null,
         ),
         h(
           "button",
           { class: `tile night${nightOpen ? "" : " locked"}`, disabled: !nightOpen, label: nightOpen ? "Tonight’s garden" : `Tonight’s garden: finish level ${TONIGHT_AFTER}`, on: () => seam.whenLoaded(() => startNight(day)) },
-          h("span", { class: nightOpen ? `icon night-icon${flown ? " flown" : ""}` : "icon lock" }),
+          h("span", { class: `icon night-icon${flown ? " flown" : ""}` }),
+          nightOpen ? null : h("span", { class: "lock tile-lock" }),
           h("span", { class: "tile-text", text: nightOpen ? "Tonight" : `Level ${TONIGHT_AFTER}` }),
         ),
         h("button", { class: "tile", label: isNew ? "Wardrobe, something new" : "Wardrobe", on: () => seam.whenLoaded(showWardrobe) }, h("span", { class: "icon hat-icon" }), h("span", { class: "tile-text", text: "Dress up" }), isNew ? h("span", { class: "new-dot", attrs: { "aria-hidden": "true" } }) : null),
@@ -1117,7 +1147,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
               r.banked = true
               bankBerries(r)
               if (r.kind.kind === "endless") {
-                seam.finishRun(r.metres, 0, r.revives)
+                seam.finishRun(r.metres, 0, r.revives, r.best ?? undefined)
                 startEndless()
               } else {
                 seam.endRound(0)
@@ -1234,6 +1264,8 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     const now = performance.now()
     if (screen === "play" && run) {
       if (!menuOpen) run.update(dt, button.held(), frame)
+      keptAgo += dt
+      if (keptAgo >= KEEP_EVERY) keepGoing()
       hud.update(now, run.sim.berriesTaken, run.metres)
       coach(run)
     } else if (screen === "results" && run) {
@@ -1288,12 +1320,16 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   })
   arcade.on("pause", () => {
     button.release()
+    keepGoing()
     if (screen === "play") run?.holdStill()
     document.documentElement.setAttribute("data-paused", "")
   })
   arcade.on("resume", () => {
     document.documentElement.removeAttribute("data-paused")
   })
+  // The page closed, or another one looked at: there may be no later.
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && keepGoing())
+  window.addEventListener("pagehide", keepGoing)
   arcade.on("time-up", () => {
     const r = run
     if (r && !r.banked) {
@@ -1302,7 +1338,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       bankBerries(r)
       // The drops were kept as they were taken, the pad to go on from as it was reached, a finish as it was made.
       keepPlace(r)
-      if (r.kind.kind === "endless" && seam.inRound) seam.finishRun(r.metres, 0, r.revives)
+      if (r.kind.kind === "endless" && seam.inRound) seam.finishRun(r.metres, 0, r.revives, r.best ?? undefined)
       else if (r.kind.kind === "level" && s.started && !placeIn(r.kind.level)) {
         seam.place({ level: r.kind.level.index, perch: 0, drops: s.dropsTaken, berries: 0, ticks: 0, falls: 0 })
       }

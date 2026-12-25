@@ -2122,7 +2122,12 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     if (sheet === "crate") closeSheet()
     else if (sheet === "welcome") showWelcome()
   })
+  // Held, looked away from or closed: there may be no later, so what has come so far is kept now.
+  const keepNow = () => void (screen === "play" && !arcade.over && seam.store(true))
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && keepNow())
+  window.addEventListener("pagehide", keepNow)
   arcade.on("pause", () => {
+    keepNow()
     document.documentElement.setAttribute("data-paused", "")
   })
   arcade.on("resume", () => {

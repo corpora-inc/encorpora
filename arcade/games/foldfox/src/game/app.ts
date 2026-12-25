@@ -35,6 +35,8 @@ const SHELF_NAMES: readonly (readonly [Shelf, string])[] = [
   ["pals", "Pals"],
 ]
 
+/** Seconds of a run between two keepings of its stars and metres. */
+const KEEP_EVERY = 2
 /** Seconds the crumple plays before what comes next. */
 const CRUMPLE = 0.95
 /** A moment that says what a problem meant: this long, or a tap. */
@@ -84,6 +86,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   let lastAnswer: OfferAnswer | null = null
   let shelf: Shelf = "animals"
   let liveCheck = 0
+  /** Seconds to the next keeping of what the run has gathered. */
+  let keepIn = KEEP_EVERY
   let furthestShown = false
   let grace = false
   /** The run on screen has been finished (its card shown, its round ended). */
@@ -1202,6 +1206,12 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       if (world.status === "running") reportPlay(dt)
       updateHud(now)
       updateHint()
+      // Stars and metres are the child's as they come: whatever closes the page, no more than a moment of them is gone.
+      keepIn -= dt
+      if (keepIn <= 0 && !stress && world.status === "running") {
+        keepIn = KEEP_EVERY
+        seam.keep(world)
+      }
       liveCheck -= dt
       if (liveCheck <= 0 && !stress) {
         liveCheck = 0.25
@@ -1308,9 +1318,14 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   })
   // Held by the host: every CSS animation stops where it is, and goes on after.
   let held: Animation[] = []
+  // The page may be going for good: what the run has gathered is kept.
+  const keepNow = () => {
+    if (screen === "play" && !attract && !runOver && !arcade.over) seam.keep(world)
+  }
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && keepNow())
+  window.addEventListener("pagehide", keepNow)
   arcade.on("pause", () => {
     controls.release()
-    // The page may be going for good: what the run has gathered is kept.
     if (!attract && !runOver) seam.keep(world)
     held = document.getAnimations().filter((a) => a.playState === "running")
     for (const a of held) a.pause()

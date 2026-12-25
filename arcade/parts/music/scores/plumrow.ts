@@ -67,7 +67,7 @@ export const SCORE = defineScore({
   meter: meter(4, 4, 4, 4),
   rush: 0.05,
   space: { seconds: 1.3, bright: 5400, before: 9, level: -10, echo: { steps: 3, back: 0.24, bright: 2600, level: -14 } },
-  trim: 12,
+  trim: 12.5,
 
   voices: {
     nylon: string({ at: 0.23, edge: 0.4, sustain: 1.7, gut: 0.75, stiff: 0.00004, body: [[105, 3, 0.6], [215, 4, 0.8], [430, 3, 0.4]], ring: true, bright: 15, glide: 0.07, room: 0.3, echo: 0.15 }),

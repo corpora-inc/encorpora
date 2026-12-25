@@ -287,6 +287,8 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
   // ─── Audio ─────────────────────────────────────────────────────────────────
 
   let context: AudioContext | null = null
+  /** The browser would not make one. It is not asked again: a game asks at every tick of its music. */
+  let refused = false
   let unlocked = false
   const syncAudio = () => {
     if (!context) return
@@ -656,8 +658,14 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
     audio() {
       if (context) return context
       const Context = globalThis.AudioContext as typeof AudioContext | undefined
-      if (!Context || typeof window === "undefined") return null
-      context = new Context()
+      if (!Context || typeof window === "undefined" || refused) return null
+      try {
+        context = new Context()
+      } catch (error) {
+        refused = true
+        console.error("[arcade] the browser made no audio context; the game plays without sound", error)
+        return null
+      }
       syncAudio()
       return context
     },

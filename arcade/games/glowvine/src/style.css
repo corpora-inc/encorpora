@@ -577,6 +577,18 @@ button:disabled {
 .tile-text {
   white-space: nowrap;
 }
+.tile-sub {
+  margin-top: -3px;
+  font-size: 11px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.tile-lock {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  transform: scale(0.72);
+}
 
 /* Phones held sideways: the logo beside Play. */
 @media (max-height: 460px) {

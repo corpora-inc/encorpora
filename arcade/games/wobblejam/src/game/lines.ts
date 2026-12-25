@@ -44,7 +44,8 @@ export const PILES = {
   hair: ["Just a jelly short!", "By a whisker!", "One jelly!", "One tiny jelly!", "So, so close!", "By a crumb!", "A single jelly!", "By a wobble!", "Photo finish!", "One jelly in it!", "By a hair!", "That close!"],
   closeSplash: ["So close!", "Nearly!", "So near!", "Almost had it!", "What a finish!", "Ooh, close one!", "Near thing!", "Just one ahead!", "Only one beat you!", "Second to one!", "One place away!", "Next to the top!"],
   close: ["So close!", "Nearly!", "Not far off!", "Almost had it!", "Very near!", "What a finish!", "So near!", "Right up there!", "Close behind!", "Ooh, close one!", "Down to the bell!", "Near thing!"],
-  lost: ["Good jam!", "What a round!", "That was wobbly!", "Fun one!", "Well played!", "What a jumble!", "Jelly everywhere!", "Well jammed!", "Splendid mess!", "All good fun!", "Good round!", "Wobbly times!"],
+  // Said whatever the child did, even nothing: so of the round, never of how it was played.
+  lost: ["What a round!", "That was wobbly!", "What a jumble!", "Jelly everywhere!", "Splendid mess!", "Wobbly times!", "What a wobble!", "That's the round!", "All a-wobble!", "Jam on everything!", "What a tumble!", "Such a scramble!"],
   saved: ["Tower saved!", "All back on!", "Every jelly back!", "Good as new!", "Tray's full again!", "Not one lost!", "The whole tower!", "Stacked again!", "Phew, all there!", "Rescued!", "Back on the tray!", "Tower's back!"],
   backIn: ["Back in!", "You're back!", "One more heart!", "In you hop!", "Up again!", "Back you go!", "Dried off!", "Ready again!", "Hop hop!", "Not done yet!", "Here you are!", "Welcome back!"],
   notYet: ["Next time!", "On we go!", "Back to it!", "Never mind!", "Off we go!", "Onward!", "Let's play!", "Here we go!", "Jam on!", "Good try!", "And on!", "Carry on!"],

@@ -23,6 +23,7 @@ import {
 } from "../games/chrome";
 import game from "../games/Game.module.css";
 import { useGameSound } from "../games/sound";
+import { GameNotStarted, GIVE_UP_MS, useGameStart } from "../games/start";
 import { Countdown } from "../market/Countdown";
 import { Ask, signedInHere } from "./Ask";
 import { BarAsk } from "./BarAsk";
@@ -54,7 +55,8 @@ const services = (id: string, onEnded: () => void): HostServices => ({
   ended: onEnded,
 });
 
-type Phase = "loading" | "playing" | "failed";
+/** A game as the shelf has it: its manifest, and the document to frame. */
+export type PlayedGame = { manifest: GameManifest; entry: string };
 type AskNow = { kind: "halfway"; left: number } | { kind: "limit" } | null;
 
 /**
@@ -70,25 +72,28 @@ type AskNow = { kind: "halfway"; left: number } | { kind: "limit" } | null;
  * page turns and never inside it (Ask.tsx).
  */
 export function GamePlayer({
-  manifest,
-  entry,
+  game: first,
+  read,
   picture,
   earns,
   onClose,
   schedule = SCHEDULE,
 }: {
-  manifest: GameManifest;
-  entry: string;
+  game: PlayedGame;
+  /** The same game, off the shelf as it is now (features/games/start.tsx). */
+  read: () => Promise<PlayedGame>;
   /** The page's own picture of the game, under the ask when no game loads. */
   picture: string;
   earns: boolean;
   onClose: () => void;
   schedule?: Schedule;
 }) {
-  const { id } = manifest;
+  const { id } = first.manifest;
+  const start = useGameStart(id, first, read);
+  const { phase, turn } = start;
+  const { manifest, entry } = start.game;
   // Read once: a day already played out asks at once, and loads no game.
   const [spent] = useState(() => freeLeftNow() <= 0);
-  const [phase, setPhase] = useState<Phase>("loading");
   const [held, setHeld] = useState(false);
   const [idle, setIdle] = useState(false);
   const [left, setLeft] = useState(() => freeLeftNow());
@@ -126,7 +131,7 @@ export function GamePlayer({
       if (!started) {
         started = true;
         count({ page: id, what: "started" });
-        setPhase("playing");
+        start.connected();
       }
       const now = session.state();
       setIdle(now.paused.includes("idle"));
@@ -205,11 +210,10 @@ export function GamePlayer({
       src: entry,
       title: manifest.title,
       session,
-      onError: (reason) => {
-        console.error(`[arcade] ${id} did not start: ${reason}`);
-        setPhase("failed");
-      },
+      onError: start.silent,
+      handshakeMs: GIVE_UP_MS,
     });
+    const unwatch = start.watch(mounted.frame);
     kit.current = session;
     const measure = () => session.setSettings({ safeArea: safeArea(container) });
     window.addEventListener("resize", measure);
@@ -224,10 +228,12 @@ export function GamePlayer({
       window.removeEventListener("resize", measure);
       document.removeEventListener("visibilitychange", seen);
       kit.current = null;
+      unwatch();
       mounted.dispose();
     };
-    // One session for the player's life; `latest` holds what changes.
-  }, [id]);
+    // One session for each try at starting, so one for the whole of play;
+    // `latest` holds what changes.
+  }, [id, turn]);
 
   useEffect(() => {
     if (held) kit.current?.pause("host");
@@ -319,12 +325,7 @@ export function GamePlayer({
             </div>
           ) : null}
           {phase === "failed" ? (
-            <div className={game.cover} data-game-failed>
-              <p className={game.coverLine}>This game didn’t start.</p>
-              <Button variant="primary" onClick={onClose}>
-                Close
-              </Button>
-            </div>
+            <GameNotStarted onAgain={start.again} out="Close" onOut={onClose} />
           ) : null}
           {held && phase === "playing" && !ask ? (
             <div className={game.held} data-game-held data-scrim="" ref={scrimRef}>

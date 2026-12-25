@@ -99,6 +99,8 @@ export class BoardView {
   private wantedTo: number | null = null
   /** The picked frog was touched again: let go of it unless the finger drags it. */
   private again = false
+  /** The lamp picked this frog up, and the child has not touched it yet. */
+  private lent = false
   /** When every move is a hop: the frogs that can make one. */
   private calls: number[] = []
   private callAt = 0
@@ -363,6 +365,7 @@ export class BoardView {
     this.path = []
     this.startPad = f.pad
     this.hintAt = null
+    this.lent = false
     f.squash = -0.16
     this.sound.pick(1)
     this.aim()
@@ -372,7 +375,10 @@ export class BoardView {
   hint(m: Move): void {
     const done = this.path.length
     const f = this.at(m.from)
-    if (f && !this.mid) this.pick(f)
+    if (f && !this.mid) {
+      this.pick(f)
+      this.lent = true
+    }
     this.teachAt = null
     // In the middle of a hop only the rest of it is shown, from where the frog is.
     this.hintAt = { from: this.mid ? (this.path[done - 1] as number) : m.from, path: m.path.slice(done), t: 0 }
@@ -455,8 +461,11 @@ export class BoardView {
       return true
     }
     // Touched again, a picked frog may be about to be dragged: it is put down when the finger lifts.
-    this.again = this.picked !== null && !this.mid && this.picked.pad === pad
-    if (!this.again) this.press(pad)
+    const same = this.picked !== null && !this.mid && this.picked.pad === pad
+    // Picked up by the lamp and not by the child, whose first tap on it means to take it. The next puts it down.
+    this.again = same && !this.lent
+    this.lent = false
+    if (!same) this.press(pad)
     if (this.picked && !this.mid && this.picked.pad === pad) this.drag = { id, x: px, y: py, moved: false, sx: px, sy: py }
     return true
   }

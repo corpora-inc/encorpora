@@ -71,7 +71,7 @@ export const SCORE = defineScore({
   feel: { swing: 0.54, human: 7 },
   rush: 0.05,
   space: { seconds: 1.2, bright: 4800, before: 9, level: -10, echo: { steps: 6, back: 0.25, bright: 2200, level: -14 } },
-  trim: 9,
+  trim: 10.5,
 
   voices: {
     balafon: struck({ rings: [[1, 1, 0.5], [2.88, 0.3, 0.15], [5.84, 0.15, 0.06], [9.3, 0.05, 0.03]], around: 300, beater: [1150, 3.5, 0.14], rough: 28, rattle: 0.26, body: [[210, 2, 0.6], [560, 2, 0.4]], bright: 17, room: 0.18 }),
