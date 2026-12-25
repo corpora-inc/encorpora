@@ -12,6 +12,7 @@
 
 import { PROTOCOL_VERSION, awaitPort, createCaller } from "../../../dynawalla/packs/sdk/src/index.ts"
 import { renderCannotStart } from "./card.ts"
+import { createHold } from "./hold.ts"
 import type {
   AwardResult,
   Clock,
@@ -158,6 +159,9 @@ export type Arcade = {
    */
   audio(): AudioContext | null
 }
+
+/** A host puts its question up, and pauses the game under it, at once. One that has not in this long will not: the game answers again. */
+export const QUESTION_MS = 3_000
 
 /** How long to wait for a host before drawing the card. */
 const CONNECT_TIMEOUT_MS = 15_000
@@ -363,6 +367,7 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
       case "resume":
         if (!paused || over) return
         paused = false
+        for (const wait of waits) wait()
         syncAudio()
         fire("resume", undefined)
         return
@@ -383,6 +388,7 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
       case "time-up":
         if (over) return
         over = true
+        hold.end()
         syncAudio()
         fire("time-up", undefined)
         return
@@ -407,6 +413,7 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
         return
       case "dispose":
         over = true
+        hold.end()
         stopInput()
         syncAudio()
         caller.close()
@@ -478,6 +485,35 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
           stopInput()
         }
       }, INPUT_EVERY_MS)
+    }
+  }
+
+  // ─── A question of the host's ──────────────────────────────────────────────
+
+  // After the kit's own listeners: a touch under a question is still input.
+  const hold = createHold(typeof window !== "undefined" && typeof window.addEventListener === "function" ? window : null)
+  /** For each question out: begin again to wait for the host to put it up. */
+  const waits = new Set<() => void>()
+  /** A call the host answers by asking the child. Nothing in the game answers a press until its reply is in. */
+  const question = async (method: Method, params: Record<string, unknown>) => {
+    if (over) return await call(method, params)
+    const release = hold.begin()
+    let unasked: ReturnType<typeof setTimeout> | undefined
+    // Play going on and no question up: the host has let it drop, or never took it up. Counted again after each pause.
+    const wait = () => {
+      clearTimeout(unasked)
+      unasked = setTimeout(() => {
+        if (!paused) release()
+      }, QUESTION_MS)
+    }
+    waits.add(wait)
+    wait()
+    try {
+      return await call(method, params)
+    } finally {
+      waits.delete(wait)
+      clearTimeout(unasked)
+      release()
     }
   }
 
@@ -600,7 +636,7 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
         return problems.remaining
       },
       async ask(reason) {
-        const reply = await call("problem.ask", { reason })
+        const reply = await question("problem.ask", { reason })
         return reply.ok ? (reply.result as ProblemResult) : { outcome: "unavailable", secondsAdded: 0 }
       },
     },
@@ -617,7 +653,7 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
         return owned !== null
       },
       async spend(sku) {
-        const reply = await call("wallet.spend", { sku })
+        const reply = await question("wallet.spend", { sku })
         return reply.ok ? (reply.result as SpendResult) : { ok: false, code: "unavailable" }
       },
       async award(name) {

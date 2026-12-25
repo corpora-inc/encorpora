@@ -319,7 +319,14 @@ async function main(): Promise<void> {
     await game().waitForSelector(".revive-card", { timeout: 20_000 })
     await sweep("revive")
     await host$(`set({ next: "declined" })`)
-    await game().click(".revive-card .offer")
+    // The offer, and the way on in the same breath: the way on does nothing while the problem is on its way.
+    const heldOn = await game().evaluate(() => {
+      const card = document.querySelector(".revive-card")
+      card?.querySelector<HTMLButtonElement>(".offer")?.click()
+      card?.querySelector<HTMLButtonElement>(".secondary")?.click()
+      return card !== null && card.isConnected
+    })
+    if (!heldOn) failures.push("a problem is on its way: the button beside it still answered")
     await game().waitForSelector(".screen.summary .result-card", { timeout: 10_000 })
     await sweep("summary")
     expect("a first flight is told no record", !(await game().evaluate(() => document.body.textContent ?? "")).includes("New best"))
