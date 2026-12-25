@@ -19,8 +19,8 @@ The helper's downloads (the CA asset and, on Windows, its sibling assets) get
 four attempts, about 1, 3 and 6 seconds apart with up to a second of jitter, and
 no attempt starts more than about a minute after the first. Only a 5xx status, a
 timeout or a dropped connection is retried, always at the same pinned address.
-A 4xx, a redirect, a DNS, TLS or certificate failure and a checksum mismatch are
-final. Redirects are refused before following them. Bytes are verified after every download that delivers any, before use.
+A 4xx, a redirect, a DNS, TLS or certificate failure, a truncated body and a
+checksum mismatch are final. Redirects are refused before following them. Bytes are verified after every download that delivers any, before use.
 Each failed attempt logs one line of at most 200 characters with the status code
 or error type only, never the response's reason phrase or body.
 

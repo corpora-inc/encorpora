@@ -475,13 +475,13 @@ class DownloadRetryTests(unittest.TestCase):
         self.assert_nothing_activated()
 
     def test_timeouts_and_dropped_connections_are_retried(self):
-        class Truncated(io.BytesIO):
+        class Dropped(io.BytesIO):
             def read(self, size=-1):
-                raise http.client.IncompleteRead(b'partial')
+                raise ConnectionResetError
         for failure in (urllib.error.URLError(TimeoutError('timed out')), TimeoutError('read timed out'),
                         urllib.error.URLError(ConnectionResetError()), ConnectionResetError(),
                         http.client.RemoteDisconnected('closed'), ConnectionAbortedError(),
-                        BrokenPipeError(), Truncated(), http_error(500), http_error(599)):
+                        BrokenPipeError(), Dropped(), http_error(500), http_error(599)):
             with self.subTest(failure=repr(failure)):
                 self.reset()
                 self.invoke(failure, CA)
@@ -557,9 +557,26 @@ class DownloadRetryTests(unittest.TestCase):
             value.url = trust.CA_URL
             return value
         with self.assertRaisesRegex(RuntimeError, 'IncompleteRead') as caught:
-            self.invoke(*[response() for _ in range(4)])
+            self.invoke(response(), CA)
+        self.assertEqual(len(self.requests), 1)
         printed = ''.join(traceback.format_exception(caught.exception))
         self.assertNotIn('REMOTE', printed + self.log.getvalue())
+        self.assert_nothing_activated()
+
+    def test_certificate_failure_inside_a_chunked_read_is_final(self):
+        class Body(io.BytesIO):
+            def readline(self, size=-1):
+                line = super().readline(size)
+                if not line:
+                    raise ssl.SSLCertVerificationError(1, 'certificate verify failed')
+                return line
+        body = Body(b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n')
+        response = http.client.HTTPResponse(SimpleNamespace(makefile=lambda mode: body))
+        response.begin()
+        response.url = trust.CA_URL
+        with self.assertRaisesRegex(RuntimeError, 'download failed'):
+            self.invoke(response, CA)
+        self.assertEqual(len(self.requests), 1)
         self.assert_nothing_activated()
 
     def test_slow_timeouts_stop_at_the_retry_window(self):

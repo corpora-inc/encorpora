@@ -86,12 +86,15 @@ def transient_download_failure(error):
 
     Everything else is final: 4xx, DNS, and every TLS or certificate failure
     (ssl.SSLError is none of the types below, even when urllib wraps it).
+    http.client.IncompleteRead is final too: it can stand for a certificate
+    failure, because SSLCertVerificationError is a ValueError and the chunk
+    parser turns any ValueError into it.
     """
     if isinstance(error, urllib.error.HTTPError):
         return 500 <= error.code <= 599
     cause = error.reason if isinstance(error, urllib.error.URLError) else error
     return isinstance(cause, (TimeoutError, ConnectionResetError, ConnectionAbortedError,
-                              BrokenPipeError, http.client.IncompleteRead))
+                              BrokenPipeError))
 
 
 def download(opener, url, limit, redirect_message):
