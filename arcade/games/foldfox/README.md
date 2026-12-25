@@ -42,8 +42,8 @@ in the sky. Small detail thins out when the quality governor steps down.
   lesson cannot be failed. When the move does not come (three others, or three
   seconds) a large hand shows it; and after six others or seven seconds it is
   made for the child and the run goes on. It is not taken as learned then: the
-  next of its kind stops and shows it again. A sheet does the same for a child
-  who tries; untouched, it waits.
+  next of its kind stops and shows it again. A sheet does the same; one nobody
+  has touched waits half a minute first.
 - **Folding.** Every 420 to 550 m a sheet of paper hangs across the road. The
   runner turns round to face the child and holds it up; time stands still while
   they fold it, a swipe along each crease, and it springs open. Each shape has

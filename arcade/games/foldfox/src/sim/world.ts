@@ -82,10 +82,12 @@ export function waysOf(sheet: Sheet, folded: number): readonly Action[] {
 const PLAIN_AFTER = 3
 const PLAIN_TRIES = 3
 const PLAIN_FOR = 1.8
-/** Then it is made for the child: after so many other moves, or seconds, or seconds with no touch at all (a lesson only). */
+/** Then it is made for the child: after so many other moves, or seconds, or seconds with no touch at all. */
 const SHOW_TRIES = 6
 const SHOW_AFTER = 7
 const SHOW_IDLE = 12
+/** A sheet nobody has touched is in no hurry. */
+const SHOW_SHEET = 30
 
 export type WorldEvent =
   | { readonly type: "jump" }
@@ -319,6 +321,7 @@ export class World {
   input(action: Action): void {
     if (this.status !== "running") return
     this.moved = true
+    this.askedFor()
     if (this.folding) {
       this.fold(action)
       return
@@ -367,6 +370,7 @@ export class World {
       this.events.push({ type: "wobble" })
       return
     }
+    this.made = this.showing
     this.events.push({ type: "fold", step: f.step })
     const next = f.ways[f.step + 1]
     if (next) {
@@ -393,33 +397,51 @@ export class World {
    * then it is made for them and the run goes on.
    */
   private helpOn(dt: number): void {
+    const move = this.askedFor()
+    if (move === null || (this.folding === null && this.timeScale > 0)) return
+    this.waited += dt
+    // A move made for them before is shown plainly at once, and theirs to make as long as any.
+    if (this.made || this.showed.has(move) || this.waited >= PLAIN_AFTER || this.tries >= PLAIN_TRIES) this.plain += dt
+    const tried = this.tries > 0 || this.made || (this.folding?.step ?? 0) > 0
+    if (this.plain < PLAIN_FOR || (this.tries < SHOW_TRIES && this.waited < (tried ? SHOW_AFTER : this.folding ? SHOW_SHEET : SHOW_IDLE))) return
+    if (this.folding === null && !this.runner.grounded) return
+    this.showed.add(move)
+    this.showing = true
+    this.events.push({ type: "shown" })
+    if (this.folding) this.fold(move)
+    else this.apply(move)
+    this.showing = false
+  }
+
+  /** The move a lesson or a crease asks for now. The waiting for it begins with it, and not a frame later. */
+  private askedFor(): Action | null {
     const t = this.teaching
     const f = this.folding
     const ask = f ? `fold ${f.step}` : t ? `lesson ${t.obstacle.id}` : ""
     if (ask !== this.asked) {
-      // After a crease that had to be made for them, the next is shown plainly at once, and made too if it does not come.
-      this.made = f !== null && f.step > 0 && this.made
       this.asked = ask
       this.waited = 0
       this.tries = 0
       this.plain = 0
+      if (f === null || f.step === 0) this.made = false
     }
-    const move: Action | null = f ? f.want : t ? (t.move === "lane" ? (t.dir < 0 ? "left" : "right") : t.move === "jump" ? "jump" : "slide") : null
-    if (move === null || (!f && this.timeScale > 0)) return
-    this.waited += dt
-    const known = this.made || this.showed.has(move)
-    if (known || this.waited >= PLAIN_AFTER || this.tries >= PLAIN_TRIES) this.plain += dt
-    // Nobody is hurried at a sheet: untouched, it waits.
-    const enough = known || this.tries >= SHOW_TRIES || this.waited >= (this.tries > 0 ? SHOW_AFTER : f ? Number.POSITIVE_INFINITY : SHOW_IDLE)
-    if (this.plain < PLAIN_FOR || !enough) return
-    this.showed.add(move)
-    this.showing = true
-    this.events.push({ type: "shown" })
-    if (f) {
-      this.made = true
-      this.fold(move)
-    } else this.apply(move)
-    this.showing = false
+    if (f) return f.want
+    if (!t) return null
+    return t.move === "lane" ? (t.dir < 0 ? "left" : "right") : t.move === "jump" ? "jump" : "slide"
+  }
+
+  /** Time stopped for a lesson with the runner in the air: it is set down where it is, for nothing can be jumped from there. */
+  private setDown(dt: number): void {
+    const r = this.runner
+    if (r.grounded || this.teaching === null || this.timeScale > 0) return
+    r.y = Math.max(r.support, r.y - 9 * dt)
+    r.vy = 0
+    if (r.y > r.support) return
+    r.grounded = true
+    // A jump pressed on the way down.
+    const next = this.buffered?.action
+    this.buffered = null
+    if (next) this.apply(next)
   }
 
   /** After the host's pause: time comes back over about a second, so nobody lands in a wall. */
@@ -473,6 +495,7 @@ export class World {
   /** Advance by dt seconds of the frame. */
   update(dt: number): void {
     if (this.status !== "running") return
+    this.setDown(Math.min(dt, 0.1))
     this.helpOn(Math.min(dt, 0.1))
     if (this.folding) return
     this.acc += Math.min(dt, 0.1) * this.timeScale
