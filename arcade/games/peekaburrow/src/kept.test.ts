@@ -104,6 +104,27 @@ test("a plain hill is never taken for a gentle one", () => {
   }
 })
 
+test("a gentle hill kept before its game said so says so once this page has read it, whether or not it is opened", () => {
+  for (const hill of [...HILLS, ...MOON_HILLS]) {
+    const ref = { mode: "hill", index: hill.index, moon: hill.moon, seed: 77, gentle: GENTLE } as const
+    const setup = setupFor(hill, 77, GENTLE)
+    const save = readSave(JSON.parse(JSON.stringify(saveOf({ ref, game: new Game(setup).toData(), mind: null }))))
+    // Stored again as it is; then a page from before the mark drops it from the `ref`, and leaves the game alone.
+    const { gentle: _, ...bare } = (save.kept[0] as Resume).ref as typeof ref
+    const { restored, game, resume } = open({ ...save, kept: [{ ...save.kept[0], ref: bare }] })
+    assert.ok(restored, hill.name)
+    assert.deepEqual([game.pics, resume.ref], [new Game(setup).pics, ref], hill.name)
+  }
+})
+
+test("a mark no one knows is not guessed at, however many doors it has", () => {
+  const hill = HILLS[40] as Hill
+  const game = new Game(setupFor(hill, 5, GENTLE)).toData()
+  assert.notEqual(game.at.length, hill.setup.cells)
+  const ref = { mode: "hill", index: 40, moon: false, seed: 5 }
+  for (const kept of [{ ref: { ...ref, gentle: 9 }, game }, { ref, game: { ...game, gentle: 9 } }]) assert.deepEqual(readSave(JSON.parse(JSON.stringify(saveOf({ ...kept, mind: null })))).kept[0]?.ref, ref)
+})
+
 test("a mark no one knows is a hill dealt as ever", () => {
   const ref = { mode: "hill", index: 40, moon: false, seed: 5, gentle: 9 }
   const kept = readSave(JSON.parse(JSON.stringify(saveOf({ ref, game: new Game(setupFor(HILLS[40] as Hill, 5)).toData(), mind: null })))).kept[0]

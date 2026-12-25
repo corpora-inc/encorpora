@@ -62,7 +62,10 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
       }
     }, 50)
   })()`)
+  /** Sweep, and what the watch saw while it did: what it saw before is no look at this screen. */
   const clear = async (screen: string) => {
+    await w.read("void (globalThis.looks = {})")
+    await w.sweep(screen)
     const found = await w.read<string[]>("Object.keys(globalThis.clashes)")
     w.check(`${screen}: nothing lies over a score, and no score leaves its card`, found.length === 0, found.join("; "))
     // A page too busy to be looked at has shown nothing.
@@ -149,7 +152,6 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.rest(2500)
   await pilot(w, null)
   await w.test("T.say()")
-  await w.sweep("thirty-six doors")
   await clear("thirty-six doors")
   // The same two doors a second time: nothing is lost yet, and a petal trembles over the door.
   await w.test("T.hill(12)")
@@ -170,13 +172,11 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.test("T.friend('nibble', 'large')")
   await w.rest(700)
   await w.test("T.say()")
-  await w.sweep("with a friend")
   await clear("with a friend")
   await pilot(w, "perfect")
   await carded(w, "match")
   await pilot(w, null)
   await w.rest(500)
-  await w.sweep("match over")
   await clear("match over")
 
   // A match that ends with a parcel due, with the friend whose name is longest.
@@ -190,14 +190,12 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await pilot(w, null)
   await w.see(".card.match .offer")
   await w.rest(900)
-  await w.sweep("match over, parcel")
   await clear("match over, parcel")
 
   // The walk, until the lanterns are out; lit again by a right answer; out for good.
   await w.test("T.walk()")
   await playing(w)
   await w.test("T.say()")
-  await w.sweep("the walk")
   await clear("the walk")
   await pilot(w, "young")
   await carded(w, "dark-card")

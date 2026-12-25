@@ -54,16 +54,19 @@ function readRef(v: unknown): Ref | null {
 /**
  * A page still open from before hills were marked `GENTLE` stores the save
  * without that mark, and the hill would be dealt with other doors. The game
- * says it too (`keepGame`), and that such a page leaves alone; failing that,
- * as many doors as only the gentle hill has.
+ * says it too (`said`), and that such a page leaves alone; failing that, as
+ * many doors as only the gentle hill has. A mark no one here knows (`other`)
+ * is not guessed at.
  */
-function marked(ref: Ref, game: GameData): Ref {
-  if (ref.mode !== "hill" || ref.gentle !== undefined) return ref
+function marked(ref: Ref, game: GameData, other: boolean): Ref {
+  if (ref.mode !== "hill" || ref.gentle !== undefined || other) return ref
   const hill = hillAt(ref.index, ref.moon) as Hill
   const doors = game.at.length
-  const gentle = game.gentle === GENTLE || (doors !== hill.setup.cells && doors === setupFor(hill, ref.seed, GENTLE).cells)
+  const gentle = game.gentle === GENTLE || (game.gentle === undefined && doors !== hill.setup.cells && doors === setupFor(hill, ref.seed, GENTLE).cells)
   return gentle ? { ...ref, gentle: GENTLE } : ref
 }
+/** The game of a hill marked `GENTLE` says so as well: whenever it is kept, and whenever it is read. */
+const said = (resume: Resume): Resume => (resume.ref.mode === "hill" && resume.ref.gentle === GENTLE ? { ...resume, game: { ...resume.game, gentle: GENTLE } } : resume)
 const games = kept<Resume>({
   max: KEPT,
   same: (a, b) => sameGame(a.ref, b.ref),
@@ -71,15 +74,16 @@ const games = kept<Resume>({
     const r = readObject(v)
     const ref = readRef(r?.["ref"])
     const game = readGame(r?.["game"])
-    return ref && game ? { ref: marked(ref, game), game, mind: readObject(r?.["mind"]) as unknown as MindData | null } : null
+    if (!ref || !game) return null
+    const mark = readObject(r?.["ref"])?.["gentle"]
+    return said({ ref: marked(ref, game, mark !== undefined && mark !== true && mark !== GENTLE), game, mind: readObject(r?.["mind"]) as unknown as MindData | null })
   },
 })
 export const keptGame = (s: SaveData, like: Ref): Resume | null => s.kept.find((k) => sameGame(k.ref, like)) ?? null
 /** What to go on with: the newest, but never another day's hill. */
 export const newestGame = (s: SaveData, day = today()): Resume | null => s.kept.find((k) => k.ref.mode !== "daily" || k.ref.date === day) ?? null
 export function keepGame(s: SaveData, resume: Resume): void {
-  const { ref, game } = resume
-  s.kept = games.put(s.kept, ref.mode === "hill" && ref.gentle === GENTLE ? { ...resume, game: { ...game, gentle: GENTLE } } : resume)
+  s.kept = games.put(s.kept, said(resume))
 }
 export function forgetGame(s: SaveData, ref: Ref): void {
   s.kept = s.kept.filter((k) => !sameGame(k.ref, ref))
