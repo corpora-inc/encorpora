@@ -145,13 +145,13 @@ try {
     /** A browser dressed for a screen: signed in as it must be, keeping
      * what its browser keeps. */
     const prepare = async (context: BrowserContext, entry: Screen) => {
+      // What a page draws from is what it reads. A refused count or visit
+      // record (each has a limit of its own) changes nothing on the screen.
       context.on("response", (response) => {
-        // The visit's own record keeps a limit of its own, and draws nothing.
-        if (
-          response.status() === 429 &&
-          !response.url().endsWith("/api/v1/events")
-        )
-          refused.set(entry.name, (refused.get(entry.name) ?? 0) + 1);
+        if (response.status() !== 429 || response.request().method() !== "GET")
+          return;
+        const at = `${entry.name}, ${new URL(response.url()).pathname}`;
+        refused.set(at, (refused.get(at) ?? 0) + 1);
       });
       context.on("weberror", (e) => {
         // The fixture's own script, in a frame with no storage (a
@@ -318,9 +318,9 @@ try {
     }
     if (refused.size) {
       failed = true;
-      for (const [name, times] of refused)
+      for (const [at, times] of refused)
         console.log(
-          `FAIL  the API refused ${name} ${times} requests (429, its limit for one sign-in): what is said of that screen's layout is not to be trusted. Give it more sign-ins (SEATS)`,
+          `FAIL  the API refused ${at}, ${times} times (429): the screen was judged without what it asked for, so what is said of it is not to be trusted. Its pages need more sign-ins (SEATS)`,
         );
     }
   } finally {
