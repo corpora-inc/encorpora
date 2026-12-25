@@ -12,6 +12,7 @@ import { LEVELS, type LevelRef, shellsFor } from "../core/levels.ts"
 import { carefulMove, carelessMove } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
 import { POOLS } from "../core/shapes.ts"
+import { moves } from "../core/solver.ts"
 import { dealsOf, replaySetup } from "../replay.ts"
 import { emptySave, friendsFreed, readSave, recordWin, treasuresOf, WASHED_MOST } from "../save.ts"
 import { Desk, FIND_AFTER } from "./desk.ts"
@@ -182,7 +183,7 @@ test("undo gives back what the move brought: no pearl or friend is won twice", a
     assert.equal(seam.save.cove[0], 1)
     if (k < 3) assert.equal(desk.undo(), true)
   }
-  assert.deepEqual(seen, [start + 2, start + 1, start, start - 1], "each undo costs its pearl")
+  assert.deepEqual(seen, [start + 2, start + 2, start + 1, start], "the first undo in a pool is free, and each after it costs its pearl")
   assert.equal(seam.visit.friends, 1)
 })
 
@@ -570,4 +571,23 @@ test("a find on the piece that ends a pool is told on its card; and one is due t
   late.desk.recount()
   for (let i = 1; i < FIND_AFTER; i++) late.desk.settle(nothing)
   assert.equal(late.desk.find()?.key, "castle")
+})
+
+test("a child with no pearls can take back a slip, once in each pool", async () => {
+  const { desk, seam } = await table()
+  seam.save.pearls = 0
+  desk.startLevel(level(4), true)
+  const drop = () => {
+    const [m] = moves(desk.game as Game)
+    assert.ok(m)
+    desk.settle((desk.game as Game).play(m[0], m[1], m[2]))
+  }
+  drop()
+  assert.ok(desk.undoFree && desk.canUndo && desk.undo())
+  assert.equal(seam.save.pearls, 0)
+  drop()
+  assert.equal(desk.canUndo, false, "the next one is a pearl")
+  desk.startLevel(level(5), true)
+  drop()
+  assert.ok(desk.canUndo)
 })

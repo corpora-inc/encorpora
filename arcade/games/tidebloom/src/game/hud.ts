@@ -6,7 +6,7 @@
 import { friendOf } from "../core/creatures.ts"
 import { type Game, type GoalKind, TIDE } from "../core/game.ts"
 import { type GoalKey, goalProgress, goalText, type RunGoal } from "../core/goals.ts"
-import { shellsByLines, twoLine } from "../core/levels.ts"
+import { atStake } from "../core/levels.ts"
 import { h } from "./dom.ts"
 import { ic, type IconName } from "./icons.ts"
 import type { Rect } from "./layout.ts"
@@ -32,9 +32,13 @@ export class Hud {
   private readonly pearls: HTMLElement
   private readonly pearlNum: HTMLElement
   private readonly clockEl: HTMLElement
-  /** Under the moves in a level: the shells still in reach. */
+  /**
+   * A level: its three shells. The moves left belong to one of them, and stand
+   * under it: it tips as they run out, falls, and the next one has its own.
+   * The first never goes and has no number: nothing is lost by running out.
+   */
   private readonly lineRow: HTMLElement
-  private readonly lineShells: HTMLElement[]
+  private readonly lineShells: { readonly el: HTMLElement; readonly num: HTMLElement }[]
   private readonly clockNum: HTMLElement
   private chips = new Map<GoalKind, { el: HTMLElement; num: HTMLElement; shown: number }>()
   /** Endless: the three run goals. */
@@ -50,8 +54,11 @@ export class Hud {
     const menu = h("button", { class: "hud-btn menu-btn", label: "Menu", on: actions.menu }, ic("menu", 26))
     this.movesNum = h("span", { class: "moves-num", text: "0" })
     this.movesLabel = h("span", { class: "moves-label", text: "moves" })
-    this.lineShells = [0, 1, 2].map(() => ic("shell", 13))
-    this.lineRow = h("span", { class: "moves-shells", attrs: { hidden: "" } }, ...this.lineShells)
+    this.lineShells = [0, 1, 2].map(() => {
+      const num = h("span", { class: "line-num" })
+      return { el: h("span", { class: "line-shell" }, h("span", { class: "line-pic" }, ic("shell", 24)), num), num }
+    })
+    this.lineRow = h("span", { class: "moves-shells", attrs: { hidden: "" } }, ...this.lineShells.map((s) => s.el))
     this.moves = h("div", { class: "moves" }, this.movesNum, this.movesLabel, this.lineRow)
     this.goals = h("div", { class: "goals" })
     this.swellNum = h("span", { class: "swell-num", text: "×1" })
@@ -231,28 +238,27 @@ export class Hud {
   }
 
   /** `flying`: friends freed and still swimming here: counted when they arrive. */
-  update(game: Game, dt: number, { pearls, teach, canUndo, flying }: { pearls: number; teach: boolean; canUndo: boolean; flying: number } = { pearls: 0, teach: false, canUndo: false, flying: 0 }): void {
-    // A level: the moves left before a shell slips away, and the shells still in reach. Endless: the score.
+  update(game: Game, dt: number, { pearls, teach, canUndo, undoFree, flying }: { pearls: number; teach: boolean; canUndo: boolean; undoFree: boolean; flying: number } = { pearls: 0, teach: false, canUndo: false, undoFree: false, flying: 0 }): void {
+    // A level: its shells, the one at stake with its moves. Endless: the score.
     this.lineRow.hidden = true
     this.movesLabel.hidden = false
+    this.movesNum.hidden = false
     if (game.mode !== "endless" && game.budget !== null && !teach) {
-      const three = game.budget
-      const reach = shellsByLines(three, game.moves + 1, game.tides)
-      for (const [i, el] of this.lineShells.entries()) el.classList.toggle("off", i >= reach)
-      this.lineRow.hidden = false
-      this.lineRow.setAttribute("aria-label", reach === 1 ? "One shell" : `${reach} shells in reach`)
-      if (reach > 1) {
-        const left = (reach === 3 ? three : twoLine(three)) - game.moves
-        this.movesNum.textContent = String(left)
-        this.movesLabel.hidden = true
-        this.moves.setAttribute("aria-label", `${left} ${left === 1 ? "move" : "moves"} for ${reach} shells`)
-        this.moves.classList.toggle("low", left <= 2)
-      } else {
-        this.movesNum.textContent = String(game.moves)
-        this.movesLabel.hidden = true
-        this.moves.setAttribute("aria-label", `${game.moves} moves`)
-        this.moves.classList.remove("low")
+      const { shells, left } = atStake(game.budget, game.moves, game.tides)
+      for (const [i, { el, num }] of this.lineShells.entries()) {
+        const mine = left !== null && i === shells - 1
+        el.classList.toggle("off", i >= shells)
+        el.classList.toggle("low", mine && left <= 2)
+        // Upright till six are left, then over a little with each.
+        el.style.setProperty("--tip", mine ? String(Math.max(0, 6 - left) / 6) : "0")
+        const text = mine ? String(left) : ""
+        if (num.textContent !== text) num.textContent = text
       }
+      this.lineRow.hidden = false
+      this.movesNum.hidden = true
+      this.movesLabel.hidden = true
+      this.moves.classList.remove("low")
+      this.moves.setAttribute("aria-label", left === null ? "One shell, and it stays" : `${shells} shells: ${left} ${left === 1 ? "move" : "moves"} keep the last of them`)
       this.moves.style.visibility = ""
     } else if (game.mode !== "level") {
       this.scoreTarget = game.score
@@ -295,6 +301,7 @@ export class Hud {
     this.hintButton.disabled = !canHint
     this.undoButton.disabled = !canUndo
     this.hintCost.hidden = teach
+    this.undoCost.hidden = undoFree
   }
 }
 
