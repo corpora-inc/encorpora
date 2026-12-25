@@ -83,7 +83,7 @@ wings, a chimney, a pagoda top, bunting, gold roofs, a great gate.
   cards from each of eight, a small story in pictures, kept in the Dragon Book.
 - **Goals**: three at a time in the ribbon under the purse, sized to the
   place as it is (nineteen kinds, each with its picture: splash, hire, open,
-  a new look, greet a visitor, catch fireworks, make a wish, say hello to Pip
+  a new look, greet a visitor, catch fireworks, make a wish, tap Pip
   and so on). Each pays pearls. The ribbon then
   shows the nearest decor to earn, and then the move.
 - **Decor** (`skus`): seven roofs, seven lantern strings and seven looks for Pip,

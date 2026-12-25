@@ -125,7 +125,8 @@ export class Seam {
 
   /** A new visit: away pearls from the save's time, fresh goals. */
   private startVisit(hadSave: boolean): void {
-    startSession(this.save.state)
+    const gone = (this.now() - this.save.t) / 1000
+    startSession(this.save.state, hadSave && this.save.t > 0 && gone >= 0 && gone < AWAY_MIN_SECONDS)
     this.away = null
     if (!hadSave || this.save.t <= 0) return
     const away = awayEarnings(this.save.state, this.save.t, this.now())
