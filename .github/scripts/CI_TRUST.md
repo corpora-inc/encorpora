@@ -33,11 +33,12 @@ GitHub's API (`api.github.com`, raw contents), with up to three attempts 5 and 1
 seconds apart inside 30 seconds. The address is a constant in the code. The same
 SHA-256 decides: a mismatch from either address is final and never leads to the
 other, as is every failure listed above. No redirect is followed from either.
-`github.com/.../raw` and `raw.github.com` only redirect to the first host, and the
-API allows 60 anonymous requests an hour per address, so the request carries the
-job's own `GITHUB_TOKEN` when the step provides it. It needs no permission beyond
-reading a public repository, goes in one header to `api.github.com` only, and is
-never logged, written to a file or passed to a command. The Windows sibling
+`github.com/.../raw` and `raw.github.com` only redirect to the first host, so
+they are no second address. The API request is anonymous on purpose: it is made
+before the runner's trust store is repaired, when a certificate from a distrusted
+root could still pass, and no credential may be sent then. Anonymous requests are
+limited to 60 an hour per runner address; over that the API answers 403 or 429,
+which is final. The Windows sibling
 assets have no second address.
 
 On Ubuntu hosts, the helper checks the root-owned distribution CA source tree.

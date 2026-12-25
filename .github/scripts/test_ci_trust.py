@@ -430,7 +430,7 @@ class DownloadRetryTests(unittest.TestCase):
     """Drive the whole bootstrap, so verification and activation are exercised."""
     setUp = BootstrapTests.setUp
 
-    def invoke(self, *outcomes, elapsed=0, token=None):
+    def invoke(self, *outcomes, elapsed=0):
         """Each outcome is an exception to raise or the bytes to serve."""
         self.requests, self.sleeps, clock = [], [], [0.0]
         remaining = list(outcomes)
@@ -450,8 +450,7 @@ class DownloadRetryTests(unittest.TestCase):
             self.sleeps.append(seconds)
             clock[0] += seconds
         self.log = io.StringIO()
-        environment = {**self.environment, **({} if token is None else {'GITHUB_TOKEN': token})}
-        with patch.dict(os.environ, environment, clear=True), \
+        with patch.dict(os.environ, self.environment, clear=True), \
              patch.object(trust.sys, 'platform', 'darwin'), \
              patch.object(trust.time, 'sleep', sleep), \
              patch.object(trust.time, 'monotonic', lambda: clock[0]), \
@@ -513,23 +512,15 @@ class DownloadRetryTests(unittest.TestCase):
                     self.assertEqual(len(self.requests), before + 1)
                     self.assert_nothing_activated()
 
-    def test_token_goes_only_to_the_api_header_and_never_to_output(self):
-        token = 'ghs_' + 'a1' * 18
-        result = self.invoke(*[http_error(503) for _ in range(7)], CA, token=token)
-        for request in self.sent:
-            self.assertNotIn(token, request.full_url + repr(request.headers))
-            expected = 'Bearer ' + token if request.host == 'api.github.com' else None
-            self.assertEqual(request.unredirected_hdrs.get('Authorization'), expected)
+    def test_no_credential_is_ever_sent(self):
+        # The trust store is not repaired yet, so an available token must stay unused.
+        self.environment['GITHUB_TOKEN'] = 'ghs_' + 'a1' * 18
+        self.invoke(*[http_error(503) for _ in range(8)], CA)
         self.assertEqual({request.host for request in self.sent}, {'raw.githubusercontent.com', 'api.github.com'})
-        written = b''.join(path.read_bytes() for path in self.root.rglob('*') if path.is_file())
-        self.assertNotIn(token, self.log.getvalue() + json.dumps(result) + written.decode('latin-1'))
-
-    def test_malformed_or_missing_token_is_not_sent(self):
-        for token in (None, '', 'a b', 'x\r\nHost: example.invalid'):
-            with self.subTest(token=token):
-                self.reset()
-                self.invoke(*[http_error(503) for _ in range(6)], CA, token=token)
-                self.assertFalse(self.sent[-1].has_header('Authorization'))
+        for request in self.sent:
+            headers = {**request.headers, **request.unredirected_hdrs}
+            self.assertLessEqual(set(headers), {'Accept'})
+            self.assertNotIn('ghs_', repr(headers) + request.full_url)
 
     def test_success_on_the_sixth_attempt_passes(self):
         self.invoke(*[http_error(503) for _ in range(5)], CA)

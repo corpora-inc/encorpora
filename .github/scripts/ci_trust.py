@@ -130,7 +130,7 @@ def fetch(opener, request, limit, redirect_message, waits, window):
                 return response.read(limit)
         except (OSError, ValueError, http.client.HTTPException) as error:
             # Name the failure by status or type. The reason phrase and body are
-            # remote text, and a header error can quote the token.
+            # remote text and stay out of the log.
             cause = error.reason if type(error) is urllib.error.URLError else error
             name = f'HTTP {error.code}' if isinstance(error, urllib.error.HTTPError) else type(cause).__name__
             print(log_line(f'CI trust download attempt {attempt} failed: {name} ({request.host})'),
@@ -144,20 +144,6 @@ def fetch(opener, request, limit, redirect_message, waits, window):
         time.sleep(pause)
 
 
-def api_request(url):
-    """A raw-contents request, with the job's token to escape the anonymous limit.
-
-    The token travels only in this header, to api.github.com. Redirects are
-    refused, and the header is one urllib never copies to a redirected request.
-    """
-    require(url.startswith('https://api.github.com/'), 'unexpected API address')
-    request = urllib.request.Request(url, headers={'Accept': 'application/vnd.github.raw+json'})
-    token = os.environ.get('GITHUB_TOKEN', '')
-    if re.fullmatch(r'[A-Za-z0-9_.-]+', token):
-        request.add_unredirected_header('Authorization', 'Bearer ' + token)
-    return request
-
-
 def download(opener, url, limit, redirect_message, second_url=None):
     """Bytes from the pinned address, or from the second when it is unavailable.
 
@@ -167,7 +153,10 @@ def download(opener, url, limit, redirect_message, second_url=None):
     data = fetch(opener, urllib.request.Request(url), limit, redirect_message,
                  DOWNLOAD_BACKOFF_SECONDS, DOWNLOAD_RETRY_WINDOW)
     if data is None and second_url:
-        data = fetch(opener, api_request(second_url), limit, redirect_message,
+        # Anonymous on purpose: the runner's trust store is not repaired yet, so
+        # no credential may leave before this download has been verified.
+        request = urllib.request.Request(second_url, headers={'Accept': 'application/vnd.github.raw+json'})
+        data = fetch(opener, request, limit, redirect_message,
                      SECOND_BACKOFF_SECONDS, SECOND_RETRY_WINDOW)
     require(data is not None, 'CI trust download failed: no address answered')
     return data
