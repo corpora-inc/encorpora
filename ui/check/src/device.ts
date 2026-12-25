@@ -10,8 +10,8 @@
 // A measurement that could not be made is a finding, never a pass.
 
 import { readFile } from "node:fs/promises";
-import { FIELD_TEXT, LINE_ROOM, LOW, type RuleId, SIZES, SLACK, TARGET } from "./rules.ts";
-import { type Finding, type Report, sorted } from "./run.ts";
+import { FIELD_TEXT, GLIDE_FRAMES, LINE_ROOM, LOW, type RuleId, SIZES, SLACK, TARGET } from "./rules.ts";
+import { type Finding, type Glided, type Report, sorted } from "./run.ts";
 import type { Overlay, Product, Screen, Step } from "./screens.ts";
 
 /** A browser on a device, joined by a cable. */
@@ -50,6 +50,11 @@ export const DEVICE_RULES: readonly DeviceRule[] = [
     id: "bar-bottom",
     fails:
       "A bottom bar is not on the bottom edge of what the device shows, or is lost: as loaded, with every region scrolled each way, after a finger has drawn the page up and down (where the rig can touch the glass), in each state, with the device's own keyboard up for each field, with the page then drawn down and up under the keys, and after the keyboard has gone.",
+  },
+  {
+    id: "bar-still",
+    fails:
+      "A bottom bar stands over a page that itself scrolls, so the browser's own bars move under a finger and carry it with them; or the bar moves in any frame while the screen's regions scroll. As loaded and in each state.",
   },
   {
     id: "keyboard",
@@ -332,6 +337,35 @@ class Judge {
     }
   }
 
+  /** The bars stay where they are while the screen scrolls. What a finger does to a phone's own browser bars cannot be made here, so what lets it
+   *  happen is judged: they move when the document scrolls, and only then. */
+  private async stay(when: string): Promise<void> {
+    if (!this.wants("bar-still")) return;
+    const bars = (await this.ask<Bar[]>(`__ui.bars(${text(this.screen.bars ?? [])})`)).filter((bar) => bar.held);
+    // A low window may let go of its bars (`bar-bottom`): then they are not held. One that is held there stays still like any other.
+    if (bars.length === 0) return;
+    const room = await this.ask<number>("__ui.pageScrolls()");
+    if (room > SLACK) for (const bar of bars) this.add("bar-still", when, bar.what, `the page itself scrolls under it, by ${round(room)} px: a phone's browser moves its own bars as a page scrolls, and the bar with them. Scroll a region above the bar instead`);
+    await this.ask<boolean>(`__ui.glide(${text(this.screen.bars ?? [])}, ${GLIDE_FRAMES})`);
+    await this.stayed(when, GLIDE_FRAMES);
+  }
+
+  /** What the page saw of its bars while it, or a finger, scrolled. */
+  private async stayed(when: string, frames: number): Promise<void> {
+    const end = Date.now() + 10_000;
+    let seen: Glided[] | null = null;
+    while (seen === null) {
+      if (Date.now() > end) throw new Error("the page drew too few frames in 10 s to say whether its bars stay still");
+      await pause(150);
+      seen = await this.ask<Glided[] | null>("__ui.glided()");
+    }
+    for (const bar of seen) {
+      if (bar.frames < frames) this.add("bar-still", when, bar.what, "goes away while the screen scrolls");
+      else if (bar.low > SLACK || bar.high > SLACK) this.add("bar-still", when, bar.what, `moves ${round(Math.max(bar.low, bar.high))} px ${bar.high > bar.low ? "up" : "down"} while the screen scrolls`);
+    }
+    await pause(300); // what the scroll set off is over before anything else is measured
+  }
+
   /** The device's own insets, and each bar's controls against them. */
   private async safe(when: string): Promise<void> {
     if (!this.wants("safe-area")) return;
@@ -376,8 +410,11 @@ class Judge {
     if (swipe) {
       // A finger on the glass: the browser's own bars go and come back, and it tells the page of it in steps.
       for (const [by, what] of [[0.35, "up"], [0.35, "up"], [-0.35, "down"], [-0.35, "down"]] as const) {
+        // Each frame of it, while the browser's bars are on their way: a bar that hops and is back when the finger lifts is found nowhere else.
+        const look = this.wants("bar-still") && (await this.ask<boolean>(`__ui.glide(${text(this.screen.bars ?? [])}, ${FINGER_FRAMES}, true)`));
         await swipe(by);
         await pause(900);
+        if (look) await this.stayed(`as a finger drew the page ${what}`, FINGER_FRAMES);
         await this.bars(`after a finger drew the page ${what}`, false, true);
       }
     }
@@ -606,6 +643,7 @@ class Judge {
         await pause(500);
         await this.down(when);
         await this.bars(when, false, true);
+        await this.stay(when);
         await this.safe(when);
         await this.still(when);
       } catch (error) {
@@ -616,6 +654,7 @@ class Judge {
 
   async judge(): Promise<void> {
     if (!(await this.load())) return;
+    await this.stay("as loaded");
     await this.sweep();
     await this.still("as loaded");
     await this.keyboard(null, "", null);
@@ -623,6 +662,9 @@ class Judge {
     await this.overlays();
   }
 }
+
+/** The frames looked at while a finger draws the page: about two seconds. */
+const FINGER_FRAMES = 120;
 
 /** The size of the browser suite's that the device is nearest to: as wide, and the same way up. */
 export function nearest(wide: number, high: number): string {
