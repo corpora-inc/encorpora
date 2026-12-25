@@ -15,6 +15,8 @@ export type RuleId =
   | "names"
   | "clipping"
   | "on-a-line"
+  | "talk-still"
+  | "one-overlay"
   | "loads"
   // Judged on a device only (device.ts): a browser on a desk keeps no part of the screen for itself.
   | "safe-area";
@@ -75,6 +77,12 @@ export const RULES: readonly Rule[] = [
     fails:
       "A button or field with a box of its own rests on a dividing line above or below it, or stands under 4 px from it: the line belongs to the next row, and reads as part of the control.",
   },
+  {
+    id: "talk-still",
+    fails:
+      "In a talk, what a person has just said moves while its answer comes, or is drawn out of sight by it: the answer must come into empty space under it.",
+  },
+  { id: "one-overlay", fails: "A sheet is open over another sheet, or over a talk that covers the page. (A dialog that asks one question may stand over a sheet.)" },
 ];
 
 /** The most a measured window may shift (the sum of Chrome's layout-shift scores, input or not). */

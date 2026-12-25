@@ -184,7 +184,8 @@
   function barParts(extra) {
     const found = new Set(all(BARS));
     for (const selector of extra || []) for (const el of all(selector)) found.add(el);
-    return [...found].filter(shown);
+    // A bar of a page that an overlay has made inert is out of use: it is not asked for until the page is back.
+    return [...found].filter((el) => shown(el) && !el.closest("[inert]"));
   }
   function bars(extra) {
     const v = box();
@@ -514,6 +515,8 @@
     return (modal && document.querySelector("[data-ui-check-overlay]")) || document.body;
   }
 
+  const justScrolls = (el) => !el.matches("a, button, input, select, textarea, summary, [role=button], [role=link]") && /auto|scroll/.test(style(el).overflowY);
+
   /** Controls a finger cannot press well: small, covered, or on top of each other. */
   function targets(least, excuses, modal) {
     const out = [];
@@ -558,6 +561,8 @@
         if (a.contains(b) || b.contains(a)) continue;
         if ((a.labels && [...a.labels].some((l) => l.contains(b))) || (b.labels && [...b.labels].some((l) => l.contains(a)))) continue;
         if (!inSight(a) || !inSight(b)) continue;
+        // A region that takes the focus only to be scrolled by the keys is nothing to press: a button may float over it.
+        if (justScrolls(a) || justScrolls(b)) continue;
         // What scrolls passes under what is held: that is covering, judged above, not crowding.
         if (frame(a) !== frame(b)) continue;
         const p = a.getBoundingClientRect();
@@ -833,7 +838,64 @@
     });
   }
 
+  // --- a talk ---------------------------------------------------------------
+
+  // The words last said in each talk (`[data-ui~=talk]` > `[data-ui~=turn]` > `[data-ui~=turn-said]`), looked at in every frame while the answer to them
+  // comes. A page may draw a new turn up to its place, which takes it a moment (`DRAWN`): from when that has come to rest, the words stay where they are.
+  const DRAWN = 700;
+  let talks = null;
+  function talkWatch() {
+    const mine = { seen: new Map() };
+    talks = mine;
+    const look = () => {
+      if (talks !== mine) return;
+      for (const talk of all('[data-ui~="talk"]')) {
+        const turns = [...talk.children].filter((el) => el.matches('[data-ui~="turn"]'));
+        const turn = turns[turns.length - 1];
+        const said = turn && turn.querySelector('[data-ui~="turn-said"]');
+        if (!said || !shown(said)) continue;
+        let was = mine.seen.get(turn);
+        // One that was there, answered, before this began is not judged.
+        if (!was) {
+          was = { said, at: performance.now(), from: null, most: 0, lost: false, begun: false };
+          mine.seen.set(turn, was);
+        }
+        was.begun ||= turn.getAttribute("aria-busy") === "true";
+        if (!was.begun) continue;
+        const since = performance.now() - was.at;
+        if (was.from === null && (since < 150 || (performance.now() - scrolled < 200 && since < DRAWN))) continue; // a glide begins a frame or two after the turn is there
+        const r = said.getBoundingClientRect();
+        const c = talk.getBoundingClientRect();
+        if (was.from === null) was.from = r.top;
+        if (Math.abs(r.top - was.from) > Math.abs(was.most)) was.most = r.top - was.from;
+        was.lost ||= r.bottom <= c.top + 1 || r.top >= c.bottom - 1;
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  }
+
+  /** Whether an answer is still coming. */
+  const answering = () => all('[data-ui~="turn"][aria-busy="true"]').some(shown);
+
+  /** What was said and did not stay, since `talkWatch`. */
+  function talkMoved() {
+    const out = [];
+    for (const was of talks ? talks.seen.values() : []) {
+      if (was.lost) out.push({ what: describe(was.said), fault: "was out of sight while its answer came" });
+      else if (Math.abs(was.most) > 1) out.push({ what: describe(was.said), fault: `moved ${Math.round(was.most)} px while its answer came` });
+    }
+    talks = null;
+    return out;
+  }
+
   // --- overlays -------------------------------------------------------------
+
+  /** A sheet over a sheet, or over a talk that covers the page: what is open and is not inside another. */
+  function stacked() {
+    const open = all('[data-ui~="sheet"], [data-ui~="conversation"][data-over]').filter(shown);
+    return open.length > 1 ? open.map(describe) : [];
+  }
 
   const OVERLAYS = '[role=dialog], [role=alertdialog], dialog[open], [data-ui~="sheet"], [data-ui~="dialog"]';
   const SCRIMS = '[data-ui~="scrim"]';
@@ -956,5 +1018,5 @@
     return { inside: Boolean(root && active && root.contains(active)), onTrigger: Boolean(active && active.hasAttribute("data-ui-check-trigger")), what: describe(active), open: Boolean(root && shown(root)) };
   }
 
-  window.__ui = { keyboard, tall, box, bars, scrollAll, pageScrolls, glide, glided, scrollWatch, scrollMoved, stops, grips, fields, reveal, fieldStands, targets, clipping, onLines, shifted, settled, quiet, overlay, overlayStands, focusAt, describe };
+  window.__ui = { keyboard, tall, box, bars, scrollAll, pageScrolls, glide, glided, scrollWatch, scrollMoved, stops, grips, fields, reveal, fieldStands, targets, clipping, onLines, shifted, settled, quiet, talkWatch, answering, talkMoved, stacked, overlay, overlayStands, focusAt, describe };
 })();
