@@ -975,7 +975,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         void seam.store()
       }
       // Gas to set off; then, in the air, the pad that turns the buggy over: until the first flip, and wherever a gate is shut.
-      hud.hand(first ? "right" : run.lesson((save.hint & HINT_FLIP) !== 0), now, arcade.settings.reducedMotion)
+      hud.hand(first ? "right" : run.lesson((save.hint & HINT_FLIP) !== 0), now, arcade.settings.reducedMotion, run.world.backHeld)
       sendRoom()
     } else if (attract && !attract.scenery) {
       // Behind the title the child's own buggy drives the next level, over and over; with reduced motion it waits.

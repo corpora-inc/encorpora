@@ -55,6 +55,19 @@ test("a buggy stopped on the edge of a jump is never stuck there", () => {
   assert.ok(rested > 40, `only ${rested} buggies came to rest near an edge`)
 })
 
+test("a buggy that cannot get on goes back as soon for a thumb that taps gas as for one that holds it", () => {
+  const goesBack = (pedal: (tick: number) => number) => {
+    const sim = rest(LEVELS[8] as LevelRef, 68, 0)
+    assert.ok(sim)
+    let t = 0
+    while (sim.status === "running" && t < 100 * TICK_HZ) step(sim, pedal(t++))
+    assert.equal(sim.status, "crashed")
+    return t / TICK_HZ
+  }
+  const [held, tapped] = [goesBack(() => GAS), goesBack((t) => (t % 60 < 6 ? GAS : 0))]
+  assert.ok(tapped < held + 2, `held ${held.toFixed(1)} s, tapped ${tapped.toFixed(1)} s`)
+})
+
 test("a buggy stopped anywhere on the ice gets on, or goes back", () => {
   for (const level of LEVELS.filter((l) => l.number === 9 || l.number === 10)) {
     const end = trackOf(level).finishX

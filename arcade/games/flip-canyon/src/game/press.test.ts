@@ -21,7 +21,7 @@ const hooks = { onFinish: () => {}, onSettled: () => {}, onStunt: () => {}, onCr
 const frame = { width: 390, height: 844, safeTop: 0, safeBottom: 110 }
 
 test("in the air, the next drawn frame after a press shows the driver thrown over, and the buggy turning", () => {
-  for (const [key, way] of [["ArrowLeft", 1], ["ArrowRight", -1]] as const) {
+  for (const [key, way] of [["ArrowLeft", 1], ["ArrowRight", 0]] as const) {
     const page = new EventTarget()
     const surface = new EventTarget()
     const place = globalThis as { window?: unknown }
@@ -37,8 +37,8 @@ test("in the air, the next drawn frame after a press shows the driver thrown ove
       }
       press("keydown", "ArrowRight")
       while (run.airTicks < 40) next()
-      // To lean forward, the gas has first to come up.
-      if (way < 0) {
+      // Gas pressed again: driving on, and no lean.
+      if (way === 0) {
         press("keyup", "ArrowRight")
         next()
       }
@@ -47,7 +47,8 @@ test("in the air, the next drawn frame after a press shows the driver thrown ove
       press("keydown", key)
       next()
       assert.equal(run.drawn.lean, way, `${key}: the driver`)
-      assert.ok((run.world.chassis.w - turning) * way > 0.1, `${key}: the buggy turns`)
+      const turned = run.world.chassis.w - turning
+      assert.ok(way > 0 ? turned > 0.1 : Math.abs(turned) < 0.1, `${key}: turned ${turned.toFixed(2)}`)
       controls.dispose()
     } finally {
       delete place.window

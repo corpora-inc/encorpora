@@ -31,7 +31,7 @@ export type Pose = {
   mood: Mood
   age: number
   turn: number
-  /** The way the driver throws their weight, the moment a pad is pressed in the air: 1 back, -1 forward. */
+  /** The way the driver throws their weight, the moment a pad is pressed in the air: 1 back, 0 not. */
   lean: number
 }
 

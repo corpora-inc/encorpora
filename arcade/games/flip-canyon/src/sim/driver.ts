@@ -12,6 +12,7 @@ export type Drive = { readonly tape: Tape; readonly ticks: number; readonly cras
 
 /** How long after the wheels leave the ground the driver leans (ticks): a child's reaction. */
 export const REACTION = 16
+/** Back turns the buggy over; gas kept down lands it driving. */
 const PLANS: readonly Lean[] = [BACK, GAS].flatMap((lean) => [
   ...[36, 54, 72, 90, 108, 126].map((hold) => ({ lean, hold, again: false })),
   // A second flip, with room on either side: the first that can be made is made only just.
@@ -141,6 +142,23 @@ export const MINDLESS: Readonly<Record<string, (random: () => number) => Hands>>
       return input
     }
   },
+}
+
+/**
+ * A small child's thumb: gas down for about `on` seconds, up for about a third
+ * of one, never quite the same twice. Not on the list above, where flipping is
+ * to beat every hand: these children are driving, and are to get there.
+ */
+export const bursts = (on: number) => (random: () => number): Hands => {
+  let left = 0
+  let down = false
+  return () => {
+    if (left-- <= 0) {
+      down = !down
+      left = Math.round((down ? on * (0.6 + 0.8 * random()) : 0.35 * (0.5 + random())) * TICK_HZ)
+    }
+    return down ? GAS : 0
+  }
 }
 
 /** Drive a level for two minutes at most. `null`: a crash sent the run back to the start, or time was up. */
