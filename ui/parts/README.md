@@ -45,6 +45,17 @@ classes: `demo/demo.css` is one example, made of the tokens.
 | `Dialog` | A question that must be answered before the work goes on, on Radix's dialog. `close={null}` leaves out the closing button where the dialog's own buttons are its ways out; `held` keeps a touch outside it from closing it; `scrimRef` and `marks` are for a product that paints one scrim of its own and reads its own `data-` attributes. It stands in the middle of what can be seen, never larger than it, and in what a keyboard leaves; its head and `foot` stay and its body scrolls; where even that does not fit it scrolls whole. Placed by no transform, so it cannot be drawn turned against its screen; `container` opens it inside a screen that is itself turned; until that screen is there it is not shown at all, never upright on the page. A dialog opened from a dialog lies over all of the first. The focus goes to `[data-focus]` or the dialog, never to its closing button, stays inside, and goes back to what had it. Closed by its button, Escape and a touch outside. Opened from a modal sheet, Escape closes the dialog and leaves the sheet. |
 | `Toast` | A message over the work that moves nothing, on Radix's toast. `alert` stays until dismissed and is read at once; `status` goes after 5 s. It is drawn in the page's body, over a dialog or a modal sheet, and can be dismissed there. It stands above the screen's bottom bar (`--ui-bar-high`, which `AppShell` keeps on the root) and on the keyboard, and while it is shown the scrolling region has that much more room at its end, so nothing stays under it. Another message is another life: its own 5 s, read out again; a failure that replaces a passing message stays. Escape pressed in a dialog or sheet closes that, not only the message. |
 
+| `List`, `Row` | Rows to look down or choose from. A row holds a title that is never cut, one quiet `detail` under it (`brief`: two lines of a passage), one short `value` at the end, a `sign` in front. All of it is the target: a link (`href`, or a router's own with `as={Link}`), a button (`onClick`), or something to read. What leads somewhere has a chevron. `chosen` is a wash. `busy` and `off` keep its place and the focus. It holds one control; a row that needs two is not a `Row`. |
+| `Switch`, `Choice` | On or off at once, the whole row the switch. One of two to five short words, side by side, with a radio's keys and one stop for Tab. More, or longer, are rows with `chosen`. |
+| `Notice`, `Empty` | What must be known to go on, on a ground of its own: `plain`, `warning`, `wrong`, with a `sign` and an `action`. A place with nothing in it: one line, and the next step as a button. |
+| `Icon` | One drawing of the one set (Lucide), handed in: `<Icon of={Check} />`. Three sizes, one weight, the colour of its words, silent to a screen reader. |
+
+## Type
+
+Seven steps, and nothing between them: `--ui-text-small` 13, `-label` 15, `-body` 17, `-read` 19 (what is read at length), `-title` 22,
+`-display` 28, `-hero` 40, at a browser's usual size. A theme may point a step at the product's own variable. A problem or a lesson a child
+reads takes `-read` or larger.
+
 ## Why the page does not ask for `interactive-widget=resizes-content`
 
 That setting makes an Android keyboard shorten the layout itself. An iPhone ignores it, so there would be two ways to
@@ -57,7 +68,7 @@ resizes), a low layout on a touch screen with the focus in a field is taken for 
     npm ci && npx playwright install --only-shell chromium     # once, here and in ../check
     npm run lint && npm run typecheck && npm test
 
-`npm test` builds the demo pages (`demo/shell.html`, `composer.html`, `sheet.html`, `controls.html`, `dialog.html`;
+`npm test` builds the demo pages (`demo/shell.html`, `composer.html`, `sheet.html`, `controls.html`, `rows.html`, `dialog.html`;
 `?theme=command` for Command's look) and runs three suites against them in headless Chromium:
 
 - `test/conform.test.ts`: every page in `demo/screens.json` against every rule of `../check`, at every size.

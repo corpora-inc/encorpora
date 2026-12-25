@@ -56,6 +56,26 @@
       "overlays": [{"name": "Ask the manual", "open": [{"click": "#open"}], "modal": false}]
     },
     {
+      "name": "rows",
+      "path": "/rows.html",
+      "ready": "[data-ui~=row]",
+      "states": [
+        {"name": "a row chosen", "steps": [{"click": "[data-ui~=row-place]:nth-child(2) [data-ui~=row]"}]},
+        {"name": "a row under way", "steps": [{"click": "#send"}]},
+        {"name": "switched and chosen", "steps": [{"click": "[data-ui~=switch]"}, {"click": "[data-ui~=choice-one]"}]}
+      ]
+    },
+    {
+      "name": "rows, Command's look",
+      "path": "/rows.html?theme=command",
+      "ready": "[data-ui~=row]",
+      "states": [
+        {"name": "a row chosen", "steps": [{"click": "[data-ui~=row-place]:nth-child(2) [data-ui~=row]"}]},
+        {"name": "a row under way", "steps": [{"click": "#send"}]},
+        {"name": "switched and chosen", "steps": [{"click": "[data-ui~=switch]"}, {"click": "[data-ui~=choice-one]"}]}
+      ]
+    },
+    {
       "name": "controls",
       "path": "/controls.html",
       "ready": "#save",

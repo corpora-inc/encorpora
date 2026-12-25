@@ -651,7 +651,8 @@
         continue;
       }
       const s = style(el);
-      if (ownText(el) && s.display !== "inline") {
+      // A row's passage stops at two lines on purpose (ui/parts, `Row`, `brief`): the row opens the whole of it.
+      if (ownText(el) && s.display !== "inline" && !el.matches('[data-ui~="row-detail"][data-brief]')) {
         const cutX = (s.overflowX === "hidden" || s.overflowX === "clip") && el.scrollWidth - el.clientWidth > 1;
         const cutY = (s.overflowY === "hidden" || s.overflowY === "clip") && el.scrollHeight - el.clientHeight > 2;
         if (cutX || cutY) {
