@@ -64,7 +64,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 | `room.onMembers` / `onState` / `onClosed`, `room.leave()` | Who is in the room; their state; the room closing. |
 | `arcade.end(reason)` | `finished` or `quit`: the game is done, the host takes over. The clock stops and no round begins after it. Said once: a second call answers ok and changes nothing. |
 | `arcade.loop(step)` | A frame loop that stops while paused and when time is up; `dt` in seconds, at most 0.1. A frame that throws is logged and the next one still runs. |
-| `arcade.audio()` | The game's `AudioContext`, made on first use: suspended while paused, while sound is off and after time-up, started by the first touch, click or key. `null` where there is no Web Audio. |
+| `arcade.audio()` | The game's `AudioContext`, made on first use: suspended while paused, while sound is off and after time-up, started by the first touch, click or key. `null` where there is no Web Audio, or the browser refuses a context: play goes on in silence. |
 
 Every call a manifest does not declare is refused locally with one logged
 error, and again by the host.
