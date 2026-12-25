@@ -17,7 +17,7 @@ export const KINDS: readonly Kind[] = [
   { name: "Bean", r: 0.87, points: 11 },
   { name: "Hoppit", r: 1.05, points: 17 },
   { name: "Prickle", r: 1.25, points: 24 },
-  { name: "Snork", r: 1.47, points: 32 },
+  { name: "Snuffle", r: 1.47, points: 32 },
   { name: "Batling", r: 1.71, points: 42 },
   { name: "Wyrmling", r: 1.97, points: 54 },
   { name: "Dragon Egg", r: 2.26, points: 68 },

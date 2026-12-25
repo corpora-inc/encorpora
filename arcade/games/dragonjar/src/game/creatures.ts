@@ -14,7 +14,7 @@ export const PALETTES: readonly Palette[] = [
   { body: "#ffae86", light: "#fff0e4", dark: "#d06c46", accent: "#ff8fb0" }, // Bean
   { body: "#43d197", light: "#cff8e5", dark: "#178a5b", accent: "#e9ffd4" }, // Hoppit
   { body: "#ffa043", light: "#ffe6bd", dark: "#cf6116", accent: "#8a4a1f" }, // Prickle
-  { body: "#5c9cff", light: "#d6e6ff", dark: "#2a58c8", accent: "#ffe9c4" }, // Snork
+  { body: "#5c9cff", light: "#d6e6ff", dark: "#2a58c8", accent: "#ffe9c4" }, // Snuffle
   { body: "#9b6bff", light: "#e6d9ff", dark: "#5531c4", accent: "#3b1f86" }, // Batling
   { body: "#ff5c74", light: "#ffd6dc", dark: "#bf2445", accent: "#ffe0a3" }, // Wyrmling
   { body: "#fff1cf", light: "#ffffff", dark: "#dcb062", accent: "#ff9a4a" }, // Dragon Egg

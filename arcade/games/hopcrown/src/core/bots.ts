@@ -33,7 +33,7 @@ export type Bot = {
 export const BOTS: readonly Bot[] = [
   { id: "dabble", name: "Dabble", what: "Duckling. Loves to splash.", depth: 2, nodes: 200, blur: 60, slip: 0.38, gift: 0.34, taste: PLAIN, yields: 0.05, pace: 0.55 },
   { id: "dozer", name: "Dozer", what: "Snail. Naps between moves.", depth: 1, nodes: 200, blur: 90, slip: 0.4, gift: 0.05, taste: { ...PLAIN, forward: 1 }, yields: 0.05, pace: 0.95 },
-  { id: "zizz", name: "Zizz", what: "Dragonfly. Races for a crown.", depth: 2, nodes: 400, blur: 60, slip: 0.24, gift: 0, taste: { crown: 220, forward: 14, guard: 0, middle: 0, swap: 0 }, yields: 0.075, pace: 0.3 },
+  { id: "zizz", name: "Zing", what: "Dragonfly. Races for a crown.", depth: 2, nodes: 400, blur: 60, slip: 0.24, gift: 0, taste: { crown: 220, forward: 14, guard: 0, middle: 0, swap: 0 }, yields: 0.075, pace: 0.3 },
   { id: "nibble", name: "Nibble", what: "Water vole. Never misses a snack.", depth: 3, nodes: 900, blur: 38, slip: 0.1, gift: 0, taste: { crown: 130, forward: 4, guard: 2, middle: 2, swap: 30 }, yields: 0.085, pace: 0.5 },
   { id: "mossback", name: "Mossback", what: "Turtle. Guards the bank.", depth: 4, nodes: 2500, blur: 20, slip: 0.02, gift: 0, taste: { crown: 140, forward: 1, guard: 20, middle: 5, swap: 14 }, yields: 0.08, pace: 0.9 },
   { id: "tumble", name: "Tumble", what: "Otter. Full of tricks.", depth: 6, nodes: 9000, blur: 12, slip: 0, gift: 0, taste: { crown: 150, forward: 5, guard: 7, middle: 8, swap: 4 }, yields: 0.085, pace: 0.45 },

@@ -77,13 +77,13 @@ export const WATERS: readonly Water[] = [
 export const KINDS: readonly { readonly key: string; readonly name: string; readonly many: string; readonly manner: string; readonly guards?: true }[] = [
   { key: "drifter", name: "BOBBLE", many: "BOBBLES", manner: "Bobs along. Would follow anyone." },
   { key: "darter", name: "ZIP", many: "ZIPS", manner: "Stops, thinks, zips." },
-  { key: "husk", name: "PUFFLE", many: "PUFFLES", manner: "Slow, round and very sure." },
+  { key: "husk", name: "PUFFER", many: "PUFFERS", manner: "Slow, round and very sure." },
   { key: "splitter", name: "SPRIG", many: "SPRIGS", manner: "Wake one and three look up." },
-  { key: "sporeling", name: "TWIGLET", many: "TWIGLETS", manner: "Small. In a hurry about it." },
+  { key: "sporeling", name: "SPRIGLET", many: "SPRIGLETS", manner: "Small. In a hurry about it." },
   { key: "snap", name: "SNAP", many: "SNAPS", manner: "Takes your gems and runs. Has them all still." },
   { key: "sidle", name: "SIDLE", many: "SIDLES", manner: "Never comes straight at you." },
   { key: "ribbon", name: "RIBBON", many: "RIBBONS", manner: "Swims in curls. Likes the long way." },
-  { key: "mimsy", name: "MIMSY", many: "MIMSIES", manner: "Now here. Now nearer." },
+  { key: "mimsy", name: "BLINK", many: "BLINKS", manner: "Now here. Now nearer." },
   { key: "spitter", name: "INKLE", many: "INKLES", manner: "Keeps away, and blows ink." },
   { key: "leech", name: "TWIRL", many: "TWIRLS", manner: "Goes round and round you." },
   // The key is in children's saves, and is never shown.

@@ -27,7 +27,7 @@ export type WingDef = {
 
 export const WINGS: readonly WingDef[] = [
   { id: "tea", name: "Tea House", at: 2, kind: "tea", open: 1500, levelCost: 400, text: "Tea for the line: dragons tip" },
-  { id: "mud", name: "Mud Bath", at: 3, kind: "pool", open: 6e4, levelCost: 2e4, text: "Bog dragons come for the mud" },
+  { id: "mud", name: "Mud Bath", at: 3, kind: "pool", open: 6e4, levelCost: 2e4, text: "Marsh dragons come for the mud" },
   { id: "roof", name: "Roof Garden", at: 4, kind: "roof", open: 2e6, levelCost: 5e5, text: "Clean dragons stay and wave" },
   { id: "kitchen", name: "Kitchen", at: 5, kind: "kitchen", open: 3e5, levelCost: 8e4, text: "Dumplings: the line moves faster" },
   { id: "snow", name: "Snow Plunge", at: 6, kind: "pool", open: 5e7, levelCost: 1e7, text: "Snow dragons come to plunge" },

@@ -82,7 +82,7 @@ export const ANIMALS: readonly Animal[] = [
   },
   {
     id: "hazelnip",
-    name: "Hazelnip",
+    name: "Hazeltuft",
     kind: "squirrel",
     about: "Saves the middle for later.",
     manner: "hoarder",

@@ -17,9 +17,9 @@ export const WORDS = {
   /** Nothing fit, and the sea helps. */
   tide: ["The tide!", "Here comes the sea!", "Whoosh, more room!", "The sea helps!", "In rolls the tide!", "A helping wave!", "Make some room!", "Wave to the rescue!", "Splash, all clear!", "The sea says hello!", "Water's coming in!", "Room to play!"],
   /** A wave called by a problem solved. */
-  wave: ["Here comes a wave!", "You called it!", "The sea heard you!", "A wave, just for you!", "Listen… whoosh!", "In comes the sea!", "Wave ahoy!", "It's coming!", "Hold on, splash!", "The tide turns!", "Up it comes!", "One big wave!"],
+  wave: ["Here comes a wave!", "You called it!", "The sea heard you!", "A wave, just for you!", "Listen… whoosh!", "In comes the sea!", "Wave ahoy!", "It's coming!", "Hold on, splash!", "The tide turns!", "Here it rolls!", "One big wave!"],
   /** A gift from the clam. */
-  gift: ["A gift!", "Look inside!", "Ta-da!", "Surprise!", "For you!", "Something shiny!", "Open wide!", "A clam's treasure!", "Fresh from the sea!", "What's this?", "Ooh!", "It opened!"],
+  gift: ["A gift!", "Look inside!", "Ta-da!", "Surprise!", "For you!", "Something shiny!", "Lid up!", "A clam's treasure!", "Fresh from the sea!", "What's this?", "Ooh!", "It opened!"],
   /** A wave that did not come: calm water, and a friend resting. */
   rest: ["Next time!", "The sea is resting.", "All calm now.", "Quiet water.", "The waves are napping.", "Time to float!", "Another day!", "Sleepy sea.", "Hush, little waves.", "The tide is out.", "See you soon!", "Drift and dream."],
   /** A problem missed: the clam stays shut. */

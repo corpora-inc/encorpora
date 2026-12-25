@@ -17,7 +17,7 @@ just as it was, until the child comes back.
 | 3 | Bean, a bear cub | 0.87 | 11 |
 | 4 | Hoppit, a frog | 1.05 | 17 |
 | 5 | Prickle, a hedgehog | 1.25 | 24 |
-| 6 | Snork, a horned calf | 1.47 | 32 |
+| 6 | Snuffle, a horned calf | 1.47 | 32 |
 | 7 | Batling | 1.71 | 42 |
 | 8 | Wyrmling | 1.97 | 54 |
 | 9 | Dragon Egg | 2.26 | 68 |
@@ -92,7 +92,7 @@ the egg waits for a rainbow. The title shows a dragon at home in its jar.
 Hatching a dragon in a run is a feat: a careful player does it in about one
 run in seven. The nest gives every child a road to one. Every run of 20 drops
 or more warms it: 2 for playing, and one more for each kind past Prickle (a
-Snork 1 … an egg 4, a dragon 5). At 36 the nest is full, and the next run in
+Snuffle 1 … an egg 4, a dragon 5). At 36 the nest is full, and the next run in
 any jar (not today's jar, which is the same for everyone) starts with the
 nest's egg on the floor, glowing. While it is there, the magic ring always
 gives a rainbow, and a rainbow let go anywhere flies to the egg and hatches

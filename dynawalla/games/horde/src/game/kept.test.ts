@@ -273,7 +273,7 @@ test("a page closed in the middle of a dive loses no one who was met: kept withi
   assert.equal(h.kept().slain, 50)
   assert.equal(h.kept().runs, 1)
   const { news, more } = h.told.last("showOver")?.[2] as { news: { says: string }[]; more: { says: string }[] }
-  for (const who of ["BOBBLE", "ZIP", "PUFFLE"]) assert.ok([...news, ...more].some((n) => n.says === `YOU MET ${who}`), who)
+  for (const who of ["BOBBLE", "ZIP", "PUFFER"]) assert.ok([...news, ...more].some((n) => n.says === `YOU MET ${who}`), who)
 })
 
 test("a page closed before the child has swum: who was met is kept, and the first lesson comes again", async () => {
@@ -345,7 +345,7 @@ test("after a revive, the last card tells only what is new since the fallen one"
   g.dive.lit["husk"] = 1
   fall()
   assert.ok(!news().includes("KELP WOOD IS OPEN"))
-  assert.ok(news().includes("YOU MET PUFFLE"))
+  assert.ok(news().includes("YOU MET PUFFER"))
 })
 
 test("a guardian that comes in a moment of danger leaves the music in danger", () => {

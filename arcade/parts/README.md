@@ -26,6 +26,7 @@ import { Rng } from "../../../parts/rng/index.ts"
 | [`deck`](#deck) | Cards by your own names, a deal from a seed, piles, what each may see; a hand on any screen, played by tap, drag or key. |
 | [`turns`](#turns) | A match of two: moves, take-back, an opponent that takes its time and eases, put down and picked up. |
 | [`search`](#search) | How that opponent thinks: one dial, mistakes from a seed, never a missed frame. A hint that teaches and does not play. |
+| [`words`](#words) | Every word a child can read, read against what is not said to children. |
 
 ## Start a game
 
@@ -486,6 +487,20 @@ praise no more than that.
 `key` must hold everything that decides, whose turn it is with it. A draw by
 repeating a position depends on the way there: leave it out of `key` and the
 search is a little wrong near it, put it in and the table helps less.
+
+### words
+
+`readWords(gameWords(import.meta.url), { allow, also })` in a game's own
+`src/words.test.ts` reads every string a child can see, `game.json` and the
+page's title, against [`words/list.ts`](words/list.ts): one list for every
+game, with its reasons. A word that is right in its place is allowed by name
+with its reason, and the leave goes when the word does. `also` takes lines put
+together from parts ("The Beavers"). A bare small word is taken for a key in
+the code; if one is shown, give it in `also`.
+
+It finds words. It does not find innuendo in plain words, a name that only
+sounds like something, another language, or a word in a picture. Read new lines
+aloud.
 
 ## Adding a part
 

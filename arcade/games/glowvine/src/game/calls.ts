@@ -8,7 +8,7 @@ export const CALLS = {
   fling: ["Snap!", "Boing!", "Off you go!", "Flung!", "Wahoo!", "Snapped up!", "Dragon ride!", "Yahoo!", "Chomp!", "Hop on!", "Ptoo!", "Big throw!"],
   hoop: ["Through!", "Ring!", "Golden!", "In and out!", "Hoopla!", "Ding!", "Bright way!", "Loop!", "Round one!", "Shimmer!", "Right through!", "Glowing!"],
   back: ["Up again!", "Here we go!", "And hop!", "Ready!", "Soft landing!", "Once more!", "Fluff is fine!", "Hello again!", "Shake it off!", "Off we go!", "Back on the pad!", "Ta-da!"],
-  help: ["A mushroom grew!", "The garden helps!", "Something soft!", "A friend popped up!", "Look, a cap!", "Bounce here!", "A springy one!", "Pop! A mushroom!", "Fresh red cap!", "Soft spot!", "Grown for you!", "A bouncy bed!"],
+  help: ["A mushroom grew!", "The garden helps!", "Something soft!", "A friend popped up!", "Look, a cap!", "Bounce here!", "A springy one!", "Pop! A mushroom!", "Fresh red cap!", "Soft spot!", "Grown for you!", "A bouncy cushion!"],
   sleep: ["Shh, it sleeps!", "The bramble nods off!", "All clear!", "Sleepy thorns!", "Goodnight, thorns!", "It curls up!", "Snooze!", "No more prickles!", "The way is soft!", "Bramble bedtime!", "Yawn!", "It lets you by!"],
 } as const
 

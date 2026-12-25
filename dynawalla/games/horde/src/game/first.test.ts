@@ -107,7 +107,7 @@ test("a card is about its own dive: that it cleared the depth, the best of what 
     { lit: { drifter: 260, darter: 70, husk: 25, splitter: 21, sporeling: 61, snap: 5, queen: 1 }, cleared: true, wished: true, best: "KELP WOOD IS OPEN" },
     { lit: { drifter: 90, sidle: 80, ribbon: 24, darter: 30, splitter: 5, captain: 1 }, cleared: true, wished: false, best: "SHELLY WANTS TO DIVE" },
     { lit: { drifter: 20, sidle: 9 }, cleared: false, wished: false, best: undefined },
-    { lit: { darter: 12, mimsy: 9 }, cleared: false, wished: false, best: "YOU MET MIMSY" },
+    { lit: { darter: 12, mimsy: 9 }, cleared: false, wished: false, best: "YOU MET BLINK" },
   ]
   for (const room of [1, 4]) {
     const h = headless({ seed: 3 })
@@ -138,7 +138,7 @@ test("a card is about its own dive: that it cleared the depth, the best of what 
         if (n.kind === "creature" || n.kind === "guardian") assert.ok(n.id in d.lit, n.says)
       }
     }
-    for (const key of ["BOBBLE", "ZIP", "PUFFLE", "SPRIG", "TWIGLET", "SNAP", "QUEEN BOBBLE", "SIDLE", "RIBBON", "CAPTAIN SIDLE", "MIMSY"]) assert.ok(told.has(`YOU MET ${key}`), key)
+    for (const key of ["BOBBLE", "ZIP", "PUFFER", "SPRIG", "SPRIGLET", "SNAP", "QUEEN BOBBLE", "SIDLE", "RIBBON", "CAPTAIN SIDLE", "BLINK"]) assert.ok(told.has(`YOU MET ${key}`), key)
   }
 })
 

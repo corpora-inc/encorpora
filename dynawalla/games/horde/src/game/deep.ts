@@ -33,7 +33,7 @@ export const DIVERS: readonly Diver[] = [
   { ...plain, id: "lumi", name: "LUMI", line: "Steady and bright", at: 0 },
   { ...plain, id: "shelly", name: "SHELLY", line: "Tough, never rushes", at: 2, life: 40, speed: -12 },
   { ...plain, id: "nib", name: "NIB", line: "Gems come to him", at: 5, pull: 60, life: -15 },
-  { ...plain, id: "tusk", name: "TUSK", line: "Lucky with that horn", at: 9, luck: 12, pull: -30 },
+  { ...plain, id: "tusk", name: "TUSK", line: "Luck swims along with him", at: 9, luck: 12, pull: -30 },
   { ...plain, id: "otto", name: "OTTO", line: "Long arms, wide light", at: 14, wide: 20, speed: -8 },
   { ...plain, id: "curl", name: "CURL", line: "Quick as a wink", at: 21, speed: 16, life: -25 },
   { ...plain, id: "pip", name: "PIP", line: "Bump him and off he slides", at: 32, does: "slide", wide: -15 },
