@@ -34,6 +34,12 @@ before(async () => {
   url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 
+test("a name that is not there is an error, also beside one that is, before a browser starts", async () => {
+  const product: Product = { product: "fixture", screens: [{ name: "fine", path: "/fine", ready: "main" }] };
+  await assert.rejects(check(product, { url, dir: ".", screens: ["fine", "fnie"] }), /no screen named fnie: one of fine/);
+  await assert.rejects(check(product, { url, dir: ".", screens: ["fine"], sizes: ["390x844", "391x844"] }), /no size 391x844/);
+});
+
 after(async () => {
   server.closeAllConnections();
   await new Promise((done) => server.close(done));

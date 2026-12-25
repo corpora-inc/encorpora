@@ -30,6 +30,7 @@ import {
 import { secureChromium } from "../browser-security.mjs";
 import { startShellFixture } from "./app-shell-fixture";
 import { openHome } from "./launcher";
+import { onlyNamed } from "./lib/only";
 
 const chromium = secureChromium(rawChromium);
 const arg = (name: string) => {
@@ -40,8 +41,6 @@ const port = Number(arg("port") ?? 4964);
 const widths = (arg("widths") ?? "390,1280").split(",").map(Number);
 const shots = arg("shots") ?? "artifacts/history-walk";
 await mkdir(shots, { recursive: true });
-/** `--only <text>`: the walks whose name has it (and no failing screen). */
-const only = arg("only");
 
 const failures: string[] = [];
 const fail = (label: string, detail: unknown = "") => {
@@ -641,6 +640,17 @@ const walks: Walk[] = [
     steps: ["back", "back", "back", "forward", "forward", "back", "back"],
   },
 ];
+/** `--only <text>`: the walks whose name has it. */
+const wants = onlyNamed(
+  arg("only"),
+  [
+    ...walks.map((w) => w.id),
+    "failing screen",
+    "3D whole map",
+    "sign-up new user",
+  ],
+  { part: true },
+);
 
 /** Answers within the time, or null: a hung renderer never answers. */
 async function within<T>(promise: Promise<T>, ms: number): Promise<T | null> {
@@ -988,11 +998,10 @@ async function wholeMap(width: number) {
 
 try {
   for (const width of widths) {
-    for (const w of walks)
-      if (!only || w.id.includes(only)) await walk(width, w);
-    if (!only || "failing screen".includes(only)) await failingScreen(width);
-    if (!only || "3D whole map".includes(only)) await wholeMap(width);
-    if (!only || "sign-up new user".includes(only)) await entries(width);
+    for (const w of walks) if (wants(w.id)) await walk(width, w);
+    if (wants("failing screen")) await failingScreen(width);
+    if (wants("3D whole map")) await wholeMap(width);
+    if (wants("sign-up new user")) await entries(width);
   }
 } finally {
   await browser.close();

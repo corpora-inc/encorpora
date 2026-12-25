@@ -361,7 +361,7 @@ jobs:
           set_output arcade_check '^(arcade/(check|kit|devhost|games/hello)/|amp/src/arcade-kit/|dynawalla/packs/sdk/(src/|package\.json$))'
           # The shared interface and its conformance check (ui/README.md).
           # AMP's copy of the parts (amp/src/house-ui) is held to the parts by their test.
-          set_output ui '^(ui/|amp/src/house-ui/)'
+          set_output ui '^(ui/|amp/src/house-ui/|house\.json$)'
           # The house interface rules over AMP's screens and the arcade's
           # (amp-house): what a judged screen is made from. The app, the server
           # that renders the arcade's pages and answers the app, the problems
@@ -481,7 +481,7 @@ jobs:
           # app compiles all of them). `.github/workflows/ios-native.yml`
           # additionally compiles their Swift, but it is advisory and does not
           # count here.
-          covered='^(tools/universe/|amp/|corpan-beyond/|corpan/corpan-app/|corpan/dja/|corpan/infra/terraform/lambda/|corpan/packs/|corpan/infra/terraform/.*(\.tf|\.tfvars|\.tf\.json)$|corpan/infra/terraform/\.terraform\.lock\.hcl$|web/(io|data|pages|scripts)/|corpan/plugins/|dynawalla/dynawalla-app/|dynawalla/(curriculum|engine|games|packs)/|arcade/|ui/)'
+          covered='^(tools/universe/|amp/|corpan-beyond/|corpan/corpan-app/|corpan/dja/|corpan/infra/terraform/lambda/|corpan/packs/|corpan/infra/terraform/.*(\.tf|\.tfvars|\.tf\.json)$|corpan/infra/terraform/\.terraform\.lock\.hcl$|web/(io|data|pages|scripts)/|corpan/plugins/|dynawalla/dynawalla-app/|dynawalla/(curriculum|engine|games|packs)/|arcade/|ui/|house\.json$)'
 
           # Carve-outs checked BEFORE `covered`, because a broader area prefix
           # would otherwise swallow them. grep -E has no negative lookahead,
@@ -3633,6 +3633,11 @@ jobs:
             npm run --prefix "${dir}" lint
             npm run --prefix "${dir}" typecheck
           done
+      # The check that stops a product making its own (ui/own/README.md; it runs in hygiene.yml).
+      - name: The own-parts check's suite
+        if: ${{ !cancelled() }}
+        working-directory: ui/own
+        run: npm test
       # From here on whatever the steps above found, so one run tells both.
       - id: playwright
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
