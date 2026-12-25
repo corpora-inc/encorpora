@@ -5,6 +5,7 @@ import "../src/styles/index.css";
 import "../src/themes/amp.css";
 import "../src/themes/command.css";
 import "./demo.css";
+import { Rows } from "./rows.tsx";
 import { AppShell, Button, Composer, Dialog, Sheet, Stepper, TextField, Toast, watchViewport } from "../src/index.ts";
 
 // One small page for each part, and every rule of ../check judges each (screens.json):
@@ -12,6 +13,7 @@ import { AppShell, Button, Composer, Dialog, Sheet, Stepper, TextField, Toast, w
 //   composer.html  the shell with a composer in its foot
 //   sheet.html     the same, and a sheet with a field of its own
 //   controls.html  a form: fields with their line for what is wrong, a stepper, buttons, a message
+//   rows.html      rows, a switch, a choice of a few, a notice, a place with nothing in it (rows.tsx)
 //   dialog.html    a dialog with a field, alone and opened from a modal sheet
 // ?theme=command shows Corpora Command's look; without it, AMP's. ?beside keeps a narrow sheet from being modal: the page beside it is in use.
 const part = /(\w+)\.html$/.exec(location.pathname)?.[1] ?? "sheet";
@@ -191,4 +193,4 @@ function Dialogs() {
 }
 
 const root = document.getElementById("root");
-if (root) createRoot(root).render(part === "controls" ? <Controls /> : part === "dialog" ? <Dialogs /> : <Demo />);
+if (root) createRoot(root).render(part === "rows" ? <Rows /> : part === "controls" ? <Controls /> : part === "dialog" ? <Dialogs /> : <Demo />);

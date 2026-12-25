@@ -29,6 +29,8 @@ button, textarea { font: inherit; }
 .sheet-part { padding: var(--ui-space-2) var(--ui-space-4); }
 .sheet h2 { margin: 0; font-size: 1.2rem; }
 .close { border: 0; background: none; font-size: 1.5rem; }
-.form { display: grid; align-content: start; gap: var(--ui-space-3); padding: var(--ui-space-4) 0; }
+/* The region is wider than its words, so the ground of a row reaches past them and is not cut. */
+.form { display: grid; align-content: start; gap: var(--ui-space-3); margin-inline: calc(-1 * var(--ui-space-3)); padding: var(--ui-space-4) var(--ui-space-3); }
+.settings { display: grid; gap: var(--ui-space-2); }
 .row { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 .foot > [data-ui~="button"] { width: 100%; }
