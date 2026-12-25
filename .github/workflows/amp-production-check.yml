@@ -75,20 +75,39 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           python3 -I - <<'PY'
-          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
-          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
-          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-          with opener.open(url, timeout=30) as response:
-              if response.url != url:
+          import hashlib, http.client, os, pathlib, random, subprocess, sys, tempfile, time, urllib.error, urllib.request
+          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/e9a96af8ba5df3289616d72e665c6d0c7dc2c7f8/.github/scripts/ci_trust.py'
+          class RejectRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *unused):
                   raise SystemExit('Unexpected CI trust helper redirect')
-              source = response.read(50001)
-          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), RejectRedirect())
+          # Retry only a 5xx, a timeout or a dropped connection (.github/scripts/CI_TRUST.md).
+          transient = (TimeoutError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError)
+          started = time.monotonic()
+          for attempt, delay in enumerate((1, 3, 6, None), 1):
+              try:
+                  with opener.open(url, timeout=30) as response:
+                      if response.url != url:
+                          raise SystemExit('Unexpected CI trust helper redirect')
+                      source = response.read(50001)
+                  break
+              except (OSError, ValueError, http.client.HTTPException) as error:
+                  status = error.code if isinstance(error, urllib.error.HTTPError) else None
+                  cause = error.reason if type(error) is urllib.error.URLError else error
+                  name = type(cause).__name__ if status is None else f'HTTP {int(status)}'
+                  print(f'CI trust helper download attempt {attempt} failed: {name}'[:200], file=sys.stderr, flush=True)
+                  retry = isinstance(cause, transient) if status is None else 500 <= status <= 599
+                  pause = None if delay is None else delay + random.random()
+                  if not retry or pause is None or time.monotonic() - started + pause > 60:
+                      raise SystemExit('CI trust helper download failed') from None
+              time.sleep(pause)
+          if hashlib.sha256(source).hexdigest() != 'db0a3ca948413dcda8b43234f54cf7bceb2f99442017199fdf659321b8248bf4':
               raise SystemExit('CI trust helper checksum mismatch')
           descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
           try:
               with os.fdopen(descriptor, 'wb') as output:
                   output.write(source)
-              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
+              subprocess.run([sys.executable, '-I', name, '--source-commit', 'e9a96af8ba5df3289616d72e665c6d0c7dc2c7f8'], check=True)
           finally:
               pathlib.Path(name).unlink()
           PY
@@ -136,20 +155,39 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           python3 -I - <<'PY'
-          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
-          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
-          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-          with opener.open(url, timeout=30) as response:
-              if response.url != url:
+          import hashlib, http.client, os, pathlib, random, subprocess, sys, tempfile, time, urllib.error, urllib.request
+          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/e9a96af8ba5df3289616d72e665c6d0c7dc2c7f8/.github/scripts/ci_trust.py'
+          class RejectRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *unused):
                   raise SystemExit('Unexpected CI trust helper redirect')
-              source = response.read(50001)
-          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), RejectRedirect())
+          # Retry only a 5xx, a timeout or a dropped connection (.github/scripts/CI_TRUST.md).
+          transient = (TimeoutError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError)
+          started = time.monotonic()
+          for attempt, delay in enumerate((1, 3, 6, None), 1):
+              try:
+                  with opener.open(url, timeout=30) as response:
+                      if response.url != url:
+                          raise SystemExit('Unexpected CI trust helper redirect')
+                      source = response.read(50001)
+                  break
+              except (OSError, ValueError, http.client.HTTPException) as error:
+                  status = error.code if isinstance(error, urllib.error.HTTPError) else None
+                  cause = error.reason if type(error) is urllib.error.URLError else error
+                  name = type(cause).__name__ if status is None else f'HTTP {int(status)}'
+                  print(f'CI trust helper download attempt {attempt} failed: {name}'[:200], file=sys.stderr, flush=True)
+                  retry = isinstance(cause, transient) if status is None else 500 <= status <= 599
+                  pause = None if delay is None else delay + random.random()
+                  if not retry or pause is None or time.monotonic() - started + pause > 60:
+                      raise SystemExit('CI trust helper download failed') from None
+              time.sleep(pause)
+          if hashlib.sha256(source).hexdigest() != 'db0a3ca948413dcda8b43234f54cf7bceb2f99442017199fdf659321b8248bf4':
               raise SystemExit('CI trust helper checksum mismatch')
           descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
           try:
               with os.fdopen(descriptor, 'wb') as output:
                   output.write(source)
-              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
+              subprocess.run([sys.executable, '-I', name, '--source-commit', 'e9a96af8ba5df3289616d72e665c6d0c7dc2c7f8'], check=True)
           finally:
               pathlib.Path(name).unlink()
           PY
@@ -239,20 +277,39 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           python3 -I - <<'PY'
-          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
-          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
-          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-          with opener.open(url, timeout=30) as response:
-              if response.url != url:
+          import hashlib, http.client, os, pathlib, random, subprocess, sys, tempfile, time, urllib.error, urllib.request
+          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/e9a96af8ba5df3289616d72e665c6d0c7dc2c7f8/.github/scripts/ci_trust.py'
+          class RejectRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *unused):
                   raise SystemExit('Unexpected CI trust helper redirect')
-              source = response.read(50001)
-          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), RejectRedirect())
+          # Retry only a 5xx, a timeout or a dropped connection (.github/scripts/CI_TRUST.md).
+          transient = (TimeoutError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError)
+          started = time.monotonic()
+          for attempt, delay in enumerate((1, 3, 6, None), 1):
+              try:
+                  with opener.open(url, timeout=30) as response:
+                      if response.url != url:
+                          raise SystemExit('Unexpected CI trust helper redirect')
+                      source = response.read(50001)
+                  break
+              except (OSError, ValueError, http.client.HTTPException) as error:
+                  status = error.code if isinstance(error, urllib.error.HTTPError) else None
+                  cause = error.reason if type(error) is urllib.error.URLError else error
+                  name = type(cause).__name__ if status is None else f'HTTP {int(status)}'
+                  print(f'CI trust helper download attempt {attempt} failed: {name}'[:200], file=sys.stderr, flush=True)
+                  retry = isinstance(cause, transient) if status is None else 500 <= status <= 599
+                  pause = None if delay is None else delay + random.random()
+                  if not retry or pause is None or time.monotonic() - started + pause > 60:
+                      raise SystemExit('CI trust helper download failed') from None
+              time.sleep(pause)
+          if hashlib.sha256(source).hexdigest() != 'db0a3ca948413dcda8b43234f54cf7bceb2f99442017199fdf659321b8248bf4':
               raise SystemExit('CI trust helper checksum mismatch')
           descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
           try:
               with os.fdopen(descriptor, 'wb') as output:
                   output.write(source)
-              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
+              subprocess.run([sys.executable, '-I', name, '--source-commit', 'e9a96af8ba5df3289616d72e665c6d0c7dc2c7f8'], check=True)
           finally:
               pathlib.Path(name).unlink()
           PY
