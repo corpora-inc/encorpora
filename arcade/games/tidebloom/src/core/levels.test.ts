@@ -7,7 +7,7 @@ import { test } from "node:test"
 
 import { SPECIES } from "./creatures.ts"
 import { Game } from "./game.ts"
-import { budgetFor, HAND_WORLDS, LEVELS, LEVELS_PER_WORLD, levelSetup, type Proof, seaBudget, shellsFor, twoLine, WORLDS } from "./levels.ts"
+import { atStake, budgetFor, HAND_WORLDS, LEVELS, LEVELS_PER_WORLD, levelSetup, type Proof, seaBudget, shellsByLines, shellsFor, twoLine, WORLDS } from "./levels.ts"
 import { carefulMove, carelessMove, middleMove } from "./players.ts"
 import { Rng } from "./rng.ts"
 import PROOFS from "./proofs.json" with { type: "json" }
@@ -262,3 +262,15 @@ for (const [child, pick] of Object.entries(SLOW)) {
     }
   })
 }
+
+test("the number under a shell counts down to that shell's going and to nothing else, tides and all", () => {
+  for (const three of [3, 6, 10, 15, 34]) for (const tides of [0, 1, 2]) {
+    for (let moves = 0; moves < 70; moves++) {
+      const { shells, left } = atStake(three, moves, tides)
+      const won = (more: number) => shellsByLines(three, moves + more, tides)
+      assert.equal(shells, won(1), "what a win with the next piece brings")
+      if (left === null) assert.equal(won(200), won(1), "the last shell stays, however long it takes")
+      else assert.ok(won(left) === shells && won(left + 1) === shells - 1, `${three}, ${tides} tides, move ${moves}: ${left}`)
+    }
+  }
+})

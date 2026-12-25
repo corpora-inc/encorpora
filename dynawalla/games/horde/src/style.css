@@ -1127,6 +1127,25 @@
 }
 .hz-root[data-hz-host="arcade"] .hz-overbtns { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
 
+/* The way on that asks for a problem: the sealed cache's wood and gold, and the arcade's mark; never like the free one. */
+.hz-root[data-hz-host="arcade"] .hz-btn.hz-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  --problem-mark: clamp(24px, 3.6vmin, 34px);
+  padding: 6px 12px 6px 18px;
+  font-size: clamp(14px, 2.6vmin, 21px);
+  border-radius: 18px;
+  border: 2px solid #ffd166;
+  background: linear-gradient(170deg, #3a2a0c, #1d1405);
+  color: #ffe9a8;
+  box-shadow: none;
+  letter-spacing: 0.06em;
+  text-align: left;
+}
+.hz-root[data-hz-host="arcade"] .hz-btn.hz-ask[hidden] { display: none; }
+.hz-seal-offer { --problem-mark: clamp(24px, 3.6vmin, 34px); }
+
 /* Read at arm's length: what is on screen in play is 14 px or more, and nothing anywhere is under 13. */
 .hz-root[data-hz-host="arcade"] .hz-weps, .hz-root[data-hz-host="arcade"] .hz-where, .hz-root[data-hz-host="arcade"] .hz-wish { font-size: clamp(14px, 2.4vmin, 24px); letter-spacing: 0.04em; }
 .hz-root[data-hz-host="arcade"] .hz-top { letter-spacing: 0.03em; }
@@ -1197,6 +1216,7 @@
 .hz-tabart { display: grid; place-items: center; width: 32px; height: 32px; }
 .hz-tabart .hz-art, .hz-tabart .hz-portrait { width: 32px; height: 32px; }
 .hz-peg { position: relative; }
+.hz-chips + .hz-grid { margin-top: 18px; }
 .hz-tab.hz-fresh::after, .hz-peg.hz-fresh::after {
   --dw-safe-exempt: "corner of .hz-tab, which is position:relative inside a panel that pays the safe area";
   content: "";
@@ -1353,7 +1373,7 @@
 .hz-wish.hz-done i { display: none; }
 .hz-root[data-hz-host="arcade"] .hz-cache { top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + clamp(86px, 15vw, 122px)); }
 .hz-root[data-hz-host="arcade"] .hz-banner { font-size: clamp(24px, min(8vw, 12vh), 62px); padding: 0 12px; text-shadow: 0 2px 0 rgba(2, 16, 32, 0.8), 0 0 26px currentColor; }
-.hz-root[data-hz-host="arcade"] .hz-sub { top: calc(26% + clamp(58px, 17vh, 132px)); padding: 0 12px; color: #fff; text-shadow: 0 1px 5px rgba(2, 16, 32, 0.95); letter-spacing: 0.1em; }
+.hz-root[data-hz-host="arcade"] .hz-sub { top: calc(26% + clamp(58px, 17vh, 152px)); padding: 0 12px; color: #fff; text-shadow: 0 1px 5px rgba(2, 16, 32, 0.95); letter-spacing: 0.1em; }
 .hz-root[data-hz-host="arcade"] .hz-life { border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.75); background: rgba(40, 6, 20, 0.7); }
 .hz-root[data-hz-host="arcade"] .hz-xpbar { height: 9px; background: rgba(3, 18, 38, 0.55); }
 .hz-root[data-hz-host="arcade"] .hz-weps { bottom: calc(46px + var(--dw-safe-bottom, 0px)); color: #dff4ff; text-shadow: 0 1px 4px rgba(2, 16, 32, 0.9); }
@@ -1423,3 +1443,11 @@
 /* In the arcade nothing may scroll the game: `hidden` still lets focus or a
    script scroll the root; `clip` cannot be scrolled at all. */
 .hz-root[data-hz-host="arcade"] { overflow: clip; }
+
+/* A phone on its side: what is said stands under the diver, clear of the wish above and the life below. */
+@media (max-height: 440px) {
+  .hz-root[data-hz-host="arcade"] .hz-banner { top: 61%; font-size: clamp(22px, 9.5vh, 40px); }
+  .hz-root[data-hz-host="arcade"] .hz-sub { top: calc(61% + clamp(27px, 11.5vh, 50px)); }
+  .hz-root[data-hz-host="arcade"] .hz-news { gap: 22px; }
+  .hz-root[data-hz-host="arcade"] .hz-newsline { letter-spacing: 0.06em; }
+}

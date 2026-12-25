@@ -301,13 +301,18 @@ export class Desk {
   }
 
   get canUndo(): boolean {
-    return this.game !== null && this.game.over !== "won" && this.summary === null && this.game.canUndo() && this.seam.save.pearls >= 1
+    return this.game !== null && this.game.over !== "won" && this.summary === null && this.game.canUndo() && (this.undoFree || this.seam.save.pearls >= 1)
+  }
+  /** The first in a pool costs nothing: a slip of the finger is no reason to pay. */
+  get undoFree(): boolean {
+    return this.game?.undone === false
   }
 
-  /** A pearl for the last move back, and with it what the move had brought. */
+  /** The last move back, for a pearl after the first, and with it what the move had brought. */
   undo(): boolean {
     const { game } = this
-    if (!game || !this.canUndo || !this.seam.spendPearl()) return false
+    if (!game || !this.canUndo || (!this.undoFree && !this.seam.spendPearl())) return false
+    game.undone = true
     const friends = [...game.friends]
     const pearls = game.pearls
     game.undo()

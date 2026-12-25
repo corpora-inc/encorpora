@@ -15,7 +15,7 @@ import { type Dived, dive, type Mindless } from "../../../../dynawalla/games/hor
 import { WATERS } from "../../../../dynawalla/games/horde/src/game/waters.ts"
 
 const DEPTHS = [1, 4]
-const EACH = 6
+const EACH = 24
 type Child = keyof typeof CHILDREN
 const HANDS: readonly Mindless[] = ["still", "anywhere", "circles", "one way"]
 type Job = { child: Child; hand?: Mindless; water: number; depth: number; seed: number }

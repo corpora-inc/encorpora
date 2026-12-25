@@ -289,3 +289,25 @@ test("at the gold line the moon drop and Bobbin are both on the screen, on an up
     assert.ok(seen > 10, `${seen}`)
   }
 })
+
+test("a flight gone on with is the same course, as far along, with what was gathered, and it can be flown on", () => {
+  const kind: RunKind = { kind: "endless", seed: 4242, places: ["meadow", "falls"], ways: ["breezes"] }
+  const make = () => new Run(kind, { fur: FURS[0] as (typeof FURS)[number], hat: HATS[0] as (typeof HATS)[number] }, GLOWS[0] as (typeof GLOWS)[number], noHooks, new Sound(null), { calm: () => false })
+  const first = make()
+  first.best = 90
+  const hand = steady(3)
+  for (let i = 0; i < 90 * 60 && first.metres < 160 && first.status !== "fallen"; i++) first.update(1 / 60, hand(first.sim), FRAME)
+  const { flight } = first
+  assert.ok(flight && flight.m >= 100, `${flight?.m} m`)
+  const again = make()
+  again.goOn(flight)
+  assert.deepEqual([again.metres, again.sim.berriesTaken, again.best], [flight.m, flight.berries, 90])
+  const near = (run: Run) => run.sim.world.anchors.filter((a) => a.bx > run.origin + flight.m && a.bx < run.origin + flight.m + 60).map((a) => [a.bx, a.by, a.kind])
+  assert.ok(near(again).length > 3)
+  assert.deepEqual(near(again), near(first))
+  // Behind it nothing is gathered twice.
+  assert.ok(again.sim.world.berries.every((b) => b.taken || b.x >= again.sim.maxX))
+  const on = steady(5)
+  for (let i = 0; i < 30 * 60 && again.metres < flight.m + 40 && again.status !== "fallen"; i++) again.update(1 / 60, on(again.sim), FRAME)
+  assert.ok(again.metres > flight.m + 5, `${again.metres} m from ${flight.m}`)
+})

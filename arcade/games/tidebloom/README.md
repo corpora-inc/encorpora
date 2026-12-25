@@ -42,8 +42,9 @@ stars.
   hand brings a piece that can finish something where there is one, and the tide
   waits a move if a piece in the hand could win: so the last splash is more often
   the child's. So a young child finishes every level with a shell and an
-  older one chases three; the bar shows the moves left before the next
-  shell slips.
+  older one chases three. The bar shows the three shells, and the moves left stand
+  under the one they keep: it tips as they run low and falls, and the next has its
+  own number. The first never goes and has none, for nothing is lost by running out.
 - **Levels**: 80 in ten places of eight. The first four are drawn by hand;
   each brings in one thing and then mixes it with the old:
   - Sunny Shallows: friends asleep in the sand. Rows, then columns, then two
@@ -115,7 +116,8 @@ stars.
   chooses whether to wear it. A look earned by play is told, and offered to wear,
   on the card of the pool that earned it.
 - **Hints and undo**: the hint (a glow on the piece and where it goes) and
-  undo (up to five moves back) cost a pearl each. A hint is paid for once,
+  undo (up to five moves back) cost a pearl each, but the first undo in a pool
+  is free. A hint is paid for once,
   while it shows; an undo gives back what the move had brought. Pearls come from winning
   (one a shell), from the sand, from endless (one per 400 points) and from
   today's pool. In the teaching levels the hint is free.

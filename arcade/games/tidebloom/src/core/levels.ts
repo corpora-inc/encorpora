@@ -431,6 +431,15 @@ function reliefFor(budget: number, hint: number): { relief: number; finishers: n
   return { relief, finishers: Math.max(budget + 1, hint, relief - 6) }
 }
 
+/** The shells in reach now, and how many moves more keep the last of them: null when it is the one that never goes. */
+export function atStake(three: number, moves: number, tides: number): { readonly shells: 1 | 2 | 3; readonly left: number | null } {
+  const shells = shellsByLines(three, moves + 1, tides)
+  if (shells === 1) return { shells, left: null }
+  let left = 1
+  while (shellsByLines(three, moves + left + 1, tides) === shells) left += 1
+  return { shells, left }
+}
+
 /** A fresh setup of a level. `budget` overrides the level's (the solver runs without one). */
 export function levelSetup(level: LevelRef, budget: number | null = level.budget): Setup {
   const board = parsePool(level.data.art, level.data.who ?? [])

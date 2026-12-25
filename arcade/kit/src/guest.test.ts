@@ -450,6 +450,25 @@ test("input: a host that does not pause idle games is sent nothing", async (t) =
   )
 })
 
+test("a browser that refuses an audio context: the game goes on in silence, and it is said once", async (t) => {
+  let made = 0
+  const errors = t.mock.method(console, "error", () => {})
+  const globals = globalThis as { AudioContext?: unknown }
+  globals.AudioContext = class {
+    constructor() {
+      made++
+      throw new Error("the number of audio contexts is at its limit")
+    }
+  }
+  t.after(() => delete globals.AudioContext)
+  const { arcade, touch } = await framed(t)
+  assert.equal(arcade.audio(), null)
+  touch("pointerdown")
+  assert.equal(arcade.audio(), null)
+  assert.equal(made, 1, "it is not asked again at every tick of the music")
+  assert.equal(errors.mock.callCount(), 1)
+})
+
 /** Long enough for a message, its answer and what the answer brings. */
 const settled = async () => {
   for (let i = 0; i < 6; i++) await flush()
