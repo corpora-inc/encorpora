@@ -25,7 +25,7 @@ These are how rounds have worked best so far, not rules. Found on a day that beg
 - **Coordinator** (main Claude session) — turns every note into a ledger row, sets scope and priority, dispatches, verifies by looking (390 and 1280, light/dark), reports in one line, owns the ship. Never edits the served worktree.
 - **Integrator** (one agent) — owns the address and the loop that feeds it, resolves what will not merge, keeps the preview healthy.
 - **Workers** — each owns some screens or parts and says so before touching another's; commits to the trunk in small pieces. A branch only for what cannot work in halves.
-- **Checker** (one agent) — runs the suites beside the round and keeps a short public list of what fails, since which commit, and whose it is.
+- **Checker** (one agent) — runs the suites beside the round and keeps a short shared list of what fails, since which commit, and whose it is.
 
 ## Branch and worktrees
 - One round branch: `qa/<yyyy-mm-dd>` (the 2026-11 round used `design-pass-2`).
