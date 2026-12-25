@@ -13,6 +13,7 @@ export type RuleId =
   | "field-text"
   | "names"
   | "clipping"
+  | "on-a-line"
   | "loads"
   // Judged on a device only (device.ts): a browser on a desk keeps no part of the screen for itself.
   | "safe-area";
@@ -63,12 +64,19 @@ export const RULES: readonly Rule[] = [
     fails:
       "The page scrolls sideways, has no device-width viewport, or text or a control is partly cut off: by the edge of the screen, by its own box or by a box around it.",
   },
+  {
+    id: "on-a-line",
+    fails:
+      "A button or field with a box of its own rests on a dividing line above or below it, or stands under 4 px from it: the line belongs to the next row, and reads as part of the control.",
+  },
 ];
 
 /** The most a measured window may shift (the sum of Chrome's layout-shift scores, input or not). */
 export const SHIFT_LIMIT = 0.005;
 /** The least a control must measure each way, in CSS pixels. */
 export const TARGET = 44;
+/** The least room between a drawn control and a dividing line above or below it, in CSS pixels. */
+export const LINE_ROOM = 4;
 /** The least text size in a field, in CSS pixels. */
 export const FIELD_TEXT = 16;
 /** How far an edge may be from where it must be, in CSS pixels. */

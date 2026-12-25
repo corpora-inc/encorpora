@@ -81,6 +81,8 @@
 .rowLink {
   display: inline-flex;
   align-items: center;
+  /* A short name ("Bob") is still a finger wide. */
+  min-width: var(--target-size);
   min-height: 44px;
   color: inherit;
   font-weight: 600;
@@ -400,6 +402,7 @@ button.danger:focus-visible {
 .classRoster {
   display: grid;
   gap: var(--space-4);
+  margin-top: var(--space-7);
 }
 .rosterHead {
   display: flex;
@@ -878,6 +881,11 @@ button.danger:focus-visible {
   padding: 0;
   list-style: none;
   box-shadow: inset 0 1px 0 var(--color-border);
+}
+/* After a section that ends in rows, their last line is the links' first. A
+   section still loading, or that did not load, draws none. */
+.settingsSection:is([data-rows-end], :has([data-rows-end])) + .settingsLinks {
+  box-shadow: none;
 }
 .settingsLink {
   display: flex;

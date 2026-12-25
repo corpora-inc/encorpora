@@ -40,6 +40,8 @@ export function houseScreens({
   learner,
   child,
   players,
+  classroom,
+  plainClassroom,
 }: {
   /** Who practises. */
   learner: string;
@@ -49,6 +51,10 @@ export function houseScreens({
   child: string;
   /** The arcade's learners, `PLAYERS` of them. */
   players: string[];
+  /** The address of a class's settings, its teacher the starter. */
+  classroom: string;
+  /** The same, for a class rewards are not open to. */
+  plainClassroom: string;
 }): {
   product: Product;
   /** Who each screen is opened as. */
@@ -174,6 +180,28 @@ export function houseScreens({
           ],
         },
       ],
+    }),
+    // A class's settings, as its teacher: every section, with the students
+    // left off standings, left off rewards and left off one game.
+    screen("starter", {
+      name: "class-settings",
+      path: classroom,
+      ready:
+        'main:has([aria-label="Students left off standings"]) [role=group][aria-label="Left off rewards"]',
+      overlays: [
+        {
+          name: "a game's settings",
+          open: [{ click: "[data-reward-game] button" }],
+        },
+      ],
+    }),
+    // The same page where rewards are not open: who is left off standings
+    // is all but the last thing before the school's settings and the roster.
+    screen("starter", {
+      name: "class-settings-plain",
+      path: plainClassroom,
+      ready:
+        'main:not(:has([data-rewards-section])) [role=group][aria-label="Students left off standings"]',
     }),
     // The arcade, signed in, before the visit to the market opens: the
     // shelf under the market's way in, and AMP's screen round a game with

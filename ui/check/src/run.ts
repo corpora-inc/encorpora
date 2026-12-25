@@ -5,7 +5,7 @@
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import type { Browser, BrowserContext, CDPSession, Page, Route } from "playwright";
-import { BROWSER_BARS, FIELD_TEXT, FULL_FIELDS, HELD_BACK, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, SLACK, TARGET } from "./rules.ts";
+import { BROWSER_BARS, FIELD_TEXT, FULL_FIELDS, HELD_BACK, LINE_ROOM, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, SLACK, TARGET } from "./rules.ts";
 import type { Advisory, Excuse, Known, Overlay, Product, Screen, Step } from "./screens.ts";
 
 const PROBE = fileURLToPath(new URL("./page.js", import.meta.url));
@@ -78,6 +78,7 @@ interface Probe {
   ): { gone?: boolean; what: string; focused: boolean; size: number; whole: boolean; cut: number; covered: string; submit: { what: string; whole: boolean; cut: number; covered: string } | null };
   targets(least: number, excuses: readonly string[], modal: boolean): Fault[];
   clipping(mobile: boolean, excuses: readonly string[], modal: boolean): Fault[];
+  onLines(room: number, excuses: readonly string[], modal: boolean): Fault[];
   shifted(): { value: number; moved: string[] } | null;
   settled(most: number): Promise<boolean>;
   quiet(still: number, most: number): Promise<boolean>;
@@ -287,6 +288,9 @@ class Judge {
     }
     if (this.wants("clipping")) {
       for (const f of await page.evaluate(([mobile, ex, m]) => __ui.clipping(mobile, ex, m), [this.size.touch, this.excuses("clipping"), modal] as const)) this.add("clipping", when, f.what, f.fault);
+    }
+    if (this.wants("on-a-line")) {
+      for (const f of await page.evaluate(([room, ex, m]) => __ui.onLines(room, ex, m), [LINE_ROOM, this.excuses("on-a-line"), modal] as const)) this.add("on-a-line", when, f.what, f.fault);
     }
     if (this.wants("names")) await this.names(when);
   }

@@ -137,8 +137,11 @@ const budget = {
    * corpora.inc.
    * 2026-12-24: 311,042 B, +132 B over main's 310,910 B (5d131904b), 46 B
    * over the limit: a menu button waits for a finger to lift, so a scroll
-   * that begins on it opens nothing (ui/Menu.tsx, in the app's bar). */
-  entryJs: 302.5 * KB + 836 + 12 + 388 + 46,
+   * that begins on it opens nothing (ui/Menu.tsx, in the app's bar).
+   * 2026-12-25: 311,074 B, 32 B over the limit: the row that says who is
+   * left off standings and rewards is one part (classroom/LeaveOffRow.tsx),
+   * so a chunk the entry's route lists name. */
+  entryJs: 302.5 * KB + 836 + 12 + 388 + 46 + 32,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:

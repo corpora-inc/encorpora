@@ -1,7 +1,7 @@
 import styles from "./Chips.module.css";
 export type ChipOption<T extends string> = { value: T; label: string };
-/** A multiple-choice group of large toggle chips. Each label stays on one
- * line; chips wrap as whole chips. */
+/** A multiple-choice group of large toggle chips. Chips wrap as
+ * whole chips; only a label wider than the whole group takes a second line. */
 export function Chips<T extends string>({
   label,
   options,

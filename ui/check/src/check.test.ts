@@ -129,6 +129,40 @@ test("under a keyboard that covers the page, a page that asks for an element is 
   }
 });
 
+test("a control on a dividing line: what is one, what is not, and how near", { timeout: 60_000 }, async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 400, height: 600 } });
+    await page.addInitScript({ path: fileURLToPath(new URL("page.js", import.meta.url)) });
+    await page.goto(`${url}/fine`);
+    const found = async (button: string, below: string, wrap = "") => {
+      await page.setContent(`<body style="margin:0"><div style="padding-top:40px;${wrap}"><button style="display:block;height:44px;width:120px;margin:0;box-sizing:border-box;border:1px solid #333;background:#fff;${button}">Go</button></div>${below}`);
+      return page.evaluate(() => {
+        const { __ui } = window as unknown as { __ui: { onLines(room: number, excuses: string[], modal: boolean): { fault: string }[] } };
+        return __ui.onLines(4, [], false).map((f) => f.fault.replace(/,.*/, ""));
+      });
+    };
+    const line = (css: string) => `<p style="margin:0;height:60px;${css}"></p>`;
+    const rests = ["rests on the line below it"];
+    assert.deepEqual(await found("", line("border-top:1px solid #ccc")), rests);
+    assert.deepEqual(await found("", line("border-top:1px solid rgb(0, 0, 0)")), rests, "black is a colour");
+    assert.deepEqual(await found("border:0;background:rgb(255, 0, 0)", line("border-top:1px solid #ccc")), rests, "red is a fill");
+    assert.deepEqual(await found("", line("box-shadow:inset 0 2px 0 #ccc")), rests, "a shadow drawn as a line");
+    assert.deepEqual(await found("width:384px", line("border-top:1px solid #ccc")), rests, "a wide button on a line a little wider");
+    assert.deepEqual(await found("", line("border-top:1px solid #ccc"), "overflow-x:auto"), rests, "in a box with nothing to scroll");
+    assert.deepEqual(await found("margin-bottom:3px", line("border-top:1px solid #ccc")), ["stands 3 px from the line below it"]);
+    assert.deepEqual(await found("margin-bottom:4px", line("border-top:1px solid #ccc")), []);
+    assert.deepEqual(await found("", line("border-top:1px solid rgba(0, 0, 0, 0)")), [], "a line of no colour");
+    assert.deepEqual(await found("", line("border:1px solid #ccc")), [], "a box is not a line");
+    assert.deepEqual(await found("", line("border-top:1px solid #ccc;clip-path:inset(50%)")), [], "a line clipped to nothing");
+    assert.deepEqual(await found("", `<div style="height:0;overflow:hidden">${line("border-top:1px solid #ccc")}</div>`), [], "a row folded away");
+    assert.deepEqual(await found("", line("border-top:6px solid transparent;box-shadow:inset 0 1px 0 #ccc")), [], "a shadow is drawn inside the border");
+    assert.deepEqual(await found("border:0;background:none", line("border-top:1px solid #ccc")), [], "words with no box");
+  } finally {
+    await browser.close();
+  }
+});
+
 test("two screens whose names differ by a number are two screens in the report", () => {
   const finding = { rule: "names" as const, size: "360x740", when: "as loaded", what: "button#save", fault: "has no accessible name (role button)" };
   const lines = gather([{ ...finding, screen: "account1" }, { ...finding, screen: "account2" }]);

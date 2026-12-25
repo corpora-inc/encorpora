@@ -105,7 +105,7 @@ export interface Product {
 }
 
 /** The rules an element may be excused from. A bar, an overlay and a shift are never excused here: a state says `moves`, and the rest hold everywhere. */
-export const EXCUSABLE: readonly RuleId[] = ["keyboard", "touch-target", "field-text", "names", "clipping"];
+export const EXCUSABLE: readonly RuleId[] = ["keyboard", "touch-target", "field-text", "names", "clipping", "on-a-line"];
 
 const STEP_KEYS =["click", "fill", "press", "wait", "gone", "pause"] as const;
 
