@@ -36,6 +36,9 @@ export const LINES = {
 /** What is called for a chain, lucky or aimed: a word, and under it the chain's true length, as the goals count it. What it was multiplied by stands on the points alone. */
 export const chainCall = (word: string, chain: number): { readonly text: string; readonly more: string } => ({ text: `${word}!`, more: `${chain} in a chain` })
 
+/** The same for drops in a row, each in the words its goal is written in: a streak (each made a merge) is not a row of matches (each landed on its twin). */
+export const rowCall = (what: "streak" | "match", n: number): string => (what === "streak" ? `streak of ${n}` : `${n} matches in a row`)
+
 export type Moment = keyof typeof LINES
 
 /** The goodbye's words for the best score of the visit: a best only when it is one. */

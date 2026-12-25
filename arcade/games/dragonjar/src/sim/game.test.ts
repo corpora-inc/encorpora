@@ -5,7 +5,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { CHAIN_TICKS, DROP_COOLDOWN, Game, type GameEvent, MAGIC_FULL, MATCH_MOST, OVERFLOW_TICKS, ROAR_TICKS, type TrickKind, TRICKS } from "./game.ts"
+import { CHAIN_TICKS, DROP_COOLDOWN, Game, type GameEvent, MAGIC_FULL, MATCH_MOST, MATCH_PAYS, OVERFLOW_TICKS, ROAR_TICKS, type TrickKind, TRICKS } from "./game.ts"
 import { DAILY_GOALS, dailyFor, fair, TWISTS } from "./daily.ts"
 import { GOALS, goalLook, goalsOf, goalText, met, metBits, PER_SET, SETS, setOf, starsIn } from "./goals.ts"
 import { jarById, JARS } from "./jars.ts"
@@ -390,7 +390,8 @@ test("a drop that lands first on its twin is a match; each in a row is worth mor
     assert.ok(game.drop())
     for (const e of run(game, 1.2)) if (e.type === "match") points.push(e.points)
   }
-  assert.deepEqual(points, [14, 28, 42])
+  const worth = kindOf(2).points * MATCH_PAYS
+  assert.deepEqual(points, [worth, worth * 2, worth * 3])
   assert.equal(game.stats.bestMatch, 3)
   game.current = { tier: 0 }
   game.aim(1)
@@ -561,4 +562,26 @@ test("what luck sets off pays its face value and says so; what was aimed is mult
 test("a run's card shows gold only for what this run did", () => {
   assert.deepEqual([0, 1, 2].map((i) => goalLook(0b111, 0, i)), ["before", "before", "before"], "all won, and a run of nothing")
   assert.deepEqual([0, 1, 2].map((i) => goalLook(0b011, 0b010, i)), ["before", "done", "open"])
+})
+
+test("a jar is at rest only when a drop has landed and its chain has run out: kept then, it comes back as it is", () => {
+  const game = new Game({ jar: pantry, seed: 4 })
+  assert.equal(game.atRest, true)
+  place(game, 1, 3)
+  run(game, 1)
+  assert.equal(game.atRest, true)
+  game.current = { tier: 1 }
+  game.aim(3)
+  assert.ok(game.drop())
+  assert.equal(game.atRest, false, "in the air")
+  let landed = 0
+  for (let i = 0; i < 60 && landed === 0; i++) if (run(game, 1 / 30).some((e) => e.type === "match")) landed = game.stats.score
+  assert.ok(landed > 0)
+  assert.equal(game.atRest, false, "its chain may go on")
+  run(game, 2)
+  assert.equal(game.atRest, true)
+  const back = new Game({ jar: pantry, seed: 9 })
+  back.resume(game.keep())
+  run(back, 2)
+  assert.equal(back.stats.score, game.stats.score)
 })

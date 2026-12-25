@@ -56,18 +56,21 @@ export class Hud {
   place(layout: Layout): void {
     this.mode = layout.mode
     this.root.dataset["mode"] = layout.mode
-    const put = (el: HTMLElement, r: Rect) => {
+    const put = (el: HTMLElement, r: Rect, k = layout.k) => {
       el.style.left = `${Math.round(r.x)}px`
       el.style.top = `${Math.round(r.y)}px`
-      el.style.width = `${Math.round(r.w)}px`
-      el.style.height = `${Math.round(r.h)}px`
+      // What is in it is drawn for a phone, and enlarged with its box.
+      el.style.width = `${Math.round(r.w / k)}px`
+      el.style.height = `${Math.round(r.h / k)}px`
+      el.style.scale = String(k)
     }
     put(this.menu, layout.menu)
     put(this.scoreBox, layout.score)
     put(this.goalsBox, layout.goals)
     put(this.nextBox, layout.next)
     put(this.powerSlot, layout.power)
-    put(this.call, layout.call)
+    // Its letters are sized by the screen already, and it pops about its own middle.
+    put(this.call, layout.call, 1)
     const jarLeft = layout.ox - layout.scale * 0.6
     const jarW = layout.width - jarLeft * 2
     put(this.banner, { x: Math.max(8, jarLeft), y: layout.oy + layout.scale * 3.2, w: Math.min(layout.width - 16, Math.max(jarW, 220)), h: 0 })
