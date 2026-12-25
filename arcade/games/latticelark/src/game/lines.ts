@@ -208,8 +208,8 @@ export const LINES = {
   /** Won, and the bird found most of it. */
   together: [
     "We did that one together.",
-    "Two gardeners, one bed.",
-    "I liked doing that with you.",
+    "Two gardeners, one song.",
+    "That was fun with two.",
     "Four hands. Well, two and two wings.",
     "You planted, I pointed.",
     "That was a duet.",
@@ -467,7 +467,7 @@ export const HINTS: Readonly<Record<string, { readonly look: readonly string[]; 
     ],
     why: [
       "{d} belongs somewhere else.",
-      "This {d} is in another's bed.",
+      "This {d} has somebody's seat.",
       "Not {d}. Not here.",
       "{d} took a wrong turn.",
       "{d} has a bed, but not this one.",

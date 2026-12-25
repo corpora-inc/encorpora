@@ -455,8 +455,10 @@ export class BoardView {
       return true
     }
     // Touched again, a picked frog may be about to be dragged: it is put down when the finger lifts.
-    this.again = this.picked !== null && !this.mid && this.picked.pad === pad
-    if (!this.again) this.press(pad)
+    const same = this.picked !== null && !this.mid && this.picked.pad === pad
+    // Picked up by the lamp and not by the child, whose first tap on it means to take it.
+    this.again = same && this.hintAt?.from !== pad
+    if (!same) this.press(pad)
     if (this.picked && !this.mid && this.picked.pad === pad) this.drag = { id, x: px, y: py, moved: false, sx: px, sy: py }
     return true
   }
