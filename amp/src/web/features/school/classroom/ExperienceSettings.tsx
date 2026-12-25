@@ -15,7 +15,6 @@ import {
   type ExperiencePreset,
 } from "../../../../schools/setup-contracts";
 import { Button } from "../../../ui/Button";
-import { Chips } from "../../../ui/Chips";
 import { Segmented } from "../../../ui/Segmented";
 import { Switch } from "../../../ui/Switch";
 import { Toast } from "../../../ui/Toast";
@@ -29,6 +28,7 @@ import {
   type ExperienceScope,
 } from "./api";
 import { orgOptions } from "../api";
+import { LeaveOffRow } from "./LeaveOffRow";
 import styles from "./Experience.module.css";
 
 const presets: Record<ExperiencePreset, { title: string; detail: string }> = {
@@ -448,6 +448,27 @@ export function ExperienceSettings({
         {row("levels")}
         {row("standings")}
         {row("measure")}
+        {experience.students && (
+          <Reveal open={shows(STANDINGS_ON, experience)}>
+            <LeaveOffRow
+              id="left-off"
+              title="Leave off standings"
+              label="Students left off standings"
+              none="Students added to this class show here."
+              students={experience.students}
+              disabled={!experience.canEdit}
+              onChange={(change) =>
+                leaveOff.mutate(change, {
+                  onError: (failure) =>
+                    setError(say(failure, "That change didn’t save.")),
+                })
+              }
+            >
+              Students left off see no board and appear on none. Practice and
+              grades don’t change.
+            </LeaveOffRow>
+          </Reveal>
+        )}
         {teacherRow}
         <AllowColorful
           experience={experience}
@@ -464,50 +485,6 @@ export function ExperienceSettings({
         {row("aiHelp")}
         {row("deviceMode")}
       </div>
-      {experience.students && (
-        <Reveal open={shows(STANDINGS_ON, experience)}>
-          <section className={styles.leftOff} aria-labelledby="left-off">
-            <div className={styles.rowText}>
-              <h2 id="left-off">Leave off standings</h2>
-              <p>
-                Students left off see no board and appear on none. Practice and
-                grades don’t change.
-              </p>
-            </div>
-            {experience.students.length ? (
-              <Chips
-                label="Students left off standings"
-                disabled={!experience.canEdit}
-                options={experience.students.map((student) => ({
-                  value: student.id,
-                  label: student.name,
-                }))}
-                value={experience.students
-                  .filter((student) => student.leftOff)
-                  .map((student) => student.id)}
-                onChange={(next) => {
-                  const chosen = new Set(next);
-                  const changed = experience.students!.find(
-                    (student) => student.leftOff !== chosen.has(student.id),
-                  );
-                  if (changed)
-                    leaveOff.mutate(
-                      { id: changed.id, leftOff: chosen.has(changed.id) },
-                      {
-                        onError: (failure) =>
-                          setError(say(failure, "That change didn’t save.")),
-                      },
-                    );
-                }}
-              />
-            ) : (
-              <p className={styles.none}>
-                Students added to this class show here.
-              </p>
-            )}
-          </section>
-        </Reveal>
-      )}
       <Toast message={error} onDismiss={() => setError("")} />
     </div>
   );

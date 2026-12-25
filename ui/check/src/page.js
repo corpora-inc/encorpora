@@ -599,6 +599,60 @@
     return out;
   }
 
+  // --- lines ----------------------------------------------------------------
+
+  const clear = (colour) => colour === "transparent" || /,\s*0\)$|\/\s*0\)$/.test(colour);
+
+  /** The dividing lines an element draws across itself, each `{ y, from, to }`: a border above or below with none at its sides (one with
+   *  sides is a box), or a hard inset shadow used as one. */
+  function linesOf(el) {
+    const s = style(el);
+    const wide = (side) => (s[`border${side}Style`] === "none" || clear(s[`border${side}Color`]) ? 0 : Number.parseFloat(s[`border${side}Width`]) || 0);
+    const r = el.getBoundingClientRect();
+    const out = [];
+    if (!wide("Left") && !wide("Right")) {
+      const above = wide("Top");
+      const below = wide("Bottom");
+      if (above) out.push({ from: r.top, to: r.top + above });
+      if (below) out.push({ from: r.bottom - below, to: r.bottom });
+    }
+    for (const shadow of s.boxShadow === "none" ? [] : s.boxShadow.split(/,(?![^(]*\))/)) {
+      const m = /^\s*(\S+\([^)]*\)|#?\w+)\s+0px\s+(-?[\d.]+)px\s+0px\s+0px\s+inset\s*$/.exec(shadow);
+      const by = m && !clear(m[1]) ? Number.parseFloat(m[2]) : 0;
+      if (by > 0) out.push({ from: r.top, to: r.top + by });
+      if (by < 0) out.push({ from: r.bottom + by, to: r.bottom });
+    }
+    return out.map((line) => ({ ...line, left: r.left, right: r.right, el }));
+  }
+
+  /** Controls drawn as boxes that rest on a dividing line, or all but do. A line wider than the control by `more` divides rows; one as
+   *  wide as it is its own underline. A control that lies across a line on purpose (on both sides of it) is not resting on it. */
+  function onLines(room, excuses, modal) {
+    const more = 24;
+    const inside = scope(modal);
+    const lines = [...inside.querySelectorAll("*")].filter(shown).flatMap(linesOf);
+    const out = [];
+    for (const el of controls(inside)) {
+      if (excused(el, excuses)) continue;
+      const s = style(el);
+      const edge = (side) => Number.parseFloat(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== "none" && !clear(s[`border${side}Color`]);
+      if (!(edge("Top") && edge("Bottom") && edge("Left") && edge("Right")) && clear(s.backgroundColor)) continue;
+      const r = el.getBoundingClientRect();
+      for (const line of lines) {
+        if (el === line.el || el.contains(line.el)) continue;
+        if (line.right - line.left < r.width + more || line.left > r.left + 1 || line.right < r.right - 1) continue;
+        const under = line.from - r.bottom;
+        const over = r.top - line.to;
+        const gap = under > -2 && under < room ? under : over > -2 && over < room ? over : null;
+        // What scrolls passes under what is held: that is no layout of the two.
+        if (gap === null || frame(el) !== frame(line.el)) continue;
+        out.push({ what: describe(el), fault: `${gap < 0.5 ? "rests on" : `stands ${Math.round(gap)} px from`} the line ${gap === under ? "below" : "above"} it, drawn by ${describe(line.el)}` });
+        break;
+      }
+    }
+    return out;
+  }
+
   // --- shifts ---------------------------------------------------------------
 
   let shifts = [];
@@ -804,5 +858,5 @@
     return { inside: Boolean(root && active && root.contains(active)), onTrigger: Boolean(active && active.hasAttribute("data-ui-check-trigger")), what: describe(active), open: Boolean(root && shown(root)) };
   }
 
-  window.__ui = { keyboard, tall, box, bars, scrollAll, scrollWatch, scrollMoved, stops, grips, fields, reveal, fieldStands, targets, clipping, shifted, settled, quiet, overlay, overlayStands, focusAt, describe };
+  window.__ui = { keyboard, tall, box, bars, scrollAll, scrollWatch, scrollMoved, stops, grips, fields, reveal, fieldStands, targets, clipping, onLines, shifted, settled, quiet, overlay, overlayStands, focusAt, describe };
 })();

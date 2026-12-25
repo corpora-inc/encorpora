@@ -40,7 +40,7 @@ import { fileURLToPath } from "node:url";
 import { type ShellFixture, startShellFixture } from "./app-shell-fixture";
 import { deviceScreens, GAMES, KEPT_PATH, keptName } from "./house-screens";
 import { deviceForwarder, KEY } from "./lib/device-forwarder";
-import { houseFamily } from "./lib/house-family";
+import { closedToRewards, houseFamily } from "./lib/house-family";
 import { publicArcadeSite } from "./lib/public-arcade-site";
 import { timeLimit } from "./lib/time-limit";
 
@@ -111,7 +111,9 @@ const fixture: ShellFixture = await startShellFixture({
   middleware: (request, response, next) => {
     const at = (request.url ?? "").split(/[?#]/)[0] ?? "";
     if (!at.startsWith(`${KEPT_PATH}/`))
-      return site.handle(request, response, next);
+      return closedToRewards(request, response, () =>
+        site.handle(request, response, next),
+      );
     const name = decodeURIComponent(at.slice(KEPT_PATH.length + 1));
     const state = listed?.as[name];
     if (!state) {

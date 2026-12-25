@@ -45,7 +45,7 @@ import type { Product, Screen } from "../../ui/check/src/screens.ts";
 import { startShellFixture } from "./app-shell-fixture";
 import { GAMES, houseScreens } from "./house-screens";
 import { practicePath } from "../src/web/features/spaces/identity";
-import { houseFamily } from "./lib/house-family";
+import { closedToRewards, houseFamily } from "./lib/house-family";
 import { publicArcadeSite } from "./lib/public-arcade-site";
 import { timeLimit } from "./lib/time-limit";
 
@@ -106,7 +106,10 @@ process.env.AMP_ARCADE_SHELF = shelfDir;
 const site = await publicArcadeSite();
 const fixture = await startShellFixture({
   webPort: Number(argument("port") ?? 4996),
-  middleware: site.handle,
+  middleware: (request, response, next) =>
+    closedToRewards(request, response, () =>
+      site.handle(request, response, next),
+    ),
 });
 const { product, as, local } = houseScreens(await houseFamily(fixture));
 /** How many sign-ins the paid parent's pages are spread over. */
