@@ -22,6 +22,19 @@ for (const child of ["careless", "eager", "thinking"] as const) {
   })
 }
 
+test("a child who never sees that a pond is turned, and only taps Play, wins the first game there", async () => {
+  for (const child of ["careless", "eager"] as const) {
+    let won = 0
+    for (const seed of [1, 2, 3, 4]) {
+      const { tapped } = await onlyPlay(child, seed, 25, 2, () => {}, true)
+      const first = tapped.find((t) => t.kind === "topsy")
+      assert.ok(first, `${child}, seed ${seed}: led there`)
+      if (first.won) won += 1
+    }
+    assert.ok(won >= 3, `${child}: ${won} of 4`)
+  }
+})
+
 test("at a hundred sessions even a careless child is still finding things, and not all of them", () => {
   const { news } = career("careless", 1, 100)
   assert.ok(news.filter((n) => n.session > 50).length >= 6)

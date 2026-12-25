@@ -90,6 +90,20 @@ test("the first game is kind", () => {
   firstIsKind(playChildren({ name: "Little Pond, Dabble", games: 60, start: game(kind("little"), BOTS[0] as Bot, 0), most: 400 }), { least: 0.6, measure: "wins" })
 })
 
+test("on a turned pond the first games are won by a child who plays as everywhere else, and by whoever sees what it is about", () => {
+  for (const id of ["topsy", "puddle"] as const) {
+    for (const child of ["careless", "eager", "thinking"] as const) {
+      const r = series(kind(id).rules, childPlayer(child), botPlayer(BOTS[0] as Bot, 0, 1), 40, 50)
+      assert.ok(r.won >= 28, `${id}, ${child}: ${r.won} of 40`)
+    }
+    // And once the rival remembers, looking pays.
+    const remembers = botPlayer(BOTS[1] as Bot)
+    const thinks = series(kind(id).rules, childPlayer("thinking"), remembers, 20, 50).won
+    const moves = series(kind(id).rules, childPlayer("eager"), remembers, 20, 50).won
+    assert.ok(thinks > moves + 8, `${id}: ${thinks} and ${moves}`)
+  }
+})
+
 test("the lamp has so many in a game, rests between them, and the save remembers", () => {
   const match = new Match(kind("little").rules, 1)
   const rng = new Rng(4)
