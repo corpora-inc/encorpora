@@ -22,7 +22,7 @@ export function useOpening(box: RefObject<HTMLElement | null>, modal: boolean, o
       const page = el.parentElement, others = new Set<Element>();
       const still = () => {
         for (const x of page?.children ?? [])
-          if (x !== el && !(x.getAttribute("data-ui") ?? "").split(/\s+/).includes("scrim") && !x.hasAttribute("inert")) {
+          if (x !== el && !/(^|\s)(scrim|toasts)(\s|$)/.test(x.getAttribute("data-ui") ?? "") && !x.hasAttribute("inert")) { // the messages of a product are over everything
             others.add(x);
             x.setAttribute("inert", "");
           }
