@@ -641,8 +641,9 @@ export class Scene {
     const nestEgg = this.scenery ? null : game.nestEggBody()
     const seeking = nestEgg !== null && "power" in holding && holding.power === "rainbow"
     if (nestEgg) this.drawNestGlow(g, nestEgg, seeking)
-    if (this.attract) this.drawTitleDragon(g, s)
     for (const b of bodies) this.drawBody(g, b, s, b === target && target.tier === matchTier, lookAtX, lookAtY)
+    // In front of the pile: in a full jar it is still seen whole.
+    if (this.attract) this.drawTitleDragon(g, s)
     if (nestEgg && seeking && game.ready) this.drawSeekPath(g, nestEgg)
     if (!this.scenery && this.flight <= 0) this.drawMate(g, s)
     if (!this.scenery) this.drawDropper(g, s)

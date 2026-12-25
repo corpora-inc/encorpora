@@ -44,7 +44,10 @@ import {
   scalesNow,
   setNest,
   sparklingSpecies,
+  nestCalls,
+  newHelp,
   newState,
+  SMOOTH_ENOUGH,
   type State,
   type TickEvent,
   tick,
@@ -296,6 +299,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       lantern: seam.wearing("lantern"),
       pip: seam.wearing("pip"),
       rooms: roomCount(s),
+      nestCalls: nestCalls(s),
       crate: seam.crateOffered && screen === "play",
       arrow: t.arrow,
       teach: t.teach,
@@ -432,6 +436,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     if (rush) rushFill.style.width = `${Math.min(100, (s.run.rush / 15) * 100)}%`
     const g = ribbonGoal()
     setText(goalText1, g.text)
+    toggle(goalText1.parentElement as HTMLElement, "long", g.text.length > 18)
     updateGoalIcon()
     setText(goalCount, g.count)
     goalFill.style.width = `${Math.round(Math.min(1, g.have / Math.max(1e-9, g.need)) * 100)}%`
@@ -725,6 +730,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       const name = h("span", { class: "card-name", text: def.name })
       const info = h("span", { class: "card-info" })
       const wait = h("span", { class: "card-wait", text: "Dragons wait here", attrs: { hidden: "" } })
+      const flows = h("span", { class: "card-wait flows", attrs: { hidden: "" } })
       if (!open) {
         const b = buyButton(
           () => "Open",
@@ -745,7 +751,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         )
         buys.push(lvl, otter)
         const lvText = h("span", { class: "card-lv" })
-        cardEl.replaceChildren(h("div", { class: "card-head" }, name, lvText), h("div", { class: "card-row" }, info, wait), h("div", { class: "card-buys" }, lvl.el, otter.el))
+        cardEl.replaceChildren(h("div", { class: "card-head" }, name, lvText), h("div", { class: "card-row" }, info, wait, flows), h("div", { class: "card-buys" }, lvl.el, otter.el))
         cardUpdate = () => {
           const s2 = st()
           const lv = s2.run.lv[i] as number
@@ -753,8 +759,12 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
           setText(lvText, `Lv ${lv}`)
           const next = nextLevelMilestone(lv)
           setText(info, `${ot} ${ot === 1 ? "otter" : "otters"} · ×2 at Lv ${next}`)
-          const waiting = rt.slowest === i && s2.run.lv.filter((x) => x > 0).length > 1
+          const waiting = rt.slowest === i && s2.run.lv.filter((x) => x > 0).length > 1 && rt.smooth < SMOOTH_ENOUGH
           if (wait.hidden === waiting) wait.hidden = !waiting
+          // Nobody held up: the dragons tip, and the card says how much.
+          const flowing = rt.smooth >= SMOOTH_ENOUGH
+          setText(flows, `Smooth line ×${(Math.floor(rt.smooth * 10) / 10).toFixed(1).replace(".0", "")}`)
+          if (flows.hidden === flowing) flows.hidden = !flowing
         }
       }
     } else if (area === 1) {
@@ -1028,8 +1038,9 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   function splash(x: number, y: number, station: number): void {
     pendingTaps += 1
     scene.splash(x, y)
+    // A dragon under it: heard in the way it takes it.
     const washed = scene.washTap(station)
-    sound.act(washed ? "wash" : "splash", 0.4, Math.max(0, station))
+    sound.act(washed && scene.lastReaction ? scene.lastReaction : "splash", 0.4, Math.max(0, station))
   }
 
   function wish(): void {
@@ -1464,7 +1475,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const s = st()
     const top = Math.max(s.life.earned, s.run.pearls)
     const here = stepOf(top)
-    // The round the springs are in: K, M, B, T and the eight words, then the words again with a "+".
+    // The round the springs are in: K, M, B, T and the eight words, then the words again with a star more.
     const round = here < 13 ? 0 : Math.floor((here - 5) / 8)
     const first = round === 0 ? 1 : 5 + round * 8
     const steps: number[] = []
@@ -1511,6 +1522,8 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
           },
         },
         portrait(sp, true, 44),
+        // It would help in a way no nest does yet.
+        newHelp(s, sp) ? h("span", { class: "new-help", label: "A new way to help" }) : null,
         h("span", { class: "friend-text" }, h("span", { class: "friend-name", text: sp.name }), h("span", { class: "friend-perk", text: sp.perkText }), hearts(k)),
         picture(28, "perk-pic", (g, sz) => paintPerk(g, sz, sp.perk)),
         where >= 0 && where !== room ? h("span", { class: "friend-at", text: String(where + 1) }) : null,

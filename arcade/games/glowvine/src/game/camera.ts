@@ -23,6 +23,8 @@ export class Camera {
   shake = 0
   /** Where on the screen Bobbin should be while an arrival is watched (shares from the left and the top), or `null`. */
   stage: readonly [number, number] | null = null
+  /** Across the world: the moon drop to fly for, kept in sight while Bobbin swings for it. */
+  see: number | null = null
   private vx = 0
   private vy = 0
 
@@ -58,7 +60,9 @@ export class Camera {
     // any speed, the next bloom is on screen before Bobbin lets go.
     const lead = Math.max(-2, Math.min(halfW * 0.55, halfW * (frame.height > frame.width ? 0.36 : 0.22) + Math.max(0, vx) * (0.22 + 2 / FOLLOW_K)))
     const ty = Math.max(this.lowest(halfH), hy - halfH * 0.35)
-    return [hx + lead, ty]
+    // The drop in sight, and Bobbin too: never nearer the left edge than a tenth of the screen.
+    const x = this.see === null ? hx + lead : Math.min(Math.max(hx + lead, this.see + 2 - halfW), Math.max(hx + lead, hx + halfW * 0.76))
+    return [x, ty]
   }
 
   snap(frame: Frame, hx: number, hy: number): void {

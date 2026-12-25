@@ -20,7 +20,7 @@ export type Piece = {
 }
 
 export type AnimalId = "fox" | "frog" | "bunny" | "penguin" | "tiger" | "dragon" | "bear" | "raccoon"
-export type PaperId = "own" | "sky" | "mint" | "dots" | "stripes" | "washi" | "news" | "night" | "gold" | "map" | "marble" | "leaf" | "rainbow" | "galaxy" | "comic" | "picnic" | "waves" | "aurora" | "pebbles" | "window"
+export type PaperId = "own" | "sky" | "mint" | "dots" | "stripes" | "washi" | "news" | "night" | "gold" | "map" | "marble" | "leaf" | "rainbow" | "galaxy" | "comic" | "picnic" | "waves" | "aurora" | "pebbles" | "window" | "tartan" | "dunes" | "berries" | "zigzag"
 export type TrailId = "none" | "confetti" | "petals" | "sparkle" | "ribbon" | "leaves" | "bubbles" | "comet" | "snow"
 export type PalId = "none" | "butterfly" | "bird" | "fish" | "owl" | "whale" | "bee" | "jelly" | "dragonlet" | "kit"
 
@@ -51,12 +51,16 @@ export const PAPERS: readonly (Piece & { readonly id: PaperId })[] = [
   { id: "rainbow", shelf: "papers", name: "Rainbow", sku: "paper-rainbow", earn: { runs: 140 } },
   { id: "gold", shelf: "papers", name: "Gold", sku: "paper-gold", earn: { runs: 195 } },
   { id: "galaxy", shelf: "papers", name: "Galaxy", sku: "paper-galaxy", earn: { runs: 240 } },
-  // The last five are surprises: each comes when a while has brought nothing new, and none is sold.
+  // The last nine are surprises: each comes when a while has brought nothing new, and none is sold.
   { id: "picnic", shelf: "papers", name: "Picnic", sku: null, earn: { surprise: 1 } },
   { id: "waves", shelf: "papers", name: "Waves", sku: null, earn: { surprise: 2 } },
   { id: "aurora", shelf: "papers", name: "Aurora", sku: null, earn: { surprise: 3 } },
   { id: "pebbles", shelf: "papers", name: "Pebbles", sku: null, earn: { surprise: 4 } },
   { id: "window", shelf: "papers", name: "Window", sku: null, earn: { surprise: 5 } },
+  { id: "tartan", shelf: "papers", name: "Tartan", sku: null, earn: { surprise: 6 } },
+  { id: "dunes", shelf: "papers", name: "Dunes", sku: null, earn: { surprise: 7 } },
+  { id: "berries", shelf: "papers", name: "Berries", sku: null, earn: { surprise: 8 } },
+  { id: "zigzag", shelf: "papers", name: "Zigzag", sku: null, earn: { surprise: 9 } },
 ]
 
 export const TRAILS: readonly (Piece & { readonly id: TrailId })[] = [
@@ -156,14 +160,19 @@ export function earnedBefore(old: { readonly rank: number; readonly stars: numbe
 
 const SURPRISES: readonly Piece[] = PAPERS.filter((p) => p.earn !== null && "surprise" in p.earn)
 
-/** Runs in a row that find nothing new before each surprise. */
-const QUIET: readonly number[] = [5, 25, 30, 30, 30]
+/** Runs in a row that find nothing new before each surprise... */
+const QUIET: readonly number[] = [5, 10, 15, 25, 30, 35, 40, 40, 40]
+/** ...or seconds of running, if they come first: a child whose runs are long has few of them in a visit. */
+const QUIET_SECONDS: readonly number[] = [180, 300, 600, 900, 1200, 1200, 1500, 1500, 1800]
 
 /** The next surprise for a child with these. */
 export const nextSurprise = (has: (p: Piece) => boolean): Piece | null => SURPRISES.find((p) => !has(p)) ?? null
 
-/** Whether it is time for this one: `runs` in a row have found nothing new. */
-export const surpriseIsDue = (piece: Piece, runs: number): boolean => runs >= (QUIET[SURPRISES.indexOf(piece)] ?? Number.POSITIVE_INFINITY)
+/** Whether it is time for this one: `runs` in a row, `seconds` long together, have found nothing new. */
+export function surpriseIsDue(piece: Piece, runs: number, seconds: number): boolean {
+  const i = SURPRISES.indexOf(piece)
+  return runs >= (QUIET[i] ?? Number.POSITIVE_INFINITY) || seconds >= (QUIET_SECONDS[i] ?? Number.POSITIVE_INFINITY)
+}
 
 /** Every sku the game sells, as in game.json. */
 export const SKUS: readonly string[] = ALL_PIECES.flatMap((p) => (p.sku ? [p.sku] : []))

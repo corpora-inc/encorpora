@@ -40,9 +40,12 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
+import { withStudio } from "../../../parts/music/bin/render.ts"
+import { ITEMS } from "../src/catalog.ts"
 import { dailyPuzzle, slotOf } from "../src/core/daily.ts"
 import { answers } from "../src/core/pick.ts"
 import { Play } from "../src/core/play.ts"
+import { GARDEN_IDS } from "../src/game/themes.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -161,6 +164,15 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
         problems.push(`spills  "${text}" out of "${name(owner)}" at ${px(rect.left)},${px(rect.top)} to ${px(rect.right)},${px(rect.bottom)}`)
       }
     }
+    // Its letters, and not only its box, stand clear of the sides of the card or the pill it is in.
+    const holder = el.closest(".option, .bar-title, .badge, .earn, .price, .seg-btn, .earlier-day, .going")
+    if (holder) {
+      const words = document.createRange()
+      words.selectNodeContents(el)
+      const w = words.getBoundingClientRect()
+      const o = holder.getBoundingClientRect()
+      if (w.left < o.left + 2 || w.right > o.right - 2) problems.push(`tight    "${text}" ${px(w.left)} to ${px(w.right)} in "${name(holder)}" ${px(o.left)} to ${px(o.right)}`)
+    }
     // Covered: whatever is on top at the text's middle and near its ends must be the text, inside it, or what holds it.
     const y = rect.top + rect.height / 2
     for (const x of [rect.left + Math.min(4, rect.width / 2), rect.left + rect.width / 2, rect.right - Math.min(4, rect.width / 2)]) {
@@ -250,6 +262,37 @@ async function main(): Promise<void> {
         failures.push(`${where}: ${problems.length}`)
       }
     }
+
+    /**
+     * The longest there is: every name of a shelf on one of its cards or another, and the
+     * largest count in every pill. Written over what is shown, measured, and gone with the screen.
+     */
+    const longest = async (screen: string, names: readonly string[]) => {
+      for (const size of SIZES) {
+        await frameAt(size)
+        const problems: string[] = []
+        for (let turn = 0; turn < Math.max(1, names.length); turn += 3) {
+          await game().evaluate((arg: { names: readonly string[]; turn: number }) => {
+            const { names, turn } = arg
+            const last = (q: string, text: string) => {
+              for (const el of document.querySelectorAll(q)) (el.querySelector("span:last-child") ?? el).textContent = text
+            }
+            if (names.length > 0) for (const [i, el] of [...document.querySelectorAll(".patterns .option-name, .goods .option-name")].entries()) el.textContent = names[(i + turn) % names.length] as string
+            last(".screen.garden .bar-title", "30 of 30 beds")
+            last(".bar .badge", "99,999")
+            last(".month .badge", "9,999")
+            last(".price", "9,999")
+            last(".earn", "1,275")
+            ;(globalThis as unknown as { latticelarkTest: { relayout(): void } }).latticelarkTest.relayout()
+          }, { names, turn })
+          problems.push(...(await game().evaluate(measure, { minTarget: MIN_TARGET, inset: size.inset })))
+        }
+        await page.screenshot({ path: join(SHOTS, `${screen.replace(/[^a-z0-9]+/g, "-")}-longest-${size.w}x${size.h}.png`) })
+        report(`${`${screen}, longest`.padEnd(20)} ${`${size.w}x${size.h}`.padEnd(9)}`, [...new Set(problems)])
+      }
+      await frameAt(first)
+    }
+    const shelf = (name: string) => ITEMS.filter((i) => i.shelf === name).map((i) => i.name)
 
     /** Measure the screen as it is now at every size. */
     const sweep = async (screen: string) => {
@@ -555,7 +598,31 @@ async function main(): Promise<void> {
     }
     if (await tabTo(".card .home, .card .to-garden, .card button[aria-label='Home']")) await page.keyboard.press("Enter")
     await page.waitForTimeout(500)
-    if ((await test$<State>("state()")).screen === "result") byKeys.push("keyboard does not leave the card")
+    if ((await test$<State>("state()")).screen !== "home") byKeys.push("keyboard does not leave the card for the title")
+    // And round the shelves: the Nest looked through (something is put on there below), a bed opened in the Garden, one of Today's begun.
+    const press = async (selector: string, wait = 500) => {
+      if (await tabTo(selector)) await page.keyboard.press("Enter")
+      await page.waitForTimeout(wait)
+    }
+    const shows = (selector: string) => game().evaluate((q: string) => [...document.querySelectorAll(q)].some((e) => e.checkVisibility()), selector)
+    await press(".nest-tile")
+    await press(".seg-btn:nth-child(3)")
+    if (!(await shows(".screen.nest [data-item='flowers']"))) byKeys.push("keyboard: no pictures shown in the Nest")
+    await page.keyboard.press("Escape")
+    await page.waitForTimeout(500)
+    await press(".garden-tile")
+    await press(".bed")
+    if (!(await shows(".plant-page"))) byKeys.push("keyboard: no bed opened in the Garden")
+    await page.keyboard.press("Escape")
+    await page.waitForTimeout(300)
+    await page.keyboard.press("Escape")
+    await page.waitForTimeout(500)
+    await press(".today-tile")
+    await press(".day-card")
+    const daily = await test$<State>("state()")
+    if (daily.screen !== "play") byKeys.push("keyboard: none of Today's begun")
+    await page.keyboard.press("ArrowUp")
+    if ((await test$<State>("state()")).chosen < 0) byKeys.push("keyboard: no square chosen in Today's")
     report("one visit by keyboard alone", byKeys)
 
     // Something hatched over what the child has chosen: offered on the card, not put on.
@@ -609,7 +676,20 @@ async function main(): Promise<void> {
     await test$('start(4, "plain", 1)')
     await see(".sheet-card.full [data-waiting]")
     await sweep("which may go")
+    // One touch loses nothing: it asks, and what is kept is there still.
+    const waited = () => test$<number>("waiting()")
+    const before = await waited()
     await click("[data-waiting] >> nth=3")
+    await see(".sheet-card.let-go")
+    await sweep("let this one go")
+    await page.waitForTimeout(400)
+    await click(".sheet-card .keep")
+    await see(".sheet-card.full [data-waiting]")
+    if ((await waited()) !== before) trouble("a puzzle was lost at one touch")
+    await page.waitForTimeout(400)
+    await click("[data-waiting] >> nth=3")
+    await page.waitForTimeout(500)
+    await click(".sheet-card .go-away")
     await page.waitForTimeout(400)
     const begunNow = await test$<State>("state()")
     if (begunNow.screen !== "play" || begunNow.val.length !== 16) trouble("letting one go did not begin the new puzzle")
@@ -629,13 +709,16 @@ async function main(): Promise<void> {
     await sweep("title, later")
     await click(".choose-tile")
     await sweep("choose, later")
+    await longest("choose, later", shelf("pattern"))
     await page.keyboard.press("Escape")
     await click(".today-tile")
     await sweep("today, later")
+    await longest("today, later", [])
     await page.keyboard.press("Escape")
     await click(".garden-tile")
     await see(".screen.garden")
     await sweep("garden, later")
+    await longest("garden, later", [])
     await click(".bed.s4")
     await see(".plant-page")
     await sweep("a golden bed")
@@ -646,6 +729,16 @@ async function main(): Promise<void> {
     for (const i of [0, 1, 2]) {
       await click(`.seg-btn >> nth=${i}`)
       await sweep(`nest ${["birds", "gardens", "pictures"][i]}`)
+      await longest(`nest ${["birds", "gardens", "pictures"][i]}`, shelf(["bird", "garden", "pics"][i] as string))
+    }
+    // By keyboard alone, other pictures than those worn are put on.
+    const worn = () => game().evaluate(() => document.querySelector(".screen.nest [data-item][aria-pressed='true']")?.getAttribute("data-item") ?? "")
+    const wornBefore = await worn()
+    if (await tabTo("[data-item][aria-pressed='false']:not(.shut)")) {
+      const wants = await game().evaluate(() => document.activeElement?.getAttribute("data-item") ?? "")
+      await page.keyboard.press("Enter")
+      await page.waitForTimeout(400)
+      report("pictures put on by keyboard", wants !== "" && wants !== wornBefore && (await worn()) === wants ? [] : [`wore ${wornBefore}, chose ${wants}, wears ${await worn()}`])
     }
     await page.keyboard.press("Escape")
     await test$("today(9)")
@@ -673,6 +766,21 @@ async function main(): Promise<void> {
     await browser.close()
     await host.close()
   }
+  // Every garden as loud as the next, and as a child hears it: played whole, through the engine's own mix.
+  const loud: number[] = []
+  await withStudio(async (render) => {
+    const file = "parts/music/scores/latticelark.ts"
+    for (const [which, id] of GARDEN_IDS.entries()) {
+      const { analysis } = await render({ file, which, state: "thinking", seconds: 40, seed: 1, actions: [{ at: 0, set: { intensity: 0.5, progress: 0.5 } }, { at: 20, to: "won" }] })
+      const lufs = analysis.lufs ?? -99
+      loud.push(lufs)
+      checked += 1
+      const wrong = lufs < -26 || lufs > -14 || analysis.peakDb > -1
+      console.log(`  ${wrong ? "FAIL" : "ok  "}  ${`music, ${id}`.padEnd(20)} ${lufs} LUFS, peak ${analysis.peakDb} dB`)
+      if (wrong) failures.push(`music, ${id}: ${lufs} LUFS`)
+    }
+  })
+  if (Math.max(...loud) - Math.min(...loud) > 3) failures.push(`music: the gardens are ${(Math.max(...loud) - Math.min(...loud)).toFixed(1)} LU apart`)
   if (exempt.length > 0) {
     console.log("\nexempt from 44 px, because the frame's short side is not that long: the squares of the board.")
     console.log("They are one touch surface, played above with a real finger: it chooses and never enters, a wrong landing slides right, and an empty square reaches into a given.")

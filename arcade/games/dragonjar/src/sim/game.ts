@@ -99,8 +99,9 @@ const POWER_LIFE = Math.round(TICK_HZ * 1.6)
 const SWEEP_DEPTH = 3.4
 /** Sim ticks between two eggs meeting and the roar. The screen holds the jar still meanwhile, and roars when its show is ready. */
 export const ROAR_TICKS = Math.round(TICK_HZ * 0.3)
-/** A match is worth its creature's points twice again, and twice more for each step of the child's eye, up to this. */
+/** A match is worth its creature's points three times again, and as much more for each step of the child's eye, up to this many. */
 export const MATCH_MOST = 6
+export const MATCH_PAYS = 3
 /** What a filled jar starts with: mostly small kinds. */
 const FILL_WEIGHTS = [2, 3, 4, 4, 3, 2, 1]
 
@@ -676,7 +677,7 @@ export class Game {
     this.fresh = null
     this.match += 1
     if (this.match > this.stats.bestMatch) this.stats.bestMatch = this.match
-    const points = kindOf(tier).points * 2 * (1 + this.eye)
+    const points = kindOf(tier).points * MATCH_PAYS * (1 + this.eye)
     this.eye = Math.min(MATCH_MOST, this.eye + 1)
     this.stats.score += points
     this.events.push({ type: "match", run: this.match, points, x, y })
@@ -842,6 +843,11 @@ export class Game {
   }
 
   // ─── A jar kept for later ──────────────────────────────────────────────────
+
+  /** Nothing falling to its twin, no chain running, no power in the air, nothing still to be told: kept now, the jar comes back just as it is. */
+  get atRest(): boolean {
+    return this.fresh === null && this.chainTicks <= 0 && this.roar === null && this.powers.size === 0 && this.events.length === 0
+  }
 
   /** The jar as it is, to be put away and carried on with later. Plain numbers and words. */
   keep(): KeptJar {

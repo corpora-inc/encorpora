@@ -318,7 +318,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     view.setGame(g, fresh)
     placeHud()
     mind.start(g)
-    help.start()
+    help.start(g)
     rounds.start(g.state)
     seam.beginRound()
     seam.keep(g, isDaily())

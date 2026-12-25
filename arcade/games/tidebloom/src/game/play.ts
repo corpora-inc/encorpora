@@ -20,7 +20,7 @@ import { bestMove, type Move } from "../core/solver.ts"
 import { type Doze, drawCreature, drawSleeper } from "./creatures-art.ts"
 import { Fx, type SplashKind } from "./fx.ts"
 import { computeLayout, fingerFor, type Insets, type Layout, liftAt, type Rect, visitorPath } from "./layout.ts"
-import { drawBloom, drawBud, drawKelp, drawPearl, paintPool, paintWorld } from "./scenery.ts"
+import { drawBloom, drawBud, drawKelp, drawPearl, drawSprout, paintPool, paintWorld } from "./scenery.ts"
 import type { PieceSkin, PoolSkin } from "./skins.ts"
 import type { Sound } from "./sound.ts"
 import { drawStar } from "./icons.ts"
@@ -438,14 +438,7 @@ export class PlayView {
     const at = game.sprouts.length > 0 ? this.landing() : null
     const over = new Set(at?.shape.cells.map(([cx, cy]) => game.quarterOf({ x: at.target.x + cx, y: at.target.y + cy })))
     for (const c of game.sprouts) {
-      const size = cell * (over.has(game.quarterOf(c)) ? 0.34 : 0.56)
-      const x = board.x + (c.x + 0.5) * cell
-      const y = board.y + (c.y + 0.86) * cell
-      g.fillStyle = "rgba(40, 110, 70, 0.22)"
-      g.beginPath()
-      g.ellipse(x, y, cell * 0.32, cell * 0.12, 0, 0, Math.PI * 2)
-      g.fill()
-      drawKelp(g, x - size / 2, y - size, size, t === 0 ? 0 : Math.sin(t * 2.6 + c.x + c.y) * 0.16)
+      drawSprout(g, board.x + c.x * cell, board.y + c.y * cell, cell, t === 0 ? 0 : Math.sin(t * 2.6 + c.x + c.y) * 0.05, over.has(game.quarterOf(c)))
     }
     for (let y = 0; y < b.h; y++) {
       for (let x = 0; x < b.w; x++) {
@@ -1062,7 +1055,7 @@ export class PlayView {
     }
     if (result.dealt) for (const c of game.sprouts) {
       const r = this.cellRect(c.x + 0.5, c.y + 0.7)
-      this.fx.ripple(r.x, r.y, l.cell * 0.8, "rgba(120, 220, 140, 0.9)", 0.9)
+      this.fx.ripple(r.x, r.y, l.cell * 0.8, "rgba(220, 255, 190, 0.95)", 0.9)
     }
     // A row and a column: the sea star opens where they cross.
     if (result.star) {

@@ -34,7 +34,7 @@
 //                         rush 0.4 + level * 0.6, progress: metres of the level / its length })
 //   danger                the same state, set({ danger: 1 }); 0 again when it is over
 //   fall                  the same state, set({ intensity: 0.1, danger: 0 }): the garden thins, and grows back
-//   lantern               cue("arrive"); it goes to "lantern", then "results"
+//   lantern               cue("arrive"), or the place's own: "fallsArrive"; it goes to "lantern" or "fallsLantern", then "results"
 //   results, end          to("results")            shelf, problem    to("shelf"), to("problem")
 // Places: "dusk falls peaks moor dell canyon frost comet", and "night" for tonight's garden. In Endless, to(place) at
 //   each passage. Five of them have five steps to the octave, two seven: the game fits the steps of its tune to that.
@@ -59,6 +59,7 @@ import { lydian, dorian } from "../book/modes.ts"
 import { JUST, PYTHAGOREAN, tuned } from "../tuning.ts"
 import { archytas, fiveEqual, inSen, overtone, pelogBem, ryukyu, shift, zhi } from "../world.ts"
 
+const LANTERNS = "lantern fallsLantern peaksLantern moorLantern dellLantern canyonLantern frostLantern cometLantern nightLantern"
 const WORLDS = "dusk falls peaks moor dell canyon frost comet night"
 
 export const SCORE = defineScore({
@@ -80,9 +81,9 @@ export const SCORE = defineScore({
     hum: air({ partials: [1, 0.8, 0.72, 0.5, 0.52, 0.34, 0.4, 0.26, 0.22, 0.18, 0.2, 0.12, 0.1], wide: 11, breath: 0.14, breathAt: [1500, 1.2], body: [[420, 4, 1], [980, 5, 1.2], [2500, 5, 0.8]], spread: 0.5, attack: 1.6, release: 2.2, bright: 12, room: 0.35 }),
     pipe: air({ partials: [1, 0.52, 0.3, 0.13, 0.09, 0.04], wide: 5, breath: 0.36, breathAt: [2500, 1.5], body: [[760, 2, 0.4]], spread: 0.22, attack: 0.07, release: 0.3, glide: 0.13, vibrato: { rate: 4.3, cents: 13, after: 0.7 }, room: 0.6, echo: 0.4 }),
     rim: air({ partials: [1, 0.1, 0.24, 0.03, 0.07], wide: 7, breath: 0.04, breathAt: [3800, 1], body: [], spread: 0.45, attack: 0.28, release: 1.3, glide: 0.2, room: 0.6, echo: 0.3 }),
-    vine: string({ at: 0.42, edge: 0.28, sustain: 1.5, gut: 0.6, stiff: 0.00004, body: [[240, 3, 0.8], [520, 3, 0.4]], bright: 13, ring: true, room: 0.38, echo: 0.3 }),
-    glass: struck({ rings: [[1, 1, 1], [2.32, 0.24, 0.6], [4.25, 0.14, 0.26], [6.63, 0.06, 0.12]], around: 640, beater: [3900, 2, 0.08], pair: 0.7, rough: 10, bright: 15, room: 0.5, echo: 0.4 }),
-    chime: fm({ pairs: [{ carrier: 1, by: 3, bent: 1.6, settles: 0.25, level: 1, t60: 1.6 }, { carrier: 2, by: 5, bent: 0.8, settles: 0.1, level: 0.22, t60: 0.9 }], bright: 14, room: 0.55, echo: 0.45 }),
+    vine: string({ at: 0.42, edge: 0.28, sustain: 1.3, gut: 0.6, stiff: 0.00004, body: [[240, 3, 0.8], [520, 3, 0.4]], bright: 13, ring: true, room: 0.38, echo: 0.3 }),
+    glass: struck({ rings: [[1, 1, 0.88], [2.32, 0.24, 0.6], [4.25, 0.14, 0.26], [6.63, 0.06, 0.12]], around: 640, beater: [3900, 2, 0.08], pair: 0.7, rough: 10, bright: 15, room: 0.5, echo: 0.4 }),
+    chime: fm({ pairs: [{ carrier: 1, by: 3, bent: 1.6, settles: 0.25, level: 1, t60: 1.2 }, { carrier: 2, by: 5, bent: 0.8, settles: 0.1, level: 0.22, t60: 0.9 }], bright: 14, room: 0.55, echo: 0.45 }),
     root: struck({ rings: [[1, 1, 2], [2, 0.7, 1.5], [3, 0.42, 1], [4, 0.24, 0.7], [5, 0.12, 0.4]], around: 75, beater: [420, 7, 0.05], drive: 0.6, ring: false, release: 0.35, attack: 0.008, bright: 15, room: 0.1 }),
     frame: skin({ tune: 107, head: "plain", t60: 0.5, drop: 2.5, edge: 0.35, slap: [700, 7, 0.3], room: 0.22 }),
     thumb: skin({ tune: 286, head: "loaded", t60: 0.2, drop: 0.8, edge: 0.7, slap: [1700, 4, 0.3], room: 0.25 }),
@@ -91,9 +92,9 @@ export const SCORE = defineScore({
     // The places' own.
     log: struck({ rings: [[1, 1, 0.32], [3.9, 0.28, 0.1], [9.2, 0.1, 0.04]], around: 520, beater: [2100, 3, 0.12], bright: 11, room: 0.22 }),
     bronze: struck({ rings: [[1, 1, 1.2], [2.76, 0.4, 0.8], [5.4, 0.2, 0.5], [8.9, 0.08, 0.25]], around: 430, beater: [3200, 3, 0.07], pair: 2.3, rough: 8, bright: 13, room: 0.5, echo: 0.2 }),
-    gong: struck({ rings: [[1, 1, 3], [1.5, 0.5, 2.4], [2.02, 0.45, 2], [2.9, 0.22, 1.5], [4.1, 0.1, 0.8]], around: 95, beater: [260, 9, 0.05], pair: 0.8, attack: 0.02, bright: 10, room: 0.45 }),
-    lute: string({ at: 0.18, edge: 0.42, sustain: 0.55, gut: 0.7, stiff: 0.00003, body: [[190, 3, 1], [410, 4, 0.6], [900, 4, 0.3]], bright: 12, room: 0.22 }),
-    ice: struck({ rings: [[1, 1, 1.15], [2.9, 0.2, 0.6], [5.9, 0.16, 0.3], [10.4, 0.05, 0.1]], around: 980, beater: [6200, 2, 0.05], pair: 0.4, rough: 6, bright: 16, room: 0.75, echo: 0.55 }),
+    gong: struck({ rings: [[1, 1, 2.6], [1.5, 0.5, 2.1], [2.02, 0.45, 1.8], [2.9, 0.22, 1.5], [4.1, 0.1, 0.8]], around: 95, beater: [260, 9, 0.05], pair: 0.8, attack: 0.02, bright: 10, room: 0.45 }),
+    lute: string({ at: 0.18, edge: 0.42, sustain: 0.45, gut: 0.7, stiff: 0.00003, body: [[190, 3, 1], [410, 4, 0.6], [900, 4, 0.3]], bright: 12, room: 0.22 }),
+    ice: struck({ rings: [[1, 1, 1], [2.9, 0.2, 0.55], [5.9, 0.16, 0.3], [10.4, 0.05, 0.1]], around: 980, beater: [6200, 2, 0.05], pair: 0.4, rough: 6, bright: 16, room: 0.75, echo: 0.55 }),
     tine: fm({ pairs: [{ carrier: 1, by: 7, bent: 0.5, settles: 0.05, level: 1, t60: 0.8 }, { carrier: 3, by: 1, bent: 0.3, settles: 0.1, level: 0.16, t60: 0.4 }], bright: 13, room: 0.4, echo: 0.2 }),
     sand: shaken({ at: 7400, q: 3, long: 0.09, seeds: 12, room: 0.2 }),
     breeze: air({ partials: [], wide: 0, breath: 1, breathAt: [850, 1.8], body: [], spread: 1, attack: 1.8, release: 2.4, room: 0.15 }),
@@ -165,6 +166,15 @@ export const SCORE = defineScore({
     frost: { form: "ice ice glade", scale: inSen, shift: shift(4, 3), tempo: 2 / 3, fade: 2.4 },
     comet: { form: "arcs arcs garden", scale: tuned(lydian, JUST), shift: shift(5, 6), tempo: 9 / 8, fade: 1.6 },
     night: { form: "cradle cradle glade", scale: ryukyu, shift: shift(1, 1), tempo: 5 / 6, fade: 2 },
+    // At the lantern each place keeps its own scale, for the flight's tune comes back in it.
+    fallsLantern: { form: "light", scale: zhi, shift: shift(9, 8), tempo: 15 / 16, next: "results", land: "beat", fade: 0.8 },
+    peaksLantern: { form: "light", scale: pelogBem, shift: shift(3, 4), tempo: 3 / 4, next: "results", land: "beat", fade: 0.8 },
+    moorLantern: { form: "light", scale: tuned(dorian, PYTHAGOREAN), shift: shift(7, 8), tempo: 5 / 4, next: "results", land: "beat", fade: 0.8 },
+    dellLantern: { form: "light", scale: fiveEqual, shift: shift(5, 4), tempo: 4 / 3, next: "results", land: "beat", fade: 0.8 },
+    canyonLantern: { form: "light", scale: archytas, shift: shift(2, 3), next: "results", land: "beat", fade: 0.8 },
+    frostLantern: { form: "light", scale: inSen, shift: shift(4, 3), tempo: 2 / 3, next: "results", land: "beat", fade: 0.8 },
+    cometLantern: { form: "light", scale: tuned(lydian, JUST), shift: shift(5, 6), tempo: 9 / 8, next: "results", land: "beat", fade: 0.8 },
+    nightLantern: { form: "light", scale: ryukyu, shift: shift(1, 1), tempo: 5 / 6, next: "results", land: "beat", fade: 0.8 },
     lantern: { form: "light", next: "results", land: "beat", fade: 0.8 },
     results: { form: "garden hollow", tempo: 7 / 8, fade: 1.6 },
     shelf: { form: "water hollow", tempo: 8 / 9, shift: shift(9, 8), fade: 1.4 },
@@ -173,16 +183,16 @@ export const SCORE = defineScore({
 
   layers: {
     // The string itself, always there: its second and third harmonics, sung.
-    drone: { part: "figure", voice: "hum", in: "title dusk canyon comet lantern results shelf problem", phrase: "0:22 .:2 0+4:21 .:3", vary: 0, steady: true, octave: -1, level: -20, arc: "78687" },
-    mist: { part: "chords", voice: "rim", in: "title dusk falls peaks moor comet night lantern results shelf problem", count: 3, between: [280, 900], level: -19, arc: "7.8687.", pan: 0.1 },
-    root: { part: "figure", voice: "root", in: "dusk falls dell comet lantern shelf", phrase: ["c0:5 c0?:1 c1:3 c2?:3", "c0:6 .:2 c2:1 c1:3", "c0:3 .:2 c0:1 c2:5 c1?:1"], vary: 0.3, bass: true, octave: -2, level: -20, over: { intensity: 0.12 }, push: 5 },
+    drone: { part: "figure", voice: "hum", in: `title dusk canyon comet ${LANTERNS} results shelf problem`, phrase: "0:22 .:2 0+4:21 .:3", vary: 0, steady: true, octave: -1, level: -20, arc: "78687" },
+    mist: { part: "chords", voice: "rim", in: `title dusk falls peaks moor comet night ${LANTERNS} results shelf problem`, count: 3, between: [280, 900], level: -19, arc: "7.8687.", pan: 0.1 },
+    root: { part: "figure", voice: "root", in: `dusk falls dell comet ${LANTERNS} shelf`, phrase: ["c0:5 c0?:1 c1:3 c2?:3", "c0:6 .:2 c2:1 c1:3", "c0:3 .:2 c0:1 c2:5 c1?:1"], vary: 0.3, bass: true, octave: -2, level: -20, over: { intensity: 0.12 }, push: 5 },
     // The swing: low string, high string, over and back.
-    vines: { part: "figure", voice: "vine", in: "title dusk lantern results shelf", phrase: ["c0:2 c2:1 c3:3 c4:2 c3?:1 c2:3", "c0:3 c1:2 c3:1 c5:3 c3:2 c2?:1", "c1:2 c2:1 c4:3 .:3 c3:2 c2:1"], vary: 0.55, octave: -1, level: -14, arc: "76857.8", pan: -0.25 },
+    vines: { part: "figure", voice: "vine", in: `title dusk ${LANTERNS} results shelf`, phrase: ["c0:2 c2:1 c3:3 c4:2 c3?:1 c2:3", "c0:3 c1:2 c3:1 c5:3 c3:2 c2?:1", "c1:2 c2:1 c4:3 .:3 c3:2 c2:1"], vary: 0.55, octave: -1, level: -14, arc: "76857.8", pan: -0.25 },
     // Seven against twelve.
     glass: { part: "figure", voice: "glass", in: "dusk shelf", phrase: "c2:2 c4:1 .:1 c3?:1 c5:2", vary: 0.5, octave: 0, level: -17, over: { intensity: 0.3 }, arc: "68.77", pan: 0.3 },
     // Three across the two, when the chain is long.
     across: { part: "figure", voice: "chime", in: "dusk", phrase: ["c3:4 c5:4 c4:4", "c4:4 c3:4 c6?:4"], vary: 0.4, octave: 0, level: -18, over: { intensity: 0.65 }, arc: "787.8", pan: -0.35 },
-    frame: { part: "figure", voice: "frame", in: "dusk lantern", phrase: ["4!:5 4?:1 .:3 4:2 4?:1", "4!:6 .:2 4?:1 4:3", "4!:3 .:2 4:1 4:5 4?:1"], vary: 0.35, octave: -2, level: -17, over: { intensity: 0.22 } },
+    frame: { part: "figure", voice: "frame", in: `dusk ${LANTERNS}`, phrase: ["4!:5 4?:1 .:3 4:2 4?:1", "4!:6 .:2 4?:1 4:3", "4!:3 .:2 4:1 4:5 4?:1"], vary: 0.35, octave: -2, level: -17, over: { intensity: 0.22 } },
     thumb: { part: "figure", voice: "thumb", in: "dusk", phrase: [".:3 0:2 0?:1 .:3 0:1 0?:1 0:1", ".:3 0:3 .:2 0?:1 0:3", ".:2 0?:1 0:3 .:3 0:2 0?:1"], vary: 0.5, level: -15, over: { intensity: 0.45 }, arc: "78697.8", pan: 0.2 },
 
     // Each world sings its own way.
@@ -258,6 +268,14 @@ export const SCORE = defineScore({
   cues: {
     // Into the light: the whole string, bottom to top, and the pipe comes to rest on sixteen.
     arrive: { on: "beat", chord: "[0,2,4,6]", parts: [{ voice: "vine", phrase: "0:1 1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:10", level: -12 }, { voice: "pipe", phrase: ".:3 3:3 4~:6 8~:9", level: -14 }, { voice: "glass", phrase: ".:8 c4+c6:10", level: -15 }], duck: { by: 5, seconds: 1.5 }, next: "lantern" },
+    fallsArrive: { on: "beat", chord: "[0,2,4,6]", parts: [{ voice: "vine", phrase: "0:1 1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:10", level: -12 }, { voice: "pipe", phrase: ".:3 3:3 4~:6 8~:9", level: -14 }, { voice: "glass", phrase: ".:8 c4+c6:10", level: -15 }], duck: { by: 5, seconds: 1.5 }, next: "fallsLantern" },
+    peaksArrive: { on: "beat", chord: "[0,2,4,6]", parts: [{ voice: "vine", phrase: "0:1 1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:10", level: -12 }, { voice: "pipe", phrase: ".:3 3:3 4~:6 8~:9", level: -14 }, { voice: "glass", phrase: ".:8 c4+c6:10", level: -15 }], duck: { by: 5, seconds: 1.5 }, next: "peaksLantern" },
+    moorArrive: { on: "beat", chord: "[0,2,4,6]", parts: [{ voice: "vine", phrase: "0:1 1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:10", level: -12 }, { voice: "pipe", phrase: ".:3 3:3 4~:6 8~:9", level: -14 }, { voice: "glass", phrase: ".:8 c4+c6:10", level: -15 }], duck: { by: 5, seconds: 1.5 }, next: "moorLantern" },
+    dellArrive: { on: "beat", chord: "[0,2,4,6]", parts: [{ voice: "vine", phrase: "0:1 1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:10", level: -12 }, { voice: "pipe", phrase: ".:3 3:3 4~:6 8~:9", level: -14 }, { voice: "glass", phrase: ".:8 c4+c6:10", level: -15 }], duck: { by: 5, seconds: 1.5 }, next: "dellLantern" },
+    canyonArrive: { on: "beat", chord: "[0,2,4,6]", parts: [{ voice: "vine", phrase: "0:1 1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:10", level: -12 }, { voice: "pipe", phrase: ".:3 3:3 4~:6 8~:9", level: -14 }, { voice: "glass", phrase: ".:8 c4+c6:10", level: -15 }], duck: { by: 5, seconds: 1.5 }, next: "canyonLantern" },
+    frostArrive: { on: "beat", chord: "[0,2,4,6]", parts: [{ voice: "vine", phrase: "0:1 1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:10", level: -12 }, { voice: "pipe", phrase: ".:3 3:3 4~:6 8~:9", level: -14 }, { voice: "glass", phrase: ".:8 c4+c6:10", level: -15 }], duck: { by: 5, seconds: 1.5 }, next: "frostLantern" },
+    cometArrive: { on: "beat", chord: "[0,2,4,6]", parts: [{ voice: "vine", phrase: "0:1 1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:10", level: -12 }, { voice: "pipe", phrase: ".:3 3:3 4~:6 8~:9", level: -14 }, { voice: "glass", phrase: ".:8 c4+c6:10", level: -15 }], duck: { by: 5, seconds: 1.5 }, next: "cometLantern" },
+    nightArrive: { on: "beat", chord: "[0,2,4,6]", parts: [{ voice: "vine", phrase: "0:1 1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:10", level: -12 }, { voice: "pipe", phrase: ".:3 3:3 4~:6 8~:9", level: -14 }, { voice: "glass", phrase: ".:8 c4+c6:10", level: -15 }], duck: { by: 5, seconds: 1.5 }, next: "nightLantern" },
     best: { on: "beat", parts: [{ voice: "vine", phrase: "0:2 2:1 4:2 6:1 8:2 9:1 10:9", level: -12, octave: 0 }, { voice: "chime", phrase: ".:6 4:3 8:9", level: -15, octave: 0 }], duck: { by: 4, seconds: 1.2 } },
     gift: { on: "now", chord: "[0,2,4]", parts: [{ voice: "chime", phrase: "0:1 2:1 4:1 6:1 8:8", level: -14 }, { voice: "firefly", phrase: ".:2 4:2 6:2 8:2 10:2", level: -19, octave: 1 }], duck: { by: 3, seconds: 0.8 } },
   },

@@ -29,6 +29,7 @@ export function fullSave(): SaveData {
     at: { "2": { level: 2, perch: 1, drops: 2, berries: 11, ticks: 1200, falls: 1, stuck: 1, helped: [] }, "12": { level: 12, perch: 1, drops: 1, berries: 14, ticks: 1500, falls: 2, stuck: 4, helped: [-140] } },
     pod: 2,
     // Shown already, all but the stars and the storm: those are still news.
+    once: 1,
     known: ITEMS.map(itemKey).filter((k) => k !== "trail:stars" && k !== "fur:storm"),
   }
 }

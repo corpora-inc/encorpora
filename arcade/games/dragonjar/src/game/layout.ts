@@ -8,6 +8,8 @@ import type { Jar } from "../sim/jars.ts"
 export type Rect = { x: number; y: number; w: number; h: number }
 
 export type Layout = {
+  /** `sizeFor` this screen: the HUD's boxes have it in them. */
+  readonly k: number
   readonly mode: "tall" | "wide"
   readonly width: number
   readonly height: number
@@ -23,7 +25,7 @@ export type Layout = {
   /** The chain of kinds: a row (tall) or a grid of two columns (wide). */
   readonly ladder: Rect
   readonly ladderCols: number
-  /** Calls ("Chain ×4!") show here. */
+  /** Calls ("Tumble!", "4 in a chain") show here. */
   readonly call: Rect
 }
 
@@ -44,7 +46,13 @@ const EDGE = 4
 /** Upright, the glass's own margin, in jar units: just its rim. */
 const SIDE_TALL = 0.42
 
+/** How much larger than on a phone everything over the jar is drawn: a tablet is held further away. */
+export const sizeFor = (width: number, height: number): number => Math.max(1, Math.min(1.6, Math.min(width, height) / 600))
+
 export function layoutFor(width: number, height: number, safe: Insets, jar: Jar): Layout {
+  const k = sizeFor(width, height)
+  const button = BUTTON * k
+  const power = POWER * k
   const unitsW = jar.width + SIDE * 2
   const unitsH = ABOVE + jar.depth + BELOW
   const left = safe.left + PAD
@@ -56,8 +64,8 @@ export function layoutFor(width: number, height: number, safe: Insets, jar: Jar)
   // Wide when a jar at full height leaves room for two columns beside it.
   const fullScale = innerH / unitsH
   const wideCols = (innerW - unitsW * fullScale) / 2
-  if (width > height * 1.08 && wideCols >= 132) {
-    const col = Math.min(250, wideCols - PAD)
+  if (width > height * 1.08 && wideCols >= Math.max(132, power * 2 + PAD * 2)) {
+    const col = Math.min(250 * k, wideCols - PAD)
     const scale = Math.min(fullScale, (innerW - 2 * (col + PAD)) / unitsW)
     const jarW = unitsW * scale
     const ox = left + (innerW - jarW) / 2 + SIDE * scale
@@ -65,31 +73,32 @@ export function layoutFor(width: number, height: number, safe: Insets, jar: Jar)
     const lx = left
     const rx = right - col
     const ladderCols = 2
-    const cell = Math.min(46, Math.max(30, (innerH - POWER - PAD * 3) / 6))
+    const cell = Math.min(46 * k, Math.max(30, (innerH - power - PAD * 3) / 6))
     const ladderH = cell * 6
     return {
       mode: "wide",
+      k,
       width,
       height,
       scale,
       ox,
       oy,
-      menu: { x: lx, y: top, w: BUTTON, h: BUTTON },
-      score: { x: lx, y: top + BUTTON + PAD, w: col, h: 64 },
-      goals: { x: lx, y: top + BUTTON + PAD * 2 + 64, w: col, h: Math.max(0, bottom - (top + BUTTON + PAD * 2 + 64)) },
-      next: { x: rx, y: top, w: POWER, h: POWER },
-      power: { x: rx + POWER + PAD, y: top, w: POWER, h: POWER },
-      ladder: { x: rx, y: Math.min(bottom - ladderH, top + POWER + PAD * 2), w: Math.min(col, cell * ladderCols), h: ladderH },
+      menu: { x: lx, y: top, w: button, h: button },
+      score: { x: lx, y: top + button + PAD, w: col, h: 64 * k },
+      goals: { x: lx, y: top + button + PAD * 2 + 64 * k, w: col, h: Math.max(0, bottom - (top + button + PAD * 2 + 64 * k)) },
+      next: { x: rx, y: top, w: power, h: power },
+      power: { x: rx + power + PAD, y: top, w: power, h: power },
+      ladder: { x: rx, y: Math.min(bottom - ladderH, top + power + PAD * 2), w: Math.min(col, cell * ladderCols), h: ladderH },
       ladderCols,
-      call: { x: ox - SIDE * scale, y: oy + scale * 1.6, w: jarW, h: 60 },
+      call: { x: ox - SIDE * scale, y: oy + scale * 1.6, w: jarW, h: 60 * k },
     }
   }
   // Upright: the jar as big as the screen allows. The HUD is one compact band on
   // top, the chain one row at the foot; the glass runs nearly to the edges.
   const edge = Math.max(safe.left, safe.right) + EDGE
   const tw = width - edge * 2
-  const band = POWER + 4
-  const ladderH = Math.min(36, Math.max(26, tw / 12))
+  const band = power + 4
+  const ladderH = Math.min(36 * k, Math.max(26, tw / 12))
   const availH = bottom - top - band - ladderH - PAD
   const tallW = jar.width + SIDE_TALL * 2
   const scale = Math.min(tw / tallW, availH / unitsH)
@@ -100,19 +109,20 @@ export function layoutFor(width: number, height: number, safe: Insets, jar: Jar)
   const ladderW = Math.min(innerW, ladderH * 11)
   return {
     mode: "tall",
+    k,
     width,
     height,
     scale,
     ox,
     oy,
-    menu: { x: left, y: top, w: BUTTON, h: BUTTON },
-    score: { x: left + BUTTON + PAD, y: top - 2, w: Math.max(60, innerW - BUTTON - POWER * 2 - PAD * 4), h: 38 },
-    goals: { x: left + BUTTON + PAD, y: top + 38, w: Math.max(60, innerW - BUTTON - POWER * 2 - PAD * 4), h: 20 },
-    next: { x: right - POWER * 2 - PAD, y: top, w: POWER, h: POWER },
-    power: { x: right - POWER, y: top, w: POWER, h: POWER },
+    menu: { x: left, y: top, w: button, h: button },
+    score: { x: left + button + PAD, y: top - 2, w: Math.max(60, innerW - button - power * 2 - PAD * 4), h: 38 * k },
+    goals: { x: left + button + PAD, y: top + 38 * k, w: Math.max(60, innerW - button - power * 2 - PAD * 4), h: 20 * k },
+    next: { x: right - power * 2 - PAD, y: top, w: power, h: power },
+    power: { x: right - power, y: top, w: power, h: power },
     ladder: { x: left + (innerW - ladderW) / 2, y: bottom - ladderH, w: ladderW, h: ladderH },
     ladderCols: 11,
-    call: { x: left, y: oy + scale * 1.6, w: innerW, h: 60 },
+    call: { x: left, y: oy + scale * 1.6, w: innerW, h: 60 * k },
   }
 }
 

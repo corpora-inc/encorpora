@@ -26,7 +26,7 @@ test("every animal grows sleepier for a child who keeps losing to it, and none f
     assert.deepEqual(eased(a.mind, 99), end)
     const drowsy = eased(a.mind, DROWSY)
     for (const key of ["win", "stop", "slant"] as const) assert.ok(drowsy[key] <= end[key] && drowsy[key] >= 0, `${a.name} ${key}`)
-    assert.equal(drowsy.tower, a.mind.tower, "and a tower is seen even so")
+    assert.ok(drowsy.tower >= a.mind.tower * (a.mind.depth <= 1 ? 0.6 : 0.4), "and a tower is seen even so")
   }
 })
 
@@ -37,4 +37,31 @@ test("no animal is a wall: a careless child beats any of them in the end, and a 
     assert.ok(n >= 8, `${a.name}: ${n} of 40`)
   }
   assert.ok(won("careful", ANIMALS.at(-1) as Animal, EASIEST, 20) >= 12)
+})
+
+/**
+ * Wins in a hundred against the first four after three losses in a row to
+ * them, and against the next two after eight, before towers were made plain to
+ * see (dae6eb06c; six hundred games each, these seeds).
+ */
+const BEFORE: Readonly<Record<"careless" | "young", readonly (readonly [losses: number, wins: number])[]>> = {
+  careless: [[3, 87], [3, 66], [3, 59], [3, 38], [8, 39], [8, 37]],
+  young: [[3, 73], [3, 43], [3, 41], [3, 24], [8, 25], [8, 25]],
+}
+
+test("a child who keeps losing wins as often as before the animals saw towers", () => {
+  const games = 300
+  for (const child of ["careless", "young"] as const) {
+    let [is, was] = [0, 0]
+    for (const [i, [losses, wins]] of BEFORE[child].entries()) {
+      const a = ANIMALS[i] as Animal
+      const now = (100 * won(child, a, losses, games)) / games
+      console.log(`${child} v ${a.name} after ${losses} losses: ${wins} in a hundred before, ${now.toFixed(0)} now`)
+      // Two standard errors of three hundred games.
+      assert.ok(now >= wins - 6, `${child} v ${a.name}: ${wins} before, ${now} now`)
+      is += now / 6
+      was += wins / 6
+    }
+    assert.ok(is >= was - 2, `${child}, all six: ${was.toFixed(1)} before, ${is.toFixed(1)} now`)
+  }
 })

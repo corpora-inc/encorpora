@@ -58,12 +58,13 @@ shown, for this and for the hints.
   did not tell, and are never fewer than one. "Notes fill in" costs nothing.
 - **Tapping through** hints or keys is not play. A board is a win when a good part of it
   went in right at the first try with no light on it (45% of a 4×4, 28% of a
-  6×6, 20% of a 9×9), or when it was worked at for as long as looking takes (8
-  seconds a square on a 4×4, 12 on the others; `Play.worked`). Any other finished board plants a
+  6×6, 20% of a 9×9), or when a third or so was the child's own, slips put right
+  included, with few wrong numbers, or when it was worked at for as long as
+  watching the bird takes (5 seconds a square; `Play.worked`). Any other finished board plants a
   clover, and the first of a day grows the bed too and brings a seed. The song and
   the flight are the same, and nothing is said about time.
 - **What a child has stays**: a visitor once met is written in the save
-  (`guests`) and never leaves. `tools/live.json` holds what the game first
+  (`guests`) and never leaves. `tools/live.json` (written by `tools/live.ts`) holds what the game first
   published paid for the same boards, and saves it wrote; the tests hold that no child
   gets less for the same play, and that nobody in those gardens is gone.
 - **Next leads on**: a child who only ever taps Next is taken to the next size as
@@ -167,7 +168,7 @@ on the first board; a win is one that counts:
 | careless | 63% | 47% | 0.67 |
 | careful | 100% | 100% | 2 |
 
-On every strength, nine tricks (with the bulb, by trying keys, with notes that
+On every strength, ten tricks (with the bulb, by trying keys, with notes that
 fill themselves, by sweeping a number over the board) bring no win and no seed.
 Tapping through the hints and waiting, so that the board seems worked at, brings
 fewer seeds by the minute than the eight-year-old has; and tapping only the bulb fills

@@ -20,9 +20,9 @@
 
 import { Board, type Cell, type Outcome, PEARL, SLEEPER } from "./board.ts"
 import { friendOf, GLOW, glowChance, SPECIES, WILD_WEIGHT } from "./creatures.ts"
-import { canPlaceAll, type DealKind, deal } from "./dealer.ts"
+import { canPlaceAll, clearsNow, type DealKind, deal } from "./dealer.ts"
 import { Rng } from "./rng.ts"
-import { CRUST, type Pool, POOLS, SHAPES } from "./shapes.ts"
+import { CRUST, type Pool, POOLS, poolShapes, SHAPES } from "./shapes.ts"
 
 export type GoalKind = "free" | "bloom" | "crust" | "kelp" | "pearl" | "score" | "lines"
 export type Goal = { readonly kind: GoalKind; readonly need: number }
@@ -37,6 +37,8 @@ export type Setup = {
   readonly budget: number | null
   /** A level: the move from which the sea lends a hand: one shell is all it can bring by then, and whoever follows the hints has long finished. */
   readonly relief?: number
+  /** From this move on each new hand brings a piece that can finish something, so that the last splash is more often the child's than the sea's. */
+  readonly finishers?: number
   readonly pool: Pool
   readonly seed: number
   /** Hand-made deals, by turn (shape ids). */
@@ -71,6 +73,8 @@ export const ROOTS_FROM = 9
 
 /** Moves from one helping tide to the next, in a level gone on long. */
 const RELIEF_EVERY = 5
+/** It waits so long, and no longer, while a piece in the hand could win the pool: the last splash is the child's to make. */
+const HAND_WAITS = 1
 
 /** How far it washes, each way from where the row and the column cross. */
 export const STAR_REACH = 2
@@ -141,6 +145,7 @@ type Snapshot = {
   bestLines: number
   starRow: number
   starCol: number
+  nextHand: number | null
   stars: number
   touched: number[]
   sprouts: Cell[]
@@ -153,6 +158,9 @@ export class Game {
   readonly goals: readonly Goal[]
   readonly budget: number | null
   readonly relief: number | null
+  private readonly finishers: number | null
+  /** The move of the next helping tide. */
+  private nextHand: number | null
   readonly basePool: Pool
   readonly script: readonly (readonly number[])[]
   readonly gentle: boolean
@@ -200,6 +208,8 @@ export class Game {
     this.goals = setup.goals
     this.budget = setup.budget
     this.relief = setup.relief ?? null
+    this.finishers = setup.finishers ?? null
+    this.nextHand = this.relief
     this.basePool = setup.pool
     this.script = setup.script ?? []
     this.gentle = setup.gentle ?? false
@@ -226,8 +236,58 @@ export class Game {
       puffer: this.mode === "endless" ? (this.score > 600 ? 0.06 : 0) : this.puffer,
     })
     this.tray = [...result.pieces]
+    if (this.lateOn()) this.bringFinisher()
     this.turn += 1
     return result.kind
+  }
+
+  /** Near the first helping tide, or past it, with something left that a piece can splash. */
+  private lateOn(): boolean {
+    return this.finishers !== null && this.moves >= this.finishers && !this.stillBuilding()
+  }
+
+  /** One of the hand becomes a piece that can, put in the right place now, do the most of what the pool asks for; the hand can still all be put down. */
+  private bringFinisher(): void {
+    let best = -1
+    let most = 0
+    for (const { shape: id } of poolShapes(this.pool())) {
+      if (!clearsNow(this.board.grid, id)) continue
+      const shape = SHAPES[id] as (typeof SHAPES)[number]
+      for (const at of this.board.grid.placements(shape)) {
+        const o = this.board.clone().place(shape, at & 15, at >> 4)
+        const did = { free: o.freed.length, bloom: o.bloomed.length, pearl: o.pearls.length, kelp: o.kelpCut.length, crust: o.removed.filter((c) => c.mat === CRUST).length + o.cracked.length * 0.5, lines: 0, score: 0 }
+        const n = this.goals.reduce((sum, g) => (this.progress(g.kind) >= g.need ? sum : sum + did[g.kind]), 0)
+        if (n > most) {
+          most = n
+          best = id
+        }
+      }
+    }
+    if (best < 0 || this.tray.includes(best)) return
+    for (const slot of [0, 1, 2]) {
+      const hand = this.tray.map((id, i) => (i === slot ? best : (id as number)))
+      if (!canPlaceAll(this.board.grid, hand)) continue
+      this.tray = hand
+      return
+    }
+  }
+
+  /** A piece in the hand can win the pool now. */
+  private canFinish(): boolean {
+    return this.tray.some((id) => {
+      if (id === null) return false
+      const shape = SHAPES[id] as (typeof SHAPES)[number]
+      return this.board.grid.placements(shape).some((at) => {
+        const o = this.board.clone().place(shape, at & 15, at >> 4)
+        const did: Record<GoalKind, number> = { free: o.freed.length, bloom: o.bloomed.length, pearl: o.pearls.length, kelp: o.kelpCut.length, crust: o.removed.filter((c) => c.mat === CRUST).length, lines: 0, score: 0 }
+        return this.goals.every((g) => this.progress(g.kind) + did[g.kind] >= g.need)
+      })
+    })
+  }
+
+  /** Lines or points are still asked for. */
+  private stillBuilding(): boolean {
+    return this.goals.some((g) => (g.kind === "lines" || g.kind === "score") && this.progress(g.kind) < g.need)
   }
 
   progress(kind: GoalKind): number {
@@ -321,11 +381,13 @@ export class Game {
         dealKind = this.refill()
         dealt = true
       }
-      if (this.stuck() || this.longGoing()) {
+      const hand = this.longGoing()
+      if (hand && this.nextHand !== null) this.nextHand += RELIEF_EVERY
+      if (this.stuck() || hand) {
         // A level or today's pool is never lost: the tide comes in by itself.
         if (this.mode !== "endless") {
           const tray = this.tray.join()
-          tide.push(...this.tideIn(this.longGoing()))
+          tide.push(...this.tideIn(hand))
           if (this.tray.join() !== tray) dealt = true
         } else this.over = "stuck"
       }
@@ -356,8 +418,8 @@ export class Game {
    * Not where lines or points are still asked for: there the tide would wash away what the child is building.
    */
   private longGoing(): boolean {
-    if (this.goals.some((g) => (g.kind === "lines" || g.kind === "score") && this.progress(g.kind) < g.need)) return false
-    return this.relief !== null && this.moves >= this.relief && (this.moves - this.relief) % RELIEF_EVERY === 0
+    if (this.stillBuilding()) return false
+    return this.nextHand !== null && this.moves >= this.nextHand && (this.moves >= this.nextHand + HAND_WAITS || !this.canFinish())
   }
 
   /** Which quarter of the pool a cell is in: 0 to 3, by reading. */
@@ -525,6 +587,7 @@ export class Game {
       goals: this.goals,
       budget: this.budget,
       relief: this.relief,
+      finishers: this.finishers,
       basePool: this.basePool,
       script: this.script,
       gentle: this.gentle,
@@ -551,6 +614,7 @@ export class Game {
       bestLines: s.bestLines,
       starRow: s.starRow,
       starCol: s.starCol,
+      nextHand: s.nextHand,
       stars: s.stars,
       touched: s.touched,
       sprouts: s.sprouts,
@@ -588,6 +652,7 @@ export class Game {
       bestLines: this.bestLines,
       starRow: this.starRow,
       starCol: this.starCol,
+      nextHand: this.nextHand,
       stars: this.stars,
       touched: [...this.touched],
       sprouts: [...this.sprouts],
@@ -628,6 +693,7 @@ export class Game {
     this.bestLines = s.bestLines
     this.starRow = s.starRow
     this.starCol = s.starCol
+    this.nextHand = s.nextHand
     this.stars = s.stars
     this.touched = s.touched
     this.sprouts = s.sprouts
@@ -658,6 +724,7 @@ export class Game {
       topSwell: this.topSwell,
       bestLines: this.bestLines,
       star: [this.starRow, this.starCol, this.stars],
+      ...(this.nextHand === null ? {} : { hand: this.nextHand }),
       touched: [...this.touched],
       sprouts: this.sprouts.map((c) => [c.x, c.y]),
       revived: this.revived,
@@ -701,6 +768,12 @@ export class Game {
     const half = (v: unknown, most: number) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < most ? v : -1)
     this.starRow = half(star[0], board.h)
     this.starCol = half(star[1], board.w)
+    // A pool kept before the tide could wait: its next hand is the next in turn.
+    if (this.relief !== null) {
+      const turn = this.moves < this.relief ? this.relief : this.relief + RELIEF_EVERY * (Math.floor((this.moves - this.relief) / RELIEF_EVERY) + 1)
+      const kept = d["hand"]
+      this.nextHand = typeof kept === "number" && Number.isInteger(kept) && kept >= this.relief && kept <= turn ? kept : turn
+    }
     this.stars = Math.max(0, half(star[2], 1e6))
     const touched = Array.isArray(d["touched"]) ? d["touched"] : []
     const sprouts = Array.isArray(d["sprouts"]) ? (d["sprouts"] as unknown[]) : []
@@ -741,6 +814,8 @@ export type GameData = {
   bestLines?: number
   /** Its row, its column, and how many so far. */
   star?: number[]
+  /** The move of the next helping tide. */
+  hand?: number
   touched?: number[]
   sprouts?: number[][]
   revived: boolean

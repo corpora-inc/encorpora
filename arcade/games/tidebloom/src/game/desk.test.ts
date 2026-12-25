@@ -13,8 +13,8 @@ import { carefulMove, carelessMove } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
 import { POOLS } from "../core/shapes.ts"
 import { dealsOf, replaySetup } from "../replay.ts"
-import { emptySave, friendsFreed, readSave, recordWin } from "../save.ts"
-import { Desk } from "./desk.ts"
+import { emptySave, friendsFreed, readSave, recordWin, treasuresOf, WASHED_MOST } from "../save.ts"
+import { Desk, FIND_AFTER } from "./desk.ts"
 import { fullSave } from "../full.ts"
 import { fakeArcade, ready } from "./fake.ts"
 import { Seam } from "./seam.ts"
@@ -513,4 +513,61 @@ test("what a card has shown is not told again with the next, though the run it c
   move(desk)
   desk.finish()
   assert.deepEqual(desk.news(), [])
+})
+
+test("a visit that has brought nothing new gets a find from the tide: once, kept at once, and never when there was something", async () => {
+  const { desk, seam } = await table()
+  for (let i = 0; i < 14; i++) recordWin(seam.save, i, 1, 9)
+  const visit = (d: Desk, moves: number, soon = () => {}) => {
+    d.startLevel(level(15), true)
+    const found = []
+    for (let i = 0; i < moves; i++) {
+      const nothing = { outcome: (d.game as Game).board.sweep(new Uint16Array(8)), tide: [] }
+      d.settle(nothing)
+      if (i === 3) soon()
+      const f = d.find()
+      if (f) found.push(f.key)
+    }
+    return found
+  }
+  assert.deepEqual(visit(desk, FIND_AFTER - 1), [])
+  const next = await again(seam)
+  assert.deepEqual(visit(next.desk, 40), ["castle"], "one, and one only")
+  assert.equal(next.seam.save.washed, 1)
+  const third = await again(next.seam)
+  assert.deepEqual(treasuresOf(third.seam.save).map((t) => t.key), ["castle"], "kept")
+  // Something new came by itself: a pool won.
+  assert.deepEqual(visit(third.desk, 30, () => void recordWin(third.seam.save, 14, 1, 9)), [])
+  // By visits only so many.
+  third.seam.save.washed = WASHED_MOST
+  const last = await again(third.seam)
+  assert.deepEqual(visit(last.desk, 30), [])
+})
+
+test("a find on the piece that ends a pool is told on its card; and one is due though the save came late", async () => {
+  const { desk, seam } = await table()
+  for (let i = 0; i < 14; i++) recordWin(seam.save, i, 3, 5)
+  // Won before, and dealt anew: winning it again is nothing new.
+  desk.startLevel(level(3), true)
+  const g = desk.game as Game
+  const nothing = { outcome: g.board.sweep(new Uint16Array(g.board.h)), tide: [] }
+  for (let i = 1; i < FIND_AFTER; i++) {
+    desk.settle(nothing)
+    assert.equal(desk.find(), null)
+  }
+  g.over = "won"
+  desk.settle(nothing)
+  assert.equal(desk.find()?.key, "castle")
+  assert.ok(desk.news().some((n) => n.kind === "treasure" && n.treasure.key === "castle"))
+
+  // Play began on an empty save; what then came with the save was had before.
+  const late = await table()
+  Object.defineProperty(late.seam, "isLoaded", { value: false, configurable: true })
+  late.desk.startLevel(level(1), true)
+  late.desk.settle(nothing)
+  for (let i = 0; i < 14; i++) recordWin(late.seam.save, i, 1, 9)
+  Object.defineProperty(late.seam, "isLoaded", { value: true, configurable: true })
+  late.desk.recount()
+  for (let i = 1; i < FIND_AFTER; i++) late.desk.settle(nothing)
+  assert.equal(late.desk.find()?.key, "castle")
 })

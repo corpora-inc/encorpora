@@ -650,6 +650,8 @@ button:disabled {
   font-weight: 600;
   line-height: 1.18;
   color: var(--soft);
+  /* No word left alone on a second line. */
+  text-wrap: balance;
 }
 .game-known {
   display: none;

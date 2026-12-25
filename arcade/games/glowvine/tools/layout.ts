@@ -27,6 +27,8 @@ import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
 import { fullSave } from "../src/full.ts"
+import { SPECIALS } from "../src/sim/tonight.ts"
+import { ITEMS } from "../src/wardrobe.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -43,6 +45,8 @@ export const SIZES: readonly (readonly [number, number])[] = [
 ]
 
 const MIN_TARGET = 44
+/** What to see in a picture of each special garden. */
+const SHOWS: Readonly<Record<string, string>> = { moonfall: "moon", berries: "still", dragons: "fling", clocks: "puff", breezes: "draft", rings: "hoop", dance: "drift", drums: "cap", road: "hoop", bounce: "cap", fountains: "draft", moondragons: "fling" }
 const SHOTS = join(HERE, ".check", "layout")
 
 type Frame = {
@@ -335,26 +339,36 @@ async function main(): Promise<void> {
             const until = performance.now() + 45_000
             const look = () => {
               if ((document.querySelector("canvas.stage") as HTMLCanvasElement).dataset["aim"] === want) done(true)
-              else if (performance.now() > until) done(false)
+              else if (performance.now() > until || (want !== "" && document.querySelector(".result-card"))) done(false)
               else requestAnimationFrame(look)
             }
             look()
           }),
         what,
       )
-    for (let i = 0; i < 3; i++) {
+    // Three drops' worth, a level after a level: a sign that passes, or a lantern reached, is no picture.
+    let shot = 0
+    for (let tries = 0; tries < 12 && shot < 3; tries++) {
+      if (await game().evaluate(() => document.querySelector(".result-card") !== null)) {
+        await page.waitForTimeout(900)
+        await page.keyboard.press("Space")
+        await game().waitForSelector(".hud:not([hidden])")
+      }
+      let whole = true
       for (const [what, name] of [
         ["soon", "coming"],
         ["now", "gold"],
       ] as const) {
-        const seen = await line(what)
+        whole = await line(what)
+        if (!whole) break
         await host$("pause()")
-        if (i === 0) expect(`the way to a moon drop, ${name}`, seen)
-        await page.screenshot({ path: join(SHOTS, `aim-${i + 1}-${name}-390x844.png`) })
+        await page.screenshot({ path: join(SHOTS, `aim-${shot + 1}-${name}-390x844.png`) })
         await host$("resume()")
       }
+      if (whole) shot += 1
       await line("")
     }
+    expect("the way to a moon drop, coming and gold, three times", shot === 3)
     await autopilot(false)
     await page.setViewportSize({ width: w0, height: h0 })
 
@@ -374,6 +388,37 @@ async function main(): Promise<void> {
     await page.waitForTimeout(1800)
     await sweep("flying together")
     await autopilot(false)
+
+    // The gardens with a rule of their own, each on its night, flown a little way.
+    for (const [i, special] of SPECIALS.entries()) {
+      const save = { ...fullSave(), nights: 6 + i * 3, night: { day: "", d: 0, done: false }, friend: ITEMS.findLast((x) => x.shelf === "friend" && x.earn !== null && "nights" in x.earn && x.earn.nights <= 6 + i * 3)?.id ?? "none" }
+      await page.setViewportSize(i % 2 ? { width: 832, height: 384 } : { width: 390, height: 844 })
+      await page.evaluate((text: string) => void (window as unknown as { devhost: { seedSave(data: unknown): void } }).devhost.seedSave(JSON.parse(text)), JSON.stringify(save))
+      await page.waitForTimeout(2500)
+      await game().waitForSelector(".screen.home .tile.night")
+      await autopilot(true)
+      await game().click(".screen.home .tile.night")
+      await game().waitForSelector(".hud:not([hidden])")
+      await page.waitForTimeout(4000)
+      // Not before what makes the garden special is on the screen.
+      const shown = await game().evaluate(
+        (kind: string) =>
+          new Promise<boolean>((done) => {
+            const until = performance.now() + 40_000
+            const look = () => {
+              if ((document.querySelector("canvas.stage") as HTMLCanvasElement).dataset["near"]?.split(" ").includes(kind)) done(true)
+              else if (performance.now() > until || document.querySelector(".result-card")) done(false)
+              else requestAnimationFrame(look)
+            }
+            look()
+          }),
+        SHOWS[special.id] as string,
+      )
+      expect(`${special.name} shows its ${SHOWS[special.id]}`, shown)
+      await page.screenshot({ path: join(SHOTS, `garden-${special.id}.png`) })
+      await autopilot(false)
+    }
+    await page.setViewportSize({ width: w0, height: h0 })
 
     await host$("timeUp()")
     await game().waitForSelector(".end-card")

@@ -4,6 +4,7 @@
 // the device. Glows are pre-drawn sprites added with "lighter": no blur
 // filters, no shadows.
 
+import type { Dot } from "../sim/aim.ts"
 import { HERO_R, LEN_MIN, MIST_Y, PUFF_HOLD, PUFF_REGROW, REGROW, type Sim } from "../sim/sim.ts"
 import type { Anchor, Cap, Drop, Hoop, Perch, Thorn, World, Zone } from "../sim/world.ts"
 import { type Backdrop, mix, STRIP_TALL } from "./backdrop.ts"
@@ -84,7 +85,7 @@ export type Marks = {
   /** How far the lantern has risen. */
   readonly lift: number
   /** For a child learning to aim: where letting go now would fly to. */
-  readonly aim: { readonly path: readonly { readonly x: number; readonly y: number }[]; readonly now: boolean; readonly near: number; readonly drop: number } | null
+  readonly aim: { readonly way: readonly Dot[]; readonly now: boolean; readonly near: number; readonly ring: number; readonly drop: number } | null
 }
 
 export function render(view: View, sim: Sim, hero: HeroDraw, particles: Particles, marks: Marks, target: Anchor | null): void {
@@ -144,18 +145,22 @@ export function render(view: View, sim: Sim, hero: HeroDraw, particles: Particle
   drawPickups(g, world, view.at, X, Y, ppm, time, left, right)
 
   if (marks.aim) {
-    // The way to the moon drop, in dots with a dark edge: they light one after
-    // another as the moment nears, and are all gold, and larger, while it lasts.
-    const { path, now, near } = marks.aim
+    // The way to the moon drop, whole, from Bobbin to the drop: small dots along
+    // the rest of the swing, larger ones along the flight. They light one after
+    // another as the moment nears, and are all gold while it lasts.
+    const { way, now, near, ring } = marks.aim
     const beat = now ? 1 + 0.18 * Math.sin(time * 22) : 1
-    const shown = path.filter((_, i) => i >= 3 && i % 3 === 0)
-    for (const [i, q] of shown.entries()) {
-      const lit = now || (i + 1) / shown.length <= near
-      const r = Math.max(now ? 5 : 3.2, ppm * (now ? 0.24 : lit ? 0.17 : 0.12)) * beat
+    const goal = world.drops.find((d) => d.index === marks.aim?.drop)
+    for (const [i, q] of way.entries()) {
+      // The line ends at the ring: nothing lies over the drop's face.
+      if (goal && Math.hypot(q.x - goal.x, q.y - goal.y) < 0.85) continue
+      const lit = now || (i + 1) / way.length <= near
+      const flown = q.part === "flight"
+      const r = Math.max(flown ? (now ? 4.6 : 3.2) : 2.2, ppm * (flown ? (now ? 0.22 : lit ? 0.17 : 0.12) : now ? 0.12 : 0.09)) * beat
       g.globalAlpha = lit ? 1 : 0.5
       g.fillStyle = "rgba(38, 18, 66, 0.85)"
       g.beginPath()
-      g.arc(X(q.x), Y(q.y), r + Math.max(1.5, ppm * 0.06), 0, TAU)
+      g.arc(X(q.x), Y(q.y), r + Math.max(1.2, ppm * 0.05), 0, TAU)
       g.fill()
       g.fillStyle = now ? "#ffd84a" : lit ? "#fff0b0" : "#ffffff"
       g.beginPath()
@@ -165,12 +170,11 @@ export function render(view: View, sim: Sim, hero: HeroDraw, particles: Particle
     g.globalAlpha = 1
     const drop = world.drops.find((d) => d.index === marks.aim?.drop && !d.taken)
     if (drop) {
-      // The drop answers: a ring that draws in on it, and closes as the moment comes.
-      const r = ppm * (now ? 1.15 + 0.12 * Math.sin(time * 22) : 1.15 + (1 - near) * 1.6)
+      // The ring is the promise: it touches the drop when letting go is just right.
       g.lineWidth = Math.max(2.5, ppm * (now ? 0.2 : 0.11))
       g.strokeStyle = now ? "#ffd84a" : `rgba(255, 255, 255, ${0.25 + 0.6 * near})`
       g.beginPath()
-      g.arc(X(drop.x), Y(drop.y), r, 0, TAU)
+      g.arc(X(drop.x), Y(drop.y), ppm * (0.85 + ring * 2.2), 0, TAU)
       g.stroke()
     }
   }
@@ -482,6 +486,44 @@ function drawZone(g: CanvasRenderingContext2D, z: Zone, p: Palette, X: (x: numbe
       g.lineTo(x + ppm * 0.7, cy + ppm * 0.45)
       g.stroke()
     }
+  } else if (z.rx > 60) {
+    // A whole night of it: no shape, only light. It falls in long slanting
+    // beams, soft at both sides and fading away upward, with slow motes in them.
+    const top = Y(z.y + z.ry)
+    const bottom = Y(MIST_Y)
+    const wash = g.createLinearGradient(0, top, 0, bottom)
+    wash.addColorStop(0, "rgba(206, 226, 255, 0)")
+    wash.addColorStop(0.6, "rgba(206, 226, 255, 0.1)")
+    wash.addColorStop(1, "rgba(206, 226, 255, 0.2)")
+    g.fillStyle = wash
+    g.fillRect(x - w, top, w * 2, bottom - top)
+    const lean = (bottom - top) * 0.32
+    const seen = g.canvas.width
+    g.transform(1, 0, -0.32, 1, 0.32 * bottom, 0)
+    for (let i = 0; i * 9 < z.rx * 2; i++) {
+      const wide = ppm * (2.6 + ((i * 0.37) % 1) * 2.6)
+      const bx = X(z.x - z.rx + i * 9 + ((i * 0.61) % 1) * 4)
+      if (bx < -lean - wide || bx > seen + lean + wide) continue
+      const breath = 0.75 + 0.25 * Math.sin(time * 0.5 + i * 1.7)
+      // Fading upward a band at a time; each band soft at its sides.
+      const beam = g.createLinearGradient(bx - wide, 0, bx + wide, 0)
+      beam.addColorStop(0, "rgba(232, 243, 255, 0)")
+      beam.addColorStop(0.5, "rgba(232, 243, 255, 0.34)")
+      beam.addColorStop(1, "rgba(232, 243, 255, 0)")
+      g.fillStyle = beam
+      const bands = 24
+      const edge = (k: number) => Math.round(top + ((bottom - top) * k) / bands)
+      for (let k = 0; k < bands; k++) {
+        g.globalAlpha = ((k + 0.5) / bands) * breath
+        g.fillRect(bx - wide, edge(k), wide * 2, edge(k + 1) - edge(k))
+      }
+      g.fillStyle = "#ffffff"
+      for (let k = 0; k < 4; k++) {
+        const u = (((i * 0.29 + k * 0.27 + time * 0.035) % 1) + 1) % 1
+        g.globalAlpha = Math.sin(u * Math.PI) * (0.45 + 0.35 * Math.sin(time * 1.6 + k * 2 + i))
+        sparkle(g, bx + Math.sin(time * 0.6 + k * 2.1 + i) * wide * 0.4, top + (bottom - top) * (0.15 + u * 0.8), ppm * (0.12 + (k % 3) * 0.06))
+      }
+    }
   } else {
     // Moonlight: a great soft bubble of it, slow motes inside.
     const y = Y(z.y)
@@ -765,7 +807,7 @@ export function drawDrop(g: CanvasRenderingContext2D, d: Pick<Drop, "index"> | n
 const crescents = new Map<string, HTMLCanvasElement>()
 
 /**
- * A moon drop: a plump crescent, asleep, with a pale edge. Drawn once per
+ * A moon drop: a plump crescent, one bright eye open, with a pale edge. Drawn once per
  * colour on a canvas of its own, so what is cut out of the moon is clear and
  * the sky shows through it.
  */
@@ -802,13 +844,17 @@ function crescent(color: string): HTMLCanvasElement {
     g.lineWidth = 4
     g.strokeStyle = "#ffffff"
     g.stroke()
-    // Asleep, and pleased about it.
     g.strokeStyle = "#3a4a80"
     g.lineCap = "round"
     g.lineWidth = 5
+    g.fillStyle = "#26335f"
     g.beginPath()
-    g.arc(-31, 4, 8, 0.1 * Math.PI, 0.9 * Math.PI)
-    g.stroke()
+    g.ellipse(-31, 3, 8, 11, 0, 0, TAU)
+    g.fill()
+    g.fillStyle = "#ffffff"
+    g.beginPath()
+    g.arc(-34, -1, 3.6, 0, TAU)
+    g.fill()
     g.beginPath()
     g.arc(-17, 26, 6, 0.0, 0.75 * Math.PI)
     g.stroke()

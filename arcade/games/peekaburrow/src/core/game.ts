@@ -90,6 +90,8 @@ export type GameData = {
   /** Every door was shown again, on coming back. */
   looked?: boolean
   winds?: number
+  /** The mark of a hill dealt gently, beside the one in its `Ref`: a page from before that mark drops the other, and stores this as it came. */
+  gentle?: number
   parted?: number[]
   told?: number
   /** Which card the child last saw at each cell, where a trade of places was not yet shown. */

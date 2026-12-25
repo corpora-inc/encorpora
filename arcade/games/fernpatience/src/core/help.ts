@@ -8,24 +8,34 @@
 //   nothing moved      wins, until something new comes: a card home, one turned
 //                      up. The child makes each move. It takes a leaf from the
 //                      lamp, which has five (two in
-//                      Windfall, and in Fern Path when it is not gentle); a leaf grows back for every
-//                      `GROWS` new things the child brings about alone
+//                      Windfall, and in Fern Path when it is not gentle); a leaf grows back for what
+//                      the child does alone: for every two new things, or
+//                      ten new tries on the table that bring none (`LEAF`)
 //   no way on          when nothing is left to do at once; when the way was
 //                      lost, once the child has gone some way without it. The
 //                      way back to an open path takes a leaf too
 //
 // Pure: the app draws it, and help.test.ts plays a child who does nothing else.
 
-import type { Deal, Game, Mood } from "./game.ts"
+import { type Deal, Game, type Mood } from "./game.ts"
 import type { Mind } from "./mind.ts"
-import { canMove, countOf, DRAW, fromOf, HOME, legalMoves, reach, type State, toOf, WASTE } from "./rules.ts"
+import { apply, canMove, countOf, DRAW, fromOf, HOME, legalMoves, reach, type State, toOf, WASTE } from "./rules.ts"
 
 /** Leaves on the lamp: each is a stretch with the paw when asked, or a way back to an open path. In Windfall nearly all lies open and something new comes at every turn: there two go as far as five elsewhere. So has a Fern Path deal that is not gentle, where chance does half the work. */
 export const leavesOf = ({ variant, mood }: Pick<Deal, "variant" | "mood">): number => (variant === "windfall" || (variant === "classic" && mood !== "gentle") ? 2 : 5)
 /** Moves in a stretch at most, should nothing new come of them. */
 export const STRETCH = 10
-/** New things a child brings about alone, for a leaf to grow back. */
-export const GROWS = 2
+/**
+ * What it takes for a leaf to grow back, and what a new thing and a move on the
+ * table give toward it, when the child does them alone. A child who is stuck
+ * brings about nothing new, and is the one who needs the lamp: trying grows it
+ * too. Turning the pile does not, for that takes no looking; nor does a table
+ * that has been seen in this deal before, nor anything done with the cards lit
+ * or the paw leading.
+ */
+export const LEAF = 30
+export const NEW = 15
+export const TRIED = 3
 /** Moves the paw shows by itself to a child who waits, in a deal that teaches; after them the cards are only lit. */
 export const teaches = (mood: Mood): number => (mood === "gentle" ? 4 : 2)
 /** Moves made since the way was lost, before Burr says so to one who asks: sooner would be to say which move was wrong. */
@@ -61,6 +71,9 @@ export function movable(s: State): Lit[] {
   return [...most].map(([from, n]) => ({ from, n }))
 }
 
+/** The cards laid out, whatever the pile shows. */
+const tableOf = (s: State): string => JSON.stringify([s.cols, s.cells, s.home])
+
 export class Help {
   /** The position last asked about: moves made and taken back. */
   private asked = ""
@@ -68,12 +81,21 @@ export class Help {
   private since = -1
   /** Whether the child has been told that the way is lost. */
   told = false
+  /** The tables seen in this deal: going back to one is not trying something. */
+  private readonly seen = new Set<string>()
 
-  /** Another game on the table. */
-  start(): void {
+  /** Another game on the table, or one taken up again: the tables on its way here have been seen. */
+  start(game: Game): void {
     this.asked = ""
     this.since = -1
     this.told = false
+    this.seen.clear()
+    const way = new Game(game.deal)
+    this.seen.add(tableOf(way.state))
+    for (const m of game.moves) {
+      apply(way.state, m)
+      this.seen.add(tableOf(way.state))
+    }
   }
 
   private where(game: Game): string {
@@ -107,11 +129,14 @@ export class Help {
     const fresh = far > game.far
     game.far = Math.max(far, game.far)
     if (game.led > 0) game.led = fresh ? 0 : game.led - 1
-    if (!fresh || !alone || game.shown === 0) return
-    game.grown++
-    if (game.grown < GROWS) return
-    game.grown = 0
+    const table = tableOf(game.state)
+    const tried = game.moves[game.moves.length - 1] !== DRAW && !this.seen.has(table)
+    this.seen.add(table)
+    if (!alone || game.shown === 0) return
+    game.grown += fresh ? NEW : tried ? TRIED : 0
+    if (game.grown < LEAF) return
     game.shown--
+    game.grown = game.shown > 0 ? game.grown - LEAF : 0
   }
 
   /** The next move of the stretch the paw is leading, or null: there is none, or the child has left the way. */
@@ -160,16 +185,11 @@ export class Rounds {
   private steps = 0
 
   start(s: State): void {
-    this.table = this.of(s)
+    this.table = tableOf(s)
     this.far = reach(s)
     this.idle = 0
     this.turns = 0
     this.steps = 0
-  }
-
-  /** The cards laid out, whatever the pile shows. */
-  private of(s: State): string {
-    return JSON.stringify([s.cols, s.cells, s.home])
   }
 
   /** After a move. `turned`: the pile was turned over. */
@@ -182,7 +202,7 @@ export class Rounds {
     this.steps++
     if (s.v.draw > 0) {
       if (!turned) return
-      const now = this.of(s)
+      const now = tableOf(s)
       this.idle = now === this.table ? this.idle + 1 : 0
       this.table = now
       this.turns++

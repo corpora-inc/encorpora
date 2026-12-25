@@ -548,6 +548,7 @@ async function main(): Promise<void> {
       await open("goals")
     })
     await sweep("run, kelp sprouts", () => open("sprouts"))
+    await sweep("run, a find", () => open("find"))
     await sweep("run, a sea star", () => open("star"))
     await sweep("won, much that is new", () => open("news"))
     await open("home")

@@ -22,7 +22,7 @@ test("the game declares no awards: it never invents play time", () => {
 })
 
 /** The last papers, for a child with nearly everything. */
-const NEVER_SOLD: readonly string[] = ["picnic", "waves", "aurora", "pebbles", "window"]
+const NEVER_SOLD: readonly string[] = ["picnic", "waves", "aurora", "pebbles", "window", "tartan", "dunes", "berries", "zigzag"]
 
 test("every piece but the starting four is earned by play, and the first of each shelf comes soon", () => {
   for (const p of ALL_PIECES) {
@@ -56,7 +56,7 @@ test("everything is in reach of a child who keeps playing", () => {
   const have = new Set(ALL_PIECES.filter((p) => earned(p.earn, all)))
   // The rest come one after another, each after a while with nothing else new.
   for (let next = nextSurprise((p) => have.has(p)); next; next = nextSurprise((p) => have.has(p))) {
-    assert.ok(surpriseIsDue(next, 30) && !surpriseIsDue(next, 4), next.id)
+    assert.ok(surpriseIsDue(next, 40, 0) && surpriseIsDue(next, 1, 1800) && !surpriseIsDue(next, 4, 100), next.id)
     have.add(next)
   }
   for (const p of ALL_PIECES) assert.ok(have.has(p), p.id)

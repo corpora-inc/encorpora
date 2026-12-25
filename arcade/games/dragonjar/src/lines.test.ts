@@ -4,8 +4,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { byeScore, chainCall, LINES, type Moment, Speaker } from "./lines.ts"
+import { byeScore, chainCall, LINES, type Moment, rowCall, Speaker } from "./lines.ts"
 import { Game } from "./sim/game.ts"
+import { goalText } from "./sim/goals.ts"
 import { jarById } from "./sim/jars.ts"
 import { Pilot } from "./sim/pilot.ts"
 import { Rng } from "./sim/rng.ts"
@@ -67,4 +68,12 @@ test("every call for a chain names its true length, lucky or aimed, and never a 
     }
   }
   assert.ok(calls > 20, `${calls} calls`)
+})
+
+test("a streak and a row of matches are called in the words of their own goals, and never alike", () => {
+  for (let n = 3; n <= 12; n++) {
+    assert.equal(rowCall("streak", n), goalText({ kind: "streak", n }).toLowerCase())
+    assert.equal(rowCall("match", n), goalText({ kind: "match", n }))
+    assert.notEqual(rowCall("streak", n), rowCall("match", n))
+  }
 })

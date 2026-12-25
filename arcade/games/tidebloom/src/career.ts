@@ -11,10 +11,9 @@ import { goalText } from "./core/goals.ts"
 import { LEVELS, LEVELS_PER_WORLD, WORLDS } from "./core/levels.ts"
 import { carefulMove, carelessMove, middleMove } from "./core/players.ts"
 import { Rng } from "./core/rng.ts"
-import { treasuresAt } from "./core/treasures.ts"
 import { Desk } from "./game/desk.ts"
 import { Seam } from "./game/seam.ts"
-import { endlessOpen, friendsFreed, levelOpen, type SaveData, today, won } from "./save.ts"
+import { endlessOpen, levelOpen, type SaveData, today, treasuresOf, won } from "./save.ts"
 import { haveKeys } from "./wardrobe.ts"
 
 /** `young`: the careless one, in visits half as long. */
@@ -28,7 +27,7 @@ function had(save: SaveData): Had {
   return {
     look: [...haveKeys(save, new Set())],
     friend: SPECIES.flatMap((sp) => [...((save.cove[sp.id] ?? 0) > 0 ? [sp.name] : []), ...((save.glow[sp.id] ?? 0) > 0 ? [friendOf(sp.id + GLOW)?.name ?? ""] : [])]),
-    treasure: treasuresAt(friendsFreed(save)).map((t) => t.name),
+    treasure: treasuresOf(save).map((t) => t.name),
     place: WORLDS.filter((_, i) => levelOpen(save, i * LEVELS_PER_WORLD)).map((w) => w.name),
     way: [...(save.runs > 0 ? ["Endless"] : []), ...(save.daily.days > 0 ? ["Today's pool"] : [])],
     goal: endlessOpen(save) ? save.goals.list.map(goalText) : [],
@@ -72,6 +71,7 @@ export async function simulateChild(child: Child, sessions: number, luck = 41): 
           const m = pick(desk.game)
           if (!m) break
           desk.settle(desk.game.play(m[0], m[1], m[2]))
+          desk.find()
           left -= 1
         }
         if (desk.game?.over === "stuck") desk.finish()

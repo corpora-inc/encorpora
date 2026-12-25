@@ -174,7 +174,7 @@ export const priceScale = (mountain: number): number => mountainPay(mountain) * 
  * each mountain and the numbers were moved until the minutes were even
  * (`journey.test.ts` holds them). After the last, all alike.
  */
-const ASKS: readonly number[] = [1, 1.3, 4.5, 11, 11, 14, 10, 13, 14, 16, 20, 16, 44, 42, 44, 68, 92, 46, 32, 34, 37, 48, 48, 40, 68, 120, 72, 34, 37, 30, 45, 36, 30, 29]
+const ASKS: readonly number[] = [1, 1.3, 4.5, 11, 11, 16, 12, 14, 15, 17, 21, 17, 44, 42, 44, 68, 92, 46, 29, 34, 37, 48, 48, 40, 68, 120, 72, 34, 33, 30, 45, 36, 30, 29]
 export const climb = (mountain: number): number => ASKS[Math.max(0, Math.min(ASKS.length - 1, Math.floor(mountain)))] as number
 
 /** Pearls the first mountain must earn before the springs can move. */

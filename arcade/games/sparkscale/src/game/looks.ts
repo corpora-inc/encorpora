@@ -91,24 +91,25 @@ export function paintLandmark(g: CanvasRenderingContext2D, id: string, x: number
     case "lava": {
       // A cone with a lit side, a glowing mouth and warm streaks down it.
       g.drawImage(glow("#ff8a3a"), -s * 0.32, -s * 1.12, s * 0.64, s * 0.64)
-      poly(g, mix(pal.far, "#ffffff", 0.1), -s * 0.75, s * 0.1, -s * 0.12, -s * 0.8, s * 0.12, -s * 0.8, s * 0.75, s * 0.1)
+      poly(g, mix(pal.far, "#ffffff", 0.22), -s * 0.75, s * 0.1, -s * 0.12, -s * 0.8, s * 0.12, -s * 0.8, s * 0.75, s * 0.1)
       poly(g, dark, s * 0.02, s * 0.1, s * 0.04, -s * 0.76, s * 0.12, -s * 0.8, s * 0.75, s * 0.1)
       ell(g, 0, -s * 0.8, s * 0.12, s * 0.026, "#ffd07a")
-      const long = id === "lava" ? 1 : 0.55
+      // Down the cone only: on an upright phone the hill in front hides the cone's lower half.
+      const long = id === "lava" ? 0.6 : 0.42
       // One stream winding down, and two that ran over the lip and stopped.
       g.strokeStyle = "#ff7a2a"
       g.lineCap = "round"
       g.lineWidth = s * 0.045
       g.beginPath()
       g.moveTo(0, -s * 0.79)
-      g.bezierCurveTo(-s * 0.09, -s * (0.79 - 0.2 * long), s * 0.1, -s * (0.79 - 0.36 * long), -s * 0.02, -s * (0.79 - 0.62 * long))
+      g.bezierCurveTo(-s * 0.07, -s * (0.79 - 0.2 * long), s * 0.09, -s * (0.79 - 0.36 * long), s * 0.02, -s * (0.79 - 0.62 * long))
       g.stroke()
       g.lineWidth = s * 0.03
       g.beginPath()
       g.moveTo(-s * 0.08, -s * 0.78)
-      g.lineTo(-s * 0.11, -s * 0.68)
+      g.lineTo(-s * 0.105, -s * 0.72)
       g.moveTo(s * 0.08, -s * 0.78)
-      g.lineTo(s * 0.1, -s * 0.71)
+      g.lineTo(s * 0.105, -s * 0.735)
       g.stroke()
       break
     }

@@ -29,7 +29,7 @@ twin, or is a power, the points of all it sets off are multiplied by the
 **chain** (merges set off by one drop: a merge that makes a creature that
 meets its twin counts twice, then three times) plus one for every three
 drops in a row that each made a merge (the **streak**). A drop that lands first on its own twin is a **match**, and
-pays on top: twice the new creature's points, and twice more for each step of
+pays on top: three times the new creature's points, and as much more for each step of
 the child's eye, which a match raises (to six) and a miss lowers by one. That
 is what makes care pay (below). Merges fill the
 **magic** ring, faster in a chain. A full ring gives one power: **pop** (the
@@ -215,14 +215,14 @@ the score in thousands of points for the best of the mindless hands (one spot,
 either wall, left and right, a sweep, taps here and there), a careless child who
 is learning, and a careful one.
 
-| Nine games in each jar | Best of the mindless | Careless | Careful |
+| Fifteen games in each jar | Best of the mindless | Careless | Careful |
 |---|---|---|---|
-| Pantry Jar | 4.2, scattered, with powers | 7.2 | 13.5 |
-| Rocking Teacup | 3.8, scattered, with powers | 5.1 | 7.5 |
-| Moon Bowl | 4.2, scattered, with powers | 5.1 | 7.8 |
-| Storm Bottle | 3.8, sweeper | 5.5 | 8.3 |
-| Honey Pot | 1.5, tapper | 2.3 | 7.9 |
-| Snow Globe | 4.7, sweeper | 7.0 | 13.2 |
+| Pantry Jar | 4.1, scattered, with powers | 8.9 | 16.3 |
+| Rocking Teacup | 3.7, scattered, with powers | 5.7 | 9.9 |
+| Moon Bowl | 3.7, scattered, with powers | 5.4 | 9.5 |
+| Storm Bottle | 4.1, sweeper | 6.5 | 12.8 |
+| Honey Pot | 1.7, key-holder | 3.2 | 10.0 |
+| Snow Globe | 4.7, right wall | 8.1 | 15.7 |
 
 `tools/curve.test.ts` holds it in every jar: the careful child 2,000 points or
 more above every mindless hand, and the careless one above them too; two stars
@@ -232,9 +232,8 @@ two or more short runs in a row (under 110 drops) the parasol is quietly kinder:
 up to six times in ten it holds a twin of something that lies open. One longer
 run, and it is itself again.
 
-One known soft spot: in the Rocking Teacup, dropping everything on one spot comes
-close to a clumsy child's score over whole runs (about two thirds of a careful
-one's). The same place twice is often the right drop, so it is never paid less.
+No mindless hand comes to more than seven tenths of the careless child's score, in
+any jar.
 
 ## Something new
 

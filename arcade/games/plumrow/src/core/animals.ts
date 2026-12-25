@@ -16,7 +16,7 @@ export type Mind = {
   readonly stop: number
   /** The same for slanting rows, as a share of the above. */
   readonly slant: number
-  /** Chance of noticing three straight up a column: anybody sees a tower. Easing leaves it alone, so dropping in one column over and over wins no more than it did. */
+  /** Chance of noticing three straight up a column: anybody sees a tower. Easing touches it less than the rest, so what gets past a sleepy animal still has to be thought of. */
   readonly tower: number
   /** Chance of noticing that a drop hands over the place above it. */
   readonly care: number
@@ -146,13 +146,14 @@ export const DROWSY = 200
  * A mind after so many losses in a row to it. The first four, who miss things
  * anyway, miss a little more after each of the first three. The deeper ones
  * are themselves for two games; then they look less far, and begin to miss
- * things, a little more each time. None of them misses a tower more than it
- * did: what gets past a sleepy animal still has to be thought of.
+ * things, a little more each time. Towers too, a little: how much was set so
+ * that a child who keeps losing wins as often as before towers were made plain
+ * to see (ease.test.ts), while dropping in one column over and over does not.
  */
 export function eased(mind: Mind, losses: number): Mind {
   if (mind.depth <= 1) {
-    const steps = losses >= DROWSY ? 4.4 : Math.min(3, losses)
-    return { ...mind, win: mind.win * (1 - steps * 0.2), stop: mind.stop * (1 - steps * 0.15), slant: mind.slant * (1 - steps * 0.15) }
+    const steps = losses >= DROWSY ? 4 : Math.min(3, losses)
+    return { ...mind, win: mind.win * (1 - steps * 0.2), stop: mind.stop * (1 - steps * 0.22), slant: mind.slant * (1 - steps * 0.22), tower: mind.tower * (1 - Math.min(3, steps) * 0.13) }
   }
   const k = Math.max(0, Math.min(EASIEST, losses) - 2) / (EASIEST - 2)
   if (k === 0) return mind
@@ -161,6 +162,7 @@ export function eased(mind: Mind, losses: number): Mind {
     win: mind.win * (1 - 0.3 * k),
     stop: mind.stop * (1 - 0.5 * k),
     slant: mind.slant * (1 - 0.35 * k),
+    tower: mind.tower * (1 - 0.55 * k),
     care: mind.care * (1 - 0.65 * k),
     depth: Math.max(1, Math.round(Math.min(mind.depth, 9) * (1 - k))),
     nodes: Math.max(400, Math.round(Math.min(mind.nodes, 90_000) * (1 - k) ** 2)),

@@ -16,7 +16,7 @@ import { LEVELS, type LevelRef, LEVELS_PER_WORLD, levelSetup, shellsFor, type Wo
 import { POOLS } from "../core/shapes.ts"
 import { type Treasure, TREASURES } from "../core/treasures.ts"
 import { replaySetup } from "../replay.ts"
-import { endlessOpen, friendsFreed, levelOpen, levelWaiting, nextPool, type NextUp, nextUp, type Resume, waiting, won } from "../save.ts"
+import { endlessOpen, friendsFound, glowsFound, levelOpen, levelWaiting, nextPool, type NextUp, nextUp, type Resume, treasuresOf, waiting, won } from "../save.ts"
 import { type Item, itemKey, ITEMS } from "../wardrobe.ts"
 import type { Seam } from "./seam.ts"
 
@@ -43,6 +43,9 @@ function readNews(word: string): News | null {
   return kind === "treasure" && treasure ? { kind, treasure } : null
 }
 
+/** Pieces put down in a visit before the tide leaves something, if nothing else was new. */
+export const FIND_AFTER = 14
+
 export type Win = { readonly shells: number; readonly pearls: number; readonly newShells: number; readonly treasures: readonly Treasure[]; readonly looks: readonly Item[] }
 /** `earlier`: a new best made by the run this one was started over from, not told yet. */
 export type Summary = { readonly score: number; readonly best: boolean; readonly earlier: number | null; readonly pearls: number; readonly met: readonly RunGoal[]; readonly treasures: readonly Treasure[]; readonly looks: readonly Item[] }
@@ -65,6 +68,10 @@ export class Desk {
   /** The looks had when this pool began: what is new since is told on its card. */
   private had: ReadonlySet<Item> = new Set()
   private counted = false
+  /** This visit: pieces put down, what the child had when the first was, and whether a find has been thought of. */
+  private pieces = 0
+  private began = ""
+  private found = false
   /** What has been played in this visit. */
   private readonly here = new Set<Mode>()
   /** News a card has shown in this visit: not told twice. */
@@ -83,6 +90,7 @@ export class Desk {
   // ─── Starting ──────────────────────────────────────────────────────────────
 
   private begin(current: Current, game: Game): void {
+    if (this.pieces === 0) this.began = this.riches
     this.put()
     this.here.add(current.kind)
     this.seam.dropOffer()
@@ -195,6 +203,8 @@ export class Desk {
 
   /** Count again what the child has: a pool begins, or the save has come at last. */
   recount(): void {
+    // The save came after play began: what was in it is not new to this visit.
+    if (!this.counted && this.seam.isLoaded) this.began = this.riches
     this.had = new Set(this.looks())
     this.counted = this.seam.isLoaded
   }
@@ -202,6 +212,25 @@ export class Desk {
   private looks(): Item[] {
     return ITEMS.filter((item) => this.seam.has(item))
   }
+  /** Everything a child can have that is new once: what a visit is measured by. */
+  private get riches(): string {
+    const { save } = this.seam
+    return [friendsFound(save), glowsFound(save), treasuresOf(save).length, this.looks().length, Object.values(save.lv).filter((l) => l.s > 0).length, save.runs > 0, save.daily.days > 0].join()
+  }
+
+  /**
+   * A visit should not go by with nothing new. If it has brought nothing when
+   * this many pieces are down, the tide leaves a treasure in the cove. To be
+   * shown at once; when that piece ended the pool, its card tells it.
+   */
+  find(): Treasure | null {
+    if (this.pieces < FIND_AFTER || this.found || !this.seam.isLoaded) return null
+    this.found = true
+    const find = this.riches === this.began ? this.seam.leaveTreasure() : null
+    if (find && this.game?.over) this.seam.tell([`treasure:${find.key}`])
+    return find
+  }
+
   /** What is new goes into the save until a card shows it. */
   private tell(more: readonly string[] = []): void {
     const all = [...more, ...this.newLooks().map((item) => `look:${itemKey(item)}`), ...this.treasures.map((t) => `treasure:${t.key}`)]
@@ -230,6 +259,7 @@ export class Desk {
   settle(result: Pick<MoveResult, "outcome" | "tide"> & Partial<Pick<MoveResult, "star">>): RunGoal[] {
     const { current, game } = this
     if (!current || !game) return []
+    this.pieces += 1
     const all = [result.outcome, ...(result.star ? [result.star.outcome] : []), ...result.tide]
     this.treasures.push(...this.seam.bank(all.flatMap((o) => o.freed.map((f) => f.who)), all.reduce((n, o) => n + o.pearls.length, 0)))
     const met = current.kind === "endless" ? this.seam.save.goals.list.filter((goal, i) => goalProgress(game, goal.key) >= goal.need && this.seam.meetGoal(i)) : []
@@ -283,8 +313,8 @@ export class Desk {
     game.undo()
     this.seam.unbank(friends.slice(game.friends.length), pearls - game.pearls)
     // A treasure those friends had brought goes back to the sea with them.
-    const freed = friendsFreed(this.seam.save)
-    this.treasures = this.treasures.filter((t) => freed >= t.at)
+    const have = treasuresOf(this.seam.save)
+    this.treasures = this.treasures.filter((t) => have.includes(t))
     // Back at the start there is nothing to come back to.
     if (game.moves === 0 && this.current?.kind === "level") this.seam.forget(this.current.level.number)
     else if (game.moves === 0 && this.current) this.seam.keep(this.current.kind, null)

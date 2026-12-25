@@ -6,7 +6,7 @@
 // tested against a fake Arcade; this file draws them.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
-import { byeScore, chainCall, Speaker } from "../lines.ts"
+import { byeScore, chainCall, rowCall, Speaker } from "../lines.ts"
 import { BOOK_SIZE, bookCount, daysMet, easeOf, goalSet, type JarKey, jarOpen, type Kept, keptJar, starsOf, totalDragons, totalStars } from "../save.ts"
 import { type Daily, dailyFor } from "../sim/daily.ts"
 import { Game, isTrick, type PowerKind } from "../sim/game.ts"
@@ -53,6 +53,9 @@ const SEEN_POWER = 2
 const MOMENT_MS = 1300
 /** The jar in play is put away safe this often, so closing the game loses nothing. */
 const KEEP_MS = 5000
+/** Sooner when it lies at rest; and at once when the child has let nothing go for a moment: a page is often closed on the best chain. */
+const REST_MS = 2500
+const IDLE_MS = 700
 /** Things on a shelf of the wardrobe at once. */
 const SHELF_PAGE = 6
 /** How long the jar sits full before its card comes up. */
@@ -72,6 +75,11 @@ type Run = {
   readonly mate: string
   /** When the jar was last put away safe, and after how many drops. */
   keptAt: number
+  /** It was at rest when it was kept: nothing it was in the middle of is missing. */
+  keptWhole: boolean
+  /** When the last drop was let go. */
+  dropAt: number
+  dropsSeen: number
   keptDrops: number
   /** Today's goal was met for the first time in this run. */
   dailyWon: boolean
@@ -99,7 +107,7 @@ declare global {
   // A script (the layout test, a scripted play-through) may let the pilot play.
   // "full": the jar fills to its line at once and overflows (the layout test's full jar, with no waiting on play).
   // "hatch": two eggs meet at the top of the jar now (to see a hatching). "flypast": the dragons fly past. "power": magic brings one now.
-  var dragonjarAutopilot: boolean | Style | "full" | "hatch" | "flypast" | "power" | undefined
+  var dragonjarAutopilot: boolean | Style | "full" | "hatch" | "flypast" | "power" | "aimed" | "lucky" | "row" | undefined
 }
 
 export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
@@ -266,11 +274,11 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       const r = run
       if (!r || n < 3 || n - r.lastStreakShout < 2) return
       r.lastStreakShout = n
-      hud.shout(`${speaker.say("streak")}!`, performance.now(), { more: `${n} in a row` })
+      hud.shout(`${speaker.say("streak")}!`, performance.now(), { more: rowCall("streak", n) })
     },
     onGust: () => {},
     onMatch: (n) => {
-      if (run && n >= 3) hud.shout(`${speaker.say("match")}!`, performance.now(), { big: n >= 6, more: `${n} in a row`, gold: true })
+      if (run && n >= 3) hud.shout(`${speaker.say("match")}!`, performance.now(), { big: n >= 6, more: rowCall("match", n), gold: true })
     },
   })
 
@@ -343,6 +351,9 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       mate,
       keptAt: performance.now(),
       keptDrops: game.stats.drops,
+      keptWhole: true,
+      dropAt: 0,
+      dropsSeen: game.stats.drops,
       bonus,
       dailyWon: false,
       chainWord: "",
@@ -390,7 +401,15 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     if (r.banked || stress || selfPlay || r.game.stats.drops === 0) return
     r.keptAt = performance.now()
     r.keptDrops = r.game.stats.drops
+    r.keptWhole = r.game.atRest
     void seam.keep(r.key, snapshot(r))
+  }
+
+  /** Play stops, perhaps for good. In the middle of a drop, the jar kept a moment ago is the better one to come back to. */
+  const keepNow = () => {
+    const r = run
+    if (!r || screen !== "play" || r.game.over || r.scene.busy || r.game.events.length > 0) return
+    if (r.game.atRest || performance.now() - r.keptAt > KEEP_MS) keepRun(r)
   }
 
   /** A goal's words, its picture and its number. */
@@ -933,9 +952,10 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     for (const jar of JARS) {
       const n = save.dragons[jar.id] ?? 0
       const art = pageArt((g) => {
-        g.translate(31, 33)
-        if (n > 0) drawDragon(g, dragonOf(jar.id), 38, 1.1, 0, { age: ageOf(save.grown[jar.id] ?? 0) })
-        else drawDragon(g, shadowOf(jar.id), 38, 1.1, 0)
+        // From snout to tail it is nearly twice its size: whole inside the picture.
+        g.translate(28, 31)
+        if (n > 0) drawDragon(g, dragonOf(jar.id), 27, 1.1, 0, { age: ageOf(save.grown[jar.id] ?? 0) })
+        else drawDragon(g, shadowOf(jar.id), 27, 1.1, 0)
       })
       if (n === 0) cards.push(h("div", { class: "page dragon unknown", attrs: { role: "img", "aria-label": "Not hatched yet" } }, art, h("span", { class: "page-name", text: "?" })))
       else {
@@ -1515,6 +1535,17 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   }
 
   const autopilot = new Map<string, Pilot>()
+  /** What a script may ask to happen once, now. */
+  const SCRIPTED: Readonly<Record<string, (r: Run) => void>> = {
+    full: (r) => r.game.overflowNow(),
+    hatch: (r) => r.game.hatchNow(),
+    power: (r) => r.game.give("pop"),
+    flypast: (r) => r.scene.flyPast(),
+    // The three calls, at their longest.
+    aimed: () => onMerge(12, 8),
+    lucky: () => onMerge(12, 1),
+    row: () => hooks().onMatch(12),
+  }
 
   arcade.loop((dt) => {
     const now = performance.now()
@@ -1533,24 +1564,29 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       let biggest = 0
       for (const b of g.phys.bodies) if (!b.dead && b.tier > biggest) biggest = b.tier
       score.feel({ tension: Math.max(g.danger * 0.8, g.overflowing), intensity: Math.min(1, 0.2 + g.phys.bodies.length / 40 + g.streak / 20), progress: biggest / EGG })
-      if (!g.over && g.stats.drops !== r.keptDrops && now - r.keptAt > KEEP_MS && !r.scene.busy) keepRun(r)
+      if (g.stats.drops !== r.dropsSeen) {
+        r.dropsSeen = g.stats.drops
+        r.dropAt = now
+      }
+      if (!g.over && (g.stats.drops !== r.keptDrops || !r.keptWhole) && !r.scene.busy) {
+        const since = now - r.keptAt
+        if (g.atRest ? since > REST_MS || now - r.dropAt > IDLE_MS : since > KEEP_MS) keepRun(r)
+      }
     }
     if (selfPlay) playSelf(dt)
     if (screen === "roost") drawRoost(now)
     if (r && (screen === "play" || screen === "revive" || screen === "moment")) {
       const pilotStyle = r.pilot ? null : globalThis.dragonjarAutopilot
       const hatching = r.scene.busy
-      if ((pilotStyle === "full" || pilotStyle === "hatch" || pilotStyle === "flypast" || pilotStyle === "power") && screen === "play") {
+      const once = typeof pilotStyle === "string" ? SCRIPTED[pilotStyle] : undefined
+      if (once && screen === "play") {
         globalThis.dragonjarAutopilot = undefined
-        if (pilotStyle === "full") r.game.overflowNow()
-        else if (pilotStyle === "hatch") r.game.hatchNow()
-        else if (pilotStyle === "power") r.game.give("pop")
-        else r.scene.flyPast()
+        once(r)
       } else if (hatching) {
         // Everyone watches the dragon.
       } else if (r.pilot) r.pilot.play(r.game, dt)
-      else if (pilotStyle && pilotStyle !== "full" && pilotStyle !== "hatch" && pilotStyle !== "flypast" && pilotStyle !== "power" && screen === "play") {
-        const style: Style = pilotStyle === true ? "careful" : pilotStyle
+      else if (pilotStyle && !once && screen === "play") {
+        const style = pilotStyle === true ? "careful" : (pilotStyle as Style)
         let p = autopilot.get(style)
         if (!p) {
           p = new Pilot(style, 9)
@@ -1621,8 +1657,12 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   })
   arcade.on("pause", () => {
     aim.release()
-    if (run && screen === "play" && !run.game.over && !run.scene.busy) keepRun(run)
+    keepNow()
     document.documentElement.setAttribute("data-paused", "")
+  })
+  // The page is put away or closed: whatever has happened since is kept too.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) keepNow()
   })
   arcade.on("resume", () => {
     document.documentElement.removeAttribute("data-paused")

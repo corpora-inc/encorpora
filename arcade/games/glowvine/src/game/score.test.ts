@@ -111,3 +111,23 @@ test("after time is up nothing is asked of the band", () => {
   sound.arrive([1, 2])
   assert.deepEqual(said, [])
 })
+
+test("at the lantern a flight's tune comes back in the scale it was played in, at every place", () => {
+  for (const { state, lantern, arrive } of Object.values(PLACE_STATES)) {
+    const [place, end] = [SCORE.states[state], SCORE.states[lantern]]
+    const of = (s: object, key: "scale" | "shift") => (key in s ? (s as Record<string, unknown>)[key] : undefined)
+    assert.deepEqual(of(end, "scale"), of(place, "scale"), state)
+    assert.deepEqual(of(end, "shift"), of(place, "shift"), state)
+    assert.equal(SCORE.cues[arrive].next, lantern)
+  }
+  const degrees = (s: string) => Number(s.split(" ")[1])
+  for (const look of Object.keys(PALETTES) as Look[]) {
+    const { said, sound } = listener()
+    const where = { look, progress: 0.9 }
+    sound.stage.state("calm", 0, where)
+    const steps = [4, 3, 5, 4, 6, 7, 5, 8, 7]
+    for (const step of steps) sound.stage.action({ a: "catch", step, chain: 1, answers: 0 } as never)
+    sound.arrive(steps)
+    assert.deepEqual(said.filter((s) => s.startsWith("echo ")).map(degrees), said.filter((s) => s.startsWith("catch ")).map(degrees), look)
+  }
+})

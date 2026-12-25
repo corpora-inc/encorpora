@@ -37,3 +37,19 @@ test("nothing on the title lies over any place its dragon flies to, and it stays
     }
   }
 })
+
+test("everything over the jar is inside the frame, clear of the rest, at every shape of screen", () => {
+  for (let w = 320; w <= 1440; w += 38) {
+    for (let h = 276; h <= 1200; h += 33) {
+      for (const jar of JARS) {
+        const l = layoutFor(w, h, { top: 0, right: 0, bottom: 0, left: 0 }, jar)
+        const at = `${jar.name} at ${w}x${h}, ${l.mode}`
+        for (const [name, b] of Object.entries({ menu: l.menu, score: l.score, next: l.next, power: l.power })) {
+          assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.w <= w && b.y + b.h <= h, `${name} leaves the frame: ${at}`)
+        }
+        assert.ok(l.score.x + l.score.w <= l.next.x || l.mode === "wide", `the score meets what is next: ${at}`)
+        if (l.mode === "wide") assert.ok(l.menu.x + l.menu.w <= l.ox && l.next.x >= l.ox + jar.width * l.scale, `the columns meet the jar: ${at}`)
+      }
+    }
+  }
+})

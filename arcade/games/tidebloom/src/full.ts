@@ -55,6 +55,7 @@ export function fullSave(): SaveData {
     rounds: 26,
     since: 2,
     sides: 5,
+    washed: 3,
     untold: ["look:splash:petals", "place:2", "treasure:anchor"],
   }
 }

@@ -30,6 +30,9 @@ wings, a chimney, a pagoda top, bunting, gold roofs, a great gate.
   is hired and makes the next one dearer. So the choice every few seconds is
   pay or speed, and above all **where**: an otter where the dragons wait
   hurries the whole line, and the dragons there hop for it.
+  A line with nobody held up pays more, up to double (`smoothPay`): lights run
+  along its path and the card says "Smooth line ×1.8". No purchase ever lowers
+  the pay (`src/model/choosing.test.ts` tries thousands).
   Opening a new station never slows the line, and every dragon then pays
   more.
 - **The geysers** (from about a million pearls, or the first move) fill on
@@ -97,6 +100,7 @@ a child has bought nothing for a while (`POINT_AFTER`).
 Every dragon is built its own way (`shapes.ts`): upright drakes, long wyrms,
 round puffs, tall thin ones, small ones with great wings, low ones on four legs,
 old stooped ones, and Pip. A splash is taken in sixteen ways (`reactions.ts`),
+each with a sound of its own in the score,
 dealt so none comes twice running, and the first one each dragon answers in the
 way of its kind: Ember Drakes puff smoke, Granny Smoke sneezes.
 
@@ -117,7 +121,8 @@ never charged for. A child who is long on a mountain is helped, quietly: after
 asks less (`pace`, never above 1).
 
 Friends who help in different ways multiply; a second of one kind helps two
-thirds as much as the first, a third half. So a mix of friends does most. (On a mountain begun before the third
+thirds as much as the first, a third half. So a mix of friends does most, and the picker puts a star on each friend
+who would help in a way no nest does yet; an empty nest glows while there is one. (On a mountain begun before the third
 version of the save, one kind still multiplies until the next move, so nobody
 opens the game to less than they left.)
 
@@ -131,14 +136,19 @@ mountains):
 
 | Ten visits, 24 games | Wins | Progress | Rewards | Moves | Never ended |
 | --- | --- | --- | --- | --- | --- |
-| tapper | 0% | 38% | 4 | 1751.92 | 0% |
-| key-holder | 0% | 17% | 1.9 | 917.25 | 0% |
-| sweeper | 0% | 43% | 4.42 | 1815.71 | 0% |
-| always the cheapest | 0% | 15% | 1.69 | 774.92 | 0% |
-| always the dearest | 0% | 15% | 1.74 | 841.67 | 0% |
-| hint-taker | 0% | 38% | 3.93 | 1733.54 | 0% |
-| careless | 0% | 59% | 6.12 | 2248.96 | 0% |
-| careful | 0% | 69% | 7.18 | 2353.96 | 0% |
+| tapper | 0% | 46% | 4.81 | 1941.42 | 0% |
+| key-holder | 0% | 26% | 2.75 | 1241.83 | 0% |
+| sweeper | 0% | 49% | 5.2 | 1951.83 | 0% |
+| always the cheapest | 0% | 26% | 2.64 | 1009.17 | 0% |
+| always the dearest | 0% | 21% | 2.26 | 965.54 | 0% |
+| hint-taker | 0% | 46% | 4.82 | 1925.58 | 0% |
+| careless | 0% | 64% | 6.7 | 2293.42 | 0% |
+| careful | 0% | 89% | 9.36 | 2351.33 | 0% |
+
+The fastest hands there are, a purchase a second and three taps, with nothing
+looked at, make 6.5 where a child who thinks two times in three, with the same
+friends and charms, makes 7.1; with their own friends the gap to a child who always
+thinks is 6.6 to 9.2.
 
 Levels past the twenty-fifth climb steeply. A full purse buys in bundles of 5,
 10 or 25, so what is short is pearls and never taps.
@@ -148,14 +158,14 @@ A hundred visits of a middling child, through the real save
 
 | Visit | Mountain | New so far | New since the last mark | Everything on sale affordable |
 |---|---|---|---|---|
-| 1 | 1 | 24 | 24 | 0% of the time |
-| 5 | 4 | 68 | 44 | 1% of the time |
-| 10 | 7 | 102 | 34 | 4% of the time |
-| 20 | 11 | 129 | 27 | 1% of the time |
-| 50 | 24 | 195 | 66 | 0% of the time |
-| 100 | 45 | 223 | 28 | 1% of the time |
+| 1 | 1 | 25 | 25 | 0% of the time |
+| 5 | 5 | 75 | 50 | 1% of the time |
+| 10 | 8 | 105 | 30 | 4% of the time |
+| 20 | 12 | 134 | 29 | 0% of the time |
+| 50 | 27 | 202 | 68 | 1% of the time |
+| 100 | 48 | 228 | 26 | 1% of the time |
 
-Longest wait for something new: 2 visits, after visit 48.
+Longest wait for something new: 2 visits, after visit 54.
 
 "New" is a place, a kind, a sparkle, a postcard, a look, decor, a part of the
 Sleeper or a picture in the stars. A mountain seen before in another light is
@@ -166,8 +176,8 @@ not counted.
 `src/model/numbers.ts` writes every number in three digits at most and then
 a name a child can say and put in order, each a thousand times the last:
 1.23K, 45.6M, 7.8B, 9T, then 3.4 Pond, Lake, Sea, Ocean, World, Sun, Galaxy,
-Universe, and round again with a "+": 1 Pond+ is a thousand Universes, then
-Pond++. The book's Sizes page shows the round the springs are in. Numbers
+Universe, and round again with a star and which round it is: 1 Pond ★1 is a
+thousand Universes, then Pond ★2. More stars is more, whatever the word. The book's Sizes page shows the round the springs are in. Numbers
 are rounded down, so a price never looks smaller than it is. Nothing is ever
 shown in scientific notation, which `numbers.test.ts` proves past 10^120.
 
@@ -259,6 +269,7 @@ Commands: [`../README.md`](../README.md#commands).
     npm test          numbers, economy, garden, save, decor, the seam in four setups, three players
     npm run accept    the arcade check's rules, then tools/layout.ts and tools/play.ts
     npm run career    a hundred visits: what each brought that was new
+    npm run full-save    a save with everything in it: 2,198 bytes of the host's 32,768
     node tools/simulate.ts 30    the players' tables for thirty sessions
 
 `players.test.ts` plays each kind of child for a hundred eight-minute visits

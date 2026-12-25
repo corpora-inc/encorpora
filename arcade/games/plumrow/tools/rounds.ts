@@ -7,7 +7,7 @@
 
 import { type Career, simulateVisits } from "../../../parts/career/index.ts"
 import { ANIMALS, type Animal, Thinker } from "../src/core/animals.ts"
-import type { Side } from "../src/core/board.ts"
+import { DROP, moveOf, other, type Side } from "../src/core/board.ts"
 import { factsOf, JARS } from "../src/core/jars.ts"
 import { CHILDREN, type ChildId } from "../src/core/players.ts"
 import { Rng } from "../src/core/rng.ts"
@@ -59,8 +59,14 @@ function game(seam: Seam, start: MatchStart, child: Animal, touring: true): { bi
   if (start.mode === "game" && !start.bare && seam.save.ladybirds) m.helped = true
   for (;;) {
     while (!m.over) {
-      const mover = m.mine ? new Thinker(m.pos, child, (start.seed ^ 0x55) + backs * 7919) : new Thinker(m.pos, m.animal, start.seed, start.ease ?? 0)
-      m.pos.play(mover.finish())
+      if (!m.mine) {
+        m.answer()
+        continue
+      }
+      // Three lit up after a drop was taken back are seen for what they are.
+      const lit = m.hinted()
+      const near = lit?.kind === "look" ? m.pos.winsNow(lit.mine ? m.side : other(m.side))[0] : undefined
+      m.play(near === undefined ? new Thinker(m.pos, child, (start.seed ^ 0x55) + backs * 7919).finish() : moveOf(near, DROP))
     }
     const facts = factsOf(m.pos, m.side, { who: start.who, twist: start.twist, helped: m.helped, winsOver: seam.save.animals[start.who].w + (m.pos.result === m.side ? 1 : 0) })
     const news = seam.finishGame(facts, start.mode)

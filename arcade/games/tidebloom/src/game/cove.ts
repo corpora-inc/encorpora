@@ -6,8 +6,8 @@
 
 import { friendOf, GLOW, SPECIES, type Species } from "../core/creatures.ts"
 import { WORLDS } from "../core/levels.ts"
-import { TREASURES, treasuresAt } from "../core/treasures.ts"
-import { friendsFreed, type SaveData } from "../save.ts"
+import { TREASURES } from "../core/treasures.ts"
+import { type SaveData, treasuresOf } from "../save.ts"
 import { drawCreature } from "./creatures-art.ts"
 import { h, icon } from "./dom.ts"
 import { drawKelp } from "./scenery.ts"
@@ -46,7 +46,7 @@ function paintSea(c: HTMLCanvasElement, w: number, hh: number, save: SaveData): 
     g.fill()
   }
   const band = hh / 4
-  const have = new Set(treasuresAt(friendsFreed(save)).map((t) => t.key))
+  const have = new Set(treasuresOf(save).map((t) => t.key))
   // The next to wash in shows already, faint, where it will stand.
   const coming = TREASURES.find((t) => !have.has(t.key))
   DEPTHS.forEach((look, i) => {

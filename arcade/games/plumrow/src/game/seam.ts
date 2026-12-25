@@ -25,7 +25,7 @@ import { Rng } from "../core/rng.ts"
 import { TWISTS, type TwistId } from "../core/twists.ts"
 import type { Match } from "./match.ts"
 import { beaten, emptySave, ended, GOLD_LID, LEFT, markSolved, mergeSaves, packSolved, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
-import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
+import { findItem, GIFT_ORDER, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
 
@@ -78,8 +78,10 @@ export type News = {
 
 /** Things finished in a visit with nothing new, before something kept back is given. */
 export const QUIET = 5
-/** The visits in which there is always something; later, a look is given in one of four such. */
+/** The visits in which there is always something. Later a look is given in the third quiet visit running; and the last few are kept for a long career, where none waits for news longer than this. */
 const FIRST_VISITS = 12
+const LONGEST_QUIET = 9
+const KEPT = 6
 
 export type SeamOptions = { readonly wait?: (ms: number) => Promise<void> }
 
@@ -270,7 +272,10 @@ export class Seam {
     const did = change()
     const now = beaten(save)
     this.done += 1
-    if (this.done === 1) save.visits += 1
+    if (this.done === 1) {
+      save.visits += 1
+      save.quiet += 1
+    }
     const brought = () => TWISTS.some((t) => !twists.has(t.id) && twistOpen(save, t.id)) || ITEMS.some((i) => !looks.has(itemKey(i)) && has(save, i, owned))
     if (now > wasBeaten || (did.blossoms ?? 0) > 0 || (did.jars ?? []).length > 0 || did.ribbon || did.goldRibbon || (!puzzled && packSolved(save) > 0) || (!dailied && save.daily.days > 0) || brought()) this.fresh = true
     // A visit well under way that has brought nothing new: something was kept back for it.
@@ -278,12 +283,13 @@ export class Seam {
     if (!this.fresh && this.done >= QUIET && now > 0) {
       const next = TWISTS.findIndex((t) => !twistOpen(save, t.id))
       if (next >= 0) save.early = next
-      else if (save.visits <= FIRST_VISITS || save.visits % 4 === 0) {
+      else if (save.visits <= FIRST_VISITS || save.quiet >= (GIFT_ORDER.filter((key) => !looks.has(key)).length > KEPT ? 3 : LONGEST_QUIET)) {
         present = nextGift(save, owned)
         if (present) save.gifts.push(itemKey(present))
       }
       this.fresh = next >= 0 || present !== null
     }
+    if (this.fresh) save.quiet = 0
     const news: News = {
       blossoms: did.blossoms ?? 0,
       jars: did.jars ?? [],
@@ -376,7 +382,10 @@ export class Seam {
     tally.r = Math.max(0, tally.r - 1)
     this.save.games = Math.max(0, this.save.games - 1)
     this.done = Math.max(0, this.done - 1)
-    if (this.done === 0) this.save.visits = Math.max(0, this.save.visits - 1)
+    if (this.done === 0) {
+      this.save.visits = Math.max(0, this.save.visits - 1)
+      this.save.quiet = Math.max(0, this.save.quiet - 1)
+    }
     if (this.save.form.endsWith("l")) this.save.form = this.save.form.slice(0, -1)
     this.visit.games = Math.max(0, this.visit.games - 1)
     this.save.since = Math.max(0, this.save.since - 1)

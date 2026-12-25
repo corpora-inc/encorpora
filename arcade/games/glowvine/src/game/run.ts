@@ -4,7 +4,7 @@
 
 import type { LevelRef } from "../levels.ts"
 import { EndlessGrower, emptyWorld, type Way } from "../sim/endless.ts"
-import { type Moment, momentOf } from "../sim/aim.ts"
+import { type Dot, dropAhead, looking, type Moment, SIGN, wayOf } from "../sim/aim.ts"
 import { learner, pilot, steady } from "../sim/pilot.ts"
 import { callOf, DT, GRAVITY, HERO_R, MIST_Y, Sim, type SimEvent } from "../sim/sim.ts"
 import { type Special, tonight } from "../sim/tonight.ts"
@@ -129,9 +129,11 @@ export class Run {
   private fx = 0
   private fy = 0
   /** The flight to the drop ahead; `now`: let go. Before that, how near the moment is, 0..1. */
-  aim: { readonly path: readonly { readonly x: number; readonly y: number }[]; readonly now: boolean; readonly near: number; readonly drop: number } | null = null
+  aim: { readonly way: readonly Dot[]; readonly now: boolean; readonly near: number; readonly ring: number; readonly drop: number } | null = null
   private moment: Moment | null = null
   private lookAgain = 0
+  /** A look ahead that is not finished: it goes on a slice a frame, for as long as the same vine is held. */
+  private ahead: { readonly on: unknown; readonly steps: ReturnType<typeof looking> } | null = null
   private told = 0
   /** The flight is held still, until a child coming back to it presses. `on`: Bobbin hangs on a vine; `off`: in the air. */
   waiting: "on" | "off" | null = null
@@ -274,13 +276,16 @@ export class Run {
     this.time += step
     this.acc += step
     let steps = 0
+    const gold = this.aim?.now === true
     while (this.acc >= DT && steps < 12) {
       this.acc -= DT
       steps++
       this.px = this.sim.x
       this.py = this.sim.y
       const press = this.piloted ? pilot(this.sim) : (autopilot(this.sim) ?? (this.self ? this.self(this.sim) : hold))
+      const held = this.sim.mode === "swing"
       this.sim.step(press)
+      if (gold && held && this.sim.mode === "air") this.sim.answered()
       for (const e of this.sim.events) this.react(e)
       if (this.piloted && this.sim.mode === "fallen") {
         this.sim.revive()
@@ -311,6 +316,7 @@ export class Run {
     }
     if (!this.piloted) this.tellStage()
     this.aim = this.teachAim ? this.aimNow() : null
+    this.camera.see = this.sim.mode === "swing" && this.sim.anchor ? (dropAhead(this.sim.world, this.sim.anchor.x)?.x ?? null) : null
     this.camera.follow(frame, dt, hx, hy, this.sim.vx, this.sim.vy, calm)
     this.feel(dt, hx, hy)
     // The friend dances round Bobbin in its own way; one that points flies out to a moon drop ahead and circles it.
@@ -342,9 +348,17 @@ export class Run {
   private drawX = 0
   private drawY = 0
 
+  /** The kinds of thing well in sight just now. */
+  nearby(): string[] {
+    const { x, world } = this.sim
+    const by = (o: { readonly x: number }) => o.x > x - 1 && o.x < x + 9
+    return [...new Set([...world.anchors.filter(by).map((a) => a.kind), ...world.zones.filter((z) => by(z) || z.rx > 60).map((z) => z.kind), ...(world.hoops.some((h) => by(h) && !h.used) ? ["hoop"] : []), ...(world.caps.some(by) ? ["cap"] : [])])]
+  }
+
   private aimNow(): Run["aim"] {
     const s = this.sim
     if (s.mode !== "swing") {
+      this.ahead = null
       this.moment = null
       this.told = 0
       return null
@@ -355,8 +369,16 @@ export class Run {
       this.told = 0
     }
     if (!this.moment && this.time >= this.lookAgain && this.vineAge > 0.08) {
-      this.lookAgain = this.time + 0.1
-      this.moment = momentOf(s)
+      if (this.ahead?.on !== s.anchor) this.ahead = { on: s.anchor, steps: looking(s) }
+      const next = this.ahead?.steps.next()
+      if (next?.done) {
+        this.ahead = null
+        this.lookAgain = this.time + 0.1
+        // The child has swung on meanwhile: the sign begins now if it should have begun, and lasts as long as any. Found too late to be answered, it waits for the next swing's.
+        const m = next.value
+        const from = m ? Math.max(m.from, s.t) : 0
+        this.moment = m && m.best > s.t + 0.15 ? { ...m, from, to: Math.max(m.to, from + SIGN) } : null
+      }
     }
     const m = this.moment
     if (!m) return null
@@ -370,7 +392,10 @@ export class Run {
       this.told = 2
       this.sound.now()
     }
-    return { path: m.path, now: left <= 0, near: Math.max(0, Math.min(1, 1 - left / 0.9)), drop: m.drop }
+    const drop = s.world.drops.find((d) => d.index === m.drop)
+    if (!drop) return null
+    // The ring draws in all the way, through the gold, and touches the drop at the very middle of the moment.
+    return { way: wayOf(m, s.t, s, s.world, drop), now: left <= 0, near: Math.max(0, Math.min(1, 1 - left / 0.9)), ring: Math.max(0, Math.min(1, (m.best - s.t) / 0.9)), drop: m.drop }
   }
 
   /** What a score should know of the moment. */

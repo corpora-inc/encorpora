@@ -4,6 +4,7 @@
 // merged field by field when two devices both saved.
 
 import { baseOf, GLOW, SPECIES } from "./core/creatures.ts"
+import { type Treasure, TREASURES, treasuresAt } from "./core/treasures.ts"
 import type { GameData, Mode } from "./core/game.ts"
 import { firstGoals, nextGoal, readGoal, type RunGoal } from "./core/goals.ts"
 import { LEVELS, LEVELS_PER_WORLD } from "./core/levels.ts"
@@ -59,6 +60,8 @@ export type SaveData = {
   sides: number
   /** New things no card has shown yet, the oldest first (`News` in `game/desk.ts`). */
   untold: string[]
+  /** Treasures the tide left in a visit that had brought nothing else: they come before their time. */
+  washed: number
 }
 
 export const START_PEARLS = 3
@@ -88,6 +91,7 @@ export const emptySave = (): SaveData => ({
   since: 0,
   sides: 0,
   untold: [],
+  washed: 0,
 })
 
 /** Levels kept part way beside the last one. */
@@ -177,6 +181,7 @@ export function readSave(data: unknown): SaveData {
   save.rounds = int(d["rounds"])
   save.since = int(d["since"], 99)
   save.sides = int(d["sides"])
+  save.washed = int(d["washed"], WASHED_MOST)
   save.untold = strs(d["untold"])
   const last = d["last"]
   if (last === "level" || last === "endless" || last === "daily") save.last = save.pools[last] ? last : null
@@ -221,9 +226,15 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, base?: SaveData): S
   out.rounds = sum(mine.rounds, theirs.rounds, base?.rounds, 1e9)
   out.since = base ? choose(mine.since, theirs.since, base.since) : Math.max(mine.since, theirs.since)
   out.sides = sum(mine.sides, theirs.sides, base?.sides, 1e9)
+  // Two devices were each given the same next treasure, not two.
+  out.washed = Math.max(mine.washed, theirs.washed)
   // What either has shown is shown.
   const shown = (base?.untold ?? []).filter((x) => !mine.untold.includes(x) || !theirs.untold.includes(x))
   out.untold = [...new Set([...theirs.untold, ...mine.untold])].filter((x) => !shown.includes(x))
+  // One the tide gave on either device stays, though a friend was put back on the other; and one that both together bring is still to be told.
+  const most = Math.max(treasuresOf(mine).length, treasuresOf(theirs).length)
+  if (out.washed > (base?.washed ?? 0)) out.washed = Math.min(WASHED_MOST, out.washed + Math.max(0, most - treasuresOf(out).length))
+  for (const t of treasuresOf(out).slice(most)) if (!out.untold.includes(`treasure:${t.key}`)) out.untold.push(`treasure:${t.key}`)
   out.pieces = choose(mine.pieces, theirs.pieces, base?.pieces)
   out.pool = choose(mine.pool, theirs.pool, base?.pool)
   out.splash = choose(mine.splash, theirs.splash, base?.splash)
@@ -377,6 +388,12 @@ export function dayBefore(day: string): string {
 
 /** Friends freed ever, of every kind: what the cove's treasures come by. */
 export const friendsFreed = (save: SaveData): number => save.cove.reduce((n, c) => n + c, 0)
+
+/** So many treasures at most come by visits, not by friends, and only before friends have brought this many: more, and a long career would run out of them sooner. */
+export const WASHED_MOST = 3
+export const WASHED_EARLY = 4
+/** The treasures in the cove: by friends freed, and those the tide left. */
+export const treasuresOf = (save: SaveData): readonly Treasure[] => TREASURES.slice(0, treasuresAt(friendsFreed(save)).length + save.washed)
 
 /** A friend put back to sleep (an undo). */
 export function dropFriend(save: SaveData, id: number): void {

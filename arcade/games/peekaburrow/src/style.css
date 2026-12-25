@@ -437,7 +437,7 @@ body {
   min-width: 0;
   gap: 3px;
   padding: 0 4px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .short.wide .tally strong {
   font-size: 16px;
@@ -459,7 +459,7 @@ body {
     font-size: 13px;
   }
   .wide.short .hud-left {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.1;
     white-space: normal;
   }
@@ -501,24 +501,28 @@ body {
   }
 }
 
-/* Five lanterns: in a side column as large as its width lets all five be, with room to spare; in a tall frame's bar, small enough to leave the time its place. */
+/* Five lanterns, as large as the bar has room for: each is three fifths as wide as its picture, so the pictures overlap and the lanterns do not. */
+.lanterns canvas.icon {
+  --s: 34px;
+  margin-inline: calc(var(--s) * -0.17);
+}
 .wide .bar .lanterns canvas.icon {
-  --s: min(27px, calc((var(--bar-w) - 42px) / 5));
+  --s: min(34px, calc((var(--bar-w) - 42px) / 3.3));
 }
 @media (max-width: 430px) {
   #app:not(.wide) .lanterns canvas.icon {
-    --s: 21px;
+    --s: 30px;
   }
 }
 @media (max-width: 350px) {
   #app:not(.wide) .lanterns canvas.icon {
-    --s: 19px;
+    --s: 28px;
   }
   #app:not(.wide) .bar:has(.lanterns) .hud-title {
     font-size: 14px;
   }
   #app:not(.wide) .bar:has(.lanterns) .hud-left {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.1;
   }
   #app:not(.wide) .bar:has(.lanterns) .part {
@@ -748,8 +752,10 @@ body {
   gap: 6px;
 }
 .match-score {
+  align-self: stretch;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 14px;
 }
 .side {
@@ -854,6 +860,13 @@ body {
   }
   .side {
     flex-basis: 84px;
+    padding-inline: 4px;
+  }
+  .side-name {
+    font-size: 14px;
+  }
+  .card.match .card-actions .primary canvas {
+    display: none;
   }
 }
 /* Beside a parcel on a phone on its side there is little room: smaller, and clear of the button. */
@@ -869,6 +882,42 @@ body {
 }
 .short .card:has(.offer) .side-name {
   font-size: 13px;
+}
+/* A phone on its side: the score and the house that came stand side by side, if both fit, and the card has air above and below. */
+@media (max-height: 459px) {
+  .short .card.match .card-main {
+    flex-flow: row wrap;
+    justify-content: center;
+    max-width: 340px;
+  }
+  .short .card.match :is(.card-title, .card-said, .met) {
+    flex: 0 0 100%;
+  }
+  /* What the friend says goes under both. */
+  .short .card.match .card-said {
+    order: 1;
+  }
+  .short .card.match .met {
+    order: 2;
+  }
+  .short .card.match .match-score {
+    align-self: center;
+    gap: 6px;
+  }
+  .short .card.match .match-score canvas {
+    --s: 44px;
+  }
+  .short .card.match .side {
+    flex: none;
+    width: 70px;
+    padding: 5px 3px 4px;
+  }
+  .short .card.match .side-name {
+    font-size: 13px;
+  }
+  .short .card.match:has(.offer) .moved {
+    display: none;
+  }
 }
 
 /* ─── Whole pages: hills, friends, village, looks ───────────────────────── */
@@ -1027,7 +1076,7 @@ body {
     --s: min(84cqh, 32cqw);
   }
   .short .hill-door .hill-name {
-    font-size: clamp(11.5px, 9cqw, 16px);
+    font-size: clamp(13px, 9cqw, 17px);
     hyphens: auto;
     overflow-wrap: anywhere;
   }
@@ -1442,6 +1491,9 @@ body {
   #app:not(.wide) .hud-score canvas.icon {
     --s: 38px;
   }
+  #app:not(.wide) .lanterns canvas.icon {
+    --s: 46px;
+  }
   #app:not(.wide) .with-friend .hud-score {
     padding: 4px;
   }
@@ -1460,8 +1512,8 @@ body {
   }
 }
 
-/* A laptop's or a desktop's side column. */
-@media (min-width: 1200px) and (min-height: 760px) {
+/* The side column of a laptop, a desktop, or a tablet on its side. */
+@media (min-width: 1100px) and (min-height: 760px) {
   .wide .hud-score {
     padding: 0 12px;
   }
@@ -1469,7 +1521,7 @@ body {
     --s: 35px;
   }
   .wide .bar .lanterns canvas.icon {
-    --s: min(35px, calc((var(--bar-w) - 46px) / 5));
+    --s: min(44px, calc((var(--bar-w) - 46px) / 3.3));
   }
   .wide .with-friend .hud-score {
     padding: 4px;

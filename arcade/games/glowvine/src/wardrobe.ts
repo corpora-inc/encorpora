@@ -71,22 +71,22 @@ export const ITEMS: readonly Item[] = [
   { shelf: "fur", id: "opal", earn: { nights: 75 }, sku: null },
   { shelf: "glow", id: "firework", earn: { nights: 90 }, sku: null },
   { shelf: "friend", id: "none", earn: null, sku: null },
-  { shelf: "friend", id: "pim", earn: { nights: 9 }, sku: null },
-  { shelf: "friend", id: "dot", earn: { nights: 11 }, sku: null },
-  { shelf: "friend", id: "zizz", earn: { nights: 12 }, sku: null },
-  { shelf: "friend", id: "skim", earn: { nights: 15 }, sku: null },
-  { shelf: "friend", id: "lum", earn: { nights: 18 }, sku: null },
-  { shelf: "friend", id: "flit", earn: { nights: 20 }, sku: null },
-  { shelf: "friend", id: "hoot", earn: { nights: 24 }, sku: null },
-  { shelf: "friend", id: "wobble", earn: { nights: 27 }, sku: null },
-  { shelf: "friend", id: "trundle", earn: { nights: 29 }, sku: null },
-  { shelf: "friend", id: "pip", earn: { nights: 31 }, sku: null },
-  { shelf: "friend", id: "fold", earn: { nights: 33 }, sku: null },
-  { shelf: "friend", id: "mizzle", earn: { nights: 36 }, sku: null },
-  { shelf: "friend", id: "whirr", earn: { nights: 38 }, sku: null },
-  { shelf: "friend", id: "curl", earn: { nights: 41 }, sku: null },
-  { shelf: "friend", id: "bristle", earn: { nights: 45 }, sku: null },
-  { shelf: "friend", id: "twink", earn: { nights: 60 }, sku: null },
+  { shelf: "friend", id: "pim", earn: { nights: 17 }, sku: null },
+  { shelf: "friend", id: "dot", earn: { nights: 18 }, sku: null },
+  { shelf: "friend", id: "zizz", earn: { nights: 23 }, sku: null },
+  { shelf: "friend", id: "skim", earn: { nights: 24 }, sku: null },
+  { shelf: "friend", id: "lum", earn: { nights: 27 }, sku: null },
+  { shelf: "friend", id: "flit", earn: { nights: 29 }, sku: null },
+  { shelf: "friend", id: "hoot", earn: { nights: 32 }, sku: null },
+  { shelf: "friend", id: "wobble", earn: { nights: 33 }, sku: null },
+  { shelf: "friend", id: "trundle", earn: { nights: 36 }, sku: null },
+  { shelf: "friend", id: "pip", earn: { nights: 38 }, sku: null },
+  { shelf: "friend", id: "fold", earn: { nights: 39 }, sku: null },
+  { shelf: "friend", id: "mizzle", earn: { nights: 42 }, sku: null },
+  { shelf: "friend", id: "whirr", earn: { nights: 43 }, sku: null },
+  { shelf: "friend", id: "curl", earn: { nights: 45 }, sku: null },
+  { shelf: "friend", id: "bristle", earn: { nights: 46 }, sku: null },
+  { shelf: "friend", id: "twink", earn: { nights: 48 }, sku: null },
 ]
 
 /** Every sku the game sells: game.json must declare exactly these. */
@@ -111,9 +111,17 @@ export function earned(save: SaveData, earn: Earn): boolean {
   return save.best >= earn.metres
 }
 
+/** The nights a friend once took, where it takes more now. */
+const ONCE: Readonly<Record<string, number>> = { pim: 9, dot: 11, zizz: 12, skim: 15, lum: 18, flit: 20, hoot: 24, wobble: 27, trundle: 29, pip: 31, fold: 33, mizzle: 36, whirr: 38, curl: 41, bristle: 45 }
+/** What an item takes for this child: a number the shelf has shown never grows. */
+export function earnOf(save: SaveData, item: Item): Earn {
+  const once = item.shelf === "friend" && save.once > 0 ? ONCE[item.id] : undefined
+  return once === undefined ? item.earn : { nights: once }
+}
+
 /** Whether the child has it: earned, given by a chest, or bought (`owned`: the skus the child owns). */
 export function has(save: SaveData, item: Item, owned: ReadonlySet<string>): boolean {
-  return earned(save, item.earn) || save.gifts.includes(itemKey(item)) || (item.sku !== null && owned.has(item.sku))
+  return earned(save, earnOf(save, item)) || save.gifts.includes(itemKey(item)) || (item.sku !== null && owned.has(item.sku))
 }
 
 /** How near play is to earning it, 0..1. */

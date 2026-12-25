@@ -116,12 +116,12 @@ test("the place earns its rate; a rush doubles the baths and taps speed them up"
   const rt = rates(s)
   const start = s.run.pearls
   tick(s, 1, {}, rt)
-  assert.ok(Math.abs(s.run.pearls - start - rt.baths) < rt.baths * 0.01 + 1e-9)
+  assert.ok(Math.abs(s.run.pearls - start - rt.baths * rt.smooth) < rt.baths * 0.01 + 1e-9)
   s.run.rush = 5
-  assert.ok(Math.abs(incomeNow(s, rt) - rt.baths * 2) < 1e-6)
+  assert.ok(Math.abs(incomeNow(s, rt) - rt.baths * rt.smooth * 2) < 1e-6)
   s.run.rush = 0
   tick(s, 0.01, { taps: 5 })
-  assert.ok(incomeNow(s) > rt.baths)
+  assert.ok(incomeNow(s) > rt.baths * rt.smooth)
 })
 
 test("a geyser fills, bursts, pays its lump and starts a rush", () => {
