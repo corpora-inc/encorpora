@@ -229,14 +229,14 @@ out; after that who wins is drawn at the rate that child had been winning.
 
 | Session | Things met or won so far | New since the row above |
 |---|---|---|
-| 1 | 21 | way first, arena green, rival gobbo, perk sticky, perk zoomies, item topper:candle, trophy first-win, way scramble, rival fizz, perk bigbonk, item coat:mint, trophy tall, arena bloom, rival bonko and 7 more |
-| 5 | 58 | arena pond, rival clank, item topper:star, way daily, rival snoot, rival pip, twist slick, trophy pip, way boss, rival zigzag, rival wob, perk quick, item tray:shell, arena clouds and 23 more |
-| 10 | 80 | happening squeeze, item topper:crown, trophy stars, trick clank, trophy every-arena, Big Wob cross, trophy sky-high, trick zigzag, item coat:gold, twist breezy, twist giant, trick gloop, trick snoot, way duel and 8 more |
-| 20 | 102 | duel bonko, item coat:jam, friend bonko, twist moon, trophy smartest, duel clank, way cup, duel zigzag, friend zigzag, item tray:drum, friend clank, twist quick, item topper:flag, pennant 1 and 8 more |
-| 50 | 124 | gold shower, trophy book-full, duel wob, friend gloop, twist tiny, friend snoot, golden gobbo, twist steady, trophy friends, friend wob, golden fizz, pennant 2, golden bonko, item tray:moon and 8 more |
-| 100 | 131 | pennant 6, pennant 7, pennant 8, pennant 9, pennant 10, pennant 11, pennant 12 |
+| 1 | 19 | way first, arena green, rival gobbo, perk sticky, perk zoomies, item topper:candle, trophy first-win, way scramble, rival fizz, perk bigbonk, item coat:mint, trophy tall, arena bloom, rival bonko and 5 more |
+| 5 | 63 | arena pond, rival clank, way daily, rival snoot, rival pip, twist slick, item tray:waffle, item topper:star, trophy pip, way boss, rival zigzag, rival wob, perk quick, item coat:night and 30 more |
+| 10 | 82 | happening squeeze, trick clank, Big Wob cross, item coat:gold, trick zigzag, twist breezy, twist giant, trick gloop, trick snoot, way duel, duel gobbo, item topper:sprout, trophy friend, friend gobbo and 5 more |
+| 20 | 102 | duel bonko, twist moon, duel clank, way cup, duel zigzag, item coat:jam, friend zigzag, friend clank, duel gloop, head start, duel snoot, trophy book-full, item tray:drum, friend bonko and 6 more |
+| 50 | 125 | gold shower, item topper:flag, pennant 1, twist gold, duel wob, twist tiny, golden gobbo, twist steady, pennant 2, golden fizz, trophy friends, friend wob, golden bonko, item tray:moon and 9 more |
+| 100 | 131 | pennant 7, pennant 8, pennant 9, pennant 10, pennant 11, pennant 12 |
 
-The longest wait for something new: 8 sessions, after session 75.
+The longest wait for something new: 8 sessions, after session 62.
 
 ### Who wins
 
@@ -245,9 +245,9 @@ a hundred rounds (`node tools/players.ts 100 4`), against one to seven rivals:
 
 | Child | 1 | 2-4 | 5-10 | 11-20 | 21-30 | 31-50 | 51-100 |
 |---|---|---|---|---|---|---|---|
-| Clumsy | 100% | 67% | 33% | 40% | 45% | 44% | 36% |
-| Middle | 100% | 67% | 46% | 55% | 33% | 46% | 49% |
-| Skilled | 100% | 67% | 54% | 48% | 48% | 53% | 48% |
+| Clumsy | 100% | 75% | 38% | 45% | 45% | 39% | 39% |
+| Middle | 100% | 83% | 54% | 38% | 43% | 43% | 44% |
+| Skilled | 100% | 83% | 54% | 53% | 58% | 46% | 41% |
 
 The same children beside hands with no thought in them, rounds 5 to 60 of five
 careers, 280 rounds a row (`node tools/players.ts table`). The walker sees
@@ -255,16 +255,33 @@ every jelly and goes straight to the nearest, which no real child does:
 
 | Hand | Wins |
 |---|---|
-| Idle, holds the bonk, circles and mashes, random stick and mashes | 0% to 3% |
-| Nearest jelly, never bonks | 21% |
-| Nearest jelly, mashes | 16% |
-| Clumsy child | 39% |
+| Idle, or holds the bonk | 0% to 3% |
+| Random stick, mashes | 6% |
+| Circles and mashes | 13% |
+| Nearest jelly, never bonks | 39% |
+| Nearest jelly, mashes | 44% |
+| Clumsy child | 40% |
 | Middle child | 50% |
 | Skilled child | 49% |
 
-`tools/curve.test.ts` holds it, with the shared `thinkingPays`: the skilled
-child at least ten in a hundred over the best of those hands, the clumsy one
-over them all and ten over the walker.
+Young hands, which look again once or twice a second and steer a good way off
+(`YOUNG` in `tools/players.ts`), rounds 5 to 40 of twelve careers, 432 rounds a
+row, beside the same hands on the same seeds before the bonk was made to pay
+(5fbcc3fc8):
+
+| Child | Wins before | Wins now | Longest losing run, before and now |
+|---|---|---|---|
+| Only gathers | 31% | 31% | 9, 9 |
+| Tries most, misses most | 21% | 23% | 26, 15 |
+| Tries often, misses often | 34% | 38% | 9, 7 |
+| Tries now and then | 34% | 36% | 12, 7 |
+| Goes for rivals | 37% | 41% | 9, 9 |
+
+`tools/curve.test.ts` holds it: the skilled child and the clumsy one at least
+ten in a hundred over circling or a random stick with the button mashed; and
+the first two of the young ones to no fewer wins, and no longer a run of
+losses, than before. The walker does as well as a clumsy child, and
+that is left be: what would hold it down falls on the child who only gathers.
 
 `src/tour.test.ts` holds the hundred-round rate between 18% and 70%, and at
 least one friend made.
