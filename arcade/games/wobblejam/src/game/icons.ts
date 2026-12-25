@@ -586,6 +586,45 @@ export function paintItem(g: CanvasRenderingContext2D, shelf: string, id: string
   drawTopper(g, id, cx, cy + r * 0.7 - h + 2, r * 0.9, time)
 }
 
+/** A hand with one finger out, its tip at the top: what to do, shown and not told. */
+export function handPicture(size: number): HTMLElement {
+  const { c, g } = canvasFor(size)
+  if (!g) return c
+  const u = size / 60
+  g.scale(u, u)
+  g.fillStyle = "#ffffff"
+  g.strokeStyle = "#2a1f3d"
+  g.lineWidth = 3.5
+  g.lineJoin = "round"
+  g.beginPath()
+  // The finger, three knuckles, the palm, the thumb.
+  g.moveTo(16, 32)
+  g.lineTo(16, 9)
+  g.quadraticCurveTo(16, 3, 22, 3)
+  g.quadraticCurveTo(28, 3, 28, 9)
+  g.lineTo(28, 24)
+  g.quadraticCurveTo(33, 20, 37, 26)
+  g.quadraticCurveTo(42, 23, 45, 29)
+  g.quadraticCurveTo(51, 27, 52, 35)
+  g.lineTo(51, 45)
+  g.quadraticCurveTo(48, 57, 35, 57)
+  g.lineTo(29, 57)
+  g.quadraticCurveTo(21, 57, 16, 49)
+  g.lineTo(6, 37)
+  g.quadraticCurveTo(4, 31, 10, 30)
+  g.closePath()
+  g.fill()
+  g.stroke()
+  g.lineWidth = 2
+  g.beginPath()
+  g.moveTo(37, 27)
+  g.lineTo(37, 34)
+  g.moveTo(45, 30)
+  g.lineTo(45, 36)
+  g.stroke()
+  return c
+}
+
 // ─── Goals ───────────────────────────────────────────────────────────────────
 
 /** A comic burst: the mark of a bonk in every goal that asks for one. */

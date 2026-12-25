@@ -9,8 +9,10 @@ type Kind = "spark" | "drop" | "dust" | "bit" | "confetti" | "star"
 
 type Particle = { kind: Kind; x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; max: number; size: number; color: string; spin: number }
 type Ring = { x: number; y: number; r: number; grow: number; life: number; max: number; color: string; width: number }
-type Word = { text: string; x: number; y: number; z: number; life: number; max: number; color: string; size: number; big: boolean }
+type Word = { text: string; x: number; y: number; z: number; life: number; max: number; color: string; size: number; big: boolean; tell: boolean }
 type Pow = { x: number; y: number; z: number; size: number; life: number; max: number; color: string; spin: number }
+
+const FONT = '"Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif'
 
 export class Fx {
   private particles: Particle[] = []
@@ -73,9 +75,10 @@ export class Fx {
     this.rings.push({ x, y, r, grow, life, max: life, color, width })
   }
 
-  word(text: string, x: number, y: number, z: number, color = "#ffffff", big = false, life = 1): void {
+  /** `tell`: it warns of what is coming, and no other word may take its place. */
+  word(text: string, x: number, y: number, z: number, color = "#ffffff", big = false, life = 1, tell = false): void {
     if (this.words.length > 12) this.words.shift()
-    this.words.push({ text, x, y, z, life, max: life, color, size: big ? 1 : 0.62, big })
+    this.words.push({ text, x, y, z, life, max: life, color, size: big ? 1 : 0.62, big, tell })
   }
 
   update(dt: number): void {
@@ -183,17 +186,32 @@ export class Fx {
     const s = v.scale
     g.textAlign = "center"
     g.textBaseline = "middle"
-    for (const w of this.words) {
+    const placed: { readonly w: Word; readonly px: number; readonly py: number; readonly size: number }[] = []
+    const boxes: { readonly l: number; readonly r: number; readonly t: number; readonly b: number }[] = []
+    // A warning first, what was won or lost, the big ones, then the newest: one that would lie on another is let go.
+    const rank = (w: Word) => (w.tell ? 3 : /^[+-]\d/.test(w.text) ? 2 : w.big ? 1 : 0)
+    for (const w of this.words.toReversed().sort((a, b) => rank(b) - rank(a))) {
       const [wx, wy] = project(v, w.x, w.y, w.z)
-      const t = 1 - w.life / w.max
-      const pop = t < 0.15 ? 0.6 + (t / 0.15) * 0.5 : t < 0.25 ? 1.1 - ((t - 0.15) / 0.1) * 0.1 : 1
-      const size = Math.max(13, Math.min(w.big ? 42 : 30, s * w.size * 0.85)) * pop
-      g.globalAlpha = Math.min(1, w.life / (w.max * 0.3))
-      g.font = `900 ${size}px "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif`
+      const size = Math.max(13, Math.min(w.big ? 42 : 30, s * w.size * 0.85))
+      g.font = `900 ${size}px ${FONT}`
       // A word never runs off the screen's edge.
       const half = g.measureText(w.text).width / 2 + size * 0.2
       const px = Math.max(half + 4, Math.min(v.width - half - 4, wx))
       const py = Math.max(this.top + size, Math.min(v.height - size, wy))
+      const box = { l: px - half, r: px + half, t: py - size * 0.5, b: py + size * 0.5 }
+      if (rank(w) < 2 && boxes.some((o) => o.l < box.r && o.r > box.l && o.t < box.b && o.b > box.t)) {
+        w.life = 0
+        continue
+      }
+      boxes.push(box)
+      placed.push({ w, px, py, size })
+    }
+    for (const { w, px, py, size: full } of placed.reverse()) {
+      const t = 1 - w.life / w.max
+      const pop = t < 0.15 ? 0.6 + (t / 0.15) * 0.5 : t < 0.25 ? 1.1 - ((t - 0.15) / 0.1) * 0.1 : 1
+      const size = full * pop
+      g.globalAlpha = Math.min(1, w.life / (w.max * 0.3))
+      g.font = `900 ${size}px ${FONT}`
       g.lineWidth = Math.max(3, size * 0.22)
       g.strokeStyle = "rgba(30,20,50,0.85)"
       g.strokeText(w.text, px, py)

@@ -4,6 +4,7 @@
 
 import { type CastId, RIVALS } from "../sim/cast.ts"
 import { GOLD, STAR } from "../sim/sim.ts"
+import { bodyHeight, layerHeights, outline, type Tall, towerLayers } from "./tall.ts"
 
 export type Paint = { readonly base: string; readonly light: string; readonly dark: string }
 
@@ -114,8 +115,8 @@ export function shadow(g: CanvasRenderingContext2D, x: number, y: number, rx: nu
 // ─── Jellies ─────────────────────────────────────────────────────────────────
 
 /**
- * One jelly, its bottom middle at (x, y), `w` wide. A tier above 0 is a big
- * one set from ten (1) or fifty (2): taller, with ridges where they set.
+ * One jelly, its bottom middle at (x, y), `w` wide. A tier above 0 is a block
+ * set from ten, with a ridge where each of the ten was.
  */
 export function drawJelly(g: CanvasRenderingContext2D, k: number, x: number, y: number, w: number, squashX = 1, squashY = 1, tier = 0): void {
   const p = paintOf(k)
@@ -124,7 +125,9 @@ export function drawJelly(g: CanvasRenderingContext2D, k: number, x: number, y: 
   const top = y - hh
   const bw = ww / 2
   const tw = bw * 0.84
-  const r = hh * 0.42
+  // However tall, its corners and its top stay a jelly's.
+  const lid = Math.min(hh, w * 0.46)
+  const r = lid * 0.42
   g.beginPath()
   g.moveTo(x - bw, y - r * 0.4)
   g.quadraticCurveTo(x - bw, y, x - bw + r, y)
@@ -137,46 +140,47 @@ export function drawJelly(g: CanvasRenderingContext2D, k: number, x: number, y: 
   g.closePath()
   g.fillStyle = p.base
   g.fill()
-  g.lineWidth = Math.max(1, w * 0.05)
+  g.lineWidth = outline(w)
   g.strokeStyle = p.dark
   g.stroke()
   // The top face, seen from above.
   g.fillStyle = p.light
-  ellipse(g, x, top + hh * 0.18, tw * 0.86, hh * 0.22)
+  ellipse(g, x, top + lid * 0.18, tw * 0.86, lid * 0.22)
   g.fill()
   // A ridge, and the shine.
   g.strokeStyle = "rgba(255,255,255,0.35)"
   g.lineWidth = Math.max(1, w * 0.04)
   g.beginPath()
-  g.moveTo(x - bw * 0.62, y - hh * 0.28)
-  g.lineTo(x + bw * 0.62, y - hh * 0.28)
+  g.moveTo(x - bw * 0.62, y - lid * 0.28)
+  g.lineTo(x + bw * 0.62, y - lid * 0.28)
   g.stroke()
   if (tier > 0) {
-    // Where the ten (or fifty) set into one: ridges, and a darker band below each.
-    const ridges = tier === 1 ? 2 : 4
+    // Where the ten set into one: nine ridges, or every other where they would run together.
+    const ridges = hh / 10 >= 4 ? 9 : hh / 5 >= 4 ? 4 : 1
+    const line = Math.max(1, Math.min(w * 0.035, hh / (ridges + 1) / 4))
     for (let i = 1; i <= ridges; i++) {
       const ry = y - (hh * i) / (ridges + 1)
       const rw = bw - (bw - tw) * (i / (ridges + 1))
-      g.strokeStyle = "rgba(0,0,0,0.16)"
-      g.lineWidth = Math.max(1, w * 0.035)
+      g.strokeStyle = "rgba(0,0,0,0.2)"
+      g.lineWidth = line
       g.beginPath()
-      g.moveTo(x - rw * 0.92, ry + w * 0.02)
-      g.quadraticCurveTo(x, ry + hh * 0.06, x + rw * 0.92, ry + w * 0.02)
+      g.moveTo(x - rw * 0.94, ry)
+      g.quadraticCurveTo(x, ry + w * 0.04, x + rw * 0.94, ry)
       g.stroke()
       g.strokeStyle = "rgba(255,255,255,0.4)"
       g.beginPath()
-      g.moveTo(x - rw * 0.85, ry)
-      g.quadraticCurveTo(x, ry + hh * 0.05, x + rw * 0.85, ry)
+      g.moveTo(x - rw * 0.88, ry - line)
+      g.quadraticCurveTo(x, ry - line + w * 0.04, x + rw * 0.88, ry - line)
       g.stroke()
     }
   }
   g.fillStyle = "rgba(255,255,255,0.75)"
-  ellipse(g, x - bw * 0.48, top + hh * (tier > 0 ? 0.3 : 0.52), ww * 0.07, hh * (tier > 0 ? 0.12 : 0.2), -0.3)
+  ellipse(g, x - bw * 0.48, top + lid * 0.52, ww * 0.07, lid * 0.2, -0.3)
   g.fill()
-  if (k === GOLD || k === STAR || tier === 2) {
+  if (k === GOLD || k === STAR) {
     g.fillStyle = "#fffbe0"
-    const big = k === STAR ? 2.1 : tier === 2 ? 1.6 : 1
-    star(g, x + (k === STAR ? 0 : bw * 0.3), top + hh * 0.45, w * 0.13 * big, w * 0.05 * big)
+    const big = k === STAR ? 2.1 : 1
+    star(g, x + (k === STAR ? 0 : bw * 0.3), top + (tier > 0 ? lid : hh) * 0.45, w * 0.13 * big, w * 0.05 * big)
     g.fill()
     if (k === STAR) {
       g.strokeStyle = GOLD_PAINT.dark
@@ -199,9 +203,6 @@ export function star(g: CanvasRenderingContext2D, x: number, y: number, outer: n
   g.closePath()
 }
 
-/** How tall a jelly of each tier is, for its width. */
-const TIER_TALL = [1, 1.75, 2.3] as const
-
 /**
  * Cached jelly sprites, by kind, tier and width (to the half pixel), for the
  * many drawn every frame. Pieces on the floor, towers of every size and the
@@ -210,17 +211,17 @@ const TIER_TALL = [1, 1.75, 2.3] as const
 export class JellySprites {
   private readonly sprites = new Map<string, HTMLCanvasElement>()
   private ratio = 0
-  get(k: number, width: number, ratio: number, tier = 0): HTMLCanvasElement {
+  /** `tall`: how many times a jelly's own height, to the quarter. */
+  get(k: number, width: number, ratio: number, tier = 0, tall = 1): HTMLCanvasElement {
     if (ratio !== this.ratio || this.sprites.size > 400) {
       this.sprites.clear()
       this.ratio = ratio
     }
     const w2 = Math.max(4, Math.round(width * 2))
-    const key = `${k}:${tier}:${w2}`
+    const key = `${k}:${tier}:${w2}:${tall}`
     let c = this.sprites.get(key)
     if (!c) {
       const w = w2 / 2
-      const tall = TIER_TALL[tier as 0 | 1 | 2] ?? 1
       c = document.createElement("canvas")
       const pad = 3
       c.width = Math.ceil((w + pad * 2) * ratio)
@@ -240,47 +241,24 @@ export class JellySprites {
     const pad = 3
     g.drawImage(c, x - (w / 2) * sx, y - (h - pad + 1) * sy, w * sx, h * sy)
   }
-}
 
-/**
- * A tower as it is drawn: every fifty jellies set into one huge jelly, every
- * ten of the rest into one big one, and the rest stand small on top. A tower
- * of 47 is four big ones and seven small; its number still shows above it.
- * A bonk that takes the small ones off cracks the top big one back into ten.
- */
-export type Layer = { readonly k: number; readonly tier: 0 | 1 | 2; readonly from: number }
-
-export function towerLayers(stack: readonly number[]): Layer[] {
-  const n = stack.length
-  const out: Layer[] = []
-  const kind = (from: number, len: number) => {
-    let gold = false
-    for (let i = from; i < from + len; i++) if (stack[i] === GOLD || stack[i] === STAR) gold = true
-    return gold ? GOLD : (stack[from] as number)
+  /** A layer of a tower `base` wide, `high` pixels of it showing under the next one: its foot at y exactly. */
+  layer(g: CanvasRenderingContext2D, k: number, x: number, y: number, base: number, width: number, high: number, ratio: number, sx: number, sy: number, tier: number): void {
+    const own = (Math.max(4, Math.round(width * 2)) / 2) * 0.46
+    const want = bodyHeight(high, base, width)
+    const tall = Math.max(1, Math.min(8, Math.round((want / own) * 4) / 4))
+    const c = this.get(k, width, ratio, tier, tall)
+    // Drawn as near as the cache has it, and stretched the little that is left.
+    const fit = (want / (own * tall)) * sy
+    const w = c.width / ratio
+    // Where `get` stands the jelly: its foot, from the top of the picture.
+    const foot = (own / 0.46) * 0.5 * tall + 2
+    g.drawImage(c, x - (w / 2) * sx, y - foot * fit, w * sx, (c.height / ratio) * fit)
   }
-  let i = 0
-  const megas = Math.floor(n / 50)
-  for (let m = 0; m < megas; m++, i += 50) out.push({ k: kind(i, 50), tier: 2, from: i })
-  const bigs = Math.floor((n - i) / 10)
-  for (let b = 0; b < bigs; b++, i += 10) out.push({ k: kind(i, 10), tier: 1, from: i })
-  for (; i < n; i++) out.push({ k: stack[i] as number, tier: 0, from: i })
-  return out
 }
 
-/** Width of a layer, for a tower `w` wide. */
-export const layerWidth = (tier: number, w: number) => w * (tier === 2 ? 1.45 : tier === 1 ? 1.26 : 1)
-
-/** Height of the j-th layer drawn, in pixels, for `unit` pixels a metre. */
-export function layerHeight(j: number, unit: number, tier = 0): number {
-  return (unit * (tier === 2 ? 0.62 : tier === 1 ? 0.44 : 0.25)) / (1 + j / 40)
-}
-
-/** A tower's whole height in pixels. */
-export function towerHeight(layers: readonly Layer[], unit: number): number {
-  let h = 0
-  for (let j = 0; j < layers.length; j++) h += layerHeight(j, unit, (layers[j] as Layer).tier)
-  return h
-}
+/** Width of a layer, for a tower `w` wide: a ten is a wider block. */
+export const layerWidth = (tier: number, w: number) => w * (tier > 0 ? 1.26 : 1)
 
 // ─── Trays and toppers ───────────────────────────────────────────────────────
 
@@ -1046,17 +1024,17 @@ export function paintPortrait(canvas: HTMLCanvasElement, look: Look, size: numbe
   drawCritter(g, look, { ...restPose(0.4), mood }, size / 2, size * 0.92, r, false)
 }
 
-/** A tower of `n` jellies on its own, its bottom at (x, y), no taller than `tall`. Returns its height. */
-export function drawTower(g: CanvasRenderingContext2D, stack: readonly number[], x: number, y: number, w: number, tall: number, sway = 0): number {
-  const layers = towerLayers(stack)
-  const heights = layers.map((l) => w * 0.32 * (l.tier === 2 ? 2 : l.tier === 1 ? 1.5 : 1))
+/** A tower on its own, its bottom at (x, y), each layer as high as the curve says. Returns its height. */
+export function drawTower(g: CanvasRenderingContext2D, stack: readonly number[], x: number, y: number, w: number, tall: Tall, sway = 0): number {
+  const layers = towerLayers(stack, GOLD)
+  const heights = layerHeights(layers, tall)
   const total = heights.reduce((a, b) => a + b, 0)
-  const fit = total > tall ? tall / total : 1
   let h = 0
   for (const [i, l] of layers.entries()) {
-    const t = h / Math.max(1, total * fit)
-    drawJelly(g, l.k, x + sway * t * t, y - h, layerWidth(l.tier, w), 1, fit * (l.tier === 0 ? 1 : 1.3), l.tier)
-    h += (heights[i] as number) * fit
+    const t = h / Math.max(1, total)
+    const width = layerWidth(l.tier, w)
+    drawJelly(g, l.k, x + sway * t * t, y - h, width, 1, bodyHeight(heights[i] as number, w, width) / (width * 0.46), l.tier)
+    h += heights[i] as number
   }
   return h
 }

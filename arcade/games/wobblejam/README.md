@@ -130,7 +130,8 @@ the rules, and nothing on screen shows it.
   jellies in; 12), Quick paws (bonk again sooner; 22), Bouncy (bounce back;
   34).
 - **Goals**: three a round, picked to fit the mode and arena ("Pin a tower",
-  "Bonk Gobbo", "Stay dry", "Carry 16"); a star each, a star for a win, and
+  "Bonk Gobbo", "Stay dry", "Carry 16"), and in the first round only what a new
+  child can do there; a star each, a star for a win, and
   one for a tie in the team modes. Their numbers grow with the career. The
   count-in tells them, a picture and its words each; at "go" they fly to the
   corner and stay as pictures with their numbers, a ring filling round each.
@@ -310,11 +311,16 @@ least one friend made.
   and any rival winding up at the child, zooming out fast when something
   comes near and in slowly when it is quiet. Edge bubbles point to the
   rest; the leader's has a star.
-- **Tall towers** set every ten jellies into one big jelly of the next size,
-  every fifty into a bigger one, so a tower is a few big ones and some
-  small ones; a bonk cracks a big one back into small ones. The number stays
-  on every tower, the leader's badge is gold with a crown, and a tower is
-  clamped to the screen.
+- **The higher tower has the higher score.** So where each plays alone the tallest
+  one wins (in Buddies the side's towers together do; in Splash Out, staying on).
+  How high a tower stands is a sum of its score alone (`src/game/tall.ts`), the same for every critter on the screen, and
+  it always rises: a gold jelly, worth three, stands three high. It rises a jelly
+  a jelly at first, and slower as towers grow, so that 75 still fits a phone on
+  its side; a taller one goes on up behind the strip, and none is pressed to fit.
+  Every ten jellies set into one ribbed block as high as the ten were; a bonk
+  cracks it back. The number stays on every tower and the leader's is gold with a
+  crown. The card's towers are drawn the same way. `tall.test.ts` holds it for
+  every count to 300 at eight sizes and every zoom.
 - **The place**: spectators on two rows round the edge cheer the leader and
   react to bonks, bunting along the far side, fish and light in the pond
   water, butterflies, petals, snow or steam by arena, soft shadows under
@@ -349,7 +355,7 @@ least one friend made.
 - **Saves**: one small JSON document, read defensively, merged field by
   field when another device saved first (`src/save.ts`). Version 2; a version
   1 save loads whole. A round left part-way (closed, reloaded, out of time) is
-  in it too, stored on a pause and every 30 s of play (`src/game/held.ts`):
+  in it too, stored on a pause, five seconds in, and every 15 s of play (`src/game/held.ts`):
   the title then says Keep playing.
 - **Cards**: a key or a thumb still playing never answers a card
   (`src/game/guard.ts`): it waits for a moment of quiet.

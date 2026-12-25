@@ -5,7 +5,7 @@
 import { type ArenaId, ARENAS } from "./sim/arenas.ts"
 import { type CastId, RIVALS } from "./sim/cast.ts"
 import { int, type Stream } from "./sim/rng.ts"
-import { type Critter, type Event, type Mode, placeOf, score, STAR, type State, TICK_HZ } from "./sim/sim.ts"
+import { type Critter, type Event, type Mode, placeOf, STAR, type State, TICK_HZ } from "./sim/sim.ts"
 
 /** What happened in a round that the goals and the career read. */
 export class RoundLog {
@@ -43,8 +43,8 @@ export class RoundLog {
         if (e.a === this.child) {
           this.bonksOn[e.v] = (this.bonksOn[e.v] ?? 0) + 1
           if (e.pinned) this.pinsOn[e.v] = (this.pinsOn[e.v] ?? 0) + 1
-          // The leader just before the bonk, with a tower worth the name.
-          if (e.led && score(state.cs[e.v] as Critter) + e.k >= 10) this.toppled += 1
+          // Whoever had the tallest tower just before the bonk, however tall: that is all the words say.
+          if (e.led) this.toppled += 1
         }
         if (e.v === this.child) this.bonkedBy[e.a] = (this.bonkedBy[e.a] ?? 0) + 1
       } else if (e.t === "grab" && e.c === this.child) {
@@ -139,14 +139,17 @@ export function pickGoals(ctx: GoalContext, rng: Stream): Goal[] {
   const team = ctx.mode === "buddies" || ctx.mode === "boss"
   const ask = (k: keyof typeof LEAST) => Math.max(LEAST[k], Math.round(ASKS[ctx.mode === "first" ? "scramble" : ctx.mode][k] * (SHARE[t] as number)))
   const wet = ARENAS[ctx.arena].edge !== "wall"
+  // Against one gentle rival, whom a new child leads from the start, a pin, a snatch and a leader to
+  // topple hardly come: eight simulated children met them 4, 32 and 3 times in some 120 each.
+  const lesson = ctx.mode === "first"
   const pool: Goal[] = [
     { kind: "carry", n: ask("carry") },
     { kind: "bonks", n: ask("bonks") },
-    { kind: "snatch", n: ask("snatch") },
+    ...(lesson ? [] : [{ kind: "snatch", n: ask("snatch") } as const]),
     { kind: "golds", n: ask("golds") },
   ]
   // With friends about, a pin is luck: it is asked for only where the child fights alone.
-  if (!team && (ARENAS[ctx.arena].edge === "wall" || ARENAS[ctx.arena].obstacles.length > 0)) pool.push({ kind: "pins", n: ask("pins") })
+  if (!team && !lesson && (ARENAS[ctx.arena].edge === "wall" || ARENAS[ctx.arena].obstacles.length > 0)) pool.push({ kind: "pins", n: ask("pins") })
   // Against the giant, whom to bonk is the point.
   if (ctx.mode === "boss") pool.splice(1, 1)
   if (ctx.mode === "boss") pool.push({ kind: "wob", n: ask("wob") }, { kind: "wob", n: ask("wob") })
@@ -154,7 +157,7 @@ export function pickGoals(ctx: GoalContext, rng: Stream): Goal[] {
     const target = ctx.against[int(rng, ctx.against.length)] as CastId
     pool.push({ kind: "rival", n: 1, target })
   }
-  if (!team && ctx.mode !== "splash") pool.push({ kind: "topple", n: 1 }, { kind: "lead", n: ask("lead") })
+  if (!team && ctx.mode !== "splash") pool.push(...(lesson ? [] : [{ kind: "topple", n: 1 } as const]), { kind: "lead", n: ask("lead") })
   if (!team && ctx.critters >= 5) pool.push({ kind: "top3", n: t >= 3 ? 2 : 3 })
   if (t >= 2 && !team) pool.push({ kind: "win", n: 1 })
   if (ctx.mode !== "first" && ctx.mode !== "splash") pool.push({ kind: "rush", n: ask("rush") })

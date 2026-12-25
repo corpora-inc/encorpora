@@ -154,6 +154,7 @@ test("pinning the leader topples it, though the pin itself puts the child ahead"
   assert.ok(me.stack.length > 20, "the child leads now")
   assert.equal(round.log.toppled, 1)
   assert.equal(pinning(Array(20).fill(0), Array(12).fill(1)).round.log.toppled, 0, "and one that did not lead is not the leader")
+  assert.equal(pinning([0], [1, 1, 1]).round.log.toppled, 1, "a leader is a leader, however small its tower")
 })
 
 test("a big gold jelly bonked off another's tray is caught like any other", () => {
