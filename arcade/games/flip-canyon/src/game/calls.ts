@@ -17,7 +17,7 @@ export const PARKED = ["Parked!", "Engine off.", "The road will wait.", "The can
 /** And these, only while a run is kept at a flag. */
 export const KEPT = ["Your place is kept.", "The flag will wait."]
 
-const TIMES = ["", "", "Double ", "Triple ", "Quadruple "]
+const TIMES = ["", "", "double ", "triple ", "quadruple "]
 
 export class Calls {
   private readonly clean: Bag<string>

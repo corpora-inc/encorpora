@@ -10,6 +10,7 @@ import { barAngle, type Show } from "./shows.ts"
 import type { Backdrop } from "./backdrop.ts"
 import type { Camera, Frame } from "./camera.ts"
 import type { Particles } from "./particles.ts"
+import type { Ribbon } from "./ribbon.ts"
 import type { Look, Paint, Palette, WheelSet } from "./theme.ts"
 
 export type { Mood }
@@ -146,6 +147,7 @@ export type SceneInput = {
   readonly sim: Sim
   readonly riders: readonly Rider[]
   readonly particles: Particles
+  readonly ribbon: Ribbon | null
   readonly time: number
   readonly seed: number
   /** Seconds since each spring last launched, for its bounce. */
@@ -465,6 +467,7 @@ export function drawScene(input: SceneInput): void {
   }
 
   // Buggies: ghosts first, the player last.
+  input.ribbon?.draw(ctx)
   for (const rider of input.riders) drawRider(ctx, art, rider, camera.calm)
 
   input.particles.draw(ctx, left, right)

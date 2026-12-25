@@ -141,8 +141,8 @@ export function makeBackdrop(look: Look, scheme: Scheme, width: number, height: 
       const x = ((i + 0.3 + rnd() * 0.4) / n) * c.width
       const y = c.height * (0.25 + rnd() * 0.5)
       const r = unit * (0.05 + rnd() * 0.04)
-      // Drawn twice, a strip apart, so the strip tiles without a seam.
-      for (const at of [x, x - c.width]) {
+      // Drawn a strip apart on either side too, so a cloud over an edge goes on over the other.
+      for (const at of [x - c.width, x, x + c.width]) {
         cx.beginPath()
         for (const [dx, dy, k] of [
           [-1.4, 0.3, 0.7],

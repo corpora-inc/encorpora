@@ -14,7 +14,8 @@ import type { Art } from "./art.ts"
 import type { Backdrop } from "./backdrop.ts"
 import { Camera, type Frame } from "./camera.ts"
 import { P, Particles } from "./particles.ts"
-import { Lesson, type Pad } from "./lesson.ts"
+import { Ribbon } from "./ribbon.ts"
+import { landingAt, Lesson, type Pad } from "./lesson.ts"
 import { drawScene, emptyPose, type Mood, type Pose, type Rider } from "./scene.ts"
 import { crashShow, CRASHES, FINISHES, finishShow, OPENS, openShow, type Show, SHUTS, shutShow } from "./shows.ts"
 import type { Sound } from "./sound.ts"
@@ -112,6 +113,8 @@ export class LevelRun {
   private lastVY = 0
   readonly particles = new Particles()
   readonly camera = new Camera()
+  /** Grows with clean landings in a row. */
+  readonly ribbon = new Ribbon()
   private time = 0
   private springAge: number[]
   /** Per gate: seconds since its bar went up, or since it last turned the buggy back, and how it moves then. */
@@ -176,6 +179,7 @@ export class LevelRun {
       this.recorder.push(input)
       step(this.sim, input)
       flagLast = this.sim.events.some((event) => event.kind === "checkpoint")
+      for (const event of this.sim.events) this.grow(event)
       this.sim.events.length = 0
       if (this.ghostSim && this.ghostPlayer && this.ghostSim.status !== "finished") step(this.ghostSim, this.ghostPlayer.next())
     }
@@ -232,6 +236,8 @@ export class LevelRun {
     snapshot(sim, this.cur)
     copyPose(this.cur, this.prev)
     this.particles.clear()
+    this.ribbon.drop()
+    this.ribbon.clear()
     this.acc = 0
     this.restartAt = 0
     this.finishedAt = 0
@@ -360,6 +366,7 @@ export class LevelRun {
     // Dust from tyres on the ground.
     this.emitDust(dt)
     this.particles.update(dt, this.track.gravity)
+    this.ribbon.update(dt, ch.x - ch.c * 1.2, ch.y - ch.s * 1.2)
     this.flash = Math.max(0, this.flash - dt * 3)
 
     // Interpolate for drawing.
@@ -378,7 +385,7 @@ export class LevelRun {
       lerpPose(this.gPrev, this.gCur, alpha, this.gPose)
       this.gPose.boost = this.ghostSim.boost > 0
     }
-    this.camera.update(dt, this.pose.x, this.pose.y, ch.vx, ch.vy, frame, this.sim.wheelAir > 10 && this.sim.status === "running", this.crossingAhead(this.pose.x, frame), this.sim.status === "finished" ? { x: this.track.finishX + REST_PAST, y: this.track.finishY } : null)
+    this.camera.update(dt, this.pose.x, this.pose.y, ch.vx, ch.vy, frame, this.sim.wheelAir > 10 && this.sim.status === "running", this.crossingAhead(this.pose.x, frame), this.sim.status === "finished" ? { x: this.track.finishX + REST_PAST, y: this.track.finishY } : null, this.airborne ? landingAt(this.sim) : null)
 
     // Sound.
     this.sound.frame(this.sim, input, this.progress, dt)
@@ -473,7 +480,14 @@ export class LevelRun {
     copyPose(this.guideCur, this.guidePrev)
   }
 
+  /** What a landing or a crash does to the ribbon. */
+  private grow(event: Sim["events"][number]): void {
+    if (event.kind === "stunt") this.ribbon.landed(event.flips, event.perfect)
+    else if (event.kind === "hard" || (event.kind === "crash" && event.why !== "gate")) this.ribbon.drop()
+  }
+
   private react(event: Sim["events"][number], now: number): void {
+    this.grow(event)
     const sim = this.sim
     const ch = sim.chassis
     const calm = this.settings.reducedMotion()
@@ -535,6 +549,7 @@ export class LevelRun {
         break
       }
       case "respawn": {
+        this.ribbon.clear()
         copyPose(this.cur, this.prev)
         this.follow()
         for (let i = 0; i < 10; i++) {
@@ -638,6 +653,7 @@ export class LevelRun {
       sim: this.sim,
       riders,
       particles: this.particles,
+      ribbon: this.scenery ? null : this.ribbon,
       time: this.time,
       seed,
       springAge: this.springAge,

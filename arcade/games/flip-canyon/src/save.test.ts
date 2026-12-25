@@ -132,10 +132,12 @@ test("a run stopped past a flag goes on exactly where it was; a broken one is le
   const level = LEVELS[1] as (typeof LEVELS)[number]
   let kept = ""
   let where = 0
+  let colours = -1
   const hooks = { onFinish: () => {}, onStunt: () => {}, onCrash: () => {}, onStart: () => {}, onGate: () => {}, onSettled: () => {}, others: () => [], onCheckpoint: () => {} }
   const first: InstanceType<typeof LevelRun> = new LevelRun(level, VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, { ...hooks, onCheckpoint: () => {
     kept ||= encodeTape(first.tape)
     where ||= first.state.x
+    if (colours < 0) colours = first.ribbon.colours
   } }, quiet, { reducedMotion: () => true })
   for (let t = 0; t < 60 * 60 && !kept; t++) first.update(1 / 60, 1, t * 16, frame)
   assert.ok(kept)
@@ -144,6 +146,7 @@ test("a run stopped past a flag goes on exactly where it was; a broken one is le
   assert.ok(tape)
   const again = new LevelRun(level, VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, hooks, quiet, { reducedMotion: () => true }, { tape, attempts: 2 })
   assert.ok(Math.abs(again.state.x - where) < 0.5, `at ${again.state.x}, was at ${where}`)
+  assert.ok(colours > 0 && again.ribbon.colours === colours, `a ribbon of ${colours}, and ${again.ribbon.colours} on coming back`)
   const still = again.state.x
   again.update(1 / 60, 0, 0, frame)
   assert.equal(again.state.x, still, "it waits for a pedal")
