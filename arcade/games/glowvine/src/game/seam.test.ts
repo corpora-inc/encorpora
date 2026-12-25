@@ -525,3 +525,33 @@ test("tonight's garden keeps its place for the night, and only for the night", a
   seam.finishNight("2030-05-01", 0b011, 0, 900)
   assert.equal(seam.placeInGarden("2030-05-01"), null, "and goes with the finish")
 })
+
+test("a flight in Endless is kept as it goes: closed in the middle, it is there on the next visit with its best to pass, and Play goes on with it", async () => {
+  const { arcade } = fakeArcade()
+  const seam = new Seam(arcade)
+  await seam.load()
+  seam.save.best = 100
+  for (let i = 0; i < 5; i++) seam.save.lv[String(i)] = { d: 7, b: 9, t: 4000, g: 1 }
+  const tour = seam.save.tour
+  seam.bank(2)
+  seam.keepFlight({ seed: 77, places: ["meadow"], ways: [], m: 125, berries: 2, ticks: 900, revives: 0, best: 100 })
+  await seam.settled()
+  // The page is closed here: no fall, no end.
+  const back = readSave(JSON.parse(JSON.stringify(seam.save)))
+  assert.deepEqual([back.best, back.berries, back.flight?.m], [125, 2, 125])
+  assert.deepEqual(seam.goOn("2030-01-01"), { play: "endless" })
+  assert.equal(seam.save.tour, tour, "going on is no turn of its own")
+  assert.equal(seam.finishRun(125, 0, 0, back.flight?.best), true, "further than the best from before it")
+  assert.equal(seam.save.flight, null)
+})
+
+test("a fall ends the flight, how far it was is kept, and closing the page is no way round the fall", async () => {
+  const { arcade } = fakeArcade()
+  const seam = new Seam(arcade)
+  await seam.load()
+  seam.keepFlight({ seed: 77, places: ["meadow"], ways: [], m: 40, berries: 0, ticks: 300, revives: 0, best: 0 })
+  seam.endFlight(43)
+  await seam.settled()
+  const back = readSave(JSON.parse(JSON.stringify(seam.save)))
+  assert.deepEqual([back.best, back.flight], [43, null])
+})

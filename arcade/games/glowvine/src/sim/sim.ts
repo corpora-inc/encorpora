@@ -260,6 +260,21 @@ export class Sim {
     this.startTick = this.tick - ticks
   }
 
+  /** Endless: go on `metres` along, with what was gathered on the way. Bobbin sits in the air by the last bloom, as after a float back up. */
+  flyOn(metres: number, berries: number, ticks: number): void {
+    const x = this.maxX + metres
+    this.grower?.grow(this.world, x + 80)
+    this.grower?.prune(this.world, x - 40)
+    for (const b of this.world.berries) if (b.x < x) b.taken = true
+    this.berriesTaken = berries
+    this.maxX = x
+    this.mode = "fallen"
+    this.revive()
+    this.needFresh = false
+    this.started = true
+    this.startTick = this.tick - ticks
+  }
+
   /** The bloom the vine would catch now, or `null`. */
   target(): Anchor | null {
     return this.regrow > 0 ? null : this.reachable()

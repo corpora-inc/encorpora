@@ -17,7 +17,7 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import type { LevelRef } from "../levels.ts"
-import { bitCount, emptySave, keepDrop, mergeSaves, type Next, nextPlay, type Place, readSave, recordFinish, type SaveData } from "../save.ts"
+import { bitCount, emptySave, type Flight, keepDrop, mergeSaves, type Next, nextPlay, type Place, readSave, recordFinish, type SaveData } from "../save.ts"
 import { TICK_HZ } from "../sim/sim.ts"
 import { findItem, fresh, has, type Item, ITEMS, itemKey, knowOld, nextGift, type Shelf } from "../wardrobe.ts"
 
@@ -104,6 +104,8 @@ export class Seam {
         for (const shelf of ["fur", "hat", "glow", "trail", "friend"] as const) if (!this.dressed.has(shelf)) this.save[shelf] = theirs[shelf]
         // Nothing is stored before the load, so what was gathered by then is on top of what was kept.
         this.save.berries = theirs.berries + mine.berries
+        // A flight begun before the save came is the child's now.
+        this.save.flight = mine.flight ?? theirs.flight
         const kept = loaded.save.data as { v?: unknown } | null
         if (typeof kept === "object" && kept !== null && kept.v !== 2) knowOld(this.save, this.owned())
         this.revision = Math.max(this.revision, loaded.save.revision)
@@ -262,7 +264,8 @@ export class Seam {
   /** What comes next on the tour, and on to the one after it. */
   goOn(day: string): Next {
     const next = nextPlay(this.save, day)
-    this.save.tour += 1
+    // Going on with a flight is no turn of its own.
+    if (!this.save.flight) this.save.tour += 1
     void this.store()
     return next
   }
@@ -329,11 +332,28 @@ export class Seam {
     return { newDrops: result.newDrops, bestTime: result.bestTime, firstFinish, gold: result.gold }
   }
 
+  /** An endless run as it goes: how far, and what it takes to go on with it, so that closing the page loses none of it. */
+  keepFlight(flight: Flight): void {
+    this.save.flight = flight
+    this.save.best = Math.max(this.save.best, flight.m)
+    this.visit.best = Math.max(this.visit.best, flight.m)
+    void this.store()
+  }
+
+  /** A fall in Endless: the flight is over unless a problem floats it back up, and closing the page does not go round that. How far it was is kept. */
+  endFlight(metres: number): void {
+    this.save.best = Math.max(this.save.best, metres)
+    this.visit.best = Math.max(this.visit.best, metres)
+    this.save.flight = null
+    void this.store()
+  }
+
   /** An endless run is over: keep the distance, report it, end its round. Whether it is a new best. */
-  finishRun(metres: number, berries: number, revives: number): boolean {
+  finishRun(metres: number, berries: number, revives: number, before = this.save.best): boolean {
     const m = Math.max(0, Math.floor(metres))
-    // A first flight has no best to pass.
-    const best = this.save.best > 0 && m > this.save.best
+    // `before`: the best it had to pass, from before it, for its own has been kept on the way. A first flight has none.
+    this.save.flight = null
+    const best = before > 0 && m > before
     this.save.best = Math.max(this.save.best, m)
     this.save.runs += 1
     this.visit.best = Math.max(this.visit.best, m)

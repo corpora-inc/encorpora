@@ -842,3 +842,22 @@ test("an animal from a newer game does not change the paper on the runner", asyn
   Object.assign(seam.save, { chose: 0, tell: [], got: ["papers:sky", "animals:from-tomorrow"] })
   assert.equal(seam.look().paper, "sky")
 })
+
+test("a run kept again and again as it goes counts once: its stars, its metres and what its missions have", async () => {
+  const totals = async (every: number) => {
+    const { seam } = await ready({ wallet: false, problems: false })
+    const start = seam.startRun()
+    assert.ok(start)
+    const world = new World({ ...start })
+    for (let i = 0; i < 20 * 60 && world.status === "running"; i++) {
+      world.update(1 / 60)
+      if (every > 0 && i % every === 0) seam.keep(world)
+    }
+    const kept = { stars: seam.save.stars, total: seam.save.total }
+    const { distance } = seam.finishRun(world, "crash")
+    return { kept, distance, stars: seam.save.stars, total: seam.save.total, far: seam.save.far, runs: seam.save.runs, missions: JSON.stringify(seam.save.missions), best: seam.save.best }
+  }
+  const [once, often] = [await totals(0), await totals(30)]
+  assert.deepEqual({ ...often, kept: null }, { ...once, kept: null })
+  assert.ok(often.kept.total > 20 && often.kept.stars > 0, JSON.stringify(often.kept))
+})
