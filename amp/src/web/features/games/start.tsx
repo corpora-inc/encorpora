@@ -12,8 +12,9 @@ import styles from "./Game.module.css";
  * build of each game. While a release rolls out, two releases answer side by
  * side, so the shelf can name a build the next server answers 404 for; a page
  * left open over a release names one no server has. The frame tells it: a
- * game says it is ready while its document loads, so a frame that has loaded
- * and said nothing has no game in it. The shelf is then read again and the
+ * game says it is ready while its document loads, and not at all if its
+ * stylesheet did not come (arcade/kit/src/guest.ts), so a frame that has loaded
+ * and said nothing has no game in it, or none a child could see. The shelf is then read again and the
  * game framed afresh, under the same cover, a few times and further apart.
  */
 
@@ -79,12 +80,15 @@ export function useGameStart<G extends { entry: string }>(
   const silent = useCallback(
     (why: string) => {
       if (!run.end || run.next) return;
-      console.warn(`[arcade] ${id}: ${why}`);
       const pause = PAUSES_MS[Math.min(run.tries, PAUSES_MS.length - 1)]!;
       run.tries += 1;
       // Spread, so pages that met the same release don't ask as one.
       run.next = setTimeout(
-        () => void frameAgain(),
+        () => {
+          // Not before: a game's word can come just after its frame's load.
+          console.warn(`[arcade] ${id}: ${why}`);
+          void frameAgain();
+        },
         pause * (0.75 + Math.random() / 2),
       );
     },

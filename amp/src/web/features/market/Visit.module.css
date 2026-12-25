@@ -93,8 +93,8 @@
   justify-items: stretch;
   text-align: start;
 }
-/* The longest words, unseen: with room for a count of hours (below), the box
-   is as wide as anything it will say from the first frame, in whatever
+/* The longest words, unseen: with the longest count (below), the box is as
+   wide as anything it will say from the first frame, in whatever
    letters the learner's look has, and the words and the count each fill it
    and begin at one edge. So "Paused" for "Time left", or 59:59 after 1:00:00, moves nothing. */
 .barTime::after {
@@ -110,10 +110,19 @@
   line-height: 1.2;
 }
 .barTime .countdownTime {
-  min-width: 6ch;
+  display: grid;
+  min-width: 0;
   font-size: 17px;
   font-weight: 650;
   line-height: 1.2;
+}
+/* The longest count, unseen, in the count's own letters: the shelf spends a
+   quarter as fast as a game, so two and a half hours banked read as ten. */
+.barTime .countdownTime::after {
+  content: "00:00:00";
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
 }
 .barButton.barButton {
   flex: none;

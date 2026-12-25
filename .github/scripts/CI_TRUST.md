@@ -21,25 +21,26 @@ asset and, on Windows, the helper's sibling assets) gets six attempts, about 5,
 host's 503s come in spells. No attempt starts more than 190 seconds after the
 first. A `Retry-After` in seconds lengthens a wait, up to 60 seconds; it never
 shortens one or adds an attempt. Only a 5xx status, a timeout or a dropped
-connection is retried, always at the same pinned address.
-A 4xx, a redirect, a DNS, TLS or certificate failure, a truncated body and a
-checksum mismatch are final. Redirects are refused before following them. Bytes are verified after every download that delivers any, before use.
-Each failed attempt logs one line of at most 200 characters with the status code
-or error type only, never the response's reason phrase or body.
+connection is retried, always at the same pinned address. A 4xx, a redirect, a
+DNS, TLS or certificate failure, a truncated body and a checksum mismatch are
+final. Redirects are refused before following them. Bytes are verified after
+every download that delivers any, before use. Each failed attempt logs one line
+of at most 200 characters with the status code or error type and the host asked,
+never the response's reason phrase or body.
 
-When the CA asset's address, on `raw.githubusercontent.com`, has used all its
-attempts on those failures, the same file at the same commit is requested from
-GitHub's API (`api.github.com`, raw contents), with up to three attempts 5 and 15
-seconds apart inside 30 seconds. The address is a constant in the code. The same
-SHA-256 decides: a mismatch from either address is final and never leads to the
-other, as is every failure listed above. No redirect is followed from either.
-`github.com/.../raw` and `raw.github.com` only redirect to the first host, so
-they are no second address. The API request is anonymous on purpose: it is made
-before the runner's trust store is repaired, when a certificate from a distrusted
-root could still pass, and no credential may be sent then. Anonymous requests are
-limited to 60 an hour per runner address; over that the API answers 403 or 429,
-which is final. The Windows sibling
-assets have no second address.
+When the address of the helper or the CA asset, on `raw.githubusercontent.com`,
+has used all its attempts on those failures, the same file at the same commit is
+requested from GitHub's API (`api.github.com`, raw contents), with up to three
+attempts 5 and 15 seconds apart inside 30 seconds. The address is a constant in
+the code. The same SHA-256 decides: a mismatch from either address is final and
+never leads to the other, as is every failure listed above. No redirect is
+followed from either. `github.com/.../raw` and `raw.github.com` only redirect to
+the first host, so they are no second address. The API request is anonymous on
+purpose: it is made before the runner's trust store is repaired, when a
+certificate from a distrusted root could still pass, and no credential may be
+sent then. Anonymous requests are limited to 60 an hour per runner address; over
+that the API answers 403 or 429, which is final. The Windows sibling assets have
+no second address.
 
 On Ubuntu hosts, the helper checks the root-owned distribution CA source tree.
 It removes group/other write permission from `/usr/share` itself and that bounded

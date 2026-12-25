@@ -175,13 +175,50 @@ function failure(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
+/** Whether a stylesheet is on the page; `null` while it is on its way. */
+function isStyled(link: HTMLLinkElement): boolean | null {
+  if (!link.sheet) return null
+  try {
+    // A 404 leaves a sheet with no rules in it.
+    return link.sheet.cssRules.length > 0
+  } catch (error) {
+    // Asked for with `crossorigin`, as a build's are, it never came. Asked for without, it can't be told.
+    console.warn(`[arcade] ${link.href} can't be read`, error)
+    return link.crossOrigin === null
+  }
+}
+
+/**
+ * The address of a stylesheet that did not load, or `null`. A game without
+ * one runs, connects and cannot be seen: while a host's release rolls out, a
+ * game's page and script can come from one server and its stylesheet be asked
+ * of another that does not have it.
+ */
+async function unstyled(): Promise<string | null> {
+  if (typeof document === "undefined") return null
+  for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')) {
+    // WebKit runs a module before the stylesheets are in.
+    if (isStyled(link) === null && document.readyState !== "complete")
+      await new Promise((done) => {
+        link.addEventListener("load", done, { once: true })
+        link.addEventListener("error", done, { once: true })
+        window.addEventListener("load", done, { once: true })
+      })
+    if (!isStyled(link)) return link.href
+  }
+  return null
+}
+
 /**
  * Connect to the host. On failure, draw the "cannot start here" card in `root`
- * and resolve `null`.
+ * and resolve `null`. A game whose stylesheet did not load never says it is
+ * ready: to the host it has not started, so the host may frame it again.
  */
 export async function connect(root: HTMLElement | null, options: { timeoutMs?: number } = {}): Promise<Arcade | null> {
   const timeoutMs = options.timeoutMs ?? CONNECT_TIMEOUT_MS
   try {
+    const missing = await unstyled()
+    if (missing !== null) throw new Error(`${missing} did not load; the game cannot start`)
     const { message, port } = await awaitPort({
       accept: isConnect,
       // `input`: this side says when there was input, for a host that

@@ -130,7 +130,7 @@ def test_parallel_content_lanes_preserve_all_checks_and_fail_closed(tmp_path):
     matrix = jobs['amp-content-checks']
     assert matrix['strategy'] == {
         'fail-fast': False, 'matrix': {'lane': ['publications', 'math-review', 'inventory']}}
-    assert matrix['timeout-minutes'] == 90
+    assert matrix['timeout-minutes'] == 95
     assert matrix['if'] == "needs.changes.outputs.content == 'true'"
     assert matrix['env']['CONTENT_LANE'] == '${{ matrix.lane }}'
     steps = matrix['steps']
