@@ -3,7 +3,7 @@ import { test } from "node:test"
 
 import { KINDS, kindKey } from "./bank.ts"
 import { Play } from "./play.ts"
-import { lessonAt, lessonFor, lessonNow, reasonFor, shows } from "./reason.ts"
+import { lessonAt, lessonFor, lessonNow, LOOKS_FOR_KEY, pointsAt, reasonFor, shows } from "./reason.ts"
 import { firstTurn } from "./scramble.ts"
 import { deal } from "./scramble.ts"
 import { bit } from "./shape.ts"
@@ -120,4 +120,26 @@ test("with a wrong number on the board, the hand never shows another wrong one",
     }
   }
   assert.ok(shown > 100 && turned > 20, `${shown} shown, ${turned} would have been wrong`)
+})
+
+test("whatever a child touches before looking, doing as the hand shows plants the right number", () => {
+  // As the game takes a touch: a key goes in the hand, or straight into a chosen square; a square takes what is held.
+  for (let digit = 1; digit <= 4; digit++) for (let held = 0; held <= 4; held++) for (const chosen of [-1, 0, 5]) for (const met of [0, 3]) {
+    const lesson = { goal: 5, digit }
+    let [c, h, planted, still] = [chosen, held, 0, 0]
+    for (let step = 0; step < 8 && planted === 0; step++) {
+      const at = pointsAt(lesson, c, h, met, still)
+      if (at === null) {
+        still = LOOKS_FOR_KEY + 1
+        continue
+      }
+      still = 0
+      if (at === "square") {
+        if (h !== 0) planted = h
+        else c = lesson.goal
+      } else if (h === 0 && c >= 0) planted = c === lesson.goal ? digit : -1
+      else h = digit
+    }
+    assert.equal(planted, digit, `key ${held} held, square ${chosen} chosen, ${digit} wanted`)
+  }
 })

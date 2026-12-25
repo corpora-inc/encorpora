@@ -112,3 +112,20 @@ export function lessonNow(play: { readonly shape: Shape; readonly val: readonly 
 
 /** Whether every number a reason shows is on the board where it says. */
 export const shows = (val: readonly number[], r: Reason): number => r.roll.reduce((m, c) => m | (val[c] ? bit(val[c] as number) : 0), 0)
+
+/** Seconds a child with the square chosen looks for the key by themselves before the hand shows it. */
+export const LOOKS_FOR_KEY = 6
+
+/**
+ * Where the hand points in a lesson that has been shown. A flower in the
+ * child's hand is planted by the next touch of a square: so with another one
+ * held, the right key comes first, or the hand would lead to a wrong flower.
+ * With the square chosen, the first number of all has its key shown at once;
+ * later the child finds it, and is shown it after a good look.
+ */
+export function pointsAt(lesson: Pick<Lesson, "goal" | "digit">, chosen: number, held: number, met: number, still: number): "square" | "key" | null {
+  if (held === lesson.digit) return "square"
+  if (held !== 0) return "key"
+  if (chosen !== lesson.goal) return "square"
+  return met === 0 || still > LOOKS_FOR_KEY ? "key" : null
+}
