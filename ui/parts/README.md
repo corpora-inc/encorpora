@@ -5,7 +5,7 @@ a demo page that passes every rule of [`../check`](../check/README.md). A produc
 
     import "<encorpora>/ui/parts/src/styles/index.css";      // first: what each part must do
     import "<encorpora>/ui/parts/src/themes/command.css";    // then the product's look, and its own classes
-    import { AppShell, Button, Composer, Dialog, Sheet, Stepper, TextField, Toast, watchViewport } from "<encorpora>/ui/parts/src/index.ts";
+    import { AppShell, Button, Composer, Conversation, Dialog, Sheet, Skeleton, Stepper, TextField, Toast, Turn, watchViewport } from "<encorpora>/ui/parts/src/index.ts";
 
     watchViewport();   // once, in the browser, before the first screen is drawn
 
@@ -44,7 +44,10 @@ classes: `demo/demo.css` is one example, made of the tokens.
 | `Stepper` | Less, the number, more. The number is the keyboard's one stop: arrows step, Page Up and Page Down take four steps, Home and End go to the limits. The values are `min`, `min + step` and so on, and `max`: a value off that grid steps onto it, and a step of 0.1 gives 0.3. The buttons are 44 px, do not move as the number changes, and do not take the focus when pressed. At a limit a button stays where it is and reads as off. |
 | `Dialog` | A question that must be answered before the work goes on, on Radix's dialog. `close={null}` leaves out the closing button where the dialog's own buttons are its ways out; `held` keeps a touch outside it from closing it; `scrimRef` and `marks` are for a product that paints one scrim of its own and reads its own `data-` attributes. It stands in the middle of what can be seen, never larger than it, and in what a keyboard leaves; its head and `foot` stay and its body scrolls; where even that does not fit it scrolls whole. Placed by no transform, so it cannot be drawn turned against its screen; `container` opens it inside a screen that is itself turned; until that screen is there it is not shown at all, never upright on the page. A dialog opened from a dialog lies over all of the first. The focus goes to `[data-focus]` or the dialog, never to its closing button, stays inside, and goes back to what had it. Closed by its button, Escape and a touch outside. Opened from a modal sheet, Escape closes the dialog and leaves the sheet. |
 | `Toast` | A message over the work that moves nothing, on Radix's toast. `alert` stays until dismissed and is read at once; `status` goes after 5 s. It is drawn in the page's body, over a dialog or a modal sheet, and can be dismissed there. It stands above the screen's bottom bar (`--ui-bar-high`, which `AppShell` keeps on the root) and on the keyboard, and while it is shown the scrolling region has that much more room at its end, so nothing stays under it. Another message is another life: its own 5 s, read out again; a failure that replaces a passing message stays. Escape pressed in a dialog or sheet closes that, not only the message. |
-
+| `Conversation` | A talk that fills the screen: a slim bar (a way out, whom or what one talks with and one detail, on one line), the talk, and a field on the bottom edge or the keyboard. `over`: a layer over the page it was opened from, which stays as it was: its scroll, its half-written words, and the focus when the talk closes. Without `over` it is a screen of its own. Nothing said moves while an answer comes: the newest `Turn` is as high as the room, so an answer is written into empty space; the talk does not follow it down, and a round button goes to the end. `aside`: what an answer rests on (`{ title, detail, children, onClose }`), beside the talk where there is width, between the talk and the field on an upright tablet, in the talk's place on a phone; without `onClose` it is there only where there is width. Escape puts the aside away, then the talk. `quick`: ready words in one row over the field, gone while a keyboard is up. The talk scrolls over the whole width of its pane, its words kept in the middle by its padding. Without `composer` nothing can be said now, and `empty` says why. Variables: `--ui-measure`, `--ui-aside-wide`, `--ui-talk-bar`, `--ui-talk-side`. |
+| `Turn` | One thing said (`said`) and what came back (`children`), by `state`: `waiting` (a skeleton), `coming`, `done`, `stopped`, `failed` (why, and a button to ask again, in the answer's place). `foot`: what is said once under an answer, such as that a model wrote it. |
+| `scroll.css` | One scroll bar for everything that scrolls: thin, of the theme's ink. `--ui-scrollbar-ink` is its colour. Nothing to call: it comes with the styles, at no weight, so a rule of the product's own still holds. |
+| `Skeleton` | Grey lines in the place of words on their way. One look for every wait, still where motion is reduced, silent to a screen reader. |
 | `List`, `Row` | Rows to look down or choose from. A row holds a title that is never cut, one quiet `detail` under it (`brief`: two lines of a passage), one short `value` at the end, a `sign` in front. All of it is the target: a link (`href`, or a router's own with `as={Link}`), a button (`onClick`), or something to read. What leads somewhere has a chevron. `chosen` is a wash. `busy` and `off` keep its place and the focus. It holds one control; a row that needs two is not a `Row`. |
 | `Switch`, `Choice` | On or off at once, the whole row the switch. One of two to five short words, side by side, with a radio's keys and one stop for Tab. More, or longer, are rows with `chosen`. |
 | `Notice`, `Empty` | What must be known to go on, on a ground of its own: `plain`, `warning`, `wrong`, with a `sign` and an `action`. A place with nothing in it: one line, and the next step as a button. |
@@ -68,8 +71,8 @@ resizes), a low layout on a touch screen with the focus in a field is taken for 
     npm ci && npx playwright install --only-shell chromium     # once, here and in ../check
     npm run lint && npm run typecheck && npm test
 
-`npm test` builds the demo pages (`demo/shell.html`, `composer.html`, `sheet.html`, `controls.html`, `rows.html`, `dialog.html`;
-`?theme=command` for Command's look) and runs three suites against them in headless Chromium:
+`npm test` builds the demo pages (`demo/shell.html`, `composer.html`, `sheet.html`, `controls.html`, `rows.html`, `dialog.html`,
+`conversation.html`; `?theme=command` for Command's look) and runs five suites against them in headless Chromium:
 
 - `test/conform.test.ts`: every page in `demo/screens.json` against every rule of `../check`, at every size.
 - `test/parts.test.ts`: what the parts do beyond the rules. After a drag, a drag past each end, a pull begun on the
@@ -81,8 +84,13 @@ resizes), a low layout on a touch screen with the focus in a field is taken for 
   doing the form's action; the stepper's keys, limits and still buttons; the message above the bar, on the keyboard,
   staying or going by its kind; the dialog's focus in, round and back, its place in what a keyboard leaves at three
   sizes, its three ways to close; and a dialog over a modal sheet, where Escape closes one at a time.
+- `test/conversation.test.ts`: a talk closed leaves its page as it was, at three sizes; a second question keeps its place
+  while a long answer comes; the source's place at three sizes, with nothing said moved; Escape closes one thing at a
+  time; stopped and failed answers; the talk's share of a phone's screen, and the ready words giving way to a keyboard.
 
 ## Known, and not settled
+
+- The conversation has been judged in headless Chromium only. It has not been on a device yet.
 
 - A phone on its side is under 24rem high, so it is read as a window at 400%: the foot is let go until a keyboard comes
   up, and the layout changes when it does. `demo/screens.json` judges those two sizes without their states for that

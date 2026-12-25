@@ -34,3 +34,8 @@ button, textarea { font: inherit; }
 .settings { display: grid; gap: var(--ui-space-2); }
 .row { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 .foot > [data-ui~="button"] { width: 100%; }
+.starts { margin: 0; padding: 0; list-style: none; }
+.starts button { width: 100%; min-height: 3rem; padding: 0; border: 0; border-top: 1px solid var(--ui-line); background: none; text-align: start; }
+.sentence { margin: 0 0 1.25rem; } /* a page number on each of two lines, one under the other: 44 px for each */
+.cite { position: relative; display: inline-block; padding: 0 0.2em; border: 0; border-bottom: 1.5px solid var(--ui-line); background: none; color: var(--ui-ink-2); font-size: var(--ui-text-small); }
+.cite::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--ui-target)); height: var(--ui-target); transform: translate(-50%, -50%); }
