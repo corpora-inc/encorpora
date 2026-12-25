@@ -92,6 +92,8 @@ export type GameData = {
   winds?: number
   /** The mark of a hill dealt gently, beside the one in its `Ref`: a page from before that mark drops the other, and stores this as it came. */
   gentle?: number
+  /** Whose hill it is, where the pictures are of things: the same to its end, whatever is asked for since. */
+  host?: number
   parted?: number[]
   told?: number
   /** Which card the child last saw at each cell, where a trade of places was not yet shown. */

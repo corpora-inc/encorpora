@@ -6,9 +6,10 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
+import { askedFor } from "./core/errands.ts"
 import { FRIENDS, matchSetup, YARDS } from "./core/friends.ts"
 import type { Game } from "./core/game.ts"
-import { dailyHill, daisiesFor, dealt, type Hill, hillAt, LANTERNS, walkSetup } from "./core/hills.ts"
+import { dailyHill, daisiesFor, dealt, type Hill, hillAt, LANTERNS, seedWith, walkSetup } from "./core/hills.ts"
 import { THINGS } from "./core/garden.ts"
 import { FOLK } from "./core/pictures.ts"
 import { CHILDREN, playAlone, playMatch } from "./core/players.ts"
@@ -16,7 +17,7 @@ import { TIERS } from "./core/village.ts"
 import { careerFaults } from "../../../parts/career/index.ts"
 import { career as pressing } from "./career.ts"
 import { Seam } from "./game/seam.ts"
-import { bookFound, bookTotal, familiesIn, friendOpen, nextHill, opened, today, totalDaisies } from "./save.ts"
+import { bookFound, bookTotal, familiesIn, friendOpen, helpNext, nextHill, opened, today, totalDaisies } from "./save.ts"
 import { earned, haveKeys, ITEMS, SKUS } from "./wardrobe.ts"
 
 type Visit = { news: string[]; looks: number; daisies: number }
@@ -40,15 +41,17 @@ async function career(visits: number, hillsEach: number, first = 11): Promise<{ 
     for (let i = 0; i < hillsEach; i++) {
       const at = nextHill(s)
       const hill = hillAt(at.index, at.moon) as Hill
-      const g = playAlone(dealt(hill.setup, seed++), CHILDREN.middle, seed)
-      settle(g, hill.index % FOLK.length)
+      // Dealt and hosted as the game does it: for the animal an errand asks for.
+      const dealtAt = seedWith(askedFor(s.errands), seed++, (n) => dealt(hill.setup, n))
+      const g = playAlone(dealt(hill.setup, dealtAt), CHILDREN.middle, seed)
+      settle(g, helpNext(s, dealtAt))
       seam.finishHill(hill, daisiesFor(hill.setup, g.slips), g.slips)
     }
     if (opened(s, "daily") && v % 2 === 0) {
       const date = today(new Date(2027, 0, 1 + v))
       const d = dailyHill(date)
       const g = playAlone(d.setup, CHILDREN.middle, seed++)
-      settle(g, d.host)
+      settle(g, askedFor(s.errands) ?? d.host)
       seam.finishDaily(date, daisiesFor(d.setup, g.slips), g.slips)
     }
     if (opened(s, "friends")) {
@@ -65,7 +68,7 @@ async function career(visits: number, hillsEach: number, first = 11): Promise<{ 
       let pairs = 0
       for (let stage = 0; stage < 60; stage++) {
         const g = playAlone(walkSetup(seed, stage, lanterns), CHILDREN.middle, seed + stage)
-        settle(g, (seed + stage) % FOLK.length)
+        settle(g, helpNext(s, seed + stage))
         pairs += g.found
         if (g.over === "dark") break
         lanterns = Math.min(LANTERNS, (g.lanterns as number) + (g.slips === 0 ? 1 : 0))
