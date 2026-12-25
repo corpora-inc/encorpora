@@ -73,16 +73,19 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "play", query: "rema
     w.check(`the revive, ${next}`, (await until(w, () => askedOnce(w, "revive"))) && (await until(w, wanted)), `${await mode(w)}: ${await says(w)}`)
   }
 
-  // Closed on the first crowd: everyone who was woken is in the save.
+  // Closed on the first crowd. The count is kept every three seconds, so the page
+  // may lose those woken since; everyone awake four seconds before is in the save.
   await w.seed(null)
   await dive(w)
   const woken = "globalThis.arcadeTest.game.kills"
   await until(w, async () => (await w.read<number>(woken)) > 0)
-  await w.rest(4500)
+  await w.rest(2000)
+  const before = await w.read<number>(woken)
+  await w.rest(4000)
   const awake = await w.read<number>(woken)
   await w.reload()
   await w.see(".hz-tapstart.hz-open .hz-btn", 60)
   await until(w, async () => (await w.read<number>("globalThis.arcadeTest.game.progress.slain")) > 0)
   const kept = await w.read<number>("globalThis.arcadeTest.game.progress.slain")
-  w.check("a page closed in the middle of a dive keeps everyone it woke", awake > 0 && kept === awake, `${awake} awake, ${kept} kept`)
+  w.check("a page closed in the middle of a dive keeps everyone it woke, but for the last seconds'", before > 0 && kept >= before, `${before} awake, ${awake} four seconds later, ${kept} kept`)
 })
