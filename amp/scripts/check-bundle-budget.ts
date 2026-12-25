@@ -140,8 +140,11 @@ const budget = {
    * that begins on it opens nothing (ui/Menu.tsx, in the app's bar).
    * 2026-12-25: 311,074 B, 32 B over the limit: the row that says who is
    * left off standings and rewards is one part (classroom/LeaveOffRow.tsx),
-   * so a chunk the entry's route lists name. */
-  entryJs: 302.5 * KB + 836 + 12 + 388 + 46 + 32,
+   * so a chunk the entry's route lists name.
+   * 2026-12-25: no code: the entry names the chunks' files, and a stylesheet
+   * with a new hash (the market's bar) made it 5 B more than main, which was
+   * at its limit to the byte. 32 B are for such names, never for code. */
+  entryJs: 302.5 * KB + 836 + 12 + 388 + 46 + 32 + 32,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:

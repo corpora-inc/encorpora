@@ -89,15 +89,28 @@
 }
 .barTime .countdown {
   gap: 0;
-  justify-items: end;
-  text-align: end;
+  width: 100%;
+  justify-items: stretch;
+  text-align: start;
+}
+/* The longest words, unseen: with room for a count of hours (below), the box
+   is as wide as anything it will say from the first frame, in whatever
+   letters the learner's look has, and the words and the count each fill it
+   and begin at one edge. So "Paused" for "Time left", or 59:59 after 1:00:00, moves nothing. */
+.barTime::after {
+  content: "Last round";
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-size: 12px;
+  white-space: nowrap;
 }
 .barTime .countdownLabel {
   font-size: 12px;
   line-height: 1.2;
 }
 .barTime .countdownTime {
-  min-width: 0;
+  min-width: 6ch;
   font-size: 17px;
   font-weight: 650;
   line-height: 1.2;
@@ -127,7 +140,8 @@
   .barTime {
     min-width: 6ch;
   }
-  .barTime .countdownLabel {
+  .barTime .countdownLabel,
+  .barTime::after {
     font-size: 11px;
   }
   .barTime .countdownTime {
