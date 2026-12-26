@@ -3,6 +3,11 @@
    It is as high as what can be seen (--ui-view, viewport.ts), so the field stands on a keyboard, and nothing but the talk and the aside scrolls.
    Colours and type are the theme's; the look of the field is the product's (composer.css). Variables a product may set on it:
    --ui-measure (the talk's width, 43rem), --ui-aside-wide (22rem), --ui-talk-side (the room at the sides). */
+/* The shape it is in, said once, for these styles' own widths and for Conversation.tsx, which reads it here: `small`, an aside takes the talk's place;
+   `wide`, it has a column of its own; `tall`, it stands between the talk and the field. */
+:root { --ui-talk-shape: tall; }
+@media (max-width: 43.74em), (max-width: 68.74em) and (max-height: 43.74em) { :root { --ui-talk-shape: small; } }
+@media (min-width: 68.75em) { :root { --ui-talk-shape: wide; } }
 [data-ui~="conversation"] { position: fixed; z-index: var(--ui-sheet-z, 40); left: 0; right: 0; top: var(--ui-view-top, 0px); height: min(var(--ui-view, 100dvh), 100%); display: flex; flex-direction: column; background: var(--ui-surface); color: var(--ui-ink); outline: none; --ui-talk-side: var(--ui-space-5); --ui-talk-bar: 3rem; --ui-talk-right: max(var(--ui-talk-side), (100% - var(--ui-measure, 43rem)) / 2); --ui-talk-left: var(--ui-talk-right); }
 
 /* The bar: one line, as thin as its words let it be. What a finger is given is 44 px all the same: it reaches past the bar's lower edge, over the talk. */
