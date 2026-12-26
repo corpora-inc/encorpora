@@ -12,6 +12,6 @@ export default defineConfig({
   build: {
     outDir: "../dist",
     emptyOutDir: true,
-    rollupOptions: { input: { shell: page("shell"), composer: page("composer"), sheet: page("sheet"), controls: page("controls"), dialog: page("dialog"), rows: page("rows") } },
+    rollupOptions: { input: { shell: page("shell"), composer: page("composer"), sheet: page("sheet"), controls: page("controls"), dialog: page("dialog"), rows: page("rows"), conversation: page("conversation") } },
   },
 });

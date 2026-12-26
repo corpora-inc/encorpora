@@ -49,6 +49,12 @@ export const FAULTS: Fault[] = [
     also: ["bar-bottom", "keyboard"],
   },
   {
+    name: "inner-scroller",
+    says: "The notes scroll in a column in the middle of the screen: the scrollbar stands beside the words with an empty margin past it, and a finger on the margin scrolls nothing. Found on an iPad on its side.",
+    css: "main { align-self: center; width: calc(100% - 60px) }",
+    fails: ["scroll-edge"],
+  },
+  {
     name: "bar-hops",
     says: "The composer lifts by 14 px as the notes begin to scroll and settles when they stop: at rest it is where it should be.",
     js: `let settle = 0;
@@ -187,6 +193,48 @@ export const FAULTS: Fault[] = [
     fails: ["on-a-line"],
   },
   {
+    name: "talk-follows",
+    says: "The talk follows its answer down: what was asked rides up as each line of the answer comes, and the first line with it.",
+    js: `{
+      const notes = document.getElementById("notes");
+      notes.dataset.ui = "talk";
+      notes.style.padding = "0 16px";
+      document.getElementById("say").addEventListener("submit", () => {
+        const mine = notes.lastElementChild;
+        const turn = document.createElement("article");
+        turn.dataset.ui = "turn";
+        turn.setAttribute("aria-busy", "true");
+        turn.innerHTML = '<p data-ui="turn-said" style="margin:0 0 12px">What shall I buy?</p>';
+        notes.append(turn);
+        mine.remove();
+        notes.scrollTop = notes.scrollHeight;
+        const words = ["Milk.", "Bread, if there is none.", "And something for the cat."];
+        for (const [i, word] of [...words, ...words, ...words].entries()) setTimeout(() => {
+          const p = document.createElement("p");
+          p.textContent = word;
+          turn.append(p);
+          notes.scrollTop = notes.scrollHeight;
+          if (i === 8) turn.removeAttribute("aria-busy");
+        }, 900 + i * 60);
+      });
+    }`,
+    fails: ["talk-still"],
+  },
+  {
+    name: "sheet-on-sheet",
+    says: "A sheet is opened over a sheet that is still open under it.",
+    js: `document.getElementById("sheet").dataset.ui = "sheet";
+      document.getElementById("rename").addEventListener("click", () => {
+        const under = document.createElement("section");
+        under.dataset.ui = "sheet";
+        under.textContent = "Another sheet";
+        under.style.cssText = "position:fixed;left:0;right:0;bottom:0;padding:16px;background:#fff";
+        document.querySelector(".shell").append(under);
+        document.getElementById("sheet").addEventListener("close", () => under.remove(), { once: true });
+      });`,
+    fails: ["one-overlay"],
+  },
+  {
     name: "small-target",
     says: "The Rename button is 28 px high.",
     css: "#rename { min-height: 0; height: 28px }",
@@ -289,10 +337,10 @@ export type DeviceFault = Fault & {
  *  page is drawn back down. Chrome on Android draws it up too, and where the page lets no scroll out of its regions a
  *  finger cannot draw it back: there the same shell shows no fault. */
 export const DEVICE_FAULTS: DeviceFault[] = [
-  ...FAULTS.filter((fault) => ["loose-bar", "page-scrolls-under", "bar-hops", "under-keyboard", "sheet-under-keyboard", "short-scrim", "let-go", "small-target", "small-text", "sideways", "cut-text", "on-a-line"].includes(fault.name)).map(
+  ...FAULTS.filter((fault) => ["loose-bar", "page-scrolls-under", "bar-hops", "inner-scroller", "under-keyboard", "sheet-under-keyboard", "short-scrim", "let-go", "small-target", "small-text", "sideways", "cut-text", "on-a-line"].includes(fault.name)).map(
     (fault): DeviceFault => ({
       ...fault,
-      fails: fault.fails.filter((rule) => ["bar-bottom", "bar-still", "overlay-covers", "touch-target", "field-text", "clipping", "on-a-line"].includes(rule)),
+      fails: fault.fails.filter((rule) => ["bar-bottom", "bar-still", "scroll-edge", "overlay-covers", "touch-target", "field-text", "clipping", "on-a-line"].includes(rule)),
       also: ["keyboard", "bar-bottom", "overlay-covers"],
       ...(fault.name === "under-keyboard" ? { shows: "safari" as const } : {}),
     }),
@@ -312,6 +360,28 @@ export const DEVICE_FAULTS: DeviceFault[] = [
 /** Pages that differ from the one that passes and are sound all the same: no rule may fail on them. Each was once a false finding
  *  on a product's real screen. */
 export const SOUND: Fault[] = [
+  {
+    name: "bar-beside",
+    says: "The composer stands in a column of its own beside the notes, down to the bottom edge: it is no narrower than it should be.",
+    js: `const row = document.createElement("div"), notes = document.getElementById("notes"), say = document.getElementById("say");
+      row.style.cssText = "flex:1;min-height:0;display:flex";
+      notes.style.width = "50%";
+      say.style.cssText = "width:50%";
+      notes.before(row);
+      row.append(notes, say);`,
+    fails: [],
+  },
+  {
+    name: "a-list-beside",
+    says: "A list of pages stands beside the notes: the notes scroll up to it, and that is the edge of their pane.",
+    js: `const row = document.createElement("div"), list = document.createElement("aside"), notes = document.getElementById("notes");
+      row.style.cssText = "flex:1;min-height:0;display:flex";
+      list.style.cssText = "width:84px;padding:12px";
+      list.textContent = "Pages";
+      notes.before(row);
+      row.append(list, notes);`,
+    fails: [],
+  },
   {
     name: "list-button",
     says: "A button that opens a list (`role=combobox`) has text of 15 px and stands low on the page: no keyboard comes up for it, so nothing is asked of it as a field.",
@@ -368,6 +438,46 @@ export const SOUND: Fault[] = [
       window.visualViewport.addEventListener("resize", () => {
         document.getElementById("own").style.visibility = window.visualViewport.height < tall - 100 ? "hidden" : "";
       });`,
+    fails: [],
+  },
+  {
+    name: "talk-drawn-up",
+    says: "What was asked is drawn up to the top of the talk, gliding, and stays there: the answer comes into the space kept under it.",
+    js: `{
+      const notes = document.getElementById("notes");
+      notes.dataset.ui = "talk";
+      notes.style.padding = "0 16px";
+      document.getElementById("say").addEventListener("submit", () => {
+        const mine = notes.lastElementChild;
+        const turn = document.createElement("article");
+        turn.dataset.ui = "turn";
+        turn.setAttribute("aria-busy", "true");
+        turn.innerHTML = '<p data-ui="turn-said" style="margin:0 0 12px">What shall I buy?</p>';
+        turn.style.minHeight = notes.clientHeight + "px";
+        notes.append(turn);
+        mine.remove();
+        turn.scrollIntoView({ block: "start", behavior: "smooth" });
+        const words = ["Milk.", "Bread, if there is none.", "And something for the cat."];
+        for (const [i, word] of [...words, ...words, ...words].entries()) setTimeout(() => {
+          const p = document.createElement("p");
+          p.textContent = word;
+          turn.append(p);
+          if (i === 8) turn.removeAttribute("aria-busy");
+        }, 900 + i * 60);
+      });
+    }`,
+    fails: [],
+  },
+  {
+    name: "drawer-put-away",
+    says: "A drawer is kept beside the screen, out of sight, while a sheet is open: one thing is open, not two.",
+    js: `document.getElementById("sheet").dataset.ui = "sheet";
+      const drawer = document.createElement("section");
+      drawer.dataset.ui = "sheet";
+      drawer.textContent = "A drawer";
+      drawer.style.cssText = "position:fixed;top:0;bottom:0;right:0;width:200px;transform:translateX(110%);visibility:visible";
+      drawer.inert = true;
+      document.querySelector(".shell").append(drawer);`,
     fails: [],
   },
   {
