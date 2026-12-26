@@ -101,11 +101,13 @@ export interface Product {
   known?: Known[];
   /** Rules that are not steady on this product. */
   advisory?: Advisory[];
+  /** The product's type sizes, in px at a browser's usual size: every text is held to them (`type-scale`). Left out: sizes are not judged. */
+  types?: number[];
   screens: Screen[];
 }
 
 /** The rules an element may be excused from. A bar, an overlay and a shift are never excused here: a state says `moves`, and the rest hold everywhere. */
-export const EXCUSABLE: readonly RuleId[] = ["keyboard", "touch-target", "field-text", "names", "clipping", "on-a-line"];
+export const EXCUSABLE: readonly RuleId[] = ["keyboard", "touch-target", "field-text", "names", "clipping", "on-a-line", "edge-accent", "row-target", "type-scale"];
 
 const STEP_KEYS =["click", "fill", "press", "wait", "gone", "pause"] as const;
 
@@ -270,6 +272,10 @@ export function parseProduct(source: string, file = "screens"): Product {
     if (typeof p.local !== "object" || p.local === null) fail(`${file}: local`, "must be an object of text");
     for (const [key, value] of Object.entries(p.local)) if (typeof value !== "string") fail(`${file}: local.${key}`, "must be text");
     out.local = p.local;
+  }
+  if (p.types !== undefined) {
+    if (!Array.isArray(p.types) || p.types.length === 0 || p.types.some((size) => typeof size !== "number" || !(size > 0))) fail(`${file}: types`, "must be a list of sizes in px");
+    out.types = p.types as number[];
   }
   const excuse = excuses(`${file}: excuse`, p.excuse);
   if (excuse.length > 0) out.excuse = excuse;

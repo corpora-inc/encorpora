@@ -314,7 +314,55 @@ export const FAULTS: Fault[] = [
     css: "h1 { flex: none; width: 34px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }",
     fails: ["clipping"],
   },
+  {
+    name: "edge-border",
+    says: "A box of advice has a thick coloured line down its left side.",
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><p style="padding:8px 12px;border:1px solid #c5d6e0;border-left:4px solid #1d5c9e">Lock out the power first.</p>',
+    ],
+    fails: ["edge-accent"],
+  },
+  {
+    name: "edge-shadow",
+    says: "The chosen one is marked by a hard shadow down its left side.",
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><p style="padding:8px 12px;box-shadow:inset 3px 0 0 #1d5c9e">The one that is chosen.</p>',
+    ],
+    fails: ["edge-accent"],
+  },
+  {
+    name: "edge-strip",
+    says: "A strip is drawn before a box, down its left side.",
+    css: '.strip { position: relative; padding: 8px 12px } .strip::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #1d5c9e }',
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><p class="strip">The one that is chosen.</p>',
+    ],
+    fails: ["edge-accent"],
+  },
+  {
+    name: "row-words-only",
+    says: "Rows of a list open something, and only the name of each can be pressed.",
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><ul style="margin:0;padding:0;list-style:none"><li style="display:flex;justify-content:space-between;align-items:center;min-height:48px"><a href="#a" style="display:inline-flex;align-items:center;min-width:44px;min-height:44px">Bones</a><span>12 of 40</span></li><li style="display:flex;justify-content:space-between;align-items:center;min-height:48px"><a href="#b" style="display:inline-flex;align-items:center;min-width:44px;min-height:44px">Blood</a><span>3 of 18</span></li></ul>',
+    ],
+    fails: ["row-target"],
+  },
 ];
+
+/** Words of a size that is none of the product's. Judged only where a product lists its sizes, as the test does for this one. */
+export const ODD_SIZE: Fault = {
+  name: "odd-size",
+  says: "A line is set in 15 px, where the page's sizes are 12, 17 and 20.",
+  swap: [
+    '<main id="notes" tabindex="0" aria-label="Notes so far">',
+    '<main id="notes" tabindex="0" aria-label="Notes so far"><p style="font-size:15px">A size of its own.</p><p>x<sup style="font-size:11px">2</sup></p><svg role="img" aria-label="A bone" width="60" height="20"><text y="14" font-size="9">bone</text></svg>',
+  ],
+  fails: ["type-scale"],
+};
 
 /** The bar is held above the part of the screen the device keeps for itself, where it should reach the edge and pad its own controls: no
  *  fault at a size with no home indicator, and as high as the indicator at one that has it. Found on an iPad, on AMP's practice screen. */
@@ -360,6 +408,25 @@ export const DEVICE_FAULTS: DeviceFault[] = [
 /** Pages that differ from the one that passes and are sound all the same: no rule may fail on them. Each was once a false finding
  *  on a product's real screen. */
 export const SOUND: Fault[] = [
+  {
+    name: "lines-that-divide",
+    says: "Lines that divide: 1 px down a side, a whole frame, a frame of one thickness in two colours, a table's cells, a triangle drawn with borders.",
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><p style="padding:8px 12px;border-left:1px solid #46627a">Beside a line.</p><p style="padding:8px 12px;border:2px solid #46627a">In a frame.</p><p style="padding:8px 12px;border:2px solid #c5d6e0;border-left-color:#1d5c9e">In a frame of two colours.</p><table><tr><td style="border-left:3px solid #46627a">One</td><td>Two</td></tr></table><i aria-hidden="true" style="display:block;width:0;height:0;border-left:20px solid #46627a;border-top:12px solid transparent;border-bottom:12px solid transparent"></i>',
+    ],
+    fails: [],
+  },
+  {
+    name: "rows-that-are-whole",
+    says: "Rows whose whole width is the link; whose link is stretched over them; whose one button stands after their words; and points that hold a link in a sentence.",
+    css: '.over::after { content: ""; position: absolute; inset: 0 }',
+    swap: [
+      '<main id="notes" tabindex="0" aria-label="Notes so far">',
+      '<main id="notes" tabindex="0" aria-label="Notes so far"><ul style="margin:0;padding:0;list-style:none"><li><a href="#a" style="display:flex;justify-content:space-between;align-items:center;min-height:48px;color:inherit">Bones <span>12 of 40</span></a></li><li><a href="#b" style="display:flex;justify-content:space-between;align-items:center;min-height:48px;color:inherit">Blood <span>3 of 18</span></a></li></ul><ul style="margin:0;padding:0;list-style:none"><li style="display:flex;justify-content:space-between;align-items:center;min-height:48px;position:relative"><a href="#a" class="over" style="display:inline-flex;align-items:center;min-width:44px;min-height:44px">Skin</a><span>1 of 9</span></li><li style="display:flex;justify-content:space-between;align-items:center;min-height:48px;position:relative"><a href="#b" class="over" style="display:inline-flex;align-items:center;min-width:44px;min-height:44px">Nerves</a><span>0 of 7</span></li></ul><ul style="margin:0;padding:0;list-style:none"><li style="display:flex;justify-content:space-between;align-items:center;min-height:48px"><span>A note of mine</span><button type="button">Remove</button></li><li style="display:flex;justify-content:space-between;align-items:center;min-height:48px"><span>Another of them</span><button type="button">Remove</button></li></ul><ul><li><a href="#c">The first page</a> says how a bone mends when it has been broken.</li><li><a href="#d">The second page</a> says what becomes of it with the years that pass.</li></ul>',
+    ],
+    fails: [],
+  },
   {
     name: "bar-beside",
     says: "The composer stands in a column of its own beside the notes, down to the bottom edge: it is no narrower than it should be.",

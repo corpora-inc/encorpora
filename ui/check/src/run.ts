@@ -91,6 +91,9 @@ interface Probe {
   targets(least: number, excuses: readonly string[], modal: boolean): Fault[];
   clipping(mobile: boolean, excuses: readonly string[], modal: boolean): Fault[];
   onLines(room: number, excuses: readonly string[], modal: boolean): Fault[];
+  accents(excuses: readonly string[], modal: boolean): Fault[];
+  rows(excuses: readonly string[], modal: boolean): Fault[];
+  scale(steps: readonly number[], excuses: readonly string[], modal: boolean): Fault[];
   shifted(): { value: number; moved: string[] } | null;
   settled(most: number): Promise<boolean>;
   quiet(still: number, most: number): Promise<boolean>;
@@ -307,6 +310,16 @@ class Judge {
     }
     if (this.wants("on-a-line")) {
       for (const f of await page.evaluate(([room, ex, m]) => __ui.onLines(room, ex, m), [LINE_ROOM, this.excuses("on-a-line"), modal] as const)) this.add("on-a-line", when, f.what, f.fault);
+    }
+    if (this.wants("edge-accent")) {
+      for (const f of await page.evaluate(([ex, m]) => __ui.accents(ex, m), [this.excuses("edge-accent"), modal] as const)) this.add("edge-accent", when, f.what, f.fault);
+    }
+    if (this.wants("row-target")) {
+      for (const f of await page.evaluate(([ex, m]) => __ui.rows(ex, m), [this.excuses("row-target"), modal] as const)) this.add("row-target", when, f.what, f.fault);
+    }
+    const steps = this.product.types;
+    if (steps && this.wants("type-scale")) {
+      for (const f of await page.evaluate(([list, ex, m]) => __ui.scale(list, ex, m), [steps, this.excuses("type-scale"), modal] as const)) this.add("type-scale", when, f.what, f.fault);
     }
     if (this.wants("one-overlay")) {
       const open = await page.evaluate(() => __ui.stacked());
