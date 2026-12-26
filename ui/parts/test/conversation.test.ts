@@ -236,3 +236,66 @@ test("the talk scrolls over the whole width of its pane: its bar at the edge, a 
       assert.ok((await room.evaluate((el) => el.scrollTop)) > was);
     }, "?page");
 });
+
+test("a turn that was at its place from the start leaves nothing waiting: the next scroll, whoever makes it, is not thrown back", async () => {
+  await onPage(PHONE, async (p) => {
+    // Failed and asked again, the only turn is a new one, and there is nothing to draw up.
+    await ask(p, "A long one, fail");
+    await p.locator("[data-ui~=turn][data-state=failed] button").click();
+    await done(p);
+    const room = p.locator("[data-ui~=talk]");
+    await room.evaluate((el) => {
+      el.scrollTop = 200;
+    });
+    await p.waitForTimeout(400);
+    assert.equal(await room.evaluate((el) => Math.round(el.scrollTop)), 200);
+  }, "?page", true);
+});
+
+test("a keyboard brings the end of the newest turn into sight, and never pushes what is to be answered off the top", async () => {
+  await onPage(PHONE, async (p) => {
+    await ask(p, "A long one");
+    await done(p);
+    const at = () => p.evaluate(() => {
+      const r = (q: string) => (document.querySelector(q) as Element).getBoundingClientRect(), room = r("[data-ui~=talk]");
+      return { asks: Math.round(r("[data-asks]").top - room.top), room: Math.round(room.height) };
+    });
+    // What a product marks as asked: here the second sentence, with more under it than the room will hold.
+    await p.locator("[data-ui~=turn] .sentence").nth(1).evaluate((el) => el.setAttribute("data-asks", ""));
+    await p.locator("[data-ui~=talk]").evaluate((el) => {
+      el.scrollTop = 0;
+    });
+    await p.locator("textarea").focus();
+    const before = await at();
+    await p.setViewportSize({ width: 390, height: 520 });
+    await p.waitForTimeout(400);
+    const after = await at();
+    assert.ok(after.room < before.room - 120, "the room is shorter");
+    assert.ok(after.asks >= 0 && after.asks < 60, `what is asked stands at ${after.asks} px`);
+  }, "?page");
+});
+
+test("the script takes the shape its styles have, also where the page counts their widths by the reader's letters", async () => {
+  await onPage([800, 1100], async (p) => {
+    // As a product does it on an iPhone or an iPad, where a media query does not know the letters: each width in the sheets, times their size.
+    await p.evaluate(() => {
+      const go = (rules: CSSRuleList) => {
+        for (const rule of rules) {
+          // A build writes them as `max-width: 43.74em` or as `width <= 43.74em`.
+          if (rule instanceof CSSMediaRule) rule.media.mediaText = rule.media.mediaText.replace(/(m(?:in|ax)-width: ?|\bwidth ?[<>]=? ?)([\d.]+)em/g, (_, is: string, n: string) => `${is}${Number(n) * 16 * 1.235}px`);
+          if (rule instanceof CSSGroupingRule) go(rule.cssRules);
+        }
+      };
+      for (const sheet of document.styleSheets) go(sheet.cssRules);
+      document.documentElement.style.fontSize = "123.5%";
+    });
+    await p.waitForTimeout(100);
+    await ask(p, "How many bones are there?");
+    await done(p);
+    await p.locator(".cite").first().click();
+    // 800 px of these letters is a phone's width: the source takes the talk's place.
+    const side = p.locator("[data-ui~=talk-aside]"), body = await p.locator("[data-ui~=talk-body]").boundingBox();
+    assert.equal(await p.locator("[data-ui~=conversation]").getAttribute("data-covered"), "");
+    assert.deepEqual(await side.boundingBox(), body);
+  }, "?page");
+});

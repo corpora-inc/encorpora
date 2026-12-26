@@ -25,7 +25,7 @@ export function Conversation({ ref, title, detail, onLeave, leaves = "close", ov
   newest?: string | number | undefined; children?: ReactNode; empty?: ReactNode; quick?: ReactNode; /** Without it, nothing can be said now: `empty` says why. */ composer?: Omit<ComponentProps<typeof Composer>, "first"> | undefined; aside?: Aside | null | undefined; asideLabel?: string | undefined; talkLabel?: string | undefined; first?: boolean | undefined;
   icons?: { close?: ReactNode; back?: ReactNode; latest?: ReactNode } | undefined; words?: { close?: string; back?: string; latest?: string } | undefined; className?: string | undefined }) {
   const box = useRef<HTMLElement>(null), talk = useRef<HTMLDivElement>(null), side = useRef<HTMLElement>(null), foot = useRef<HTMLDivElement>(null);
-  const name = useId(), small = useMedia(NARROW), wide = useMedia(WIDE), aside = given?.onClose || wide ? given : null, talks = newest !== undefined;
+  const name = useId(), shape = useShape(), small = shape === "small", wide = shape === "wide", aside = given?.onClose || wide ? given : null, talks = newest !== undefined;
   // A layout made low by the keyboard for this very field (an app's web view shortens it) is the same screen: the field is not covered under the person's hands.
   const held = useRef(small);
   if (!foot.current?.contains(document.activeElement)) held.current = small;
@@ -47,11 +47,16 @@ export function Conversation({ ref, title, detail, onLeave, leaves = "close", ov
     seen.current = newest;
     room.dataset["begun"] = "";
     if (!turn) return;
-    const draw = (behavior: ScrollBehavior): void => {
-      room.scrollTo({ top: Math.max(0, room.scrollTop + turn.getBoundingClientRect().top - room.getBoundingClientRect().top - (parseFloat(getComputedStyle(turn).scrollMarginTop) || 0)), behavior });
+    /** Whether there was anything to draw. */
+    const draw = (behavior: ScrollBehavior): boolean => {
+      const top = Math.max(0, room.scrollTop + turn.getBoundingClientRect().top - room.getBoundingClientRect().top - (parseFloat(getComputedStyle(turn).scrollMarginTop) || 0));
+      const far = Math.abs(Math.min(top, room.scrollHeight - room.clientHeight) - room.scrollTop) >= 1;
+      room.scrollTo({ top, behavior });
+      return far;
     };
-    if (opening || matchMedia("(prefers-reduced-motion: reduce)").matches) return draw("instant");
-    draw("smooth");
+    if (opening || matchMedia("(prefers-reduced-motion: reduce)").matches) return void draw("instant");
+    // Nothing moves, so no scroll of its own will end: it must not wait for one, and take somebody else's for it (the one a keyboard brings).
+    if (!draw("smooth")) return;
     // Where the turn before it went on growing meanwhile, the place it was drawn to is no longer its own. A reader who takes the talk in hand has it.
     const leave = () => {
       room.removeEventListener("scrollend", settle);
@@ -102,6 +107,7 @@ export function Conversation({ ref, title, detail, onLeave, leaves = "close", ov
 
   // The room shrinks under a field that is written in (a keyboard comes up, the field grows by a line): the last words keep their place over the field.
   // A reader who is further up is left there, but for a keyboard's coming: somebody at the newest turn is about to answer its last words.
+  // What is to be answered, where the product marks it (`data-asks`), is not pushed off the top by what stands under it: its first word stays in sight.
   // It shrinks for an aside too, on an upright tablet: then what was pressed stays in sight.
   useEffect(() => {
     const room = talk.current;
@@ -121,7 +127,8 @@ export function Conversation({ ref, title, detail, onLeave, leaves = "close", ov
       const turn = room.querySelector(NEWEST)?.getBoundingClientRect(), end = room.querySelector(END)?.getBoundingClientRect().bottom;
       if (!turn || end === undefined || end <= top + now - 8) return;
       const had = end <= top + before + 8, answering = before - now > 120 && turn.top < top + before;
-      if (had || answering) room.scrollTop += end - (top + now) + 8;
+      const asks = before - now > 120 ? room.querySelector(`${NEWEST} [data-asks]`)?.getBoundingClientRect().top : undefined;
+      if (had || answering) room.scrollTop += Math.max(0, Math.min(end - (top + now) + 8, asks === undefined ? Infinity : asks - top - 12));
     });
     sized.observe(room);
     return () => sized.disconnect();
@@ -207,18 +214,29 @@ export function Conversation({ ref, title, detail, onLeave, leaves = "close", ov
 const TAKEN = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
 const NEWEST = ':scope > [data-ui~="turn"]:last-of-type', END = `${NEWEST} > [data-ui~="turn-end"]`;
 
-/** As styles/conversation.css has them: no room for an aside but in the talk's place; and room for a column of its own. */
-const NARROW = "(max-width: 43.74em), (max-width: 68.74em) and (max-height: 43.74em)", WIDE = "(min-width: 68.75em)";
-function useMedia(points: string): boolean {
-  const [on, setOn] = useState(() => typeof matchMedia === "function" && matchMedia(points).matches);
+/** The shape styles/conversation.css is in, as it says it itself (--ui-talk-shape). `small`: no room for an aside but in the talk's place; `wide`: a column of
+ *  its own. It is not asked of `matchMedia` again: a page may count the styles' widths by the reader's letters, where a browser does not, and the two would differ. */
+function useShape(): string {
+  const [shape, setShape] = useState(shapeNow);
   useEffect(() => {
-    const m = matchMedia(points), changed = () => setOn(m.matches);
+    let frame = 0;
+    const changed = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setShape(shapeNow()));
+    };
     changed();
-    m.addEventListener("change", changed);
-    return () => m.removeEventListener("change", changed);
-  }, [points]);
-  return on;
+    window.addEventListener("resize", changed);
+    const letters = new MutationObserver(changed); // the size of the letters is on the root
+    letters.observe(document.documentElement, { attributeFilter: ["style", "class"] });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", changed);
+      letters.disconnect();
+    };
+  }, []);
+  return shape;
 }
+const shapeNow = (): string => (typeof document === "undefined" ? "" : getComputedStyle(document.documentElement).getPropertyValue("--ui-talk-shape").trim());
 
 /** One thing said and what came back.
  *  - `waiting`: the skeleton stands where the first words will. `coming`: they are being written. `stopped`, `failed`: what there is stays, `why` says
