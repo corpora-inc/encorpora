@@ -9,7 +9,7 @@
 }
 .resource-hero h1 {
   max-width: 950px;
-  font-size: clamp(2.7rem, 4.7vw, 4.7rem);
+  font-size: var(--headline);
   text-wrap: balance;
 }
 .resource-hero-visual {
@@ -21,7 +21,7 @@
   scroll-margin-top: 24px;
 }
 .resource-section h2 {
-  font-size: clamp(2.1rem, 3.5vw, 3.2rem);
+  font-size: var(--heading);
   text-wrap: balance;
 }
 .resource-section p {
@@ -44,7 +44,7 @@
   border-radius: 6px;
   color: var(--ink);
   text-decoration: none;
-  font-size: 0.88rem;
+  font-size: var(--ui-text-label);
 }
 .level-picker a:hover,
 .level-picker a[aria-current] {
@@ -70,10 +70,10 @@
 }
 .theme-list span {
   color: var(--primary);
-  font-size: 0.8rem;
+  font-size: var(--ui-text-small);
 }
 .theme-list h3 {
-  font-size: 1.35rem;
+  font-size: var(--ui-text-title);
   margin: 0;
 }
 .level-cards,
@@ -97,7 +97,7 @@
 .level-cards h2,
 .level-cards h3,
 .comparison-directory h2 {
-  font-size: 2rem;
+  font-size: var(--ui-text-display);
   margin-bottom: 18px;
 }
 .level-cards h2 a {
@@ -117,7 +117,7 @@
 .level-card-actions a {
   display: block;
   padding: 10px 0;
-  font-size: 0.95rem;
+  font-size: var(--ui-text-label);
 }
 .cover-link img {
   width: 100%;
@@ -141,11 +141,11 @@
 }
 .resource-links > a > span:first-child {
   color: var(--ink-2);
-  font-size: 0.85rem;
+  font-size: var(--ui-text-small);
 }
 .resource-links strong {
   grid-column: 1;
-  font-size: 1.15rem;
+  font-size: var(--ui-text-read);
 }
 .resource-links > a > span:last-child {
   grid-column: 2;
@@ -167,7 +167,7 @@
 .curriculum-areas summary span {
   float: right;
   color: var(--ink-2);
-  font-size: 0.85rem;
+  font-size: var(--ui-text-small);
   font-weight: 400;
 }
 .curriculum-areas ul {
@@ -181,7 +181,7 @@
   padding-right: 8px;
 }
 .curriculum-areas li p {
-  font-size: 0.88rem;
+  font-size: var(--ui-text-label);
   color: var(--ink-2);
   margin: 5px 0 0;
 }
@@ -194,7 +194,7 @@
 .standards-list li span {
   display: block;
   color: var(--ink-2);
-  font-size: 0.9rem;
+  font-size: var(--ui-text-label);
   margin-top: 5px;
 }
 .feature-band {
@@ -205,14 +205,14 @@
   margin-bottom: 50px;
 }
 .feature-band h2 {
-  font-size: clamp(2.1rem, 3.5vw, 3.2rem);
+  font-size: var(--heading);
 }
 .feature-band p {
   max-width: 900px;
   line-height: 1.8;
 }
 .edition-date {
-  font-size: 0.85rem;
+  font-size: var(--ui-text-small);
   color: var(--ink-2);
 }
 .paper-preview {
@@ -226,7 +226,7 @@
   box-shadow: 0 16px 38px var(--color-shadow);
 }
 .paper-preview figcaption {
-  font-size: 0.8rem;
+  font-size: var(--ui-text-small);
   line-height: 1.6;
   color: var(--ink-2);
   margin-top: 18px;
@@ -244,7 +244,7 @@
   padding: 14px 22px;
 }
 .download-detail {
-  font-size: 0.72rem;
+  font-size: var(--ui-text-small);
   font-weight: 400;
   opacity: 0.85;
 }
@@ -263,7 +263,7 @@
   border-radius: 14px;
 }
 .comparison-position h2 {
-  font-size: 2.6rem;
+  font-size: var(--ui-text-hero);
 }
 .comparison-position ul {
   padding-left: 20px;
@@ -281,14 +281,14 @@
   border-collapse: collapse;
   width: 100%;
   min-width: 600px;
-  font-size: 0.95rem;
+  font-size: var(--ui-text-label);
   line-height: 1.7;
 }
 .comparison-table caption {
   text-align: left;
   padding: 16px 22px;
   color: var(--ink-2);
-  font-size: 0.8rem;
+  font-size: var(--ui-text-small);
 }
 .comparison-table th,
 .comparison-table td {
@@ -306,13 +306,13 @@
   width: 40%;
 }
 .comparison-source {
-  font-size: 0.8rem;
+  font-size: var(--ui-text-small);
   color: var(--ink-2);
 }
 .comparison-reading {
   max-width: 850px;
   margin-inline: auto;
-  font-size: 1.08rem;
+  font-size: var(--ui-text-body);
 }
 .comparison-reading p {
   margin-bottom: 24px;
@@ -328,7 +328,7 @@
   margin: 0;
 }
 .public-problem .print-prompt {
-  font-size: 1.15rem;
+  font-size: var(--ui-text-read);
   line-height: 1.65;
 }
 .public-problem .print-number {
@@ -362,7 +362,7 @@
   margin-bottom: 44px;
 }
 .lesson-objectives h2 {
-  font-size: 1.6rem;
+  font-size: var(--ui-text-display);
 }
 .lesson-objectives ul,
 .article-body ul,
@@ -405,7 +405,7 @@
     gap: 28px;
   }
   .resource-hero h1 {
-    font-size: 2.8rem;
+    font-size: var(--ui-text-hero);
   }
   .resource-section {
     padding: 38px 0;
@@ -430,7 +430,7 @@
     padding: 26px;
   }
   .comparison-position h2 {
-    font-size: 2.2rem;
+    font-size: var(--ui-text-hero);
   }
   .public-problem {
     padding: 20px;
@@ -446,7 +446,7 @@
 
 .public-problem > h2 {
   font-family: inherit;
-  font-size: 1.25rem;
+  font-size: var(--ui-text-read);
   line-height: 1.65;
   letter-spacing: 0;
 }
@@ -470,7 +470,7 @@
   padding: 36px 0 24px;
 }
 .watch-heading h1 {
-  font-size: clamp(2.6rem, 4.5vw, 4.5rem);
+  font-size: var(--headline);
   margin-bottom: 12px;
 }
 .transcript {
@@ -492,14 +492,14 @@
 }
 .video-card strong {
   display: block;
-  font-size: 1.1rem;
+  font-size: var(--ui-text-body);
   line-height: 1.6;
 }
 .video-standards {
   padding-left: 20px;
 }
 .video-standards p {
-  font-size: 0.9rem;
+  font-size: var(--ui-text-label);
   color: var(--ink-2);
 }
 @media (max-width: 700px) {
@@ -519,7 +519,7 @@
   .comparison-table tbody { display:block; }
   .comparison-table tbody tr { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
   .comparison-table tbody th { grid-column:1/-1; width:auto; padding:16px; }
-  .comparison-table tbody td { width:auto; min-width:0; padding:16px; font-size:.9rem; }
+  .comparison-table tbody td { width:auto; min-width:0; padding:16px; font-size:var(--ui-text-label); }
   .comparison-table td::before { content:attr(data-label); display:block; font-weight:700; margin-bottom:10px; }
 }
 

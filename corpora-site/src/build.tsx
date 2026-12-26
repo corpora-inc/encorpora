@@ -25,6 +25,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
   }
   await rm(output, { recursive: true, force: true });
   await mkdir(`${output}/assets`, { recursive: true });
+  // The house's steps for type and spacing first (ui/parts), then AMP's colours.
   // Extract the existing token block; loading the entire app stylesheet would
   // import app layout selectors into an unrelated document.
   const theme = await readFile("../amp/src/web/ui/tokens.css", "utf8");
@@ -32,7 +33,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
   if (!tokens) throw new Error("AMP theme token block not found");
   await writeFile(
     `${output}/assets/site.css`,
-    tokens + "\n" + (await readFile("src/site.css", "utf8")),
+    [await readFile("../ui/parts/src/styles/tokens.css", "utf8"), tokens, await readFile("src/site.css", "utf8")].join("\n"),
   );
   await cp("src/library.css", `${output}/assets/library.css`);
   await writeFile(`${output}/assets/resources.css`, printFigureCss()+"\n"+publicationCss.split("}").filter(rule=>rule.trim().startsWith(".print-")).map(rule=>rule+"}").join("\n")+"\n"+await readFile("src/resources.css","utf8"));
