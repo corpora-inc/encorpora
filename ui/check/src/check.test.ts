@@ -220,7 +220,7 @@ test("a number of jobs that is no number judges nothing and says so", async () =
 });
 
 test("every rule has a fault that fails it", () => {
-  const failed = new Set(FAULTS.flatMap((fault) => fault.fails));
+  const failed = new Set([...FAULTS, ODD_SIZE].flatMap((fault) => fault.fails));
   // `loads` is the check's own: a screen that never shows, or a step that cannot be done.
   assert.deepEqual(RULES.map((rule) => rule.id).filter((id) => id !== "loads" && !failed.has(id)), []);
 });

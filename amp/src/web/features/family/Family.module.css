@@ -82,6 +82,21 @@ button.kidName::after {
   position: absolute;
   inset: calc((1.25em + 2 * var(--space-2) - 44px) / 2) 0;
 }
+/* In Settings a child's row is one thing to press: the name's button takes
+   all of it, and a button of the row's own stands over that. */
+[data-settings-child] {
+  position: relative;
+}
+[data-settings-child] button.kidName {
+  position: static;
+}
+[data-settings-child] button.kidName::after {
+  inset: 0;
+}
+[data-settings-child] a {
+  position: relative;
+  z-index: 1;
+}
 /* Only a name that opens something answers the pointer ("You" is words). */
 a.kidName:hover,
 button.kidName:hover {

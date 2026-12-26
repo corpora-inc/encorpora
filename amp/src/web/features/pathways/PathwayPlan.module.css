@@ -38,10 +38,7 @@
 .plan .row + .row {
   border-top: 1px solid var(--color-border);
 }
-/* The learner's own band: the accent at its edge, its header tinted. */
-.plan .row[data-here] {
-  box-shadow: inset 3px 0 0 var(--color-primary);
-}
+/* The learner's own band: its header tinted. */
 .plan .row[data-here] .band summary {
   background: color-mix(in srgb, var(--color-primary) 7%, transparent);
 }
@@ -156,7 +153,6 @@
 }
 .plan .skill[aria-current="page"] {
   background: var(--color-selected-tint, var(--color-surface-hover));
-  box-shadow: inset 3px 0 0 var(--color-primary);
 }
 .plan .skill[data-near="before"] {
   box-shadow: inset 3px 0 0 var(--plan-before);
