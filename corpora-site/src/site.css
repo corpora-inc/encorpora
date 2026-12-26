@@ -345,7 +345,6 @@ button:hover {
   background: var(--surface);
   padding: 30px;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--primary);
   font-size: var(--ui-text-label);
 }
 .lesson-excerpt .eyebrow {

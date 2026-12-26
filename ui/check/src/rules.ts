@@ -18,6 +18,9 @@ export type RuleId =
   | "on-a-line"
   | "talk-still"
   | "one-overlay"
+  | "edge-accent"
+  | "row-target"
+  | "type-scale"
   | "loads"
   // Judged on a device only (device.ts): a browser on a desk keeps no part of the screen for itself.
   | "safe-area";
@@ -88,6 +91,12 @@ export const RULES: readonly Rule[] = [
     fails:
       "In a talk, what a person has just said moves while its answer comes, or is drawn out of sight by it: the answer must come into empty space under it.",
   },
+  {
+    id: "edge-accent",
+    fails: "A box with words in it has a colour down one side: a border of 2 px or more on that side alone, a hard inset shadow, or a strip. What is chosen has a ground of its own (a wash), and a word says what it is.",
+  },
+  { id: "row-target", fails: "A row of a list is one thing to press, and only the words of its link or button can be pressed: the rest of the row does nothing." },
+  { id: "type-scale", fails: "Text of a size that is none of the product's steps. Judged where a product lists them (`types`)." },
   { id: "one-overlay", fails: "A sheet is open over another sheet, or over a talk that covers the page. (A dialog that asks one question may stand over a sheet.)" },
 ];
 

@@ -780,6 +780,102 @@
     return out;
   }
 
+  // --- one side, one row, one scale -------------------------------------------
+
+  /** The shadows of an element, each apart: a colour holds commas of its own. */
+  const shadowsOf = (s) => (s.boxShadow === "none" ? [] : s.boxShadow.split(/,(?![^(]*\))/));
+
+  /** Boxes with words in them and a colour down one side: a border on that side alone, or thicker there; a hard inset shadow; a strip drawn before or after
+   *  it. A dividing line is 1 px. Not judged: a cell of a table, and one of a row of buttons, whose lines divide them. */
+  function accents(excuses, modal) {
+    const out = [];
+    const inside = scope(modal);
+    for (const el of inside.querySelectorAll("*")) {
+      if (/^(?:TD|TH|TR|BUTTON|INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.closest("svg, math, [aria-hidden=true]") || !shown(el) || excused(el, excuses)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.height < 16 || r.width < 24 || !el.textContent.trim()) continue;
+      const s = style(el);
+      const width = (side) => (s[`border${side}Style`] === "none" || clear(s[`border${side}Color`]) ? 0 : Number.parseFloat(s[`border${side}Width`]));
+      const start = s.direction === "rtl" ? "Right" : "Left";
+      const end = start === "Left" ? "Right" : "Left";
+      const thick = width(start);
+      if (thick >= 2 && thick > Math.max(width("Top"), width("Bottom"), width(end))) {
+        out.push({ what: describe(el), fault: `has a line of ${Math.round(thick * 10) / 10} px down one side` });
+        continue;
+      }
+      const cast = shadowsOf(s).some((one) => {
+        const [x = 0, y = 0, blur = 0] = [...one.replace(/\([^)]*\)/g, "").matchAll(/-?[\d.]+(?=px)/g)].map((m) => Number(m[0]));
+        return /\binset\b/.test(one) && Math.abs(x) >= 2 && y === 0 && blur <= 1 && !clear(one.replace(/\s*(?:inset|-?[\d.]+px)/g, "").trim());
+      });
+      if (cast) {
+        out.push({ what: describe(el), fault: "has a hard shadow down one side" });
+        continue;
+      }
+      for (const part of ["::before", "::after"]) {
+        const p = getComputedStyle(el, part);
+        if (p.content === "none" || p.position !== "absolute" || clear(p.backgroundColor)) continue;
+        const [wide, high] = [Number.parseFloat(p.width), Number.parseFloat(p.height)];
+        const at = Number.parseFloat(start === "Left" ? p.left : p.right);
+        if (wide >= 2 && wide <= 8 && high >= r.height * 0.7 && high >= 16 && at <= 1) out.push({ what: describe(el), fault: `has a strip of ${Math.round(wide)} px down one side` });
+      }
+    }
+    return out;
+  }
+
+  /** Rows of a list that are one thing to press, of which only the words of the link or button can be pressed. A row is one thing when it holds one
+   *  control and that control is its name: the row's first words. A row whose control stands after its words (Remove) is no such row. */
+  function rows(excuses, modal) {
+    const out = [];
+    const inside = scope(modal);
+    for (const row of inside.querySelectorAll("li, [role=listitem], [role=row]")) {
+      if (!shown(row) || excused(row, excuses) || row.closest("[inert], [aria-hidden=true]")) continue;
+      const beside = [...(row.parentElement?.children ?? [])].filter((one) => one.tagName === row.tagName).length;
+      const box = row.getBoundingClientRect();
+      if (beside < 2 || box.width < 200 || box.height < 28 || box.height > 320) continue;
+      const held = controls(row).filter(shown);
+      const one = held[0];
+      if (held.length !== 1 || !one || /^(?:INPUT|TEXTAREA|SELECT)$/.test(one.tagName)) continue;
+      const words = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+      const outside = [];
+      let first = true;
+      let named = false;
+      for (let node = words.nextNode(); node; node = words.nextNode()) {
+        if (!node.textContent.trim() || !shown(node.parentElement) || unseen(node.parentElement)) continue;
+        if (first) named = one.contains(node);
+        first = false;
+        if (!one.contains(node)) outside.push(node);
+      }
+      if (!named || outside.length === 0) continue;
+      // A link in a sentence is no row's name.
+      if (outside.some((node) => node.parentElement === one.parentElement && style(one).display === "inline" && node.textContent.trim().length > 24)) continue;
+      const range = document.createRange();
+      for (const node of outside) {
+        range.selectNodeContents(node);
+        const r = range.getBoundingClientRect();
+        const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+        if (r.width < 2 || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+        const hit = document.elementFromPoint(x, y);
+        if (!hit || !row.contains(hit) || one.contains(hit) || (one.labels && [...one.labels].some((l) => l.contains(hit)))) continue;
+        out.push({ what: describe(one), fault: `is all of its row that can be pressed: "${node.textContent.trim().slice(0, 24)}" beside it does nothing` });
+        break;
+      }
+    }
+    return out;
+  }
+
+  /** Words of a size that is none of the product's steps. The steps are px at a browser's usual size, and grow with the reader's letters.
+   *  Not judged: what is drawn, a formula, and a raised or lowered figure. */
+  function scale(steps, excuses, modal) {
+    const out = [];
+    const by = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+    for (const el of scope(modal).querySelectorAll("*")) {
+      if (!ownText(el) || el.closest("svg, math, .katex, sup, sub, canvas, script, style") || !shown(el) || unseen(el) || excused(el, excuses)) continue;
+      const size = Number.parseFloat(style(el).fontSize);
+      if (!steps.some((step) => Math.abs(step - size) < 0.3 || Math.abs(step * by - size) < 0.3)) out.push({ what: describe(el), fault: `its text is ${Math.round(size * 10) / 10} px, none of the steps ${steps.join(", ")}` });
+    }
+    return out;
+  }
+
   // --- shifts ---------------------------------------------------------------
 
   let shifts = [];
@@ -1058,5 +1154,5 @@
     return { inside: Boolean(root && active && root.contains(active)), onTrigger: Boolean(active && active.hasAttribute("data-ui-check-trigger")), what: describe(active), open: Boolean(root && shown(root)) };
   }
 
-  window.__ui = { keyboard, tall, box, bars, scrollAll, pageScrolls, edges, glide, glided, scrollWatch, scrollMoved, stops, grips, fields, reveal, fieldStands, targets, clipping, onLines, shifted, settled, quiet, talkWatch, answering, talkMoved, stacked, overlay, overlayStands, focusAt, describe };
+  window.__ui = { keyboard, tall, box, bars, scrollAll, pageScrolls, edges, glide, glided, scrollWatch, scrollMoved, stops, grips, fields, reveal, fieldStands, targets, clipping, onLines, accents, rows, scale, shifted, settled, quiet, talkWatch, answering, talkMoved, stacked, overlay, overlayStands, focusAt, describe };
 })();

@@ -35,6 +35,9 @@ element, what is wrong, when, and at which sizes.
 | `clipping` | The page scrolls sideways, something runs off a side edge, or text is cut off inside its box. Words clipped to nothing for a screen reader (a `clip-path: inset()` whose sides meet, `clip: rect(0 0 0 0)`) are not cut, nor is a `Row`'s passage that stops at two lines (`brief`). A box drawn turned or scaled (a game's screen, a quarter turn on an upright phone) is measured where it is drawn. |
 | `talk-still` | In a talk (`data-ui="talk"` holding `data-ui="turn"`s, the words said marked `turn-said`, `aria-busy` while the answer comes), what a person has just said moves by more than 1 px while its answer comes, or is drawn out of sight by it. Looked at in every frame of a state's steps, from when the new turn has been drawn up to its place. |
 | `one-overlay` | A sheet is open over another sheet, or over a talk that covers the page. A dialog that asks one question may stand over a sheet. |
+| `edge-accent` | A box with words in it has a colour down one side: a border of 2 px or more on that side alone or thicker there, a hard inset shadow, or a strip drawn before or after it. A line of 1 px, a whole frame, a table's cells and a row of buttons are not judged. |
+| `row-target` | A row of a list is one thing to press (it holds one control, and that is its name), and the words beside the name do nothing. A row whose one button stands after its words (Remove) and a link in a sentence are not judged. |
+| `type-scale` | Text of a size that is none of the product's steps, for a product that lists them (`types`). The steps grow with the reader's letters. A drawing, a formula, a raised or lowered figure are not judged. |
 | `on-a-line` | A button or field drawn as a box rests on a dividing line above or below it, or stands under 4 px from it. A line is a border with none at its sides, or a hard inset shadow, wider than the control. Found on an iPad, on a class's settings. |
 
 The sizes: 320, 360, 390, 412, 768, 820, 1024 and 1280 wide, each upright and on its side. All but 1280x800 are judged
@@ -171,8 +174,9 @@ What the lane does not do:
   a phone opens for what a wider screen shows on the page).
 - `bars`: selectors of bottom bars the check cannot find by their marks.
 - `sizes`: a screen that exists only at some sizes names them.
-- `excuse`: `{ "rule", "selector", "why" }`. Only `keyboard`, `touch-target`, `field-text`, `names`, `clipping` and `on-a-line` can be
-  excused, and every excuse is printed with the result. The other rules hold everywhere.
+- `excuse`: `{ "rule", "selector", "why" }`. Only `keyboard`, `touch-target`, `field-text`, `names`, `clipping`, `on-a-line`,
+  `edge-accent`, `row-target` and `type-scale` can be excused, and every excuse is printed with the result. The other rules hold everywhere.
+- `types`: `[13, 15, 17, 19, 22, 28, 40]`. The product's type sizes, in px at a browser's usual size; `type-scale` holds every text to them.
 - A step is `{ "click" }`, `{ "fill", "text" }`, `{ "press" }`, `{ "wait" }`, `{ "gone" }` or `{ "pause" }`.
 - `init`: a script file run in each page before the product's own, for a signed-in person or a canned answer.
 - `local`: text to put in the product's own local storage before it loads.

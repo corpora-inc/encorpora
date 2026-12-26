@@ -7,8 +7,8 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
-import { broken, FAULTS, OVER_INSET, SOUND } from "../fixtures/faults.ts";
+import { type BrowserContext, chromium } from "playwright";
+import { broken, FAULTS, ODD_SIZE, OVER_INSET, SOUND } from "../fixtures/faults.ts";
 import { gather, render } from "./report.ts";
 import { RULES, SIZES } from "./rules.ts";
 import { check, type Report } from "./run.ts";
@@ -22,7 +22,7 @@ before(async () => {
   const page = await readFile(FINE, "utf8");
   server = createServer((request, response) => {
     const name = (request.url ?? "/").replace(/^\/+/, "").split("?")[0] ?? "";
-    const fault = [...FAULTS, OVER_INSET, ...SOUND].find((f) => f.name === name);
+    const fault = [...FAULTS, ODD_SIZE, OVER_INSET, ...SOUND].find((f) => f.name === name);
     if (name !== "fine" && !fault) {
       response.writeHead(404).end("no such page");
       return;
@@ -89,6 +89,21 @@ test("each fault fails its own rules and no others, and each sound page fails no
   }
   assert.equal(wrong.join("\n"), "");
   assert.match(render(report), /^ui-check: FAIL\./m);
+});
+
+test("a text of a size that is none of the product's is found where the product lists them, and nowhere else; the steps grow with the reader's letters", { timeout: 120_000 }, async () => {
+  const sizes = async (types?: number[], letters = "") => {
+    const product: Product = { product: "fixture", screens: [screen("fine"), screen(ODD_SIZE.name)], ...(types ? { types } : {}) };
+    const prepare = async (context: BrowserContext) => {
+      // Everything on the page follows the root, as on a page that sets its text in rem.
+      if (letters) await context.addInitScript((size) => addEventListener("DOMContentLoaded", () => document.head.insertAdjacentHTML("beforeend", `<style>:root { font-size: ${size} } html, body { font-size: 1.0625rem } h1, h2 { font-size: 1.25rem !important } textarea, input { font-size: 1.0625rem !important }</style>`)), letters);
+    };
+    const report = await check(product, { url, dir: ".", only: ["type-scale"], sizes: ["390x844"], prepare });
+    return [...new Set(report.findings.map((f) => `${f.screen}: ${f.fault}`))];
+  };
+  assert.deepEqual(await sizes(), []);
+  assert.deepEqual(await sizes([12, 17, 20]), ["odd-size: its text is 15 px, none of the steps 12, 17, 20"]);
+  assert.deepEqual(await sizes([12, 17, 20], "120%"), ["odd-size: its text is 15 px, none of the steps 12, 17, 20"], "20.4 and 24 px are the steps 17 and 20 in larger letters");
 });
 
 test("a bar held above the home indicator is found where there is one, by its height, and nowhere else", { timeout: 300_000 }, async () => {
@@ -205,7 +220,7 @@ test("a number of jobs that is no number judges nothing and says so", async () =
 });
 
 test("every rule has a fault that fails it", () => {
-  const failed = new Set(FAULTS.flatMap((fault) => fault.fails));
+  const failed = new Set([...FAULTS, ODD_SIZE].flatMap((fault) => fault.fails));
   // `loads` is the check's own: a screen that never shows, or a step that cannot be done.
   assert.deepEqual(RULES.map((rule) => rule.id).filter((id) => id !== "loads" && !failed.has(id)), []);
 });
