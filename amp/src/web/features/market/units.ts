@@ -29,6 +29,11 @@ export function shownWords(seconds: number, display: Display): string {
   return `${n.toLocaleString("en-US")} ${n === 1 ? unit : `${unit}s`}`;
 }
 
+/** How far the market is: "300 points more open the market", "1 point more
+ * opens the market". */
+export const wordsToOpen = (seconds: number, display: Display): string =>
+  `${shownWords(seconds, display)} more ${shownAmount(seconds, display) === 1 ? "opens" : "open"} the market`;
+
 /** The bank as the market's hub heads it: what it is in the learner's
  * unit, and the time of games it holds, the number their parent or teacher
  * reads. The studio and the arcade head theirs with the unit alone
