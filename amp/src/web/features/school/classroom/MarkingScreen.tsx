@@ -25,7 +25,7 @@ import { dateLabel, sectionNames } from "../../workbooks/model";
 import { useStaffSession } from "../classes/api";
 import { useClassHost, type ClassHost } from "../classes/host";
 import { marksSearchSchema } from "./search";
-import { PageHead } from "../parts";
+import { PageHeader } from "../../../ui/PageHeader";
 import { invalidateStack, marksOptions, saveMarks, say } from "./api";
 import type { MarksSearch } from "./search";
 import { useScreenView, type View } from "../view-store";
@@ -124,9 +124,10 @@ export function MarkingScreen({ host: given }: { host?: ClassHost } = {}) {
         loading={query.isPending}
         tab="workbooks"
       >
-        <PageHead
+        {/* The day is not the open view's name (Workbooks), so it shows. */}
+        <PageHeader
           title={dateLabel(params.date)}
-          detail={
+          subtitle={
             data?.set
               ? "Tap a problem for right or not yet, then save."
               : "Mark the workbooks printed for this day."
