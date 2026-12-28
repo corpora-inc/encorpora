@@ -164,7 +164,8 @@ export function Corpan() {
         </div>
         <p className="fine">Free to start. Corpán Plus lifts the daily limits and opens the full audiobooks.</p>
       </div>
-      <ul className="phone-row" aria-label="Screens from Corpán">
+      {/* On a phone the row scrolls sideways, so the keyboard must be able to reach it. */}
+      <ul className="phone-row" aria-label="Screens from Corpán" tabIndex={0}>
         {screens.map(([file, alt], index) => (
           <li key={file}>
             <img src={`/corpan/${file}.webp`} alt={alt} width="640" height="1300" loading={index < 3 ? undefined : "lazy"} />

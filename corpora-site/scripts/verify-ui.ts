@@ -126,7 +126,7 @@ try {
     await page.keyboard.press("Tab");
     assert.equal(await page.locator(":focus").innerText(), "Skip to content");
     await page.keyboard.press("Enter");
-    await page.locator(".solution summary").focus();
+    await page.locator(".solution summary").first().focus();
     await page.keyboard.press("Enter");
     assert.equal(await page.locator(".solution[open]").count(), 1);
     await page.goto(url);
