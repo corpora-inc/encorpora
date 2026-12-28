@@ -17,9 +17,11 @@ import { useSchoolNavigation } from "../../navigation/school-navigation";
 import { mapOptions, todayOptions } from "./teacher-api";
 import { classUrl, fullDay, LoadFailed } from "./teacher-shared";
 import { nativeRuntime } from "../../../native-runtime";
+import { ViewLink } from "../ViewLink";
 import { CurriculumSlot } from "../curriculum/CurriculumSlot";
 import { ClassInsights } from "./today/ClassInsights";
 import { ClassCockpit, type CockpitWords } from "./today/ClassCockpit";
+import { FIRST_DAY_POLL_MS, FirstDay } from "./today/FirstDay";
 import { FamilyNotice } from "./today/FamilyNotice";
 import { Feed } from "./today/Feed";
 import { PracticeSlot } from "./today/PracticeSlot";
@@ -184,19 +186,25 @@ function ClassToday({
         target={data.weeklyTargetMinutes}
         students={data.students}
         more={
-          <Link
-            to="/school/$org/classes/$class/time"
-            params={place}
+          <ViewLink
+            // This week, the least time first: who is behind.
+            to={`school/${place.org}/classes/${place.class}/time`}
+            view={{ period: "week", sort: "minutes:ascending" }}
             className={todayStyles.inlineLink}
           >
             See each student’s time
-          </Link>
+          </ViewLink>
         }
       />
       {code}
     </>
   );
 }
+
+/** A class with students, none of whom has practiced yet. */
+const notStarted = (data: TodayResponse | undefined) =>
+  !!data?.students.length &&
+  data.students.every((student) => !student.lastActive);
 
 /** Today for one class, about today (docs/design/ia.md): its name and the
  * date, the class code, the feed, the week. A family's own Today is
@@ -212,7 +220,12 @@ export function TodayScreen() {
   // A family-kind class reached at its class address is a tutoring group: a
   // parent's own family class opens at /family, so this is the classroom
   // composition, the whole group, in a classroom's words.
-  const today = useQuery(todayOptions(session, place));
+  const today = useQuery({
+    ...todayOptions(session, place),
+    // The first day becomes Today by itself, at the first answer.
+    refetchInterval: (query) =>
+      notStarted(query.state.data) ? FIRST_DAY_POLL_MS : false,
+  });
   // The class's sign-in standing, for the header's practice slot.
   const presence = useQuery(presenceOptions(session, place));
   const me = useQuery(meOptions(account)).data;
@@ -255,6 +268,12 @@ export function TodayScreen() {
     live ||
     access.closed ||
     !!data?.todos.some((todo) => todo.id === "start-class");
+  // The class's first day: the code is the page (FirstDay), until someone
+  // practices or a session runs. A code not to be shown (practice waiting,
+  // ended or being checked) is the slot's to say.
+  const joinCode = standing(presence)?.class.joinCode;
+  const firstDay =
+    headed && !live && !access.closed && notStarted(data) && !!joinCode;
   // The code waits for a roster, and for practice.
   const code = headed && (
     <PracticeSlot
@@ -275,7 +294,11 @@ export function TodayScreen() {
   );
   // A class's code has its own place (PracticeSlot), loading or failing
   // there without holding the page.
-  const loading = access.pending || org.isPending || today.isPending;
+  const loading =
+    access.pending ||
+    org.isPending ||
+    today.isPending ||
+    (headed && notStarted(data) && presence.isPending);
   return (
     <ClassFrame
       org={place.org}
@@ -309,14 +332,31 @@ export function TodayScreen() {
                 {pilotNote ?? "\u00a0"}
               </p>
             </div>
-            {data.canAsk && !!data.students.length && !nativeRuntime && (
-              <div className={todayStyles.ask}>
-                <ClassInsights today={data} />
-              </div>
+            {firstDay && (
+              <FirstDay
+                key="first-day"
+                place={place}
+                code={joinCode}
+                cards={can.has("signin.manage")}
+                students={data.students.length}
+                more={
+                  can.has("settings.read") && (
+                    <CurriculumSlot kind="class" id={place.class} />
+                  )
+                }
+              />
             )}
-            {codeLeads && code}
+            {!firstDay &&
+              data.canAsk &&
+              !!data.students.length &&
+              !nativeRuntime && (
+                <div className={todayStyles.ask}>
+                  <ClassInsights today={data} />
+                </div>
+              )}
+            {!firstDay && codeLeads && code}
             {signedIn && holder && <FamilyNotice me={signedIn} />}
-            {cockpit && (
+            {cockpit && !firstDay && (
               <ClassCockpit
                 key="cockpit"
                 place={place}
@@ -331,24 +371,29 @@ export function TodayScreen() {
                 showGradeNumbers
               />
             )}
-            <div className={todayStyles.lower}>
-              <ClassToday
-                data={data}
-                place={place}
-                headed={headed}
-                cockpit={cockpit && canStart}
-                math={
-                  can.has("settings.read") && (
-                    <CurriculumSlot kind="class" id={place.class} />
-                  )
-                }
-                code={!codeLeads && code}
-              />
-            </div>
+            {!firstDay && (
+              <div className={todayStyles.lower}>
+                <ClassToday
+                  data={data}
+                  place={place}
+                  headed={headed}
+                  cockpit={cockpit && canStart}
+                  math={
+                    can.has("settings.read") && (
+                      <CurriculumSlot kind="class" id={place.class} />
+                    )
+                  }
+                  code={!codeLeads && code}
+                />
+              </div>
+            )}
           </div>
           {/* Its teacher, in a pilot, is asked to bring AMP to the school
-              (features/ask); never in a demo. */}
+              (features/ask) once its students have practiced; never while
+              they are at work, and never in a demo. */}
           {access.teaches &&
+            !live &&
+            !notStarted(data) &&
             ["active", "ending", "ended"].includes(access.view.kind) && (
               <SchoolAsk demo={!!org.data?.demo} />
             )}
