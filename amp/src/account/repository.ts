@@ -12,6 +12,10 @@ import type { FamilyRepository } from "../family/repository.js";
 import { activeToday, isSchoolAccount } from "../schools/principal.js";
 import { familyClassOf } from "../family/family-class.js";
 import { pendingApprovalOf } from "../family/approvals.js";
+import {
+  rewardsAvailableForOwn,
+  type RewardsAvailability,
+} from "../rewards/availability.js";
 import { absorbLiveTrial } from "../server/absorb-trial.js";
 import { secondParentFamilies } from "../family/second-parent.js";
 import { listProfiles } from "./practice-profiles.js";
@@ -54,6 +58,8 @@ export async function accountSummary(
   accountId: string,
   /** The configured Stripe namespace; without billing no purchase is offered. */
   billingNamespace: string | null = null,
+  /** Where rewards are offered (`AMP_REWARDS`). Absent: nowhere. */
+  rewards?: RewardsAvailability,
 ): Promise<SignedInMe> {
   // A student session is answered before this runs. A school account is not
   // a family, so its trial, if it has one, stays where it is.
@@ -212,6 +218,9 @@ export async function accountSummary(
           active: adult.canPractice === true,
         }
       : null,
+    ...(adult && rewardsAvailableForOwn(rewards, adult.id)
+      ? { rewards: true as const }
+      : {}),
   };
   const staffOf = staffRows.rows.map(({ setupPending, demo, ...place }) => ({
     ...place,

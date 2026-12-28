@@ -3,8 +3,9 @@
  * the market and avatars are being built, a class's adults see no rewards
  * controls, and no write reaches its settings, unless the deployment lists
  * it here. Unset or `off`: nowhere. `all`: every class and family. Anything
- * else: a comma-separated list of ids, each a class or an org (a school, a
- * district or a family's org) whose classes it opens.
+ * else: a comma-separated list of ids, each a class, an org (a school, a
+ * district or a family's org) whose classes it opens, or the own learner of
+ * an account learning for itself.
  */
 export type RewardsAvailability = "all" | ReadonlySet<string>;
 
@@ -26,7 +27,7 @@ export function rewardsAvailability(
   );
   if (malformed)
     throw new Error(
-      `AMP_REWARDS is "all", "off" or a comma-separated list of class or org ids; "${malformed}" is none of these`,
+      `AMP_REWARDS is "all", "off" or a comma-separated list of class, org or own learner ids; "${malformed}" is none of these`,
     );
   return new Set(ids);
 }
@@ -42,4 +43,14 @@ export function rewardsAvailableFor(
   return [target.classId, target.orgId, ...target.path].some((id) =>
     availability.has(id.toLowerCase()),
   );
+}
+
+/** Whether an account learning for itself may see and change its own rewards:
+ * its own learner is listed. */
+export function rewardsAvailableForOwn(
+  availability: RewardsAvailability | undefined,
+  learnerId: string,
+): boolean {
+  if (!availability) return false;
+  return availability === "all" || availability.has(learnerId.toLowerCase());
 }

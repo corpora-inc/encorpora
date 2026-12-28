@@ -539,6 +539,8 @@ test("no number in the reward economy outside the registry", () => {
     "src/rewards/routes.ts",
     "src/rewards/games.ts",
     "src/rewards/class-routes.ts",
+    "src/rewards/own.ts",
+    "src/rewards/own-routes.ts",
     "src/rewards/availability.ts",
     "src/rewards/game-context.ts",
     "src/rewards/game-problems.ts",

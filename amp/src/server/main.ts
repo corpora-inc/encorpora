@@ -293,6 +293,7 @@ const families = await registerFamilyRoutes(app, {
   authenticate,
   development,
   renderer: workbookRenderer,
+  ...(rewards ? { rewards } : {}),
   billingNamespace: billingConfig ? stripeNamespace(billingConfig) : null,
   approvals: {
     secret: linkSecret,

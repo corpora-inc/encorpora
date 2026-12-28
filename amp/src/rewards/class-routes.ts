@@ -35,9 +35,10 @@ import {
   applyRewardSettings,
   DEFAULT_REWARD_SETTINGS,
   REWARDS_LEFT_OFF_KEY,
-  settingsFromRow,
+  REWARDS_START,
+  settingsInForce,
   type RewardSettings,
-  type SettingsRow,
+  type StoredSettings,
 } from "./settings.js";
 
 const CLASS = "/api/v1/school/classes/:class/rewards";
@@ -87,17 +88,28 @@ async function rewardRoster(
   return rows.map((row) => ({ ...row, leftOff: left.has(row.id) }));
 }
 
+/** The class's controls in force: as its adults set them, else as it starts,
+ * which for a family is the product's choice (`RewardsStart`) and for a
+ * school's class is off. */
 async function classSettings(
   db: Pick<Pool, "query">,
+  services: SchoolServices,
   classId: string,
 ): Promise<RewardSettings> {
   const row = (
     await db.query(
-      "SELECT enabled,market_opens,market_days,practice_answers,dials FROM amp_reward_class_settings WHERE class_id=$1",
+      `SELECT s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,f.class_id IS NOT NULL AS family
+       FROM amp_classes c LEFT JOIN amp_families f ON f.org_id=c.org_id AND f.class_id=c.id
+       LEFT JOIN amp_reward_class_settings s ON s.class_id=c.id WHERE c.id=$1`,
       [classId],
     )
-  ).rows[0] as SettingsRow | undefined;
-  return row ? settingsFromRow(row) : { ...DEFAULT_REWARD_SETTINGS };
+  ).rows[0] as (StoredSettings & { family: boolean }) | undefined;
+  const { family } = services.rewardsStart ?? REWARDS_START;
+  return (
+    settingsInForce(row, !!row?.family && family) ?? {
+      ...DEFAULT_REWARD_SETTINGS,
+    }
+  );
 }
 
 /** What the class's adults chose about games. */
@@ -124,17 +136,45 @@ async function gameChoices(db: Db, classId: string): Promise<GameChoice[]> {
 }
 
 /** A game on the arcade's shelf, or a 404. */
-function shelfGame(params: unknown) {
+export function shelfGame(params: unknown) {
   const { game } = z.object({ game: z.string() }).parse(params);
   const shelved = meteredGame(game)?.shelved;
   if (!shelved) throw new SchoolError(404, "not_found");
   return { id: game, ...shelved };
 }
 
-/** What each dial is while the class's adults haven't chosen: the class's
- * policy's value (its latest assignment), else the default. */
-async function dialDefaults(db: Db, classId: string) {
-  const policy = await learnerPolicy(db, "", [classId]);
+/** Every game on the shelf, as its chooser sees it, with what `scope` (a
+ * class, or an own learner: own.ts) chose about each. */
+export const shelfFor = (
+  choices: readonly GameChoice[],
+  scope: string,
+): RewardGames => ({
+  games: meteredGames().flatMap(({ id, shelved }) =>
+    shelved
+      ? [
+          {
+            id,
+            title: shelved.manifest.title,
+            line: shelved.manifest.pitch.adult,
+            image: `${GAME_FILES}/${id}/${shelved.hash}/${shelved.manifest.media.image}`,
+            on: gameOnInClass(choices, scope, id),
+            leftOff: choices.flatMap((choice) =>
+              choice.gameId === id && choice.personId ? [choice.personId] : [],
+            ),
+          },
+        ]
+      : [],
+  ),
+});
+
+/** What each dial is while no one has chosen it: the policy's value (the
+ * learner's latest assignment, else the classes'), else the default. */
+export async function dialDefaults(
+  db: Pick<Pool, "query">,
+  learnerId: string,
+  classIds: readonly string[],
+) {
+  const policy = await learnerPolicy(db, learnerId, classIds);
   const values = resolveRewardValues({ policy: policy.values, dials: [] });
   return Object.fromEntries(dialIds.map((id) => [id, values[id]]));
 }
@@ -167,8 +207,8 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
       return {
         available: true,
         canEdit: can(actor, "settings.write", target),
-        settings: await classSettings(pool, klass.classId),
-        dialDefaults: await dialDefaults(pool, klass.classId),
+        settings: await classSettings(pool, services, klass.classId),
+        dialDefaults: await dialDefaults(pool, "", [klass.classId]),
         students: roster.map(({ id, name, leftOff }) => ({
           id,
           name,
@@ -191,7 +231,7 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
           target.classId,
         ]);
         const next = applyRewardSettings(
-          await classSettings(client, target.classId),
+          await classSettings(client, services, target.classId),
           request.body,
         );
         await client.query(
@@ -272,27 +312,7 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
     target: classParam,
     handler: async ({ target, pool, services }): Promise<RewardGames> => {
       const { classId } = requireAvailable(services, target);
-      const choices = await gameChoices(pool, classId);
-      return {
-        games: meteredGames().flatMap(({ id, shelved }) =>
-          shelved
-            ? [
-                {
-                  id,
-                  title: shelved.manifest.title,
-                  line: shelved.manifest.pitch.adult,
-                  image: `${GAME_FILES}/${id}/${shelved.hash}/${shelved.manifest.media.image}`,
-                  on: gameOnInClass(choices, classId, id),
-                  leftOff: choices.flatMap((choice) =>
-                    choice.gameId === id && choice.personId
-                      ? [choice.personId]
-                      : [],
-                  ),
-                },
-              ]
-            : [],
-        ),
-      };
+      return shelfFor(await gameChoices(pool, classId), classId);
     },
   });
   /** One game's files, for an adult to try it: the page plays it with no
@@ -418,7 +438,7 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
       const byPerson = new Map(rows.map((row) => [row.person_id, row]));
       return {
         range,
-        settings: await classSettings(pool, target.classId),
+        settings: await classSettings(pool, services, target.classId),
         // The roster's order: by name.
         students: roster.map((member) => {
           const row = byPerson.get(member.id)!;
