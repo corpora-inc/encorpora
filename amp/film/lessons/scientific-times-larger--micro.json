@@ -1,0 +1,1289 @@
+{
+  "id": "scientific-times-larger--micro",
+  "title": "How many times as large",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -8,
+          -68,
+          117.4,
+          64
+        ],
+        "points": {
+          "S": [
+            54.7,
+            0
+          ],
+          "SN": [
+            54.7,
+            32
+          ],
+          "DL": [
+            0,
+            -58
+          ],
+          "DR": [
+            109.4,
+            -58
+          ],
+          "CN": [
+            50,
+            -1
+          ],
+          "MN": [
+            96,
+            -8
+          ],
+          "EL": [
+            0.5,
+            56
+          ],
+          "E1": [
+            -3,
+            56
+          ],
+          "T0": [
+            0,
+            0
+          ],
+          "T1": [
+            10,
+            0
+          ],
+          "T2": [
+            20,
+            0
+          ],
+          "T3": [
+            30,
+            0
+          ],
+          "T4": [
+            40,
+            0
+          ],
+          "T5": [
+            50,
+            0
+          ],
+          "T6": [
+            60,
+            0
+          ],
+          "T7": [
+            70,
+            0
+          ],
+          "T8": [
+            80,
+            0
+          ],
+          "T9": [
+            90,
+            0
+          ],
+          "T10": [
+            100,
+            0
+          ],
+          "T11": [
+            109,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "sun",
+            "circle": "S",
+            "r": 54.7,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sunName",
+            "label": "\\text{Sun}",
+            "at": "SN",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "sunDim",
+            "dim": [
+              "DL",
+              "DR"
+            ],
+            "side": "s",
+            "tex": "1{,}390{,}000\\text{ km}",
+            "start": true
+          },
+          {
+            "id": "e1",
+            "dot": "E1",
+            "ink": "blue",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "earthLab",
+            "label": "\\text{Earth}",
+            "at": "EL",
+            "dir": "e",
+            "far": 0.2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "g1",
+            "seg": [
+              "T0",
+              "T1"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "ticks": 1,
+            "tickAt": [
+              0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "g2",
+            "seg": [
+              "T1",
+              "T2"
+            ],
+            "ink": "accent",
+            "w": 2,
+            "ticks": 1,
+            "tickAt": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "g3",
+            "seg": [
+              "T2",
+              "T3"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "ticks": 1,
+            "tickAt": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "g4",
+            "seg": [
+              "T3",
+              "T4"
+            ],
+            "ink": "accent",
+            "w": 2,
+            "ticks": 1,
+            "tickAt": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "g5",
+            "seg": [
+              "T4",
+              "T5"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "ticks": 1,
+            "tickAt": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "g6",
+            "seg": [
+              "T5",
+              "T6"
+            ],
+            "ink": "accent",
+            "w": 2,
+            "ticks": 1,
+            "tickAt": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "g7",
+            "seg": [
+              "T6",
+              "T7"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "ticks": 1,
+            "tickAt": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "g8",
+            "seg": [
+              "T7",
+              "T8"
+            ],
+            "ink": "accent",
+            "w": 2,
+            "ticks": 1,
+            "tickAt": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "g9",
+            "seg": [
+              "T8",
+              "T9"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "ticks": 1,
+            "tickAt": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "g10",
+            "seg": [
+              "T9",
+              "T10"
+            ],
+            "ink": "accent",
+            "w": 2,
+            "ticks": 1,
+            "tickAt": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "more",
+            "seg": [
+              "T10",
+              "T11"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "ticks": 1,
+            "tickAt": [
+              0.1111,
+              0.2222,
+              0.3333,
+              0.4444,
+              0.5556,
+              0.6667,
+              0.7778,
+              0.8889,
+              1
+            ]
+          },
+          {
+            "id": "count",
+            "label": "\\approx 100\\text{ Earths}",
+            "at": "CN",
+            "dir": "s",
+            "far": 1.5,
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "exact",
+            "label": "+\\,9",
+            "at": "MN",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "How many Earths fit in a row across the Sun?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "header",
+              "text": "About how many Earths fit across the Sun?",
+              "label": "How many times as large"
+            },
+            {
+              "do": "text",
+              "text": "Earth: about 12,700 km across",
+              "at": "Earths"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "earthLab"
+              ],
+              "at": "Earths",
+              "until": "across"
+            },
+            {
+              "do": "text",
+              "text": "Sun: about 1,390,000 km across",
+              "at": "Sun"
+            },
+            {
+              "do": "highlight",
+              "target": "sunDim",
+              "at": "Sun"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Earth is about twelve thousand seven hundred kilometers. Round to one digit: ten thousand, four tens multiplied: one times ten to the fourth.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "earthLab"
+              ],
+              "at": "Earth",
+              "until": "Round"
+            },
+            {
+              "do": "write",
+              "tex": "12{,}700 \\approx 10{,}000",
+              "fresh": true,
+              "at": "Round"
+            },
+            {
+              "do": "write",
+              "tex": "10{,}000 = 1 \\times 10^{4}",
+              "at": "fourth"
+            }
+          ],
+          "pause": 2.14
+        },
+        {
+          "speaker": "teacher",
+          "say": "That small raised four is the exponent; ten to the fourth is a power of ten.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Earth} \\approx 1 \\times 10^{4}\\text{ km}",
+              "fresh": true
+            },
+            {
+              "do": "term",
+              "word": "exponent",
+              "meaning": "The small raised number: $10^{4} = 10 \\times 10 \\times 10 \\times 10$.",
+              "at": "exponent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The Sun is about one point three nine million kilometers. Round to one digit: one million, six zeros, one times ten to the sixth.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sunDim",
+              "at": "Sun",
+              "until": "Round"
+            },
+            {
+              "do": "highlight",
+              "target": "sunName",
+              "at": "million",
+              "until": "Round"
+            },
+            {
+              "do": "clear",
+              "at": "Round"
+            },
+            {
+              "do": "write",
+              "tex": "1{,}390{,}000 \\approx 1{,}000{,}000",
+              "fresh": true,
+              "at": "Round"
+            },
+            {
+              "do": "write",
+              "tex": "1{,}000{,}000 = 1 \\times 10^{6}",
+              "at": "sixth"
+            }
+          ],
+          "pause": 2.51
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each is one digit times a power of ten: scientific notation.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Earth} \\approx 1 \\times 10^{4}\\text{ km}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Sun} \\approx 1 \\times 10^{6}\\text{ km}",
+              "fresh": true,
+              "at": "power"
+            },
+            {
+              "do": "text",
+              "text": "Scientific notation",
+              "at": "scientific"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many Earths fit asks how many ten thousands make one million. That is a division: Sun over Earth.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{1 \\times 10^{6}}{1 \\times 10^{4}}",
+              "note": "\\text{Sun} \\div \\text{Earth}",
+              "fresh": true,
+              "at": "division",
+              "id": "sfrac"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "earthLab"
+              ],
+              "at": "thousands",
+              "until": "million"
+            },
+            {
+              "do": "highlight",
+              "target": "sunDim",
+              "at": "million",
+              "until": "division"
+            }
+          ],
+          "pause": 0.57
+        },
+        {
+          "speaker": "teacher",
+          "say": "Split it: digits over digits, times tens over tens. One over one is one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{1 \\times 10^{6}}{1 \\times 10^{4}} = \\frac{1}{1} \\times \\frac{10^{6}}{10^{4}}",
+              "fresh": true,
+              "at": "Split"
+            },
+            {
+              "do": "write",
+              "tex": "1 \\div 1 = 1",
+              "fresh": true,
+              "at": "is"
+            }
+          ],
+          "pause": 1.72
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the tens: six tens multiplied on top, four below. Four pairs cancel, and two tens are left.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{\\cancel{10}\\,{\\cdot}\\,\\cancel{10}\\,{\\cdot}\\,\\cancel{10}\\,{\\cdot}\\,\\cancel{10}\\,{\\cdot}\\,10\\,{\\cdot}\\,10}{\\cancel{10}\\,{\\cdot}\\,\\cancel{10}\\,{\\cdot}\\,\\cancel{10}\\,{\\cdot}\\,\\cancel{10}}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "10 \\cdot 10 = 10^{2}",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is why dividing powers of ten subtracts the exponents: six minus four is two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "10^{6-4} = 10^{2}",
+              "fresh": true,
+              "at": "subtracts"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One times ten squared is one hundred. The Sun is about one hundred Earths wide.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{1}{1} \\times \\frac{10^{6}}{10^{4}} = 1 \\times 10^{2}",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "1 \\times 10^{2} = 100",
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay them out, one mark for each Earth, in bands of ten: ten bands, one hundred Earths.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "E1": [
+                  0.5,
+                  0
+                ]
+              },
+              "at": "Lay"
+            },
+            {
+              "do": "hide",
+              "target": "earthLab",
+              "at": "Lay"
+            },
+            {
+              "do": "draw",
+              "target": "g1",
+              "at": "them"
+            },
+            {
+              "do": "draw",
+              "target": "g2",
+              "at": "out"
+            },
+            {
+              "do": "draw",
+              "target": "g3",
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": "g4",
+              "at": "mark"
+            },
+            {
+              "do": "draw",
+              "target": "g5",
+              "at": "each"
+            },
+            {
+              "do": "draw",
+              "target": "g6",
+              "at": "Earth"
+            },
+            {
+              "do": "draw",
+              "target": "g7",
+              "at": "in"
+            },
+            {
+              "do": "draw",
+              "target": "g8",
+              "at": "bands"
+            },
+            {
+              "do": "draw",
+              "target": "g9",
+              "at": "of"
+            },
+            {
+              "do": "draw",
+              "target": "g10",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "count",
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The exact division gives about one hundred nine: just nine more. A one-digit estimate lands that close.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "exact"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{estimate: } 1 \\times 10^{2} = 100",
+              "fresh": true,
+              "at": "exact"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{1{,}390{,}000}{12{,}700} \\approx 109",
+              "fresh": true,
+              "at": "division"
+            },
+            {
+              "do": "show",
+              "target": [
+                "more",
+                "exact"
+              ],
+              "at": "more"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4,
+          -28,
+          44,
+          23
+        ],
+        "points": {
+          "H": [
+            20,
+            0
+          ],
+          "HN": [
+            20,
+            11
+          ],
+          "HL": [
+            0,
+            -21.5
+          ],
+          "HR": [
+            40,
+            -21.5
+          ],
+          "BL": [
+            4,
+            5.5
+          ],
+          "PA": [
+            0.9,
+            0.7
+          ],
+          "PB": [
+            3.6,
+            4.6
+          ],
+          "CN": [
+            20,
+            -0.5
+          ],
+          "B1": [
+            0.5,
+            0
+          ],
+          "R0": [
+            0,
+            0
+          ],
+          "R1": [
+            10,
+            0
+          ],
+          "R2": [
+            20,
+            0
+          ],
+          "R3": [
+            30,
+            0
+          ],
+          "R4": [
+            40,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "hair",
+            "circle": "H",
+            "r": 20,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "hairName",
+            "label": "\\text{a hair, cut across}",
+            "at": "HN",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "hairDim",
+            "dim": [
+              "HL",
+              "HR"
+            ],
+            "side": "s",
+            "tex": "8 \\times 10^{\\boldsymbol{-}5}\\text{ m}"
+          },
+          {
+            "id": "b1",
+            "circle": "B1",
+            "r": 0.5,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 1.5
+          },
+          {
+            "id": "bacPtr",
+            "seg": [
+              "PA",
+              "PB"
+            ],
+            "ink": "accent",
+            "w": 1.5
+          },
+          {
+            "id": "bacLab",
+            "label": "\\text{bacterium: }2 \\times 10^{\\boldsymbol{-}6}\\text{ m}",
+            "at": "BL",
+            "dir": "e",
+            "far": 0,
+            "ink": "accent"
+          },
+          {
+            "id": "r1",
+            "seg": [
+              "R0",
+              "R1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "ticks": 1,
+            "tickAt": [
+              0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "r2",
+            "seg": [
+              "R1",
+              "R2"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "ticks": 1,
+            "tickAt": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "r3",
+            "seg": [
+              "R2",
+              "R3"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "ticks": 1,
+            "tickAt": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "r4",
+            "seg": [
+              "R3",
+              "R4"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "ticks": 1,
+            "tickAt": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1
+            ]
+          },
+          {
+            "id": "count",
+            "label": "40\\text{ bacteria}",
+            "at": "CN",
+            "dir": "s",
+            "far": 1.5,
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A hair is about eight times ten to the negative fifth meters wide. A negative exponent divides by tens: that is eight hundred-thousandths of a meter. A bacterium is about two times ten to the negative sixth. How many fit across the hair?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "About how many bacteria fit across a hair?",
+              "label": "How many times as large"
+            },
+            {
+              "do": "text",
+              "text": "Hair: about $8 \\times 10^{-5}$ m wide"
+            },
+            {
+              "do": "show",
+              "target": "hairDim",
+              "at": "eight"
+            },
+            {
+              "do": "text",
+              "text": "$8 \\times 10^{-5}$ m $= 0.00008$ m",
+              "tone": "muted",
+              "at": "divides"
+            },
+            {
+              "do": "text",
+              "text": "Bacterium: about $2 \\times 10^{-6}$ m",
+              "at": "bacterium"
+            },
+            {
+              "do": "show",
+              "target": "b1",
+              "at": "bacterium"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bacLab",
+                "bacPtr"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "bacLab",
+                "bacPtr"
+              ],
+              "at": "sixth",
+              "until": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide hair by bacterium, and split it the same way.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{8 \\times 10^{-5}}{2 \\times 10^{-6}} = \\frac{8}{2} \\times \\frac{10^{-5}}{10^{-6}}"
+            },
+            {
+              "do": "highlight",
+              "target": "hairDim",
+              "at": "hair",
+              "until": "bacterium"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "bacLab",
+                "bacPtr"
+              ],
+              "at": "bacterium",
+              "until": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The digits: eight divided by two is four.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "8 \\div 2 = 4",
+              "fresh": true,
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The exponents: negative five minus negative six is positive one. That fits: ten to the negative fifth is ten times ten to the negative sixth.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "10^{-5-(-6)} = 10^{1}",
+              "fresh": true,
+              "at": "positive"
+            },
+            {
+              "do": "write",
+              "tex": "10^{-5} = 10 \\times 10^{-6}",
+              "fresh": true,
+              "at": "fits"
+            },
+            {
+              "do": "highlight",
+              "target": "hairDim",
+              "at": "fifth",
+              "until": "times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "bacLab",
+                "bacPtr"
+              ],
+              "at": "sixth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four times ten to the first is forty. About forty bacteria, one mark for each, cross one hair.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{8}{2} \\times \\frac{10^{-5}}{10^{-6}} = 4 \\times 10^{1}",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "4 \\times 10^{1} = 40",
+              "at": "forty"
+            },
+            {
+              "do": "draw",
+              "target": "r1",
+              "at": "About"
+            },
+            {
+              "do": "draw",
+              "target": "r2",
+              "at": "bacteria"
+            },
+            {
+              "do": "draw",
+              "target": "r3",
+              "at": "mark"
+            },
+            {
+              "do": "draw",
+              "target": "r4",
+              "at": "cross"
+            },
+            {
+              "do": "show",
+              "target": "count",
+              "at": "hair"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One ship is about five times ten to the third kilograms. Another is one times ten to the seventh.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "$1 \\times 10^{7}$ kg is how many times $5 \\times 10^{3}$ kg?",
+              "label": "How many times as large"
+            },
+            {
+              "do": "text",
+              "text": "First ship: about $5 \\times 10^{3}$ kg"
+            },
+            {
+              "do": "text",
+              "text": "Second ship: about $1 \\times 10^{7}$ kg",
+              "at": "Another"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many times as large is the second? Divide, second over first.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{1 \\times 10^{7}}{5 \\times 10^{3}} = \\frac{1}{5} \\times \\frac{10^{7}}{10^{3}}",
+              "fresh": true,
+              "at": "Divide",
+              "id": "f3"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The digits: one over five is zero point two. Below one is fine for now. The exponents: seven minus three is four.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "1 \\div 5 = 0.2",
+              "note": "\\text{the digits}",
+              "fresh": true,
+              "at": "zero",
+              "id": "d3"
+            },
+            {
+              "do": "write",
+              "tex": "10^{7-3} = 10^{4}",
+              "note": "\\text{the tens}",
+              "fresh": true,
+              "at": "four",
+              "id": "e3"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero point two times ten to the fourth: move one ten into the digit. Two times ten cubed: two thousand.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "0.2 \\times 10^{4} = 2 \\times 10^{3}",
+              "note": "0.2 \\times 10 = 2",
+              "fresh": true,
+              "at": "move",
+              "id": "r3"
+            },
+            {
+              "do": "answer",
+              "tex": "2 \\times 10^{3} = 2{,}000",
+              "at": "thousand",
+              "id": "a3"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, how many times as large is a division, larger over smaller. Divide the digits, subtract the exponents, multiply, and keep the digit from one to nine.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "overview"
+            },
+            {
+              "do": "recap",
+              "text": "Times as large: divide, larger over smaller.",
+              "marks": [
+                "f3"
+              ],
+              "at": "division"
+            },
+            {
+              "do": "recap",
+              "text": "Divide the digits.",
+              "marks": [
+                "d3"
+              ],
+              "at": "Divide"
+            },
+            {
+              "do": "recap",
+              "text": "Subtract the exponents.",
+              "marks": [
+                "e3"
+              ],
+              "at": "subtract"
+            },
+            {
+              "do": "recap",
+              "text": "Multiply; keep the digit from 1 to 9.",
+              "marks": [
+                "r3",
+                "a3"
+              ],
+              "at": "keep"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

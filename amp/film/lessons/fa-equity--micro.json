@@ -1,0 +1,1281 @@
+{
+  "id": "fa-equity--micro",
+  "title": "How much of the home is yours?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -6,
+          37.5,
+          22.5
+        ],
+        "points": {
+          "A0": [
+            0,
+            0
+          ],
+          "A3": [
+            0,
+            6
+          ],
+          "Vb": [
+            30,
+            0
+          ],
+          "Vt": [
+            30,
+            6
+          ],
+          "Db": [
+            27,
+            0
+          ],
+          "Dt": [
+            27,
+            6
+          ],
+          "P1b": [
+            0,
+            0
+          ],
+          "P1t": [
+            0,
+            6
+          ],
+          "Q0b": [
+            24.6,
+            0
+          ],
+          "Q0t": [
+            24.6,
+            6
+          ],
+          "Q2b": [
+            24.6,
+            0
+          ],
+          "Q2t": [
+            24.6,
+            6
+          ],
+          "Mb": [
+            30,
+            -0.9
+          ],
+          "Mt": [
+            30,
+            6.9
+          ],
+          "m1": {
+            "mid": [
+              "A0",
+              "P1t"
+            ]
+          },
+          "mD": [
+            11.5,
+            3
+          ],
+          "h1": [
+            11,
+            13.3
+          ],
+          "h2": [
+            19,
+            13.3
+          ],
+          "h3": [
+            19,
+            18.3
+          ],
+          "h4": [
+            11,
+            18.3
+          ],
+          "r1": [
+            10,
+            18.3
+          ],
+          "r2": [
+            20,
+            18.3
+          ],
+          "r3": [
+            15,
+            22.3
+          ],
+          "d1": [
+            14.2,
+            13.3
+          ],
+          "d2": [
+            15.8,
+            13.3
+          ],
+          "d3": [
+            15.8,
+            16.4
+          ],
+          "d4": [
+            14.2,
+            16.4
+          ],
+          "w1": [
+            16.7,
+            15.2
+          ],
+          "w2": [
+            18.1,
+            15.2
+          ],
+          "w3": [
+            18.1,
+            16.7
+          ],
+          "w4": [
+            16.7,
+            16.7
+          ],
+          "x1": [
+            11.9,
+            15.2
+          ],
+          "x2": [
+            13.3,
+            15.2
+          ],
+          "x3": [
+            13.3,
+            16.7
+          ],
+          "x4": [
+            11.9,
+            16.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "body",
+            "poly": [
+              "h1",
+              "h2",
+              "h3",
+              "h4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "start": true,
+            "group": "house"
+          },
+          {
+            "id": "roof",
+            "poly": [
+              "r1",
+              "r2",
+              "r3"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "house"
+          },
+          {
+            "id": "door",
+            "poly": [
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "start": true,
+            "group": "house"
+          },
+          {
+            "id": "win",
+            "poly": [
+              "w1",
+              "w2",
+              "w3",
+              "w4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "house"
+          },
+          {
+            "id": "win2",
+            "poly": [
+              "x1",
+              "x2",
+              "x3",
+              "x4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "house"
+          },
+          {
+            "id": "value",
+            "poly": [
+              "A0",
+              "Vb",
+              "Vt",
+              "A3"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "equity",
+            "poly": [
+              "Db",
+              "Vb",
+              "Vt",
+              "Dt"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "loan1",
+            "poly": [
+              "A0",
+              "P1b",
+              "P1t",
+              "A3"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "loans"
+          },
+          {
+            "id": "loan2",
+            "poly": [
+              "Q0b",
+              "Q2b",
+              "Q2t",
+              "Q0t"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "group": "loans"
+          },
+          {
+            "id": "over",
+            "poly": [
+              "Vb",
+              "Db",
+              "Dt",
+              "Vt"
+            ],
+            "fill": "warm-fill",
+            "sheer": true
+          },
+          {
+            "id": "edge",
+            "seg": [
+              "Mb",
+              "Mt"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "val300",
+            "dim": [
+              "A3",
+              "Vt"
+            ],
+            "side": "n",
+            "tex": "\\text{Value today: }\\$300{,}000"
+          },
+          {
+            "id": "val250",
+            "dim": [
+              "A3",
+              "Vt"
+            ],
+            "side": "n",
+            "tex": "\\text{Value today: }\\$250{,}000"
+          },
+          {
+            "id": "overDim",
+            "dim": [
+              "Vb",
+              "Db"
+            ],
+            "side": "s",
+            "far": 2.6,
+            "tex": "-\\$20{,}000\\text{ equity}",
+            "ink": "warm"
+          },
+          {
+            "id": "l1",
+            "label": "\\text{1st mortgage }\\$246{,}000",
+            "at": "m1",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "l2",
+            "dim": [
+              "Q0b",
+              "Q2b"
+            ],
+            "side": "s",
+            "tex": "\\text{2nd loan }\\$24{,}000"
+          },
+          {
+            "id": "debtDim",
+            "dim": [
+              "A0",
+              "Db"
+            ],
+            "side": "s",
+            "tex": "\\$270{,}000\\text{ owed}"
+          },
+          {
+            "id": "eqDim",
+            "dim": [
+              "Db",
+              "Vb"
+            ],
+            "side": "s",
+            "tex": "\\$30{,}000\\text{ equity}",
+            "ink": "gold",
+            "far": 2.6
+          },
+          {
+            "id": "pct90",
+            "label": "90\\%\\text{ of the value}",
+            "at": "mD",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "pct108",
+            "label": "108\\%\\text{ of the value}",
+            "at": "mD",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "How much of a home is really yours? Here is a home with two loans. What is its combined loan-to-value percentage? First, what the words mean.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "problem",
+              "text": "A home appraises for 300,000 dollars. The unpaid first mortgage is 246,000 dollars. A second loan secured by the home has 24,000 dollars unpaid. These are its only debts. What is the combined loan-to-value percentage?"
+            },
+            {
+              "do": "highlight",
+              "target": "house",
+              "at": "Here",
+              "until": "What"
+            },
+            {
+              "do": "draw",
+              "target": "value",
+              "at": "combined"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This home appraises for three hundred thousand dollars. An appraisal is an expert's estimate of what the home is worth today. Picture that value as this bar.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "val300",
+              "at": "three"
+            },
+            {
+              "do": "term",
+              "word": "Appraisal",
+              "meaning": "an expert's estimate of what the home is worth today",
+              "at": "appraises"
+            },
+            {
+              "do": "highlight",
+              "target": "house",
+              "at": "worth",
+              "until": "Picture"
+            },
+            {
+              "do": "highlight",
+              "target": "value",
+              "at": "Picture"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both loans are secured by the home: if the owner stops paying, the lender is paid from the home. The first mortgage has two hundred forty-six thousand dollars unpaid, so it covers that much of the bar.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Secured loan",
+              "meaning": "if the owner stops paying, the lender is paid from the home",
+              "at": "secured"
+            },
+            {
+              "do": "highlight",
+              "target": "house",
+              "at": "home",
+              "nth": 2,
+              "until": "first"
+            },
+            {
+              "do": "show",
+              "target": "loan1",
+              "at": "first"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P1b": [
+                  24.6,
+                  0
+                ],
+                "P1t": [
+                  24.6,
+                  6
+                ]
+              },
+              "at": "first",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "covers"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A second loan has twenty-four thousand dollars unpaid. It starts where the first one stops.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "loan2",
+              "at": "starts"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q2b": [
+                  27,
+                  0
+                ],
+                "Q2t": [
+                  27,
+                  6
+                ]
+              },
+              "at": "starts",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "l2",
+              "at": "stops"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Loan-to-value is the debt as a percent of the home's value today. Combined means every loan counts.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Loan-to-value}=\\frac{\\text{all loans}}{\\text{value today}}",
+              "label": "Loan-to-value, as a percent",
+              "keep": true
+            },
+            {
+              "do": "highlight",
+              "target": "loans",
+              "at": "debt",
+              "until": "percent"
+            },
+            {
+              "do": "highlight",
+              "target": "value",
+              "at": "percent",
+              "until": "Combined"
+            },
+            {
+              "do": "term",
+              "word": "Combined",
+              "meaning": "every loan on the home counts, not just the first",
+              "at": "percent"
+            },
+            {
+              "do": "highlight",
+              "target": "loans",
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together, the loans cover two hundred seventy thousand dollars. Divide by the value, three hundred thousand: that is zero point nine zero, ninety hundredths. So the combined loan-to-value is ninety percent.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "246{,}000+24{,}000=270{,}000",
+              "at": "Together"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l1",
+                "l2"
+              ],
+              "at": "Together"
+            },
+            {
+              "do": "show",
+              "target": "debtDim",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "loans",
+              "at": "cover",
+              "until": "Divide"
+            },
+            {
+              "do": "highlight",
+              "target": "value",
+              "at": "value",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{270{,}000}{300{,}000}=0.90",
+              "fresh": true,
+              "at": "Divide"
+            },
+            {
+              "do": "show",
+              "target": "pct90",
+              "at": "ninety"
+            },
+            {
+              "do": "answer",
+              "tex": "90\\%",
+              "at": "combined"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now read the part of the bar that no loan covers: thirty thousand dollars, the other ten percent. No lender has a claim on it. That part is the owner's equity.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "equity",
+              "at": "read"
+            },
+            {
+              "do": "highlight",
+              "target": "equity",
+              "at": "covers",
+              "until": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "eqDim",
+              "at": "ten",
+              "until": "lender"
+            },
+            {
+              "do": "highlight",
+              "target": "equity",
+              "at": "lender"
+            },
+            {
+              "do": "show",
+              "target": "eqDim",
+              "at": "thirty"
+            },
+            {
+              "do": "clear",
+              "at": "thirty"
+            },
+            {
+              "do": "write",
+              "tex": "300{,}000-270{,}000=30{,}000",
+              "fresh": true,
+              "at": "thirty"
+            },
+            {
+              "do": "term",
+              "word": "Equity",
+              "meaning": "the value no loan covers: the owner's part",
+              "at": "equity"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now suppose prices fall and the home loses fifty thousand dollars. Who loses that money: the lenders, or the owner?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "edge",
+              "at": "fall"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "pct90"
+              ],
+              "at": "fall"
+            },
+            {
+              "do": "clear",
+              "at": "loses"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Prices fall: }{-}\\$50{,}000",
+              "fresh": true,
+              "at": "loses"
+            },
+            {
+              "do": "highlight",
+              "target": "loans",
+              "at": "lenders",
+              "until": "owner"
+            },
+            {
+              "do": "highlight",
+              "target": "equity",
+              "at": "owner"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is now worth two hundred fifty thousand, so the end of the home's value moves left. The loans do not move: the owner still owes two hundred seventy thousand.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "val300",
+                "eqDim"
+              ],
+              "at": "worth"
+            },
+            {
+              "do": "write",
+              "tex": "300{,}000-50{,}000=250{,}000",
+              "fresh": true,
+              "at": "worth"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Vb": [
+                  25,
+                  0
+                ],
+                "Vt": [
+                  25,
+                  6
+                ],
+                "Mb": [
+                  25,
+                  -0.9
+                ],
+                "Mt": [
+                  25,
+                  6.9
+                ]
+              },
+              "at": "end",
+              "dur": 4
+            },
+            {
+              "do": "show",
+              "target": "val250",
+              "at": "left"
+            },
+            {
+              "do": "hide",
+              "target": "equity",
+              "at": "loans"
+            },
+            {
+              "do": "highlight",
+              "target": "loans",
+              "at": "loans",
+              "until": "owner"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Loans: still }\\$270{,}000",
+              "fresh": true,
+              "at": "owes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The uncovered part is gone; the debt now sticks out past the value by twenty thousand. The equity is negative twenty thousand dollars: selling the home would not pay off the loans; the owner would still owe twenty thousand.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "over",
+              "at": "sticks"
+            },
+            {
+              "do": "show",
+              "target": "overDim",
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "250{,}000-270{,}000=-20{,}000",
+              "fresh": true,
+              "at": "equity"
+            },
+            {
+              "do": "highlight",
+              "target": "loans",
+              "at": "selling"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two hundred seventy over two hundred fifty is one point zero eight: one hundred eight percent. The debt is more than the home is worth. Who lost the fifty thousand? The owner: every dollar of the fall came out of the owner's part.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{270{,}000}{250{,}000}=1.08",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "answer",
+              "tex": "108\\%",
+              "at": "percent"
+            },
+            {
+              "do": "show",
+              "target": "pct108",
+              "at": "percent"
+            },
+            {
+              "do": "highlight",
+              "target": "over",
+              "at": "debt",
+              "until": "Who"
+            },
+            {
+              "do": "highlight",
+              "target": "overDim",
+              "at": "Every"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -6,
+          37.5,
+          22.5
+        ],
+        "points": {
+          "A0": [
+            0,
+            0
+          ],
+          "A3": [
+            0,
+            6
+          ],
+          "Vb": [
+            30,
+            0
+          ],
+          "Vt": [
+            30,
+            6
+          ],
+          "Db": [
+            27,
+            0
+          ],
+          "Dt": [
+            27,
+            6
+          ],
+          "Q0b": [
+            24.6,
+            0
+          ],
+          "Q0t": [
+            24.6,
+            6
+          ],
+          "Mb": [
+            30,
+            -0.9
+          ],
+          "Mt": [
+            30,
+            6.9
+          ],
+          "mD": [
+            11.5,
+            3
+          ],
+          "h1": [
+            11,
+            13.3
+          ],
+          "h2": [
+            19,
+            13.3
+          ],
+          "h3": [
+            19,
+            18.3
+          ],
+          "h4": [
+            11,
+            18.3
+          ],
+          "r1": [
+            10,
+            18.3
+          ],
+          "r2": [
+            20,
+            18.3
+          ],
+          "r3": [
+            15,
+            22.3
+          ],
+          "d1": [
+            14.2,
+            13.3
+          ],
+          "d2": [
+            15.8,
+            13.3
+          ],
+          "d3": [
+            15.8,
+            16.4
+          ],
+          "d4": [
+            14.2,
+            16.4
+          ],
+          "w1": [
+            16.7,
+            15.2
+          ],
+          "w2": [
+            18.1,
+            15.2
+          ],
+          "w3": [
+            18.1,
+            16.7
+          ],
+          "w4": [
+            16.7,
+            16.7
+          ],
+          "x1": [
+            11.9,
+            15.2
+          ],
+          "x2": [
+            13.3,
+            15.2
+          ],
+          "x3": [
+            13.3,
+            16.7
+          ],
+          "x4": [
+            11.9,
+            16.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "body",
+            "poly": [
+              "h1",
+              "h2",
+              "h3",
+              "h4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "start": true,
+            "group": "house"
+          },
+          {
+            "id": "roof",
+            "poly": [
+              "r1",
+              "r2",
+              "r3"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "house"
+          },
+          {
+            "id": "door",
+            "poly": [
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "start": true,
+            "group": "house"
+          },
+          {
+            "id": "win",
+            "poly": [
+              "w1",
+              "w2",
+              "w3",
+              "w4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "house"
+          },
+          {
+            "id": "win2",
+            "poly": [
+              "x1",
+              "x2",
+              "x3",
+              "x4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "house"
+          },
+          {
+            "id": "value",
+            "poly": [
+              "A0",
+              "Vb",
+              "Vt",
+              "A3"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "equity",
+            "poly": [
+              "Db",
+              "Vb",
+              "Vt",
+              "Dt"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "loan1",
+            "poly": [
+              "A0",
+              "Q0b",
+              "Q0t",
+              "A3"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "loans",
+            "start": true
+          },
+          {
+            "id": "loan2",
+            "poly": [
+              "Q0b",
+              "Db",
+              "Dt",
+              "Q0t"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "group": "loans",
+            "start": true
+          },
+          {
+            "id": "edge",
+            "seg": [
+              "Mb",
+              "Mt"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "val300",
+            "dim": [
+              "A3",
+              "Vt"
+            ],
+            "side": "n",
+            "tex": "\\text{Value today: }\\$300{,}000",
+            "start": true
+          },
+          {
+            "id": "val360",
+            "dim": [
+              "A3",
+              "Vt"
+            ],
+            "side": "n",
+            "tex": "\\text{Value today: }\\$360{,}000"
+          },
+          {
+            "id": "debtDim",
+            "dim": [
+              "A0",
+              "Db"
+            ],
+            "side": "s",
+            "tex": "\\$270{,}000\\text{ owed}",
+            "start": true
+          },
+          {
+            "id": "eqDim",
+            "dim": [
+              "Db",
+              "Vb"
+            ],
+            "side": "s",
+            "tex": "\\$30{,}000\\text{ equity}",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "eq90",
+            "dim": [
+              "Db",
+              "Vb"
+            ],
+            "side": "s",
+            "tex": "\\$90{,}000\\text{ equity}",
+            "ink": "gold"
+          },
+          {
+            "id": "pct75",
+            "label": "75\\%\\text{ of the value}",
+            "at": "mD",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the other way: the same home rises to three hundred sixty thousand dollars. The debt does not move.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Value today: }\\$360{,}000",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "val300",
+                "eqDim"
+              ],
+              "at": "rises"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Vb": [
+                  36,
+                  0
+                ],
+                "Vt": [
+                  36,
+                  6
+                ],
+                "Mb": [
+                  36,
+                  -0.9
+                ],
+                "Mt": [
+                  36,
+                  6.9
+                ]
+              },
+              "at": "rises",
+              "dur": 3.5
+            },
+            {
+              "do": "show",
+              "target": "val360",
+              "at": "debt"
+            },
+            {
+              "do": "highlight",
+              "target": "loans",
+              "at": "debt"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two hundred seventy over three hundred sixty is seventy-five percent. The uncovered twenty-five percent has grown to ninety thousand dollars of equity.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{270{,}000}{360{,}000}=0.75",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "pct75",
+              "at": "seventy-five"
+            },
+            {
+              "do": "write",
+              "tex": "360{,}000-270{,}000",
+              "fresh": true,
+              "at": "uncovered"
+            },
+            {
+              "do": "write",
+              "tex": "=90{,}000",
+              "at": "ninety"
+            },
+            {
+              "do": "show",
+              "target": "eq90",
+              "at": "ninety"
+            },
+            {
+              "do": "highlight",
+              "target": "equity",
+              "at": "grown"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So cover the home's value today with all of its loans. The covered part is owed to the lenders. The uncovered part is yours. Equity is the value today minus all the loans; when the loans are bigger, it is negative.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "loans",
+              "at": "covered",
+              "until": "uncovered"
+            },
+            {
+              "do": "clear",
+              "at": "covered"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Covered: owed to the lenders}",
+              "fresh": true,
+              "at": "covered"
+            },
+            {
+              "do": "highlight",
+              "target": "equity",
+              "at": "uncovered",
+              "until": "Equity"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Uncovered: yours}",
+              "fresh": true,
+              "at": "uncovered"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Equity}=\\text{value}-\\text{loans}",
+              "at": "Equity"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

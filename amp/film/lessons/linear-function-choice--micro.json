@@ -1,0 +1,1547 @@
+{
+  "id": "linear-function-choice--micro",
+  "title": "Which equation defines a linear function?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -0.6,
+          -1.2,
+          5.4,
+          20.4
+        ],
+        "points": {
+          "A1": [
+            1,
+            4
+          ],
+          "A2": [
+            2,
+            10
+          ],
+          "A3": [
+            3,
+            18
+          ],
+          "B1": [
+            1,
+            12
+          ],
+          "B2": [
+            2,
+            6
+          ],
+          "B3": [
+            3,
+            4
+          ],
+          "C1": [
+            1,
+            1
+          ],
+          "C2": [
+            2,
+            4
+          ],
+          "C3": [
+            3,
+            9
+          ],
+          "G1a": [
+            0.6,
+            1.6
+          ],
+          "G1b": [
+            3.3,
+            17.8
+          ],
+          "M1": [
+            3,
+            16
+          ],
+          "G2a": [
+            0.75,
+            13.5
+          ],
+          "G2b": [
+            3.15,
+            -0.9
+          ],
+          "M2": [
+            3,
+            0
+          ],
+          "G3a": [
+            0.5,
+            -0.5
+          ],
+          "G3b": [
+            3.3,
+            7.9
+          ],
+          "M3": [
+            3,
+            7
+          ],
+          "L1": [
+            3.1,
+            18.6
+          ],
+          "L2": [
+            3.45,
+            3.48
+          ],
+          "L3": [
+            3.45,
+            11.9
+          ],
+          "P6": [
+            2.15,
+            6.2
+          ],
+          "P8": [
+            3.0,
+            12.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 2,
+            "yevery": 4,
+            "size": "m",
+            "xrange": [
+              0,
+              3.6
+            ],
+            "yrange": [
+              0,
+              20
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "g1",
+            "seg": [
+              "G1a",
+              "G1b"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "m1",
+            "seg": [
+              "M1",
+              "A3"
+            ],
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "g2",
+            "seg": [
+              "G2a",
+              "G2b"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "m2",
+            "seg": [
+              "M2",
+              "B3"
+            ],
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "g3",
+            "seg": [
+              "G3a",
+              "G3b"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "m3",
+            "seg": [
+              "M3",
+              "C3"
+            ],
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "f1",
+            "plot": "x*(x+3)",
+            "from": 0,
+            "to": 3.08,
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "f2",
+            "plot": "12/x",
+            "from": 0.63,
+            "to": 3.4,
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "f3",
+            "plot": "x^2",
+            "from": 0,
+            "to": 3.4,
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "a1",
+            "dot": "A1",
+            "ink": "warm"
+          },
+          {
+            "id": "a2",
+            "dot": "A2",
+            "ink": "warm"
+          },
+          {
+            "id": "a3",
+            "dot": "A3",
+            "ink": "warm"
+          },
+          {
+            "id": "b1",
+            "dot": "B1",
+            "ink": "blue"
+          },
+          {
+            "id": "b2",
+            "dot": "B2",
+            "ink": "blue"
+          },
+          {
+            "id": "b3",
+            "dot": "B3",
+            "ink": "blue"
+          },
+          {
+            "id": "c1",
+            "dot": "C1",
+            "ink": "violet"
+          },
+          {
+            "id": "c2",
+            "dot": "C2",
+            "ink": "violet"
+          },
+          {
+            "id": "c3",
+            "dot": "C3",
+            "ink": "violet"
+          },
+          {
+            "id": "va1",
+            "label": "4",
+            "at": "A1",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "va2",
+            "label": "10",
+            "at": "A2",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "va3",
+            "label": "18",
+            "at": "A3",
+            "dir": "w",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "vb1",
+            "label": "12",
+            "at": "B1",
+            "dir": "ne",
+            "ink": "blue",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "vb2",
+            "label": "6",
+            "at": "B2",
+            "dir": "ne",
+            "ink": "blue",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "vb3",
+            "label": "4",
+            "at": "B3",
+            "dir": "ne",
+            "ink": "blue",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "vc1",
+            "label": "1",
+            "at": "C1",
+            "dir": "nw",
+            "ink": "violet",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "vc2",
+            "label": "4",
+            "at": "C2",
+            "dir": "se",
+            "ink": "violet",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "vc3",
+            "label": "9",
+            "at": "C3",
+            "dir": "nw",
+            "ink": "violet",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "p6",
+            "label": "+6",
+            "at": "P6",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "p8",
+            "label": "+8",
+            "at": "P8",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "v16",
+            "label": "16",
+            "at": "M1",
+            "dir": "e",
+            "ink": "gold",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "n1",
+            "label": "y=x(x+3)",
+            "at": "L1",
+            "dir": "e",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "n2",
+            "label": "y=\\frac{12}{x}",
+            "at": "L2",
+            "dir": "e",
+            "ink": "blue",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "n3",
+            "label": "A=s^2",
+            "at": "L3",
+            "dir": "e",
+            "ink": "violet",
+            "size": "m",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A function is a rule: put in a number *x*, and it gives back exactly one number *y*.",
+          "do": [
+            {
+              "do": "header",
+              "text": "its graph is a straight line",
+              "label": "Linear function",
+              "keep": true,
+              "at": "function"
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "ink": "own",
+              "at": "put"
+            },
+            {
+              "do": "text",
+              "text": "input $x$ → one output $y$",
+              "tone": "muted",
+              "at": "gives"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A function is called linear when its graph is a straight line. Here are four rules.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ax",
+              "ink": "accent",
+              "at": "straight"
+            },
+            {
+              "do": "problem",
+              "text": "Which equation defines a linear function?",
+              "choices": [
+                "$y = x(x+3)$",
+                "$y = \\frac{12}{x}$",
+                "$A = s^2$",
+                "$y = \\frac{x}{5} - 2$"
+              ],
+              "at": "Here"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test each one. Put in one, two and three, and plot the points.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ax",
+              "ink": "own",
+              "at": "Put"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, *y* equals *x* times the quantity *x* plus three. It gives four, ten and eighteen.",
+          "do": [
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "First"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a1",
+                "va1"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a2",
+                "va2"
+              ],
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a3",
+                "va3"
+              ],
+              "at": "eighteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay a straight edge through the first two points. At three it reaches sixteen, but the point is at eighteen. The steps grow, six then eight: this graph bends.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "g1",
+              "at": "straight"
+            },
+            {
+              "do": "show",
+              "target": "v16",
+              "at": "sixteen"
+            },
+            {
+              "do": "draw",
+              "target": "m1",
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": "p6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "p8",
+              "at": "then"
+            },
+            {
+              "do": "draw",
+              "target": "f1",
+              "at": "bends"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*y* equals twelve over *x* gives twelve, six and four. The straight edge misses the third point again.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "g1",
+                "m1",
+                "v16",
+                "p6",
+                "p8",
+                "va1",
+                "va2",
+                "va3"
+              ]
+            },
+            {
+              "do": "dim",
+              "target": [
+                "f1",
+                "a1",
+                "a2",
+                "a3",
+                "n1"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "n2"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b1",
+                "vb1"
+              ],
+              "at": "twelve",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "b2",
+                "vb2"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b3",
+                "vb3"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "g2",
+              "at": "straight"
+            },
+            {
+              "do": "draw",
+              "target": "m2",
+              "at": "misses"
+            },
+            {
+              "do": "draw",
+              "target": "f2",
+              "at": "again"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* equals *s* squared, the area of a square with side *s*, gives one, four and nine. It misses too.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "g2",
+                "m2",
+                "vb1",
+                "vb2",
+                "vb3",
+                "f1",
+                "a1",
+                "a2",
+                "a3",
+                "n1"
+              ]
+            },
+            {
+              "do": "dim",
+              "target": [
+                "f2",
+                "b1",
+                "b2",
+                "b3",
+                "n2"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "n3"
+            },
+            {
+              "do": "show",
+              "target": [
+                "c1",
+                "vc1"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "c2",
+                "vc2"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "c3",
+                "vc3"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "draw",
+              "target": "g3",
+              "at": "misses"
+            },
+            {
+              "do": "draw",
+              "target": "m3",
+              "at": "too"
+            },
+            {
+              "do": "draw",
+              "target": "f3",
+              "at": "too"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -0.9,
+          -2.75,
+          6.9,
+          0.75
+        ],
+        "points": {
+          "D1": [
+            1,
+            -1.8
+          ],
+          "D2": [
+            2,
+            -1.6
+          ],
+          "D3": [
+            3,
+            -1.4
+          ],
+          "G4a": [
+            0.3,
+            -1.94
+          ],
+          "G4b": [
+            3.6,
+            -1.28
+          ],
+          "O": [
+            0,
+            -2
+          ],
+          "F": [
+            5,
+            -2
+          ],
+          "U": [
+            5,
+            -1
+          ],
+          "Ea": [
+            6.0,
+            -0.8
+          ],
+          "Eb": [
+            6.4,
+            -0.72
+          ],
+          "Wa": [
+            -0.3,
+            -2.06
+          ],
+          "Wb": [
+            -0.7,
+            -2.14
+          ],
+          "Run": [
+            3.7,
+            -2
+          ],
+          "Rise": [
+            5,
+            -1.5
+          ],
+          "Mt": [
+            3.8,
+            -0.6
+          ],
+          "Lb": [
+            0.15,
+            -2.35
+          ],
+          "Ln": [
+            5.6,
+            -1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 0.5,
+            "yevery": 1,
+            "size": "m",
+            "xrange": [
+              -0.5,
+              6.5
+            ],
+            "yrange": [
+              -2.5,
+              0.5
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "g4",
+            "seg": [
+              "G4a",
+              "G4b"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "line",
+            "plot": "x/5-2",
+            "from": -0.6,
+            "to": 6.3,
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "ea",
+            "vector": [
+              "Ea",
+              "Eb"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "wa",
+            "vector": [
+              "Wa",
+              "Wb"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "d1",
+            "dot": "D1",
+            "ink": "accent"
+          },
+          {
+            "id": "d2",
+            "dot": "D2",
+            "ink": "accent"
+          },
+          {
+            "id": "d3",
+            "dot": "D3",
+            "ink": "accent"
+          },
+          {
+            "id": "vd1",
+            "label": "-1.8",
+            "at": "D1",
+            "dir": "n",
+            "far": 1.4,
+            "ink": "accent",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "vd2",
+            "label": "-1.6",
+            "at": "D2",
+            "dir": "n",
+            "far": 1.4,
+            "ink": "accent",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "vd3",
+            "label": "-1.4",
+            "at": "D3",
+            "dir": "n",
+            "far": 1.4,
+            "ink": "accent",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "n4",
+            "label": "y=\\frac{x}{5}-2",
+            "at": "Ln",
+            "dir": "se",
+            "ink": "accent",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "run",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "rise",
+            "seg": [
+              "F",
+              "U"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "runL",
+            "label": "5\\text{ right}",
+            "at": "Run",
+            "dir": "s",
+            "ink": "gold",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "riseL",
+            "label": "1\\text{ up}",
+            "at": "Rise",
+            "dir": "e",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "bdot",
+            "dot": "O",
+            "ink": "accent",
+            "r": 7
+          },
+          {
+            "id": "bL",
+            "label": "b=-2",
+            "at": "Lb",
+            "dir": "e",
+            "ink": "accent",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "mL",
+            "label": "m=\\tfrac15",
+            "at": "Mt",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, *y* equals *x* over five, minus two. It gives negative one point eight, negative one point six, and negative one point four.",
+          "do": [
+            {
+              "do": "show",
+              "target": "n4",
+              "at": "Last"
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "ink": "own",
+              "at": "gives"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "vd1"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2",
+                "vd2"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d3",
+                "vd3"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This time the straight edge goes through all three points. Each step of one in *x* adds the same two tenths.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "g4",
+              "at": "straight"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "line",
+                "ea",
+                "wa"
+              ],
+              "at": "through"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "ink": "own",
+              "at": "Each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *y* equals *x* over five, minus two, is the linear function. Its rule proves it.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "g4"
+            },
+            {
+              "do": "answer",
+              "tex": "y=\\tfrac{x}{5}-2",
+              "at": "linear"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "ink": "own",
+              "at": "linear"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every linear rule can be written *y* equals *m* *x* plus *b*. Dividing *x* by five is the same as multiplying it by one fifth.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=mx+b",
+              "label": "Linear form"
+            },
+            {
+              "do": "highlight",
+              "target": "n4",
+              "ink": "own",
+              "at": "Dividing"
+            },
+            {
+              "do": "write",
+              "tex": "y=\\tfrac15x+(-2)",
+              "fresh": true,
+              "at": "multiplying"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *m*, the slope, is one fifth. Each step of one in *x* raises *y* by one fifth: five steps right, one step up.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "m=\\tfrac15",
+              "note": "\\text{slope}",
+              "at": "So"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "vd1",
+                "vd2",
+                "vd3"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": "run",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "runL",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "rise",
+              "at": "one",
+              "nth": 4
+            },
+            {
+              "do": "show",
+              "target": [
+                "riseL",
+                "mL"
+              ],
+              "at": "up"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And *b*, the *y*-intercept, is negative two: where the line crosses the *y* axis, at *x* equals zero. To remember them: *b* is where you begin, and *m* is how you move.",
+          "pause": 1.71,
+          "do": [
+            {
+              "do": "write",
+              "tex": "b=-2",
+              "note": "\\text{y-intercept}",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bdot",
+                "bL"
+              ],
+              "at": "crosses"
+            },
+            {
+              "do": "text",
+              "text": "$b$: where you begin",
+              "at": "begin"
+            },
+            {
+              "do": "text",
+              "text": "$m$: how you move",
+              "at": "move"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* times the quantity *x* plus three is *x* squared plus three *x*, and twelve over *x* divides by *x*. Neither is *m* *x* plus *b*: that is why their graphs bent.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x(x+3)=x^2+3x",
+              "fresh": true,
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{12}{x}=12\\div x",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "text",
+              "text": "Neither is $mx+b$: both bend",
+              "at": "Neither"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -1.4,
+          9.8,
+          4.2
+        ],
+        "points": {
+          "T1": [
+            0,
+            1
+          ],
+          "T2": [
+            2.6,
+            2
+          ],
+          "T3": [
+            6.2,
+            3
+          ],
+          "S1": [
+            0.5,
+            1
+          ],
+          "S2": [
+            3.6,
+            2
+          ],
+          "S3": [
+            7.7,
+            3
+          ],
+          "R1": [
+            0.5,
+            0
+          ],
+          "R2": [
+            3.6,
+            0
+          ],
+          "R3": [
+            7.7,
+            0
+          ],
+          "P3": [
+            1.8,
+            0.8
+          ],
+          "P5": [
+            5.4,
+            1.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "q1",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "T1",
+            "fills": [
+              "gold-fill"
+            ]
+          },
+          {
+            "id": "q2",
+            "grid": [
+              2,
+              2
+            ],
+            "at": "T2",
+            "fills": [
+              "none",
+              "none",
+              "gold-fill",
+              "none"
+            ]
+          },
+          {
+            "id": "q3",
+            "grid": [
+              3,
+              3
+            ],
+            "at": "T3",
+            "fills": [
+              "none",
+              "none",
+              "none",
+              "gold-fill",
+              "gold-fill",
+              "none",
+              "gold-fill",
+              "gold-fill",
+              "none"
+            ]
+          },
+          {
+            "id": "s1",
+            "label": "s=1",
+            "at": "S1",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "s2",
+            "label": "s=2",
+            "at": "S2",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "s3",
+            "label": "s=3",
+            "at": "S3",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "r1",
+            "label": "A=1",
+            "at": "R1",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "r2",
+            "label": "A=4",
+            "at": "R2",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "r3",
+            "label": "A=9",
+            "at": "R3",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "p3",
+            "label": "+3",
+            "at": "P3",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "p5",
+            "label": "+5",
+            "at": "P5",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now see why the area of a square, *A* equals *s* squared, bends. Its input is the side, *s*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Why is $A = s^2$ not a linear function?",
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q1",
+                "s1"
+              ],
+              "at": "square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A side of one makes one square.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s1",
+              "ink": "own",
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": "r1",
+              "at": "makes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Grow the side to two. The area is four: three new squares.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "q2",
+                "s2"
+              ],
+              "at": "Grow"
+            },
+            {
+              "do": "show",
+              "target": "r2",
+              "at": "four"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "q2.1",
+                "q2.2",
+                "q2.4"
+              ],
+              "fill": "warm-fill",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "p3",
+              "at": "new"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Grow the side to three. The area is nine: five new squares.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "q3",
+                "s3"
+              ],
+              "at": "Grow"
+            },
+            {
+              "do": "show",
+              "target": "r3",
+              "at": "nine"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "q3.1",
+                "q3.2",
+                "q3.3",
+                "q3.6",
+                "q3.9"
+              ],
+              "fill": "warm-fill",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "p5",
+              "at": "new"
+            },
+            {
+              "do": "write",
+              "tex": "(1,\\ 1),\\ (2,\\ 4),\\ (3,\\ 9)",
+              "fresh": true,
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Grow it to four. How many new squares?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "p3",
+                "p5"
+              ],
+              "ink": "own",
+              "at": "many"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sixteen, minus the nine already there: seven new.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "16-9=7",
+              "fresh": true,
+              "at": "Sixteen"
+            },
+            {
+              "do": "highlight",
+              "target": "r3",
+              "ink": "own",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each step adds three, then five, then seven: the square's stairs keep getting taller.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "p3",
+              "ink": "own",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "p5",
+              "ink": "own",
+              "at": "five"
+            },
+            {
+              "do": "text",
+              "text": "The steps grow: $+3,\\ +5,\\ +7$",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A line climbs stairs of equal height. These steps are not equal, so the points are not on one line. *A* equals *s* squared is not linear.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "A line: every step the same",
+              "at": "line"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2",
+                "r3"
+              ],
+              "at": "points"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Not on one line: not linear}",
+              "at": "linear"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, to test any rule: equal steps in *x*, of any size, must give equal changes in *y*. Then the rule fits *y* equals *m* *x* plus *b*, and its graph is a straight line.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "equal"
+            },
+            {
+              "do": "text",
+              "text": "Equal steps in $x$ give equal changes in $y$",
+              "at": "equal"
+            },
+            {
+              "do": "write",
+              "tex": "y=mx+b",
+              "fresh": true,
+              "at": "fits"
+            },
+            {
+              "do": "text",
+              "text": "Its graph is a straight line.",
+              "at": "graph"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1306 @@
+{
+  "id": "inverse-expression--micro",
+  "title": "Find f⁻¹(x)",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -3.5,
+          -3.5,
+          10.5,
+          10.5
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "DA": [
+            -3.2,
+            -3.2
+          ],
+          "DB": [
+            10.2,
+            10.2
+          ],
+          "LYX": [
+            9.7,
+            9.7
+          ],
+          "A7": [
+            7,
+            0
+          ],
+          "P7": [
+            7,
+            2
+          ],
+          "B2": [
+            0,
+            2
+          ],
+          "P3": [
+            3,
+            2
+          ],
+          "V": [
+            5,
+            -2
+          ],
+          "X5": [
+            5,
+            0
+          ],
+          "XE": [
+            10.3,
+            0
+          ],
+          "XL": [
+            8.4,
+            0
+          ],
+          "Q3": [
+            2,
+            3
+          ],
+          "Q7": [
+            2,
+            7
+          ],
+          "U": [
+            4.4,
+            7.6
+          ],
+          "L3": [
+            0.95,
+            2.6
+          ],
+          "L7": [
+            3.3,
+            6.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "start": true
+          },
+          {
+            "id": "yx1",
+            "vector": [
+              "O",
+              "DB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "yx"
+          },
+          {
+            "id": "yx2",
+            "vector": [
+              "O",
+              "DA"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "yx"
+          },
+          {
+            "id": "lyx",
+            "label": "y=x",
+            "at": "LYX",
+            "dir": "nw",
+            "ink": "muted",
+            "group": "yx"
+          },
+          {
+            "id": "fL",
+            "plot": "(x-5)^2-2",
+            "from": 1.6,
+            "to": 5,
+            "ink": "accent"
+          },
+          {
+            "id": "fR",
+            "plot": "(x-5)^2-2",
+            "from": 5,
+            "to": 8.4,
+            "ink": "accent"
+          },
+          {
+            "id": "up7",
+            "vector": [
+              "A7",
+              "P7"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "ac2",
+            "vector": [
+              "P7",
+              "B2"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "bk1",
+            "vector": [
+              "B2",
+              "P7"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "bk2",
+            "vector": [
+              "P7",
+              "A7"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "dom",
+            "vector": [
+              "X5",
+              "XE"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "d5",
+            "dot": "X5",
+            "ink": "gold"
+          },
+          {
+            "id": "ldom",
+            "label": "x\\ge 5",
+            "at": "XL",
+            "dir": "s",
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "hl",
+            "seg": [
+              "B2",
+              "P7"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "dV",
+            "dot": "V",
+            "ink": "accent"
+          },
+          {
+            "id": "lV",
+            "label": "(5,\\,-2)",
+            "at": "V",
+            "dir": "s",
+            "ink": "accent"
+          },
+          {
+            "id": "d3",
+            "dot": "P3",
+            "ink": "accent"
+          },
+          {
+            "id": "l3",
+            "label": "(3,\\,2)",
+            "at": "P3",
+            "dir": "sw",
+            "ink": "accent"
+          },
+          {
+            "id": "d7",
+            "dot": "P7",
+            "ink": "accent"
+          },
+          {
+            "id": "l7",
+            "label": "(7,\\,2)",
+            "at": "P7",
+            "dir": "se",
+            "ink": "accent"
+          },
+          {
+            "id": "gL",
+            "plot": "(x-5)^2-2",
+            "from": 1.6,
+            "to": 5,
+            "ink": "warm",
+            "group": "g"
+          },
+          {
+            "id": "gR",
+            "plot": "(x-5)^2-2",
+            "from": 5,
+            "to": 8.4,
+            "ink": "warm",
+            "group": "g"
+          },
+          {
+            "id": "ghl",
+            "seg": [
+              "B2",
+              "P7"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "group": "g"
+          },
+          {
+            "id": "g3",
+            "dot": "P3",
+            "ink": "warm",
+            "group": "g"
+          },
+          {
+            "id": "g7",
+            "dot": "P7",
+            "ink": "warm",
+            "group": "g"
+          },
+          {
+            "id": "lq3",
+            "label": "(2,\\,3)",
+            "at": "L3",
+            "dir": "c",
+            "ink": "warm",
+            "size": "s"
+          },
+          {
+            "id": "lq7",
+            "label": "(2,\\,7)",
+            "at": "L7",
+            "dir": "c",
+            "ink": "warm",
+            "size": "s"
+          },
+          {
+            "id": "lup",
+            "label": "y\\ge 5",
+            "at": "U",
+            "dir": "n",
+            "ink": "warm",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "f of *x* equals *x* minus five, squared, minus two, with domain *x* at least five, the inputs we may use. Which expression is f inverse of *x*?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "fR"
+            },
+            {
+              "do": "highlight",
+              "target": "fR",
+              "ink": "own",
+              "at": "inputs",
+              "until": "Which"
+            },
+            {
+              "do": "problem",
+              "text": "$f(x)=(x-5)^2-2$ with domain $x\\ge 5$. Which expression is $f^{-1}(x)$?",
+              "at": "domain",
+              "choices": [
+                "$-\\sqrt{x+2}+5$",
+                "$\\sqrt{x-5}-2$",
+                "$\\sqrt{x-2}-5$",
+                "$\\sqrt{x+2}+5$"
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An inverse runs a function backward. f takes the input seven up to the curve, and across to the output two.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "fR",
+              "ink": "own",
+              "at": "function",
+              "until": "takes"
+            },
+            {
+              "do": "draw",
+              "target": "up7",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d7",
+                "l7"
+              ],
+              "at": "curve"
+            },
+            {
+              "do": "draw",
+              "target": "ac2",
+              "at": "across"
+            },
+            {
+              "do": "clear",
+              "at": "output"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=(x-5)^2-2,\\quad x\\ge 5",
+              "at": "output"
+            },
+            {
+              "do": "write",
+              "tex": "f(7)=2",
+              "at": "output"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "f inverse takes two back to seven. The small minus one is a name, not a power.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "up7",
+                "ac2"
+              ],
+              "at": "inverse"
+            },
+            {
+              "do": "draw",
+              "target": "bk1",
+              "at": "takes"
+            },
+            {
+              "do": "draw",
+              "target": "bk2",
+              "at": "back"
+            },
+            {
+              "do": "write",
+              "tex": "f^{-1}(2)=7",
+              "fresh": true,
+              "at": "back"
+            },
+            {
+              "do": "watch",
+              "text": "$f^{-1}$ is a name, not $\\frac{1}{f}$.",
+              "at": "small"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the graph, the domain is this ray.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "bk1",
+                "bk2"
+              ],
+              "at": "domain"
+            },
+            {
+              "do": "clear",
+              "at": "domain"
+            },
+            {
+              "do": "term",
+              "word": "domain",
+              "meaning": "the inputs we may use. Here, $x\\ge 5$.",
+              "at": "domain"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "d5",
+                "dom"
+              ],
+              "at": "ray"
+            },
+            {
+              "do": "show",
+              "target": "ldom",
+              "at": "ray"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now draw the whole parabola. Its lowest point, the vertex, is five, negative two.",
+          "do": [
+            {
+              "do": "dim",
+              "target": [
+                "dom",
+                "d5",
+                "ldom"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "draw",
+              "target": "fL",
+              "at": "whole"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dV",
+                "lV"
+              ],
+              "at": "vertex"
+            },
+            {
+              "do": "clear",
+              "at": "vertex"
+            },
+            {
+              "do": "text",
+              "text": "Vertex: $(5,\\,-2)$, the lowest point.",
+              "at": "vertex"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At height two there are two inputs, three and seven, each two steps from the middle.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "hl",
+              "at": "height"
+            },
+            {
+              "do": "clear",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d3",
+                "l3"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "(3-5)^2-2=2",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "(7-5)^2-2=2",
+              "fresh": true,
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swapping input and output folds the graph over the line *y* equals *x*: seven, two lands on two, seven.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "yx",
+              "at": "line"
+            },
+            {
+              "do": "hide",
+              "target": "l3",
+              "at": "folds"
+            },
+            {
+              "do": "show",
+              "target": "g",
+              "at": "folds"
+            },
+            {
+              "do": "flip",
+              "target": "g",
+              "over": [
+                "O",
+                "DB"
+              ],
+              "at": "folds",
+              "dur": 3
+            },
+            {
+              "do": "clear",
+              "at": "lands"
+            },
+            {
+              "do": "text",
+              "text": "Swap: $(7,\\,2)$ lands on $(2,\\,7)$.",
+              "at": "lands"
+            },
+            {
+              "do": "show",
+              "target": "lq7",
+              "at": "lands"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stand at input two and look up: the curve is there twice, at three and seven.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "hl",
+              "at": "Stand"
+            },
+            {
+              "do": "highlight",
+              "target": "ghl",
+              "ink": "own",
+              "at": "Stand",
+              "until": "twice"
+            },
+            {
+              "do": "show",
+              "target": "lq3",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Input 2 has two outputs: 3, 7.",
+              "at": "twice"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But a function gives one output for each input.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "function"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{one input}\\to\\text{one output}",
+              "fresh": true,
+              "at": "function"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So bring back the domain.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dom",
+                "d5",
+                "ldom"
+              ],
+              "at": "bring"
+            },
+            {
+              "do": "highlight",
+              "target": "dom",
+              "ink": "own",
+              "at": "domain"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The left arm fades, and so does its folded copy, the lower arm. One output is left: seven.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "dim",
+              "target": [
+                "fL",
+                "d3"
+              ],
+              "at": "left"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "gL",
+                "g3",
+                "lq3"
+              ],
+              "at": "lower"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g7",
+                "gR"
+              ],
+              "ink": "own",
+              "at": "output",
+              "hold": 1
+            },
+            {
+              "do": "write",
+              "tex": "f^{-1}(2)=7",
+              "fresh": true,
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the formula. Write *y* for f of *x*, swap *x* and *y*, then solve for *y*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "g7",
+              "ink": "own",
+              "at": "Now",
+              "until": "swap"
+            },
+            {
+              "do": "clear",
+              "at": "Write"
+            },
+            {
+              "do": "header",
+              "off": true,
+              "at": "Write"
+            },
+            {
+              "do": "write",
+              "tex": "y=(x-5)^2-2",
+              "fresh": true,
+              "at": "Write"
+            },
+            {
+              "do": "write",
+              "tex": "x=(y-5)^2-2",
+              "fresh": true,
+              "at": "swap"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add two to both sides.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x+2=(y-5)^2",
+              "at": "Add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the square root. Three and negative three both square to nine, so there are two roots: one per arm.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "y-5=\\pm\\sqrt{x+2}",
+              "at": "root"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g3",
+                "g7"
+              ],
+              "ink": "own",
+              "at": "negative",
+              "until": "arm"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gL",
+                "gR"
+              ],
+              "ink": "own",
+              "at": "arm"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The inputs of f are the outputs of f inverse, so *y* is at least five. Then *y* minus five is zero or more: the sign is plus.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "gR",
+              "ink": "warm",
+              "at": "outputs",
+              "hold": 1
+            },
+            {
+              "do": "show",
+              "target": "lup",
+              "at": "least"
+            },
+            {
+              "do": "write",
+              "tex": "y-5=+\\sqrt{x+2}",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "f inverse of *x*: the square root of the quantity *x* plus two, then add five.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "f^{-1}(x)=\\sqrt{x+2}+5",
+              "at": "inverse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.5,
+          -6.5,
+          7,
+          7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "DA": [
+            -6.2,
+            -6.2
+          ],
+          "DB": [
+            6.7,
+            6.7
+          ],
+          "LYX": [
+            6.2,
+            6.2
+          ],
+          "V": [
+            -2,
+            -4
+          ],
+          "X2": [
+            -2,
+            0
+          ],
+          "XW": [
+            -6.4,
+            0
+          ],
+          "XL": [
+            -5.3,
+            -3.4
+          ],
+          "LV": [
+            -2.3,
+            -5.1
+          ],
+          "W": [
+            4.5,
+            -4.92
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "start": true
+          },
+          {
+            "id": "yx1",
+            "vector": [
+              "O",
+              "DB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "yx",
+            "start": true
+          },
+          {
+            "id": "yx2",
+            "vector": [
+              "O",
+              "DA"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "yx",
+            "start": true
+          },
+          {
+            "id": "lyx",
+            "label": "y=x",
+            "at": "LYX",
+            "dir": "nw",
+            "ink": "muted",
+            "group": "yx",
+            "start": true
+          },
+          {
+            "id": "hL",
+            "plot": "(x+2)^2-4",
+            "from": -5.2,
+            "to": -2,
+            "ink": "accent"
+          },
+          {
+            "id": "hR",
+            "plot": "(x+2)^2-4",
+            "from": -2,
+            "to": 1.2,
+            "ink": "accent"
+          },
+          {
+            "id": "dV",
+            "dot": "V",
+            "ink": "accent"
+          },
+          {
+            "id": "lV",
+            "label": "(-2,\\,-4)",
+            "at": "LV",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "dom",
+            "vector": [
+              "X2",
+              "XW"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "d2",
+            "dot": "X2",
+            "ink": "gold"
+          },
+          {
+            "id": "ldom",
+            "label": "x\\le -2",
+            "at": "XL",
+            "dir": "c",
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "kL",
+            "plot": "(x+2)^2-4",
+            "from": -5.2,
+            "to": -2,
+            "ink": "warm"
+          },
+          {
+            "id": "llo",
+            "label": "y\\le -2",
+            "at": "W",
+            "dir": "n",
+            "ink": "warm",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now *x* plus two, squared, minus four, for *x* at most negative two. This time the left arm stays.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=(x+2)^2-4,\\;x\\le -2"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hL",
+                "hR"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "d2",
+                "dom"
+              ],
+              "at": "most"
+            },
+            {
+              "do": "show",
+              "target": "ldom",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dV",
+                "lV"
+              ],
+              "at": "This"
+            },
+            {
+              "do": "text",
+              "text": "Keep the left arm: $x\\le -2$.",
+              "at": "left"
+            },
+            {
+              "do": "dim",
+              "target": "hR",
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fold it. Inputs at most negative two become outputs at most negative two: the lower arm. So *y* plus two is zero or less.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "kL",
+              "at": "Fold"
+            },
+            {
+              "do": "flip",
+              "target": "kL",
+              "over": [
+                "O",
+                "DB"
+              ],
+              "at": "Fold",
+              "dur": 3
+            },
+            {
+              "do": "highlight",
+              "target": "kL",
+              "ink": "own",
+              "at": "lower",
+              "hold": 3
+            },
+            {
+              "do": "show",
+              "target": "llo",
+              "at": "outputs"
+            },
+            {
+              "do": "text",
+              "text": "Folded, it is the lower arm: $y\\le -2$.",
+              "at": "lower"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swap *x* and *y*, then add four to both sides.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Swap"
+            },
+            {
+              "do": "write",
+              "tex": "x=(y+2)^2-4",
+              "at": "Swap"
+            },
+            {
+              "do": "write",
+              "tex": "x+4=(y+2)^2",
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the square root, and keep the negative sign.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "y+2=-\\sqrt{x+4}",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "f inverse of *x*: the negative square root of the quantity *x* plus four, then subtract two.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "f^{-1}(x)=-\\sqrt{x+4}-2",
+              "at": "inverse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.5,
+          -3.5,
+          10.5,
+          10.5
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "DA": [
+            -3.2,
+            -3.2
+          ],
+          "DB": [
+            10.2,
+            10.2
+          ],
+          "LYX": [
+            9.7,
+            9.7
+          ],
+          "V": [
+            5,
+            -2
+          ],
+          "VI": [
+            -2,
+            5
+          ],
+          "LF": [
+            7.6,
+            4.76
+          ],
+          "LG": [
+            5.6,
+            7.76
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "start": true
+          },
+          {
+            "id": "yx1",
+            "vector": [
+              "O",
+              "DB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "yx",
+            "start": true
+          },
+          {
+            "id": "yx2",
+            "vector": [
+              "O",
+              "DA"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "yx",
+            "start": true
+          },
+          {
+            "id": "lyx",
+            "label": "y=x",
+            "at": "LYX",
+            "dir": "nw",
+            "ink": "muted",
+            "group": "yx",
+            "start": true
+          },
+          {
+            "id": "fL",
+            "plot": "(x-5)^2-2",
+            "from": 1.6,
+            "to": 5,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "gD",
+            "plot": "5-sqrt(x+2)",
+            "from": -2,
+            "to": 9.56,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "fR",
+            "plot": "(x-5)^2-2",
+            "from": 5,
+            "to": 8.4,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "gU",
+            "plot": "sqrt(x+2)+5",
+            "from": -2,
+            "to": 9.56,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "dV",
+            "dot": "V",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "dVI",
+            "dot": "VI",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "lf",
+            "label": "f",
+            "at": "LF",
+            "dir": "e",
+            "ink": "accent",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lg",
+            "label": "f^{-1}",
+            "at": "LG",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So: swap the input and the output. If the graph turns, cut it at the turn, so the inverse is a function. Keep one side: it picks the sign.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "fL",
+                "gD"
+              ],
+              "at": "So",
+              "dur": 0.1
+            },
+            {
+              "do": "highlight",
+              "target": "yx",
+              "ink": "own",
+              "at": "swap",
+              "until": "If"
+            },
+            {
+              "do": "text",
+              "text": "1. Swap the input and the output.",
+              "at": "swap"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dV",
+                "dVI"
+              ],
+              "ink": "own",
+              "at": "turns",
+              "until": "Keep"
+            },
+            {
+              "do": "text",
+              "text": "2. If the graph turns, cut it at the turn, so the inverse is a function.",
+              "at": "turns"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fR",
+                "gU"
+              ],
+              "ink": "own",
+              "at": "Keep",
+              "hold": "shot"
+            },
+            {
+              "do": "text",
+              "text": "3. Keep one side: it picks the sign.",
+              "at": "Keep"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

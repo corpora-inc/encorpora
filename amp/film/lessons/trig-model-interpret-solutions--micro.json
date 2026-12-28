@@ -1,0 +1,1720 @@
+{
+  "id": "trig-model-interpret-solutions--micro",
+  "title": "When is the water deeper than 6.2 meters?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -1.6,
+          -3.4,
+          21.2,
+          11.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XE": [
+            19.7,
+            0
+          ],
+          "YE": [
+            0,
+            10.5
+          ],
+          "P": {
+            "on": "d",
+            "t": 0
+          },
+          "PA": {
+            "on": "above",
+            "t": 4.4685
+          },
+          "PB": {
+            "on": "below",
+            "t": 9.7815
+          },
+          "PF": {
+            "foot": "P"
+          },
+          "LA": [
+            0,
+            6.2
+          ],
+          "LB": [
+            18,
+            6.2
+          ],
+          "MA": [
+            0,
+            5.5
+          ],
+          "MB": [
+            18,
+            5.5
+          ],
+          "S1": [
+            4.4685,
+            6.2
+          ],
+          "S2": [
+            9.7815,
+            6.2
+          ],
+          "S3": [
+            16.9685,
+            6.2
+          ],
+          "F1": [
+            4.4685,
+            0
+          ],
+          "F2": [
+            9.7815,
+            0
+          ],
+          "F3": [
+            16.9685,
+            0
+          ],
+          "B1": [
+            4.4685,
+            -1.4
+          ],
+          "B2": [
+            9.7815,
+            -1.4
+          ],
+          "B3": [
+            16.9685,
+            -1.4
+          ],
+          "HI": [
+            7.125,
+            8.5
+          ],
+          "LO": [
+            13.375,
+            2.5
+          ],
+          "CK": [
+            15.3,
+            10.4
+          ],
+          "CD": [
+            15.3,
+            9.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 4,
+            "ystep": 1,
+            "yevery": 2,
+            "xrange": [
+              0,
+              19.4
+            ],
+            "yrange": [
+              0,
+              10.2
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axx",
+            "vector": [
+              "O",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "axy",
+            "vector": [
+              "O",
+              "YE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tname",
+            "label": "t\\text{ (hours)}",
+            "at": "XE",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "dname",
+            "label": "\\text{depth (m)}",
+            "at": "YE",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "mid",
+            "seg": [
+              "MA",
+              "MB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "midl",
+            "label": "5.5",
+            "at": "MB",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "lvl",
+            "seg": [
+              "LA",
+              "LB"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "lvll",
+            "label": "6.2",
+            "at": "LB",
+            "dir": "e",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "d",
+            "plot": {
+              "x": "t",
+              "y": "3*sin(4*pi/25*(t-4))+5.5"
+            },
+            "from": 0,
+            "to": 18,
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "above",
+            "plot": {
+              "x": "t",
+              "y": "3*sin(4*pi/25*(t-4))+5.5"
+            },
+            "from": 4.4685,
+            "to": 9.7815,
+            "upto": "PA",
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "below",
+            "plot": {
+              "x": "t",
+              "y": "3*sin(4*pi/25*(t-4))+5.5"
+            },
+            "from": 9.7815,
+            "to": 16.9685,
+            "upto": "PB",
+            "ink": "violet",
+            "w": 9
+          },
+          {
+            "id": "bar",
+            "seg": [
+              "PF",
+              "P"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "pd",
+            "dot": "P",
+            "ink": "ink",
+            "r": 9
+          },
+          {
+            "id": "clock",
+            "label": "t = @x\\text{ h}",
+            "at": "CK",
+            "of": "P",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "depth",
+            "label": "d = @y\\text{ m}",
+            "at": "CD",
+            "of": "P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "f1",
+            "dot": "F1",
+            "ink": "warm",
+            "r": 8
+          },
+          {
+            "id": "f2",
+            "dot": "F2",
+            "ink": "warm",
+            "r": 8
+          },
+          {
+            "id": "f3",
+            "dot": "F3",
+            "ink": "warm",
+            "r": 8
+          },
+          {
+            "id": "s1",
+            "dot": "S1",
+            "ink": "warm",
+            "r": 8
+          },
+          {
+            "id": "s2",
+            "dot": "S2",
+            "ink": "warm",
+            "r": 8
+          },
+          {
+            "id": "s3",
+            "dot": "S3",
+            "ink": "warm",
+            "r": 8
+          },
+          {
+            "id": "s1l",
+            "label": "4.47",
+            "at": "S1",
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "s2l",
+            "label": "9.78",
+            "at": "S2",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "s3l",
+            "label": "16.97",
+            "at": "S3",
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "hil",
+            "label": "8.5",
+            "at": "HI",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "lol",
+            "label": "2.5",
+            "at": "LO",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "dr1",
+            "seg": [
+              "S1",
+              "B1"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true
+          },
+          {
+            "id": "dr2",
+            "seg": [
+              "S2",
+              "B2"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true
+          },
+          {
+            "id": "dr3",
+            "seg": [
+              "S3",
+              "B3"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true
+          },
+          {
+            "id": "upspan",
+            "dim": [
+              "B1",
+              "B2"
+            ],
+            "side": "s",
+            "tex": "5.31\\text{ h}",
+            "ink": "warm"
+          },
+          {
+            "id": "dnspan",
+            "dim": [
+              "B2",
+              "B3"
+            ],
+            "side": "s",
+            "tex": "7.19\\text{ h}",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "When is the water deeper than six point two meters? This curve is one harbor's depth, t hours after midnight. It rises and falls, repeating every twelve point five hours.",
+          "do": [
+            {
+              "do": "header",
+              "tex": "d(t)=3\\sin\\left(\\tfrac{4\\pi}{25}(t-4)\\right)+5.5"
+            },
+            {
+              "do": "problem",
+              "text": "When is the water deeper than $6.2$ meters?"
+            },
+            {
+              "do": "draw",
+              "target": "d",
+              "at": "curve",
+              "dur": 2.5
+            },
+            {
+              "do": "highlight",
+              "target": "dname",
+              "ink": "own",
+              "at": "depth",
+              "until": "midnight"
+            },
+            {
+              "do": "highlight",
+              "target": "tname",
+              "ink": "own",
+              "at": "midnight",
+              "until": "rises"
+            },
+            {
+              "do": "highlight",
+              "target": "d",
+              "ink": "own",
+              "at": "rises"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "That depth is the dashed line. Someone solved d of t equals six point two and got four point four seven, nine point seven eight, and sixteen point nine seven hours.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "lvl",
+                "lvll"
+              ],
+              "at": "dashed"
+            },
+            {
+              "do": "highlight",
+              "target": "lvl",
+              "ink": "own",
+              "at": "solved",
+              "until": "got"
+            },
+            {
+              "do": "write",
+              "tex": "t\\approx 4.47,\\ \\ 9.78,\\ \\ 16.97",
+              "fresh": true,
+              "at": "got"
+            },
+            {
+              "do": "show",
+              "target": "f1",
+              "at": "four",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": "f2",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "f3",
+              "at": "sixteen"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "What does each number mean? Let time run. The blue bar is the depth.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "pd",
+                "bar",
+                "clock",
+                "depth"
+              ],
+              "at": "time"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bar",
+                "depth"
+              ],
+              "ink": "own",
+              "at": "blue"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "t": 3,
+              "at": "time",
+              "dur": 3.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At four point four seven hours, the dot touches the line: exactly six point two meters.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "t": 4.4685,
+              "at": "At",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "s1",
+                "s1l",
+                "above",
+                "below"
+              ],
+              "at": "touches"
+            },
+            {
+              "do": "highlight",
+              "target": "s1",
+              "ink": "own",
+              "at": "exactly"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "A moment later, it is deeper. So a solution is one instant when the curve meets the line, not a length of time.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "t": 5.1,
+              "at": "moment",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "PA",
+              "t": 5.1,
+              "at": "moment",
+              "dur": 1.2
+            },
+            {
+              "do": "term",
+              "word": "solution",
+              "meaning": "one instant when $d(t)=6.2$",
+              "at": "solution"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "lvl"
+              ],
+              "ink": "own",
+              "at": "instant",
+              "until": "not"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The water rises to eight point five at high tide, then meets the line again at nine point seven eight.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "t": 9.7815,
+              "at": "rises",
+              "dur": 5.2
+            },
+            {
+              "do": "glide",
+              "point": "PA",
+              "t": 9.7815,
+              "at": "rises",
+              "dur": 5.2
+            },
+            {
+              "do": "show",
+              "target": "hil",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s2",
+                "s2l"
+              ],
+              "at": "again"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every bit of curve between those two instants is above the line: the water is deeper there.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "t": 4.4685,
+              "at": "Every",
+              "dur": 2.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2"
+              ],
+              "ink": "own",
+              "at": "instants",
+              "until": "above"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "t": 9.7815,
+              "at": "above",
+              "dur": 2.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "above",
+                "bar"
+              ],
+              "ink": "own",
+              "at": "above"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then it sinks to two point five at low tide and comes back to the line at sixteen point nine seven.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "t": 16.9685,
+              "at": "sinks",
+              "dur": 6
+            },
+            {
+              "do": "glide",
+              "point": "PB",
+              "t": 16.9685,
+              "at": "sinks",
+              "dur": 6
+            },
+            {
+              "do": "show",
+              "target": "lol",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s3",
+                "s3l"
+              ],
+              "at": "sixteen"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the water is deeper than six point two meters from four point four seven to nine point seven eight hours, and again every cycle.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "When is the water deeper than $6.2$ meters?"
+            },
+            {
+              "do": "highlight",
+              "target": "above",
+              "ink": "own",
+              "at": "deeper",
+              "hold": 1
+            },
+            {
+              "do": "answer",
+              "tex": "4.47<t<9.78\\ \\text{hours}",
+              "at": "from"
+            },
+            {
+              "do": "text",
+              "text": "and again every $12.5$ hours",
+              "at": "again"
+            }
+          ],
+          "pause": 2.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Above the line lasts nine point seven eight minus four point four seven: five point three one hours. Below lasts seven point one nine.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dr1",
+                "dr2",
+                "dr3"
+              ],
+              "at": "Above"
+            },
+            {
+              "do": "write",
+              "tex": "9.78-4.47=5.31\\text{ h above}",
+              "fresh": true,
+              "at": "lasts",
+              "nth": 1
+            },
+            {
+              "do": "draw",
+              "target": "upspan",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "16.97-9.78=7.19\\text{ h below}",
+              "fresh": true,
+              "at": "Below"
+            },
+            {
+              "do": "draw",
+              "target": "dnspan",
+              "at": "seven",
+              "nth": 3
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Not half and half. The line sits above the wave's middle, five point five, so less of the wave is above it.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "lvl",
+              "ink": "own",
+              "at": "line"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "mid",
+                "midl"
+              ],
+              "at": "middle"
+            },
+            {
+              "do": "text",
+              "text": "$6.2$ is above the middle, $5.5$: less time above.",
+              "at": "less"
+            }
+          ],
+          "pause": 2.13
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -7.4,
+          -4.0,
+          14.8,
+          10.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -7.1,
+            0
+          ],
+          "XR": [
+            13.9,
+            0
+          ],
+          "YT": [
+            0,
+            9.6
+          ],
+          "Q": {
+            "on": "e",
+            "t": 0
+          },
+          "QF": {
+            "foot": "Q"
+          },
+          "LA": [
+            -6.8,
+            5.3
+          ],
+          "LB": [
+            13,
+            5.3
+          ],
+          "N1": [
+            -6.8,
+            0
+          ],
+          "N2": [
+            0,
+            0
+          ],
+          "N3": [
+            0,
+            9.2
+          ],
+          "N4": [
+            -6.8,
+            9.2
+          ],
+          "NL": [
+            -4.4,
+            8.6
+          ],
+          "ML": [
+            -4.2,
+            7.0
+          ],
+          "M1": [
+            -0.6913,
+            5.3
+          ],
+          "M2": [
+            11.3087,
+            5.3
+          ],
+          "C1": [
+            -0.6913,
+            -2.0
+          ],
+          "C2": [
+            11.3087,
+            -2.0
+          ],
+          "CK": [
+            9.0,
+            9.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "night",
+            "poly": [
+              "N1",
+              "N2",
+              "N3",
+              "N4"
+            ],
+            "fill": "blue-fill",
+            "sheer": true
+          },
+          {
+            "id": "nightl",
+            "label": "\\text{last night}",
+            "at": "NL",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 4,
+            "ystep": 1,
+            "yevery": 2,
+            "xrange": [
+              -6.8,
+              13.6
+            ],
+            "yrange": [
+              0,
+              9.2
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "axy",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tname",
+            "label": "t\\text{ (hours)}",
+            "at": "XR",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lvl",
+            "seg": [
+              "LA",
+              "LB"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "lvll",
+            "label": "5.3",
+            "at": "LB",
+            "dir": "ne",
+            "size": "m",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "e",
+            "plot": {
+              "x": "t",
+              "y": "2*cos(pi/6*(t-2.5))+5.5"
+            },
+            "from": -6.8,
+            "to": 13,
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "bar",
+            "seg": [
+              "QF",
+              "Q"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "qd",
+            "dot": "Q",
+            "ink": "ink",
+            "r": 9
+          },
+          {
+            "id": "clock",
+            "label": "t = @x\\text{ h}",
+            "at": "CK",
+            "of": "Q",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "m1",
+            "dot": "M1",
+            "ink": "warm",
+            "r": 8
+          },
+          {
+            "id": "m1l",
+            "label": "-0.69",
+            "at": "ML",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "m2",
+            "dot": "M2",
+            "ink": "warm",
+            "r": 8
+          },
+          {
+            "id": "m2l",
+            "label": "11.31",
+            "at": "M2",
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "cyc",
+            "dim": [
+              "C1",
+              "C2"
+            ],
+            "side": "s",
+            "tex": "12\\text{ h, one full cycle}",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A second harbor repeats every twelve hours. Solving for five point three meters gives about negative zero point six nine. A negative time?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "d(t)=2\\cos\\tfrac{\\pi(t-2.5)}{6}+5.5",
+              "label": "Another harbor, repeating every 12 hours"
+            },
+            {
+              "do": "draw",
+              "target": "e",
+              "at": "harbor",
+              "dur": 2.2
+            },
+            {
+              "do": "text",
+              "text": "Solving $d(t)=5.3$ gives"
+            },
+            {
+              "do": "write",
+              "tex": "t\\approx -0.69",
+              "fresh": true,
+              "at": "Solving"
+            },
+            {
+              "do": "show",
+              "target": [
+                "qd",
+                "bar",
+                "clock"
+              ],
+              "at": "negative"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Follow the curve left, into last night: zero point six nine hours, about forty-one minutes, before midnight.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "Q",
+              "t": -0.6913,
+              "at": "Follow",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "night",
+                "nightl"
+              ],
+              "at": "last"
+            },
+            {
+              "do": "show",
+              "target": [
+                "m1",
+                "m1l"
+              ],
+              "at": "last"
+            },
+            {
+              "do": "write",
+              "tex": "0.69\\times 60\\approx 41\\text{ min}",
+              "fresh": true,
+              "at": "forty-one"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add one cycle, twelve hours, to land after midnight at the same rising point: negative zero point six nine plus twelve is eleven point three one hours.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "Q",
+              "t": 11.3087,
+              "at": "Add",
+              "dur": 5
+            },
+            {
+              "do": "draw",
+              "target": "cyc",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "m2",
+                "m2l"
+              ],
+              "at": "rising"
+            },
+            {
+              "do": "answer",
+              "tex": "-0.69+12=11.31",
+              "at": "plus"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -4,
+          -3,
+          52,
+          33
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XE": [
+            44,
+            0
+          ],
+          "YE": [
+            0,
+            32
+          ],
+          "LA": [
+            0,
+            1
+          ],
+          "LB": [
+            41,
+            1
+          ],
+          "T1": [
+            0,
+            5
+          ],
+          "T2": [
+            40,
+            5
+          ],
+          "R": {
+            "on": "h",
+            "t": 0
+          },
+          "RF": {
+            "foot": "R"
+          },
+          "CK": [
+            31,
+            31
+          ],
+          "LW": [
+            20,
+            3.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 5,
+            "every": 10,
+            "ystep": 5,
+            "yevery": 10,
+            "xrange": [
+              0,
+              43
+            ],
+            "yrange": [
+              0,
+              31
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axx",
+            "vector": [
+              "O",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "axy",
+            "vector": [
+              "O",
+              "YE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tname",
+            "label": "t\\text{ (s)}",
+            "at": "XE",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "hname",
+            "label": "\\text{height (m)}",
+            "at": "YE",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "h",
+            "plot": {
+              "x": "t",
+              "y": "18-13*cos(pi*t/20)"
+            },
+            "from": 0,
+            "to": 40,
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "t1",
+            "dot": "T1",
+            "ink": "accent",
+            "r": 7
+          },
+          {
+            "id": "t2",
+            "dot": "T2",
+            "ink": "accent",
+            "r": 7
+          },
+          {
+            "id": "bar",
+            "seg": [
+              "RF",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "rd",
+            "dot": "R",
+            "ink": "ink",
+            "r": 9
+          },
+          {
+            "id": "hread",
+            "label": "h = @y\\text{ m}",
+            "at": "CK",
+            "of": "R",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lowl",
+            "label": "\\text{lowest: }18-13=5\\text{ m}",
+            "at": "LW",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lvl",
+            "seg": [
+              "LA",
+              "LB"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "lvll",
+            "label": "1\\text{ m}",
+            "at": "LB",
+            "dir": "e",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more: this Ferris wheel. When is the rider one meter above the ground? Solving h of t equals one, the calculator gives an error. Why?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "h(t)=18-13\\cos\\left(\\tfrac{\\pi t}{20}\\right)",
+              "label": "Height in meters, time in seconds"
+            },
+            {
+              "do": "problem",
+              "text": "When is the rider $1$ meter above the ground?"
+            },
+            {
+              "do": "draw",
+              "target": "h",
+              "at": "Ferris",
+              "dur": 2.4
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lvl",
+                "lvll"
+              ],
+              "at": "Solving",
+              "dur": 1.5
+            },
+            {
+              "do": "text",
+              "text": "$h(t)=1$: calculator error",
+              "at": "error"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ride along. Cosine is at most one, so the height is at least eighteen minus thirteen: five meters.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "rd",
+                "bar",
+                "hread"
+              ],
+              "at": "Ride"
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "t": 40,
+              "at": "Ride",
+              "dur": 5.5
+            },
+            {
+              "do": "show",
+              "target": "lowl",
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t1",
+                "t2"
+              ],
+              "at": "five"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "One meter would need a cosine of seventeen thirteenths, more than one. The line runs under the whole curve: the rider is never one meter up.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cos\\left(\\tfrac{\\pi t}{20}\\right)=\\tfrac{17}{13}>1",
+              "fresh": true,
+              "at": "seventeen"
+            },
+            {
+              "do": "highlight",
+              "target": "lvl",
+              "ink": "own",
+              "at": "line",
+              "until": "never"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "lowl"
+              ],
+              "ink": "own",
+              "at": "under",
+              "until": "never"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{never}",
+              "at": "never"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -1.6,
+          -3.4,
+          21.2,
+          11.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XE": [
+            19.7,
+            0
+          ],
+          "YE": [
+            0,
+            10.5
+          ],
+          "LA": [
+            0,
+            6.2
+          ],
+          "LB": [
+            18,
+            6.2
+          ],
+          "S1": [
+            4.4685,
+            6.2
+          ],
+          "S2": [
+            9.7815,
+            6.2
+          ],
+          "S3": [
+            16.9685,
+            6.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 4,
+            "ystep": 1,
+            "yevery": 2,
+            "xrange": [
+              0,
+              19.4
+            ],
+            "yrange": [
+              0,
+              10.2
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axx",
+            "vector": [
+              "O",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "axy",
+            "vector": [
+              "O",
+              "YE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tname",
+            "label": "t\\text{ (hours)}",
+            "at": "XE",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "dname",
+            "label": "\\text{depth (m)}",
+            "at": "YE",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lvl",
+            "seg": [
+              "LA",
+              "LB"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "lvll",
+            "label": "6.2",
+            "at": "LB",
+            "dir": "e",
+            "size": "m",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "d",
+            "plot": {
+              "x": "t",
+              "y": "3*sin(4*pi/25*(t-4))+5.5"
+            },
+            "from": 0,
+            "to": 18,
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "above",
+            "plot": {
+              "x": "t",
+              "y": "3*sin(4*pi/25*(t-4))+5.5"
+            },
+            "from": 4.4685,
+            "to": 9.7815,
+            "ink": "warm",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "below",
+            "plot": {
+              "x": "t",
+              "y": "3*sin(4*pi/25*(t-4))+5.5"
+            },
+            "from": 9.7815,
+            "to": 16.9685,
+            "ink": "violet",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "s1",
+            "dot": "S1",
+            "ink": "warm",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "s2",
+            "dot": "S2",
+            "ink": "warm",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "s3",
+            "dot": "S3",
+            "ink": "warm",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "s1l",
+            "label": "4.47",
+            "at": "S1",
+            "dir": "nw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "s2l",
+            "label": "9.78",
+            "at": "S2",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "s3l",
+            "label": "16.97",
+            "at": "S3",
+            "dir": "nw",
+            "size": "m",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Each solution is a moment the curve meets the line. Between meets, it is above or below. A negative time is before the start. No meeting: no solution.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Solution: the curve meets the line.",
+              "at": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2",
+                "s3"
+              ],
+              "ink": "own",
+              "at": "moment",
+              "until": "Between"
+            },
+            {
+              "do": "text",
+              "text": "Between meets: above or below.",
+              "at": "Between"
+            },
+            {
+              "do": "highlight",
+              "target": "above",
+              "ink": "own",
+              "at": "above",
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "below",
+              "ink": "own",
+              "at": "below",
+              "until": "negative"
+            },
+            {
+              "do": "text",
+              "text": "Negative time: before the start.",
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "No meeting: no solution.",
+              "at": "No"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}
