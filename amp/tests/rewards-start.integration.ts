@@ -293,6 +293,87 @@ test(
     );
 
     await t.test(
+      "a new school year takes a class's games along only while starts are on",
+      async () => {
+        for (const state of [false, true]) {
+          await starts(state);
+          const school = await schools.createOrg(
+            { kind: "school", name: "Rowan School", timezone: "UTC" },
+            { version: "fixture-1", signerName: "Signer", signerTitle: "Head" },
+          );
+          await schools.issueLicense({
+            orgId: school.id,
+            seats: 10,
+            endsAt: new Date(Date.now() + 365 * 86_400_000).toISOString(),
+          });
+          const admin = `amp|${randomUUID()}`;
+          await schools.addStaff({
+            orgId: school.id,
+            role: "admin",
+            givenName: "Ada",
+            accountId: admin,
+          });
+          const before = await schools.createClass(school.id, { name: "Math" });
+          const { personId } = await schools.provisionStudent(school.id, {
+            classId: before.id,
+            givenName: "Sol",
+            familyName: "Fixture",
+            gradeLevel: 5,
+          });
+          // A switch no one chose, as an earlier time on leaves it.
+          await db.query(
+            "INSERT INTO amp_reward_class_settings(class_id,enabled,practice_answers) VALUES($1,NULL,35)",
+            [before.id],
+          );
+          await db.query(
+            `INSERT INTO amp_reward_game_choices(class_id,person_id,game_id,allowed)
+             VALUES($1,NULL,'chess',false),($1,$2,'canyon-run',false)`,
+            [before.id, personId],
+          );
+          const { suggested } = await ok(
+            "GET",
+            `/school/orgs/${school.id}/year`,
+            admin,
+          );
+          const year = await ok(
+            "POST",
+            `/school/orgs/${school.id}/year/apply`,
+            admin,
+            {
+              startsOn: suggested.startsOn,
+              endsOn: suggested.endsOn,
+              division: null,
+              classIds: [before.id],
+              keepStudents: true,
+              graduating: {},
+            },
+          );
+          assert.equal(year.classes, 1);
+          assert.equal(year.moved, 1);
+          const copied = async (sql: string) =>
+            (
+              await db.query(
+                `${sql} WHERE class_id=(SELECT id FROM amp_classes WHERE rolled_from=$1)`,
+                [before.id],
+              )
+            ).rows;
+          assert.deepEqual(
+            await copied(
+              "SELECT enabled,practice_answers FROM amp_reward_class_settings",
+            ),
+            state ? [{ enabled: null, practice_answers: 35 }] : [],
+          );
+          assert.equal(
+            (await copied("SELECT game_id FROM amp_reward_game_choices"))
+              .length,
+            state ? 2 : 0,
+          );
+        }
+        await starts(false);
+      },
+    );
+
+    await t.test(
       "practice asks nothing for the switch, in either state",
       async (part) => {
         const unset = await server(false);
@@ -407,13 +488,18 @@ test(
           );
         }
         const batch = batchedUpdate(clear!)!;
-        assert.ok(batch.includes("LIMIT 500"));
+        assert.ok(batch.update.includes("LIMIT 500"));
+        const left = async () =>
+          Number((await db.query(batch.remaining)).rows[0].count);
+        assert.equal(await left(), 3);
         const sizes: (number | null)[] = [];
         do
           sizes.push(
-            (await db.query(batch.replace("LIMIT 500", "LIMIT 1"))).rowCount,
+            (await db.query(batch.update.replace("LIMIT 500", "LIMIT 1")))
+              .rowCount,
           );
         while (sizes.at(-1));
+        assert.equal(await left(), 0);
         assert.deepEqual(sizes, [1, 1, 1, 0]);
         for (const who of [arcade[1]!, ...more]) {
           assert.equal(await stored(who), null);

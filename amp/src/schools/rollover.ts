@@ -8,6 +8,7 @@ import {
   yearName,
   type DivisionKind,
 } from "./calendar.js";
+import { REWARDS_START_ON_SQL } from "../rewards/start-switch.js";
 import { SchoolError } from "./contracts.js";
 import { recordEvent } from "./events.js";
 import {
@@ -294,21 +295,27 @@ export async function runRollover(
         [fromIds, toIds],
       );
       // Its games too: a teacher who turned them off has them off next year,
-      // whatever the school's setting says by then.
-      await client.query(
-        `INSERT INTO amp_reward_class_settings(class_id,enabled,market_opens,market_days,practice_answers,dials,updated_by)
-         SELECT m.to_id,s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,s.updated_by
-         FROM amp_reward_class_settings s
-         JOIN unnest($1::uuid[],$2::uuid[]) AS m(from_id,to_id) ON s.class_id=m.from_id`,
-        [fromIds, toIds],
-      );
-      await client.query(
-        `INSERT INTO amp_reward_game_choices(class_id,game_id,allowed,updated_by)
-         SELECT m.to_id,g.game_id,g.allowed,g.updated_by FROM amp_reward_game_choices g
-         JOIN unnest($1::uuid[],$2::uuid[]) AS m(from_id,to_id) ON g.class_id=m.from_id
-         WHERE g.person_id IS NULL`,
-        [fromIds, toIds],
-      );
+      // whatever the school's setting says by then. Not while starts are off:
+      // the release before copies none, and may serve beside this one.
+      const { games } = (
+        await client.query(`SELECT ${REWARDS_START_ON_SQL} AS games`)
+      ).rows[0] as { games: boolean };
+      if (games) {
+        await client.query(
+          `INSERT INTO amp_reward_class_settings(class_id,enabled,market_opens,market_days,practice_answers,dials,updated_by)
+           SELECT m.to_id,s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,s.updated_by
+           FROM amp_reward_class_settings s
+           JOIN unnest($1::uuid[],$2::uuid[]) AS m(from_id,to_id) ON s.class_id=m.from_id`,
+          [fromIds, toIds],
+        );
+        await client.query(
+          `INSERT INTO amp_reward_game_choices(class_id,game_id,allowed,updated_by)
+           SELECT m.to_id,g.game_id,g.allowed,g.updated_by FROM amp_reward_game_choices g
+           JOIN unnest($1::uuid[],$2::uuid[]) AS m(from_id,to_id) ON g.class_id=m.from_id
+           WHERE g.person_id IS NULL`,
+          [fromIds, toIds],
+        );
+      }
       // A teacher can get next year's class ready before it begins.
       const teachers = await client.query(
         `INSERT INTO amp_enrollments(id,class_id,person_id,role,begin_on)
@@ -333,14 +340,15 @@ export async function runRollover(
         : { rowCount: 0 };
       // The games a student is left out of go with them, once they are in the
       // new class: not for one who graduates or isn't carried over.
-      await client.query(
-        `INSERT INTO amp_reward_game_choices(class_id,person_id,game_id,allowed,updated_by)
-         SELECT m.to_id,g.person_id,g.game_id,g.allowed,g.updated_by
-         FROM unnest($1::uuid[],$2::uuid[]) AS m(from_id,to_id)
-         JOIN amp_reward_game_choices g ON g.class_id=m.from_id
-         JOIN amp_enrollments e ON e.class_id=m.to_id AND e.person_id=g.person_id AND e.role='student'`,
-        [fromIds, toIds],
-      );
+      if (games)
+        await client.query(
+          `INSERT INTO amp_reward_game_choices(class_id,person_id,game_id,allowed,updated_by)
+           SELECT m.to_id,g.person_id,g.game_id,g.allowed,g.updated_by
+           FROM unnest($1::uuid[],$2::uuid[]) AS m(from_id,to_id)
+           JOIN amp_reward_game_choices g ON g.class_id=m.from_id
+           JOIN amp_enrollments e ON e.class_id=m.to_id AND e.person_id=g.person_id AND e.role='student'`,
+          [fromIds, toIds],
+        );
       await client.query(
         `UPDATE amp_enrollments SET end_on=GREATEST(begin_on,$2::date)
          WHERE class_id=ANY($1::uuid[]) AND role='student' AND end_on IS NULL`,

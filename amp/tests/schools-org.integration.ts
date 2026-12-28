@@ -14,6 +14,7 @@ import { deliverRequestAlerts } from "../src/schools/request-alerts.js";
 import { buildApp } from "../src/server/app.js";
 import { refuseStudentTokens } from "../src/server/auth.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
+import { turnStarts } from "./helpers/rewards-start.js";
 
 const DAY = 86_400_000;
 const YEAR_AHEAD = new Date(Date.now() + 365 * DAY).toISOString();
@@ -729,6 +730,8 @@ test(
         "year rollover: all at once, idempotent, history stays",
         async () => {
           const body = { ...rollover, graduating: { [alder.id]: 8 } };
+          // Games go along to next year only while starts are on.
+          await turnStarts(db, true, schema);
           // The class's games: off, with a limit, and one game off.
           await db.query(
             `INSERT INTO amp_reward_class_settings(class_id,enabled,practice_answers) VALUES($1,false,35)`,
@@ -805,6 +808,7 @@ test(
             "amp_reward_game_choices",
           ])
             await db.query(`DELETE FROM ${table}`);
+          await turnStarts(db, false, schema);
           const teacher = await db.query(
             "SELECT 1 FROM amp_enrollments WHERE class_id=$1 AND person_id=$2 AND role='teacher'",
             [copy.id, staff.personId],
