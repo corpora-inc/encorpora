@@ -684,7 +684,7 @@ try {
   await noCode("the empty board");
   await teacher.goto(`${classUrl}/import`);
   await teacher
-    .getByLabel("Or paste names")
+    .getByLabel("Names, one on each line")
     .fill("Ana Brook\nBen Cole\nCara Diaz\nDev Patel");
   await teacher
     .getByRole("button", { name: /^(Add these names|Use these rows)$/ })

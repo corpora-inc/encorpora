@@ -241,7 +241,7 @@ try {
   );
   await page.getByRole("link", { name: "Add students", exact: true }).click();
   await page
-    .getByLabel("Or paste names")
+    .getByLabel("Names, one on each line")
     .fill(
       "Student ID,Name,Class\n0001,Ana Ruiz,Untrusted class name\n0002,Noor Haddad,Another class\n",
     );
@@ -307,7 +307,7 @@ try {
     1,
   );
   await page.getByRole("link", { name: "Add students", exact: true }).click();
-  await page.getByLabel("Or paste names").fill("Lena Fischer");
+  await page.getByLabel("Names, one on each line").fill("Lena Fischer");
   await page
     .getByRole("button", { name: /^(Add these names|Use these rows)$/ })
     .click();
@@ -494,7 +494,7 @@ try {
   );
   await page.getByRole("link", { name: "Add students", exact: true }).click();
   await page
-    .getByLabel("Or paste names")
+    .getByLabel("Names, one on each line")
     .fill("Name,School key\nMira Shah,007");
   await page
     .getByRole("button", { name: /^(Add these names|Use these rows)$/ })

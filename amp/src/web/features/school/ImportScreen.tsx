@@ -221,43 +221,79 @@ function SourceStep({
     const file = event.dataTransfer.files[0];
     if (file) void readFile(file);
   };
+  const file = (
+    <div
+      className={styles.drop}
+      data-second={classScope || undefined}
+      data-dragging={dragging || undefined}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={onDrop}
+    >
+      <svg viewBox="0 0 48 48" aria-hidden="true" className={styles.dropMark}>
+        <path d="M14 6h15l9 9v27H14V6Zm15 0v9h9M20 26h12M20 32h12M20 20h4" />
+      </svg>
+      {workbook ? (
+        <>
+          <h2>{workbook.fileName}</h2>
+          <p>{plural(workbook.sheets.length, "sheet")}</p>
+        </>
+      ) : (
+        <>
+          <h2>
+            {classScope ? "Or add a roster file" : "Drop your roster here"}
+          </h2>
+          <p>{classScope ? "Excel or CSV" : "Excel, CSV or OneRoster"}</p>
+        </>
+      )}
+      <FileButton
+        label="Choose a roster file"
+        accept=".xlsx,.csv,.tsv,.txt,.zip,text/csv,application/zip,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        onFile={(file) => void readFile(file)}
+        variant={workbook || classScope ? "secondary" : "primary"}
+        busy={busy}
+        disabled={busy || checking}
+      >
+        {workbook ? "Choose another file" : "Choose a file"}
+      </FileButton>
+    </div>
+  );
+  const names = !workbook && (
+    <div className={styles.paste}>
+      <label className={styles.pasteLabel} htmlFor="roster-paste">
+        {classScope ? "Names, one on each line" : "Or paste from a spreadsheet"}
+      </label>
+      <textarea
+        id="roster-paste"
+        className={styles.pasteBox}
+        rows={7}
+        value={paste}
+        placeholder={
+          classScope
+            ? "Ana Ruiz\nNoor Haddad\nKai Varga"
+            : "Name\tGrade\tClass\nAna Ruiz\t5\tPeriod 1\nNoor Haddad\t5\tPeriod 1"
+        }
+        onChange={(event) => setPaste(event.target.value)}
+      />
+      <Button
+        variant={classScope ? "primary" : "secondary"}
+        className={styles.pasteAction}
+        aria-busy={checking && !workbook}
+        disabled={!paste.trim() || checking}
+        onClick={() => fromText(paste, "Pasted rows")}
+      >
+        {classScope ? "Add these names" : "Use these rows"}
+      </Button>
+    </div>
+  );
   return (
     <div className={styles.source}>
-      <div
-        className={styles.drop}
-        data-dragging={dragging || undefined}
-        onDragOver={(event) => {
-          event.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
-      >
-        <svg viewBox="0 0 48 48" aria-hidden="true" className={styles.dropMark}>
-          <path d="M14 6h15l9 9v27H14V6Zm15 0v9h9M20 26h12M20 32h12M20 20h4" />
-        </svg>
-        {workbook ? (
-          <>
-            <h2>{workbook.fileName}</h2>
-            <p>{plural(workbook.sheets.length, "sheet")}</p>
-          </>
-        ) : (
-          <>
-            <h2>Drop your roster here</h2>
-            <p>{classScope ? "Excel or CSV" : "Excel, CSV or OneRoster"}</p>
-          </>
-        )}
-        <FileButton
-          label="Choose a roster file"
-          accept=".xlsx,.csv,.tsv,.txt,.zip,text/csv,application/zip,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          onFile={(file) => void readFile(file)}
-          variant={workbook ? "secondary" : "primary"}
-          busy={busy}
-          disabled={busy || checking}
-        >
-          {workbook ? "Choose another file" : "Choose a file"}
-        </FileButton>
-      </div>
+      {/* A class is mostly given a name or a list of them; a school, a file. */}
+      {classScope && names}
+      {file}
       {workbook && (
         <div className={styles.paste}>
           <span className={styles.pasteLabel} aria-hidden="true">
@@ -298,34 +334,7 @@ function SourceStep({
           </Button>
         </div>
       )}
-      {!workbook && (
-        <div className={styles.paste}>
-          <label className={styles.pasteLabel} htmlFor="roster-paste">
-            {classScope ? "Or paste names" : "Or paste from a spreadsheet"}
-          </label>
-          <textarea
-            id="roster-paste"
-            className={styles.pasteBox}
-            rows={7}
-            value={paste}
-            placeholder={
-              classScope
-                ? "Ana Ruiz\nNoor Haddad\nKai Varga"
-                : "Name\tGrade\tClass\nAna Ruiz\t5\tPeriod 1\nNoor Haddad\t5\tPeriod 1"
-            }
-            onChange={(event) => setPaste(event.target.value)}
-          />
-          <Button
-            variant="secondary"
-            className={styles.pasteAction}
-            aria-busy={checking && !workbook}
-            disabled={!paste.trim() || checking}
-            onClick={() => fromText(paste, "Pasted rows")}
-          >
-            {classScope ? "Add these names" : "Use these rows"}
-          </Button>
-        </div>
-      )}
+      {!classScope && names}
       <p
         className={styles.error}
         role={error ? "alert" : undefined}

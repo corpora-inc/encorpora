@@ -52,6 +52,16 @@
     background-color var(--motion-fast),
     border-color var(--motion-fast);
 }
+/* After the names, a phone gives the file no more room than it needs. */
+@media (max-width: 719px) {
+  .drop[data-second] {
+    min-height: 0;
+    padding: var(--space-4);
+  }
+  .drop[data-second] .dropMark {
+    display: none;
+  }
+}
 .drop[data-dragging] {
   border-color: var(--color-primary);
   background: var(--color-secondary);

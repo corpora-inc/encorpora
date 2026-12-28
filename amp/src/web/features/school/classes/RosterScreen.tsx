@@ -479,7 +479,7 @@ export function RosterScreen() {
               defaultSort={{ column: "name", direction: "ascending" }}
               cardLayout="list"
               cardsSort={data.students.length > 6}
-              cardEstimate={demo && canManage ? 136 : 84}
+              cardEstimate={demo && canManage ? 122 : 70}
               card={(row) => (
                 <div className={styles.card}>
                   <EntityLink
@@ -497,18 +497,18 @@ export function RosterScreen() {
                   )}
                   <span className={styles.cardFacts}>
                     <span>
-                      {row.cardIssuedAt
-                        ? `Card ${shortDate.format(new Date(row.cardIssuedAt))}`
-                        : "No card"}
-                    </span>
-                    <span className={styles.cardPictures}>
-                      Pictures <PicturesBadge row={row} />
-                    </span>
-                    <span>
                       {row.lastSeenAt
-                        ? `Seen ${lastSeen(row.lastSeenAt)}`
+                        ? `Seen ${lastSeen(row.lastSeenAt).replace("Today", "today")}`
                         : "Not signed in yet"}
                     </span>
+                    {/* A card and pictures are how it should be: only what
+                        is missing is marked. */}
+                    {!row.cardIssuedAt && <Badge>No card</Badge>}
+                    {row.locked ? (
+                      <Badge tone="warning">Pictures locked for now</Badge>
+                    ) : (
+                      !row.picturesSet && <Badge>No pictures yet</Badge>
+                    )}
                   </span>
                   {/* A demo's student view, on a phone too: the table's
                       "Student view" column, on its own line. */}
@@ -595,7 +595,27 @@ export function RosterScreen() {
         </div>
       </Dialog>
       <Toast message={status} tone="status" onDismiss={() => setStatus("")} />
-      <Toast message={flash} tone="status" onDismiss={clearFlash} />
+      {/* Someone was just added: their way in, at once. */}
+      <Toast
+        message={flash}
+        tone="status"
+        onDismiss={clearFlash}
+        action={
+          canManage && !closed && data?.students.some((s) => !s.cardIssuedAt)
+            ? {
+                label: "Print cards",
+                onClick: () => {
+                  clearFlash();
+                  void navigate({
+                    to: "/school/$org/classes/$class/cards",
+                    params,
+                    search: {},
+                  });
+                },
+              }
+            : undefined
+        }
+      />
       {!family && <AccessSheets place={place} />}
       <Toast message={error} onDismiss={() => setError("")} />
     </ClassFrame>

@@ -229,7 +229,7 @@ export function CardsScreen({ host: given }: { host?: ClassHost } = {}) {
               }
             >
               {missing === 1
-                ? "Make the 1 missing card"
+                ? `Make ${chosen.find((entry) => !entry.cardIssuedAt)!.name}’s card`
                 : `Make the ${missing} missing cards`}
             </Button>
           )}
