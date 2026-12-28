@@ -506,7 +506,7 @@ try {
     );
     check(
       (await toggle.getAttribute("aria-checked")) === "false",
-      `${tag}: off until an adult turns it on`,
+      `${tag}: off, as its adult left it`,
     );
     await toggle.scrollIntoViewIfNeeded();
     await settle(page);
@@ -569,9 +569,7 @@ try {
     await fits(page, "[data-rewards-section]", `${tag} days`);
     await shot("days");
     // The daily limit, a step up from none.
-    await section
-      .getByRole("button", { name: "Increase daily limit" })
-      .click();
+    await section.getByRole("button", { name: "Increase daily limit" }).click();
     await settle(page, 700);
     // A child left off.
     const left = section.getByRole("group", { name: "Left off rewards" });

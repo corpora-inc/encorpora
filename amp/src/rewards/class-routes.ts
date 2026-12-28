@@ -33,10 +33,11 @@ import {
 } from "./variables.js";
 import {
   applyRewardSettings,
-  DEFAULT_REWARD_SETTINGS,
+  REWARDS_BROUGHT_IN_KEY,
   REWARDS_LEFT_OFF_KEY,
   REWARDS_START,
-  settingsInForce,
+  settingsShown,
+  switchToStore,
   type RewardSettings,
   type SettingsRow,
 } from "./settings.js";
@@ -56,27 +57,35 @@ function requireAvailable(services: SchoolServices, target: SchoolTarget) {
   return klass;
 }
 
-/** Who the class's adults left off rewards (`REWARDS_LEFT_OFF_KEY`). */
-async function leftOffIn(db: Db, classId: string): Promise<Set<string>> {
-  const list = (
+const listed = (list: unknown) =>
+  new Set(Array.isArray(list) ? (list as string[]) : []);
+/** Who the class's adults left off rewards (`REWARDS_LEFT_OFF_KEY`), and who
+ * they brought in from another family (`REWARDS_BROUGHT_IN_KEY`). */
+async function namedIn(db: Db, classId: string) {
+  const row = (
     await db.query(
-      `SELECT "values"->$2::text AS list FROM amp_scope_settings WHERE scope_kind='class' AND scope_id=$1`,
-      [classId, REWARDS_LEFT_OFF_KEY],
+      `SELECT "values"->$2::text AS left_off,"values"->$3::text AS brought_in
+       FROM amp_scope_settings WHERE scope_kind='class' AND scope_id=$1`,
+      [classId, REWARDS_LEFT_OFF_KEY, REWARDS_BROUGHT_IN_KEY],
     )
-  ).rows[0]?.list as unknown;
-  return new Set(Array.isArray(list) ? (list as string[]) : []);
+  ).rows[0] as { left_off: unknown; brought_in: unknown } | undefined;
+  return {
+    leftOff: listed(row?.left_off),
+    broughtIn: listed(row?.brought_in),
+  };
 }
 
 type RosterRow = RewardStudent & {
   learnerId: string;
-  /** The family's own account holds them: a family's start is theirs
-   * (`RewardStore.load`). False for everyone in a school's class. */
-  held: boolean;
+  /** A family's start is theirs (`RewardStore.load`): the family's own
+   * account holds them, or its adult brought them in by name. False for
+   * everyone in a school's class. */
+  starts: boolean;
 };
 /** The class's students today who practice (they have a learner), named as
  * the class's other lists name them, in name order. */
 async function rewardRoster(db: Db, classId: string): Promise<RosterRow[]> {
-  const left = await leftOffIn(db, classId);
+  const { leftOff, broughtIn } = await namedIn(db, classId);
   const rows = (
     await db.query(
       `SELECT p.id,p.learner_id AS "learnerId",${STUDENT_LABEL} AS name,
@@ -89,8 +98,12 @@ async function rewardRoster(db: Db, classId: string): Promise<RosterRow[]> {
        ORDER BY lower(${STUDENT_NAME}),p.id`,
       [classId],
     )
-  ).rows as Omit<RosterRow, "leftOff">[];
-  return rows.map((row) => ({ ...row, leftOff: left.has(row.id) }));
+  ).rows as (Omit<RosterRow, "leftOff" | "starts"> & { held: boolean })[];
+  return rows.map(({ held, ...row }) => ({
+    ...row,
+    starts: held || broughtIn.has(row.id),
+    leftOff: leftOff.has(row.id),
+  }));
 }
 
 /**
@@ -99,7 +112,7 @@ async function rewardRoster(db: Db, classId: string): Promise<RosterRow[]> {
  * class starts. A family that starts on starts its own children only
  * (`RewardsStart`), so an unchosen class that holds both says it in the words
  * the screen has: the switch is on, and each child from another family is
- * left off. `starts`: that is how it stands, with nothing stored yet. A class
+ * left off. `starts`: that is how it stands, its switch unchosen. A class
  * with none of the family's own children starts off, as a school's does.
  */
 async function classRewards(db: Db, services: SchoolServices, classId: string) {
@@ -111,27 +124,28 @@ async function classRewards(db: Db, services: SchoolServices, classId: string) {
   ).rows[0] as SettingsRow | undefined;
   const roster = await rewardRoster(db, classId);
   const { family } = services.rewardsStart ?? REWARDS_START;
-  const starts = !row && family && roster.some((student) => student.held);
+  const starts =
+    row?.enabled == null && family && roster.some((student) => student.starts);
   return {
-    settings: settingsInForce(row, starts) ?? { ...DEFAULT_REWARD_SETTINGS },
+    row,
+    settings: settingsShown(row, starts),
     starts,
     roster: starts
       ? roster.map((student) => ({
           ...student,
-          leftOff: student.leftOff || !student.held,
+          leftOff: student.leftOff || !student.starts,
         }))
       : roster,
   };
 }
 
-const idsLeftOff = (roster: readonly RewardStudent[]) =>
-  roster.filter((student) => student.leftOff).map((student) => student.id);
-
-/** Stores a class's controls. The caller holds the class's row. */
+/** Stores a class's controls, its switch as `chosen` (null: unchosen still).
+ * The caller holds the class's row. */
 const saveSettings = (
   client: Db,
   classId: string,
   next: RewardSettings,
+  chosen: boolean | null,
   by: string | null,
 ) =>
   client.query(
@@ -142,7 +156,7 @@ const saveSettings = (
        dials=EXCLUDED.dials,updated_by=EXCLUDED.updated_by,updated_at=now()`,
     [
       classId,
-      next.enabled,
+      chosen,
       next.marketOpens,
       next.marketDays,
       next.practiceAnswers,
@@ -151,11 +165,14 @@ const saveSettings = (
     ],
   );
 
-/** Leaves these students off the class's rewards, and brings these back. */
-async function changeLeftOff(
+/** Puts one student on a class's list (`REWARDS_LEFT_OFF_KEY`,
+ * `REWARDS_BROUGHT_IN_KEY`), or takes them off it. */
+async function changeNamed(
   client: Db,
   classId: string,
-  change: { off?: readonly string[]; back?: readonly string[] },
+  key: string,
+  student: string,
+  on: boolean,
 ) {
   await client.query(
     `INSERT INTO amp_scope_settings(scope_kind,scope_id) VALUES('class',$1)
@@ -168,15 +185,13 @@ async function changeLeftOff(
       [classId],
     )
   ).rows[0].values as Record<string, unknown>;
-  const listed = current[REWARDS_LEFT_OFF_KEY];
-  const before = new Set(Array.isArray(listed) ? (listed as string[]) : []);
-  const list = new Set([...before, ...(change.off ?? [])]);
-  for (const id of change.back ?? []) list.delete(id);
-  if (list.size === before.size && [...list].every((id) => before.has(id)))
-    return;
+  const list = listed(current[key]);
+  if (list.has(student) === on) return;
+  if (on) list.add(student);
+  else list.delete(student);
   const values = { ...current };
-  if (list.size) values[REWARDS_LEFT_OFF_KEY] = [...list].sort();
-  else delete values[REWARDS_LEFT_OFF_KEY];
+  if (list.size) values[key] = [...list].sort();
+  else delete values[key];
   await client.query(
     `UPDATE amp_scope_settings SET "values"=$2,updated_at=now() WHERE scope_kind='class' AND scope_id=$1`,
     [classId, JSON.stringify(values)],
@@ -307,18 +322,14 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
         ]);
         const before = await classRewards(client, services, target.classId);
         const next = applyRewardSettings(before.settings, request.body);
-        // Saving a limit stores the switch as it stood, for each child as it
-        // stood: the other families' children stay left off. A word about
-        // the switch itself is about the whole class.
-        const word = request.body as Partial<RewardSettings>;
-        if (before.starts && word.enabled === undefined)
-          await changeLeftOff(client, target.classId, {
-            off: idsLeftOff(before.roster),
-          });
+        // A word about the switch is about the whole class. A limit says
+        // nothing of it: each child, one who joins later too, stays as they
+        // start.
         await saveSettings(
           client,
           target.classId,
           next,
+          switchToStore(before.row, request.body),
           actorPerson(actor, target),
         );
         return { settings: next };
@@ -346,25 +357,22 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
         const before = await classRewards(client, services, klass.classId);
         const member = before.roster.find((row) => row.id === student);
         if (!member) throw new SchoolError(404, "not_found");
-        // A child from another family brought in where nothing was stored:
-        // the switch is on for them by this adult's word, so it is stored,
-        // and the class's other such children stay left off.
-        if (before.starts && !member.held && !leftOff) {
-          await saveSettings(
+        await changeNamed(
+          client,
+          klass.classId,
+          REWARDS_LEFT_OFF_KEY,
+          student,
+          leftOff,
+        );
+        // A child from another family brought in while the switch is
+        // unchosen: this adult's word is about that child, and no other.
+        if (before.starts && !member.starts && !leftOff)
+          await changeNamed(
             client,
             klass.classId,
-            before.settings,
-            actorPerson(actor, target),
-          );
-          await changeLeftOff(client, klass.classId, {
-            off: idsLeftOff(before.roster),
-            back: [student],
-          });
-        } else
-          await changeLeftOff(
-            client,
-            klass.classId,
-            leftOff ? { off: [student] } : { back: [student] },
+            REWARDS_BROUGHT_IN_KEY,
+            student,
+            true,
           );
         return { id: student, leftOff };
       });

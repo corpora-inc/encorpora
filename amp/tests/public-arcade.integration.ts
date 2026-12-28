@@ -199,8 +199,10 @@ test(
         )
       ).rows[0]!;
     };
-    assert.equal((await family("pitch-arcade")).enabled, true);
-    assert.equal((await family("pitch-try")).enabled, null, "anyone else's family starts with rewards off");
+    // Its family starts on as every family does (tests/rewards-own.integration.ts):
+    // nothing is stored for it.
+    for (const entry of ["pitch-arcade", "pitch-try"] as const)
+      assert.equal((await family(entry)).enabled, null, entry);
     const after = await publicArcadeReport(db, { days: 1 });
     assert.equal(after.accounts, 1);
     assert.equal(after.practised, 0);

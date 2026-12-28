@@ -182,7 +182,7 @@ const BASES: { value: "right-answers" | "active-time"; label: string }[] = [
 
 /**
  * The adult's controls (docs/rewards.md, "For adults"): one switch turns
- * rewards on; while on, what earns time and how much, what the bank must
+ * rewards on or off (a family's and your own start on); while on, what earns time and how much, what the bank must
  * hold before the market opens, the day's limit, when the market may open,
  * which games are on, and who is left off. Each says in plain words what it does. Every choice
  * shows at once and saves itself; a refused one goes back and says why in a

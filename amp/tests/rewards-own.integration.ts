@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { Pool, type PoolClient } from "pg";
 import { migrate } from "../scripts/migrate.js";
 import {
@@ -766,6 +767,10 @@ test(
       "the product's own constants are what a server with none passed uses",
       async () => {
         const product = await server("all");
+        assert.deepEqual(
+          [OWN_REWARDS_START_ON, FAMILY_REWARDS_START_ON],
+          [true, true],
+        );
         assert.equal(
           await practiceOn(await solo(), product),
           OWN_REWARDS_START_ON,
@@ -778,10 +783,9 @@ test(
     );
 
     await t.test(
-      "an account made at a game's ask starts on once, for the first place it makes, and never over an off",
+      "an account made at a game's ask starts as every account does, with nothing stored, and an off holds",
       async () => {
-        const own = async (account: string) =>
-          (await ok("GET", "/me/rewards", account)).settings.enabled;
+        const started = await server("all", on);
         const families = new FamilyRepository(db);
         /** Their learning data deleted, and their own practice begun again. */
         const again = async (account: string, learnerId: string) => {
@@ -792,86 +796,171 @@ test(
           assert.notEqual(next.learnerId, learnerId);
           return { account, learnerId: next.learnerId as string };
         };
-        assert.equal(await practiceOn(await solo("pitch-try")), false);
-        const kept = await solo("pitch-arcade");
-        assert.equal(await practiceOn(kept), true);
-        // Turned off, deleted, begun again: still off.
-        const sol = await solo("pitch-arcade");
-        assert.equal(await practiceOn(sol), true);
-        await ok("POST", "/me/rewards", sol.account, { enabled: false });
-        const back = await again(sol.account, sol.learnerId);
-        assert.equal(await practiceOn(back), false);
-        assert.equal(await own(sol.account), false);
-        // An off holds over a start that is on, across the same deletion.
-        const started = await server("all", on);
-        const eli = await solo();
-        assert.equal(await practiceOn(eli, started), true);
-        await ok("POST", "/me/rewards", eli.account, { enabled: false });
-        assert.equal(
-          await practiceOn(await again(eli.account, eli.learnerId), started),
-          false,
-        );
-
-        // The family had the start: the parent's own practice has none,
-        // whether the family's is on still or was turned off.
-        for (const turnedOff of [true, false]) {
-          const ada = await family("pitch-arcade");
-          assert.equal(await practiceOn(ada), true);
-          if (turnedOff)
-            await ok(
-              "POST",
-              `/school/classes/${ada.classId}/rewards`,
-              ada.account,
-              { enabled: false },
-            );
-          await ok("POST", "/me/practice", ada.account, { timezone: "UTC" });
-          assert.equal(await own(ada.account), false);
-          assert.equal(await practiceOn(ada), !turnedOff);
-        }
-        // An old account, its family's rewards off, that only signed in from
-        // the arcade since.
-        const old = await family();
-        await ok(
-          "POST",
-          `/school/classes/${old.classId}/rewards`,
-          old.account,
-          { enabled: false },
-        );
-        await completeSignup(
-          db,
-          `amp.parent-signup=${await createSignupIntent(db, {
-            newsletter: false,
-            notice: signupNotice,
-            entry: "pitch-arcade",
-          })}`,
-          old.account.slice(4),
-        );
-        await db.query(
-          "UPDATE amp_parent_followups SET entry_label='pitch-arcade' WHERE user_id=$1",
-          [old.account.slice(4)],
-        );
-        await ok("POST", "/me/practice", old.account, { timezone: "UTC" });
-        assert.equal(await own(old.account), false);
-
-        // Their own practice had it: a family made later has none, on or off.
-        for (const turnedOff of [true, false]) {
-          const mia = await solo("pitch-arcade");
-          if (turnedOff)
-            await ok("POST", "/me/rewards", mia.account, { enabled: false });
-          await consent(mia.account);
-          const child = await ok("POST", "/start", mia.account, {
-            as: "parent",
-            children: [{ birthYear: new Date().getUTCFullYear() - 9 }],
-          });
+        const switches = async (account: string) =>
+          (
+            await db.query(
+              `SELECT (SELECT enabled FROM amp_reward_own_settings WHERE account_id=$1) AS own,
+                 (SELECT s.enabled FROM amp_families f JOIN amp_reward_class_settings s ON s.class_id=f.class_id WHERE f.account_id=$1) AS family`,
+              [account],
+            )
+          ).rows[0];
+        for (const entry of ["pitch-arcade", "pitch-try"] as const) {
+          const sol = await solo(entry);
+          assert.equal(await practiceOn(sol, started), true);
+          const ada = await family(entry);
+          assert.equal(await practiceOn(ada, started), true);
+          for (const { account } of [sol, ada])
+            assert.deepEqual(await switches(account), {
+              own: null,
+              family: null,
+            });
+          // Turned off, deleted, begun again: still off.
+          await ok("POST", "/me/rewards", sol.account, { enabled: false });
           assert.equal(
-            await practiceOn({
-              account: mia.account,
-              learnerId: child.learnerId,
-            }),
+            await practiceOn(await again(sol.account, sol.learnerId), started),
             false,
           );
-          assert.equal(await own(mia.account), !turnedOff);
+          // The children's off, and the parent's own practice begun later:
+          // each has its own switch.
+          await ok(
+            "POST",
+            `/school/classes/${ada.classId}/rewards`,
+            ada.account,
+            { enabled: false },
+          );
+          const own = await ok("POST", "/me/practice", ada.account, {
+            timezone: "UTC",
+          });
+          assert.equal(await practiceOn(ada, started), false);
+          assert.equal(
+            await practiceOn(
+              { account: ada.account, learnerId: own.learnerId },
+              started,
+            ),
+            true,
+          );
         }
+      },
+    );
+
+    await t.test(
+      "a limit saved while the switch is unchosen says nothing of the switch, and holds",
+      async () => {
+        const started = await server("all", on);
+        const sol = await solo();
+        const ada = await family();
+        for (const [who, path] of [
+          [sol, "/me/rewards"],
+          [ada, `/school/classes/${ada.classId}/rewards`],
+        ] as const) {
+          // Saved where they start off, then where they start on.
+          for (const [via, seconds] of [
+            [all, 1200],
+            [started, 1800],
+          ] as const) {
+            const saved = await ok(
+              "POST",
+              path,
+              who.account,
+              { dials: { "limit.dailySeconds": seconds } },
+              via,
+            );
+            for (const read of [all, started]) {
+              const shown = (
+                await ok("GET", path, who.account, undefined, read)
+              ).settings;
+              assert.equal(shown.enabled, read === started);
+              assert.equal(shown.dials["limit.dailySeconds"], seconds);
+              assert.equal(await practiceOn(who, read), read === started);
+              assert.equal(
+                await storeOn(who.learnerId, read.start),
+                read === started,
+              );
+            }
+            assert.equal(saved.settings.enabled, via === started);
+            assert.equal(
+              (await bank(who, started)).today.limitSeconds,
+              seconds,
+            );
+          }
+          // A choice, once made, holds over later limits.
+          await ok("POST", path, who.account, { enabled: false }, started);
+          await ok(
+            "POST",
+            path,
+            who.account,
+            { dials: { "limit.dailySeconds": 600 } },
+            started,
+          );
+          assert.equal(await practiceOn(who, started), false);
+        }
+      },
+    );
+
+    await t.test(
+      "a second parent sees the family's start, and their word is the family's",
+      async () => {
+        const started = await server("all", on);
+        const ada = await family();
+        const second = await user();
+        const email = `${second.slice(4)}@own.example`;
+        await ok("POST", "/family/second-parent", ada.account, { email });
+        const [token, proof] = new URL(links.get(email)!).hash
+          .slice(1)
+          .split(".");
+        await ok("POST", "/school/invites/accept", second, { token, proof });
+        const path = `/school/classes/${ada.classId}/rewards`;
+        const shown = async (account: string) =>
+          (await ok("GET", path, account, undefined, started)).settings.enabled;
+        assert.equal(await shown(second), true);
+        assert.equal(await practiceOn(ada, started), true);
+        await ok("POST", path, second, { enabled: false }, started);
+        assert.equal(await shown(ada.account), false);
+        assert.equal(await practiceOn(ada, started), false);
+      },
+    );
+
+    await t.test(
+      "migration 0204: a start once stored for the arcade's families is unchosen again, and a choice is kept",
+      async () => {
+        const stored = async (
+          entry: "pitch-arcade" | "pitch-try",
+          enabled: boolean,
+          chosen: boolean,
+        ) => {
+          const ada = await family(entry);
+          await db.query(
+            `INSERT INTO amp_reward_class_settings(class_id,enabled,updated_by)
+             SELECT $1,$2,CASE WHEN $3 THEN (SELECT p.id FROM amp_people p WHERE p.account_id=$4) END`,
+            [ada.classId, enabled, chosen, ada.account],
+          );
+          return ada.classId;
+        };
+        const cases = [
+          [await stored("pitch-arcade", true, false), null],
+          [await stored("pitch-arcade", true, true), true],
+          [await stored("pitch-arcade", false, true), false],
+          [await stored("pitch-try", true, false), true],
+        ] as const;
+        await db.query(
+          readFileSync(
+            new URL(
+              "../migrations/0204-unchosen-class-rewards.sql",
+              import.meta.url,
+            ),
+            "utf8",
+          ),
+        );
+        for (const [classId, wanted] of cases)
+          assert.equal(
+            (
+              await db.query(
+                "SELECT enabled FROM amp_reward_class_settings WHERE class_id=$1",
+                [classId],
+              )
+            ).rows[0].enabled,
+            wanted,
+          );
       },
     );
 
@@ -1153,6 +1242,46 @@ test(
           switch: true,
           states: [true, false, false],
         });
+        // And one who joins after it starts off too, as before it.
+        children.push(await approved(ada.account));
+        assert.deepEqual(await agree(via, ada.account, ada.classId, children), {
+          switch: true,
+          states: [true, false, false, false],
+        });
+        // The same where the family had only its own children as it was saved.
+        for (const entry of [undefined, "pitch-arcade"] as const) {
+          const mia = await family(entry);
+          if (!entry)
+            await ok(
+              "POST",
+              rewards(mia.classId),
+              mia.account,
+              { marketOpens: "after-practice" },
+              via,
+            );
+          const both = [
+            { ...mia, person: await personOf(mia.learnerId) },
+            await approved(mia.account),
+          ];
+          assert.deepEqual(
+            await agree(via, mia.account, mia.classId, both),
+            { switch: true, states: [true, false] },
+            entry ?? "a limit saved",
+          );
+        }
+        // A tutor who came from the games: no child of their own, all off.
+        const coach = await user("pitch-arcade");
+        await ok("POST", "/start", coach, { as: "tutor", students: [] });
+        const coached = (
+          await db.query(
+            "SELECT class_id FROM amp_families WHERE account_id=$1",
+            [coach],
+          )
+        ).rows[0].class_id as string;
+        assert.deepEqual(
+          await agree(via, coach, coached, [await approved(coach)]),
+          { switch: false, states: [false] },
+        );
         // One child brought in from nothing stored: that one, and no other.
         const two = await mixed();
         await ok(
@@ -1166,6 +1295,26 @@ test(
           await agree(via, two.ada.account, two.ada.classId, two.children),
           { switch: true, states: [true, true, false] },
         );
+        two.children.push(await approved(two.ada.account));
+        assert.deepEqual(
+          await agree(via, two.ada.account, two.ada.classId, two.children),
+          { switch: true, states: [true, true, false, false] },
+          "one who joins later is not brought in by it",
+        );
+        // Left off again, and back.
+        for (const leftOff of [true, false]) {
+          await ok(
+            "POST",
+            `${rewards(two.ada.classId)}/students/${two.children[1]!.person}`,
+            two.ada.account,
+            { leftOff },
+            via,
+          );
+          assert.deepEqual(
+            await agree(via, two.ada.account, two.ada.classId, two.children),
+            { switch: true, states: [true, !leftOff, false, false] },
+          );
+        }
         // Their own child left off, from nothing stored.
         const three = await mixed();
         await ok(

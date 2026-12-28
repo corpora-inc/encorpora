@@ -30,7 +30,6 @@ import {
 } from "../learning/starting-point.js";
 import type { FamilyRepository } from "../family/repository.js";
 import { stopSharingUnder18 } from "../research/join.js";
-import { startOwnRewards } from "../rewards/own.js";
 import type { OwnPractice } from "./adult-contracts.js";
 
 /** The account holder's own birth year: it sets where their practice starts
@@ -154,7 +153,6 @@ async function beginAdultPractice(
       [learnerId],
     );
     await refreshAdultAccess(client, accountId, learnerId);
-    await startOwnRewards(client, accountId);
     return { learnerId };
   });
 }
