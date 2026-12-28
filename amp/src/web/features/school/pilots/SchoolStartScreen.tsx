@@ -489,46 +489,50 @@ function StudentsStep({ start }: { start: Start }) {
       >
         <Form
           id={formId}
-          className={styles.fields}
+          className={`${styles.fields} ${styles.students}`}
           onSubmit={(event) => {
             event.preventDefault();
             void create();
           }}
         >
-          <TextArea
-            label="Student names"
-            value={draft.names}
-            onChange={(event) => edit({ names: event.target.value })}
-            maxLength={20_000}
-            rows={6}
-            hint="One per line, or paste a column from a spreadsheet. You can add students later, from a file or Clever."
-            disabled={busy}
-          />
-          <p className={styles.error} aria-live="polite">
-            {fieldErrors.names ?? ""}
-          </p>
-          {institution ? (
-            <CoveredBySchool acceptedAt={institution.acceptedAt} />
-          ) : (
-            <Authorization
-              key={school?.id ?? NEW_SCHOOL}
-              acceptedAt={reused?.acceptedAt}
-              name={signerName}
-              authorized={authorized}
-              // Changing who signs asks for the agreement again.
-              onName={(value) =>
-                edit({
-                  signerName: value,
-                  ...(reused && draft.signerName === null
-                    ? { authorized: false }
-                    : {}),
-                })
-              }
-              onAuthorized={(value) => edit({ authorized: value })}
-              errors={{ name: fieldErrors.signerName }}
+          <div className={styles.names}>
+            <TextArea
+              label="Student names"
+              value={draft.names}
+              onChange={(event) => edit({ names: event.target.value })}
+              maxLength={20_000}
+              rows={6}
+              hint="One per line, or paste your class list. You can also add them later, from a file."
               disabled={busy}
             />
-          )}
+            <p className={styles.error} aria-live="polite">
+              {fieldErrors.names ?? ""}
+            </p>
+          </div>
+          <div className={styles.signer}>
+            {institution ? (
+              <CoveredBySchool acceptedAt={institution.acceptedAt} />
+            ) : (
+              <Authorization
+                key={school?.id ?? NEW_SCHOOL}
+                acceptedAt={reused?.acceptedAt}
+                name={signerName}
+                authorized={authorized}
+                // Changing who signs asks for the agreement again.
+                onName={(value) =>
+                  edit({
+                    signerName: value,
+                    ...(reused && draft.signerName === null
+                      ? { authorized: false }
+                      : {}),
+                  })
+                }
+                onAuthorized={(value) => edit({ authorized: value })}
+                errors={{ name: fieldErrors.signerName }}
+                disabled={busy}
+              />
+            )}
+          </div>
         </Form>
       </StepFrame>
     </>

@@ -152,6 +152,20 @@ test("pasted names: one a line, a spreadsheet's columns joined, blanks dropped",
   ]);
 });
 
+test("pasted names: a class list as it comes, numbered, headed or last name first", () => {
+  expect(parseNames("Student name\n1. Ana Ruiz\n2) Bo Lind")).toEqual([
+    "Ana Ruiz",
+    "Bo Lind",
+  ]);
+  expect(parseNames("Last, First\nRuiz, Ana\nLind, Bo\nKing, Jr.")).toEqual([
+    "Ana Ruiz",
+    "Bo Lind",
+    "King, Jr.",
+  ]);
+  // One such line could be anything: left as typed.
+  expect(parseNames("Ruiz, Ana")).toEqual(["Ruiz, Ana"]);
+});
+
 /* A school on an earlier agreement goes on under it: no tick, and that
  * version is what the new class records. A changed signer accepts today's. */
 test("another class under the earlier agreement keeps its version until someone ticks the current one", async () => {

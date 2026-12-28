@@ -145,11 +145,34 @@ export function draftFor(draft: StartDraft, owner: string): StartDraft {
   return draft.owner === owner ? draft : { owner, ...blank };
 }
 
-/** Pasted or typed names, one per line; a spreadsheet's columns (tabs)
- * become spaces, and blank lines go. */
+/** A list's own heading, pasted with it. */
+const HEADING =
+  /^(?:(?:student|full|first|last)?\s*names?|students?|last(?: name)?,? first(?: name)?|first(?: name)?,? last(?: name)?)$/i;
+/** "King, Jr.": the comma is the name's own. */
+const SUFFIX = /^(?:jr|sr|ii|iii|iv)\.?$/i;
+
+/** Pasted or typed names, as a class list comes: one per line, numbered or
+ * not, a spreadsheet's columns (tabs) joined, its heading and blank lines
+ * dropped. A list written "Last, First" reads first name first, as the class
+ * will see it; one such line alone is left as typed. */
 export function parseNames(text: string) {
-  return text
+  const lines = text
     .split(/\r?\n/)
-    .map((line) => line.replace(/\t+/g, " ").replace(/\s+/g, " ").trim())
+    .map((line) =>
+      line
+        .replace(/[\t\s]+/g, " ")
+        .trim()
+        .replace(/^(?:\d{1,3}[.)]|[-*\u2022])\s+/, ""),
+    )
     .filter(Boolean);
+  if (lines.length > 1 && HEADING.test(lines[0]!)) lines.shift();
+  const lastFirst = (line: string) => {
+    const parts = line.split(",").map((part) => part.trim());
+    return parts.length === 2 && parts[0] && parts[1] && !SUFFIX.test(parts[1])
+      ? `${parts[1]} ${parts[0]}`
+      : null;
+  };
+  return lines.filter(lastFirst).length > 1
+    ? lines.map((line) => lastFirst(line) ?? line)
+    : lines;
 }

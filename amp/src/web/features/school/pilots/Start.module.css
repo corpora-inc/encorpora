@@ -31,3 +31,21 @@
   font-size: var(--text-label);
   line-height: 1.4;
 }
+/* The students beside who signs for them, from a tablet up: the agreement's
+   tick is on the first screen, never under the foot that holds the action. */
+.names,
+.signer {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+@media (min-width: 720px) {
+  .students {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+  .names textarea {
+    min-height: 15rem;
+  }
+}
