@@ -35,7 +35,7 @@ export async function ownGamesAhead(session: AuthSession): Promise<void> {
   const practice = me?.signedIn ? me.adultPractice : undefined;
   if (!practice?.learner || !practice.rewards) return;
   const { gamesTold } = await import("../features/rewards/told");
-  if (gamesTold(me)) return;
+  if (gamesTold(me || undefined)) return;
   const { OWN_REWARDS, rewardClassOptions, rewardGamesOptions } =
     await import("../features/rewards/api");
   await Promise.all([

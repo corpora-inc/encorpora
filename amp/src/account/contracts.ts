@@ -259,8 +259,9 @@ export const meSchema = z.discriminatedUnion("signedIn", [
      * (account/program.ts); null when nothing is known. Absent from older
      * providers. */
     fundedProgram: accountProgramSchema.nullable().optional(),
-    /** The account has seen that games are on (account/told.ts), on any
-     * device. Absent until it has, and from older providers. */
+    /** Nothing to tell about games starting on (account/told.ts): the
+     * account has seen it, on any device, or no games start on yet. Absent
+     * until then, and from older providers. */
     gamesTold: z.literal(true).optional(),
   }),
 ]);

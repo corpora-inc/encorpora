@@ -246,8 +246,8 @@ export async function accountSummary(
   );
   const gamesTold = await readTold(pool, accountId, "games").catch(
     (error: { code?: string }) => {
-      // A fixture before migration 0205: it is told as if for the first time.
-      if (error.code === "42P01") return false;
+      // A fixture before migrations 0205 and 0206: no games start on there.
+      if (error.code === "42P01") return true;
       throw error;
     },
   );
