@@ -163,7 +163,7 @@ Each of these is that person's own composition of shared components (rule 6). Th
 
 ### Teacher (a school's class)
 
-- **Today, day 0** (`classes/today/FirstDay.tsx`): until a student practices, one centred column: the class code as the board draws it, its QR, Show it on the board, Print sign-in cards, Copy link, and the curriculum quietly below. It becomes Today by itself at the first answer. The ask to bring AMP to the school waits for that first practice and never shows while a session runs.
+- **Today, day 0** (`classes/today/FirstDay.tsx`): one centred column: the class code as the board draws it, its QR, Show it on the board, Print sign-in cards, Copy link, where practice opens, then who asked for new pictures and how many are signed in and practicing. It stays until half the class has practiced or the next day, whichever is first, so the code never leaves while students still need it; "See the class" goes on at once. A tutoring group's parents to invite come right under the code. Games are offered, and the ask to bring AMP to the school shows, once most of the class has practiced; in the pilot's last week Request seats takes the ask's place.
 - **Today is the live session's cockpit (#2465).** Its top is the session control: at rest Start class with its length and the requests strip ("Needs you", one line); while a session runs, the cockpit (clock and Stop, the totals, requests, every student live, needs-you first, rows that never reorder by themselves). The feed and the week stay below it. Stop asks, then opens the session's report, a page of its own under Time (`sessions/<session>`): the headline, who to follow up with first, every student, the skills worked on. It prints with Cmd+P. Time lists the class's sessions. A session that ends by its own time stays on screen as it ended, with its report a tap away.
 - **The bar's Start class starts the session** and lands on Today; on Today itself the page's control is the action. While a session runs, every other tab's bar shows Live with the clock, back to Today. The projected sign-in board opens from Today's code (Full screen); the cockpit is private, the board public.
 - **Today's feed:** as in the product shots. Each item is an action with its reason:
@@ -183,7 +183,9 @@ Each of these is that person's own composition of shared components (rule 6). Th
 
 ### School admin (School)
 
-- **Overview:** the school by name, the week in a sentence, seats, the trend beside what needs attention, and where students stand beside the counts. Then every class with its use.
+- **Overview:** its title is the answer ("66 of 139 students have practiced this week"), then where to look, the weeks beside them, every class with its use, and the seats. Practice says in one hue who practiced (darker is more) and in four bars whether more practice went with more growth. Levels counts who works behind, at and ahead of their grade, and says nothing until most students have answered enough. The statistics (dots, quarters, curves) are folded under the plain chart.
+- **A school's first days:** import, Start practice, then one button that prints every class's sign-in cards (`school/cards/SchoolCards.tsx`): on the import's last screen, on the Overview until someone practices, and on Students for those who have not signed in. It makes cards only for students with none.
+- **A district** is the same Overview rolled up. Its lists name each class's school, and what only a school can do (add a class or a student, import a roster) is offered at the school. Schools adds one, or invites one that already uses AMP.
 - **Classes:** the classes table, with sub-tabs Classes · Students · Import.
 - **Staff:** the staff table, with sub-tabs Staff · Sign-in help.
 - **Settings:** General (the weekly target, the curriculum default, student experience), License, Calendar, Privacy, Integrations and Activity (the log), one row of views.
