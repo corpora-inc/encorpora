@@ -53,6 +53,21 @@ Every project has a `README.md` that says what it is for. Code that other projec
 - `uni snapshot <name>` records every repository's commit. Code must be committed; a repository of records with work in progress is noted beside its commit.
 - `uni done <slug>` removes a set once nothing in it can be lost.
 
+### Smaller worktrees on one machine
+
+If a repository contains large optional assets, put Git non-cone sparse checkout patterns in the primary clone's `.git/info/uni-sparse`. For example, to leave out an archive of review videos, use these two lines.
+
+```text
+/*
+!/reviews/videos/
+```
+
+`uni work` applies the file before writing the first checkout of that repository in a set, including when it is a read-only dependency. The primary checkout, existing sets and other clones keep their selections. Keep project manifests, license files and build inputs in the checkout. A build that reads an omitted asset will need that path restored.
+
+- For a new set with every path, run `uni work --full <slug> <repository>...`. Read-only dependencies keep the usual Git LFS pointers.
+- To restore every path in one existing checkout, run `git sparse-checkout disable` in that repository.
+- To stop using the profile for future sets, remove the local `.git/info/uni-sparse` file.
+
 ## Known findings
 
 `.uni-baseline` lists what `uni check` already found in a repository when the rule arrived. Only new findings fail. Fix one and delete its line.
