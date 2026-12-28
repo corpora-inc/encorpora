@@ -50,7 +50,7 @@ export const productArticles: Article[] = [
         ],
       },
     ],
-    related: ["/workbooks/", "/grades/", "/tutors/", "/plans/"],
+    related: ["/workbooks/", "/amp/how-it-works/", "/tutors/", "/plans/"],
   },
   {
     path: "/tutors/",
@@ -97,7 +97,7 @@ export const productArticles: Article[] = [
       "/personalized-workbooks/",
       "/adult-learners/",
       "/plans/",
-      "/resources/",
+      "/workbooks/",
     ],
   },
   {
@@ -143,7 +143,7 @@ export const productArticles: Article[] = [
     sample: 2,
     related: [
       "/plans/",
-      "/resources/",
+      "/workbooks/",
       "/philosophy/adaptive-learning/",
       "/personalized-workbooks/",
     ],

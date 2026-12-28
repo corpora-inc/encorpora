@@ -6,7 +6,7 @@ import { FractionPracticeFigure } from "../../amp/src/web/FractionPracticeFigure
 import { Page, routesFor } from "../src/pages.js";
 import { configSchema } from "../src/config.js";
 import { product } from "../src/product.js";
-import { gradePath, levels, skillsFor } from "../src/resources/catalog.js";
+import { levelGuide, levels, skillsFor } from "../src/resources/catalog.js";
 import { apps, corpan } from "../src/apps.js";
 import { commandFigures } from "../src/home.js";
 import { readdirSync } from "node:fs";
@@ -52,7 +52,7 @@ test("the AMP page claims the complete curriculum and proves it with catalog cou
     levels.reduce((sum, level) => sum + skillsFor(level).length, 0),
     product.skillsWithProblems,
   );
-  for (const level of levels) assert.ok(html.includes(`href="${gradePath(level)}"`));
+  for (const level of levels) assert.ok(html.includes(`href="${levelGuide(level)}"`));
   assert.ok(
     html.includes('id="coverage"'),
     "legal and funding pages link to this anchor",

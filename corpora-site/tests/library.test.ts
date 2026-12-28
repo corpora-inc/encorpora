@@ -6,6 +6,7 @@ import { articles, articleByPath } from "../src/library/catalog.js";
 import { Page, routesFor } from "../src/pages.js";
 import { configSchema } from "../src/config.js";
 import { estimateExample } from "../src/library/estimate-example.js";
+import { ampSite } from "../src/retired.js";
 
 test("the estimator example keeps complete uncertainty bands within the diagram", () => {
   for (const point of estimateExample) {
@@ -27,7 +28,7 @@ test("the editorial library exposes readable, connected pages without JavaScript
     for (const match of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(match[1]), `Missing anchor ${match[1]} in ${article.path}`);
     for (const path of article.related) assert.ok(routes.has(path), `Missing related page ${path}`);
     for (const section of article.sections) {
-      for (const link of section.links ?? []) assert.ok(routes.has(link.href), `Missing contextual page ${link.href}`);
+      for (const link of section.links ?? []) assert.ok(routes.has(link.href) || link.href.startsWith(`${ampSite}/`), `Missing contextual page ${link.href}`);
       for (const image of section.images ?? []) assert.ok(existsSync(`public${image.src}`));
       if (section.shot) for (const size of ["desktop", "mobile"]) assert.ok(existsSync(`public/product/${section.shot}-${size}.webp`));
       for (const source of section.sources ?? []) assert.equal(new URL(source.url).protocol, "https:");

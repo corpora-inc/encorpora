@@ -1,4 +1,4 @@
-import { gradePath, levels, resources, resourceByPath, skillsFor } from "./resources/catalog.js";
+import { levelGuide, levels, resources, resourceByPath, skillsFor } from "./resources/catalog.js";
 import { ResourcePage, resourceStructuredData } from "./resources/page.js";
 import { PlansPage, plansMeta } from "./resources/plans-page.js";
 import { articleByPath, libraryRoutes } from "./library/catalog.js";
@@ -31,17 +31,23 @@ import {
   fundingStructuredData,
 } from "./funding.js";
 import { fromGamesScript } from "./from-games.js";
+import { ampSite, redirectScript } from "./retired.js";
 import { darkSurface, lightSurface, siteStructuredData } from "./icons.js";
-export function RedirectPage({ destination, config }: { destination: string; config: SiteConfig }) {
+/** What an old address answers with: the new address as the canonical link, an
+ * instant refresh for a reader or crawler without JavaScript, and a link to
+ * follow. Indexable, so a search engine reads the move; never in the sitemap. */
+export function RedirectPage({ destination, label, config }: { destination: string; label: string; config: SiteConfig }) {
+  const here = destination.startsWith("/");
+  const canonical = here ? config.siteUrl && new URL(destination, config.siteUrl).href : destination;
   return <html lang="en"><head>
     <meta charSet="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>How AMP works · Corpora</title>
+    <title>{`${label} · ${here ? "Corpora" : "AMP Mathematics"}`}</title>
     {config.mode === "preview" && <meta name="robots" content="noindex, nofollow" />}
-    {config.siteUrl && <link rel="canonical" href={new URL(destination, config.siteUrl).href} />}
-    <script dangerouslySetInnerHTML={{ __html: `location.replace(${JSON.stringify(destination)} + location.search + location.hash);` }} />
+    {canonical && <link rel="canonical" href={canonical.split("#")[0]} />}
+    <script dangerouslySetInnerHTML={{ __html: redirectScript(destination) }} />
     <meta httpEquiv="refresh" content={`0;url=${destination}`} />
     <link rel="stylesheet" href="/assets/site.css" />
-  </head><body><main id="main"><div className="page-intro"><h1>How AMP works</h1><p><a href={destination}>Continue to the AMP guide →</a></p></div></main></body></html>;
+  </head><body><main id="main"><div className="page-intro"><h1>This page has moved.</h1><p><a href={destination}>{label} →</a></p></div></main></body></html>;
 }
 export const routes = [
   "/",
@@ -80,7 +86,7 @@ const titles: Record<string, string> = {
 };
 /** What a search result says about each page, in the page's own words. */
 const descriptions: Record<string, string> = {
-  "/404/": "Find Corpora’s products, free math lessons and printable workbooks.",
+  "/404/": "Find Corpora’s products, AMP Mathematics and free printable workbooks.",
   "/": homeDescription,
   "/amp/":
     "AMP moves at your child’s pace, from counting to precalculus: ahead as fast as they’re ready, back to fill every gap. Thirty minutes a day, nothing to plan.",
@@ -268,7 +274,7 @@ function Coverage() {
     <section className="section" id="coverage">
       <div className="section-heading">
         <h2>The full curriculum.</h2>
-        <p>Open a level to see its skills, lessons and a free workbook.</p>
+        <p>Open a level to see what it covers, a sample workbook and its lesson films.</p>
       </div>
       <div className="coverage-summary">
         <div>
@@ -283,7 +289,7 @@ function Coverage() {
       <ul className="coverage-levels">
         {levels.map((level) => (
           <li key={level.slug}>
-            <a href={gradePath(level)}>{level.label}</a>
+            <a href={levelGuide(level)}>{level.label}</a>
             <span>{count(skillsFor(level).length)} skills</span>
           </li>
         ))}
@@ -341,7 +347,7 @@ function Amp({ config }: { config: SiteConfig }) {
         <div className="section-heading">
           <h2>Every problem type has a lesson.</h2>
           <p>
-            <a href="/lessons/">Read and watch more lessons</a>, or{" "}
+            <a href={`${ampSite}/pathways`}>Read and watch more lessons</a>, or{" "}
             <a href="/workbooks/">print a free workbook</a>.
           </p>
         </div>
@@ -573,7 +579,7 @@ function Schools({ config }: { config: SiteConfig }) {
         <h2>Review the curriculum.</h2>
         <p>
           See the <a href="/amp/#coverage">skills at every level</a>,{" "}
-          <a href="/lessons/">sample lessons</a> and a{" "}
+          <a href={`${ampSite}/pathways`}>sample lessons</a> and a{" "}
           <a href="/samples/">worksheet with its solution key</a>. For
           procurement, read the <a href="/legal/privacy/">privacy notice</a>,{" "}
           <a href="/legal/accessibility/">accessibility statement</a>,{" "}
@@ -669,7 +675,7 @@ export function Page({
   if (route === "/404/") content = <>
     <Intro label="Page not found" heading="This page isn’t here." />
     <div className="prose"><p>These may help.</p><ul>
-      <li><a href="/">Corpora’s products</a></li>      <li><a href="/grades/">Math by grade and course</a></li><li><a href="/workbooks/">Free printable workbooks</a></li><li><a href="/lessons/">Video and written lessons</a></li><li><a href="/compare/">Compare math programs</a></li><li><a href="/support/">Contact Corpora</a></li>
+      <li><a href="/">Corpora’s products</a></li><li><a href="/amp/">AMP Mathematics</a></li><li><a href="/workbooks/">Free printable workbooks</a></li><li><a href="/esa/">Pay with education funds</a></li><li><a href="/support/">Contact Corpora</a></li>
     </ul></div>
   </>;
   else if (resource) content = <ResourcePage page={resource} config={config}/>;
