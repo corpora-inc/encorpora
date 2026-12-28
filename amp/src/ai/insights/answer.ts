@@ -50,6 +50,9 @@ const scrub = (reply: InsightReply, sheet: Sheet): InsightReply => {
 const ID = /\{?\b(as|[fsa])(\d+)\b\}?/gi;
 const BRACED = /\{([^{}]*(?:\b(?:as|[fsa])\d+\b|Student \d+)[^{}]*)\}/gi;
 
+const NUMBERS = "one two three four five six seven eight nine ten".split(" ");
+const SPELLED = new RegExp(`\\bStudent (${NUMBERS.join("|")})\\b`, "gi");
+
 /** Labels back to names, and ids to AMP's own values. Each value is joined to
  * the words around it, and an id AMP does not know goes: none is ever shown. */
 export function fillIn(
@@ -70,6 +73,11 @@ export function fillIn(
   ]);
   const written = text
     .replace(BRACED, "$1")
+    // "Student Three": the prompt asks for no digits, so a label is spelled.
+    .replace(
+      SPELLED,
+      (_, word: string) => `Student ${NUMBERS.indexOf(word.toLowerCase()) + 1}`,
+    )
     // "Students 3 and 5" are two labels.
     .replace(/\bStudents \d+(?:(?:,? and |, )\d+)*/g, (list) =>
       list.slice("Students ".length).replace(/\d+/g, "Student $&"),

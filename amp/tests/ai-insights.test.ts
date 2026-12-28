@@ -176,3 +176,11 @@ test("a value reads as part of its sentence", () => {
   ] as const)
     assert.equal(fillIn(table, written), shown, written);
 });
+
+test("a label spelled in words is still the child's name", () => {
+  const [first] = familySheet.people;
+  assert.equal(
+    fillIn(familySheet, "How much time did Student One practice?"),
+    `How much time did ${first!.name} practice?`,
+  );
+});

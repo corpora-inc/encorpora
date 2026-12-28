@@ -5,6 +5,7 @@ import {
   FAMILY_QUESTIONS_A_DAY,
   FREE_QUESTIONS,
   type InsightStatus,
+  type InsightTarget,
 } from "../../../../ai/insights/contracts";
 import { closeTo } from "../../../lib/return-to";
 import { EntityLink } from "../../../nav/links";
@@ -21,6 +22,15 @@ import { Conversation, Questions, useWindowFrame } from "./Conversation";
 import styles from "./Insights.module.css";
 
 export { loadInsights } from "./api";
+
+/** The one child an answer is about: the only one it opens, else the one
+ * whose page the question came from; nobody when it names several. */
+const aboutOne = (all: readonly InsightTarget[], from: string | undefined) => {
+  const kids = all.flatMap(({ to }) =>
+    to.kind === "child" ? [to.learner] : [],
+  );
+  return kids.length > 1 ? undefined : (kids[0] ?? from);
+};
 
 /** What a parent usually wants to know, about their own kids. */
 export function firstQuestions(names: readonly string[]): string[] {
@@ -107,7 +117,7 @@ export function FamilyInsightsScreen() {
               </p>
             </Start>
           )}
-          open={({ label, to }) =>
+          open={({ label, to }, all) =>
             to.kind === "child" ? (
               <Link
                 to="/$"
@@ -119,6 +129,8 @@ export function FamilyInsightsScreen() {
             ) : to.kind === "skill" ? (
               <EntityLink
                 entity={{ kind: "skill", id: to.skill }}
+                // An answer about one child: the skill offers their practice.
+                with={{ for: aboutOne(all, one?.id) }}
                 className={buttonClass("secondary")}
               >
                 {label}
