@@ -1227,7 +1227,7 @@ button.danger:disabled {
 .growthBars {
   display: grid;
   gap: var(--space-3);
-  max-width: 760px;
+  max-width: var(--page-standard);
   margin: 0 0 var(--space-5);
   padding: 0;
   list-style: none;

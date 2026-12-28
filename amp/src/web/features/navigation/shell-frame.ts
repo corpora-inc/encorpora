@@ -129,6 +129,9 @@ export function shellFrame(
           // What students see is Settings'; the year's rollover, Calendar's.
           experience: "settings",
           year: "calendar",
+          // A district's schools are a list on its Overview: the old
+          // address of their own tab opens it.
+          schools: "overview",
         } as Record<string, string>
       )[leaf] ?? leaf;
     return { kind: "school", org: school[1]!, active };

@@ -6,7 +6,7 @@
   justify-items: center;
   gap: var(--space-5);
   width: 100%;
-  max-width: 720px;
+  max-width: var(--width-content);
   margin-inline: auto;
   padding-top: var(--space-4);
 }

@@ -35,7 +35,7 @@
    screen is about is still in sight under it. */
 .games[data-games-news="lead"] .pictures {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  max-width: 35rem;
+  max-width: var(--width-sheet);
 }
 .words {
   margin: 0;

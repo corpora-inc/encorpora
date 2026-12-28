@@ -440,15 +440,17 @@ test("Start class only for a real class with practice running, never in a past y
  * ask for permissions `ADMIN_CAN` doesn't hold. */
 const SCHOOL_SCREENS = [
   "overview",
+  "practice",
+  "standing",
   "classes",
   "staff",
   "sign-in-help",
+  "activity",
   "settings",
   "license",
   "calendar",
   "privacy",
   "integrations",
-  "activity",
 ];
 
 test("school and district tabs follow the server's capabilities exactly", () => {
@@ -482,8 +484,10 @@ test("school and district tabs follow the server's capabilities exactly", () => 
       }),
     },
   );
-  assert.ok(ids(district).includes("schools"));
-  assert.equal(district.active, "schools");
+  // A district's schools are a list on its Overview, with Add school: no
+  // tab of their own, and the old address is the Overview's.
+  assert.ok(!ids(district).includes("schools"));
+  assert.equal(district.active, "overview");
   // A one-class school is its class: no overview or activity, and its year
   // is the class's Settings (its Calendar address opens there). Its staff
   // stay, for whoever may read them.
@@ -495,7 +499,10 @@ test("school and district tabs follow the server's capabilities exactly", () => 
   assert.deepEqual(
     screens(lone),
     SCHOOL_SCREENS.filter(
-      (id) => !["overview", "activity", "calendar"].includes(id),
+      (id) =>
+        !["overview", "practice", "standing", "activity", "calendar"].includes(
+          id,
+        ),
     ),
   );
   for (const [leaf, active] of [

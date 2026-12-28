@@ -43,7 +43,7 @@
 }
 /* As wide as its years, never the page. */
 .years {
-  max-width: 420px;
+  max-width: var(--width-form);
 }
 .toolbar {
   margin-bottom: var(--space-4);
@@ -460,7 +460,7 @@ div.staffCard {
 /* IT handoff. */
 .helpBody {
   display: grid;
-  max-width: 760px;
+  max-width: var(--page-standard);
   gap: var(--space-6);
 }
 .helpHead {

@@ -2,7 +2,7 @@
   display: grid;
   justify-items: center;
   gap: var(--space-4);
-  max-width: 560px;
+  max-width: var(--width-form);
   margin-inline: auto;
   padding-block: clamp(var(--space-6), 12vh, 128px);
   text-align: center;

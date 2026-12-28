@@ -156,7 +156,8 @@ test("school sub-screens map to their own tabs", () => {
     ["calendar", "calendar"],
     ["license", "license"],
     ["privacy", "privacy"],
-    ["schools", "schools"],
+    // A district's schools are its Overview's list.
+    ["schools", "overview"],
   ]) {
     expect(shellFrame(`/school/org/${leaf}`)).toMatchObject({
       kind: "school",
