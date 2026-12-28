@@ -630,9 +630,13 @@ h3.optionsTitle {
   color: var(--color-danger-accent);
   font-size: var(--text-small);
 }
+/* At the sheet's very foot, over its padding (ui/Sheet.module.css `.body`):
+   no line of a problem shows under it. */
 .saveBar {
+  --sheet-foot: max(var(--space-6), env(safe-area-inset-bottom));
   position: sticky;
-  bottom: 0;
+  bottom: calc(-1 * var(--sheet-foot));
+  margin-bottom: calc(-1 * var(--sheet-foot));
   z-index: 1;
   display: grid;
   gap: var(--space-2);
