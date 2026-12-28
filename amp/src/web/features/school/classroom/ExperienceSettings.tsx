@@ -219,6 +219,27 @@ function SettingRow<K extends ChoiceKey>({
   );
   const describe = row.describe as Record<string, string>;
   const said = note ?? describe[value];
+  const inClass = experience.scope.kind === "class";
+  const canLock = experience.lockable.includes(row.key) && !lockedAbove;
+  const lock = (
+    <Button
+      variant="quiet"
+      className={styles.lock}
+      aria-pressed={lockedHere}
+      aria-label={
+        inClass
+          ? undefined
+          : `Lock ${row.title} for ${experience.scope.name}’s classes`
+      }
+      disabled={disabled}
+      onClick={() => onLock(!lockedHere)}
+    >
+      <LockMark open={!lockedHere} />
+      {lockedHere ? "Locked" : "Lock"}
+      {/* A class has only its students below it. */}
+      {inClass && " for students"}
+    </Button>
+  );
   return (
     <section className={styles.row} aria-labelledby={`setting-${row.key}`}>
       <div className={styles.rowText}>
@@ -256,28 +277,12 @@ function SettingRow<K extends ChoiceKey>({
                 }
               : undefined
           }
-        />
-        {/* The lock on a line of its own, always there for whoever can
-            lock: beside "Use …" it would not fit the action column, and a
-            label that wraps or a row that grows moves the controls. */}
-        {experience.lockable.includes(row.key) && !lockedAbove && (
-          <div className={styles.lockRow}>
-            <Button
-              variant="quiet"
-              className={styles.lock}
-              aria-pressed={lockedHere}
-              disabled={disabled}
-              onClick={() => onLock(!lockedHere)}
-            >
-              <LockMark open={!lockedHere} />
-              {/* A class has only its students below it. */}
-              {lockedHere ? "Locked" : "Lock"} for{" "}
-              {experience.scope.kind === "class"
-                ? "students"
-                : "everyone below"}
-            </Button>
-          </div>
-        )}
+        >
+          {!inClass && canLock && lock}
+        </SettingMeta>
+        {/* A class's lock is a line of its own: beside "Reset to …" its
+            words would not fit the action column. */}
+        {inClass && canLock && <div className={styles.lockRow}>{lock}</div>}
       </div>
     </section>
   );
@@ -448,6 +453,11 @@ export function ExperienceSettings({
           );
         })}
       </div>
+      {experience.scope.kind === "org" && experience.lockable.length > 0 && (
+        <p className={styles.readOnly}>
+          A class can choose its own, unless you lock the setting here.
+        </p>
+      )}
       <div className={styles.rows} data-rows-end="">
         {row("levels")}
         {row("standings")}

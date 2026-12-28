@@ -135,6 +135,21 @@ const refresh = (client: QueryClient, session: Session, classId: string) => {
   return client.invalidateQueries({ queryKey: classKey(session, classId) });
 };
 
+/** One class's controls changed from outside its own screen (a school's
+ * "Games in every class"): saved, then every read of them asked again. */
+export async function writeRewardClass(
+  client: QueryClient,
+  session: Session,
+  classId: string,
+  change: Partial<RewardSettings>,
+) {
+  await request(path(classId), z.object({ settings: rewardSettingsSchema }), {
+    token: session?.token,
+    body: change,
+  });
+  await refresh(client, session, classId);
+}
+
 /** A change of the class's controls: on screen at once, back to what the
  * server has if refused. Only the named fields are sent. */
 export function useRewardSettingsWrite(session: Session, classId: string) {

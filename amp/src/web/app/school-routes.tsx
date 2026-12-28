@@ -300,6 +300,20 @@ export function schoolRoutes(root: AnyRoute) {
               preload(weeklyTargetOptions(session, orgId)),
             ]),
         ),
+        // Whether each class has games: its line stands above the others.
+        Promise.all([
+          import("../features/school/core-api"),
+          import("../features/rewards/api"),
+        ]).then(async ([core, rewards]) => {
+          const classes = (await preload(
+            core.classesOptions(session, orgId),
+          )) as { id: string }[] | undefined;
+          await Promise.all(
+            (classes ?? []).map(({ id }) =>
+              preload(rewards.rewardClassOptions(session, id)),
+            ),
+          );
+        }),
       ],
       "settings",
     ),
