@@ -103,6 +103,8 @@ export function AccessFact({
     );
   }
   const left = child.access.freeAllowance.problems.remaining;
+  if (!left)
+    return <Fact inline={inline} value="Free problems" label="all used" />;
   return (
     <Fact
       inline={inline}
@@ -624,7 +626,11 @@ export function FamilyTodayScreen() {
       <p className={dash.access}>
         {!sharedAccess && <AccessFact child={child} inline />}
         {data?.capabilities.manageBilling &&
-          (!sharedAccess || pendingFor(child)) && (
+          (!sharedAccess || pendingFor(child)) &&
+          // Never a second way to the same plans in one block: the paused
+          // child's button, or the plan card under this line.
+          (child.access.hasAccess ||
+            (child.access.canPractice && !carded(child))) && (
             <ChildBillingLink
               child={child}
               family={family}
@@ -716,10 +722,11 @@ export function FamilyTodayScreen() {
       : firstChild
     : undefined;
   // A new family has its free problems and "See plans" on the row, and no card.
+  const carded = (child: FamilyChild) =>
+    !!checkpoint && !isNew && child.id === askedAbout;
   const asks = (child: FamilyChild) =>
     checkpoint &&
-    !isNew &&
-    child.id === askedAbout && (
+    carded(child) && (
       <div className={dash.asks}>
         <AskCard
           moment={checkpoint.moment}

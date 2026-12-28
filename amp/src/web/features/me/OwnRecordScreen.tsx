@@ -270,7 +270,8 @@ export function OwnRecordScreen() {
           </p>
         </header>
         {pause}
-        <OwnGamesNews />
+        {/* Practice earns the time to play: nothing to say while it waits. */}
+        {data.learner.active && <OwnGamesNews />}
         <LevelRange
           title={null}
           labelledBy="me-title"
