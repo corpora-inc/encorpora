@@ -1,5 +1,6 @@
 import { accountChannel, broadcastAccountChange } from "./lib/account-signals";
 import { nativeRuntime } from "./native-runtime";
+import { endHandOver } from "./lib/hand-over";
 import {
   nativeSession,
   nativeSignIn,
@@ -214,6 +215,8 @@ export async function signIn(intent?: "create") {
 /** Signs out, then opens `to` (accounts mode; the other modes go where
  * their provider sends them). */
 export async function signOut(to = "/") {
+  // A child's sign-in still on its way never arrives after this.
+  endHandOver();
   if (nativeRuntime) return nativeSignOut();
   if (studentSession()) {
     // A child on their parent's device hands it back to the parent.

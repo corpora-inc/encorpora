@@ -24,6 +24,7 @@ import { Toast } from "../../../ui/Toast";
 import { approvalsOptions } from "../../family-approval/api";
 import { presenceOptions } from "../../school/classes/api";
 import { finishingSignIn, useFinishSignIn } from "../../school/join/api";
+import { handingOver } from "../../../lib/hand-over";
 import { useFinishSetup, useStartPlace } from "../starter-api";
 import { setupOf } from "../guard";
 import { familyPlacesOptions, saveProfile } from "../../family/api";
@@ -199,16 +200,17 @@ export function usePracticeHere(
   today: () => Promise<string>,
 ) {
   const finish = useFinishSignIn();
-  return async (learnerId: string) => {
-    const grant = await request(
-      `/family/learners/${learnerId}/practice-here`,
-      studentGrantResource,
-      { token: session.token, body: {} },
-    );
-    setupStep("ready", "complete", kind);
-    flush(true);
-    await finish(grant, true, await today(), undefined, learnerId);
-  };
+  return (learnerId: string) =>
+    handingOver(async (turn) => {
+      const grant = await request(
+        `/family/learners/${learnerId}/practice-here`,
+        studentGrantResource,
+        { token: session.token, body: {}, signal: turn.signal },
+      );
+      setupStep("ready", "complete", kind);
+      flush(true);
+      await finish(grant, turn, await today(), undefined, learnerId);
+    });
 }
 
 /** Step one for a parent: each child's name (optional) and birth year. The
@@ -605,7 +607,7 @@ function ReadyStep(props: StepProps) {
     if (starting) return;
     setStarting(learnerId);
     try {
-      await practiceHere(learnerId);
+      if (!(await practiceHere(learnerId))) setStarting(null);
     } catch (failure) {
       setError(
         reportSetupFailure(

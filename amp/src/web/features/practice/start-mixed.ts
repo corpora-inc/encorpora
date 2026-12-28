@@ -19,11 +19,13 @@ import {
  * Nothing held, nothing saved: a new revision would drop the mixed problem
  * they left open. The read is the one their first screen needs anyway
  * (look-first.ts), and stays in the cache for it. A failure is thrown:
- * practice never opens still held.
+ * practice never opens still held. `check` throws once this hand-over is
+ * over (lib/hand-over.ts): nothing is let go for one the parent has left.
  */
-export async function startMixed(scope: PracticeScope) {
+export async function startMixed(scope: PracticeScope, check: () => void) {
   for (let attempt = 1; ; attempt++) {
     const settings = await readForWrite(scope);
+    check();
     if (!settings.focusSkillId) break;
     try {
       const saved = await request(
@@ -49,10 +51,12 @@ export async function startMixed(scope: PracticeScope) {
         error.status !== 409
       )
         throw error;
+      check();
       console.warn("Practice changed elsewhere as it started; reading again", {
         attempt,
       });
     }
   }
+  check();
   forgetAreaProblem(scope.learnerId);
 }

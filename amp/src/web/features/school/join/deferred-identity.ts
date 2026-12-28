@@ -10,6 +10,10 @@ let waiting: AuthSession | null = null;
 export function deferIdentity(session: AuthSession) {
   waiting = session;
 }
+/** The hand-over is over before practice came: nobody waits any more. */
+export function dropDeferredIdentity() {
+  waiting = null;
+}
 /** The identity the next screen will show, while a hand-over waits: a
  * route's loader reads it to load what that person's screen holds. */
 export const deferredIdentity = (): AuthSession | null => waiting;
