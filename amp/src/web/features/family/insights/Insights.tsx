@@ -14,7 +14,7 @@ import { CloseControl, LayerBackProvider } from "../../../ui/LayerControls";
 import type { FamilyChild } from "../api";
 import { FamilyFrame, familyHref, useFamilyPlace } from "../FamilyFrame";
 import { PayLink } from "../../pay/link";
-import { familyInsights, insightStatusOptions } from "./api";
+import { familyInsights, insightStatusOptions, useAskAbout } from "./api";
 import { AskMark } from "./AskMark";
 import mark from "./AskMark.module.css";
 import { Conversation, Questions, useWindowFrame } from "./Conversation";
@@ -32,8 +32,8 @@ export function firstQuestions(names: readonly string[]): string[] {
         ...names.slice(0, 3).map((name) => `What should ${name} work on next?`),
       ]
     : [
+        `What should ${first} work on this week?`,
         `How is ${first} doing?`,
-        `What should ${first} work on next?`,
         `Which skills is ${first} Strong on?`,
       ];
 }
@@ -56,6 +56,8 @@ export function FamilyInsightsScreen() {
   });
   const frame = useWindowFrame();
   const children = data?.children ?? [];
+  const about = useAskAbout((state) => state.child);
+  const one = children.find((child) => child.id === about);
   if (data && !data.capabilities.askInsights)
     return (
       <FamilyFrame place={place}>
@@ -95,7 +97,9 @@ export function FamilyInsightsScreen() {
             <Start>
               <h2>What would you like to know?</h2>
               <Questions
-                questions={firstQuestions(children.map((child) => child.name))}
+                questions={firstQuestions(
+                  (one ? [one] : children).map((child) => child.name),
+                )}
                 ask={ask}
               />
               <p className={styles.fine}>

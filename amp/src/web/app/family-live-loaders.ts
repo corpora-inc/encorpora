@@ -71,7 +71,7 @@ export async function todayLoader(session: AuthSession, id: string) {
 /** Today's games, so their lines paint with the children: asked only where
  * the family's class says they are open to it (settings-rewards.ts), and the
  * week's figures only where they are on. */
-async function familyGames(
+export async function familyGames(
   session: AuthSession,
   id: string,
   dashboard: Promise<unknown>,

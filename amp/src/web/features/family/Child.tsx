@@ -64,6 +64,8 @@ import {
   type FamilyPlace,
 } from "./FamilyFrame";
 import { AccessFact, ChildAction, WeekFactsOf } from "./Today";
+import { AskLine } from "./insights/Entry";
+import { ChildGames, useFamilyGames } from "./TodayGames";
 import styles from "./Family.module.css";
 import { ChildActivity } from "./ChildActivity";
 import { useSheet } from "../../nav/sheet";
@@ -95,6 +97,7 @@ export function ChildScreen() {
     enabled: !!child?.capabilities.readProgress,
   }).data;
   const board = dashboard?.children.find((entry) => entry.id === learner);
+  const games = useFamilyGames(place.own?.id ?? "", dashboard?.week);
   const { starting, error, clearError, handOver } = useHandOver(session);
   // Opened before the first answer: this visit keeps the level held, so its
   // bar takes the first estimate in place (CP-5 r2 #2).
@@ -168,15 +171,24 @@ export function ChildScreen() {
             onPracticeHere={(id) => void handOver(id)}
             onDevices={devices.show}
           />
+          {data.capabilities.askInsights && (
+            <AskLine family={family} child={child} />
+          )}
           <section aria-labelledby="child-week" className={styles.section}>
             <h2 id="child-week" className={styles.label}>
               This week
             </h2>
             <div className={styles.weekRow}>
               <WeekFactsOf child={child} today={data.today.date} steady />
-              <AccessFact child={child} />
+              {!child.access.hasAccess && <AccessFact child={child} />}
             </div>
             {board?.level && <ChildFocus child={child} board={board} />}
+            <ChildGames
+              state={games}
+              child={child}
+              classId={place.own?.id}
+              family={family}
+            />
           </section>
           {checkpoint && (
             <AskCard moment={checkpoint.moment} learnerId={child.id} progress />
@@ -187,7 +199,7 @@ export function ChildScreen() {
                 aria-labelledby="child-levels"
                 className={styles.section}
               >
-                <h2 id="child-levels">Current estimates</h2>
+                <h2 id="child-levels">Where {child.name} is</h2>
                 <RecordLevels
                   plain
                   record={record}
@@ -196,17 +208,30 @@ export function ChildScreen() {
                   holdFirst={!!openedUnmeasured.current}
                 />
               </section>
-              {board?.level && (
-                <section
-                  aria-labelledby="child-checked"
-                  className={styles.section}
-                  data-child-checked=""
-                >
-                  <h2 id="child-checked">Earlier grades</h2>
-                  <SkillKey />
-                  <ChildDashboard child={child} board={board} levels={false} />
-                </section>
-              )}
+              <section aria-labelledby="child-work" className={styles.section}>
+                <div className={styles.sectionHead}>
+                  <h2 id="child-work">Recent work</h2>
+                </div>
+                <RecordWork
+                  record={record}
+                  workPath={
+                    person
+                      ? (attempt) => ({
+                          kind: "work",
+                          id: `${person}.${attempt}`,
+                        })
+                      : undefined
+                  }
+                />
+              </section>
+              <FirstWorkbookUntilMade
+                learnerId={child.id}
+                answered={record?.level?.overall.answered}
+                canMake={
+                  child.capabilities.createWorkbook &&
+                  canMakeWorkbook(child.access)
+                }
+              />
               <ChildActivity place={place} learner={child.id} record={record} />
               <section
                 aria-labelledby="child-skills"
@@ -241,22 +266,17 @@ export function ChildScreen() {
                 </div>
                 <RecordObjectives record={record} openSkills />
               </section>
-              <section aria-labelledby="child-work" className={styles.section}>
-                <div className={styles.sectionHead}>
-                  <h2 id="child-work">Recent work</h2>
-                </div>
-                <RecordWork
-                  record={record}
-                  workPath={
-                    person
-                      ? (attempt) => ({
-                          kind: "work",
-                          id: `${person}.${attempt}`,
-                        })
-                      : undefined
-                  }
-                />
-              </section>
+              {board?.level && (
+                <section
+                  aria-labelledby="child-checked"
+                  className={styles.section}
+                  data-child-checked=""
+                >
+                  <h2 id="child-checked">Earlier grades</h2>
+                  <SkillKey />
+                  <ChildDashboard child={child} board={board} levels={false} />
+                </section>
+              )}
             </div>
           ) : progress.isError ? (
             <EmptyState
@@ -273,13 +293,6 @@ export function ChildScreen() {
               Check your connection, then try again.
             </EmptyState>
           ) : null}
-          <FirstWorkbookUntilMade
-            learnerId={child.id}
-            answered={record?.level?.overall.answered}
-            canMake={
-              child.capabilities.createWorkbook && canMakeWorkbook(child.access)
-            }
-          />
           <ChildWorkbooks place={place} child={child} />
           {/* A progress report once there is progress to report, decided
               when the page opens: a first answer while it is open adds

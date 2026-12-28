@@ -163,7 +163,7 @@ export function ChildDashboard({
   const numbers = board.gradeLevelShown;
   const action = (row: AreaRow) => {
     const checked = row.checked;
-    if (!checked) return null;
+    if (!checked?.skills) return null;
     if (!checked.notAsked)
       return <span className={styles.allAsked}>All asked</span>;
     return (
@@ -189,7 +189,11 @@ export function ChildDashboard({
           areas={
             first
               ? board.areas.map((area) => ({ ...area, checked: null }))
-              : board.areas
+              : levels
+                ? board.areas
+                : // Only what was checked: an area with nothing below it has
+                  // nothing to say here.
+                  board.areas.filter((area) => area.checked?.skills)
           }
           overall={board.level}
           numbers={numbers}

@@ -167,6 +167,10 @@ export function familyRoutes(root: AnyRoute) {
           )
         : null,
       board,
+      board &&
+        import("./family-live-loaders").then((m) =>
+          m.familyGames(session, id, board),
+        ),
     ]);
   };
 

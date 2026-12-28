@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { familyHref } from "../redirects";
+import { useAskAbout } from "./api";
 import { AskMark } from "./AskMark";
 import styles from "./AskMark.module.css";
 
@@ -16,6 +17,7 @@ export const InsightsEntry = ({ family }: { family: string }) => (
     aria-label="Ask AMP"
     title="Ask AMP"
     data-insights-entry=""
+    onClick={() => useAskAbout.getState().set(null)}
   >
     <span className={styles.orb}>
       <AskMark />
@@ -25,16 +27,24 @@ export const InsightsEntry = ({ family }: { family: string }) => (
 
 /** The same way in, in words, where a parent reads about their kids: a line
  * that looks like the question box it opens. */
-export const AskLine = ({ family }: { family: string }) => (
+export const AskLine = ({
+  family,
+  child,
+}: {
+  family: string;
+  /** On a child's page: the questions start with them. */
+  child?: { id: string; name: string };
+}) => (
   <Link
     to="/$"
     params={{ _splat: familyHref(family, "ask") }}
     className={styles.askLine}
     data-ask-line=""
+    onClick={() => useAskAbout.getState().set(child?.id ?? null)}
   >
     <span className={styles.orb}>
       <AskMark />
     </span>
-    Ask about your kids’ math
+    {child ? `Ask about ${child.name}’s math` : "Ask about your kids’ math"}
   </Link>
 );

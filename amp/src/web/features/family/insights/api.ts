@@ -82,6 +82,13 @@ export const useInsightThreads = create<Store>()((set) => ({
     })),
 }));
 
+/** Whose page a parent came to Ask AMP from, so its first questions are about
+ * that child; everyone, from anywhere else. */
+export const useAskAbout = create<{
+  child: string | null;
+  set: (child: string | null) => void;
+}>()((set) => ({ child: null, set: (child) => set({ child }) }));
+
 /** Asks, and keeps the answer whether or not the screen is still open. */
 export async function askInsight(
   session: AuthSession,
