@@ -17,12 +17,14 @@ import { Switch } from "../../ui/Switch";
 import { Toast } from "../../ui/Toast";
 import experience from "../school/classroom/Experience.module.css";
 import { LeaveOffRow } from "../school/classroom/LeaveOffRow";
+import { SettingMeta } from "../school/classroom/SettingMeta";
 import {
   OWN_REWARDS,
   rewardClassOptions,
   rewardsFailure,
   useRewardLeaveOff,
   useRewardSettingsWrite,
+  type RewardSettingsChange,
 } from "./api";
 import { RewardsGames } from "./RewardsGames";
 import styles from "./Rewards.module.css";
@@ -168,7 +170,7 @@ export function RewardsControls({
   const leaveOff = useRewardLeaveOff(session, classId);
   const [error, setError] = useState("");
   useLoggedError(error);
-  const { settings, canEdit, students } = rewards;
+  const { settings, canEdit, students, school } = rewards;
   const Many = words.many[0]!.toUpperCase() + words.many.slice(1);
   const offFor =
     words.place !== "family" ||
@@ -176,7 +178,7 @@ export function RewardsControls({
     students.some((student) => student.leftOff);
   /** A family's Settings can hold two of these: the children's and your own. */
   const id = useId();
-  const send = (change: Partial<RewardSettings>, doing: string) =>
+  const send = (change: RewardSettingsChange, doing: string) =>
     write.mutate(change, {
       onError: (failure) =>
         setError(rewardsFailure(failure, doing, words.rewards)),
@@ -384,7 +386,7 @@ export function RewardsControls({
         <Switch
           label={words.turnOn}
           checked={settings.enabled}
-          disabled={!canEdit}
+          disabled={!canEdit || !!school?.locked}
           detail={words.about}
           onChange={(enabled) =>
             send(
@@ -393,6 +395,24 @@ export function RewardsControls({
             )
           }
         />
+        {school && (
+          <div className={styles.fromSchool}>
+            <SettingMeta
+              scope="class"
+              own={school.own}
+              setBy={school.name}
+              lockedAbove={school.locked ? school.name : null}
+              reset={
+                canEdit && !school.locked && settings.enabled !== school.on
+                  ? {
+                      label: `Use the school’s: ${school.on ? "On" : "Off"}`,
+                      onClick: () => send({ enabled: null }, "That change"),
+                    }
+                  : undefined
+              }
+            />
+          </div>
+        )}
       </section>
       <Reveal open={settings.enabled}>
         <div className={experience.rows}>

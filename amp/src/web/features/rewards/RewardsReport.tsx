@@ -25,7 +25,9 @@ const PERIODS: { value: RewardPeriod; label: string }[] = [
 const minutes = (value: number) =>
   value >= 60
     ? `${Math.floor(value / 60)} h ${Math.round(value % 60)} min`
-    : `${Math.round(value)} min`;
+    : value > 0 && value < 1
+      ? "under 1 min"
+      : `${Math.round(value)} min`;
 /** Banked seconds as minutes: the bank is time. */
 const banked = (seconds: number) => minutes(seconds / 60);
 const percent = (share: number) => `${Math.round(share * 100)}%`;
@@ -268,10 +270,13 @@ export function RewardsReport({
  */
 export function FamilyGamesReport({
   classId,
+  on,
   entry,
   order,
 }: {
   classId: string;
+  /** Games are on for the family. */
+  on: boolean;
   /** The children as Today lists them, by roster person. */
   order: readonly (string | undefined)[];
   /** Seconds a child must have saved before they can play. */
@@ -319,7 +324,7 @@ export function FamilyGamesReport({
           <li key={row.personId} className={styles.kid}>
             <strong>{row.name}</strong>
             <span className={styles.kidTime}>
-              {row.leftOff
+              {row.leftOff || !on
                 ? "Off"
                 : row.balanceSeconds > 0 && row.balanceSeconds >= entry
                   ? `${Math.floor(row.balanceSeconds / 60)} min to play`
@@ -329,7 +334,7 @@ export function FamilyGamesReport({
               {[
                 row.practiceMinutes > 0
                   ? `Practiced ${minutes(row.practiceMinutes)}`
-                  : "No practice",
+                  : "No practice on a screen",
                 row.earnedSeconds > 0 && `earned ${banked(row.earnedSeconds)}`,
                 row.gameMinutes > 0 && `played ${minutes(row.gameMinutes)}`,
               ]

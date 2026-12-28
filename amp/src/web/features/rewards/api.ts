@@ -109,6 +109,8 @@ export function rewardsFailure(
   whose = "this class’s rewards",
 ): string {
   if (error instanceof AppError) {
+    if (error.code === "setting_locked")
+      return `${doing} didn’t save: your school just locked this.`;
     if (error.code === "market_days_required")
       return "Choose at least one day for the market, or let it open any time.";
     if (error.code === "not_found")
@@ -135,30 +137,19 @@ const refresh = (client: QueryClient, session: Session, classId: string) => {
   return client.invalidateQueries({ queryKey: classKey(session, classId) });
 };
 
-/** One class's controls changed from outside its own screen (a school's
- * "Games in every class"): saved, then every read of them asked again. */
-export async function writeRewardClass(
-  client: QueryClient,
-  session: Session,
-  classId: string,
-  change: Partial<RewardSettings>,
-) {
-  await request(path(classId), z.object({ settings: rewardSettingsSchema }), {
-    token: session?.token,
-    body: change,
-  });
-  await refresh(client, session, classId);
-}
-
 /** A change of the class's controls: on screen at once, back to what the
- * server has if refused. Only the named fields are sent. */
+ * server has if refused. Only the named fields are sent. `enabled: null`
+ * gives up the class's own choice of the switch: it follows its school's. */
+export type RewardSettingsChange = Omit<Partial<RewardSettings>, "enabled"> & {
+  enabled?: boolean | null;
+};
 export function useRewardSettingsWrite(session: Session, classId: string) {
   const client = useQueryClient();
   const queryKey = rewardClassOptions(session, classId).queryKey;
   const mutationKey = classKey(session, classId, "write");
   return useMutation({
     mutationKey,
-    mutationFn: (change: Partial<RewardSettings>) =>
+    mutationFn: (change: RewardSettingsChange) =>
       request(path(classId), z.object({ settings: rewardSettingsSchema }), {
         token: session?.token,
         body: change,
@@ -169,10 +160,17 @@ export function useRewardSettingsWrite(session: Session, classId: string) {
       if (before?.available) {
         const next: RewardClass = {
           ...before,
+          ...(before.school && change.enabled !== undefined
+            ? { school: { ...before.school, own: change.enabled !== null } }
+            : {}),
           // A dial change names only its own dials; the rest stay.
           settings: {
             ...before.settings,
             ...change,
+            enabled:
+              change.enabled === null
+                ? (before.school?.on ?? before.settings.enabled)
+                : (change.enabled ?? before.settings.enabled),
             dials: { ...before.settings.dials, ...change.dials },
           },
         };

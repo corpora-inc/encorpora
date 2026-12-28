@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams } from "@tanstack/react-router";
 import { EmptyState } from "../../ui/EmptyState";
 import { FamilyFrame, useFamilyPlace } from "../family/FamilyFrame";
@@ -62,14 +63,20 @@ export function FamilyRewardsScreen() {
       (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
     ),
   };
+  // Turned off on this visit, the children stay above the switch, each Off:
+  // it never moves from under the hand that pressed it.
+  const on = !!rewards?.settings.enabled;
+  const [listed, setListed] = useState(on);
+  if (on && !listed) setListed(true);
   return (
     <FamilyFrame place={place} title="Games">
       {place.data &&
         (own && rewards ? (
           <div className={styles.screen} data-family-games-page="">
-            {rewards.settings.enabled && rewards.students.length > 0 && (
+            {listed && rewards.students.length > 0 && (
               <FamilyGamesReport
                 classId={own.id}
+                on={on}
                 entry={playStarts(rewards)}
                 order={order}
               />

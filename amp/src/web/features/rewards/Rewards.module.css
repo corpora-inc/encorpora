@@ -303,3 +303,8 @@ button.about:focus-visible {
 .report {
   margin-top: calc(-1 * var(--space-4) - 1px);
 }
+/* Under a class's switch: the school's word on it, one line's height whatever
+   it says. */
+.fromSchool {
+  grid-column: 1 / -1;
+}
