@@ -241,14 +241,14 @@ export function useTeacherShown(session: Session, classId: string) {
 export const stackOptions = (
   session: Session,
   classId: string,
-  skill?: string,
+  { skill, lesson }: { skill?: string; lesson?: string } = {},
 ) =>
   queryOptions({
-    queryKey: key(session, "stack", classId, skill ?? null),
+    queryKey: key(session, "stack", classId, skill ?? null, lesson ?? null),
     enabled: !!session,
     queryFn: ({ signal }) =>
       request(
-        `/school/classes/${classId}/workbooks${skill ? `?skill=${encodeURIComponent(skill)}` : ""}`,
+        `/school/classes/${classId}/workbooks${skill ? `?${new URLSearchParams({ skill, ...(lesson ? { lesson } : {}) })}` : ""}`,
         stackResource,
         { token: session?.token, signal },
       ),

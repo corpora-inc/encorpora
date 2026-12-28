@@ -188,7 +188,7 @@ export function defineClassroomRoutes(define: typeof defineSchoolRoute) {
         target,
         can(actor, "workbooks.write", target) && !!services.learning,
         services.renderer,
-        stackQuerySchema.parse(request.query).skill,
+        stackQuerySchema.parse(request.query),
       ),
   });
   define({

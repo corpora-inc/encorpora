@@ -12,12 +12,23 @@
   }
 }
 .focus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-small);
   background: var(--color-info);
   color: var(--color-on-info);
   font-size: var(--text-table);
   line-height: 1.45;
+}
+.focusText {
+  min-width: 0;
+}
+button.focusEnd {
+  flex: none;
+  color: inherit;
 }
 .focusWho {
   overflow: hidden;

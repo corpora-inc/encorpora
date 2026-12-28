@@ -36,6 +36,7 @@ import {
 } from "../src/workbook/render";
 import { sampleLearners, simulateLearner } from "../src/workbook/synthetic";
 import { workbookChoicesSchema } from "../src/workbook/contracts";
+import { computeWorkbook } from "../src/workbook/compute";
 import { printableSkills } from "../src/workbook/routes";
 
 const now = Date.parse("2026-10-31T13:00:00Z");
@@ -55,6 +56,7 @@ const compose = (
     history?: WorkbookSpec[];
     choices?: Partial<WorkbookChoices>;
     focusSkill?: string;
+    focusTemplate?: string;
   } = {},
 ) => {
   const { frontier, evidence, attempts } = learners.get(id)!;
@@ -366,6 +368,35 @@ test("a group sheet teaches everyone the same idea: its skill's main lesson", ()
     ),
   );
   assert.deepEqual([...new Set(ideas)], ["multidigit-decimal-operations"]);
+});
+
+test("a group sheet teaches the lesson Today names, on every copy", () => {
+  // The second has no lesson in the publications: its own is the only one.
+  for (const [focusSkill, focusTemplate, title] of [
+    [
+      "decimal-algorithms",
+      "staar-decimal-operations",
+      "Decimal operations in money and measurement stories",
+    ],
+    ["fraction-addition", "fraction-distance-gap", "Measure a fractional gap"],
+  ] as const)
+    for (const id of learners.keys()) {
+      const spec = compose(id, { focusSkill, focusTemplate });
+      const taught = spec.sections.find((s) => s.kind === "lesson")!;
+      assert.equal(taught.lessonTemplateId, focusTemplate);
+      assert.ok(taught.items.every((i) => i.templateId === focusTemplate));
+      assert.equal(spec.focusTemplate, focusTemplate);
+      const { html } = computeWorkbook;
+      assert.ok(html({ spec }).includes(`${title}</h3>`), title);
+    }
+  // A problem type of another skill is not this group's lesson.
+  assert.deepEqual(
+    compose("third-grade", {
+      focusSkill: "decimal-algorithms",
+      focusTemplate: "fraction-distance-gap",
+    }),
+    compose("third-grade", { focusSkill: "decimal-algorithms" }),
+  );
 });
 
 test("the challenge comes from the curated pool, which is printable", () => {

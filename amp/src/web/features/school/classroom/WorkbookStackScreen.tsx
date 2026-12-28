@@ -1,5 +1,9 @@
 import { useSession } from "../../../lib/session";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   StackSet,
@@ -170,7 +174,11 @@ export function WorkbookStackScreen({
   );
   const session = useStaffSession();
   const client = useQueryClient();
-  const query = useQuery(stackOptions(session, params.class, search.skill));
+  const query = useQuery({
+    ...stackOptions(session, params.class, search),
+    // Leaving a group sheet keeps the page as it is meanwhile.
+    placeholderData: keepPreviousData,
+  });
   // Only the people this host shows: a family's own children.
   const shown = useMemo(
     () =>
@@ -306,13 +314,28 @@ function Stack({
   const paper = search.paper ?? defaultPaper();
   const focus = data.focus;
   const skill = focus?.id;
+  const lesson = focus?.lesson?.id;
   const onDate = data.recent.filter((entry) => entry.date === date);
+  // Someone here already has another sheet under this set's number: under it
+  // they would get that one again, not this.
+  const wanted = (search.students ?? "").split(",").filter(Boolean);
+  const taken = (set: StackSet) =>
+    onDate.some(
+      (other) =>
+        other !== set &&
+        other.number === set.number &&
+        other.minutes === set.minutes &&
+        other.studentIds?.some((id) => !wanted.length || wanted.includes(id)),
+    );
   // The set already made like this one: printing gives it again, and "Make a
   // new set" stands beside it. A group's sheet is the one on its skill.
   const existing = !search.set
     ? onDate.find(
         (entry) =>
-          entry.minutes === minutes && (entry.focus ?? undefined) === skill,
+          entry.minutes === minutes &&
+          (entry.focus ?? undefined) === skill &&
+          (entry.lesson ?? undefined) === lesson &&
+          !taken(entry),
       )
     : undefined;
   const newest = Math.max(0, ...onDate.map((entry) => entry.number));
@@ -357,6 +380,7 @@ function Stack({
     minutes,
     paper,
     skill ?? "",
+    lesson ?? "",
     chosen.map((student) => student.id).join(","),
   ].join(":");
   const here = busy || run?.key === key ? run : undefined;
@@ -404,6 +428,7 @@ function Stack({
         paper,
         number,
         ...(skill ? { skill } : {}),
+        ...(lesson ? { lesson } : {}),
       },
       Object.fromEntries(chosen.map((student) => [student.id, student.name])),
     );
@@ -443,15 +468,32 @@ function Stack({
     <div className={styles.page}>
       {focus && (
         <div className={styles.focus}>
-          <p>
-            Group sheet: <strong>{focus.title}</strong>
-          </p>
-          {/* One line, whoever is chosen: choosing moves nothing. */}
-          <p className={styles.focusWho}>
-            {chosen.length === data.students.length
-              ? "Everyone"
-              : firstNames(chosen) || "\u00a0"}
-          </p>
+          <div className={styles.focusText}>
+            <p>
+              Group sheet: <strong>{focus.title}</strong>
+            </p>
+            {focus.lesson && <p>Lesson: {focus.lesson.title}</p>}
+            {/* One line, whoever is chosen: choosing moves nothing. */}
+            <p className={styles.focusWho}>
+              {chosen.length === data.students.length
+                ? "Everyone"
+                : firstNames(chosen) || "\u00a0"}
+            </p>
+          </div>
+          <Button
+            variant="quiet"
+            className={styles.focusEnd}
+            disabled={busy}
+            onClick={() =>
+              changeSetting({
+                skill: undefined,
+                lesson: undefined,
+                students: undefined,
+              })
+            }
+          >
+            Whole class
+          </Button>
         </div>
       )}
       <div className={styles.controls}>

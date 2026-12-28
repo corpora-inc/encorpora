@@ -685,6 +685,8 @@ function ResultsPage({
 
 export interface WorkbookHtmlOptions {
   lessons: readonly Lesson[];
+  /** One problem type's own lesson, as a card (`type-lesson.ts`). */
+  typeLesson?: (templateId: string) => Lesson;
   skillTitle: (skillId: string) => string;
   learnerName?: string;
   paper?: PaperSize;
@@ -733,7 +735,9 @@ export function workbookHtml(
   const lessonSection = spec.sections.find((s) => s.kind === "lesson");
   const lesson = lessonSection?.lessonId
     ? lessonById.get(lessonSection.lessonId)
-    : undefined;
+    : lessonSection?.lessonTemplateId
+      ? options.typeLesson?.(lessonSection.lessonTemplateId)
+      : undefined;
   const totalMinutes = Math.round(workbookMinutes(spec) / 5) * 5;
   const sectionMinutes = (kind: SectionKind) => {
     const s = spec.sections.find((x) => x.kind === kind)!;

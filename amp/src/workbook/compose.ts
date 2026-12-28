@@ -86,10 +86,15 @@ export interface WorkbookSection {
   items: WorkbookItem[];
   /** Lesson sections: the lesson taught before its guided items. */
   lessonId?: string;
+  /** Or one problem type's own lesson (`type-lesson.ts`), by its template:
+   * the lesson a teacher opened for the group this sheet is for. */
+  lessonTemplateId?: string;
 }
 export interface WorkbookSpec {
   /** A skill this workbook leans on: a teacher's group sheet. */
   focusSkill?: string;
+  /** The problem type of that skill whose own lesson it teaches. */
+  focusTemplate?: string;
   /** 2 since parent choices; stored version 1 specs reprint unchanged. */
   version: 1 | typeof WORKBOOK_VERSION;
   /** Local calendar date the workbook is for, YYYY-MM-DD. */
@@ -179,6 +184,10 @@ export function composeWorkbook(options: {
   /** Today's idea teaches this skill when a lesson can, the same idea for
    * everyone given it, and it takes up to half of practice. An unknown or unprintable skill changes nothing. */
   focusSkill?: string;
+  /** Teach this problem type's own lesson, the one the teacher was shown for
+   * the group. One that isn't the focus skill's, or can't print, changes
+   * nothing. */
+  focusTemplate?: string;
   date: string;
   number?: number;
   minutes?: WorkbookMinutes;
@@ -256,7 +265,12 @@ export function composeWorkbook(options: {
         : !areas.size || areas.has(strandOf(t))),
   );
   if (!pool.length) throw new Error("No printable templates");
-  const focusTemplates = pool.filter((t) => t.skillId === focusSkill);
+  const ofFocusSkill = pool.filter((t) => t.skillId === focusSkill);
+  const named = ofFocusSkill.find((t) => t.id === options.focusTemplate);
+  // The type the sheet teaches leads its practice too.
+  const focusTemplates = named
+    ? [named, ...ofFocusSkill.filter((t) => t !== named)]
+    : ofFocusSkill;
   // The newest workbook weighs most: a template it printed goes after one
   // printed longer ago, and a skill it practised after a fresh one.
   const history = (options.history ?? []).slice(0, WORKBOOK_HISTORY);
@@ -548,12 +562,21 @@ export function composeWorkbook(options: {
     ? undefined
     : scope.length
       ? scopedFocus()
-      : (groupFocus() ??
+      : (named ??
+        groupFocus() ??
         lessonCandidates(-0.6, 0.4)[0] ??
         lessonCandidates(-1.5, 1)[0] ??
         lessonCandidates(-13, 13)[0]);
   const lessonSection: WorkbookSection | null = focus
     ? (() => {
+        if (focus === named)
+          return {
+            kind: "lesson",
+            lessonTemplateId: named.id,
+            items: Array.from({ length: budget.guided }, () =>
+              item(named, "lesson"),
+            ),
+          };
         const lesson = lessonOf.get(focus.id)!;
         const siblings = pool.filter(
           (t) =>
@@ -900,6 +923,7 @@ export function composeWorkbook(options: {
     sections: sections.filter((s) => s.items.length),
     choices,
     ...(focusSkill ? { focusSkill } : {}),
+    ...(named ? { focusTemplate: named.id } : {}),
   };
 }
 

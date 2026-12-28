@@ -68,6 +68,7 @@ export const heldSkills = (ids: readonly string[]) =>
     .sort((a, b) => (catalogOrder.get(a) ?? 0) - (catalogOrder.get(b) ?? 0))
     .map((id) => ({ id, title: skillTitle(id) }));
 const lessonTitle = new Map(lessons.map((l) => [l.id, l.title]));
+const typeTitle = new Map(templates.map((t) => [t.id, t.title]));
 
 export function workbookSummary(
   record: WorkbookRecord,
@@ -91,7 +92,11 @@ export function workbookSummary(
     sections: record.spec.sections.map((s) => ({
       kind: s.kind,
       problems: s.items.length,
-      title: s.lessonId ? (lessonTitle.get(s.lessonId) ?? null) : null,
+      title: s.lessonId
+        ? (lessonTitle.get(s.lessonId) ?? null)
+        : s.lessonTemplateId
+          ? (typeTitle.get(s.lessonTemplateId) ?? null)
+          : null,
     })),
   };
 }
@@ -178,6 +183,7 @@ async function composeInput(
     number: number;
     choices?: WorkbookChoicesInput;
     focusSkill?: string;
+    focusTemplate?: string;
     /** A fixed roll for the static demo school (`compose.ts` `seedDate`). */
     seedKey?: { learnerKey: string; date: string };
   },
@@ -223,6 +229,7 @@ async function composeInput(
     ),
     choices,
     ...(input.focusSkill ? { focusSkill: input.focusSkill } : {}),
+    ...(input.focusTemplate ? { focusTemplate: input.focusTemplate } : {}),
     date: input.date,
     number: input.number,
     minutes: input.minutes,
@@ -239,6 +246,7 @@ type WorkbookInput = {
   number?: number;
   choices?: WorkbookChoicesInput;
   focusSkill?: string;
+  focusTemplate?: string;
   seedKey?: { learnerKey: string; date: string };
   requestId?: string;
 };
@@ -304,6 +312,7 @@ export async function planWorkbook(
         number,
         ...(input.choices ? { choices: input.choices } : {}),
         ...(input.focusSkill ? { focusSkill: input.focusSkill } : {}),
+        ...(input.focusTemplate ? { focusTemplate: input.focusTemplate } : {}),
         ...(input.seedKey
           ? { seedKey: input.seedKey }
           : input.requestId

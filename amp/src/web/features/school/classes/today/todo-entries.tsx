@@ -250,6 +250,15 @@ export function todoEntries({
             view={{
               students: todo.students.map((student) => student.id).join(","),
               skill: todo.groupSheet.skillId,
+              // The sheet teaches the lesson this item names.
+              lesson:
+                todo.action.kind === "lesson"
+                  ? todo.action.templateId
+                  : undefined,
+              // Not the last thing printed there: a student in two groups
+              // would get the first group's sheet again.
+              set: undefined,
+              date: undefined,
             }}
             className={buttonClass("secondary")}
           >
