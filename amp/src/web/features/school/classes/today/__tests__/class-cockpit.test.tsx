@@ -253,7 +253,7 @@ test("live: the clock, Stop, the totals and every student", async () => {
     document.querySelector('[data-live-row] a[data-entity="student"]'),
   ).toBeTruthy();
   expect(screen.getByRole("button", { name: /^Got it: Ana/ })).toBeTruthy();
-  expect(screen.getByRole("button", { name: /^Reset: Ben/ })).toBeTruthy();
+  expect(screen.getByRole("button", { name: /^New pictures: Ben/ })).toBeTruthy();
 });
 
 test("an aide: no Stop; answers a hand; a picture waits for the teacher", async () => {
@@ -262,7 +262,7 @@ test("an aide: no Stop; answers a hand; a picture waits for the teacher", async 
   });
   expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
   expect(screen.getByRole("button", { name: /^Got it: Ana/ })).toBeTruthy();
-  expect(screen.queryByRole("button", { name: /^Reset: Ben/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^New pictures: Ben/ })).toBeNull();
   // Ben's request still shows, without a button.
   expect(document.querySelector(`[data-signal="${picture.id}"]`)).toBeTruthy();
 });
@@ -282,7 +282,7 @@ test("Got it and Reset: pending, then gone; a failure says so", async () => {
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   reset.mockRejectedValue(new Error("offline"));
-  fireEvent.click(screen.getByRole("button", { name: /^Reset: Ben/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^New pictures: Ben/ }));
   expect(reset).toHaveBeenCalledWith(picture.personId);
   await screen.findByRole("alert");
   // Logged, never silent.

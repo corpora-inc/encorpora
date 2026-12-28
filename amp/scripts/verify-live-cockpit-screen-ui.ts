@@ -726,7 +726,7 @@ async function liveRun(
       // the Reset (the simulator asks every 5 s). Wait for the cockpit to
       // show them signed in, so the rows read at Stop are not overtaken by
       // a sign-in that lands between Stop and Stop session.
-      const who = name === "Reset" ? /^Reset: (.+?), /.exec(label)?.[1] : "";
+      const who = name === "Reset" ? /^(?:Reset|New pictures): (.+?), /.exec(label)?.[1] : "";
       if (who)
         await page
           .waitForFunction(
