@@ -774,6 +774,46 @@ test("a new class: what nearly all who tried it got right, and what they missed"
     detail: "",
   });
 });
+test("a new class: who needed help tried it too, and is never left out of the count", () => {
+  const names = Array.from({ length: 10 }, (_, i) => `Student${i}`);
+  const helped = (correct: boolean): RecentOutcome => ({
+    ...(correct ? right() : miss()),
+    assisted: true,
+  });
+  const says = (alone: number, withHelp: number, missed = 0) => {
+    const outcomes = [
+      ...Array.from({ length: alone }, () => right()),
+      ...Array.from({ length: withHelp }, (_, i) => helped(i % 2 === 0)),
+      ...Array.from({ length: missed }, () => miss()),
+    ];
+    return firstDays(
+      input({
+        students: names.map((name) => student(name, { daysEver: 1 })),
+        skills: outcomes.map((outcome, i) =>
+          met(names[i]!.toLowerCase(), "rounding", [outcome]),
+        ),
+      }),
+      [],
+    )!.title;
+  };
+  const early = "Too early to say what the class can do";
+  assert.equal(says(3, 7), early);
+  assert.equal(says(7, 3), early);
+  assert.equal(says(2, 0), early);
+  assert.equal(says(4, 0, 2), early);
+  assert.equal(
+    says(8, 2),
+    "8 of the 10 students who tried rounding were right without help",
+  );
+  assert.equal(
+    says(4, 0, 1),
+    "4 of the 5 students who tried rounding were right without help",
+  );
+  assert.equal(
+    says(10, 0),
+    "All 10 students who tried rounding were right without help",
+  );
+});
 test("a new class with thin evidence: too early, and when to look", () => {
   const given = input({
     students: NEW_CLASS,

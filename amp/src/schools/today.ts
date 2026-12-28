@@ -209,7 +209,8 @@ export function inFirstDays({ family, students }: TodayInput): boolean {
 
 /** What a new class has shown it can do, in one sentence: the skill most of
  * its students got right without help, and only when nearly all who tried it
- * did. Never a guess: with too few answers it says so, and when to look. */
+ * did, those who needed help among them. Never a guess: with too few answers
+ * it says so, and when to look. */
 export function firstDays(
   input: TodayInput,
   todos: readonly TodayTodo[],
@@ -222,16 +223,16 @@ export function firstDays(
   const skills = new Map<string, { tried: number; right: number }>();
   for (const { studentId, skillId, recent } of input.skills) {
     if (!known.has(studentId)) continue;
-    const alone = recent.filter(
-      ({ assisted, evidenceWeight, createdAt }) =>
-        !assisted &&
-        (evidenceWeight ?? 1) >= 1 &&
-        Date.parse(createdAt) >= horizon,
+    const lately = recent.filter(
+      ({ createdAt }) => Date.parse(createdAt) >= horizon,
     );
-    if (!alone.length) continue;
+    if (!lately.length) continue;
+    const alone = lately.filter(
+      ({ assisted, evidenceWeight }) => !assisted && (evidenceWeight ?? 1) >= 1,
+    );
     const entry = skills.get(skillId) ?? { tried: 0, right: 0 };
     entry.tried++;
-    if (alone.every(({ correct }) => correct)) entry.right++;
+    if (alone.length && alone.every(({ correct }) => correct)) entry.right++;
     skills.set(skillId, entry);
   }
   const [best] = [...skills]
