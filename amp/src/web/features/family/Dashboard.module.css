@@ -1,6 +1,7 @@
-/* A family's Today as its dashboard (Today.tsx, Dashboard.tsx): one column,
-   the children. What needs a parent today sits above them; the family's
-   week and past sessions follow. No cards: blocks part by a hairline. */
+/* A family's Today as its dashboard (Today.tsx, Dashboard.tsx): the
+   children, and what is for all of them. Side by side where there is room;
+   on a phone and a tablet held upright, one column. No cards: blocks part
+   by a hairline. */
 .layout {
   display: grid;
   gap: var(--space-6);
@@ -11,13 +12,58 @@
     gap: var(--space-5);
   }
 }
+/* One column: the parts of both are the column's own. The order only
+   matters the first time games are on (rewards/told.ts): they come right
+   after the question box. */
+.main,
+.side {
+  display: contents;
+}
+.main > *,
+.side > * {
+  order: 3;
+}
+.main > .first {
+  order: 1;
+}
+.side > [data-games-news="lead"] {
+  order: 2;
+}
+.main > .last,
+.main > [data-past-sessions] {
+  order: 4;
+}
+@container (min-width: 880px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 272px;
+    align-items: start;
+    column-gap: var(--space-8);
+  }
+  .main,
+  .side {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+  .side > [data-games-news="lead"] {
+    order: 0;
+  }
+}
+.first {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.first:empty {
+  display: none;
+}
 .kids {
   display: grid;
   min-width: 0;
 }
 /* The session bar (FamilyLive) is one of the column's parts: the column's
    gap parts it from what follows, not a margin of its own. */
-.layout > [data-family-live] {
+.first > [data-family-live] {
   margin-bottom: 0;
 }
 .kidsHead {

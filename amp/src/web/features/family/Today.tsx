@@ -475,9 +475,6 @@ export function FamilyTodayScreen() {
         resetPictures: can.has("signin.manage"),
       }}
       people={peopleOf(children, classPlace.class)}
-      levelShown={
-        new Map(board?.children.map((kid) => [kid.id, kid.gradeLevelShown]))
-      }
     />
   );
   const games = useFamilyGames(own?.id ?? "", board?.week);
@@ -645,7 +642,7 @@ export function FamilyTodayScreen() {
       {sharedAccess}
       {data.capabilities.manageBilling && (
         <>
-          {" · "}
+          {" "}
           <Link
             to="/$"
             params={{ _splat: familyHref(family, "settings/billing") }}
@@ -811,6 +808,8 @@ export function FamilyTodayScreen() {
       // waits for it whole rather than drawing the children twice, and for
       // a due checkpoint's card, which would otherwise push the side down.
       loading={children.length > 0 && (dashboard.isPending || deciding)}
+      // The children, and beside them what is for all of them.
+      width={children.length > 0 && !dayZero ? "wide" : undefined}
       title={data && <span data-today-title="">{fullDay(today)}</span>}
     >
       {data && (
@@ -894,135 +893,149 @@ export function FamilyTodayScreen() {
             </FamilyHero>
           ) : (
             <div className={dash.layout}>
-              {live}
-              {data.capabilities.askInsights && <AskLine family={family} />}
-              {!isNew && feed}
-              <section aria-labelledby="family-kids" className={dash.kids}>
-                <div className={dash.kidsHead}>
-                  <h2 id="family-kids" className={dash.kidsTitle}>
-                    {children.length === 1 ? "Your child" : "Your kids"}
-                  </h2>
+              <div className={dash.main}>
+                <div className={dash.first}>
+                  {live}
+                  {data.capabilities.askInsights && (
+                    <AskLine family={family} only={only} />
+                  )}
                 </div>
-                {dashboard.isError && (
-                  <p role="alert" className={dash.failed}>
-                    The week and levels didn’t load.{" "}
-                    <Button
-                      variant="quiet"
-                      onClick={() => void dashboard.refetch()}
-                    >
-                      Try again
-                    </Button>
-                  </p>
-                )}
-                <ul
-                  className={dash.list}
-                  aria-label={
-                    children.length === 1 ? "Your child" : "Your kids"
-                  }
-                  style={actionWidth(children)}
-                  data-family-kids=""
-                >
-                  {children.map((child) => {
-                    const childBoard = boards.get(child.id);
-                    return (
-                      <li
-                        key={child.id}
-                        className={dash.block}
-                        data-child={child.id}
+                {!isNew && feed}
+                <section aria-labelledby="family-kids" className={dash.kids}>
+                  <div className={dash.kidsHead}>
+                    <h2 id="family-kids" className={dash.kidsTitle}>
+                      {children.length === 1 ? "Your child" : "Your kids"}
+                    </h2>
+                  </div>
+                  {dashboard.isError && (
+                    <p role="alert" className={dash.failed}>
+                      The week and levels didn’t load.{" "}
+                      <Button
+                        variant="quiet"
+                        onClick={() => void dashboard.refetch()}
                       >
-                        <LearnerRow
-                          name={name(child)}
-                          facts={
-                            <ChildWeekFacts
+                        Try again
+                      </Button>
+                    </p>
+                  )}
+                  <ul
+                    className={dash.list}
+                    aria-label={
+                      children.length === 1 ? "Your child" : "Your kids"
+                    }
+                    style={actionWidth(children)}
+                    data-family-kids=""
+                  >
+                    {children.map((child) => {
+                      const childBoard = boards.get(child.id);
+                      return (
+                        <li
+                          key={child.id}
+                          className={dash.block}
+                          data-child={child.id}
+                        >
+                          <LearnerRow
+                            name={name(child)}
+                            facts={
+                              <ChildWeekFacts
+                                child={child}
+                                board={childBoard}
+                                today={today}
+                                from={board?.week.from}
+                              />
+                            }
+                            action={action(child)}
+                          />
+                          {accessLine(child)}
+                          {asks(child)}
+                          {only && !isNew && checking && child.id === keyed && (
+                            <div className={dash.key}>
+                              <SkillKey level="Likely level" />
+                            </div>
+                          )}
+                          {childBoard && (
+                            <ChildDashboard
                               child={child}
                               board={childBoard}
-                              today={today}
-                              from={board?.week.from}
+                              areas={only}
+                              first={isNew}
                             />
-                          }
-                          action={action(child)}
-                        />
-                        {accessLine(child)}
-                        {asks(child)}
-                        {only && !isNew && checking && child.id === keyed && (
-                          <div className={dash.key}>
-                            <SkillKey level="Likely level" />
-                          </div>
-                        )}
-                        {childBoard && (
-                          <ChildDashboard
+                          )}
+                          <ChildGames
+                            state={games}
                             child={child}
-                            board={childBoard}
-                            areas={only}
-                            first={isNew}
+                            classId={own?.id}
+                            family={family}
                           />
-                        )}
-                        <ChildGames
-                          state={games}
-                          child={child}
-                          classId={own?.id}
-                          family={family}
-                        />
-                        {only && (
-                          <FirstWorkbookUntilMade
-                            inRow
-                            learnerId={child.id}
-                            answered={childBoard?.level?.answered}
-                            canMake={
-                              child.capabilities.createWorkbook &&
-                              canMakeWorkbook(child.access)
-                            }
-                          />
-                        )}
-                        {links(child)}
-                      </li>
-                    );
-                  })}
-                  {self(true)}
-                </ul>
-                {isNew && addAnother && (
-                  <div className={dash.links}>{addAnother}</div>
-                )}
-              </section>
-              {/* A total says something once two have practiced; until then it is
+                          {only && (
+                            <FirstWorkbookUntilMade
+                              inRow
+                              learnerId={child.id}
+                              answered={childBoard?.level?.answered}
+                              canMake={
+                                child.capabilities.createWorkbook &&
+                                canMakeWorkbook(child.access)
+                              }
+                            />
+                          )}
+                          {links(child)}
+                        </li>
+                      );
+                    })}
+                    {self(true)}
+                  </ul>
+                  {isNew && addAnother && (
+                    <div className={dash.links}>{addAnother}</div>
+                  )}
+                </section>
+                {/* A total says something once two have practiced; until then it is
                   the one child’s row again. */}
-              {board &&
-                board.children.filter((kid) => kid.week.problems > 0).length >
-                  1 && (
-                  <FamilyWeekSummary
-                    dashboard={board}
-                    objectives={data.today.week.objectives}
+                {board &&
+                  board.children.filter((kid) => kid.week.problems > 0).length >
+                    1 && (
+                    <FamilyWeekSummary
+                      dashboard={board}
+                      objectives={data.today.week.objectives}
+                    />
+                  )}
+                {isNew && feed && <div className={dash.last}>{feed}</div>}
+                {watch && classPlace && (
+                  <PastSessions family={family} place={classPlace} />
+                )}
+              </div>
+              <div className={dash.side}>
+                <FamilyGames
+                  state={games}
+                  classId={own?.id}
+                  family={family}
+                  // A new family opens on where its child starts.
+                  lead={!isNew}
+                />
+                <ForAllKids
+                  place={place}
+                  onDevices={
+                    !only && (manages || join) ? () => showDevices() : undefined
+                  }
+                  start={
+                    !isNew &&
+                    watch &&
+                    classPlace && (
+                      <FamilyLiveStart
+                        place={classPlace}
+                        quiet={`${dash.notAsked} ${dash.more}`}
+                      />
+                    )
+                  }
+                />
+                {sharedLine}
+                {me && (
+                  <DataUseAsk
+                    me={me}
+                    privacy={familyHref(family, "settings/privacy")}
                   />
                 )}
-              <FamilyGames state={games} classId={own?.id} family={family} />
-              <ForAllKids
-                place={place}
-                onDevices={
-                  !only && (manages || join) ? () => showDevices() : undefined
-                }
-                start={
-                  !isNew &&
-                  watch &&
-                  classPlace && (
-                    <FamilyLiveStart
-                      place={classPlace}
-                      quiet={`${dash.notAsked} ${dash.more}`}
-                    />
-                  )
-                }
-              />
-              {sharedLine}
-              {me && (
-                <DataUseAsk
-                  me={me}
-                  privacy={familyHref(family, "settings/privacy")}
-                />
-              )}
-              {isNew && feed}
+              </div>
             </div>
-          )}
-          {watch && classPlace && !dayZero && (
-            <PastSessions family={family} place={classPlace} />
           )}
           {sheets}
         </div>

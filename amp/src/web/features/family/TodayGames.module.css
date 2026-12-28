@@ -1,6 +1,5 @@
-/* Games on a family's Today (TodayGames.tsx): a child's line, the same
-   shape as what they are working on above it (FocusMix.module.css `line`),
-   and the family's block of pictures. */
+/* A child's games on a family's Today (TodayGames.tsx): the same shape as
+   what they are working on above it (FocusMix.module.css `line`). */
 .line {
   display: grid;
   grid-template-columns: 6.25rem minmax(0, 1fr) 12px;
@@ -33,42 +32,4 @@
 }
 .label {
   color: var(--color-muted-text);
-}
-
-.games {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-}
-.pictures {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.pictures img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-control);
-  background: var(--color-surface-sunken);
-  object-fit: cover;
-}
-@container (max-width: 479px) {
-  .pictures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.words {
-  margin: 0;
-  color: var(--color-muted-text);
-  font-size: var(--text-table);
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }

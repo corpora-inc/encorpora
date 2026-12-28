@@ -1,25 +1,22 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
 import type {
   RewardClassOpen,
   RewardGame,
   RewardReport,
 } from "../../../rewards/class-contracts";
 import { useSession } from "../../lib/session";
-import { Button, buttonClass } from "../../ui/Button";
-import { Toast } from "../../ui/Toast";
+import { buttonClass } from "../../ui/Button";
 import {
   rewardClassOptions,
   rewardGamesOptions,
   rewardReportOptions,
-  rewardsFailure,
-  useRewardSettingsWrite,
 } from "../rewards/api";
+import { GamesShelf } from "../rewards/GamesShelf";
 import { experienceOptions } from "../school/classroom/api";
 import type { FamilyChild } from "./api";
 import { familyHref } from "./redirects";
-import dash from "./Dashboard.module.css";
 import styles from "./TodayGames.module.css";
 
 /*
@@ -68,9 +65,6 @@ export function useFamilyGames(
   return { rewards: available, games: games.games, report };
 }
 
-/** How many games' pictures Today shows. */
-const SHOWN = 4;
-
 const whole = (seconds: number) => `${Math.floor(seconds / 60)} min`;
 
 /** What the bank must hold before they can play: the family's choice, else
@@ -99,7 +93,12 @@ export function ChildGames({
   const row = state?.report?.students.find(
     (entry) => entry.personId === person,
   );
-  if (!state?.rewards.settings.enabled || !row) return null;
+  const on = !!state?.rewards.settings.enabled;
+  // Turned off on this visit, the line stays and says so: nothing under it
+  // moves while they decide.
+  const [shown, setShown] = useState(false);
+  if (on && row && !shown) setShown(true);
+  if (!state || !shown || (on && !row)) return null;
   const entry = entryOf(state.rewards);
   return (
     <Link
@@ -110,7 +109,7 @@ export function ChildGames({
       data-child-games={child.id}
     >
       <span className={styles.label}>Games</span>
-      {row.leftOff ? (
+      {!on || !row || row.leftOff ? (
         <span>Off</span>
       ) : (
         <span>
@@ -128,90 +127,42 @@ export function ChildGames({
   );
 }
 
-/** The games themselves, once on Today: their pictures, how they are earned,
- * and the way to all of them. Off, the parent who may turns them on here. */
+/** The games themselves, once on Today (`GamesShelf`). */
 export function FamilyGames({
   state,
   classId,
   family,
+  lead,
 }: {
   state: FamilyGamesState | null;
   classId: string | undefined;
   family: string;
+  /** The first time, before the children. */
+  lead: boolean;
 }) {
-  const session = useSession();
-  const write = useRewardSettingsWrite(session, classId ?? "");
-  const [error, setError] = useState("");
-  if (!state) return null;
-  const { rewards, games } = state;
+  if (!state || !classId) return null;
+  const { rewards } = state;
   const { enabled } = rewards.settings;
-  const shown = games.filter((game) => game.on);
-  if (!enabled && !rewards.canEdit) return null;
-  if (!shown.length) return null;
-  const count = `${shown.length} ${shown.length === 1 ? "game" : "games"}`;
+  const games = state.games.filter((game) => game.on);
+  if (!games.length || (!enabled && !rewards.canEdit)) return null;
   return (
-    <section
-      aria-labelledby="family-games"
-      className={styles.games}
-      data-family-games={enabled ? "on" : "off"}
-    >
-      <h2 id="family-games" className={dash.kidsTitle}>
-        Games
-      </h2>
-      <ul className={styles.pictures} aria-hidden="true">
-        {shown.slice(0, SHOWN).map((game) => (
-          <li key={game.id}>
-            <img
-              src={game.image}
-              alt=""
-              width={960}
-              height={540}
-              // Fetched with Today's reads (family-live-loaders.ts), and
-              // drawn as it lands: never a grey tile waiting on a decode.
-              decoding="sync"
-            />
-          </li>
-        ))}
-      </ul>
-      <p className={styles.words}>{count}. Practice earns the time to play.</p>
-      <div className={styles.actions}>
-        {!enabled && (
-          <Button
-            variant="secondary"
-            aria-busy={write.isPending || undefined}
-            data-games-on=""
-            onClick={() => {
-              if (write.isPending) return;
-              write.mutate(
-                { enabled: true },
-                {
-                  onError: (failure) =>
-                    setError(
-                      rewardsFailure(
-                        failure,
-                        "Turning games on",
-                        "this family’s games",
-                      ),
-                    ),
-                },
-              );
-            }}
-          >
-            Turn on games
-          </Button>
-        )}
-        {enabled && (
-          <Link
-            to="/$"
-            params={{ _splat: familyGames(family) }}
-            className={buttonClass("secondary")}
-            data-family-games-link=""
-          >
-            Choose games and limits
-          </Link>
-        )}
-      </div>
-      <Toast message={error} onDismiss={() => setError("")} />
-    </section>
+    <GamesShelf
+      classId={classId}
+      enabled={enabled}
+      canEdit={rewards.canEdit}
+      games={games}
+      whose="this family’s games"
+      lead={lead}
+      link={(words) => (
+        <Link
+          to="/$"
+          params={{ _splat: familyGames(family) }}
+          className={buttonClass("secondary")}
+          data-family-games-link=""
+        >
+          {words}
+        </Link>
+      )}
+    />
   );
 }

@@ -1699,6 +1699,9 @@ async function loadOwnPractice(session: AuthSession, learnerId: string) {
     import("../lib/learning-view"),
   ]);
   await Promise.all([
+    import("./own-rewards-ahead").then(({ ownGamesAhead }) =>
+      ownGamesAhead(session),
+    ),
     queryClient.ensureQueryData(ownPracticeOptions(session)),
     queryClient
       .ensureQueryData(learnerFrontierOptions(session, learnerId))

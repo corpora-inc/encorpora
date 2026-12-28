@@ -40,9 +40,12 @@ export function InsightsEntry({ family }: { family: string }) {
  * that looks like the question box it opens. */
 export const AskLine = ({
   family,
+  only = false,
   child,
 }: {
   family: string;
+  /** The family has one child. */
+  only?: boolean;
   /** On a child's page: the questions start with them. */
   child?: { id: string; name: string };
 }) => (
@@ -56,6 +59,10 @@ export const AskLine = ({
     <span className={styles.orb}>
       <AskMark />
     </span>
-    {child ? `Ask about ${child.name}’s math` : "Ask about your kids’ math"}
+    {child
+      ? `Ask about ${child.name}’s math`
+      : only
+        ? "Ask about your child’s math"
+        : "Ask about your kids’ math"}
   </Link>
 );
