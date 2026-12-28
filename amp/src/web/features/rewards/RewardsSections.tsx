@@ -21,10 +21,10 @@ export const familyRewardsPath = (family: string) => `family/${family}/rewards`;
 
 function ReportLink({ to, whose }: { to: string; whose: "class" | "family" }) {
   return (
-    <RowList label="Rewards report">
+    <RowList label="Games report">
       <RowLink
-        title="Time in rewards"
-        meta={`Time earned, in the market and in games, for each ${rewardWords(whose).one}`}
+        title="Who played"
+        meta={`Time practiced, earned and played, for each ${rewardWords(whose).one}`}
         to={to}
         data-rewards-report-link=""
       />
@@ -33,7 +33,7 @@ function ReportLink({ to, whose }: { to: string; whose: "class" | "family" }) {
 }
 
 /**
- * A class's Settings → Rewards, for its teacher (and a tutor's group): the
+ * A class's Settings → Games, for its teacher (and a tutor's group): the
  * controls and the way to the report. Nothing at all where rewards aren't
  * open to the class, so the page is as it was.
  */
@@ -56,13 +56,15 @@ export function ClassRewardsSection({
       data-rewards-section=""
       data-rows-end=""
     >
-      <h2 id="class-rewards">Rewards</h2>
+      <h2 id="class-rewards">Games</h2>
       <RewardsControls
         classId={classId}
         rewards={rewards}
         words={rewardWords(whose)}
       />
-      <ReportLink to={classRewardsPath(orgId, classId)} whose={whose} />
+      {rewards.settings.enabled && (
+        <ReportLink to={classRewardsPath(orgId, classId)} whose={whose} />
+      )}
     </section>
   );
 }

@@ -45,7 +45,9 @@ const open = (over: Partial<Extract<RewardClass, { available: true }>> = {}) =>
     available: true,
     canEdit: true,
     settings: { ...DEFAULT_REWARD_SETTINGS },
-    dialDefaults: Object.fromEntries(dialIds.map((id) => [id, DEFAULT_VALUES[id]])),
+    dialDefaults: Object.fromEntries(
+      dialIds.map((id) => [id, DEFAULT_VALUES[id]]),
+    ),
     students: [
       { id: ANA, name: "Ana R.", leftOff: false },
       { id: BEN, name: "Ben T.", leftOff: false },
@@ -218,18 +220,18 @@ test("one switch turns rewards on, saved at once, the rest folded until then", a
     <ClassRewardsSection orgId={O} classId={C} family={false} />,
   );
   const toggle = await screen.findByRole("switch", {
-    name: "Rewards",
+    name: "On for the class",
   });
   expect(toggle.getAttribute("aria-checked")).toBe("false");
   // One plain sentence says what turning it on does.
   expect(
     screen.getAllByText(
-      "Practice adds time to a bank. The bank opens the market: avatar items and games. Help never costs anything.",
+      "Practice earns time for games and avatar items. Help never costs any.",
     ).length,
   ).toBeGreaterThan(0);
   // Off: the dials are folded away (inert), their values kept.
   const market = screen.getByRole("radiogroup", {
-    name: "When the market opens",
+    name: "When they can play",
     hidden: true,
   });
   expect(market.closest("[inert]")).not.toBeNull();
@@ -241,7 +243,7 @@ test("one switch turns rewards on, saved at once, the rest folded until then", a
   expect(toggle.getAttribute("aria-checked")).toBe("true");
   await waitFor(() => expect(market.closest("[inert]")).toBeNull());
   // The report is one row away.
-  const link = screen.getByRole("link", { name: /Time in rewards/ });
+  const link = screen.getByRole("link", { name: /Who played/ });
   expect(link.getAttribute("href")).toBe(`/school/${O}/classes/${C}/rewards`);
 });
 
@@ -269,31 +271,45 @@ test("the market's rule, each dial and a child left off each save alone, in plai
 
   // What one right answer earns: the policy's minute until an adult
   // chooses, said in words.
-  expect(screen.getByText("One right answer earns 1 minute of play.")).toBeTruthy();
+  expect(
+    screen.getByText("One right answer earns 1 minute of play."),
+  ).toBeTruthy();
   const earn = screen.getByRole("group", { name: "One right answer earns" });
   expect(within(earn).getByRole("spinbutton").textContent).toBe("1 min");
   fireEvent.click(
-    within(earn).getByRole("button", { name: "Decrease one right answer earns" }),
+    within(earn).getByRole("button", {
+      name: "Decrease one right answer earns",
+    }),
   );
   await waitFor(() => expect(posts).toHaveLength(3));
-  expect(posts[2]!.body).toEqual({ dials: { "earn.secondsPerRightAnswer": 45 } });
-  expect(await screen.findByText("One right answer earns 45 seconds of play.")).toBeTruthy();
+  expect(posts[2]!.body).toEqual({
+    dials: { "earn.secondsPerRightAnswer": 45 },
+  });
+  expect(
+    await screen.findByText("One right answer earns 45 seconds of play."),
+  ).toBeTruthy();
 
   // The entry minimum and the daily limit, each its own dial.
   expect(screen.getByText("Play starts with 10 min saved.")).toBeTruthy();
   const entry = screen.getByRole("group", { name: "Needed before playing" });
   fireEvent.click(
-    within(entry).getByRole("button", { name: "Increase needed before playing" }),
+    within(entry).getByRole("button", {
+      name: "Increase needed before playing",
+    }),
   );
   await waitFor(() => expect(posts).toHaveLength(4));
   expect(posts[3]!.body).toEqual({ dials: { "bank.entrySeconds": 660 } });
   expect(screen.getByText("No daily limit.")).toBeTruthy();
   const limit = screen.getByRole("group", { name: "Daily limit" });
   expect(within(limit).getByRole("spinbutton").textContent).toBe("No limit");
-  fireEvent.click(within(limit).getByRole("button", { name: "Increase daily limit" }));
+  fireEvent.click(
+    within(limit).getByRole("button", { name: "Increase daily limit" }),
+  );
   await waitFor(() => expect(posts).toHaveLength(5));
   expect(posts[4]!.body).toEqual({ dials: { "limit.dailySeconds": 300 } });
-  expect(await screen.findByText("At most 5 minutes of play a day.")).toBeTruthy();
+  expect(
+    await screen.findByText("At most 5 minutes of play a day."),
+  ).toBeTruthy();
   // Both dials kept: a change names only its own.
   expect(screen.getByText("Play starts with 11 min saved.")).toBeTruthy();
 
@@ -397,7 +413,9 @@ test("your own rewards: the same controls at your own address, said to you, with
   expect(posts[0]!.url).toMatch(/\/api\/v1\/me\/rewards$/);
   expect(posts[0]!.body).toEqual({ enabled: true });
   // Read afresh, so the next problem has the badge from its first frame.
-  await waitFor(() => expect(queryClient.getQueryData(practice)).toBeUndefined());
+  await waitFor(() =>
+    expect(queryClient.getQueryData(practice)).toBeUndefined(),
+  );
   expect(queryClient.getQueryData(market)).toBeUndefined();
 
   // Earning, limits, when, and each game: every control a family has.
@@ -413,7 +431,9 @@ test("your own rewards: the same controls at your own address, said to you, with
   expect(screen.getByText("Once your bank holds enough.")).toBeTruthy();
   fireEvent.click(screen.getByRole("radio", { name: "After practice" }));
   expect(
-    await screen.findByText("Once you’ve answered this many problems that day."),
+    await screen.findByText(
+      "Once you’ve answered this many problems that day.",
+    ),
   ).toBeTruthy();
   words.push(document.body.textContent);
   const list = screen.getByRole("list", { name: "Games" });
@@ -544,7 +564,7 @@ test("no games to choose from: no games row", async () => {
     <ClassRewardsSection orgId={O} classId={C} family />,
   );
   await screen.findByRole("switch", { name: "Games" });
-  expect(screen.queryByRole("heading", { name: "Games" })).toBeNull();
+  expect(document.querySelector('[data-setting="games"]')).toBeNull();
 });
 
 test("a refused change goes back and says why, in a toast, logged", async () => {
@@ -555,12 +575,10 @@ test("a refused change goes back and says why, in a toast, logged", async () => 
     () => json({ error: "not_found" }, 404),
   );
   const toggle = await screen.findByRole("switch", {
-    name: "Rewards",
+    name: "On for the class",
   });
   fireEvent.click(toggle);
-  expect(
-    await screen.findByText(/Turning rewards on didn’t save/),
-  ).toBeTruthy();
+  expect(await screen.findByText(/Turning games on didn’t save/)).toBeTruthy();
   await waitFor(() =>
     expect(toggle.getAttribute("aria-checked")).toBe("false"),
   );
@@ -591,23 +609,19 @@ test("a reader who can't change them sees the values, not controls that would fa
 test("the report: each student's share of time, a dash before any, never a verdict", async () => {
   await mount(
     open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
-    <RewardsReport
-      classId={C}
-      words={rewardWords("class")}
-      expected={2}
-    />,
+    <RewardsReport classId={C} words={rewardWords("class")} expected={2} />,
   );
   // The whole class first: 10 of 40 minutes.
-  await screen.findByText("Market and games");
+  await screen.findByText("Practiced");
   const whole = document.querySelector<HTMLElement>(
     'dl[aria-label="The whole class"]',
   )!;
-  expect(within(whole).getByText("Time in rewards")).toBeTruthy();
+  expect(within(whole).getByText("Share playing")).toBeTruthy();
   expect(within(whole).getByText("25%")).toBeTruthy();
   expect(within(whole).getByText("30 min")).toBeTruthy();
   expect(screen.getAllByText("25%").length).toBeGreaterThan(0);
   expect(
-    screen.getByRole("meter", { name: "Ana R.: share of time in rewards" }),
+    screen.getByRole("meter", { name: "Ana R.: share of time spent playing" }),
   ).toBeTruthy();
   expect(screen.getAllByText("Left off").length).toBeGreaterThan(0);
   const text = document.body.textContent ?? "";
@@ -619,14 +633,10 @@ test("the report never reads games as a third part beside the market: games are 
   // Market minutes are the whole visit, games included (rewards/class-routes.ts).
   await mount(
     open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
-    <RewardsReport
-      classId={C}
-      words={rewardWords("class")}
-      expected={2}
-    />,
+    <RewardsReport classId={C} words={rewardWords("class")} expected={2} />,
   );
-  const card = (await screen.findByText(/Practice 30 min/)).textContent;
-  expect(card).toBe("Practice 30 min · Market 10 min (6 min in games)");
+  const card = (await screen.findByText(/Practiced 30 min/)).textContent;
+  expect(card).toBe("Practiced 30 min · played 10 min (6 min in games)");
 });
 
 test("the period is a remembered choice, and a nonsense one recovers", () => {

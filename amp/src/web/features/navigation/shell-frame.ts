@@ -106,6 +106,8 @@ export function shellFrame(
           import: "roster",
           // A class's own overrides of what students see.
           experience: "settings",
+          // Who played: under the games' own controls.
+          rewards: "settings",
         } as Record<string, string>
       )[leaf] ?? leaf;
     return {

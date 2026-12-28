@@ -15,11 +15,7 @@ import styles from "./Rewards.module.css";
 /* The rewards report's screens, one chunk the router loads on its own. */
 
 function Unavailable() {
-  return (
-    <EmptyState title="Rewards aren’t on here">
-      Rewards aren’t open to this class yet.
-    </EmptyState>
-  );
+  return <EmptyState title="Games aren’t open to this class yet" />;
 }
 
 /** `/school/<org>/classes/<class>/rewards`: the class's report. */
@@ -34,7 +30,7 @@ export function ClassRewardsScreen() {
       tab="rewards"
     >
       <div className={styles.screen}>
-        <PageHead title="Time in rewards" />
+        <PageHead title="Games" />
         {rewards ? (
           <RewardsReport
             classId={params.class}

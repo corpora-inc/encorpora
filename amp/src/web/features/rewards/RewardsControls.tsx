@@ -43,6 +43,8 @@ export type RewardWords = {
   gameOn: string;
   /** The one switch, and what it turns on. */
   title: string;
+  /** The switch's own words, where a heading over it already says `title`. */
+  turnOn?: string;
   about: string;
   /** When they may spend what they earned. */
   opens: string;
@@ -80,28 +82,33 @@ const others = (one: string, many: string, place: string): RewardWords => ({
   ...market,
   leftOff: "earn no time and see no market. Their practice doesn’t change.",
 });
+/** At home and in a class the thing itself is games: a parent or a teacher
+ * never meets a "market". */
+const games = (one: string, many: string, place: string): RewardWords => ({
+  ...others(one, many, place),
+  rewards: `this ${place}’s games`,
+  title: "Games",
+  about:
+    "Practice earns time for games and avatar items. Help never costs any.",
+  opens: "When they can play",
+  anyTime: `Whenever a ${one} has enough time saved.`,
+  afterPractice: `Once a ${one} has answered this many problems that day.`,
+  entry: (seconds) =>
+    seconds
+      ? `Play starts with ${shortTime(seconds)} saved.`
+      : "Play starts with any time saved.",
+  which: "Which games",
+  days: "Days to play",
+  leaveOff: "Leave off games",
+  leftOff: "earn no time and see no games. Their practice doesn’t change.",
+  limitsFirst: true,
+});
 const words: Record<RewardsOf, RewardWords> = {
-  class: others("student", "students", "class"),
-  // At home the thing itself is games: a parent never meets a "market".
-  family: {
-    ...others("child", "children", "family"),
-    rewards: "this family’s games",
-    title: "Games",
-    about:
-      "Practice earns time for games and avatar items. Help never costs any.",
-    opens: "When they can play",
-    anyTime: "Whenever a child has enough time saved.",
-    afterPractice: "Once a child has answered this many problems that day.",
-    entry: (seconds) =>
-      seconds
-        ? `Play starts with ${shortTime(seconds)} saved.`
-        : "Play starts with any time saved.",
-    which: "Which games",
-    days: "Days to play",
-    leaveOff: "Leave off games",
-    leftOff: "earn no time and see no games. Their practice doesn’t change.",
-    limitsFirst: true,
+  class: {
+    ...games("student", "students", "class"),
+    turnOn: "On for the class",
   },
+  family: games("child", "children", "family"),
   own: {
     one: "you",
     many: "you",
@@ -410,7 +417,7 @@ export function RewardsControls({
         data-setting="rewards"
       >
         <Switch
-          label={words.title}
+          label={words.turnOn ?? words.title}
           checked={settings.enabled}
           disabled={!canEdit}
           detail={words.about}
