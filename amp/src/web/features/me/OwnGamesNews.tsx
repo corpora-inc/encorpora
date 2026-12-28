@@ -10,7 +10,7 @@ import {
   rewardGamesOptions,
 } from "../rewards/api";
 import { GamesShelf } from "../rewards/GamesShelf";
-import { gamesTold } from "../rewards/told";
+import { gamesTold, stillSaying } from "../rewards/told";
 
 /** Your own games, once: they start on, and the first visit after says so
  * (rewards/told.ts). From then on they are in practice, and their controls
@@ -18,7 +18,9 @@ import { gamesTold } from "../rewards/told";
  * (app/own-rewards-ahead.ts), so nothing below moves. */
 export function OwnGamesNews() {
   const session = useSession();
-  const [told] = useState(() => gamesTold(session.accountId));
+  const [told] = useState(
+    () => gamesTold(session.accountId) && !stillSaying(session.accountId),
+  );
   const me = useQuery(meOptions(session)).data;
   const practice = me?.signedIn ? me.adultPractice : undefined;
   const id = !told && practice?.learner && practice.rewards ? OWN_REWARDS : "";

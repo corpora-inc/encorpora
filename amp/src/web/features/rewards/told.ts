@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 /*
  * That games are on, said once. They start on for a family's own children
@@ -19,6 +19,13 @@ export function gamesTold(account: string): boolean {
   }
 }
 
+/** Where it was last said, and when that went. A screen that draws itself
+ * again (its wait comes back for a moment) is still the same visit. */
+let last: { account: string; until: number } | null = null;
+const SAME_VISIT_MS = 1500;
+export const stillSaying = (account: string) =>
+  last?.account === account && performance.now() < last.until;
+
 /** `news`: say it on this visit, all of it (the words never change while
  * they are read). `seen` goes on the block: told once it has been on
  * screen, not before. */
@@ -26,7 +33,14 @@ export function useGamesNews(account: string): {
   news: boolean;
   seen: (element: HTMLElement | null) => (() => void) | undefined;
 } {
-  const [news] = useState(() => !gamesTold(account));
+  const [news] = useState(() => stillSaying(account) || !gamesTold(account));
+  useEffect(() => {
+    if (!news) return undefined;
+    last = { account, until: Infinity };
+    return () => {
+      last = { account, until: performance.now() + SAME_VISIT_MS };
+    };
+  }, [account, news]);
   const seen = useCallback(
     (element: HTMLElement | null) => {
       if (!element || !news) return undefined;

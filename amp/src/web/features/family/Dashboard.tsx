@@ -186,7 +186,11 @@ export function ChildDashboard({
   };
   return (
     <div className={styles.child}>
-      {levels && !first && <ChildFocus child={child} board={board} />}
+      {/* An only child's first look is where they start, below; in a list this
+          line is all that says what they are on. */}
+      {levels && !(first && areas) && (
+        <ChildFocus child={child} board={board} />
+      )}
       {areas && (
         <AreaRows
           areas={
