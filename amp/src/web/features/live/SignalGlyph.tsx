@@ -2,18 +2,16 @@ import type { SignalKind } from "../../../schools/live/contracts";
 import styles from "./SignalGlyph.module.css";
 
 /** Each request's words: what it is, its action in full (for a screen
- * reader and the sheet), and the action's short label for a strip that
- * must fit a 320 px phone; `roomy` says more where a strip is wider. */
+ * reader and the sheet), and the action's label in the strip. */
 export const SIGNAL_WORDS: Record<
   SignalKind,
-  { what: string; action: string; short: string; roomy?: string }
+  { what: string; action: string; short: string }
 > = {
   hand: { what: "Hand raised", action: "Acknowledge", short: "Got it" },
   forgot_picture: {
     what: "Forgot picture",
     action: "Reset pictures",
-    short: "Reset",
-    roomy: "New pictures",
+    short: "New pictures",
   },
 };
 

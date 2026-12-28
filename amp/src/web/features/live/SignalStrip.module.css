@@ -109,6 +109,14 @@
   padding-inline: var(--space-3);
   font-size: var(--text-table);
 }
+/* A phone's strip: two words sit on two lines, so the student's name keeps
+   its room beside them. */
+.strip:not([data-roomy]) .request .action {
+  width: min-content;
+  padding-inline: var(--space-2);
+  line-height: 1.15;
+  white-space: normal;
+}
 .strip .more {
   flex: none;
   width: 56px;

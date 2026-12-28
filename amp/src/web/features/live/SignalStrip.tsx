@@ -66,20 +66,15 @@ function Request({
   actions,
   width,
   inSheet = false,
-  roomy = false,
 }: {
   signal: LiveSignal;
   now: number;
   actions: SignalActions;
   width?: number;
   inSheet?: boolean;
-  /** The strip is wide enough for the action's fuller words. */
-  roomy?: boolean;
 }) {
   const words = SIGNAL_WORDS[signal.kind];
-  const label = inSheet
-    ? words.action
-    : ((roomy ? words.roomy : undefined) ?? words.short);
+  const label = inSheet ? words.action : words.short;
   const busy = actions.pending?.has(signal.id) ?? false;
   const act =
     signal.kind === "hand" ? actions.onAcknowledge : actions.onResetPictures;
@@ -204,7 +199,6 @@ export function SignalStrip({
               now={now}
               actions={actions}
               width={chip}
-              roomy={roomy}
             />
           ))}
         </ul>
