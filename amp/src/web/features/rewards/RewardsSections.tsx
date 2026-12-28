@@ -63,7 +63,9 @@ export function ClassRewardsSection({
         words={rewardWords(whose)}
       />
       {rewards.settings.enabled && (
-        <ReportLink to={classRewardsPath(orgId, classId)} whose={whose} />
+        <div className={styles.report}>
+          <ReportLink to={classRewardsPath(orgId, classId)} whose={whose} />
+        </div>
       )}
     </section>
   );

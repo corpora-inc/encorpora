@@ -129,7 +129,7 @@ const deviceRow: Row<"deviceMode"> = {
 };
 /** The same description for both values keeps the row steady. */
 const AI_LINE =
-  "Students can ask for an explanation after answering. In school classes, teachers can ask for teaching ideas. Neither request sends names or IDs.";
+  "Students can ask for an explanation after answering, and teachers for teaching ideas. No names or IDs are sent.";
 const aiHelpRow: Row<"aiHelp"> = {
   key: "aiHelp",
   title: "AI help",
@@ -265,9 +265,12 @@ function SettingRow<K extends ChoiceKey>({
           lockedAbove={lockedAbove ? (setting.lockedBy?.name ?? null) : null}
           disabled={disabled}
           reset={
-            !fixed && setting.own
+            // A class already on its school's value has nothing to go back to.
+            !fixed &&
+            setting.own &&
+            !(inClass && value === (setting.inherited.value as string))
               ? {
-                  label: `Reset to ${
+                  label: `${inClass ? "Use the school’s:" : "Reset to"} ${
                     options.find(
                       (option) =>
                         option.value === (setting.inherited.value as string),
@@ -280,7 +283,7 @@ function SettingRow<K extends ChoiceKey>({
         >
           {!inClass && canLock && lock}
         </SettingMeta>
-        {/* A class's lock is a line of its own: beside "Reset to …" its
+        {/* A class's lock is a line of its own: beside "Use the school’s" its
             words would not fit the action column. */}
         {inClass && canLock && <div className={styles.lockRow}>{lock}</div>}
       </div>

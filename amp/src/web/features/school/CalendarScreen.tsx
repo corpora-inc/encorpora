@@ -180,7 +180,7 @@ export function YearCalendar({
         variant={compact ? "quiet" : "secondary"}
         onClick={() => sheets.show(`edit:${year.id}`)}
       >
-        Change year dates
+        {compact ? "Change dates" : "Change year dates"}
       </Button>
     ) : null;
   const body = calendar.isError ? (

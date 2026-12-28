@@ -481,6 +481,9 @@ export function ClassScreen() {
                 >
                   <span>
                     <strong>{org?.name ?? "School"} settings</strong>
+                    <small>
+                      For every class: weekly target, privacy, license
+                    </small>
                   </span>
                   <span aria-hidden="true">›</span>
                 </Link>

@@ -295,3 +295,7 @@ button.about:focus-visible {
     height: 84px;
   }
 }
+/* The report's row starts at the line that ends the controls. */
+.report {
+  margin-top: calc(-1 * var(--space-4) - 1px);
+}

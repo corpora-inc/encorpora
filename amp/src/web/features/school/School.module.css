@@ -839,6 +839,10 @@ div.staffCard {
 .settingsLink strong {
   font-weight: 600;
 }
+.settingsLink small {
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
+}
 .settingsLink > span:last-child {
   color: var(--color-muted-text);
   font-size: 22px;

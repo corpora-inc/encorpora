@@ -50,7 +50,8 @@ export function YearRibbon({
     // the next one.
     const partial =
       cursor.getTime() < start && new Date(start).getUTCDate() > 10;
-    if (at < 1 && !partial)
+    // Nor one the year ends at the start of: its letter would hang past the bar.
+    if (at < 0.98 && !partial)
       ticks.push({
         label: MONTHS[cursor.getUTCMonth()]!,
         at,
