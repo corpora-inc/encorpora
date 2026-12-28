@@ -41,6 +41,10 @@
   display: flex;
   gap: var(--space-2);
 }
+/* As wide as its years, never the page. */
+.years {
+  max-width: 420px;
+}
 .toolbar {
   margin-bottom: var(--space-4);
 }

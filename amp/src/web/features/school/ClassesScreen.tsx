@@ -277,7 +277,7 @@ export function ClassesScreen() {
         }
       />
       {years.length > 1 && (
-        <div className={styles.toolbar}>
+        <div className={`${styles.toolbar} ${styles.years}`}>
           <Segmented
             label="School year"
             compact
