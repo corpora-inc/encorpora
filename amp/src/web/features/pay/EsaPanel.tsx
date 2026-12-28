@@ -264,7 +264,8 @@ export function EsaPanel({ active = true }: { active?: boolean }) {
           if (!create.isPending) go(id as EsaStep);
         }}
       />
-      <Instant startsNow={startsNow} />
+      {/* How it goes, once: where the program is chosen. */}
+      {step === "program" && <Instant startsNow={startsNow} />}
       <StepShown step={step} active={active} />
       {step === "program" && (
         <div className={styles.form}>
