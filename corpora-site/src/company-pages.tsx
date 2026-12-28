@@ -167,7 +167,7 @@ export function Corpan() {
       <ul className="phone-row" aria-label="Screens from Corpán">
         {screens.map(([file, alt], index) => (
           <li key={file}>
-            <img src={`/corpan/${file}.webp`} alt={alt} width="640" height="1390" loading={index < 3 ? undefined : "lazy"} />
+            <img src={`/corpan/${file}.webp`} alt={alt} width="640" height="1300" loading={index < 3 ? undefined : "lazy"} />
           </li>
         ))}
       </ul>
