@@ -270,10 +270,7 @@ test("the market's rule, each dial and a child left off each save alone, in plai
   expect(posts[1]!.body).toEqual({ marketDays: [1, 2, 3, 4, 5, 6] });
 
   // What one right answer earns: the policy's minute until an adult
-  // chooses, said in words.
-  expect(
-    screen.getByText("One right answer earns 1 minute of play."),
-  ).toBeTruthy();
+  // chooses, said by its control alone.
   const earn = screen.getByRole("group", { name: "One right answer earns" });
   expect(within(earn).getByRole("spinbutton").textContent).toBe("1 min");
   fireEvent.click(
@@ -285,13 +282,13 @@ test("the market's rule, each dial and a child left off each save alone, in plai
   expect(posts[2]!.body).toEqual({
     dials: { "earn.secondsPerRightAnswer": 45 },
   });
-  expect(
-    await screen.findByText("One right answer earns 45 seconds of play."),
-  ).toBeTruthy();
+  await waitFor(() =>
+    expect(within(earn).getByRole("spinbutton").textContent).toBe("0:45"),
+  );
 
   // The entry minimum and the daily limit, each its own dial.
-  expect(screen.getByText("Play starts with 10 min saved.")).toBeTruthy();
   const entry = screen.getByRole("group", { name: "Needed before playing" });
+  expect(within(entry).getByRole("spinbutton").textContent).toBe("10 min");
   fireEvent.click(
     within(entry).getByRole("button", {
       name: "Increase needed before playing",
@@ -299,7 +296,6 @@ test("the market's rule, each dial and a child left off each save alone, in plai
   );
   await waitFor(() => expect(posts).toHaveLength(4));
   expect(posts[3]!.body).toEqual({ dials: { "bank.entrySeconds": 660 } });
-  expect(screen.getByText("No daily limit.")).toBeTruthy();
   const limit = screen.getByRole("group", { name: "Daily limit" });
   expect(within(limit).getByRole("spinbutton").textContent).toBe("No limit");
   fireEvent.click(
@@ -307,18 +303,18 @@ test("the market's rule, each dial and a child left off each save alone, in plai
   );
   await waitFor(() => expect(posts).toHaveLength(5));
   expect(posts[4]!.body).toEqual({ dials: { "limit.dailySeconds": 300 } });
-  expect(
-    await screen.findByText("At most 5 minutes of play a day."),
-  ).toBeTruthy();
+  await waitFor(() =>
+    expect(within(limit).getByRole("spinbutton").textContent).toBe("5 min"),
+  );
   // Both dials kept: a change names only its own.
-  expect(screen.getByText("Play starts with 11 min saved.")).toBeTruthy();
+  expect(within(entry).getByRole("spinbutton").textContent).toBe("11 min");
 
   // What earns time: practice minutes instead of right answers.
   fireEvent.click(screen.getByRole("radio", { name: "Practice time" }));
   await waitFor(() => expect(posts).toHaveLength(6));
   expect(posts[5]!.body).toEqual({ dials: { "earn.basis": "active-time" } });
   expect(
-    await screen.findByText("One minute of practice earns 1 minute of play."),
+    await screen.findByRole("group", { name: /practice earns/i }),
   ).toBeTruthy();
 
   // A family's words: children.
@@ -563,7 +559,7 @@ test("no games to choose from: no games row", async () => {
     open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
     <ClassRewardsSection orgId={O} classId={C} family />,
   );
-  await screen.findByRole("switch", { name: "Games" });
+  await screen.findByRole("switch", { name: "On for the family" });
   expect(document.querySelector('[data-setting="games"]')).toBeNull();
 });
 
@@ -598,12 +594,11 @@ test("a reader who can't change them sees the values, not controls that would fa
     <ClassRewardsSection orgId={O} classId={C} family />,
   );
   const toggle = await screen.findByRole("switch", {
-    name: "Games",
+    name: "On for the family",
   });
   expect((toggle as HTMLButtonElement).disabled).toBe(true);
   expect(screen.queryByRole("group", { name: "Daily limit" })).toBeNull();
   expect(screen.getByText("30 min")).toBeTruthy();
-  expect(screen.getByText("At most 30 minutes of play a day.")).toBeTruthy();
 });
 
 test("the report: each student's share of time, a dash before any, never a verdict", async () => {
