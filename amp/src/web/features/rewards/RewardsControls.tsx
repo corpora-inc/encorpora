@@ -48,8 +48,6 @@ export type RewardWords = {
   about: string;
   /** When they may spend what they earned. */
   opens: string;
-  /** What must be saved first. */
-  entry: (seconds: number, registry: string) => string;
   /** Over the games to choose from. */
   which: string;
   /** The days chosen, as a group. */
@@ -65,7 +63,6 @@ const market = {
   about:
     "Practice adds time to a bank. The bank opens the market: avatar items and games. Help never costs anything.",
   opens: "When the market opens",
-  entry: (_seconds: number, registry: string) => `${registry}.`,
   which: "Games",
   days: "Market days",
   leaveOff: "Leave off rewards",
@@ -93,10 +90,6 @@ const games = (one: string, many: string, place: string): RewardWords => ({
   opens: "When they can play",
   anyTime: `Whenever a ${one} has enough time saved.`,
   afterPractice: `Once a ${one} has answered this many problems that day.`,
-  entry: (seconds) =>
-    seconds
-      ? `Play starts with ${shortTime(seconds)} saved.`
-      : "Play starts with any time saved.",
   which: "Which games",
   days: "Days to play",
   leaveOff: "Leave off games",
@@ -108,7 +101,10 @@ const words: Record<RewardsOf, RewardWords> = {
     ...games("student", "students", "class"),
     turnOn: "On for the class",
   },
-  family: games("child", "children", "family"),
+  family: {
+    ...games("child", "children", "family"),
+    turnOn: "On for the family",
+  },
   own: {
     one: "you",
     many: "you",
@@ -156,9 +152,6 @@ function dialOf<T>(rewards: RewardClassOpen, id: DialId): T {
   const chosen = rewards.settings.dials[id];
   return (chosen !== undefined ? chosen : rewards.dialDefaults[id]) as T;
 }
-/** A dial's plain words, the registry's own (src/rewards/variables.ts). */
-const wordsOf = (id: DialId, value: unknown) =>
-  (rewardVariables[id].adult!.words as (value: unknown) => string)(value);
 const labelOf = (id: DialId) => rewardVariables[id].adult!.label;
 const shortTime = (seconds: number) =>
   seconds % SECONDS_PER_MINUTE === 0
@@ -206,6 +199,10 @@ export function RewardsControls({
   useLoggedError(error);
   const { settings, canEdit, students } = rewards;
   const Many = words.many[0]!.toUpperCase() + words.many.slice(1);
+  const offFor =
+    words.place !== "family" ||
+    students.length !== 1 ||
+    students.some((student) => student.leftOff);
   /** A family's Settings can hold two of these: the children's and your own. */
   const id = useId();
   const send = (change: Partial<RewardSettings>, doing: string) =>
@@ -241,7 +238,6 @@ export function RewardsControls({
       >
         <div className={experience.rowText}>
           <h2 id={`${id}-earn`}>{labelOf("earn.basis")}</h2>
-          <p>{wordsOf(earnId, earn)}.</p>
         </div>
         <div className={styles.control}>
           <Segmented
@@ -279,7 +275,6 @@ export function RewardsControls({
       >
         <div className={experience.rowText}>
           <h2 id={`${id}-entry`}>{labelOf("bank.entrySeconds")}</h2>
-          <p>{words.entry(entry, wordsOf("bank.entrySeconds", entry))}</p>
         </div>
         <div className={styles.control}>
           {canEdit ? (
@@ -309,7 +304,6 @@ export function RewardsControls({
       >
         <div className={experience.rowText}>
           <h2 id={`${id}-limit`}>{labelOf("limit.dailySeconds")}</h2>
-          <p>{wordsOf("limit.dailySeconds", limit)}.</p>
         </div>
         <div className={styles.control}>
           {canEdit ? (
@@ -444,7 +438,8 @@ export function RewardsControls({
               {games}
             </>
           )}
-          {classId !== OWN_REWARDS && (
+          {/* One child left off is games off. */}
+          {classId !== OWN_REWARDS && offFor && (
             <LeaveOffRow
               id="rewards-left-off"
               title={words.leaveOff}

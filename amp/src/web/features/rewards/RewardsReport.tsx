@@ -327,7 +327,9 @@ export function FamilyGamesReport({
             </span>
             <span className={styles.cardLine}>
               {[
-                `Practiced ${minutes(row.practiceMinutes)}`,
+                row.practiceMinutes > 0
+                  ? `Practiced ${minutes(row.practiceMinutes)}`
+                  : "No practice",
                 row.earnedSeconds > 0 && `earned ${banked(row.earnedSeconds)}`,
                 row.gameMinutes > 0 && `played ${minutes(row.gameMinutes)}`,
               ]

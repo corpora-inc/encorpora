@@ -51,7 +51,17 @@ export function ClassRewardsScreen() {
 export function FamilyRewardsScreen() {
   const place = useFamilyPlace();
   const own = place.own;
-  const rewards = useRewardClass(own?.id ?? "");
+  const read = useRewardClass(own?.id ?? "");
+  // The children in one order everywhere: Today's.
+  const order = (place.data?.children ?? []).map(
+    (child) => child.classes.find((entry) => entry.id === own?.id)?.personId,
+  );
+  const rewards = read && {
+    ...read,
+    students: [...read.students].sort(
+      (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
+    ),
+  };
   return (
     <FamilyFrame place={place} title="Games">
       {place.data &&
@@ -61,11 +71,7 @@ export function FamilyRewardsScreen() {
               <FamilyGamesReport
                 classId={own.id}
                 entry={playStarts(rewards)}
-                order={place.data.children.map(
-                  (child) =>
-                    child.classes.find((entry) => entry.id === own.id)
-                      ?.personId,
-                )}
+                order={order}
               />
             )}
             <RewardsControls

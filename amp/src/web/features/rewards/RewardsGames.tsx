@@ -28,7 +28,9 @@ const onFor = (game: RewardGame, student: string) =>
 const howMany = (games: readonly RewardGame[], student: string) => {
   const on = games.filter((game) => onFor(game, student)).length;
   return on === games.length
-    ? "All on."
+    ? !student && games.some((game) => game.leftOff.length)
+      ? "All on, except where one says so."
+      : "All on."
     : on === 0
       ? "All off."
       : `${on} of ${games.length} on.`;
@@ -130,7 +132,7 @@ export function RewardsGames({
   };
   return (
     <section
-      className={experience.row}
+      className={`${experience.row} ${styles.gamesRow}`}
       aria-labelledby={titleId}
       data-setting="games"
     >
