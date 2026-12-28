@@ -1,3 +1,5 @@
+import { REWARDS_START_ON_SQL } from "./start-switch.js";
+
 /**
  * A class's rewards switch where a school stands over it (docs/rewards.md,
  * "Where rewards start"). A school or a district keeps its own choice in
@@ -15,10 +17,11 @@ const CLASS_ORD = 2147483647;
 /**
  * SQL for the same rule, in the read a request makes anyway: true, false, or
  * null when no one has chosen. `path` is the class's org chain, top first;
- * `own` the class's own stored choice (`amp_reward_class_settings.enabled`).
+ * `own` the class's own stored choice (`amp_reward_class_settings.enabled`),
+ * which is all there is while rewards start nowhere (start-switch.ts).
  */
 export const classSwitchSql = (path: string, own: string) =>
-  `(SELECT gc.choice FROM (
+  `(CASE WHEN ${REWARDS_START_ON_SQL} THEN (SELECT gc.choice FROM (
       SELECT gs.ord,gs.choice,min(gs.ord) FILTER (WHERE gs.held) OVER () AS held FROM (
         SELECT gp.ord,CASE gv."values"->>'games' WHEN 'on' THEN true WHEN 'off' THEN false END AS choice,
           'games'=ANY(gv.locked) AS held
@@ -26,4 +29,4 @@ export const classSwitchSql = (path: string, own: string) =>
         JOIN amp_scope_settings gv ON gv.scope_kind='org' AND gv.scope_id=gp.id
         UNION ALL SELECT ${CLASS_ORD},${own},false) gs) gc
     WHERE gc.choice IS NOT NULL AND (gc.held IS NULL OR gc.ord<=gc.held)
-    ORDER BY gc.ord DESC LIMIT 1)`;
+    ORDER BY gc.ord DESC LIMIT 1) ELSE ${own} END)`;

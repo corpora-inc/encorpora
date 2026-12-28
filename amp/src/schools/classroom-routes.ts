@@ -7,6 +7,7 @@ import { rewardsAvailableFor } from "../rewards/availability.js";
 import { actorPerson, can, type SchoolTarget } from "./authz.js";
 import { recordEvent } from "./events.js";
 import { REWARDS_START } from "../rewards/settings.js";
+import { REWARDS_START_ON_SQL } from "../rewards/start-switch.js";
 import {
   type Experience,
   marksQuerySchema,
@@ -69,7 +70,8 @@ async function withRewards(
 type OrgTarget = Extract<SchoolTarget, { kind: "org" }>;
 /** Whether games are this place's to choose: rewards are open to it, and it
  * is a school or a district. A family's switch is its class's alone, so
- * nothing here speaks for a child from another family. */
+ * nothing here speaks for a child from another family. Not before starts are
+ * turned on: a server of the release before knows no school's word. */
 async function gamesOffered(
   pool: Pool,
   services: SchoolServices,
@@ -77,10 +79,11 @@ async function gamesOffered(
 ) {
   if (!rewardsAvailableFor(services.rewards, { classId: "", ...target }))
     return false;
-  const { rows } = await pool.query("SELECT kind FROM amp_orgs WHERE id=$1", [
-    target.orgId,
-  ]);
-  return rows[0]?.kind !== "family";
+  const { rows } = await pool.query(
+    `SELECT kind<>'family' AND ${REWARDS_START_ON_SQL} AS offered FROM amp_orgs WHERE id=$1`,
+    [target.orgId],
+  );
+  return rows[0]?.offered === true;
 }
 async function withGames(
   pool: Pool,

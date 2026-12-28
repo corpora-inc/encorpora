@@ -15,6 +15,11 @@ const rewardStudent = z.strictObject({
 });
 export type RewardStudent = z.infer<typeof rewardStudent>;
 
+/** The query a page adds to that read to be told what the class's school
+ * says (`school`). Without it the answer is as it was before there was one: a
+ * page loaded then refuses a field it doesn't know. */
+export const WITH_SCHOOL = "school";
+
 /**
  * `GET /school/classes/:class/rewards`: a class's reward controls, or only
  * that rewards aren't open to it (`AMP_REWARDS`), in which case its adults
@@ -29,7 +34,8 @@ export const rewardClassResource = z.discriminatedUnion("available", [
     settings: classSettings,
     /** Where a school or district above the class has a word about the
      * switch: what it says, who says it, whether it is locked there, and
-     * whether the class chose for itself. Absent while none has. */
+     * whether the class chose for itself. Absent while none has, and for a
+     * reader that did not ask (`WITH_SCHOOL`). */
     school: z
       .strictObject({
         on: z.boolean(),

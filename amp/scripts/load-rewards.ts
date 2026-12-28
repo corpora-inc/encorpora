@@ -6,7 +6,7 @@
  * practice-state read and an answer, for learners with rewards off and on, and
  * the market's opening, then the plans of the queries rewards add.
  *
- *     AMP_TEST_DATABASE_URL=... npm run rewards:load -- [--rounds 60] [--plans]
+ *     AMP_TEST_DATABASE_URL=... npm run rewards:load -- [--rounds 60] [--plans] [--starts-off]
  *
  * The seed: three schools of 1,500 students in six classes each and 1,500
  * families (about 6,000 learners, 28,500 enrollments), 400,000 ledger rows,
@@ -105,6 +105,10 @@ try {
   const all = await server("all");
   servers.push(off, all);
   const db = off.repository.pool;
+  // Where rewards start, as the product will run; `--starts-off`: as it is
+  // until they are turned on (docs/rewards-switch-on.md).
+  const starts = !process.argv.includes("--starts-off");
+  await db.query("UPDATE amp_rewards_start SET enabled=$1", [starts]);
   const schools = new SchoolRepository(db);
 
   // ─── The learners measured, made as the product makes them ───────────────
@@ -394,6 +398,7 @@ try {
     await compare(`answer: ${name}`, learners, answer);
   }
   for (const [name, learners] of groups.slice(2)) {
+    if (!starts && learners === familyUnchosen) continue;
     const opens: Sample[] = [];
     let seq = 0;
     for (let round = 0; round < ROUNDS; round++) {

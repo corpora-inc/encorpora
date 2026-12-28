@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { Pool, type PoolClient } from "pg";
 import { migrate } from "../scripts/migrate.js";
 import {
@@ -28,12 +27,15 @@ import { buildApp } from "../src/server/app.js";
 import { refuseStudentTokens } from "../src/server/auth.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
 import { testManifest, writeTestShelf } from "./fixtures/arcade-shelf.js";
+import { turnStarts } from "./helpers/rewards-start.js";
 
 /* Your own rewards (docs/rewards.md): an account learning for itself turns
    rewards on in its Settings, earns, opens the market and turns them off,
    with a family's controls and no class made for it. And where rewards
    start: each kind of account by its own constant, a stored choice always
-   over it, a school's class always off. Every name here is made up. */
+   over it, a school's class always off. Starts are turned on here
+   (rewards/start-switch.ts); tests/rewards-start.integration.ts has them
+   off. Every name here is made up. */
 const off: RewardsStart = { own: false, family: false, school: false };
 const on: RewardsStart = { own: true, family: true, school: false };
 
@@ -48,6 +50,7 @@ test(
     scoped.searchParams.set("options", `-c search_path=${schema}`);
     await admin.query(`CREATE SCHEMA ${schema}`);
     await migrate(scoped.href);
+    await turnStarts(admin, true, schema);
     const files = writeTestShelf([
       testManifest("canyon-run"),
       testManifest("sum-garden", { math: true }),
@@ -917,50 +920,6 @@ test(
         await ok("POST", path, second, { enabled: false }, started);
         assert.equal(await shown(ada.account), false);
         assert.equal(await practiceOn(ada, started), false);
-      },
-    );
-
-    await t.test(
-      "migration 0204: a start once stored for the arcade's families is unchosen again, and a choice is kept",
-      async () => {
-        const stored = async (
-          entry: "pitch-arcade" | "pitch-try",
-          enabled: boolean,
-          chosen: boolean,
-        ) => {
-          const ada = await family(entry);
-          await db.query(
-            `INSERT INTO amp_reward_class_settings(class_id,enabled,updated_by)
-             SELECT $1,$2,CASE WHEN $3 THEN (SELECT p.id FROM amp_people p WHERE p.account_id=$4) END`,
-            [ada.classId, enabled, chosen, ada.account],
-          );
-          return ada.classId;
-        };
-        const cases = [
-          [await stored("pitch-arcade", true, false), null],
-          [await stored("pitch-arcade", true, true), true],
-          [await stored("pitch-arcade", false, true), false],
-          [await stored("pitch-try", true, false), true],
-        ] as const;
-        await db.query(
-          readFileSync(
-            new URL(
-              "../migrations/0204-unchosen-class-rewards.sql",
-              import.meta.url,
-            ),
-            "utf8",
-          ),
-        );
-        for (const [classId, wanted] of cases)
-          assert.equal(
-            (
-              await db.query(
-                "SELECT enabled FROM amp_reward_class_settings WHERE class_id=$1",
-                [classId],
-              )
-            ).rows[0].enabled,
-            wanted,
-          );
       },
     );
 

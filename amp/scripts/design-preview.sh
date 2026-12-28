@@ -112,6 +112,11 @@ install_consent_policy() {
 course_placement() {
   psql "$DB_URL" -qc "UPDATE amp_course_placement SET enabled=true" >/dev/null
 }
+# As the product will run (docs/rewards-switch-on.md): games start on for a
+# family's children and for someone learning for themselves.
+rewards_start() {
+  psql "$DB_URL" -qc "UPDATE amp_rewards_start SET enabled=true" >/dev/null
+}
 seed() {
   AMP_DATABASE_URL="$DB_URL" AMP_PREVIEW_ORIGIN="$ORIGIN" npx tsx scripts/design-personas.ts
 }
@@ -121,12 +126,12 @@ case "${1:-start}" in
       psql "$PG/postgres" -c "CREATE DATABASE $DB_NAME" >/dev/null
     # The API migrates nothing itself, so migrate first, with the API not yet
     # answering.
-    migrate; course_placement; install_consent_policy
+    migrate; course_placement; rewards_start; install_consent_policy
     start_render; start_api; start_web; seed
     echo "Preview: $ORIGIN/dev/personas" ;;
   stop) stop_one web; stop_one api; stop_one render ;;
   # A branch's new migrations apply before it serves: never an old schema.
-  restart) stop_one web; stop_one api; stop_one render; migrate; course_placement; install_consent_policy; start_render; start_api; start_web; echo "Preview: $ORIGIN/dev/personas" ;;
+  restart) stop_one web; stop_one api; stop_one render; migrate; course_placement; rewards_start; install_consent_policy; start_render; start_api; start_web; echo "Preview: $ORIGIN/dev/personas" ;;
   reseed)
     stop_one web; stop_one api; stop_one render
     psql "$PG/postgres" -c "DROP DATABASE IF EXISTS $DB_NAME WITH (FORCE)" >/dev/null

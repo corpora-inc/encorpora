@@ -16,6 +16,7 @@ import {
   type RewardClass,
   type RewardGames,
   type RewardStudent,
+  WITH_SCHOOL,
 } from "./class-contracts.js";
 import {
   gameOnInClass,
@@ -41,8 +42,9 @@ import {
   settingsShown,
   switchToStore,
   type RewardSettings,
-  type SettingsRow,
+  type StoredSettings,
 } from "./settings.js";
+import { REWARDS_START_ON_SQL } from "./start-switch.js";
 
 const CLASS = "/api/v1/school/classes/:class/rewards";
 const classParam = ({ params }: { params: Record<string, string> }) =>
@@ -120,6 +122,9 @@ async function rewardRoster(db: Db, classId: string): Promise<RosterRow[]> {
  *
  * A school's class reads its switch with its school's and its district's
  * (`gamesAt`): `school` is what they say, where any does.
+ *
+ * `starting`: whether any of that holds yet (start-switch.ts). Until it does,
+ * a class has its own stored switch, or is off.
  */
 async function classRewards(
   db: Db,
@@ -129,20 +134,30 @@ async function classRewards(
   const { classId } = target;
   const row = (
     await db.query(
-      "SELECT enabled,market_opens,market_days,practice_answers,dials FROM amp_reward_class_settings WHERE class_id=$1",
+      `SELECT a.starting,s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials
+       FROM (SELECT ${REWARDS_START_ON_SQL} AS starting) a
+       LEFT JOIN amp_reward_class_settings s ON s.class_id=$1`,
       [classId],
     )
-  ).rows[0] as SettingsRow | undefined;
+  ).rows[0] as StoredSettings & { starting: boolean };
   const roster = await rewardRoster(db, classId);
+  if (!row.starting)
+    return {
+      row,
+      settings: settingsShown(row, false),
+      school: undefined,
+      starts: false,
+      roster,
+    };
   const { family, school } = services.rewardsStart ?? REWARDS_START;
   const inFamily =
     (await db.query("SELECT kind FROM amp_orgs WHERE id=$1", [target.orgId]))
       .rows[0]?.kind === "family";
-  const games = await gamesAt(db, target, row?.enabled ?? null);
+  const games = await gamesAt(db, target, row.enabled ?? null);
   const above = games.inherited;
   const by = above.lockedBy ?? above.setBy;
   const starts =
-    row?.enabled == null && family && roster.some((student) => student.starts);
+    row.enabled == null && family && roster.some((student) => student.starts);
   return {
     row,
     settings: settingsShown(
@@ -154,7 +169,7 @@ async function classRewards(
           on: above.on ?? school,
           name: by.name,
           locked: above.lockedBy !== null,
-          own: row?.enabled != null,
+          own: row.enabled != null,
         }
       : undefined,
     starts,
@@ -302,13 +317,16 @@ export async function dialDefaults(
 export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
   /** Not open to this class: only that, so its adults' screens show nothing
    * of rewards. Open: the controls, whether this reader may change them, and
-   * the students with who was left off. */
+   * the students with who was left off. What the class's school says goes only
+   * to a page that asks (`WITH_SCHOOL`): one loaded before it existed refuses
+   * an answer with a field it doesn't know. */
   define({
     method: "GET",
     url: CLASS,
     action: "settings.read",
     target: classParam,
     handler: async ({
+      request,
       actor,
       target,
       pool,
@@ -326,7 +344,9 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
         available: true,
         canEdit: can(actor, "settings.write", target),
         settings,
-        ...(school ? { school } : {}),
+        ...(school && WITH_SCHOOL in (request.query as object)
+          ? { school }
+          : {}),
         dialDefaults: await dialDefaults(pool, "", [klass.classId]),
         students: roster.map(({ id, name, leftOff }) => ({
           id,
@@ -362,12 +382,17 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
           : applyRewardSettings(before.settings, body);
         // A word about the switch is about the whole class. A limit says
         // nothing of it: each child, one who joins later too, stays as they
-        // start.
+        // start. (Where nothing starts on yet, it stores the switch as it
+        // stood, as the release before did.)
         await saveSettings(
           client,
           target.classId,
           next,
-          follow ? null : switchToStore(before.row, body),
+          follow
+            ? null
+            : before.row.starting
+              ? switchToStore(before.row, body)
+              : next.enabled,
           actorPerson(actor, target),
         );
         // The school's log says who turned games on or off, and when.

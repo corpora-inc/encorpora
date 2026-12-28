@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool, type PoolClient } from "pg";
 import { migrate } from "../scripts/migrate.js";
+import { WITH_SCHOOL } from "../src/rewards/class-contracts.js";
 import { classSwitchSql } from "../src/rewards/school-switch.js";
 import { REWARDS_START, type RewardsStart } from "../src/rewards/settings.js";
 import { rewardsPossibleSql, RewardStore } from "../src/rewards/store.js";
@@ -14,6 +15,7 @@ import type { RewardsAvailability } from "../src/rewards/availability.js";
 import { buildApp } from "../src/server/app.js";
 import { refuseStudentTokens } from "../src/server/auth.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
+import { turnStarts } from "./helpers/rewards-start.js";
 
 /* A school's games setting (docs/rewards.md, "Where rewards start"): stored
    for the school or the district above it, with a lock, and followed by every
@@ -39,6 +41,7 @@ test(
     scoped.searchParams.set("options", `-c search_path=${schema}`);
     await admin.query(`CREATE SCHEMA ${schema}`);
     await migrate(scoped.href);
+    await turnStarts(admin, true, schema);
     const authenticate = refuseStudentTokens(async (request) => {
       const header = request.headers.authorization;
       if (header?.startsWith("Bearer amp|")) return header.slice(7);
@@ -180,7 +183,8 @@ test(
         });
       return { id: org.id, name, admin: await staff(org.id, "admin") };
     };
-    const rewards = (klass: Klass) => `/school/classes/${klass.id}/rewards`;
+    const rewards = (klass: Klass) =>
+      `/school/classes/${klass.id}/rewards?${WITH_SCHOOL}=1`;
     const experience = (org: { id: string }) =>
       `/school/orgs/${org.id}/experience`;
     const possible = async (learnerId: string, start = REWARDS_START) =>
@@ -365,6 +369,14 @@ test(
             own: true,
           },
         );
+        // A page loaded before a school had a word asks for none, and refuses
+        // an answer with a field it doesn't know.
+        assert.deepEqual(
+          Object.keys(
+            await ok("GET", rewards(klass).split("?")[0]!, klass.teacher),
+          ).sort(),
+          ["available", "canEdit", "dialDefaults", "settings", "students"],
+        );
         for (const enabled of [true, false, null]) {
           const refused = await call("POST", rewards(klass), klass.teacher, {
             enabled,
@@ -548,7 +560,7 @@ test(
         assert.equal(await possible(child.id), true);
         const own = await ok(
           "GET",
-          `/school/classes/${family.id}/rewards`,
+          `/school/classes/${family.id}/rewards?${WITH_SCHOOL}=1`,
           parent,
         );
         assert.equal(own.settings.enabled, true);

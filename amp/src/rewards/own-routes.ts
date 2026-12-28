@@ -24,6 +24,7 @@ import {
   type RewardsStart,
   type StoredSettings,
 } from "./settings.js";
+import { REWARDS_START_ON_SQL } from "./start-switch.js";
 
 const OWN = "/api/v1/me/rewards";
 
@@ -45,14 +46,20 @@ export function registerOwnRewardRoutes(
   },
 ) {
   const { pool, repository, authenticate, rewards } = options;
-  const startsOn = (options.rewardsStart ?? REWARDS_START).own;
-  const stored = async (db: Pick<PoolClient, "query">, account: string) =>
-    (
-      await db.query<StoredSettings>(
-        "SELECT enabled,market_opens,market_days,practice_answers,dials FROM amp_reward_own_settings WHERE account_id=$1",
+  const start = options.rewardsStart ?? REWARDS_START;
+  /** What is stored, if anything, and whether starts hold (`starting`:
+   * start-switch.ts). */
+  const read = async (db: Pick<PoolClient, "query">, account: string) => {
+    const row = (
+      await db.query<StoredSettings & { starting: boolean }>(
+        `SELECT a.starting,s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials
+         FROM (SELECT ${REWARDS_START_ON_SQL} AS starting) a
+         LEFT JOIN amp_reward_own_settings s ON s.account_id=$1`,
         [account],
       )
-    ).rows[0];
+    ).rows[0]!;
+    return { row, settings: settingsShown(row, row.starting && start.own) };
+  };
   /** The own learner rewards are open to, or a 404. */
   const open = (learnerId: string | null | undefined) => {
     if (!learnerId || !rewardsAvailableForOwn(rewards, learnerId))
@@ -83,21 +90,19 @@ export function registerOwnRewardRoutes(
     return {
       available: true,
       canEdit: true,
-      settings: settingsShown(await stored(pool, account), startsOn),
+      settings: (await read(pool, account)).settings,
       dialDefaults: await dialDefaults(pool, learnerId, []),
       students: [],
     };
   });
   /** One tap turns rewards on or off; the other controls change alone, and
-   * leave an unchosen switch unchosen. */
+   * leave an unchosen switch unchosen (stored "off" while nothing starts on,
+   * as the release before stored it). */
   app.post(OWN, { bodyLimit: 1024 }, async (request) => {
     const account = await authenticate(request);
     return change(account, async (client) => {
-      const row = await stored(client, account);
-      const next = applyRewardSettings(
-        settingsShown(row, startsOn),
-        request.body,
-      );
+      const { row, settings } = await read(client, account);
+      const next = applyRewardSettings(settings, request.body);
       await client.query(
         `INSERT INTO amp_reward_own_settings(account_id,enabled,market_opens,market_days,practice_answers,dials)
          VALUES($1,$2,$3,$4,$5,$6)
@@ -106,7 +111,7 @@ export function registerOwnRewardRoutes(
            dials=EXCLUDED.dials,updated_at=now()`,
         [
           account,
-          switchToStore(row, request.body),
+          row.starting ? switchToStore(row, request.body) : next.enabled,
           next.marketOpens,
           next.marketDays,
           next.practiceAnswers,

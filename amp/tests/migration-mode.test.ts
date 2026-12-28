@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { concurrentIndexes } from "../scripts/migrate.js";
+import { batchedUpdate, concurrentIndexes } from "../scripts/migrate.js";
 
 test("only an explicit index-only directive opts out of migration transactions", () => {
   assert.equal(concurrentIndexes("CREATE TABLE amp_fixture(id text);"), null);
@@ -33,4 +33,26 @@ test("only an explicit index-only directive opts out of migration transactions",
       /Empty|Unsupported/,
     );
   }
+});
+
+test("only an explicit directive, over one bounded UPDATE, runs in batches", () => {
+  const statement = `WITH batch AS (
+  SELECT id FROM amp_fixture WHERE seen IS NULL ORDER BY id LIMIT 500 FOR UPDATE
+)
+UPDATE amp_fixture f SET seen=true FROM batch WHERE f.id=batch.id`;
+  assert.equal(batchedUpdate(`${statement};`), null);
+  assert.equal(
+    batchedUpdate(`-- migrate:batches\n-- comment\n${statement};\n`),
+    statement,
+  );
+  for (const sql of [
+    "",
+    "UPDATE amp_fixture SET seen=true;",
+    statement.replace("LIMIT 500 ", ""),
+    `${statement}; DROP TABLE amp_fixture;`,
+  ])
+    assert.throws(
+      () => batchedUpdate(`-- migrate:batches\n${sql}`),
+      /Unsupported/,
+    );
 });

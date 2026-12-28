@@ -141,6 +141,7 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_consent_outbox: "consent-evidence",
   amp_consent_policy: "none",
   amp_course_placement: "none",
+  amp_rewards_start: "none",
   amp_consent_requests: "consent-evidence",
   amp_content_releases: "none",
   amp_data_agreements: "place",

@@ -1,9 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
 import { migrate, supersededChecksums } from "../scripts/migrate.js";
+import { SchoolRepository } from "../src/schools/repository.js";
 
 /* The migration runner against a real database: level practice's lock
    profile, receipts of rewritten files, concurrent index builds that wait
@@ -253,4 +257,106 @@ test(
       await admin.end();
     }
   },
+);
+
+test(
+  "turning starts on (docs/rewards-switch-on.md): each batch commits, readers never wait, and a stopped run goes on",
+  enabled,
+  async () =>
+    schema(async (url, db) => {
+      // 0204 to 0206 change no row; these stand for the stored starts.
+      const schools = new SchoolRepository(db);
+      const classes: string[] = [];
+      for (let index = 0; index < 3; index++) {
+        const user = randomUUID();
+        await db.query(
+          `INSERT INTO amp_auth_users(id,name,email,"emailVerified","createdAt","updatedAt")
+           VALUES($1,'Fixture',$2,true,now(),now())`,
+          [user, `${user}@runner.example`],
+        );
+        await db.query(
+          "INSERT INTO amp_parent_followups(user_id,email,notice_version,unsubscribe_token,entry_label) VALUES($1,$2,'fixture',$1,'pitch-arcade')",
+          [user, `${user}@runner.example`],
+        );
+        const org = (
+          await schools.createOrg({
+            kind: "school",
+            name: "Fixture",
+            timezone: "UTC",
+          })
+        ).id;
+        const klass = (await schools.createClass(org, { name: "Fixture" })).id;
+        await db.query(
+          "INSERT INTO amp_families(account_id,org_id,class_id) VALUES($1,$2,$3)",
+          [`amp|${user}`, org, klass],
+        );
+        await db.query(
+          "INSERT INTO amp_reward_class_settings(class_id,enabled) VALUES($1,true)",
+          [klass],
+        );
+        classes.push(klass);
+      }
+      classes.sort();
+      const stored = async () =>
+        (
+          await db.query(
+            "SELECT enabled FROM amp_reward_class_settings ORDER BY class_id",
+          )
+        ).rows.map((row) => row.enabled);
+      const directory = await mkdtemp(join(tmpdir(), "amp-starts-"));
+      const files = [
+        ...(
+          await readFile(
+            new URL("../docs/rewards-switch-on.md", import.meta.url),
+            "utf8",
+          )
+        ).matchAll(/^`(\d{4}-[a-z-]+\.sql)`:\n\n```sql\n([\s\S]*?)^```$/gm),
+      ];
+      assert.equal(files.length, 2);
+      for (const [, name, sql] of files)
+        await writeFile(
+          join(directory, name!),
+          sql!.replace("LIMIT 500", "LIMIT 1"),
+        );
+      const run = () =>
+        migrate(url, {
+          lockTimeoutMs: 100,
+          directory: pathToFileURL(`${directory}/`),
+        });
+      const holder = await db.connect();
+      try {
+        // Someone is changing the last class's settings, and doesn't finish.
+        await holder.query("BEGIN");
+        await holder.query(
+          "SELECT 1 FROM amp_reward_class_settings WHERE class_id=$1 FOR UPDATE",
+          [classes[2]],
+        );
+        const stopped = run().then(
+          () => "finished",
+          (error: { code?: string }) => error.code,
+        );
+        let done = false;
+        void stopped.then(() => (done = true));
+        while (!done) {
+          const started = Date.now();
+          await stored();
+          assert.ok(Date.now() - started < 1000, "a reader waited");
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
+        assert.equal(await stopped, "55P03");
+        assert.deepEqual(await stored(), [null, null, true]);
+        await holder.query("COMMIT");
+        await run();
+        assert.deepEqual(await stored(), [null, null, null]);
+        await run();
+        assert.deepEqual(
+          (await db.query("SELECT enabled FROM amp_rewards_start")).rows,
+          [{ enabled: true }],
+        );
+      } finally {
+        await holder.query("ROLLBACK");
+        holder.release();
+        await rm(directory, { recursive: true });
+      }
+    }),
 );

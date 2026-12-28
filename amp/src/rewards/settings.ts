@@ -22,7 +22,8 @@ export { marketOpenings };
  * start, so changing a value here changes it for every account whose owner
  * never chose, one made years ago too. What an owner chose, on or off, always
  * wins, and for a school's class so does what its school or district chose
- * (school-switch.ts).
+ * (school-switch.ts). All of it only where the deployment has turned starts
+ * on (start-switch.ts); until then every kind starts off.
  */
 /** An account learning for itself: the adult's own learner. */
 export const OWN_REWARDS_START_ON: boolean = true;
