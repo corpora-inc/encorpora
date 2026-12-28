@@ -181,13 +181,6 @@
     align-items: center;
   }
 }
-.eyebrow.eyebrow {
-  margin-bottom: calc(-1 * var(--space-2));
-  font-size: var(--text-small);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 .lede.lede {
   font-weight: 700;
 }
@@ -223,9 +216,13 @@
 }
 
 /* "Who answered these?": the choice, then what it needs. */
+/* Holds a child's two fields from the start: a parent's choice moves no
+   button. */
 .who {
   display: grid;
+  align-content: start;
   gap: var(--space-4);
+  min-height: 265px;
 }
 .field {
   display: grid;
