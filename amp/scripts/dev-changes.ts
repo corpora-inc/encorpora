@@ -40,7 +40,10 @@ export function devChanges() {
           .map((line) => {
             const [at = "", ...what] = line.split("\t");
             return { at, what: what.join("\t") };
-          });
+          })
+          // A round's preview serves the trunk as it stands, as a snapshot
+          // commit over its head: not a change anyone made.
+          .filter((change) => change.what !== "preview snapshot");
         response.statusCode = 200;
         response.setHeader("Content-Type", "application/json");
         response.setHeader("Cache-Control", "no-store");
