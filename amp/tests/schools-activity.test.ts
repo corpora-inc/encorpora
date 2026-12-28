@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import {
   describeEvent,
   describeRun,
@@ -23,38 +24,44 @@ const event = (action: string, rest: Partial<EventWords> = {}) =>
 describe("the activity log says who changed games", () => {
   it("names the class and which way the switch went", () => {
     const className = "Grade 4 Math";
-    expect(
+    assert.equal(
       event("games.switched", { className, detail: { after: { on: true } } }),
-    ).toBe("Robin Vale turned games on in Grade 4 Math");
-    expect(
+      "Robin Vale turned games on in Grade 4 Math",
+    );
+    assert.equal(
       event("games.switched", { className, detail: { after: { on: false } } }),
-    ).toBe("Robin Vale turned games off in Grade 4 Math");
-    expect(event("games.limits", { className })).toBe(
+      "Robin Vale turned games off in Grade 4 Math",
+    );
+    assert.equal(
+      event("games.limits", { className }),
       "Robin Vale changed the time and limits for games in Grade 4 Math",
     );
-    expect(
+    assert.equal(
       event("games.game", {
         className,
         detail: { after: { on: false, game: "Skyline" } },
       }),
-    ).toBe("Robin Vale turned Skyline off in Grade 4 Math");
+      "Robin Vale turned Skyline off in Grade 4 Math",
+    );
   });
   it("names the student left out, and of what", () => {
     const names = new Map([["c1", "Grade 4 Math"]]);
-    expect(
+    assert.equal(
       event("games.student", {
         person: "Ana Ruiz",
         names,
         detail: { after: { leftOff: true, classId: "c1" } },
       }),
-    ).toBe("Robin Vale left Ana Ruiz out of games in Grade 4 Math");
-    expect(
+      "Robin Vale left Ana Ruiz out of games in Grade 4 Math",
+    );
+    assert.equal(
       event("games.student", {
         person: "Ana Ruiz",
         names,
         detail: { after: { leftOff: false, classId: "c1", game: "Skyline" } },
       }),
-    ).toBe("Robin Vale let Ana Ruiz back into Skyline in Grade 4 Math");
+      "Robin Vale let Ana Ruiz back into Skyline in Grade 4 Math",
+    );
   });
 });
 
@@ -69,38 +76,44 @@ describe("one press that changed many is one line", () => {
   const sizes = (rows: ReturnType<typeof row>[]) =>
     runsOf(rows).map((run) => run.length);
   it("gathers a run of one action in one minute", () => {
-    expect(
+    assert.deepEqual(
       sizes([
         ...Array.from({ length: 11 }, () => row("student.card-issued")),
         row("class.created"),
       ]),
-    ).toEqual([11, 1]);
-    expect(describeRun("student.card-issued", "Robin Vale", 11, {})).toBe(
+      [11, 1],
+    );
+    assert.equal(
+      describeRun("student.card-issued", "Robin Vale", 11, {}),
       "Robin Vale made 11 sign-in cards",
     );
-    expect(
+    assert.equal(
       describeRun("games.switched", "Robin Vale", 6, { after: { on: true } }),
-    ).toBe("Robin Vale turned games on in 6 classes");
+      "Robin Vale turned games on in 6 classes",
+    );
   });
   it("keeps a few apart, with their names", () => {
-    expect(
+    assert.deepEqual(
       sizes(Array.from({ length: RUN - 1 }, () => row("games.switched", true))),
-    ).toEqual([1, 1, 1]);
+      [1, 1, 1],
+    );
   });
   it("never joins on with off, another minute, or changes that differ", () => {
     const on = Array.from({ length: RUN }, () => row("games.switched", true));
     const off = Array.from({ length: RUN }, () => row("games.switched", false));
-    expect(sizes([...on, ...off])).toEqual([RUN, RUN]);
-    expect(
+    assert.deepEqual(sizes([...on, ...off]), [RUN, RUN]);
+    assert.deepEqual(
       sizes([
         ...on.slice(0, 2),
         ...Array.from({ length: 2 }, () =>
           row("games.switched", true, "2:25 PM"),
         ),
       ]),
-    ).toEqual([1, 1, 1, 1]);
-    expect(
+      [1, 1, 1, 1],
+    );
+    assert.deepEqual(
       sizes(Array.from({ length: 5 }, () => row("student.updated"))),
-    ).toEqual([1, 1, 1, 1, 1]);
+      [1, 1, 1, 1, 1],
+    );
   });
 });
