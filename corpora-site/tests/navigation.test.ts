@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { analyticsPath, externalLinks, redirects } from "../src/navigation.js";
 import { marketingScreen } from "../../amp/src/analytics/site-categories.js";
 import { RedirectPage, routesFor } from "../src/pages.js";
+import { retired } from "../src/retired.js";
 import React, { renderToStaticMarkup } from "../src/react.js";
 import { configSchema, type SiteConfig } from "../src/config.js";
 const { JSDOM } = createRequire(import.meta.url)("../../amp/node_modules/jsdom");
@@ -31,6 +32,10 @@ test("moved guides have one canonical route and retain their historical analytic
     assert.equal(analyticsPath(destination.slice(0, -1)), previous);
   }
   assert.equal(analyticsPath("/workbooks/grade-3/"), "/workbooks/grade-3/");
+  // A retired page's new address keeps its own category: the retired map is not read.
+  assert.equal(retired["/resources/"]!.to, "/workbooks/");
+  assert.equal(analyticsPath("/workbooks/"), "/workbooks/");
+  assert.equal(marketingScreen(analyticsPath("/workbooks")), "marketing_workbooks");
 });
 
 test("production redirects remain discoverable without executing JavaScript", () => {

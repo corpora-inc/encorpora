@@ -78,7 +78,7 @@ export function WorkbookPage({
           minutes
         </p>
       </ResourceHero>
-      <LevelPicker current={level.slug} purpose="workbook" />
+      <LevelPicker current={level.slug} />
       <section className="resource-section split-story">
         <div>
           <h2>

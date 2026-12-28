@@ -3,9 +3,14 @@ import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
 import { fromGamesScript } from "../src/from-games.js";
 import { redirects } from "../src/navigation.js";
-import { ampSite, movedAddresses, redirectScript, type Moved } from "../src/retired.js";
-import { routesFor } from "../src/pages.js";
+import { ampSite, movedAddresses, redirectScript, retired, type Moved } from "../src/retired.js";
+import { Page, routesFor, title } from "../src/pages.js";
 import { configSchema } from "../src/config.js";
+import React, { renderToStaticMarkup } from "../src/react.js";
+import { skills } from "../../amp/src/curriculum/catalog.js";
+import { templates } from "../../amp/src/math/engine.js";
+import { commandFixture } from "./command-fixture.js";
+import { guidedFundingFixture } from "./funding-fixture.js";
 
 type Tab = { getItem(key: string): string | null; setItem(key: string, value: string): void };
 const tab = (): Tab => {
@@ -89,4 +94,48 @@ test("the build refuses a redirect that would not arrive", () => {
   assert.throws(moved({ "/old/": { to: "/older/", label: "A chain" }, "/older/": { to: kept, label: "Kept" } }), /Invalid page redirect/);
   assert.throws(moved({ [Object.keys(redirects)[0]!]: { to: kept, label: "Listed twice" } }), /Invalid page redirect/);
   assert.throws(moved({ "old/": { to: kept, label: "Not a path" } }), /Invalid page redirect/);
+});
+
+test("every retired page has one new address, on AMP's site or among this site's pages", () => {
+  const old = Object.keys(retired);
+  const count = (prefix: string) => old.filter((path) => path.startsWith(prefix)).length;
+  assert.deepEqual(
+    [count("/compare/"), count("/videos/"), count("/lessons/"), count("/learn/"), count("/grades/"), count("/courses/"), count("/resources/"), old.length],
+    [32, 13, 1, 26, 14, 5, 1, 92],
+  );
+  for (const config of [configSchema.parse({}), { ...configSchema.parse({ siteUrl: "https://corpora.inc", command: commandFixture, supportEmail: "support@example.test", funding: [guidedFundingFixture] }), mode: "production" as const }]) {
+    const routes = routesFor(config);
+    const moved = movedAddresses(routes, (route) => title(route, config));
+    assert.equal(moved.length, old.length + Object.keys(redirects).length);
+    for (const [from, { to, label }] of moved) {
+      assert.ok(!routes.includes(from), from);
+      assert.ok(label.trim() && !label.includes("undefined"), from);
+      assert.ok(to.startsWith("/") ? routes.includes(to) : /^https:\/\/amp\.corpora\.inc\/[a-z0-9/-]+$/.test(to), `${from} leads to ${to}`);
+    }
+  }
+  assert.equal(retired["/compare/amp-vs-ixl/"]!.to, `${ampSite}/versus/ixl`);
+  assert.equal(retired["/grades/9/"]!.to, retired["/courses/algebra-1/"]!.to);
+  assert.equal(retired["/courses/pre-algebra/"]!.to, retired["/grades/7/"]!.to);
+  assert.equal(retired["/resources/"]!.to, "/workbooks/");
+});
+
+test("a retired lesson leads to the pathway of a skill AMP teaches", () => {
+  for (const [from, { to, label }] of Object.entries(retired)) {
+    if (!from.startsWith("/learn/")) continue;
+    const skill = skills.find((s) => to === `${ampSite}/pathways/${s.id}`);
+    assert.ok(skill && templates.some((t) => t.skillId === skill.id), `${from} leads to ${to}`);
+    assert.equal(label, skill.title);
+  }
+});
+
+test("no page that stays links to an address that moved", () => {
+  const moved = new Set([...Object.keys(retired), ...Object.keys(redirects)]);
+  for (const config of [configSchema.parse({}), { ...configSchema.parse({ siteUrl: "https://corpora.inc", appUrl: "https://amp.corpora.inc", command: commandFixture, supportEmail: "support@example.test", funding: [guidedFundingFixture] }), mode: "production" as const }])
+    for (const route of [...routesFor(config), "/404/"]) {
+      const html = renderToStaticMarkup(React.createElement(Page, { route, config }));
+      for (const [, href] of html.matchAll(/\shref="([^"]*)"/g)) {
+        const address = new URL(href!.replaceAll("&amp;", "&"), "https://corpora.inc");
+        if (address.origin === "https://corpora.inc") assert.ok(!moved.has(address.pathname.endsWith("/") ? address.pathname : `${address.pathname}/`), `${route} links to ${href}`);
+      }
+    }
 });

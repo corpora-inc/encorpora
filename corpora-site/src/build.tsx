@@ -140,7 +140,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
     `${output}/robots.txt`,
     config.mode === "preview"
       ? "User-agent: *\nDisallow: /\n"
-      : `User-agent: *\nAllow: /\nSitemap: ${new URL("/sitemap.xml", config.siteUrl).href}\nSitemap: ${new URL("/video-sitemap.xml", config.siteUrl).href}\n`,
+      : `User-agent: *\nAllow: /\nSitemap: ${new URL("/sitemap.xml", config.siteUrl).href}\n`,
   );
   if (config.siteUrl)
     await writeFile(
