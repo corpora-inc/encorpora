@@ -91,6 +91,7 @@
 }
 .lower {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
 }
 .lower .codeSlotShown > * {
@@ -108,9 +109,6 @@
   }
 }
 @container (min-width: 960px) {
-  .classPage > [data-cockpit="resting"] {
-    width: 360px;
-  }
   .classPage[data-code="beside"] > .codeSlot {
     grid-row: 1;
     grid-column: 3;
