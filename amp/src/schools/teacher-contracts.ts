@@ -139,6 +139,9 @@ const revision = z
   .string()
   .regex(/^\d{1,20}$/)
   .nullable();
+/** As a response gives it. Left out by a server from before revisions, which
+ * may answer while a release rolls out: not known, never "never saved". */
+const knownRevision = revision.optional();
 export const gradeRowResource = z.object({
   id,
   name: z.string(),
@@ -146,7 +149,7 @@ export const gradeRowResource = z.object({
   identifier: z.string().nullable(),
   suggestion: suggestionResource,
   final: z.string().nullable(),
-  revision,
+  revision: knownRevision,
 });
 export type GradeRow = z.infer<typeof gradeRowResource>;
 export const gradebookResponse = z.object({
@@ -423,7 +426,7 @@ export const finalGradeSchema = z.strictObject({
 });
 export const finalGradeResource = z.object({
   final: z.string().nullable(),
-  revision,
+  revision: knownRevision,
 });
 /** Many final grades in one step. Each changes only where it still is the save
  * the page read, so nothing typed meanwhile is written over; taking the step

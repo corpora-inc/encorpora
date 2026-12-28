@@ -31,7 +31,8 @@ const usual = (rows: readonly GradeRow[]): Form => {
  * range, and the teacher then changes the few they see differently. A grade
  * already entered is never touched, here or on the server. Until the page is
  * left, the same place takes the step back; a grade saved since stays, the
- * same letter too: what is undone is that save (`revision`), not a value.
+ * same letter too: what is undone is that save (`revision`), not a value. While
+ * a server from before revisions answers, neither step is offered.
  */
 export function AcceptGrades({
   place,
@@ -57,7 +58,9 @@ export function AcceptGrades({
   const blank = rows.filter((row) => !row.final);
   const changes = blank.flatMap((row): FinalGradeChange[] => {
     const to = middle(row, form);
-    return to ? [{ student: row.id, revision: row.revision, to }] : [];
+    return to && row.revision !== undefined
+      ? [{ student: row.id, revision: row.revision, to }]
+      : [];
   });
   const saves = new Map(rows.map((row) => [row.id, row.revision]));
   const undo = accepted.filter(
@@ -85,6 +88,7 @@ export function AcceptGrades({
         onSettled: () => setOpen(false),
       },
     );
+  if (rows.some((row) => row.revision === undefined)) return null;
   if (undo.length)
     return (
       <Button
