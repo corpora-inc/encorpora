@@ -324,8 +324,11 @@ export function SignInScreen() {
   const visitDone = !!visit?.done;
   const keeping = step === "create" && visitDone && !carry.return && !pitchCopy;
   const buying = pitchEntry === "pitch-buy" && !freeEntry;
+  // A school's setup or an invitation says that it goes on after this. Any
+  // other place (a family, a class) just opens.
   const schoolEntry =
-    carry.return === "school" || carry.return === "school-invite";
+    carry.return === "school-invite" ||
+    (carry.return === "school" && !!carry.next?.startsWith("/school/start"));
   // On the way to something made out to an email (an invitation, an
   // invoice's Billing), often before its holder has an account: creating
   // one is offered plainly.
