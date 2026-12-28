@@ -19,6 +19,11 @@
   font-size: var(--text-table);
   line-height: 1.45;
 }
+.focusWho {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .controls {
   display: grid;
   gap: var(--space-4);
@@ -335,6 +340,13 @@ button.tile[data-state="failed"] {
 @media (max-width: 480px) {
   .footerText {
     flex: 1 1 0;
+  }
+  /* The line's quiet button (Stop, Download) comes and goes: its height is
+     held, so the bar never grows as printing starts. */
+  .footerText,
+  .footerSecondary {
+    min-height: 44px;
+    align-content: center;
   }
   .footerPrimary {
     width: 100%;

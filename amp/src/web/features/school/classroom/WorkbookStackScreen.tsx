@@ -115,6 +115,18 @@ function DayPicker({
   );
 }
 
+const firstNames = (students: readonly { name: string }[]) =>
+  students.map((student) => student.name.split(" ")[0]!).join(", ");
+/** Who a small set was for, by first name; none past four. */
+function fewNames(set: StackSet, students: StackView["students"]) {
+  const got = students.filter((student) =>
+    set.studentIds?.includes(student.id),
+  );
+  return got.length && got.length === set.students && got.length <= 4
+    ? firstNames(got)
+    : undefined;
+}
+
 const statusWord: Record<Tile["state"], string> = {
   waiting: "In line",
   making: "Making",
@@ -295,10 +307,14 @@ function Stack({
   const focus = data.focus;
   const skill = focus?.id;
   const onDate = data.recent.filter((entry) => entry.date === date);
-  const existing =
-    !skill && !search.set
-      ? onDate.find((entry) => entry.minutes === minutes && !entry.focus)
-      : undefined;
+  // The set already made like this one: printing gives it again, and "Make a
+  // new set" stands beside it. A group's sheet is the one on its skill.
+  const existing = !search.set
+    ? onDate.find(
+        (entry) =>
+          entry.minutes === minutes && (entry.focus ?? undefined) === skill,
+      )
+    : undefined;
   const newest = Math.max(0, ...onDate.map((entry) => entry.number));
   const number = search.set ?? existing?.number ?? newest + 1;
   const issued = onDate.filter(
@@ -318,6 +334,19 @@ function Stack({
     const known = eligible.filter((student) => named.has(student.id));
     return known.length ? known : eligible;
   }, [none, search.students, eligible]);
+  // A group sent here (Today's "Print a group sheet") stands first, so who it
+  // is for is seen without looking down the class. Set as the screen opens:
+  // choosing afterwards moves no one.
+  const [group] = useState(
+    () => new Set((search.students ?? "").split(",").filter(Boolean)),
+  );
+  const listed = useMemo(
+    () => [
+      ...data.students.filter((student) => group.has(student.id)),
+      ...data.students.filter((student) => !group.has(student.id)),
+    ],
+    [data.students, group],
+  );
   const chosenIds = useMemo(
     () => new Set(chosen.map((student) => student.id)),
     [chosen],
@@ -413,9 +442,17 @@ function Stack({
   return (
     <div className={styles.page}>
       {focus && (
-        <p className={styles.focus}>
-          Group sheet: each workbook leans on <strong>{focus.title}</strong>.
-        </p>
+        <div className={styles.focus}>
+          <p>
+            Group sheet: <strong>{focus.title}</strong>
+          </p>
+          {/* One line, whoever is chosen: choosing moves nothing. */}
+          <p className={styles.focusWho}>
+            {chosen.length === data.students.length
+              ? "Everyone"
+              : firstNames(chosen) || "\u00a0"}
+          </p>
+        </div>
       )}
       <div className={styles.controls}>
         <div className={styles.field}>
@@ -499,7 +536,7 @@ function Stack({
             ))}
         </div>
         <ul className={styles.tiles}>
-          {data.students.map((student) => {
+          {listed.map((student) => {
             const tile = tiles[student.id];
             const on = here
               ? here.students.includes(student.id)
@@ -570,11 +607,13 @@ function Stack({
                   <span>
                     {entry.focus ? "Group sheet, " : ""}
                     {entry.minutes} minutes,{" "}
-                    {count(
-                      entry.students,
-                      who,
-                      who === "child" ? "children" : "students",
-                    )}
+                    {/* A few are named: two groups on one day read apart. */}
+                    {fewNames(entry, data.students) ??
+                      count(
+                        entry.students,
+                        who,
+                        who === "child" ? "children" : "students",
+                      )}
                   </span>
                 </span>
                 <Badge

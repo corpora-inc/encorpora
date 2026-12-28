@@ -176,8 +176,8 @@ export function composeWorkbook(options: {
    * and templates go last, so every roll is new. */
   history?: readonly WorkbookSpec[];
   choices?: Partial<WorkbookChoices>;
-  /** Today's idea teaches this skill when a lesson can, and it takes up to
-   * half of practice. An unknown or unprintable skill changes nothing. */
+  /** Today's idea teaches this skill when a lesson can, the same idea for
+   * everyone given it, and it takes up to half of practice. An unknown or unprintable skill changes nothing. */
   focusSkill?: string;
   date: string;
   number?: number;
@@ -509,8 +509,17 @@ export function composeWorkbook(options: {
         rank(a.id) - rank(b.id)
       );
     });
+  /** How much of its skill a lesson teaches, in problem types: a skill's
+   * main lesson before one on a single story about it. */
+  const breadth = (t: TemplateMetadata) =>
+    lessonOf
+      .get(t.id)!
+      .templateIds.filter((id) =>
+        pool.some((other) => other.id === id && other.skillId === t.skillId),
+      ).length;
   // Held to skills, today's idea is one of theirs: a skill not yet secure
-  // first, then a lesson no recent workbook taught, in this workbook's order.
+  // first, then a lesson no recent workbook taught, the one that teaches the
+  // most of its skill, in this workbook's order.
   const scopedFocus = () =>
     pool
       .filter((t) => lessonOf.has(t.id))
@@ -519,15 +528,27 @@ export function composeWorkbook(options: {
           Number(strong(a.skillId)) - Number(strong(b.skillId)) ||
           (printedLesson.get(lessonOf.get(a.id)!.id) ?? 0) -
             (printedLesson.get(lessonOf.get(b.id)!.id) ?? 0) ||
+          breadth(b) - breadth(a) ||
           rank(a.id) - rank(b.id),
+      )[0];
+  // A group's sheet: one skill for everyone who gets it, so its idea is the
+  // same on every copy, whatever each student's recent workbooks taught, and
+  // a teacher can teach it once. Lessons that teach as much of the skill as
+  // each other go by grade, the easiest first, then in the catalog's order.
+  const groupFocus = () =>
+    focusTemplates
+      .filter((t) => lessonOf.has(t.id))
+      .sort(
+        (a, b) =>
+          breadth(b) - breadth(a) ||
+          gradeOf.get(a.id)! - gradeOf.get(b.id)! ||
+          options.templates.indexOf(a) - options.templates.indexOf(b),
       )[0];
   const focus = !choices.lesson
     ? undefined
     : scope.length
       ? scopedFocus()
-      : (focusTemplates
-          .filter((t) => lessonOf.has(t.id))
-          .sort((a, b) => rank(a.id) - rank(b.id))[0] ??
+      : (groupFocus() ??
         lessonCandidates(-0.6, 0.4)[0] ??
         lessonCandidates(-1.5, 1)[0] ??
         lessonCandidates(-13, 13)[0]);

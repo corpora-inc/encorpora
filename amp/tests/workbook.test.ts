@@ -356,6 +356,18 @@ test("a focus skill leans a workbook on it, and an unusable one changes nothing"
   assert.notEqual(workbookCode(focused), workbookCode(plain));
 });
 
+test("a group sheet teaches everyone the same idea: its skill's main lesson", () => {
+  const ideas = [...learners.keys()].flatMap((id) =>
+    [1, 2].map(
+      (number) =>
+        compose(id, { focusSkill: "decimal-algorithms", number }).sections.find(
+          (section) => section.kind === "lesson",
+        )!.lessonId,
+    ),
+  );
+  assert.deepEqual([...new Set(ideas)], ["multidigit-decimal-operations"]);
+});
+
 test("the challenge comes from the curated pool, which is printable", () => {
   for (const id of challengePool) {
     const t = templates.find((x) => x.id === id);
