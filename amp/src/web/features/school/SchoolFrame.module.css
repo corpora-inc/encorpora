@@ -179,7 +179,7 @@
     padding-top: var(--space-4);
   }
   .links {
-    gap: var(--space-4);
+    gap: var(--space-3);
     margin-bottom: var(--space-3);
   }
 }

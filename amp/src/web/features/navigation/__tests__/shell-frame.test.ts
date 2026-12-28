@@ -211,9 +211,9 @@ test("review regression: a lone school hides Overview and Activity, never readab
     ["settings", "calendar", "privacy"],
   ]);
   expect(shape(schoolTabs(org))).toEqual([
-    ["overview"],
-    ["staff", "staff", "sign-in-help"],
-    ["settings", "calendar", "privacy", "activity"],
+    ["overview", "overview", "practice", "standing"],
+    ["staff", "staff", "sign-in-help", "activity"],
+    ["settings", "calendar", "privacy"],
   ]);
   // A tab leads to the first view this person may open, never one refused.
   expect(schoolTabs(org).at(-1)!.path).toBe("school/org/calendar");

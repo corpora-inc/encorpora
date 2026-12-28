@@ -84,6 +84,7 @@ export function schoolRoutes(root: AnyRoute) {
     standing: screen(standing, "StandingScreen"),
     classStanding: screen(standing, "ClassStandingScreen"),
     overview: screen(org, "OverviewScreen"),
+    practice: screen(org, "PracticeScreen"),
     schools: screen(org, "SchoolsScreen"),
     rollover: screen(org, "RolloverScreen"),
     integrations: screen(org, "IntegrationsScreen"),
@@ -184,6 +185,15 @@ export function schoolRoutes(root: AnyRoute) {
         },
         component: missing,
       }),
+    ]),
+    // The Overview's second view: the term's practice, week by week.
+    orgScreen("/practice", screens.practice, (session, orgId) => [
+      orgApi().then((m) =>
+        Promise.all([
+          preload(m.overviewOptions(session, orgId)),
+          preload(m.practiceOptions(session, orgId)),
+        ]),
+      ),
     ]),
     // Where students stand: the school's curves, then one class's students.
     orgScreen(

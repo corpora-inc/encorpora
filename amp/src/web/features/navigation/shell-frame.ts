@@ -125,8 +125,6 @@ export function shellFrame(
         {
           students: "classes",
           import: "classes",
-          // The drill from the overview's standing curves.
-          standing: "overview",
           "sign-in-help": "staff",
           // The year's rollover and what students see are Settings'.
           experience: "settings",

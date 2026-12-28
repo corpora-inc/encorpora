@@ -25,57 +25,51 @@
   line-height: 1.24;
   text-wrap: pretty;
 }
-/* On a phone: the sentence, seats, what needs doing, then the charts. Wide: the
-   sentence beside the seats, the charts beside what needs doing. */
+/* On a phone: the sentence, where to look, the weeks. Wide: the weeks sit
+   beside the first two. */
 .read {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   min-width: 0;
 }
-.mainColumn,
-.sideColumn {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+.ledeGrowth {
+  margin-top: var(--space-3);
+  color: var(--color-muted-text);
+  font-variant-numeric: var(--numeric);
+}
+.look {
   min-width: 0;
 }
-.mainColumn {
-  gap: var(--space-7);
+.lookRules {
+  display: grid;
+  gap: var(--space-3);
+}
+.glance {
+  min-width: 0;
+}
+.glanceTitle {
+  margin-bottom: var(--space-4);
+}
+.chart[data-small] {
+  --plot: 112px;
 }
 @media (min-width: 1024px) {
-  /* Two columns of similar weight: the sentence beside the seats, the trend
-     beside what needs doing, where students stand beside the counts. A side
-     with nothing to say is left out and the chart takes the row. */
   .read {
-    grid-template-columns: minmax(0, 1fr) minmax(264px, 300px);
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    grid-template-rows: auto 1fr;
     column-gap: var(--space-7);
-    row-gap: var(--space-6);
   }
-  .read > .lede,
-  .read > .trend,
-  .read > .standingSection {
+  .read > * {
     grid-column: 1;
   }
-  .read > .seats,
-  .read > .sideColumn,
-  .read > .standingFacts {
+  .read > .glance {
     grid-column: 2;
+    grid-row: 1 / span 2;
   }
-  .read > .trend:has(+ .standingSection) {
-    grid-column: 1 / -1;
-  }
-  /* The figures sit at the top of the standing row, beside its title,
-     never floating at the bottom with an empty column above them. */
-  .read > .standingFacts {
-    align-self: start;
-    margin-top: 0;
-  }
-  .read > .standingFacts > dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) var(--space-5);
-  }
+}
+.practiceTitle {
+  text-wrap: balance;
 }
 .trendHead {
   display: flex;
@@ -117,10 +111,6 @@
 }
 .quiet {
   color: var(--color-muted-text);
-}
-.none {
-  color: var(--color-warning-accent);
-  font-weight: 500;
 }
 
 /* Charts. Thin marks rounded at the data end, one baseline, recessive axes. */
@@ -270,29 +260,6 @@
   white-space: nowrap;
   border: 0;
 }
-.standingFacts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: var(--space-4);
-}
-/* Seats and what needs attention, a quiet column beside the charts. */
-.seats {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-  justify-items: start;
-}
-.seats h2 {
-  margin-bottom: var(--space-1);
-}
-.seatFigure {
-  font-size: var(--text-figure);
-  font-variant-numeric: var(--numeric);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-}
 .seatTrack {
   display: block;
   width: 100%;
@@ -307,54 +274,18 @@
   border-radius: 999px;
   background: var(--color-meter);
 }
-.seatFoot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 var(--space-3);
-  width: 100%;
-}
-.seatFoot a {
-  margin-inline: calc(-1 * var(--space-3));
-  white-space: nowrap;
-}
-.seatDates {
+
+/* The seats, one quiet line at the page's foot. */
+.seatLine {
   color: var(--color-muted-text);
   font-size: var(--text-table);
   font-variant-numeric: var(--numeric);
 }
-.attention {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin-top: calc(-1 * var(--space-2));
-}
-.attention > li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-1);
-  justify-items: start;
-  padding-block: var(--space-4);
-}
-.attention > li + li {
-  box-shadow: inset 0 1px 0 var(--color-border);
-}
-.attention h3 {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 400;
-  letter-spacing: -0.005em;
-  line-height: 1.25;
-  text-wrap: balance;
-}
-.attention p {
-  color: var(--color-muted-text);
-  font-size: var(--text-table);
-  line-height: 1.4;
-  text-wrap: pretty;
-}
-.attentionAction {
-  margin-top: var(--space-2);
+.seatLine a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
 }
 
 /* Usage tables and their phone cards. */
@@ -955,19 +886,6 @@ button.danger:disabled {
     transition: none;
   }
 }
-
-/* Practice by week: classes (or schools) by week, cold to hot. */
-.practiceHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  margin-bottom: var(--space-4);
-}
-.practiceHead .sectionTitle {
-  margin-bottom: 0;
-}
 .heatMap {
   display: grid;
   gap: var(--space-4);
@@ -1009,10 +927,6 @@ button.danger:disabled {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
-}
-.practiceSkeleton {
-  border-radius: var(--radius-small);
-  background: var(--color-surface-sunken);
 }
 
 /* Does more practice go with more growth: two figures, side by side when
@@ -1196,19 +1110,4 @@ button.danger:disabled {
   margin-inline-end: var(--space-1);
   border-radius: 2px;
   vertical-align: middle;
-}
-.practiceFailed {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  color: var(--color-muted-text);
-}
-/* Practice by week sits inside Weekly practice, under its trend: one
-   Minutes/Problems toggle governs both. */
-.practiceMapBlock {
-  margin-top: var(--space-6);
-}
-.practiceMapBlock > h3 {
-  margin-bottom: var(--space-3);
 }

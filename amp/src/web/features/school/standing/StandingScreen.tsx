@@ -37,7 +37,7 @@ export function StandingScreen() {
   );
   const district = data ? data.org.kind !== "school" : false;
   return (
-    <OrgFrame orgId={orgId} nav="overview" title="Where students stand">
+    <OrgFrame orgId={orgId} nav="standing" title="Where students stand">
       {standing.isPending ? (
         <LoadingScreen overlay />
       ) : !data ? (

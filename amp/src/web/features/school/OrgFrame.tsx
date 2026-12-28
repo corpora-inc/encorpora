@@ -16,6 +16,8 @@ import { SubTabsShown } from "./parts";
 
 export type NavId =
   | "overview"
+  | "practice"
+  | "standing"
   | "schools"
   | "integrations"
   | "privacy"

@@ -47,10 +47,13 @@ export function TrendChart({
   weeks,
   today,
   measure = "minutes",
+  small = false,
 }: {
   weeks: OverviewResponse["trend"];
   today: string;
   measure?: TrendMeasure;
+  /** At a glance, beside words: a low plot. */
+  small?: boolean;
 }) {
   const current = weekStart(today);
   const past = weeks.filter((week) => week.week <= current);
@@ -88,7 +91,7 @@ export function TrendChart({
       : `Week of ${shortDay(week.week)}: ${number(week.minutes)} ${unit(week.minutes, measure)}${soFar}, ${number(week.students)} ${week.students === 1 ? "student" : "students"} practiced`;
   };
   return (
-    <figure className={styles.chart}>
+    <figure className={styles.chart} data-small={small || undefined}>
       <TipZone className={styles.plotFrame}>
         <div
           className={styles.yAxis}

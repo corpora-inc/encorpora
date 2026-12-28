@@ -8,10 +8,9 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { sheetState } from "../../../nav/sheet";
-import { useScreenView } from "../view-store";
-import { ViewLink } from "../ViewLink";
+import { useOpenView } from "../view-store";
 import { useMemo, type ReactNode } from "react";
-import { formatDay, formatLastDay } from "../../../../schools/calendar";
+import { formatLastDay } from "../../../../schools/calendar";
 import type {
   AttentionItem,
   ClassUsage,
@@ -22,7 +21,7 @@ import { Button, buttonClass } from "../../../ui/Button";
 import { DataGrid, type DataGridColumn } from "../../../ui/DataGrid";
 import { EmptyState } from "../../../ui/EmptyState";
 import { InfoPopover } from "../../../ui/InfoPopover";
-import { Segmented } from "../../../ui/Segmented";
+import { RowLink, RowList } from "../../../ui/RowList";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { currentSession, orgOptions } from "../api";
 import {
@@ -33,16 +32,11 @@ import {
 } from "../classes/teacher-shared";
 import { OrgFrame } from "../OrgFrame";
 import { classPath, orgPath } from "../paths";
-import { TrendChart, type TrendMeasure } from "./charts";
-import { StandingCurves } from "../standing/StandingCurves";
+import { TrendChart } from "./charts";
 import { intervalWords } from "../standing/format";
-import { RuleNote } from "../RuleNote";
 import { compareClassNames } from "../sort";
-import { summarize } from "../../../../schools/practice-stats";
-import { measureOf, MEASURES } from "../practice/heat";
-import { DoseResponse, type DoseDots } from "./DoseResponse";
 import { overviewOptions, practiceOptions } from "./org-api";
-import { PracticeMap } from "./PracticeMap";
+import { halfHaveGrown, quietRows, type Quiet } from "./quiet";
 import { institutionPilotView, pilotLeft } from "../pilots/presentation";
 import styles from "./Org.module.css";
 
@@ -276,29 +270,91 @@ export function SchoolTable({
   );
 }
 
-function Attention({ items }: { items: readonly AttentionItem[] }) {
-  if (!items.length)
-    return <p className={styles.quiet}>Nothing needs you today.</p>;
+/** Everything that wants a look, one row each and the whole row the way
+ * there: what the school must do, then the classes practicing least. */
+function WhereToLook({
+  attention,
+  quiet,
+  hrefOf,
+  about,
+}: {
+  attention: readonly AttentionItem[];
+  quiet: readonly Quiet[];
+  hrefOf: (row: Quiet) => string;
+  /** Who to ask: a class's teachers. */
+  about: (row: Quiet) => string;
+}) {
+  const open = useOpenView();
+  if (!attention.length && !quiet.length) return null;
+  const rules = [
+    ...attention.flatMap((item) => item.rule ?? []),
+    ...(quiet.some((row) => row.why === "quiet")
+      ? [
+          "Quiet means under half of the weekly target over the last four finished weeks, and well under everyone else here.",
+        ]
+      : []),
+    ...(quiet.some((row) => row.why === "stopped")
+      ? [
+          "A class where nobody has practiced is shown from Wednesday, once a third of the students here have.",
+        ]
+      : []),
+  ];
   return (
-    <ul className={styles.attention}>
-      {items.map((item) => (
-        <li key={item.id}>
-          <h3>{item.title}</h3>
-          <p>{item.detail}</p>
-          {item.rule && <RuleNote>{item.rule}</RuleNote>}
-          <ViewLink
-            to={orgPath(item.action.org, item.action.path)}
-            view={item.action.search ?? {}}
-            className={buttonClass("secondary", styles.attentionAction)}
-          >
-            {item.action.label}
-          </ViewLink>
-        </li>
-      ))}
-    </ul>
+    <section aria-labelledby="overview-look" className={styles.look}>
+      <div className={styles.usageHead}>
+        <InfoPopover
+          title="How this list is made"
+          details={
+            <div className={styles.lookRules}>
+              {rules.map((rule) => (
+                <p key={rule} className={styles.doseDetail}>
+                  {rule}
+                </p>
+              ))}
+            </div>
+          }
+        >
+          <h2 id="overview-look" className={styles.usageTitle}>
+            Where to look
+          </h2>
+        </InfoPopover>
+      </div>
+      <RowList label="Where to look">
+        {attention.map((item) => {
+          const to = orgPath(item.action.org, item.action.path);
+          return (
+            <RowLink
+              key={item.id}
+              title={item.title}
+              meta={item.detail}
+              to={to}
+              onClick={() => open(to, item.action.search ?? {})}
+            />
+          );
+        })}
+        {quiet.map((row) => (
+          <RowLink
+            key={row.id}
+            title={
+              row.why === "quiet"
+                ? `${row.name} is quiet`
+                : `Nobody in ${row.name} has practiced this week`
+            }
+            meta={[about(row), quietWords(row)].filter(Boolean).join(" · ")}
+            to={hrefOf(row)}
+          />
+        ))}
+      </RowList>
+    </section>
   );
 }
+const quietWords = (row: Quiet) =>
+  row.weeks
+    ? `${number(Math.round(row.minutes))} minutes a student a week lately, target ${number(row.target)}`
+    : `Target ${number(row.target)} minutes a student a week`;
 
+/** The seats, in one quiet line at the foot; the license has the rest. Left
+ * out while the list above already speaks of the license or of seats. */
 function Seats({
   orgId,
   seats,
@@ -306,134 +362,24 @@ function Seats({
   orgId: string;
   seats: OverviewResponse["seats"];
 }) {
-  const share = seats.seats
-    ? Math.min(100, (seats.used / seats.seats) * 100)
-    : 0;
-  const ended = !!seats.endsAt && Date.parse(seats.endsAt) <= Date.now();
   const zone =
     useQuery(orgOptions(currentSession(), orgId)).data?.timezone ?? "UTC";
   // No seats in force while the institution's pilot runs: the pilot is
-  // what lets students practice, so the card says so.
+  // what lets students practice, so the line says so.
   const pilot =
     seats.pilot && !seats.seats ? institutionPilotView(seats.pilot) : null;
+  if (!pilot && !seats.endsAt) return null;
   return (
-    <section aria-labelledby="overview-seats" className={styles.seats}>
-      <h2 id="overview-seats">Seats</h2>
-      {pilot ? (
-        <p className={styles.seatFigure}>{pilotLeft(pilot)}</p>
-      ) : (
-        <>
-          <p className={styles.seatFigure}>
-            {number(seats.used)} of {number(seats.seats)} in use
-          </p>
-          <span className={styles.seatTrack} aria-hidden="true">
-            <span className={styles.seatFill} style={{ width: `${share}%` }} />
-          </span>
-        </>
-      )}
-      <div className={styles.seatFoot}>
-        <p className={styles.seatDates}>
-          {pilot
-            ? `Through ${formatLastDay(pilot.until, zone)}`
-            : seats.endsAt
-              ? `${ended ? "Ended" : seats.evaluation ? "Evaluation, through" : "Through"} ${formatLastDay(seats.endsAt, zone)}`
-              : "No license yet"}
-          {!pilot && seats.sharedWith
-            ? `. Shared across ${seats.sharedWith}.`
-            : ""}
-        </p>
-        <Link
-          to="/$"
-          params={{ _splat: orgPath(orgId, "license") }}
-          className={buttonClass("quiet")}
-        >
-          See the license
-        </Link>
-      </div>
-    </section>
+    <p className={styles.seatLine}>
+      <Link to="/$" params={{ _splat: orgPath(orgId, "license") }}>
+        {pilot
+          ? `${pilotLeft(pilot)}, through ${formatLastDay(pilot.until, zone)}`
+          : `${number(seats.used)} of ${number(seats.seats)} seats in use, ${seats.evaluation ? "evaluation " : ""}through ${formatLastDay(seats.endsAt!, zone)}`}
+      </Link>
+    </p>
   );
 }
-
-/** The term's practice as data: classes by week, cold to hot against the
- * weekly target, then whether more practice went with more growth. Its own
- * read; until it lands, a block the size of what it will draw. */
-function Practice({
-  part,
-  orgId,
-  rows,
-  measure,
-  sort,
-  dots,
-  onDots,
-}: {
-  /** "map": classes by week, under Weekly practice and governed by its
-   * toggle. "dose": practice against growth, a section of its own. */
-  part: "map" | "dose";
-  orgId: string;
-  rows: number;
-  measure: TrendMeasure;
-  sort: unknown;
-  dots: DoseDots;
-  onDots: (dots: DoseDots) => void;
-}) {
-  const session = currentSession();
-  const practice = useQuery(practiceOptions(session, orgId));
-  const data = practice.data;
-  if (rows === 0) return null;
-  const target =
-    summarize(data?.rows.map((row) => row.target) ?? [])?.median ?? 60;
-  if (part === "map")
-    return (
-      <div className={styles.practiceMapBlock}>
-        {/* The Weekly practice toggle above governs this map as well. */}
-        <h3 id="overview-practice" className={styles.sectionTitle}>
-          Practice by week
-        </h3>
-        {data ? (
-          <PracticeMap
-            data={data}
-            orgId={orgId}
-            measure={measure}
-            sort={sort}
-          />
-        ) : practice.isError ? (
-          <div className={styles.practiceFailed} role="alert">
-            <p>
-              The practice map didn’t load. Check your connection, then try
-              again.
-            </p>
-            <Button variant="secondary" onClick={() => void practice.refetch()}>
-              Try again
-            </Button>
-          </div>
-        ) : (
-          <div
-            className={styles.practiceSkeleton}
-            style={{ height: 120 + rows * 44 }}
-            aria-busy="true"
-          />
-        )}
-      </div>
-    );
-  return (
-    <section aria-labelledby="overview-dose">
-      <h2 id="overview-dose" className={styles.sectionTitle}>
-        Practice and growth
-      </h2>
-      {data ? (
-        <DoseResponse data={data} dots={dots} onDots={onDots} target={target} />
-      ) : (
-        !practice.isError && (
-          <div
-            className={styles.practiceSkeleton}
-            style={{ height: 420 }}
-            aria-busy="true"
-          />
-        )
-      )}
-    </section>
-  );
-}
+const ABOUT_SEATS = new Set(["no-license", "license-ending", "seats"]);
 
 function FirstRun({ orgId, canImport }: { orgId: string; canImport: boolean }) {
   return (
@@ -456,32 +402,29 @@ function FirstRun({ orgId, canImport }: { orgId: string; canImport: boolean }) {
   );
 }
 
-/** A head's morning read, or a superintendent's: the week in a sentence, how the
- * term is going, where students stand, what needs them, and every class or school
- * with how it's using AMP. A district's is the same screen rolled up. */
+/** A head's morning read, or a superintendent's: whether AMP is being used,
+ * whether it is working, where to look, then every class or school. The
+ * charts behind it are the views beside this one (Practice, Levels). A
+ * district's is the same screen rolled up. */
 export function OverviewScreen() {
   const { org: orgId } = useParams({ strict: false }) as { org: string };
   const session = currentSession();
   const overview = useQuery(overviewOptions(session, orgId));
+  const practice = useQuery(practiceOptions(session, orgId)).data;
   const org = useQuery(orgOptions(session, orgId)).data;
   const canImport = org?.can?.includes("roster.import") === true;
   const view = overview.data;
   const district = view ? view.org.kind !== "school" : false;
-  // The chart's measure, the rows' order and the dots: this screen's view
-  // (view-store.ts).
-  const [search, setSearch] = useScreenView<{
-    chart: string;
-    rows: string;
-    dot: string;
-  }>();
-  const measure: TrendMeasure = measureOf(search.chart);
-  const dots: DoseDots = search.dot === "classes" ? "classes" : "students";
-  const setMeasure = (next: TrendMeasure) =>
-    setSearch({ chart: next === "problems" ? "problems" : undefined });
+  const quiet = useMemo(() => (practice ? quietRows(practice) : []), [practice]);
+  const grown = practice ? halfHaveGrown(practice) : null;
   const placed = [...(view?.classes ?? []), ...(view?.schools ?? [])].reduce(
     (sum, row) => sum + row.placed,
     0,
   );
+  const teachersOf = (row: Quiet) =>
+    (view?.classes?.find((item) => item.id === row.id)?.teachers ?? [])
+      .filter((name) => name !== view?.personName)
+      .join(", ");
   return (
     <OrgFrame orgId={orgId} nav="overview" title="Overview">
       {overview.isPending ? (
@@ -514,77 +457,40 @@ export function OverviewScreen() {
                 <div className={styles.lede}>
                   <p className={styles.ledeFigures}>
                     {number(view.week.active)} of {number(view.week.students)}{" "}
-                    students practiced this week, for{" "}
-                    {number(view.week.minutes)} minutes so far.
+                    {view.week.students === 1 ? "student has" : "students have"}{" "}
+                    practiced this week.
+                    {view.week.lastActive > 0 &&
+                      ` Last week, ${number(view.week.lastActive)} did.`}
                   </p>
+                  {grown !== null && (
+                    <p className={styles.ledeGrowth}>
+                      Half of students have grown {grown.toFixed(1)} grade
+                      levels or more this term.
+                    </p>
+                  )}
                 </div>
-                <Seats orgId={orgId} seats={view.seats} />
-                <section
-                  aria-labelledby="overview-trend"
-                  className={styles.trend}
-                >
-                  <div className={styles.trendHead}>
-                    <h2 id="overview-trend" className={styles.sectionTitle}>
-                      Weekly practice
-                      {view.term.name === "Last 12 weeks"
-                        ? ", last 12 weeks"
-                        : `, ${view.term.name}`}
-                    </h2>
-                    <div className={styles.trendToggle}>
-                      <Segmented
-                        label="Show"
-                        options={MEASURES}
-                        value={measure}
-                        compact
-                        dense
-                        onChange={setMeasure}
-                      />
-                    </div>
-                  </div>
-                  <TrendChart
-                    weeks={view.trend}
-                    today={view.today}
-                    measure={measure}
-                  />
-                  <Practice
-                    part="map"
-                    orgId={orgId}
-                    rows={(view.classes ?? view.schools ?? []).length}
-                    measure={measure}
-                    sort={search.rows}
-                    dots={dots}
-                    onDots={() => undefined}
-                  />
-                </section>
-                {view.attention.length > 0 && (
+                <WhereToLook
+                  attention={view.attention}
+                  quiet={quiet}
+                  hrefOf={(row) =>
+                    district
+                      ? orgPath(row.id)
+                      : `${classPath(orgId, row.id)}/time`
+                  }
+                  about={teachersOf}
+                />
+                {view.trend.filter((week) => week.minutes > 0).length > 1 && (
                   <section
-                    aria-labelledby="overview-attention"
-                    className={styles.sideColumn}
+                    aria-labelledby="overview-trend"
+                    className={styles.glance}
                   >
-                    <h2 id="overview-attention" className={styles.sectionTitle}>
-                      Needs attention
+                    <h2 id="overview-trend" className={styles.glanceTitle}>
+                      Minutes a week
                     </h2>
-                    <Attention items={view.attention} />
+                    <TrendChart weeks={view.trend} today={view.today} small />
                   </section>
                 )}
-                <StandingCurves
-                  orgId={orgId}
-                  sectionClass={styles.standingSection}
-                  factsClass={styles.standingFacts}
-                  titleClass={styles.sectionTitle}
-                />
               </div>
-              <Practice
-                part="dose"
-                orgId={orgId}
-                rows={(view.classes ?? view.schools ?? []).length}
-                measure={measure}
-                sort={search.rows}
-                dots={dots}
-                onDots={(next) =>
-                  setSearch({ dot: next === "classes" ? "classes" : undefined })
-                }
-              />
               <section aria-labelledby="overview-usage">
                 {/* How the list's figures are made: a tap away, never a
                     paragraph under the table. */}
@@ -640,6 +546,9 @@ export function OverviewScreen() {
                   </p>
                 )}
               </section>
+              {!view.attention.some((item) => ABOUT_SEATS.has(item.id)) && (
+                <Seats orgId={orgId} seats={view.seats} />
+              )}
             </>
           )}
         </div>

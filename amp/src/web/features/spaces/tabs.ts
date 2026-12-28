@@ -160,7 +160,7 @@ export const openedAt = ({
 /** A school, network or district: how it is doing, its classes, its staff
  * and its settings, with exactly the views its API says this person may
  * read. What is set once a year or read when asked for (the license, the
- * calendar, privacy, integrations, the log) is a view of Settings. Where the
+ * calendar, privacy, integrations) is a view of Settings. Where the
  * school doesn't open on its overview for them (`lone`, schools/opening.ts),
  * it has none of the overview's weight; a one-class school's (`solo`) year is
  * its class's Settings, so it has no Calendar. */
@@ -183,7 +183,17 @@ export function schoolTabs(
       .filter(([, , permission, shown = true]) => shown && can.has(permission))
       .map(([id, label]) => tab(id, label, at(id), true));
   return [
-    ...views([["overview", "Overview", "overview.read", !lone]]),
+    // How it is doing: the answer, then the term's practice and where
+    // students stand, each a view of the same school.
+    ...group(
+      "overview",
+      "Overview",
+      views([
+        ["overview", "Summary", "overview.read", !lone],
+        ["practice", "Practice", "overview.read", !lone],
+        ["standing", "Levels", "overview.read", !lone],
+      ]),
+    ),
     ...views([["schools", "Schools", "overview.read", district && !lone]]),
     ...group(
       "classes",
@@ -209,6 +219,8 @@ export function schoolTabs(
       views([
         ["staff", "All staff", "staff.read"],
         ["sign-in-help", "Sign-in help", "staff.read"],
+        // Who did what: a view of the people here, not a setting.
+        ["activity", "Activity", "activity.read", !lone],
       ]),
     ),
     ...group(
@@ -220,7 +232,6 @@ export function schoolTabs(
         ["calendar", "Calendar", "calendar.read", !org.solo],
         ["privacy", "Privacy", "privacy.read"],
         ["integrations", "Integrations", "integrations.read"],
-        ["activity", "Activity", "activity.read", !lone],
       ]),
     ),
   ];

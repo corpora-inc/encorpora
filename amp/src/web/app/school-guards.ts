@@ -28,7 +28,6 @@ import {
 
 const api = () => import("../features/school/api");
 const orgApi = () => import("../features/school/org/org-api");
-const standingApi = () => import("../features/school/standing/standing-api");
 
 type Location = { pathname: string; searchStr: string; search: unknown };
 
@@ -235,6 +234,8 @@ export const orgIndexData = async ({
   await Promise.all([
     frameData(session, orgId),
     orgApi().then((m) => preload(m.overviewOptions(session, orgId))),
-    standingApi().then((m) => preload(m.orgStandingOptions(session, orgId))),
+    // The classes to look at come from the term's weeks: with the page, so
+    // the list never arrives late and pushes the classes down.
+    orgApi().then((m) => preload(m.practiceOptions(session, orgId))),
   ]);
 };
