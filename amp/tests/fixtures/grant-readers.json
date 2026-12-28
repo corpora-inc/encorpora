@@ -281,7 +281,7 @@
   },
   {
     "path": "src/family/setup-child.ts",
-    "hash": "812a7de92158b674462d72c23e21761a3e02a9ee3070a53ac852e7c4b4f06c52",
+    "hash": "2c82e3efc65af4db79ac5a94710c45bbb92429817e5c97a83817ecbc359d6779",
     "reason": "Historical, child-only setup check: a child can be taken back out only if no grant row ever named them, in force or not. It decides removability, never current access."
   },
   {

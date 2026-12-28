@@ -135,6 +135,8 @@ export const meSchema = z.discriminatedUnion("signedIn", [
         id: z.string(),
         interval: z.enum(["month", "year"]),
         endsAt: z.string(),
+        /** Whom it was bought for, when the checkout said. */
+        intendedLearnerId: z.string().optional(),
       })
       .optional(),
     /** The school a student belongs to, and how it shows them their levels. */

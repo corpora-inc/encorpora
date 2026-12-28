@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { queryClient } from "../../../lib/query";
 import { useCardOutcome } from "../CardDone";
+import { usePayStore } from "../store";
 
 /* Back from Stripe, a paid enrollment is claimed for its learner. When that
    claim fails, "Check again" sends it again: one new claim per press, never
@@ -13,8 +14,9 @@ const SESSION = { accountId: "amp|parent", token: "t" };
 const PURCHASE = "11111111-1111-4111-8111-111111111111";
 const LEARNER = { id: "kid", name: "Ada", hasAccess: false } as never;
 const ME = {
+  account: { id: SESSION.accountId },
   consent: { status: "pending" },
-  family: { metaPurchaseMeasurement: undefined },
+  family: { metaPurchaseMeasurement: undefined, learners: [LEARNER] },
 } as never;
 
 const server = vi.hoisted(() => ({
@@ -62,6 +64,13 @@ beforeEach(() => {
     phase: "paid",
     pending: null,
     hold: false,
+  });
+  // This tab opened that checkout for this learner.
+  usePayStore.setState({ accounts: {} });
+  usePayStore.getState().checkoutReturned(SESSION.accountId, {
+    learnerId: "kid",
+    kind: "enrollment",
+    checkoutId: PURCHASE,
   });
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });

@@ -338,6 +338,7 @@ export class StripeRepository {
       accountId: r.account_id,
       learnerId: r.learner_id,
       assignedLearnerId: r.assigned_learner_id ?? undefined,
+      intendedLearnerId: r.intended_learner_id ?? undefined,
       customerId: r.customer_id,
       subscriptionId: r.subscription_id ?? undefined,
       sessionId: r.session_id ?? undefined,

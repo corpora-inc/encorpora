@@ -43,6 +43,8 @@ export const enrollmentViewSchema = z.object({
       interval: z.enum(["year", "month"]),
       phase: z.enum([...enrollmentPhases, "ready"]),
       learnerId: z.string().nullable(),
+      /** Whom it was bought for, until it is given to them. */
+      intendedLearnerId: z.string().nullable().optional(),
       url: z.string().nullable(),
     })
     .nullable(),

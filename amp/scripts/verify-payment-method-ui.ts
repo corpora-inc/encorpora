@@ -233,12 +233,15 @@ try {
         }),
       );
       await page.reload();
-      await method(page, "Card");
-      await card(page)
+      await page
         .getByRole("link", { name: "See your payment", exact: true })
         .waitFor();
+      // Neither a plan by card nor education funds for the same learner.
       assert.equal(
-        await card(page).getByRole("radiogroup", { name: "Plan" }).count(),
+        await page
+          .locator("[data-pay]")
+          .getByRole("radiogroup")
+          .count(),
         0,
       );
       assert.equal(

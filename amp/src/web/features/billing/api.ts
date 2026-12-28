@@ -89,13 +89,16 @@ function go(url: string, host: "checkout.stripe.com" | "billing.stripe.com") {
   window.location.assign(destination);
 }
 
-/** Opens Stripe Checkout for a parent-only enrollment. No child data is sent. */
+/** Opens Stripe Checkout for a parent-only enrollment. AMP keeps whom it is
+ * for; no child data is sent to Stripe. */
 export function useEnrollmentCheckout(session: AuthSession) {
   return useMutation({
     mutationFn: async (input: {
       requestId: string;
       offer: AnnualOffer;
       noticeDigest: string;
+      /** Whom the plan is for, when a learner exists already. */
+      learnerId?: string;
       /** Issues and remembers a replacement id for later retries. */
       renewRequestId: () => string;
     }) => {
@@ -108,6 +111,7 @@ export function useEnrollmentCheckout(session: AuthSession) {
             requestId,
             offerId: input.offer.id,
             interval: input.offer.interval,
+            ...(input.learnerId ? { learnerId: input.learnerId } : {}),
             acknowledgement: {
               noticeDigest: input.noticeDigest,
               parentAttestation: true,

@@ -132,7 +132,7 @@ export async function accountSummary(
     ).rows[0].relation
       ? (
           await pool.query(
-            `SELECT c.id,c.billing_interval,max(e.ends_at) AS ends_at
+            `SELECT c.id,c.billing_interval,to_jsonb(c)->>'intended_learner_id' AS intended,max(e.ends_at) AS ends_at
              FROM amp_stripe_checkouts c JOIN amp_account_entitlements e ON e.checkout_id=c.id AND e.namespace=c.namespace
              WHERE c.account_id=$1 AND c.namespace=$2 AND c.learner_id IS NULL AND c.assigned_learner_id IS NULL AND e.status='active' AND e.ends_at>now()
              AND NOT EXISTS(SELECT 1 FROM amp_enrollment_cancellations x WHERE x.checkout_id=c.id)
@@ -274,6 +274,9 @@ export async function accountSummary(
             id: unassigned.id,
             interval: unassigned.billing_interval,
             endsAt: unassigned.ends_at.toISOString(),
+            ...(unassigned.intended
+              ? { intendedLearnerId: unassigned.intended }
+              : {}),
           },
         }
       : {}),

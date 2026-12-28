@@ -281,6 +281,8 @@ const invoiceFailures: Record<string, string> = {
   family_holder_only:
     "Only the family’s account holder can pay for its children.",
   learner_not_found: "This learner isn’t in your account anymore.",
+  card_payment_confirming:
+    "Your card payment for this learner is being confirmed, so there’s nothing more to pay. Close this and open it again to see it.",
   invoice_already_claimed: "This invoice already belongs to another learner.",
 };
 export function invoiceFailure(error: unknown) {

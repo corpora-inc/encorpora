@@ -6,7 +6,7 @@ import {
   FundingInvoiceRepository,
   invoiceDocument,
 } from "./invoice-intents.js";
-import type { FastifyInstance } from "fastify";
+import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
 import { advertisingOptOut } from "../advertising/permission-contracts.js";
@@ -32,8 +32,31 @@ export async function registerFundingPurchaseRoutes(
     authenticate: Authenticator;
     offers: readonly FundingOffer[];
     development?: boolean;
+    /** Whether a card payment for this learner is being confirmed
+     * (billing/stripe/purchase.ts). Absent: this service takes no cards. */
+    cardPaymentConfirming?: (
+      accountId: string,
+      learnerId: string,
+    ) => Promise<boolean>;
   },
 ) {
+  /** The same access is never paid for twice: refuses education funds for a
+   * learner whose card payment is being confirmed. When the card provider
+   * can't be asked, paying goes on. */
+  const refusePaidTwice = async (
+    log: FastifyBaseLogger,
+    account: string,
+    learnerId: string,
+  ) => {
+    const confirming = await options
+      .cardPaymentConfirming?.(account, learnerId)
+      .catch((error: unknown) => {
+        log.error({ err: error }, "A card payment's state couldn't be read");
+        return false;
+      });
+    if (confirming)
+      throw new FundingPurchaseError(409, "card_payment_confirming");
+  };
   const offers = options.offers.map((o) => fundingOfferSchema.parse(o));
   availableOffers(offers, new Date());
   await validateQuoteFonts(offers);
@@ -154,6 +177,7 @@ export async function registerFundingPurchaseRoutes(
       if (await secondParentOwner(options.pool, account, learnerId))
         return reply.code(403).send({ error: "family_holder_only" });
       const invoiceId = params.parse(request.params).id;
+      await refusePaidTwice(request.log, account, learnerId);
       const claimed = await invoices.claim(
         account,
         invoiceId,
@@ -224,6 +248,7 @@ export async function registerFundingPurchaseRoutes(
       // A family's purchases are its account holder's (docs/families.md).
       if (await secondParentOwner(options.pool, account, input.learnerId))
         return reply.code(403).send({ error: "family_holder_only" });
+      await refusePaidTwice(request.log, account, input.learnerId);
       const fundingRequest = await repository.create(
         account,
         input,

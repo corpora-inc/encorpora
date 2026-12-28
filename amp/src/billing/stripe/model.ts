@@ -13,6 +13,8 @@ export interface CheckoutBinding {
   accountId: string;
   learnerId: string | null;
   assignedLearnerId?: string;
+  /** Whom an enrollment checkout was bought for (null: nobody said). */
+  intendedLearnerId?: string;
   customerId: string;
   subscriptionId?: string;
   sessionId?: string;

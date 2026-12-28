@@ -501,3 +501,17 @@ test("what creating the invoice gives is the account's: practice at once, or onc
     usePayStore.setState({ accounts: {} });
   }
 });
+
+test("a consented family's card payment being confirmed leaves no other way to pay for that child", async () => {
+  seed({ program: { id: "az-esa", source: "account" } });
+  queryClient.setQueryData(
+    qk.account(SESSION.accountId, "billing", "status", "pip"),
+    { learnerId: "pip", phase: "payment-processing", interval: "year" },
+  );
+  open();
+  expect(await screen.findByText(/There’s nothing more to pay/)).toBeTruthy();
+  expect(screen.queryByRole("radiogroup", { name: "How to pay" })).toBeNull();
+  expect(
+    screen.getByRole("link", { name: "See your payment" }).getAttribute("href"),
+  ).toBe(`${PAY}/done`);
+});

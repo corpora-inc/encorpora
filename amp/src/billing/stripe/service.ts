@@ -10,6 +10,8 @@ import {
   ensureEnrollmentCustomer,
   assertEnrollmentIntent,
   settleEnrollment,
+  assignIntended,
+  closeOtherCheckouts,
   type PurchaseAcknowledgement,
 } from "./enrollment.js";
 import {
@@ -21,6 +23,7 @@ import type { Pool, PoolClient } from "pg";
 import { applyCommerceEventInTransaction } from "../../commerce/postgres.js";
 import { recordSubscriptionEvent } from "./subscriptions.js";
 import { endRefundedPlan } from "./refunded-plan.js";
+import { cardPaymentState } from "./purchase.js";
 import { annualEvents } from "./model.js";
 import {
   BillingError,
@@ -52,6 +55,8 @@ export class StripeBilling {
     acquisitionId?: string,
     /** The offer the parent saw; a checkout that sells another is refused. */
     offerId?: string,
+    /** Whom an enrollment checkout (no `learnerId`) is bought for. */
+    intendedLearnerId: string | null = null,
   ): Promise<{ url: string }> {
     const reserve = () =>
       learnerId === null
@@ -62,6 +67,7 @@ export class StripeBilling {
               requestId,
               interval,
               acknowledgement,
+              intendedLearnerId,
             )
           : Promise.reject(new BillingError("parent_acknowledgement_required"))
         : this.repository.reserve(
@@ -71,16 +77,27 @@ export class StripeBilling {
             interval,
             offerId,
           );
+    // Whom this pays for, by either way in.
+    const buyingFor = learnerId ?? intendedLearnerId;
+    // Paid at the provider and only waiting for its invoice: never paid twice.
+    // (Verified and waiting for its learner is `reserve`'s to refuse.)
+    if (
+      buyingFor !== null &&
+      (await cardPaymentState(this, accountId, buyingFor)) === "confirming"
+    )
+      throw new BillingError("subscription_already_started");
     let checkoutId: string;
     try {
       checkoutId = await reserve();
     } catch (error) {
       if (
         !(error instanceof BillingError) ||
-        error.code !== "checkout_plan_conflict"
+        !["checkout_plan_conflict", "checkout_learner_conflict"].includes(
+          error.code,
+        )
       )
         throw error;
-      // Changing plans expires only an abandoned provider checkout. Stripe's
+      // Changing plans, or whom it is for, expires only an abandoned provider checkout. Stripe's
       // atomic expiry rejects a payment that completed while we were checking.
       await this.repository.transaction(accountId, async (client) => {
         if (learnerId !== null)
@@ -90,13 +107,20 @@ export class StripeBilling {
             learnerId,
           );
         const open = await client.query(
-          "SELECT id,session_id,subscription_id,billing_interval FROM amp_stripe_checkouts WHERE namespace=$1 AND learner_id IS NOT DISTINCT FROM $2 AND account_id=$3 AND NOT closed FOR UPDATE",
+          "SELECT id,session_id,subscription_id,billing_interval,to_jsonb(amp_stripe_checkouts)->>'intended_learner_id' AS intended_learner_id FROM amp_stripe_checkouts WHERE namespace=$1 AND learner_id IS NOT DISTINCT FROM $2 AND account_id=$3 AND NOT closed FOR UPDATE",
           [this.repository.namespace, learnerId, accountId],
         );
         const row = open.rows[0];
         if (row) {
           // A simultaneous request may already have switched to this plan.
-          if (row.billing_interval === interval) return;
+          if (
+            row.billing_interval === interval &&
+            (learnerId !== null ||
+              row.intended_learner_id === intendedLearnerId)
+          )
+            return;
+          if (row.subscription_id && error.code === "checkout_learner_conflict")
+            throw new BillingError("subscription_already_started");
           if (!row.session_id || row.subscription_id) throw error;
           const session = await this.gateway.checkoutStatus(row.session_id);
           if (session.subscriptionId || session.status === "complete")
@@ -162,7 +186,7 @@ export class StripeBilling {
         );
       const access = await accessGrantsFor(
         client,
-        learnerId === null ? [] : [learnerId],
+        buyingFor === null ? [] : [buyingFor],
       );
       const grants = {
         rowCount: access.grants.some((g) => grantReserved(g, access.now)),
@@ -174,6 +198,21 @@ export class StripeBilling {
       );
       const row = result.rows[0];
       if (!row || row.closed) throw new BillingError("checkout_unavailable");
+      // Another tab may have made this row another learner's since it was
+      // reserved: its page would sell their plan here.
+      if (
+        learnerId === null &&
+        (row.intended_learner_id ?? null) !== intendedLearnerId
+      )
+        throw new BillingError("checkout_learner_conflict");
+      if (buyingFor !== null)
+        await closeOtherCheckouts(
+          this,
+          client,
+          accountId,
+          buyingFor,
+          checkoutId,
+        );
       if (row.session_id) {
         const session = await this.gateway.checkoutStatus(row.session_id);
         if (session.status === "open" && session.url) {
@@ -446,6 +485,7 @@ export class StripeBilling {
       }
     });
     if (projectionError) throw projectionError;
+    if (event.type === "invoice.paid") await assignIntended(this, binding);
     // After the refund is on record: a failure here retries the whole event.
     await endRefundedPlan(this.gateway, binding, payment);
   }

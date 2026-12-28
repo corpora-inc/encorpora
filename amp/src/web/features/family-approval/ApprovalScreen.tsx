@@ -14,6 +14,7 @@ import { YearField } from "../../ui/YearField";
 import { TextField } from "../../ui/TextField";
 import { Toast } from "../../ui/Toast";
 import { useClaimEnrollment } from "../billing/api";
+import { planTakers } from "../pay/plan-holder";
 import { Brand } from "../school/SchoolFrame";
 import school from "../school/School.module.css";
 import { pastCoppaAge } from "../../../privacy/coppa-age";
@@ -83,8 +84,12 @@ export function ApprovalScreen() {
         name.trim(),
         view.asksBirthYear ? Number(birthYear) : undefined,
       );
-      // A license bought on the way here is for this child.
-      const bought = me?.signedIn ? me.unassignedPurchase : undefined;
+      // A license bought on the way here is for this child, unless another of
+      // the account's learners could be who it's for: then paying asks.
+      const bought =
+        me?.signedIn && !planTakers(me).length
+          ? me.unassignedPurchase
+          : undefined;
       if (bought)
         await claim
           .mutateAsync({ purchaseId: bought.id, learnerId })

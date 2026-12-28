@@ -7,8 +7,6 @@ import { useSettingsHref } from "../spaces/settings-hub";
 import { Button, buttonClass } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
 import { Sheet } from "../../ui/Sheet";
-import { Toast } from "../../ui/Toast";
-import { useClaimEnrollment } from "../billing";
 import { payAddress } from "./address";
 import {
   fundingOffersOptions,
@@ -16,7 +14,7 @@ import {
   fundingRequestOptions,
 } from "./api";
 import { CardDone, useCardOutcome } from "./CardDone";
-import { CardPanel } from "./CardPanel";
+import { CardPanel, checkoutKind, Panel } from "./CardPanel";
 import {
   usePay,
   usePayClose,
@@ -36,7 +34,10 @@ import { freeLeft, Pitch } from "./Pitch";
 import { MethodTabs, useMethod } from "./PlanPicker";
 import type { AccountProgramId } from "../../../account/contracts";
 import { accountProgramId } from "../plans/offers";
-import { usePayStore } from "./store";
+import { PaymentPending, usePendingPayment } from "./PaymentPending";
+import { planHolder, paymentOf, usePlanHolder } from "./plan-holder";
+import { WHO_IS_IT_FOR, WhoIsItFor } from "./WhoIsItFor";
+import { payState } from "./store";
 import styles from "./Pay.module.css";
 
 /*
@@ -52,6 +53,13 @@ import styles from "./Pay.module.css";
  * opens it (paths.ts `planSheetHref`, link.tsx).
  */
 
+/** A plan is paid and nothing says whose it is: the sheet asks, and is for
+ * nobody until the parent answers. */
+const askWho = (me: PayContext["me"]) =>
+  !!me.unassignedPurchase && !planHolder(me, me.unassignedPurchase);
+/** The subtitle's line, kept while it has nothing to say. */
+const NOBODY = "\u00a0";
+
 const hasFull = (learner: PayLearner) =>
   `${whoName(learner)} ${learner.adult ? "have" : "has"} full access`;
 
@@ -59,13 +67,14 @@ const hasFull = (learner: PayLearner) =>
  * known (the sheet is its full height from the start, so nothing moves). */
 function PayOverlay({
   title,
-  description = forWhom,
+  description = (learner, { me }) =>
+    !learner.hasAccess && askWho(me) ? NOBODY : forWhom(learner),
   screen,
   children,
 }: {
   title: (context: PayContext) => string;
   /** Who it is for, and anything else the subtitle says about them. */
-  description?: (learner: PayLearner) => string;
+  description?: (learner: PayLearner, context: PayContext) => string;
   screen: string;
   children: () => ReactNode;
 }) {
@@ -84,7 +93,7 @@ function PayOverlay({
         if (!open) close();
       }}
       title={ready ? title(ready) : " "}
-      description={learner ? description(learner) : " "}
+      description={ready ? description(ready.learner, ready) : NOBODY}
     >
       <div className={styles.overlay} data-pay={screen}>
         {ready ? (
@@ -144,11 +153,16 @@ function usePayOpened(
 export function PayScreen() {
   return (
     <PayOverlay
-      title={({ learner }) =>
-        learner.hasAccess ? "Current plan" : "Choose your plan"
+      title={({ me, learner }) =>
+        learner.hasAccess
+          ? "Current plan"
+          : askWho(me)
+            ? WHO_IS_IT_FOR
+            : "Choose your plan"
       }
       // "For Pip · 63 free problems left": one line, before any choice.
-      description={(learner) => {
+      description={(learner, { me }) => {
+        if (!learner.hasAccess && askWho(me)) return NOBODY;
         const left = learner.hasAccess ? null : freeLeft(learner);
         return left ? `${forWhom(learner)} · ${left}` : forWhom(learner);
       }}
@@ -163,8 +177,41 @@ function Choose() {
   const { me, learner } = usePay();
   if (learner.hasAccess) return <HasAccess />;
   if (me.unassignedPurchase)
-    return <UsePaidPlan purchaseId={me.unassignedPurchase.id} />;
+    return <PaidPlan purchase={me.unassignedPurchase} />;
+  return <WaysToPay />;
+}
+
+/** The ways to pay, or, while a card payment for this learner is confirmed,
+ * that payment alone. */
+function WaysToPay() {
+  const whose = usePendingPayment();
+  if (whose) return <PaymentPending whose={whose} />;
   return <Methods />;
+}
+
+/** A paid plan no learner holds yet: whose it is, when that is known, else
+ * the question. */
+function PaidPlan({ purchase }: { purchase: { id: string } }) {
+  const { me } = usePay();
+  const holder = usePlanHolder(me, purchase);
+  if (!holder) return <WhoIsItFor purchaseId={purchase.id} />;
+  return (
+    <Panel
+      text={
+        holder.adult
+          ? "Your plan is paid. One more step starts it."
+          : `${holder.name}’s plan is paid. One more step starts it.`
+      }
+      action={
+        <Link
+          to={paymentOf(me, holder.id) as never}
+          className={buttonClass("primary")}
+        >
+          {holder.adult ? "Start your plan" : `Start ${holder.name}’s plan`}
+        </Link>
+      }
+    />
+  );
 }
 
 /**
@@ -283,52 +330,26 @@ const longDate = (iso: string) =>
     year: "numeric",
   });
 
-/** A plan already paid for that no learner holds yet: it becomes this
- * learner's, never a second checkout. */
-function UsePaidPlan({ purchaseId }: { purchaseId: string }) {
-  const { session, learner } = usePay();
-  const claim = useClaimEnrollment(session);
-  const paid = usePayStore((state) => state.paid);
-  return (
-    <div className={styles.panel}>
-      <Toast
-        message={claim.error?.message ?? ""}
-        onDismiss={() => claim.reset()}
-      />
-      <p className={styles.text}>
-        Your plan is paid and isn’t anyone’s yet. It can be{" "}
-        {learner.adult ? "yours" : `${learner.name}’s`}.
-      </p>
-      <div className={styles.actions}>
-        <Button
-          variant="primary"
-          aria-busy={claim.isPending || undefined}
-          disabled={claim.isPending}
-          onClick={() =>
-            claim.mutate(
-              { purchaseId, learnerId: learner.id },
-              {
-                onSuccess: () => paid(session.accountId),
-                onError: (error) =>
-                  console.error("The paid plan wasn’t assigned", error),
-              },
-            )
-          }
-        >
-          Use it for {learner.adult ? "your practice" : learner.name}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
 /* ---------- …/pay/done: back from Stripe ---------- */
 
 export function PayCardDoneScreen() {
   return (
     <PayOverlay
-      title={({ learner }) =>
-        learner.hasAccess ? hasFull(learner) : "Confirming your payment"
+      title={({ me, learner }) =>
+        learner.hasAccess
+          ? hasFull(learner)
+          : askWho(me)
+            ? WHO_IS_IT_FOR
+            : "Confirming your payment"
+      }
+      // For this learner only when that is known: a first purchase opened
+      // elsewhere may be another's.
+      description={(learner, { session, me }) =>
+        learner.hasAccess ||
+        checkoutKind(me, learner) === "learner" ||
+        payState(session.accountId).returned?.learnerId === learner.id
+          ? forWhom(learner)
+          : NOBODY
       }
       screen="card-done"
     >
@@ -365,6 +386,7 @@ export function PayInvoiceScreen() {
           ? `${hasFull(learner)} now`
           : "Your invoice is ready"
       }
+      description={forWhom}
       screen="invoice"
     >
       {() => <InvoiceDone invoiceId={invoiceId} />}

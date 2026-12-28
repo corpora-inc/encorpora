@@ -23,6 +23,7 @@ import {
 } from "./api";
 import { usePay, usePayAddress, type PayLearner } from "./context";
 import { PlanPicker, useChosenInterval } from "./PlanPicker";
+import { paymentOf, usePlanHolder } from "./plan-holder";
 import { usePayStore, type CheckoutKind, type PayInterval } from "./store";
 import styles from "./Pay.module.css";
 import { useSettingsHref } from "../spaces/settings-hub";
@@ -169,10 +170,11 @@ function LearnerCheckout() {
 }
 
 function EnrollmentCheckout() {
-  const { session, learner } = usePay();
+  const { session, me, learner } = usePay();
   const { base } = usePayAddress();
   const chosen = useChosenInterval();
   const enrollment = useQuery(enrollmentOptions(session));
+  const holder = usePlanHolder(me, enrollment.data?.purchase);
   const available = enrollment.data?.available;
   const offers = useQuery({ ...offerOptions(session), enabled: available === true });
   const emailPlus = useQuery({
@@ -209,6 +211,26 @@ function EnrollmentCheckout() {
       <Panel text="This AMP service isn’t taking new card enrollments right now. No payment was taken. Education funds still work." />
     );
   const view = enrollment.data;
+  // Another learner's payment, still being confirmed: it is also the parent's
+  // consent, which this one's checkout waits for.
+  if (
+    holder &&
+    holder.id !== learner.id &&
+    ["processing", "paid"].includes(view?.purchase?.phase ?? "")
+  )
+    return (
+      <Panel
+        text={`${holder.adult ? "Your own" : `${holder.name}’s`} card payment is being confirmed. When it is, you can choose ${learner.adult ? "your own" : `${learner.name}’s`} plan here.`}
+        action={
+          <Link
+            to={paymentOf(me, holder.id) as never}
+            className={buttonClass("primary")}
+          >
+            See {holder.adult ? "your" : `${holder.name}’s`} payment
+          </Link>
+        }
+      />
+    );
   const plans = offers.data?.offers ?? [];
   if (!view?.notice || !view.noticeDigest || !plans.length) return <PlanSkeleton notice />;
   const purchase = view.purchase;
@@ -232,7 +254,13 @@ function EnrollmentCheckout() {
   const offer = plans.find((entry) => entry.interval === interval) ?? plans[0]!;
   // Keep an abandoned checkout until the parent picks another plan; the
   // server closes its Stripe session when a new plan is requested.
-  const resume = open?.url && open.interval === offer.interval ? safeCheckout(open.url) : null;
+  // One opened for another learner is never resumed for this one.
+  const resume =
+    open?.url &&
+    open.interval === offer.interval &&
+    (learner.simulation || open.intendedLearnerId === learner.id)
+      ? safeCheckout(open.url)
+      : null;
   const digest = view.noticeDigest;
   const busy = checkout.isPending || checkout.isSuccess;
   return (
@@ -279,6 +307,7 @@ function EnrollmentCheckout() {
                 requestId,
                 offer,
                 noticeDigest: digest,
+                learnerId: learner.simulation ? undefined : learner.id,
                 renewRequestId: () => (requests.current[offer.interval] = crypto.randomUUID()),
               },
               {
