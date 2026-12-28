@@ -731,7 +731,6 @@ function ChildSettingsRows({
   const [name, setName] = useState(child.name);
   const [nameError, setNameError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const reportFailure = (failure: unknown, fallback: string) => {
     console.error(fallback, failure);
@@ -754,7 +753,6 @@ function ChildSettingsRows({
       );
       await invalidateAccount(session.accountId);
       setNaming(false);
-      setNotice("Name saved.");
     } catch (failure) {
       reportFailure(failure, "The name didn’t save. Try again.");
     } finally {
@@ -771,7 +769,6 @@ function ChildSettingsRows({
         { token: session.token, body: { birthYear: Number(year) } },
       );
       await invalidateAccount(session.accountId);
-      setNotice(`${child.name}’s birth year is ${year}.`);
     } catch (failure) {
       reportFailure(
         failure,
@@ -923,7 +920,6 @@ function ChildSettingsRows({
         </Disclosure>
       )}
       <Toast message={error} onDismiss={() => setError("")} />
-      <Toast tone="status" message={notice} onDismiss={() => setNotice("")} />
     </>
   );
 }
