@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { RewardClassOpen } from "../../../rewards/class-contracts";
 import type { RewardSettings } from "../../../rewards/settings";
 import {
@@ -18,6 +18,7 @@ import { Toast } from "../../ui/Toast";
 import experience from "../school/classroom/Experience.module.css";
 import { LeaveOffRow } from "../school/classroom/LeaveOffRow";
 import {
+  OWN_REWARDS,
   rewardClassOptions,
   rewardsFailure,
   useRewardLeaveOff,
@@ -26,12 +27,44 @@ import {
 import { RewardsGames } from "./RewardsGames";
 import styles from "./Rewards.module.css";
 
-/** Who the class's practice belongs to, in its adult's words. */
-export type RewardWords = { one: string; many: string; place: string };
-export const rewardWords = (family: boolean): RewardWords =>
-  family
-    ? { one: "child", many: "children", place: "family" }
-    : { one: "student", many: "students", place: "class" };
+/** Whose practice earns, in the words of whoever sets it: a teacher's
+ * students, a parent's children, or your own. */
+export type RewardsOf = "class" | "family" | "own";
+export type RewardWords = {
+  one: string;
+  many: string;
+  place: string;
+  /** The rewards themselves, as a message names them. */
+  rewards: string;
+  /** When the market opens: any time, and after practice. */
+  anyTime: string;
+  afterPractice: string;
+  /** A game's switch, over its picture. */
+  gameOn: string;
+};
+const others = (one: string, many: string, place: string): RewardWords => ({
+  one,
+  many,
+  place,
+  rewards: "this class’s rewards",
+  anyTime: `Once a ${one}’s bank holds enough.`,
+  afterPractice: `Once a ${one} has answered this many problems that day.`,
+  gameOn: `On for the ${place}`,
+});
+const words: Record<RewardsOf, RewardWords> = {
+  class: others("student", "students", "class"),
+  family: others("child", "children", "family"),
+  own: {
+    one: "you",
+    many: "you",
+    place: "you",
+    rewards: "rewards",
+    anyTime: "Once your bank holds enough.",
+    afterPractice: "Once you’ve answered this many problems that day.",
+    gameOn: "On for you",
+  },
+};
+export const rewardWords = (whose: RewardsOf): RewardWords => words[whose];
 
 /**
  * A class's rewards, or null where they aren't open to it (`AMP_REWARDS`) or
@@ -89,7 +122,8 @@ const BASES: { value: "right-answers" | "active-time"; label: string }[] = [
  * which games are on, and who is left off. Each says in plain words what it does. Every choice
  * shows at once and saves itself; a refused one goes back and says why in a
  * toast that covers nothing. The rows under the switch fold away while it's
- * off, their values kept.
+ * off, their values kept. Your own (`OWN_REWARDS`) are the same controls with
+ * no one to leave off.
  */
 export function RewardsControls({
   classId,
@@ -107,16 +141,19 @@ export function RewardsControls({
   useLoggedError(error);
   const { settings, canEdit, students } = rewards;
   const Many = words.many[0]!.toUpperCase() + words.many.slice(1);
+  /** A family's Settings can hold two of these: the children's and your own. */
+  const id = useId();
   const send = (change: Partial<RewardSettings>, doing: string) =>
     write.mutate(change, {
-      onError: (failure) => setError(rewardsFailure(failure, doing)),
+      onError: (failure) =>
+        setError(rewardsFailure(failure, doing, words.rewards)),
     });
   const dial = (id: DialId, value: unknown) =>
     send({ dials: { [id]: value } }, "That change");
   const days = settings.marketDays.map(String);
   const describe: Record<RewardSettings["marketOpens"], string> = {
-    always: `Once a ${words.one}’s bank holds enough.`,
-    "after-practice": `Once a ${words.one} has answered this many problems that day.`,
+    always: words.anyTime,
+    "after-practice": words.afterPractice,
     days: "Only on the days chosen.",
   };
   const basis = dialOf<"right-answers" | "active-time">(rewards, "earn.basis");
@@ -153,11 +190,11 @@ export function RewardsControls({
         <div className={experience.rows}>
           <section
             className={experience.row}
-            aria-labelledby="rewards-earn"
+            aria-labelledby={`${id}-earn`}
             data-setting="earn"
           >
             <div className={experience.rowText}>
-              <h2 id="rewards-earn">{labelOf("earn.basis")}</h2>
+              <h2 id={`${id}-earn`}>{labelOf("earn.basis")}</h2>
               <p>{wordsOf(earnId, earn)}.</p>
             </div>
             <div className={styles.control}>
@@ -191,11 +228,11 @@ export function RewardsControls({
           </section>
           <section
             className={experience.row}
-            aria-labelledby="rewards-entry"
+            aria-labelledby={`${id}-entry`}
             data-setting="entry"
           >
             <div className={experience.rowText}>
-              <h2 id="rewards-entry">{labelOf("bank.entrySeconds")}</h2>
+              <h2 id={`${id}-entry`}>{labelOf("bank.entrySeconds")}</h2>
               <p>{wordsOf("bank.entrySeconds", entry)}.</p>
             </div>
             <div className={styles.control}>
@@ -217,11 +254,11 @@ export function RewardsControls({
           </section>
           <section
             className={experience.row}
-            aria-labelledby="rewards-limit"
+            aria-labelledby={`${id}-limit`}
             data-setting="daily-limit"
           >
             <div className={experience.rowText}>
-              <h2 id="rewards-limit">{labelOf("limit.dailySeconds")}</h2>
+              <h2 id={`${id}-limit`}>{labelOf("limit.dailySeconds")}</h2>
               <p>{wordsOf("limit.dailySeconds", limit)}.</p>
             </div>
             <div className={styles.control}>
@@ -249,11 +286,11 @@ export function RewardsControls({
           </section>
           <section
             className={experience.row}
-            aria-labelledby="rewards-market"
+            aria-labelledby={`${id}-market`}
             data-setting="market-opens"
           >
             <div className={experience.rowText}>
-              <h2 id="rewards-market">When the market opens</h2>
+              <h2 id={`${id}-market`}>When the market opens</h2>
               <p>{describe[settings.marketOpens]}</p>
             </div>
             <div className={styles.control}>
@@ -326,23 +363,27 @@ export function RewardsControls({
             words={words}
             onError={setError}
           />
-          <LeaveOffRow
-            id="rewards-left-off"
-            title="Leave off rewards"
-            label="Left off rewards"
-            none={`${Many} added to this ${words.place} show here.`}
-            students={students}
-            disabled={!canEdit}
-            onChange={(change) =>
-              leaveOff.mutate(change, {
-                onError: (failure) =>
-                  setError(rewardsFailure(failure, "That change")),
-              })
-            }
-          >
-            {Many} left off earn no time and see no market. Their practice
-            doesn’t change.
-          </LeaveOffRow>
+          {classId !== OWN_REWARDS && (
+            <LeaveOffRow
+              id="rewards-left-off"
+              title="Leave off rewards"
+              label="Left off rewards"
+              none={`${Many} added to this ${words.place} show here.`}
+              students={students}
+              disabled={!canEdit}
+              onChange={(change) =>
+                leaveOff.mutate(change, {
+                  onError: (failure) =>
+                    setError(
+                      rewardsFailure(failure, "That change", words.rewards),
+                    ),
+                })
+              }
+            >
+              {Many} left off earn no time and see no market. Their practice
+              doesn’t change.
+            </LeaveOffRow>
+          )}
         </div>
       </Reveal>
       <Toast message={error} onDismiss={() => setError("")} />

@@ -53,6 +53,10 @@ const capabilities = {
   figureCapabilities: [...figureCapabilities],
 };
 
+/** Off until turned on, whatever the product's start is
+ * (rewards/settings.ts): tests/rewards-own.integration.ts holds the starts. */
+const rewardsStart = { own: false, family: false };
+
 test(
   "a problem inside a game is practice's next problem, answered as practice answers it",
   { skip: !process.env.AMP_TEST_DATABASE_URL },
@@ -89,7 +93,7 @@ test(
       gameProblems: GameProblemGate | null = gate,
     ) => {
       const learning = new PostgresRepository(scoped.href, {
-        ...(rewards ? { rewards } : {}),
+        ...(rewards ? { rewards, rewardsStart } : {}),
       });
       const app = buildApp({
         repository: learning,
@@ -103,7 +107,7 @@ test(
           secret: randomUUID(),
           origin: "https://amp.example.test",
           mail: async () => {},
-          ...(rewards ? { rewards } : {}),
+          ...(rewards ? { rewards, rewardsStart } : {}),
         },
       });
       await app.ready();

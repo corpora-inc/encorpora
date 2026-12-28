@@ -37,6 +37,10 @@ import { testManifest, writeTestShelf } from "./fixtures/arcade-shelf.js";
    the adult's switch and the visit's cap. Without a shelf, or with rewards
    offered nowhere, none of this exists. Every name here is made up. */
 
+/** Off until turned on, whatever the product's start is
+ * (rewards/settings.ts): tests/rewards-own.integration.ts holds the starts. */
+const rewardsStart = { own: false, family: false };
+
 test(
   "rewards: the arcade's games, served and metered by AMP",
   { skip: !process.env.AMP_TEST_DATABASE_URL },
@@ -75,7 +79,7 @@ test(
       offered = !!arcade,
     ) => {
       const learning = new PostgresRepository(scoped.href, {
-        ...(rewards ? { rewards } : {}),
+        ...(rewards ? { rewards, rewardsStart } : {}),
       });
       const app = buildApp({
         repository: learning,
@@ -101,7 +105,7 @@ test(
       await registerSchoolRoutes(app, {
         pool: learning.pool,
         authenticate,
-        services: { ...approvals, ...(rewards ? { rewards } : {}) },
+        services: { ...approvals, ...(rewards ? { rewards, rewardsStart } : {}) },
       });
       await app.ready();
       servers.push({

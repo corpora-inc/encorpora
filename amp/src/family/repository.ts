@@ -999,6 +999,19 @@ export class FamilyRepository {
           "game-choice",
           "SELECT jsonb_build_object('classId',x.class_id,'gameId',x.game_id,'learnerId',l.id,'allowed',x.allowed,'updatedAt',x.updated_at) AS value FROM amp_reward_game_choices x LEFT JOIN amp_people p ON p.id=x.person_id LEFT JOIN amp_learners l ON l.id=p.learner_id WHERE (x.person_id IS NULL AND x.class_id IN (SELECT f.class_id FROM amp_families f WHERE f.account_id=$1)) OR l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1) ORDER BY x.game_id,l.id NULLS FIRST,x.class_id",
         ]);
+      // The account's own rewards: its switch, limits and games (migration
+      // 0203).
+      if (
+        (
+          await client.query(
+            "SELECT to_regclass('amp_reward_own_settings') AS relation",
+          )
+        ).rows[0]?.relation
+      )
+        datasets.push([
+          "reward-own-settings",
+          "SELECT to_jsonb(x) - 'account_id' AS value FROM amp_reward_own_settings x WHERE x.account_id=$1",
+        ]);
       // When a parent or a teacher checked in on a child (migration 0145).
       if (
         (

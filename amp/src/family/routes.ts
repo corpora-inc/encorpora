@@ -97,6 +97,9 @@ import {
   adultStartPhrases,
   progressReportHtml,
 } from "../reports/progress-report.js";
+import type { RewardsAvailability } from "../rewards/availability.js";
+import { registerOwnRewardRoutes } from "../rewards/own-routes.js";
+import type { RewardsStart } from "../rewards/settings.js";
 import type { WorkbookRenderer } from "../workbook/pdf.js";
 const starterChoiceSchema = z.strictObject({ answer: z.enum(STARTER_ANSWERS) });
 
@@ -113,6 +116,12 @@ export interface FamilyRouteOptions {
   approvals?: ApprovalKeys & { mail?: ApprovalMail };
   /** Answers about a family's records (docs/ai-help.md). Absent: off. */
   insights?: InsightService;
+  /** Where rewards are offered (`AMP_REWARDS`), for the account's own
+   * learner (rewards/own-routes.ts). Absent: nowhere. */
+  rewards?: RewardsAvailability;
+  /** Whether an own learner's rewards start on (rewards/settings.ts).
+   * Absent: the product's. */
+  rewardsStart?: RewardsStart;
   /** Prints the adult's progress report. Absent: that PDF answers 503. */
   renderer?: WorkbookRenderer | null;
 }
@@ -171,6 +180,7 @@ export async function registerFamilyRoutes(
         repository,
         account,
         options.billingNamespace ?? null,
+        options.rewards,
       );
     });
     const familyParams = z.strictObject({ family: z.uuid() });
@@ -452,6 +462,9 @@ export async function registerFamilyRoutes(
         ownStartSchema.parse(request.body),
       );
     });
+    // Rewards for the adult's own learner (docs/rewards.md, "Your own
+    // rewards"): the controls a class's adults have, for themselves.
+    registerOwnRewardRoutes(scope, { ...options, repository });
     // Practice profiles (docs/families.md): the adult practicing as someone
     // else. Any adult account; never a student's session or a school's.
     const profileOwner = async (request: FastifyRequest) => {

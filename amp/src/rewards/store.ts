@@ -5,6 +5,7 @@ import { studentInClassSql } from "../schools/principal.js";
 import { practiceSurfaceSql } from "../learning/practice-time.js";
 import {
   rewardsAvailableFor,
+  rewardsAvailableForOwn,
   type RewardsAvailability,
 } from "./availability.js";
 import { catalogItem, slots } from "./catalog.js";
@@ -32,6 +33,7 @@ import {
   type MeterSession,
   type Standing,
 } from "./meter.js";
+import { ownGameChoices, type OwnGames } from "./own.js";
 import {
   DEFAULT_REWARD_POLICY,
   itemPrice,
@@ -45,10 +47,12 @@ import {
   marketGateOf,
   marketScheduleOpen,
   REWARDS_LEFT_OFF_KEY,
-  settingsFromRow,
+  REWARDS_START,
+  settingsInForce,
   type LearnerRewardSettings,
   type MarketGate,
-  type SettingsRow,
+  type RewardsStart,
+  type StoredSettings,
 } from "./settings.js";
 import {
   DEFAULT_VALUES,
@@ -61,13 +65,17 @@ import {
 
 type Database = Pick<PoolClient, "query">;
 
-/** Rewards in force for one learner: their classes' controls, their policy
- * and the values those give. Absent when rewards are off for them. */
+/** Rewards in force for one learner: their classes' controls (an own
+ * learner's are their own), their policy and the values those give. Absent
+ * when rewards are off for them. */
 export type RewardContext = {
   settings: LearnerRewardSettings;
   /** The classes those controls are from: the ones whose choice of games
    * holds (rewards/games.ts, `gameAllowedFor`). */
   classIds: string[];
+  /** Where the learner's own switch counts (own.ts): what they chose about
+   * games, under their own id. Null for everyone else. */
+  ownGames: GameChoice[] | null;
   policy: RewardPolicy;
   values: RewardValues;
 };
@@ -100,18 +108,38 @@ export type RewardCredit = {
  * SQL: whether rewards could matter to a learner now, for the read of the
  * learner's own row that every practice request makes anyway
  * (`PostgresRepository.transaction`): a class they are enrolled in has its
- * switch on, or a visit is open. It is wider than `RewardStore.load` (no
- * dates, no archived class, no `AMP_REWARDS` list), never narrower: false
- * means rewards are off for them with nothing to close, so a request by a
- * learner whose classes have rewards off makes no query about them
- * (docs/rewards.md, "What rewards cost practice"). It is read as the request
- * takes the learner's lock: a switch or a visit another request changes in
- * that moment is the next request's.
+ * switch on, their own switch is on, or a visit is open; and, only for a kind
+ * of account that starts on (`RewardsStart`), no one has chosen yet. It is
+ * wider than `RewardStore.load` (no dates, no archived class, no
+ * `AMP_REWARDS` list), never narrower: false means rewards are off for them
+ * with nothing to close, so a request by a learner with rewards off makes no
+ * query about them (docs/rewards.md, "What rewards cost practice"). It is
+ * read as the request takes the learner's lock: a switch or a visit another
+ * request changes in that moment is the next request's.
  */
-export const rewardsPossibleSql = (learner: string) =>
+export const rewardsPossibleSql = (
+  learner: string,
+  start: RewardsStart = REWARDS_START,
+) =>
   `(EXISTS(SELECT 1 FROM amp_people rp JOIN amp_enrollments re ON re.person_id=rp.id AND re.role='student'
       JOIN amp_reward_class_settings rs ON rs.class_id=re.class_id AND rs.enabled WHERE rp.learner_id=${learner})
-    OR EXISTS(SELECT 1 FROM amp_reward_sessions ro WHERE ro.learner_id=${learner} AND ro.ended_at IS NULL))`;
+    OR EXISTS(SELECT 1 FROM amp_learners rl JOIN amp_reward_own_settings rw ON rw.account_id=rl.account_id AND rw.enabled
+      WHERE rl.id=${learner} AND rl.adult AND NOT rl.simulation)
+    OR EXISTS(SELECT 1 FROM amp_reward_sessions ro WHERE ro.learner_id=${learner} AND ro.ended_at IS NULL)${
+      start.family
+        ? `
+    OR EXISTS(SELECT 1 FROM amp_people rp JOIN amp_enrollments re ON re.person_id=rp.id AND re.role='student'
+      JOIN amp_learners rl ON rl.id=rp.learner_id JOIN amp_families rf ON rf.account_id=rl.account_id AND rf.class_id=re.class_id
+      LEFT JOIN amp_reward_class_settings rs ON rs.class_id=re.class_id
+      WHERE rp.learner_id=${learner} AND rs.class_id IS NULL)`
+        : ""
+    }${
+      start.own
+        ? `
+    OR EXISTS(SELECT 1 FROM amp_learners rl LEFT JOIN amp_reward_own_settings rw ON rw.account_id=rl.account_id
+      WHERE rl.id=${learner} AND rl.adult AND NOT rl.simulation AND rw.enabled IS NULL)`
+        : ""
+    })`;
 
 /** The policy for a learner: their own latest assignment, else the latest
  * of their classes', else the default. A version this code doesn't know
@@ -329,11 +357,14 @@ export class RewardStore {
      * for a learner whose own row said they cannot be on
      * (`rewardsPossibleSql`). */
     private readonly availability: RewardsAvailability | undefined,
+    /** Whether each kind of account starts on (settings.ts). */
+    private readonly start: RewardsStart = REWARDS_START,
   ) {}
 
   /** Null when rewards are off for this learner (`learnerRewardSettings`):
    * no class open to rewards turned them on, one turned them off or left
-   * them off, or they have no class. Read once per store. */
+   * them off, or they have no class and no switch of their own that is on.
+   * Read once per store. */
   context(): Promise<RewardContext | null> {
     if (!this.availability) return Promise.resolve(null);
     this.loaded ??= this.load(this.availability);
@@ -342,34 +373,54 @@ export class RewardStore {
   private async load(
     availability: RewardsAvailability,
   ): Promise<RewardContext | null> {
+    // The learner's classes, and for an account's own learner (never a
+    // practice profile) the account's own row, stored or not: one read. A
+    // class is `family` only for a child the family's own account holds: one
+    // from another family, in a tutor's class, has a parent with no switch
+    // here, so their class starts off as a school's does.
     const rows = (
       await this.db.query(
-        `SELECT c.id AS class_id,c.org_id,o.path::text[] AS path,
+        `SELECT false AS own,c.id::text AS id,c.org_id,o.path::text[] AS path,f.class_id IS NOT NULL AS family,
            s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,
-           COALESCE(ss."values"->$2::text ? p.id::text,false) AS left_off
+           COALESCE(ss."values"->$2::text ? p.id::text,false) AS left_off,NULL::jsonb AS games
          FROM amp_people p JOIN amp_enrollments e ON e.person_id=p.id
          JOIN amp_classes c ON c.id=e.class_id AND c.archived_at IS NULL
          JOIN amp_orgs o ON o.id=c.org_id
+         LEFT JOIN amp_families f ON f.class_id=c.id
+           AND f.account_id=(SELECT h.account_id FROM amp_learners h WHERE h.id=$1)
          LEFT JOIN amp_reward_class_settings s ON s.class_id=c.id
          LEFT JOIN amp_scope_settings ss ON ss.scope_kind='class' AND ss.scope_id=c.id
-         WHERE p.learner_id=$1 AND ${studentInClassSql("e", "p", "c", "o")}`,
+         WHERE p.learner_id=$1 AND ${studentInClassSql("e", "p", "c", "o")}
+         UNION ALL
+         SELECT true,l.id,NULL,NULL,false,
+           s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,false,s.games
+         FROM amp_learners l LEFT JOIN amp_reward_own_settings s ON s.account_id=l.account_id
+         WHERE l.id=$1 AND l.adult AND NOT l.simulation`,
         [this.learnerId, REWARDS_LEFT_OFF_KEY],
       )
-    ).rows as (Partial<SettingsRow> & {
-      class_id: string;
-      org_id: string;
-      path: string[];
-      left_off: boolean;
-    })[];
+    ).rows as (StoredSettings &
+      (
+        | { own: false; org_id: string; path: string[] }
+        | { own: true; org_id: null; path: null }
+      ) & {
+        id: string;
+        family: boolean;
+        left_off: boolean;
+        games: OwnGames | null;
+      })[];
     const votes = rows.map((row) => ({
-      classId: row.class_id,
-      settings:
-        row.enabled == null ? null : settingsFromRow(row as SettingsRow),
-      available: rewardsAvailableFor(availability, {
-        classId: row.class_id,
-        orgId: row.org_id,
-        path: row.path,
-      }),
+      row,
+      settings: settingsInForce(
+        row,
+        row.own ? this.start.own : row.family && this.start.family,
+      ),
+      available: row.own
+        ? rewardsAvailableForOwn(availability, row.id)
+        : rewardsAvailableFor(availability, {
+            classId: row.id,
+            orgId: row.org_id,
+            path: row.path,
+          }),
       leftOff: row.left_off,
     }));
     const settings = learnerRewardSettings(votes);
@@ -380,17 +431,24 @@ export class RewardStore {
     const policy = await learnerPolicy(
       this.db,
       this.learnerId,
-      rows.map((row) => row.class_id),
+      rows.filter((row) => !row.own).map((row) => row.id),
     );
     const values = resolveRewardValues({
       policy: policy.values,
       dials: settings.dials,
     });
     if (!valuesActive(values)) this.off = true;
-    const classIds = votes
+    const counted = votes
       .filter((vote) => vote.available && vote.settings?.enabled)
-      .map((vote) => vote.classId);
-    return { settings, classIds, policy, values };
+      .map((vote) => vote.row);
+    const own = counted.find((row) => row.own);
+    return {
+      settings,
+      classIds: counted.filter((row) => !row.own).map((row) => row.id),
+      ownGames: own ? ownGameChoices(own.id, own.games) : null,
+      policy,
+      values,
+    };
   }
 
   /** Whether rewards are on for this learner: what practice reads to show
@@ -1659,10 +1717,19 @@ export class RewardStore {
 
   /** What this learner's adults chose about games, for their classes and
    * for them. Read once per store and only by a request about games:
-   * practice, an answer and a check-in that stays where it is never do. */
+   * practice, an answer and a check-in that stays where it is never do. An
+   * own learner's choices came with their controls (`ownGames`). */
   private chosen?: Promise<GameChoice[]>;
   private choices(context: RewardContext): Promise<GameChoice[]> {
-    this.chosen ??= this.db
+    this.chosen ??= this.classChoices(context).then((choices) => [
+      ...choices,
+      ...(context.ownGames ?? []),
+    ]);
+    return this.chosen;
+  }
+  private async classChoices(context: RewardContext): Promise<GameChoice[]> {
+    if (!context.classIds.length) return [];
+    return this.db
       .query(
         `SELECT g.class_id,g.person_id,g.game_id,g.allowed,g.updated_at FROM amp_reward_game_choices g
          WHERE g.class_id=ANY($1::uuid[])
@@ -1678,12 +1745,16 @@ export class RewardStore {
           since: (row.updated_at as Date).getTime(),
         })),
       );
-    return this.chosen;
   }
   /** Whether this learner's adults have the game on (`gameAllowedFor`). */
   private async gameOn(context: RewardContext, gameId: string) {
     return gameAllowedFor(
-      { classIds: context.classIds, choices: await this.choices(context) },
+      {
+        classIds: context.ownGames
+          ? [...context.classIds, this.learnerId]
+          : context.classIds,
+        choices: await this.choices(context),
+      },
       gameId,
     );
   }

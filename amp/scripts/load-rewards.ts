@@ -188,6 +188,14 @@ try {
       `INSERT INTO amp_reward_class_settings(class_id,enabled) ${classIds}`,
     );
   await turnOn(`VALUES('${onClass}',true)`);
+  // Off by the family's word, so the group is off whatever a family starts as
+  // (rewards/settings.ts).
+  await db.query(
+    `INSERT INTO amp_reward_class_settings(class_id,enabled)
+     SELECT f.class_id,false FROM amp_families f JOIN amp_learners l ON l.account_id=f.account_id
+     WHERE l.id=ANY($1)`,
+    [familyOff.map((l) => l.learnerId)],
+  );
   await turnOn(
     `SELECT f.class_id,true FROM amp_families f JOIN amp_learners l ON l.account_id=f.account_id
      WHERE l.id=ANY(ARRAY[${[...familyOn, ...familyHeavy].map((l) => `'${l.learnerId}'`).join()}])`,
