@@ -123,8 +123,7 @@ export function OrgFrame({
     nav === "privacy" ||
     nav === "integrations" ||
     nav === "license" ||
-    nav === "calendar" ||
-    nav === "sign-in-help";
+    nav === "calendar";
   return (
     <Page
       width={focused ? "standard" : "wide"}

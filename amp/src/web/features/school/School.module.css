@@ -430,11 +430,24 @@ div.staffCard {
 /* IT handoff. */
 .helpBody {
   display: grid;
+  max-width: 760px;
   gap: var(--space-6);
 }
-.helpLead {
-  font-size: var(--text-body);
+.helpHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.helpPoints {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 68ch;
   line-height: 1.5;
+}
+.helpPoints strong {
+  font-weight: 600;
 }
 .helpSection {
   display: grid;

@@ -1,7 +1,7 @@
 import { reportError } from "../../lib/report-error";
 import { SMALL_CLASS } from "../navigation/shell-frame";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 import { useOpenSheet, useSheetNav } from "../../nav/sheet";
 import { useMemo, useState } from "react";
 import type { StaffResource } from "../../../schools/setup-contracts";
@@ -26,6 +26,7 @@ import {
 import { OrgFrame } from "./OrgFrame";
 import { CopyButton } from "../../ui/CopyButton";
 import { FormNote, PageHead, roleNames } from "./parts";
+import { orgPath } from "./paths";
 import styles from "./School.module.css";
 import { compareClassNames } from "./sort";
 import { Form } from "../../ui/Form";
@@ -546,32 +547,67 @@ export function StaffScreen() {
   );
 }
 
-/** One page to send to IT: what to allow, with the values to paste. Nothing here
- * is secret, and a school with no IT department can skip it: cards and class
- * codes need none of this. */
+/** Someone can't get in: what to do for a teacher and for a student, then
+ * the page to send to IT, with the values to paste. Nothing here is secret,
+ * and a school with no IT department can skip that half: cards and class codes
+ * need none of it. */
 export function SignInHelpScreen() {
   const { org: orgId } = useParams({ strict: false }) as { org: string };
   const session = currentSession();
   const help = useQuery(signInHelpOptions(session, orgId));
   const data = help.data;
+  const sso = !!data?.google || !!data?.microsoft;
   return (
-    <OrgFrame orgId={orgId} nav="staff" title="Sign-in help">
-      <PageHead
-        title="Sign-in help for IT"
-        detail="Only needed if your school signs in with Google Workspace or Microsoft 365."
-        action={
-          <CopyButton
-            text={typeof location === "undefined" ? "" : location.href}
-            label="Copy link to this page"
-          />
-        }
-      />
+    <OrgFrame orgId={orgId} nav="sign-in-help" title="Sign-in help">
+      <PageHead title="Sign-in help" />
       <div className={styles.helpBody}>
-        <p className={styles.helpLead}>
-          Student cards, class codes and email sign-in work with no IT setup. If
-          your domain restricts third-party apps, allow AMP below so staff and
-          students can use their school account.
-        </p>
+        <section className={styles.helpSection}>
+          <h2>A teacher can’t get in</h2>
+          <ul className={styles.helpPoints}>
+            <li>
+              <strong>Never signed in.</strong> Open them in{" "}
+              <Link to="/$" params={{ _splat: orgPath(orgId, "staff") }}>
+                All staff
+              </Link>{" "}
+              and send their invitation again, or copy its link.
+            </li>
+            <li>
+              <strong>Forgot their password.</strong> “Forgot password?” on the
+              sign-in screen emails them a link to set a new one.
+            </li>
+            <li>
+              <strong>Signed in, but sees no school.</strong> They used another
+              address. Theirs is in All staff.
+            </li>
+          </ul>
+        </section>
+        <section className={styles.helpSection}>
+          <h2>A student can’t get in</h2>
+          <ul className={styles.helpPoints}>
+            <li>
+              <strong>Lost their card.</strong> The class’s Roster prints a new
+              one.
+            </li>
+            <li>
+              <strong>Forgot their pictures.</strong> The class’s Roster lets
+              them choose new ones.
+            </li>
+          </ul>
+        </section>
+        <section className={styles.helpSection}>
+          <div className={styles.helpHead}>
+            <h2>For your IT team</h2>
+            <CopyButton
+              text={typeof location === "undefined" ? "" : location.href}
+              label="Copy link to this page"
+            />
+          </div>
+          <p>
+            Cards, class codes and email sign-in need no IT setup.
+            {sso &&
+              " If your school limits which apps can use its accounts, allow AMP here."}
+          </p>
+        </section>
         {help.isError && (
           <EmptyState
             title="These details didn’t load"
@@ -582,102 +618,84 @@ export function SignInHelpScreen() {
             }
           />
         )}
-        <section className={styles.helpSection}>
-          <h2>Google Workspace</h2>
-          {data?.google ? (
-            <>
-              <ol className={styles.helpSteps}>
-                <li>
-                  In the Google Admin console, open Security, then Access and
-                  data control, then API controls.
-                </li>
-                <li>
-                  Choose Manage third-party app access, then Add app, then OAuth
-                  app name or client ID.
-                </li>
-                <li>Paste the client ID below and set AMP to Trusted.</li>
-                <li>
-                  For students under 18, keep it Trusted: Google blocks them
-                  from any app that isn’t.
-                </li>
-                <li>
-                  Tell your AMP admin it’s done. They turn Google on under
-                  Integrations, and the button appears on each class’s join
-                  page.
-                </li>
-              </ol>
-              <div className={styles.helpValue}>
-                <span className={styles.fieldLabel}>Client ID</span>
-                <code>{data.google}</code>
-                <CopyButton text={data.google} label="Copy client ID" />
-              </div>
-            </>
-          ) : (
+        {data?.google && (
+          <section className={styles.helpSection}>
+            <h3>Google Workspace</h3>
+            <ol className={styles.helpSteps}>
+              <li>
+                In the Google Admin console, open Security, then Access and data
+                control, then API controls.
+              </li>
+              <li>
+                Choose Manage third-party app access, then Add app, then OAuth
+                app name or client ID.
+              </li>
+              <li>Paste the client ID below and set AMP to Trusted.</li>
+              <li>
+                For students under 18, keep it Trusted: Google blocks them from
+                any app that isn’t.
+              </li>
+              <li>
+                Tell your AMP admin it’s done. They turn Google on under
+                Integrations, and the button appears on each class’s join page.
+              </li>
+            </ol>
+            <div className={styles.helpValue}>
+              <span className={styles.fieldLabel}>Client ID</span>
+              <code>{data.google}</code>
+              <CopyButton text={data.google} label="Copy client ID" />
+            </div>
+          </section>
+        )}
+        {data?.microsoft && (
+          <section className={styles.helpSection}>
+            <h3>Microsoft 365</h3>
+            <ol className={styles.helpSteps}>
+              <li>Sign in as a Microsoft Entra administrator.</li>
+              <li>Open the admin-consent link below and approve AMP.</li>
+              <li>
+                In Microsoft Entra, under Enterprise applications, check that
+                AMP’s “Assignment required” setting allows your students, or
+                assign their group to it.
+              </li>
+              <li>
+                AMP asks only for each person’s name and email. It doesn’t read
+                mail, files or anything else.
+              </li>
+              <li>
+                Tell your AMP admin it’s done. They turn Microsoft on under
+                Integrations, and the button appears on each class’s join page.
+              </li>
+            </ol>
+            <div className={styles.helpValue}>
+              <span className={styles.fieldLabel}>Client ID</span>
+              <code>{data.microsoft.clientId}</code>
+              <CopyButton
+                text={data.microsoft.clientId}
+                label="Copy client ID"
+              />
+            </div>
+            <a
+              className={buttonClass("primary")}
+              href={data.microsoft.adminConsentUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open admin consent
+            </a>
             <p className={styles.quiet}>
-              Google sign-in isn’t turned on for this deployment. Email sign-in
-              works for everyone in the meantime.
+              If Microsoft doesn’t confirm a person’s email address, AMP asks
+              staff to use email sign-in and students to use their card or class
+              code.
             </p>
-          )}
-        </section>
+          </section>
+        )}
         <section className={styles.helpSection}>
-          <h2>Microsoft 365</h2>
-          {data?.microsoft ? (
-            <>
-              <ol className={styles.helpSteps}>
-                <li>Sign in as a Microsoft Entra administrator.</li>
-                <li>Open the admin-consent link below and approve AMP.</li>
-                <li>
-                  In Microsoft Entra, under Enterprise applications, check that
-                  AMP’s “Assignment required” setting allows your students, or
-                  assign their group to it.
-                </li>
-                <li>
-                  AMP asks only for each person’s name and email. It doesn’t
-                  read mail, files or anything else.
-                </li>
-                <li>
-                  Tell your AMP admin it’s done. They turn Microsoft on under
-                  Integrations, and the button appears on each class’s join
-                  page.
-                </li>
-              </ol>
-              <div className={styles.helpValue}>
-                <span className={styles.fieldLabel}>Client ID</span>
-                <code>{data.microsoft.clientId}</code>
-                <CopyButton
-                  text={data.microsoft.clientId}
-                  label="Copy client ID"
-                />
-              </div>
-              <a
-                className={buttonClass("primary")}
-                href={data.microsoft.adminConsentUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open admin consent
-              </a>
-              <p className={styles.quiet}>
-                If Microsoft doesn’t confirm a person’s email address, AMP asks
-                staff to use email sign-in and students to use their card or
-                class code.
-              </p>
-            </>
-          ) : (
-            <p className={styles.quiet}>
-              Microsoft sign-in isn’t turned on for this deployment. Email
-              sign-in works for everyone in the meantime.
-            </p>
-          )}
-        </section>
-        <section className={styles.helpSection}>
-          <h2>Mail filters</h2>
+          <h3>Mail and web filters</h3>
           <p>
-            Invitations come from AMP’s address. If a filter holds them, the
-            admin can always copy the invite link from the Staff screen and send
-            it another way. Please also allow{" "}
-            <code>{data?.origin || location.origin}</code> through any web
-            filter.
+            If a mail filter holds invitations, copy the link from All staff
+            instead. Allow <code>{data?.origin || location.origin}</code>{" "}
+            through any web filter.
           </p>
         </section>
       </div>
