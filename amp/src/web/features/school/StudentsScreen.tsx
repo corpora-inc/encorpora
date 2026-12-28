@@ -31,6 +31,7 @@ import {
   classesOptions,
   currentSession,
   fetchStudents,
+  licenseOptions,
   orgOptions,
   refreshSchool,
   school,
@@ -416,6 +417,13 @@ export function StudentsScreen() {
     getNextPageParam: (last) => last.nextOffset,
     placeholderData: keepPreviousData,
   });
+  // Seats are a license's: with none, nobody has one and nobody waits for
+  // one here, so the list says nothing about them.
+  const license = useQuery({
+    ...licenseOptions(session, orgId),
+    enabled: org?.can?.includes("license.read") === true,
+  }).data;
+  const seats = !license || license.license !== null || license.seats > 0;
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
   useEffect(() => {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
@@ -425,7 +433,11 @@ export function StudentsScreen() {
     [query.data],
   );
   const total = query.data?.pages[0]?.total ?? 0;
-  const seated = rows.filter((row) => row.seated).length;
+  // Nobody here at all: nothing to count or to search.
+  const bare = !!query.data && !total && !needle && !typed && !status;
+  const waiting = seats
+    ? rows.filter((row) => !row.seated && !row.pilotCovered).length
+    : 0;
   const classNames = useMemo(
     () => new Map(classes.map((klass) => [klass.id, klass.name])),
     [classes],
@@ -471,15 +483,21 @@ export function StudentsScreen() {
             },
           ]
         : []),
-      {
-        id: "seat",
-        header: "Seat",
-        width: 130,
-        compare: (a, b) => Number(a.seated) - Number(b.seated),
-        cell: (row) => <SeatBadge student={row} />,
-      },
+      // Said only while someone waits: a seat everyone has is no news.
+      ...(waiting
+        ? [
+            {
+              id: "seat",
+              header: "Seat",
+              width: 130,
+              compare: (a: StudentResource, b: StudentResource) =>
+                Number(a.seated) - Number(b.seated),
+              cell: (row: StudentResource) => <SeatBadge student={row} />,
+            },
+          ]
+        : []),
     ],
-    [classNames, rows],
+    [classNames, rows, waiting],
   );
   const can = org?.can ?? [];
   const canAdd = canAddStudents(org);
@@ -496,14 +514,16 @@ export function StudentsScreen() {
         detail={
           query.isPending
             ? " "
-            : status
-              ? `${total.toLocaleString("en-US")} ${total === 1 ? "student" : "students"} ${statusWords[status]}`
-              : needle
-                ? `${total} ${total === 1 ? "match" : "matches"}`
-                : `${total} ${total === 1 ? "student" : "students"}${total ? `, ${total - seated === 0 ? "all" : seated} with seats` : ""}`
+            : bare
+              ? undefined
+              : status
+                ? `${total.toLocaleString("en-US")} ${total === 1 ? "student" : "students"} ${statusWords[status]}`
+                : needle
+                  ? `${total} ${total === 1 ? "match" : "matches"}`
+                  : `${total} ${total === 1 ? "student" : "students"}${waiting ? `, ${waiting.toLocaleString("en-US")} without a seat` : ""}`
         }
       />
-      <div className={styles.toolbar} ref={opener}>
+      <div className={styles.toolbar} ref={opener} hidden={bare}>
         <SearchField
           label="Search students"
           placeholder="Name or student ID"
@@ -571,7 +591,7 @@ export function StudentsScreen() {
                     .join(", ") || "No class yet"}
                 </span>
               </span>
-              <SeatBadge student={row} />
+              {waiting > 0 && <SeatBadge student={row} />}
             </button>
           )}
         />

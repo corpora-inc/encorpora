@@ -64,6 +64,12 @@ export function schoolRoutes(root: AnyRoute) {
       },
       component,
     });
+  const licenseAhead = (session: AuthSession, orgId: string) =>
+    preload(orgOptions(session, orgId)).then((org) =>
+      (org as { can?: string[] } | undefined)?.can?.includes("license.read")
+        ? api().then((m) => preload(m.licenseOptions(session, orgId)))
+        : undefined,
+    );
   const orgPlace = createRoute({
     getParentRoute: () => root,
     path: "/school/$org",
@@ -251,7 +257,12 @@ export function schoolRoutes(root: AnyRoute) {
     orgScreen("/classes", screens.classes, (session, orgId) => [
       orgApi().then((m) => preload(m.yearsOptions(session, orgId))),
     ]),
-    orgScreen("/students", screens.students, undefined, "roster"),
+    orgScreen(
+      "/students",
+      screens.students,
+      (session, orgId) => [licenseAhead(session, orgId)],
+      "roster",
+    ),
     // The school-level student page from before layers, and one of their
     // answers on it, are app/legacy-aliases.ts rows.
     orgScreen(
@@ -295,11 +306,7 @@ export function schoolRoutes(root: AnyRoute) {
     // Only a license this person can read: a teacher's own pilot school has
     // none to show, and asking would only be refused.
     orgScreen("/license", screens.license, (session, orgId) => [
-      preload(orgOptions(session, orgId)).then((org) =>
-        (org as { can?: string[] } | undefined)?.can?.includes("license.read")
-          ? api().then((m) => preload(m.licenseOptions(session, orgId)))
-          : undefined,
-      ),
+      licenseAhead(session, orgId),
     ]),
     orgScreen("/import", screens.importer),
     orgScreen("/import/$step", screens.importer),

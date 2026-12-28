@@ -38,6 +38,9 @@
   color: var(--color-muted-text);
   font-variant-numeric: var(--numeric);
 }
+.ledeAction {
+  margin-top: var(--space-4);
+}
 .look {
   min-width: 0;
 }

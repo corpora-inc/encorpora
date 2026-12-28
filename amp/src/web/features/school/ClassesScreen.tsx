@@ -36,6 +36,7 @@ import {
   schoolGradingOptions,
 } from "./api";
 import { SettingMeta } from "./classroom/SettingMeta";
+import { FirstClasses } from "./FirstClasses";
 import { OrgFrame } from "./OrgFrame";
 import { YearCalendar } from "./CalendarScreen";
 import { ClassExperienceSection } from "./classroom/ExperienceScreens";
@@ -331,23 +332,13 @@ export function ClassesScreen() {
           }
         />
       ) : canAdd ? (
-        <EmptyState
-          title="No classes yet"
-          action={
-            <span className={styles.emptyActions}>
-              {org?.can?.includes("roster.import") && (
-                <Link
-                  to="/$"
-                  params={{ _splat: orgPath(orgId, "import") }}
-                  className={buttonClass("primary")}
-                >
-                  Import a roster
-                </Link>
-              )}
-              <Button variant="secondary" onClick={() => setAdding(true)}>
-                Add class
-              </Button>
-            </span>
+        <FirstClasses
+          orgId={orgId}
+          canImport={org?.can?.includes("roster.import") === true}
+          other={
+            <Button variant="secondary" onClick={() => setAdding(true)}>
+              Add one class
+            </Button>
           }
         />
       ) : (

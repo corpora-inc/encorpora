@@ -31,18 +31,26 @@ import {
   type TipCard,
 } from "../classes/teacher-shared";
 import { OrgFrame } from "../OrgFrame";
+import { PageHead } from "../parts";
 import { classPath, orgPath } from "../paths";
 import { TrendChart } from "./charts";
 import { intervalWords } from "../standing/format";
 import { compareClassNames } from "../sort";
-import { overviewOptions, practiceOptions } from "./org-api";
+import { FirstClasses } from "../FirstClasses";
+import {
+  practiceWords,
+  StartSchoolPractice,
+  useSchoolPractice,
+} from "../pilots/SchoolPractice";
+import { overviewOptions, practiceOptions, unlicensed } from "./org-api";
 import { halfHaveGrown, quietRows, type Quiet } from "./quiet";
 import { institutionPilotView, pilotLeft } from "../pilots/presentation";
 import styles from "./Org.module.css";
 
 const DAY = 86_400_000;
 const dayAt = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
-/** "Quarter 2, week 3 of 9", when the term is a real one. */
+/** "Quarter 2, week 3 of 9", when the term is a real one; a whole year is
+ * its name alone. */
 function termLine(view: OverviewResponse) {
   const { term, today } = view;
   const weeks = Math.max(
@@ -55,7 +63,9 @@ function termLine(view: OverviewResponse) {
   );
   return term.name === "Last 12 weeks"
     ? ""
-    : `${term.name}, week ${week} of ${weeks}`;
+    : weeks > 30
+      ? term.name
+      : `${term.name}, week ${week} of ${weeks}`;
 }
 const growthWords = (growth: number | null) =>
   growth === null
@@ -381,27 +391,6 @@ function Seats({
 }
 const ABOUT_SEATS = new Set(["no-license", "license-ending", "seats"]);
 
-function FirstRun({ orgId, canImport }: { orgId: string; canImport: boolean }) {
-  return (
-    <EmptyState
-      title="Add your students to see this fill in"
-      action={
-        canImport ? (
-          <Link
-            to="/$"
-            params={{ _splat: orgPath(orgId, "import") }}
-            className={buttonClass("primary")}
-          >
-            Import a roster
-          </Link>
-        ) : undefined
-      }
-    >
-      {canImport ? undefined : "Your school’s admin adds them."}
-    </EmptyState>
-  );
-}
-
 /** A head's morning read, or a superintendent's: whether AMP is being used,
  * whether it is working, where to look, then every class or school. The
  * charts behind it are the views beside this one (Practice, Levels). A
@@ -415,11 +404,37 @@ export function OverviewScreen() {
   const canImport = org?.can?.includes("roster.import") === true;
   const view = overview.data;
   const district = view ? view.org.kind !== "school" : false;
-  const quiet = useMemo(() => (practice ? quietRows(practice) : []), [practice]);
+  const quiet = useMemo(
+    () => (practice ? quietRows(practice) : []),
+    [practice],
+  );
   const grown = practice ? halfHaveGrown(practice) : null;
   const placed = [...(view?.classes ?? []), ...(view?.schools ?? [])].reduce(
     (sum, row) => sum + row.placed,
     0,
+  );
+  // A school's first day: nothing here until it has a class.
+  const first =
+    !!view && !district && !view.classes?.length && !view.week.students;
+  // With no license, its classes' own free days decide who can practice:
+  // they say so, in place of the lines about a license and seats.
+  const practiceDays = useSchoolPractice(
+    (view?.classes ?? [])
+      .filter((row) => row.students > 0)
+      .map((row) => row.id),
+    !!view &&
+      !district &&
+      unlicensed(view) &&
+      org?.can?.includes("pilot.read") === true,
+  );
+  const free =
+    practiceDays.kind === "start" ||
+    practiceDays.kind === "active" ||
+    practiceDays.kind === "ending"
+      ? practiceDays
+      : null;
+  const attention = (view?.attention ?? []).filter(
+    (item) => !free || (item.id !== "no-license" && item.id !== "seats"),
   );
   const teachersOf = (row: Quiet) =>
     (view?.classes?.find((item) => item.id === row.id)?.teachers ?? [])
@@ -442,26 +457,64 @@ export function OverviewScreen() {
         </EmptyState>
       ) : (
         <div className={styles.overview}>
-          <header className={styles.greeting}>
-            <h1>{view.org.name}</h1>
-            <p>
-              {fullDay(view.today)}
-              {termLine(view) ? ` · ${termLine(view)}` : ""}
-            </p>
-          </header>
-          {view.week.students === 0 && !district ? (
-            <FirstRun orgId={orgId} canImport={canImport} />
+          {first ? (
+            <PageHead title="Overview" />
+          ) : (
+            <header className={styles.greeting}>
+              <h1>{view.org.name}</h1>
+              <p>
+                {fullDay(view.today)}
+                {termLine(view) ? ` · ${termLine(view)}` : ""}
+              </p>
+            </header>
+          )}
+          {first ? (
+            <FirstClasses
+              orgId={orgId}
+              canImport={canImport}
+              other={
+                org?.can?.includes("classes.create") ? (
+                  <Link
+                    to="/$"
+                    params={{ _splat: orgPath(orgId, "classes") }}
+                    state={sheetState("add") as never}
+                    className={buttonClass("secondary")}
+                  >
+                    Add one class
+                  </Link>
+                ) : undefined
+              }
+            />
           ) : (
             <>
               <div className={styles.read}>
                 <div className={styles.lede}>
-                  <p className={styles.ledeFigures}>
-                    {number(view.week.active)} of {number(view.week.students)}{" "}
-                    {view.week.students === 1 ? "student has" : "students have"}{" "}
-                    practiced this week.
-                    {view.week.lastActive > 0 &&
-                      ` Last week, ${number(view.week.lastActive)} did.`}
-                  </p>
+                  {free?.kind === "start" && !view.week.active ? (
+                    <p className={styles.ledeFigures}>
+                      {number(view.week.students)}{" "}
+                      {view.week.students === 1 ? "student is" : "students are"}{" "}
+                      ready to start.
+                    </p>
+                  ) : (
+                    <p className={styles.ledeFigures}>
+                      {number(view.week.active)} of {number(view.week.students)}{" "}
+                      {view.week.students === 1
+                        ? "student has"
+                        : "students have"}{" "}
+                      practiced this week.
+                      {view.week.lastActive > 0 &&
+                        ` Last week, ${number(view.week.lastActive)} did.`}
+                    </p>
+                  )}
+                  {free && (
+                    <p className={styles.ledeGrowth}>{practiceWords(free)}</p>
+                  )}
+                  {free?.kind === "start" &&
+                    org?.can?.includes("pilot.manage") && (
+                      <div className={styles.ledeAction}>
+                        <StartSchoolPractice classIds={free.classIds} />
+                      </div>
+                    )}
                   {grown !== null && (
                     <p className={styles.ledeGrowth}>
                       Half of students have grown {grown.toFixed(1)} grade
@@ -470,7 +523,7 @@ export function OverviewScreen() {
                   )}
                 </div>
                 <WhereToLook
-                  attention={view.attention}
+                  attention={attention}
                   quiet={quiet}
                   hrefOf={(row) =>
                     district

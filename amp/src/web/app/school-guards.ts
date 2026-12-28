@@ -4,6 +4,7 @@ import {
   classesOptions,
   orgOptions,
   orgsOptions,
+  pilotOptions,
   preload,
 } from "../features/school/core-api";
 import { schoolCalendar, schoolLanding } from "../features/school/landing";
@@ -233,7 +234,18 @@ export const orgIndexData = async ({
   const orgId = (params as unknown as { org: string }).org;
   await Promise.all([
     frameData(session, orgId),
-    orgApi().then((m) => preload(m.overviewOptions(session, orgId))),
+    // With no license, whether practice has started is read from the
+    // classes: with the page too, never a line that arrives late.
+    orgApi().then(async (m) => {
+      const view = (await preload(m.overviewOptions(session, orgId))) as
+        Parameters<typeof m.unlicensed>[0] | undefined;
+      if (view?.classes && m.unlicensed(view))
+        await Promise.all(
+          view.classes
+            .filter((row) => row.students > 0)
+            .map((row) => preload(pilotOptions(session, row.id))),
+        );
+    }),
     // The classes to look at come from the term's weeks: with the page, so
     // the list never arrives late and pushes the classes down.
     orgApi().then((m) => preload(m.practiceOptions(session, orgId))),

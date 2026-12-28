@@ -2,6 +2,11 @@ import { reportError } from "../../lib/report-error";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "../../lib/query";
 import { pilotOptions } from "./pilots/api";
+import {
+  practiceWords,
+  StartSchoolPractice,
+  useSchoolPractice,
+} from "./pilots/SchoolPractice";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { FileButton } from "../../ui/FileButton";
 import { useScreenView } from "./view-store";
@@ -44,7 +49,6 @@ import { EmptyState } from "../../ui/EmptyState";
 import { FlowSteps } from "../../ui/FlowSteps";
 import { Segmented } from "../../ui/Segmented";
 import { Select } from "../../ui/Select";
-import { StatRow, StatTile } from "../../ui/StatTile";
 import { TextField } from "../../ui/TextField";
 import {
   classesOptions,
@@ -1343,33 +1347,28 @@ function DoneStep({
     : `${plural(count("updated"), "change")} saved.`;
   const waiting = applied.filter((row) => row.seated === false).length;
   const failed = applied.filter((row) => row.status === "failed");
+  // A school with no license starts on its classes' free days: one press for
+  // every class in the file, right where the file ends.
+  const org = useQuery(orgOptions(session, orgId)).data;
+  const practice = useSchoolPractice(
+    draft.classId ? [] : classes.map((klass) => klass.id),
+    !draft.classId &&
+      !!license &&
+      !license.license &&
+      !license.pilot &&
+      org?.can?.includes("pilot.manage") === true,
+  );
+  const free = practice.kind !== "none" && practice.kind !== "ended";
   const firstClass = draft.classId
     ? classes.find((klass) => klass.id === draft.classId)
     : classes[0];
   return (
     <div className={styles.done}>
       <h1 className={styles.diffHeadline}>{headline}</h1>
-      <StatRow label="Result">
-        <StatTile
-          label="students added"
-          value={addedStudents.toLocaleString("en-US")}
-        />
-        <StatTile
-          label="updated"
-          value={count("updated").toLocaleString("en-US")}
-        />
-        <StatTile
-          label="invited"
-          value={(draft.invited ?? 0).toLocaleString("en-US")}
-        />
-        {license && (
-          <StatTile
-            label="seats left"
-            value={license.available.toLocaleString("en-US")}
-          />
-        )}
-      </StatRow>
-      {waiting > 0 && !draft.classId && (
+      {practice.kind === "start" && (
+        <p className={styles.doneNote}>{practiceWords(practice)}</p>
+      )}
+      {waiting > 0 && !draft.classId && !free && (
         <p className={styles.doneNote}>
           <Badge tone="warning">
             {plural(waiting, "student")} {waiting === 1 ? "needs" : "need"} a
@@ -1390,7 +1389,14 @@ function DoneStep({
         </p>
       )}
       <div className={styles.doneActions}>
-        <StudentsLink orgId={orgId} classId={draft.classId} />
+        {practice.kind === "start" && (
+          <StartSchoolPractice classIds={practice.classIds} />
+        )}
+        <StudentsLink
+          orgId={orgId}
+          classId={draft.classId}
+          primary={practice.kind !== "start"}
+        />
         {firstClass && (
           <Link
             to="/$"
@@ -1400,7 +1406,7 @@ function DoneStep({
             Open {firstClass.name}
           </Link>
         )}
-        {waiting > 0 && !draft.classId && (
+        {waiting > 0 && !draft.classId && !free && (
           <Link
             to="/$"
             params={{ _splat: orgPath(orgId, "license") }}
