@@ -200,14 +200,16 @@ export function FamilyGames({
             Turn on games
           </Button>
         )}
-        <Link
-          to="/$"
-          params={{ _splat: familyGames(family) }}
-          className={buttonClass(enabled ? "secondary" : "quiet")}
-          data-family-games-link=""
-        >
-          {enabled ? "Choose games and limits" : "See the games"}
-        </Link>
+        {enabled && (
+          <Link
+            to="/$"
+            params={{ _splat: familyGames(family) }}
+            className={buttonClass("secondary")}
+            data-family-games-link=""
+          >
+            Choose games and limits
+          </Link>
+        )}
       </div>
       <Toast message={error} onDismiss={() => setError("")} />
     </section>
