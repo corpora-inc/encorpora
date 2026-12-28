@@ -122,7 +122,7 @@ test("every other gate still stops the row, with its reason", () => {
 
 test("the v2 templates are the ones the approval names", () => {
   assert.deepEqual(TEMPLATE_VERSIONS, {
-    welcome: "welcome-v2",
+    welcome: "welcome-v3",
     nudge: "nudge-v2",
     first_result: "first-result-v2",
     progress: "progress-v1",

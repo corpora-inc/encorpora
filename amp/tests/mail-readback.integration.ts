@@ -78,7 +78,7 @@ async function signup(pool: Pool, id: string) {
   );
 }
 const approveAll = async (pool: Pool) => {
-  for (const templateVersion of ["welcome-v2", "nudge-v2", "first-result-v2"])
+  for (const templateVersion of ["welcome-v3", "nudge-v2", "first-result-v2"])
     await runPipelineCommand(pool, {
       action: "approve-template",
       templateVersion,

@@ -196,7 +196,7 @@ export function followupStages(
  * queued under any other version (v1, rejected 2026-12-05 and never sent)
  * stops unsent as `retired` (worker.ts `stopReason`). */
 export const TEMPLATE_VERSIONS = {
-  welcome: "welcome-v2",
+  welcome: "welcome-v3",
   nudge: "nudge-v2",
   first_result: "first-result-v2",
   progress: "progress-v1",
