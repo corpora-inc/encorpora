@@ -33,6 +33,9 @@ export type Launch = {
   place?: PlaceEntry;
 };
 
+/** Where "Practice yourself" leads: an offer, not yet a place. */
+const OWN_PRACTICE_OFFER = "me/start";
+
 /**
  * Where `/` offers to go, first the one most likely wanted: from the
  * account's places alone, never by redirecting. A student's device goes to
@@ -72,10 +75,15 @@ export function launches(
         path: "access",
       },
     ];
-  const entries = groups
+  const every = groups
     .flatMap((group) => group.entries)
     // A level to practice at is a choice, not a place to return to.
     .filter((entry) => entry.id !== "level");
+  // What the account has comes before what it could begin (its own practice)
+  // or only looked at (a demo): both stay in the place switcher.
+  const begun = every.filter((entry) => entry.path !== OWN_PRACTICE_OFFER);
+  const real = begun.filter((entry) => !entry.demo);
+  const entries = real.length ? real : begun.length ? begun : every;
   if (me.next === "start" || !entries.length)
     return [
       {
@@ -149,15 +157,28 @@ export async function homeDestination(
   return href;
 }
 
+/** The school a place is in: itself, or a class's. Null outside a school. */
+const schoolOf = (place: PlaceEntry) =>
+  /^(?:school|class):([^:]+)/.exec(place.id)?.[1] ?? null;
+
 /** The launcher's one choice when it is a place and the only one; null
- * when `/` has a choice to offer or something that isn't a place. */
+ * when `/` has a choice to offer or something that isn't a place. A school
+ * and the classes taught in it are one place: the one last used there, else
+ * the school. */
 export function onlyLaunch(
   me: SignedInMe,
   groups: readonly PlaceGroup[],
   remembered: string | null,
 ): Launch | null {
   const all = launches(me, groups, remembered);
-  return all.length === 1 && all[0]!.place ? all[0]! : null;
+  const first = all[0];
+  if (!first?.place) return null;
+  if (all.length === 1) return first;
+  const school = schoolOf(first.place);
+  return school &&
+    all.every((launch) => launch.place && schoolOf(launch.place) === school)
+    ? first
+    : null;
 }
 
 /**
