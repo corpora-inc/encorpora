@@ -460,6 +460,14 @@ export function ClassScreen() {
           )}
           {!family && <AccessLine place={{ org: orgId, class: classId }} />}
         </section>
+        {rewards && (
+          <rewards.ClassRewardsSection
+            orgId={orgId}
+            classId={classId}
+            family={family}
+          />
+        )}
+        <ClassExperienceSection classId={classId} family={family} />
         {small && org?.can?.includes("calendar.read") && (
           <YearCalendar
             orgId={orgId}
@@ -469,14 +477,6 @@ export function ClassScreen() {
               onChange: pick,
               disabled: !canEdit,
             }}
-          />
-        )}
-        <ClassExperienceSection classId={classId} family={family} />
-        {rewards && (
-          <rewards.ClassRewardsSection
-            orgId={orgId}
-            classId={classId}
-            family={family}
           />
         )}
         {schoolSettings && (

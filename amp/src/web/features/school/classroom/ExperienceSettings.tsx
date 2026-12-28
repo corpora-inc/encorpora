@@ -176,7 +176,11 @@ function AllowColorful({
         label="Allow Colorful"
         checked={!lockedBy}
         disabled={!experience.canEdit || above}
-        detail={above ? `Set by ${lockedBy.name}` : undefined}
+        detail={
+          above
+            ? `Set by ${lockedBy.name}`
+            : "Each student picks Calm or Colorful in their own menu. Off is Calm."
+        }
         onChange={onChange}
       />
     </section>
@@ -242,7 +246,7 @@ function SettingRow<K extends ChoiceKey>({
           reset={
             !fixed && setting.own
               ? {
-                  label: `Use ${
+                  label: `Reset to ${
                     options.find(
                       (option) =>
                         option.value === (setting.inherited.value as string),
