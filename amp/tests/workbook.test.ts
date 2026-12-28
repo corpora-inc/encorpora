@@ -24,6 +24,7 @@ import {
   workbookCode,
   workbookMinutes,
   workbookProblems,
+  workbookSections,
   type WorkbookChoices,
   type WorkbookMinutes,
   type WorkbookSpec,
@@ -31,6 +32,7 @@ import {
 import {
   cardTrimRanks,
   cardWords,
+  sectionCopy,
   sentences,
   workbookHtml,
 } from "../src/workbook/render";
@@ -388,7 +390,7 @@ test("a group sheet teaches the lesson Today names, on every copy", () => {
   ] as const)
     for (const id of learners.keys()) {
       const spec = compose(id, { focusSkill, focusTemplate });
-      const taught = spec.sections.find((s) => s.kind === "lesson")!;
+      const taught = workbookSections(spec).find((s) => s.kind === "lesson")!;
       assert.equal(taught.lessonTemplateId, focusTemplate);
       assert.ok(taught.items.every((i) => i.templateId === focusTemplate));
       assert.equal(spec.focusTemplate, focusTemplate);
@@ -477,6 +479,66 @@ test("a multi-part question printed about a picture keeps that picture on its ca
   });
   // Nothing marks it as content the card may leave out.
   assert.ok(html.includes('<div class="wb-example-figure">'));
+});
+
+/** What a server from before `lessonTemplateId` prints for a stored workbook:
+ * its sections, their problems by number and the lesson card, as `workbookHtml`
+ * on main read them on December 28, 2026. Old and new servers run side by
+ * side during a release, over the same stored workbooks. */
+const olderReader = (spec: WorkbookSpec) => {
+  const lessonById = new Map(lessons.map((l) => [l.id, l]));
+  const lessonSection = spec.sections.find((s) => s.kind === "lesson");
+  const lesson = lessonSection?.lessonId
+    ? lessonById.get(lessonSection.lessonId)
+    : undefined;
+  let n = 0;
+  return spec.sections.map((section) => ({
+    kind: section.kind,
+    heading: sectionCopy[section.kind],
+    card: section.kind === "lesson" ? (lesson ?? null) : undefined,
+    problems: section.items.map((item) => ({ n: ++n, seed: item.seed })),
+  }));
+};
+
+test("a group sheet saved by this server prints whole on the one before it", () => {
+  const authored = new Set(lessons.flatMap((l) => l.templateIds));
+  for (const [focusSkill, focusTemplate] of [
+    ["decimal-algorithms", "staar-decimal-operations"],
+    ["fraction-addition", "fraction-distance-gap"],
+    ["linear-models", "inline-linear-features"],
+  ] as const)
+    for (const id of learners.keys()) {
+      // As it is stored, and read back.
+      const spec: WorkbookSpec = JSON.parse(
+        JSON.stringify(compose(id, { focusSkill, focusTemplate })),
+      );
+      const older = olderReader(spec);
+      // "Read the card, then try these." never stands over no card.
+      for (const { kind, card } of older)
+        if (kind === "lesson")
+          assert.ok(card?.templateIds.includes(focusTemplate), focusTemplate);
+      assert.equal(
+        older.some((s) => s.kind === "lesson"),
+        authored.has(focusTemplate),
+      );
+      // No kind twice: it finds a section's minutes by its kind.
+      assert.equal(new Set(older.map((s) => s.kind)).size, older.length);
+      // This server teaches the type's own lesson from the same record, and
+      // a problem has one number on both: results are entered by number.
+      const now = workbookSections(spec);
+      const taught = now.find((s) => s.kind === "lesson")!;
+      assert.equal(taught.lessonTemplateId, focusTemplate);
+      assert.ok(taught.items.every((i) => i.templateId === focusTemplate));
+      assert.deepEqual(
+        now.flatMap((s) => s.items.map((i) => i.seed)),
+        older.flatMap((s) => s.problems.map((p) => p.seed)),
+      );
+      assert.ok(
+        computeWorkbook
+          .html({ spec })
+          .includes(`${typeLesson(focusTemplate).title}</h3>`),
+      );
+    }
 });
 
 test("the challenge comes from the curated pool, which is printable", () => {

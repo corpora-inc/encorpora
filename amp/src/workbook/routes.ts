@@ -26,6 +26,7 @@ import {
   WORKBOOK_HISTORY,
   workbookCode,
   workbookMinutes,
+  workbookSections,
   type WorkbookMinutes,
 } from "./compose.js";
 import {
@@ -89,13 +90,13 @@ export function workbookSummary(
       ? { skills: heldSkills(record.spec.choices.skills) }
       : {}),
     ...(entered === undefined ? {} : { entered }),
-    sections: record.spec.sections.map((s) => ({
+    sections: workbookSections(record.spec).map((s) => ({
       kind: s.kind,
       problems: s.items.length,
-      title: s.lessonId
-        ? (lessonTitle.get(s.lessonId) ?? null)
-        : s.lessonTemplateId
-          ? (typeTitle.get(s.lessonTemplateId) ?? null)
+      title: s.lessonTemplateId
+        ? (typeTitle.get(s.lessonTemplateId) ?? null)
+        : s.lessonId
+          ? (lessonTitle.get(s.lessonId) ?? null)
           : null,
     })),
   };

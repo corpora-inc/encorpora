@@ -86,9 +86,16 @@ export interface WorkbookSection {
   items: WorkbookItem[];
   /** Lesson sections: the lesson taught before its guided items. */
   lessonId?: string;
-  /** Or one problem type's own lesson (`type-lesson.ts`), by its template:
-   * the lesson a teacher opened for the group this sheet is for. */
+  /** One problem type's own lesson (`type-lesson.ts`), by its template, taught
+   * in place of `lessonId`: the lesson a teacher opened for the group this
+   * sheet is for. Read it through `workbookSections`: a server from before it,
+   * beside this one during a release, reads the same record. Where a lesson in
+   * the publications teaches the type, `lessonId` names it and that server
+   * prints its card. Where none does, the guided problems are stored first in
+   * practice, `guided` of them, and it prints a longer practice section, not
+   * "Read the card" over no card. */
   lessonTemplateId?: string;
+  guided?: number;
 }
 export interface WorkbookSpec {
   /** A skill this workbook leans on: a teacher's group sheet. */
@@ -280,7 +287,11 @@ export function composeWorkbook(options: {
   history.forEach((spec, index) => {
     const weight = history.length - index;
     for (const section of spec.sections) {
-      if (section.lessonId && !printedLesson.has(section.lessonId))
+      if (
+        section.lessonId &&
+        !section.lessonTemplateId &&
+        !printedLesson.has(section.lessonId)
+      )
         printedLesson.set(section.lessonId, weight);
       for (const i of section.items) {
         if (!printedTemplate.has(i.templateId))
@@ -572,6 +583,9 @@ export function composeWorkbook(options: {
         if (focus === named)
           return {
             kind: "lesson",
+            ...(lessonOf.has(named.id)
+              ? { lessonId: lessonOf.get(named.id)!.id }
+              : {}),
             lessonTemplateId: named.id,
             items: Array.from({ length: budget.guided }, () =>
               item(named, "lesson"),
@@ -910,8 +924,18 @@ export function composeWorkbook(options: {
       list.pop();
   const sections: WorkbookSection[] = [];
   sections.push(warmUpSection);
-  if (lessonSection) sections.push(lessonSection);
-  sections.push({ kind: "practice", items: practiceItems });
+  if (lessonSection && !lessonSection.lessonId)
+    // No lesson an older server knows (`WorkbookSection.lessonTemplateId`).
+    sections.push({
+      kind: "practice",
+      lessonTemplateId: lessonSection.lessonTemplateId!,
+      guided: lessonSection.items.length,
+      items: [...lessonSection.items, ...practiceItems],
+    });
+  else {
+    if (lessonSection) sections.push(lessonSection);
+    sections.push({ kind: "practice", items: practiceItems });
+  }
   sections.push(reviewSection);
   sections.push(challengeSection);
   return {
@@ -927,9 +951,28 @@ export function composeWorkbook(options: {
   };
 }
 
+/** A stored workbook's sections as they print: guided problems stored in
+ * practice (`WorkbookSection.guided`) are today's idea again. The problems
+ * keep their order, so each has the same number either way. */
+export function workbookSections(spec: WorkbookSpec): WorkbookSection[] {
+  return spec.sections.flatMap((section) => {
+    const { guided, lessonTemplateId, ...rest } = section;
+    if (!guided || !lessonTemplateId) return [section];
+    const parts: WorkbookSection[] = [
+      {
+        kind: "lesson",
+        lessonTemplateId,
+        items: section.items.slice(0, guided),
+      },
+      { ...rest, items: section.items.slice(guided) },
+    ];
+    return parts.filter((s) => s.items.length);
+  });
+}
+
 /** Estimated minutes for the whole workbook. */
 export function workbookMinutes(spec: WorkbookSpec): number {
-  return spec.sections.reduce(
+  return workbookSections(spec).reduce(
     (sum, s) =>
       sum +
       s.items.reduce((m, i) => m + i.minutes, 0) +

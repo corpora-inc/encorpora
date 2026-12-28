@@ -24,6 +24,7 @@ import {
   workbookCode,
   workbookMinutes,
   workbookProblems,
+  workbookSections,
   type SectionKind,
   type WorkbookItem,
   type WorkbookSpec,
@@ -697,7 +698,7 @@ function ResultsPage({
   url?: string;
 }) {
   let n = 0;
-  const sections = spec.sections.map((section) => ({
+  const sections = workbookSections(spec).map((section) => ({
     kind: section.kind,
     entries: section.items.map((item) => ({ n: ++n, item })),
   }));
@@ -805,6 +806,7 @@ export function workbookHtml(
   options: WorkbookHtmlOptions,
 ): string {
   const problems = workbookProblems(spec);
+  const sections = workbookSections(spec);
   const code = workbookCode(spec);
   const band = workbookBand(spec.level);
   const early = band === "early";
@@ -823,7 +825,7 @@ export function workbookHtml(
     problem: GeneratedProblem;
   }[] = [];
   let n = 0;
-  for (const section of spec.sections)
+  for (const section of sections)
     for (const item of section.items)
       numbered.push({
         n: n + 1,
@@ -831,15 +833,17 @@ export function workbookHtml(
         item,
         problem: problems[n++]!,
       });
-  const lessonSection = spec.sections.find((s) => s.kind === "lesson");
-  const lesson = lessonSection?.lessonId
-    ? lessonById.get(lessonSection.lessonId)
-    : lessonSection?.lessonTemplateId
+  const lessonSection = sections.find((s) => s.kind === "lesson");
+  const lesson =
+    (lessonSection?.lessonTemplateId
       ? options.typeLesson?.(lessonSection.lessonTemplateId)
-      : undefined;
+      : undefined) ??
+    (lessonSection?.lessonId
+      ? lessonById.get(lessonSection.lessonId)
+      : undefined);
   const totalMinutes = Math.round(workbookMinutes(spec) / 5) * 5;
   const sectionMinutes = (kind: SectionKind) => {
-    const s = spec.sections.find((x) => x.kind === kind)!;
+    const s = sections.find((x) => x.kind === kind)!;
     return (
       s.items.reduce((m, i) => m + i.minutes, 0) + (kind === "lesson" ? 5 : 0)
     );
@@ -908,7 +912,7 @@ export function workbookHtml(
         </dl>
       </div>
       <ol className="wb-plan" aria-label="Today's plan">
-        {spec.sections.map((s, i) => (
+        {sections.map((s, i) => (
           <li key={s.kind} className={`wb-sec--${s.kind}`}>
             <span className="wb-plan-top">
               <span className="wb-plan-number" aria-hidden="true">
@@ -939,7 +943,7 @@ export function workbookHtml(
       {masthead}
     </div>,
   ];
-  spec.sections.forEach((section, si) => {
+  sections.forEach((section, si) => {
     const entries = numbered.filter((e) => section.items.includes(e.item));
     const group = section.kind === "lesson" ? "lesson" : undefined;
     studentBlocks.push(
@@ -1020,7 +1024,7 @@ export function workbookHtml(
     </div>,
   ];
   if (lesson) keyBlocks.push(...keyWorkedExample(lesson));
-  for (const section of spec.sections) {
+  for (const section of sections) {
     const entries = numbered.filter((e) => section.items.includes(e.item));
     entries.forEach((e, i) => {
       if (i === 0)
