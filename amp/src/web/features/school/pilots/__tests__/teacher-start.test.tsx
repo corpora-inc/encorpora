@@ -388,3 +388,164 @@ test("what the setup made is the account's own: another account starts empty", a
   expect(screen.getByLabelText("Class name")).toBeTruthy();
   expect(screen.queryByRole("link", { name: "Open your class" })).toBe(null);
 });
+
+/* A class list from a file. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 25));
+async function students(names = "") {
+  useStartDraft.getState().edit(auth.accountId, {
+    schoolName: "Birchwood Elementary",
+    className: "Grade 4 Math",
+    authorized: true,
+    names,
+  });
+  return open("/school/start/students");
+}
+/** A file whose bytes arrive when the test says so. */
+function slowFile(text: string) {
+  const file = new File([text], "list.csv", { type: "text/csv" });
+  const bytes = new TextEncoder().encode(text);
+  let arrive = () => {};
+  file.arrayBuffer = () =>
+    new Promise((resolve) => {
+      arrive = () => resolve(bytes.buffer as ArrayBuffer);
+    });
+  return { file, arrive: () => arrive() };
+}
+const box = () =>
+  screen.getByLabelText(/^Student names/) as HTMLTextAreaElement;
+const createButton = () => screen.getByRole("button", { name: /Create class/ });
+const pick = (file: File) =>
+  fireEvent.change(screen.getByLabelText("Choose a class list"), {
+    target: { files: [file] },
+  });
+async function chooseFile(text: string) {
+  const { file, arrive } = slowFile(text);
+  await act(async () => {
+    pick(file);
+    await settle();
+    arrive();
+    await settle();
+  });
+}
+
+test("while a file is read the names can't be edited and the class can't be made", async () => {
+  await students("Cy Park");
+  const { file, arrive } = slowFile("ID,Name\n1,Ana Ruiz\n");
+  await act(async () => {
+    pick(file);
+    await settle();
+  });
+  expect(box().readOnly).toBe(true);
+  expect(createButton().hasAttribute("disabled")).toBe(true);
+  await act(async () => {
+    arrive();
+    await settle();
+  });
+  expect(box().readOnly).toBe(false);
+  expect(box().value).toBe("Cy Park\nAna Ruiz");
+  expect(createButton().hasAttribute("disabled")).toBe(false);
+});
+
+test("a list waiting for the teacher to say which class is hers holds the class back", async () => {
+  await students("Cy Park");
+  await chooseFile("Name,Class\nAna Ruiz,Period 1\nBo Lind,Period 2\n");
+  const create = screen.getByRole("button", {
+    name: /Create class/,
+    hidden: true,
+  });
+  expect(create.hasAttribute("disabled")).toBe(true);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /Period 2/ }));
+    await settle();
+  });
+  expect(box().value).toBe("Cy Park\nBo Lind");
+  expect(createButton().hasAttribute("disabled")).toBe(false);
+});
+
+test("a read that ends after the teacher left the step, or signed in as someone else, is dropped", async () => {
+  const router = await students("Cy Park");
+  const left = slowFile("Name\nAna Ruiz\n");
+  await act(async () => {
+    pick(left.file);
+    await settle();
+    await router.navigate({ to: "/school/start" });
+    await settle();
+    left.arrive();
+    await settle();
+  });
+  expect(useStartDraft.getState().names).toBe("Cy Park");
+  await act(async () => {
+    await router.navigate({ to: "/school/start/students" });
+    await settle();
+  });
+  const other = slowFile("Name\nAna Ruiz\n");
+  await act(async () => {
+    pick(other.file);
+    await settle();
+    queryClient.setQueryData(sessionOptions.queryKey, {
+      ...auth,
+      accountId: "amp|someone-else",
+    });
+    other.arrive();
+    await settle();
+  });
+  expect(useStartDraft.getState().owner).toBe(auth.accountId);
+  expect(useStartDraft.getState().names).toBe("Cy Park");
+});
+
+test("a second file replaces the first one's names and keeps those typed by hand", async () => {
+  const router = await students("Cy Park");
+  await chooseFile("ID,Name\n1,Ana Ruiz\n2,Bo Lind\n");
+  expect(box().value).toBe("Cy Park\nAna Ruiz\nBo Lind");
+  // The same after a look at the step before.
+  await act(async () => {
+    await router.navigate({ to: "/school/start" });
+    await router.navigate({ to: "/school/start/students" });
+    await settle();
+  });
+  await chooseFile("ID,Name\n3,Di Ode\n");
+  expect(box().value).toBe("Cy Park\nDi Ode");
+  expect(screen.getByText(/^1 name and IDs read/)).toBeTruthy();
+  expect(useStartDraft.getState().listed).toEqual([
+    { name: "Di Ode", identifier: "3" },
+  ]);
+});
+
+test("one ID on two names: the teacher is told the rows and answers before anything is added", async () => {
+  await students("Cy Park");
+  const clash = "ID,Name\n7,Ana Ruiz\n8,Di Ode\n7,Bo Lind\n";
+  await chooseFile(clash);
+  expect(screen.getByText("Student ID 7 has two names.")).toBeTruthy();
+  expect(screen.getByText("Row 2")).toBeTruthy();
+  expect(screen.getByText("Row 4")).toBeTruthy();
+  expect(useStartDraft.getState().names).toBe("Cy Park");
+  expect(
+    screen
+      .getByRole("button", { name: /Create class/, hidden: true })
+      .hasAttribute("disabled"),
+  ).toBe(true);
+  // Put away to correct the file: nothing was added, and the step says why.
+  await act(async () => {
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await settle();
+  });
+  expect(box().value).toBe("Cy Park");
+  expect(
+    screen.getByText(/Student ID 7 has two names \(rows 2 and 4\)/),
+  ).toBeTruthy();
+  // Or both are students of hers.
+  await chooseFile(clash);
+  await act(async () => {
+    fireEvent.click(
+      screen.getByRole("button", { name: "Add 3 students without that ID" }),
+    );
+    await settle();
+  });
+  expect(box().value).toBe("Cy Park\nAna Ruiz\nDi Ode\nBo Lind");
+  expect(useStartDraft.getState().listed).toEqual([
+    { name: "Ana Ruiz" },
+    { name: "Di Ode", identifier: "8" },
+    { name: "Bo Lind" },
+  ]);
+  expect(createButton().hasAttribute("disabled")).toBe(false);
+});

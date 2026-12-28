@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { readTable } from "../../../../../schools/sources/csv";
-import { classLists, listedRows } from "../class-list";
+import { classLists, listedRows, typedBeside } from "../class-list";
 
 const lists = (text: string) => classLists(readTable(text), "list.csv");
 const read = (text: string) =>
@@ -59,4 +59,40 @@ test("IDs and emails go to the class's import, for students it is sure of", () =
     { sourcedId: expect.stringMatching(/^name:v2:/), email: "di@school.test" },
   ]);
   expect(listedRows(["Ana Ruiz"], [{ name: "Ana Ruiz" }])).toEqual([]);
+});
+
+test("one ID on two names keeps both students, gives neither the ID and says the rows", () => {
+  const [list] = lists(
+    "Class roster,\nID,Name\n7,Ana Ruiz\n8,Cy Park\n\n7,Bo Lind\n7,ana  ruiz\n",
+  );
+  expect(list).toEqual({
+    label: "list.csv",
+    names: ["Ana Ruiz", "Cy Park", "Bo Lind"],
+    listed: [
+      { name: "Ana Ruiz" },
+      { name: "Cy Park", identifier: "8" },
+      { name: "Bo Lind" },
+    ],
+    conflicts: [
+      {
+        id: "7",
+        rows: [
+          { row: 3, name: "Ana Ruiz" },
+          { row: 6, name: "Bo Lind" },
+        ],
+      },
+    ],
+  });
+});
+
+test("what was typed is what no file put there", () => {
+  const listed = [{ name: "Ana Ruiz" }, { name: "Bo Lind" }];
+  expect(typedBeside("Cy Park\nAna Ruiz\n Bo Lind \nDi Ode\n", listed)).toBe(
+    "Cy Park\nDi Ode",
+  );
+  // Typed as well as listed: hers stays.
+  expect(typedBeside("Ana Ruiz\nAna Ruiz\nBo Lind", listed)).toBe("Ana Ruiz");
+  // A listed name she corrected is hers.
+  expect(typedBeside("Ana Ruiz\nBo Lindt", listed)).toBe("Bo Lindt");
+  expect(typedBeside("Ana Ruiz\n", [])).toBe("Ana Ruiz");
 });

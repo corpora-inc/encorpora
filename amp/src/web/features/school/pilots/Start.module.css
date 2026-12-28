@@ -57,3 +57,41 @@
     min-height: 15rem;
   }
 }
+/* One ID on two names: which rows, and what to do. */
+.clash {
+  display: grid;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+}
+.clash h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-body);
+  font-weight: 650;
+}
+.clash ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+.clash li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+.clash li span:last-child {
+  flex: none;
+  color: var(--color-muted-text);
+  font-variant-numeric: var(--numeric);
+}
+.clash p {
+  margin: 0;
+  color: var(--color-muted-text);
+  line-height: 1.45;
+}
+.clash button {
+  justify-self: start;
+}

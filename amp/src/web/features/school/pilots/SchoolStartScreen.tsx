@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AGREEMENT_VERSION } from "../../../../schools/agreement";
 import { startSchoolClassSchema } from "../../../../schools/pilot-contracts";
 import { AppError } from "../../../lib/AppError";
@@ -42,7 +42,13 @@ import { Sheet } from "../../../ui/Sheet";
 import { readTable } from "../../../../schools/sources/csv";
 import { readRosterFile } from "../roster-file";
 import { useFlash } from "../classes/flash";
-import { classLists, listedRows, type ClassList } from "./class-list";
+import {
+  classLists,
+  listedRows,
+  typedBeside,
+  type ClassList,
+  type IdConflict,
+} from "./class-list";
 
 /** The course picker before a course is chosen. */
 const NO_COURSE_YET = "choose";
@@ -137,7 +143,8 @@ function TeacherStart({ step }: { step: StartStep }) {
   // The class is made: every step of its setup says so.
   if (start.made) return <MadeStep start={start} step={step} />;
   return step === "students" ? (
-    <StudentsStep start={start} />
+    // Another account's step is its own: no list waits from the one before.
+    <StudentsStep key={start.session.accountId} start={start} />
   ) : (
     <ClassStep start={start} />
   );
@@ -376,6 +383,18 @@ function readWords(names: number, listed: StartDraft["listed"]) {
   return `${names} ${said} read. Fix any name here.`;
 }
 
+/** "Student ID 7 has two names (rows 2 and 5)." The words are the school
+ * import's own (ImportScreen's `conflicting_identity`). */
+const twoNames = ({ id, rows }: IdConflict) =>
+  `Student ID ${id} has ${rows.length === 2 ? "two" : rows.length} names`;
+function putAwayWords([first, ...more]: IdConflict[]) {
+  const rows = first!.rows.map(({ row }) => row);
+  const others = more.length
+    ? ` So ${more.length === 1 ? "does 1 other ID" : `do ${more.length} other IDs`}.`
+    : "";
+  return `${twoNames(first!)} (rows ${rows.slice(0, -1).join(", ")} and ${rows.at(-1)}).${others} That list wasn’t added.`;
+}
+
 /** Step two: the students' names (optional: they can come later, from a
  * file or Clever), the signer, and the agreement's one tick. Then the class
  * is made, with its students. */
@@ -397,6 +416,11 @@ function StudentsStep({ start }: { start: Start }) {
   const covered = draft.signerName === null ? reused : null;
   const authorized = !!covered || draft.authorized;
   const names = parseNames(draft.names);
+  // Every name the last list put in the box is still there as it came.
+  const inBox = new Set(draft.names.split("\n").map((line) => line.trim()));
+  const allListed =
+    draft.listed.length > 0 &&
+    draft.listed.every(({ name }) => inBox.has(name));
   const formId = useId();
   const showFlash = useFlash((state) => state.show);
   const [busy, setBusy] = useState(false);
@@ -405,11 +429,22 @@ function StudentsStep({ start }: { start: Start }) {
     Partial<Record<"signerName" | "names", string>>
   >({});
   const [reading, setReading] = useState(false);
-  // A file with several classes, or sheets: which one is this class.
+  // The read under way. Leaving the step forgets it, so a file that is read
+  // after that changes nothing.
+  const readNow = useRef<File | null>(null);
+  useEffect(
+    () => () => {
+      readNow.current = null;
+    },
+    [],
+  );
+  // What waits for the teacher: a file's several classes, or sheets, and
+  // which one is this class; or one list whose IDs name two students.
   const [lists, setLists] = useState<ClassList[] | null>(null);
-  // What the last list put in the box: another replaces it, and adds to
-  // names typed by hand.
-  const [placed, setPlaced] = useState("");
+  const clash = lists?.length === 1 ? lists[0]! : null;
+  // Until the file is read and the teacher has answered, the names hold
+  // still and the class isn't made.
+  const held = busy || reading || !!lists;
   useLoggedError(error);
   useLoggedError(prior.error?.message ?? "");
   useLoggedError(Object.values(fieldErrors).filter(Boolean).join(" "));
@@ -419,30 +454,41 @@ function StudentsStep({ start }: { start: Start }) {
     classReady &&
     (!!institution || (authorized && !!signerName.trim())) &&
     !tooMany &&
-    !busy;
+    !held;
+  const namesProblem = (names: string) => setFieldErrors({ names });
+  /** The list's names go in the box: they take the place of the last
+   * list's, and names typed by hand stay. */
   const place = (list: ClassList) => {
-    const kept = draft.names.trim();
-    const read = list.names.join("\n");
-    const next = !kept || kept === placed ? read : `${kept}\n${read}`;
+    const typed = typedBeside(draft.names, draft.listed);
     edit({
-      names: next,
-      listed: next === read ? list.listed : [...draft.listed, ...list.listed],
+      names: [typed, ...list.names].filter(Boolean).join("\n"),
+      listed: list.listed,
     });
-    setPlaced(next);
+    setFieldErrors({});
     setLists(null);
   };
-  const namesProblem = (names: string) => setFieldErrors({ names });
   const choose = (found: ClassList[]) => {
     if (!found.length)
       namesProblem("No student names found. Choose a file with one a row.");
-    else if (found.length === 1) place(found[0]!);
+    else if (found.length === 1 && !found[0]!.conflicts.length)
+      place(found[0]!);
     else setLists(found);
   };
+  const putAway = () => {
+    if (clash) namesProblem(putAwayWords(clash.conflicts));
+    setLists(null);
+  };
   async function readFile(file: File) {
+    if (held) return;
+    readNow.current = file;
+    const wanted = () =>
+      readNow.current === file &&
+      currentSession()?.accountId === session.accountId;
     setReading(true);
     setFieldErrors({});
     try {
       const read = await readRosterFile(file);
+      if (!wanted()) return;
       if (read.kind === "problem") namesProblem(read.message);
       else if (read.kind === "oneroster")
         namesProblem(
@@ -454,6 +500,7 @@ function StudentsStep({ start }: { start: Start }) {
         );
     } catch (failure) {
       console.error("The class list could not be read", failure);
+      if (!wanted()) return;
       namesProblem("That file can’t be read. Try Excel or CSV, or paste it.");
     } finally {
       setReading(false);
@@ -620,16 +667,17 @@ function StudentsStep({ start }: { start: Start }) {
               maxLength={20_000}
               rows={6}
               hint={
-                placed && draft.names === placed
-                  ? readWords(names.length, draft.listed)
+                allListed
+                  ? readWords(draft.listed.length, draft.listed)
                   : "One per line, or paste your class list."
               }
               disabled={busy}
+              readOnly={held}
               // Cells copied from a spreadsheet: the names, not the columns
               // beside them.
               onPaste={(event) => {
                 const text = event.clipboardData.getData("text/plain");
-                if (!text.includes("\t")) return;
+                if (held || !text.includes("\t")) return;
                 const found = classLists(readTable(text), "");
                 if (!found.length) return;
                 event.preventDefault();
@@ -651,7 +699,7 @@ function StudentsStep({ start }: { start: Start }) {
                     onFile={(file) => void readFile(file)}
                     variant="quiet"
                     busy={reading}
-                    disabled={busy || reading}
+                    disabled={held}
                   >
                     Choose a file
                   </FileButton>
@@ -690,19 +738,52 @@ function StudentsStep({ start }: { start: Start }) {
       </StepFrame>
       <Sheet
         open={!!lists}
-        onOpenChange={(open) => !open && setLists(null)}
-        title={`Which one is ${draft.className.trim() || "your class"}?`}
+        onOpenChange={(open) => !open && putAway()}
+        title={
+          clash
+            ? "Two names, one student ID"
+            : `Which one is ${draft.className.trim() || "your class"}?`
+        }
       >
-        <RowList label="Classes in this file">
-          {(lists ?? []).map((list) => (
-            <RowButton
-              key={list.label}
-              title={list.label || "No class named"}
-              meta={`${list.names.length} ${list.names.length === 1 ? "student" : "students"}`}
-              onClick={() => place(list)}
-            />
-          ))}
-        </RowList>
+        {clash ? (
+          <div className={styles.clash}>
+            {clash.conflicts.map((conflict) => (
+              <section key={conflict.id}>
+                <h3>{twoNames(conflict)}.</h3>
+                <ul>
+                  {conflict.rows.map(({ row, name }) => (
+                    <li key={row}>
+                      <span>{name}</span>
+                      <span>Row {row}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <p>
+              Correct the list and choose it again, or add the students now and
+              their IDs later.
+            </p>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => place(clash)}
+            >
+              {`Add ${clash.names.length} students without ${clash.conflicts.length === 1 ? "that ID" : "those IDs"}`}
+            </Button>
+          </div>
+        ) : (
+          <RowList label="Classes in this file">
+            {(lists ?? []).map((list) => (
+              <RowButton
+                key={list.label}
+                title={list.label || "No class named"}
+                meta={`${list.names.length} ${list.names.length === 1 ? "student" : "students"}`}
+                onClick={() => choose([list])}
+              />
+            ))}
+          </RowList>
+        )}
       </Sheet>
     </>
   );

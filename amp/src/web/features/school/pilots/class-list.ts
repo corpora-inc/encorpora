@@ -16,7 +16,34 @@ import {
 /** What a list says of a student beside their name. */
 export type Listed = { name: string; identifier?: string; email?: string };
 /** One class's students, first name first, as a file or a paste lists them. */
-export type ClassList = { label: string; names: string[]; listed: Listed[] };
+export type ClassList = {
+  label: string;
+  names: string[];
+  listed: Listed[];
+  /** IDs the list gives to more than one name, and the file's rows. Those
+   * students are in the list without the ID: whose it is, no one knows. */
+  conflicts: IdConflict[];
+};
+export type IdConflict = {
+  id: string;
+  rows: { row: number; name: string }[];
+};
+
+/** The names in the box that the list didn't put there: typed by hand, or
+ * the list's own that the teacher has corrected since. */
+export function typedBeside(text: string, listed: readonly Listed[]) {
+  const left = new Map<string, number>();
+  for (const { name } of listed) left.set(name, (left.get(name) ?? 0) + 1);
+  return text
+    .split(/\r?\n/)
+    .filter((line) => {
+      const count = left.get(line.trim()) ?? 0;
+      if (count) left.set(line.trim(), count - 1);
+      return !count;
+    })
+    .join("\n")
+    .trim();
+}
 
 /** The list's IDs and addresses for the students a class was made with, as
  * the class's own import takes them. A name changed since, or one that two
@@ -59,14 +86,18 @@ const TITLE_ROWS = 8;
 function fromHeading(table: Table): Table {
   if (table.headed) return table;
   for (let skip = 1; skip <= Math.min(TITLE_ROWS, table.rows.length); skip++) {
-    const below = tableFromRows(table.rows.slice(skip));
+    const below = tableFromRows(
+      table.rows.slice(skip),
+      table.lines.slice(skip),
+    );
     if (below.headed && mappingHasName(guessMapping(below))) return below;
   }
   return table;
 }
 
 /** The students in a table, one list a class it names. Teachers and parents
- * in it are left out, and a student listed twice under one ID is one. */
+ * in it are left out. A student listed twice, by the same ID and name, is
+ * one; an ID on two different names is a conflict, and both students stay. */
 export function classLists(input: Table, label: string): ClassList[] {
   const table = fromHeading(input);
   const mapping = guessMapping(table);
@@ -92,8 +123,11 @@ export function classLists(input: Table, label: string): ClassList[] {
     );
   const second =
     !table.headed && at.name >= 0 && looksName(at.name + 1) ? at.name + 1 : -1;
-  const lists = new Map<string, { listed: Listed[]; ids: Set<string> }>();
-  for (const row of table.rows) {
+  const lists = new Map<
+    string,
+    { listed: Listed[]; ids: Map<string, IdConflict["rows"]> }
+  >();
+  for (const [index, row] of table.rows.entries()) {
     const read = (index: number) =>
       index < 0 ? "" : (row[index] ?? "").replace(/\s+/g, " ").trim();
     const role = read(at.role).toLowerCase();
@@ -105,11 +139,14 @@ export function classLists(input: Table, label: string): ClassList[] {
     const name = [parts.givenName, parts.familyName].filter(Boolean).join(" ");
     if (!name) continue;
     const key = read(at.class) || label;
-    const list = lists.get(key) ?? { listed: [], ids: new Set<string>() };
+    const list = lists.get(key) ?? { listed: [], ids: new Map() };
     lists.set(key, list);
     const id = read(at.id);
-    if (id && list.ids.has(id)) continue;
-    if (id) list.ids.add(id);
+    if (id) {
+      const same = list.ids.get(id) ?? [];
+      if (same.some((entry) => nameKey(entry.name) === nameKey(name))) continue;
+      list.ids.set(id, [...same, { row: table.lines[index]!, name }]);
+    }
     const email = read(at.email).toLowerCase();
     list.listed.push({
       name,
@@ -117,9 +154,20 @@ export function classLists(input: Table, label: string): ClassList[] {
       ...(looksLikeEmail(email) ? { email } : {}),
     });
   }
-  return [...lists].map(([key, { listed }]) => ({
-    label: key,
-    names: listed.map(({ name }) => name),
-    listed,
-  }));
+  return [...lists].map(([key, { listed, ids }]) => {
+    const conflicts = [...ids].flatMap(([id, rows]) =>
+      rows.length > 1 ? [{ id, rows }] : [],
+    );
+    const unsure = new Set(conflicts.map(({ id }) => id));
+    return {
+      label: key,
+      names: listed.map(({ name }) => name),
+      listed: listed.map(({ identifier, ...student }) =>
+        identifier && !unsure.has(identifier)
+          ? { ...student, identifier }
+          : student,
+      ),
+      conflicts,
+    };
+  });
 }
