@@ -715,7 +715,8 @@ async function liveRun(
   for (const name of ["Got it", "Reset"]) {
     const button = page
       .locator("[data-live-strip] button")
-      .filter({ hasText: name })
+      // A wide strip says "New pictures", a phone's "Reset".
+      .filter({ hasText: name === "Reset" ? /Reset|New pictures/ : name })
       .first();
     if (await button.isVisible().catch(() => false)) {
       const label = (await button.getAttribute("aria-label")) ?? "";
@@ -726,7 +727,10 @@ async function liveRun(
       // the Reset (the simulator asks every 5 s). Wait for the cockpit to
       // show them signed in, so the rows read at Stop are not overtaken by
       // a sign-in that lands between Stop and Stop session.
-      const who = name === "Reset" ? /^(?:Reset|New pictures): (.+?), /.exec(label)?.[1] : "";
+      const who =
+        name === "Reset"
+          ? /^(?:Reset|New pictures): (.+?), /.exec(label)?.[1]
+          : "";
       if (who)
         await page
           .waitForFunction(
