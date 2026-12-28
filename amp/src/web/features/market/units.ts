@@ -29,9 +29,11 @@ export function shownWords(seconds: number, display: Display): string {
   return `${n.toLocaleString("en-US")} ${n === 1 ? unit : `${unit}s`}`;
 }
 
-/** The bank as the market's screens head it: what it is in the learner's
+/** The bank as the market's hub heads it: what it is in the learner's
  * unit, and the time of games it holds, the number their parent or teacher
- * reads. "600 points · 10 minutes of games"; in minutes, once. */
+ * reads. The studio and the arcade head theirs with the unit alone
+ * (`shownWords`): the bar holds the time, and a line as long as this one
+ * moves the way back to the hub as its figures change. "600 points · 10 minutes of games"; in minutes, once. */
 export function bankWords(seconds: number, display: Display): string {
   const minutes = Math.floor(Math.max(0, seconds) / SECONDS_PER_MINUTE);
   const some = minutes === 0 && seconds >= 1;

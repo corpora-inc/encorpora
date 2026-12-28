@@ -37,7 +37,7 @@ import {
   ToMarket,
   useMarketSession,
 } from "../market/session";
-import { bankWords, shownWords } from "../market/units";
+import { shownWords } from "../market/units";
 import { AvatarFigure, type Cheer } from "./AvatarFigure";
 import { Colours, Shelf, tilesFor } from "./StudioParts";
 import { broughtLook } from "../public-arcade/kept";
@@ -209,7 +209,7 @@ export function StudioScreen() {
     <Page width="wide" className={styles.studio}>
       <PageHeader
         title="Studio"
-        subtitle={bankWords(view.left?.bank ?? on.balance, on.display)}
+        subtitle={shownWords(view.left?.bank ?? on.balance, on.display)}
         actions={<ToMarket view={view} />}
       />
       <MarketBar view={view} />
