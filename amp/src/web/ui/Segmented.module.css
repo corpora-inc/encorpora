@@ -166,6 +166,18 @@
   font-weight: 600;
 }
 
+/* The narrowest phones: a cell is as wide as its own name needs, so a long
+   one never leaves its outline and a short one gives the room. */
+@media (max-width: 359.98px) {
+  .compact.dense:not(.crowded) {
+    grid-template-columns: repeat(var(--segments), minmax(min-content, 1fr));
+    gap: 0;
+  }
+  .compact.dense:not(.crowded) .segment {
+    padding-inline: var(--space-1);
+  }
+}
+
 /* A form field's control: inside a field wrapper marked
    `data-field-control` (features/research/FormParts.tsx `Group`), a compact
    group of plain names is exactly the field height, one hairline and one

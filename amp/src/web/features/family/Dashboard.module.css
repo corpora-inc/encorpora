@@ -229,6 +229,15 @@
   margin: 0;
   text-decoration: none;
 }
+/* The narrowest phones: the words alone, so the three stay on one line. */
+@media (max-width: 359.98px) {
+  .links .more svg {
+    display: none;
+  }
+  .links {
+    gap: 0;
+  }
+}
 /* For all the children at once: quiet links that wrap whole. */
 .all {
   display: flex;
