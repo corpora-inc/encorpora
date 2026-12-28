@@ -147,8 +147,13 @@ function otherPicks(
   rows: readonly (readonly string[])[],
   banks: readonly { options: readonly { id: string }[] }[],
 ): string[][][] {
-  const row = rows.findLastIndex((cells) => cells.some(Boolean));
-  const cell = rows[row]?.findLastIndex(Boolean) ?? -1;
+  const last = <T>(items: readonly T[], test: (item: T) => unknown) => {
+    for (let at = items.length - 1; at >= 0; at--)
+      if (test(items[at]!)) return at;
+    return -1;
+  };
+  const row = last(rows, (cells) => cells.some(Boolean));
+  const cell = row < 0 ? -1 : last(rows[row]!, Boolean);
   return banks
     .flatMap(({ options }) => options)
     .filter(({ id }) => id !== rows[row]?.[cell])

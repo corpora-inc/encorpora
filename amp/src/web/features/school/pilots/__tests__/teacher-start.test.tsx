@@ -482,10 +482,8 @@ test("a read that ends after the teacher left the step, or signed in as someone 
   await act(async () => {
     pick(other.file);
     await settle();
-    queryClient.setQueryData(sessionOptions.queryKey, {
-      ...auth,
-      accountId: "amp|someone-else",
-    });
+    const someoneElse = { ...auth, accountId: "amp|someone-else" };
+    queryClient.setQueryData(sessionOptions.queryKey, someoneElse);
     other.arrive();
     await settle();
   });

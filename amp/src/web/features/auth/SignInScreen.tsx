@@ -882,7 +882,9 @@ export function SignInScreen() {
       const result = await (await passkeyAccountClient()).signIn.passkey();
       // The prompt was closed, or this device has no passkey for AMP: the
       // browser does not say which.
-      if (/^(AUTH_CANCELLED|ERROR_)/.test(result.error?.code ?? ""))
+      const code =
+        result.error && "code" in result.error ? result.error.code : "";
+      if (/^(AUTH_CANCELLED|ERROR_)/.test(code ?? ""))
         throw new Error(
           "No passkey was used. Try again, or sign in another way.",
         );

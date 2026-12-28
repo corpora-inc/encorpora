@@ -139,7 +139,10 @@ export function classLists(input: Table, label: string): ClassList[] {
     const name = [parts.givenName, parts.familyName].filter(Boolean).join(" ");
     if (!name) continue;
     const key = read(at.class) || label;
-    const list = lists.get(key) ?? { listed: [], ids: new Map() };
+    const list: {
+      listed: Listed[];
+      ids: Map<string, IdConflict["rows"]>;
+    } = lists.get(key) ?? { listed: [], ids: new Map() };
     lists.set(key, list);
     const id = read(at.id);
     if (id) {
