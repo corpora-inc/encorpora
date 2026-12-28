@@ -12,84 +12,43 @@ const mix: FocusEntry[] = [
 ];
 const reasons = () =>
   [...document.querySelectorAll("[data-focus-line] [data-focus]")].map(
-    (reason) => `${reason.getAttribute("data-focus")}: ${reason.textContent}`,
+    (reason) => reason.textContent,
   );
+const line = (entries: FocusEntry[], onOpen = () => undefined as void) => (
+  <FocusLine
+    answered={20}
+    openLabel="Pip’s last 20 problems"
+    mix={entries}
+    onOpen={onOpen}
+  />
+);
 
-test("one line: what is counted, the four reasons each with its count, no skill names", () => {
+test("what a learner is catching up on and what is new, by name, one control to every skill", () => {
   const open = vi.fn();
   render(
-    <FocusLine
-      answered={20}
-      label="Last 20 problems"
-      openLabel="Pip’s last 20 problems"
-      mix={mix}
-      onOpen={open}
-    />,
+    line([...mix, { key: "new-ground", count: 1, skills: [skill("n")] }], open),
   );
-  // All four reasons, in one order, whatever their counts: a 0 is a 0.
-  expect(reasons()).toEqual([
-    "catching-up: Catching up 7",
-    "reviewing: Reviewing 11",
-    "checking-earlier: Checking earlier 2",
-    "new-ground: New ground 0",
-  ]);
-  expect(
-    document
-      .querySelector('[data-focus="new-ground"]')!
-      .hasAttribute("data-zero"),
-  ).toBe(true);
-  const line = screen.getByRole("button");
-  expect(line.textContent).toContain("Last 20 problems");
-  expect(line.textContent).not.toContain("Skill");
-  // One control, named in full for a screen reader, opening the skills.
-  expect(line.getAttribute("aria-label")).toBe(
-    "Pip’s last 20 problems: Catching up 7, Reviewing 11, Checking earlier 2, New ground 0. See the skills",
+  // Catching up and new ground speak first; reviewing waits for the sheet.
+  expect(reasons()).toEqual(["Catching up Skill a", "New Skill n"]);
+  const control = screen.getByRole("button");
+  expect(control.getAttribute("aria-label")).toBe(
+    "Catching up Skill a, New Skill n. Pip’s last 20 problems",
   );
-  fireEvent.click(line);
+  fireEvent.click(control);
   expect(open).toHaveBeenCalledTimes(1);
 });
 
-test("the line is the same shape for every mix; chosen practice joins what is counted", () => {
-  const shape = () =>
-    [...document.querySelectorAll("[data-focus-line] [data-focus]")].map(
-      (reason) => reason.getAttribute("data-focus"),
-    );
-  const four = ["catching-up", "reviewing", "checking-earlier", "new-ground"];
-  const { rerender } = render(
-    <FocusLine
-      answered={1}
-      label="Last problem"
-      openLabel="Pip’s last problem"
-      mix={[{ key: "new-ground", count: 1, skills: [skill("a")] }]}
-      onOpen={() => undefined}
-    />,
-  );
-  expect(shape()).toEqual(four);
-  expect(reasons().at(-1)).toBe("new-ground: New ground 1");
-  rerender(
-    <FocusLine
-      answered={20}
-      label="Last 20 problems"
-      openLabel="Pip’s last 20 problems"
-      mix={[...mix, { key: "chosen", count: 3, skills: [skill("h")] }]}
-      onOpen={() => undefined}
-    />,
-  );
-  // Someone's choice is not one of AMP's reasons: it is said with the label.
-  expect(shape()).toEqual(["chosen", ...four]);
-  expect(screen.getByRole("button").textContent).toContain(
-    "Last 20 problems · 3 chosen",
-  );
-  expect(screen.getByRole("button").getAttribute("aria-label")).toContain(
-    "last 20 problems, 3 chosen: Catching up 7, Reviewing 11, Checking earlier 2, New ground 0",
-  );
+test("never more than two, and never a count of nothing", () => {
+  const { rerender } = render(line(mix));
+  expect(reasons()).toEqual(["Catching up Skill a", "Reviewing Skill e"]);
+  rerender(line([{ key: "chosen", count: 3, skills: [skill("h")] }]));
+  expect(reasons()).toEqual(["Chosen Skill h"]);
 });
 
 test("nothing before an answer", () => {
   const { container } = render(
     <FocusLine
       answered={0}
-      label="Last problems"
       openLabel="Pip’s last problems"
       mix={[]}
       onOpen={() => undefined}
