@@ -193,4 +193,5 @@ test("the instructions never infer help from a low count without help", () => {
   );
   assert.match(insightsSystem, /only from the "right with help" count/);
   assert.match(insightsSystem, /marked by hand/);
+  assert.match(insightsSystem, /work on paper adds none/);
 });
