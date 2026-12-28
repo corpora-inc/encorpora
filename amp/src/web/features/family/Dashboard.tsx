@@ -160,7 +160,10 @@ export function ChildDashboard({
         AMP finds {child.name}’s level in a few minutes of practice.
       </p>
     );
-  const numbers = board.gradeLevelShown;
+  // A grown-up reads grades, whatever the child's own switch shows the child.
+  // Not from the first few answers: practice starts easier on purpose, and a
+  // grade there reads as a verdict (docs/parent-signup.md).
+  const numbers = !first;
   const action = (row: AreaRow) => {
     const checked = row.checked;
     if (!checked?.skills) return null;
@@ -397,10 +400,7 @@ export function NotAskedSheet({
   const name = notAskedSheet(learner ?? "", area ?? "");
   const canPractice =
     !!child?.capabilities.practiceHere && !!child.access.canPractice;
-  const grades =
-    checked && board?.gradeLevelShown
-      ? gradeSpan(checked.from, checked.to)
-      : null;
+  const grades = checked ? gradeSpan(checked.from, checked.to) : "";
   return (
     <Sheet
       open={shown}
@@ -408,7 +408,7 @@ export function NotAskedSheet({
       title={row ? `${row.title}: not asked yet` : "Not asked yet"}
       description={
         child && checked
-          ? `${child.name}’s skills ${grades ? `in ${grades}` : "two grades below"} with no problem so far, nearest first.`
+          ? `${child.name}’s skills in ${grades} with no problem so far, nearest first.`
           : undefined
       }
     >
