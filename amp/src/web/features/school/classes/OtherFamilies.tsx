@@ -319,7 +319,8 @@ export function OtherFamilyAddSheet({
           <p className={styles.sheetText}>
             {student?.name
               ? `${student.name}’s parent gets a link to approve and add ${student.name}’s name. ${student.name} keeps practicing meanwhile.`
-              : "Their parent gets a link to approve. The child can sign in and practice once they do."}
+              : "Their parent gets a link to approve. The child can sign in and practice once they do."}{" "}
+            For a child under 13, approving includes buying their license.
           </p>
           <TextField
             label="Their parent’s email"
