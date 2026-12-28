@@ -40,7 +40,8 @@ export function pauseWords(
   kind: "problems" | "workbooks",
   viewer: PauseViewer,
   name: string,
-  /** A parent's device handed to this child: the parent's words. */
+  /** A parent's device in this child's hands: the child reads it, and the
+   * button is their grown-up's. */
   handed = false,
 ) {
   if (kind === "workbooks")
@@ -48,10 +49,12 @@ export function pauseWords(
       fact: "The five free workbooks are used.",
       detail: "Past workbooks and their results stay here.",
     };
-  if (viewer === "student" && !handed)
+  if (viewer === "student")
     return {
       fact: "You’ve finished the free problems.",
-      detail: "Your grown-up can continue AMP.",
+      detail: handed
+        ? "Hand this back to your grown-up to keep going."
+        : "Your grown-up can continue AMP.",
     };
   if (viewer === "adult") return { fact: "You’ve used the 100 free problems." };
   if (viewer === "profile")
