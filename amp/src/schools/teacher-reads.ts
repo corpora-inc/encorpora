@@ -3,8 +3,6 @@ import { adultNameSql } from "../account/profile.js";
 import type { Pool } from "pg";
 import { levelAndRange } from "../learning/level-check.js";
 import { EARNED_AFTER } from "../learning/earned.js";
-import { hasProblemLesson } from "../content/problem-lessons.js";
-import { templates } from "../math/engine.js";
 import {
   classRoster,
   levels,
@@ -70,6 +68,7 @@ import {
 } from "./grade-curve.js";
 import { helpWeeks } from "./help-events.js";
 import { practiceCounts } from "./practice-rules.js";
+import { lessonFor } from "./today-lesson.js";
 import {
   todayTodos,
   weekStart,
@@ -124,24 +123,6 @@ const teacherOf = async (pool: Pool, personId: string | null) =>
 const tenth = (value: number) => Math.round(value * 10) / 10;
 const partOfDay = (hour: number): TodayResponse["partOfDay"] =>
   hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
-
-/** The lesson for what a group keeps missing: their most-missed problem type
- * that has one, else any lesson for the skill. */
-function lessonFor(skillId: string, missed: readonly string[]): string | null {
-  const counts = new Map<string, number>();
-  for (const id of missed) counts.set(id, (counts.get(id) ?? 0) + 1);
-  const ranked = [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([id]) => id);
-  return (
-    ranked.find(hasProblemLesson) ??
-    templates.find(
-      (template) =>
-        template.skillId === skillId && hasProblemLesson(template.id),
-    )?.id ??
-    null
-  );
-}
 
 /** Today for one class: to-dos, the week's facts, from rollups and skill
  * evidence for the roster. No learner locks, no replay. */

@@ -185,6 +185,13 @@ function StudentLinks({ todo }: { todo: TodayTodo }) {
   );
 }
 
+/** What a group misses most is the lesson the item opens, by its name. */
+function lessonLine({ action }: TodayTodo) {
+  if (action.kind !== "lesson" || !action.lesson) return "";
+  const { title, missed } = action.lesson;
+  return `${missed ? "Missed most" : "Lesson"}: ${title}`;
+}
+
 /** A first-run step is done by doing it, so there's nothing to check off. */
 const isFirstStep = (todo: TodayTodo) =>
   todo.id === "add-students" || todo.id === "start-class";
@@ -214,8 +221,11 @@ export function todoEntries({
   return todos.map((todo, index) => ({
     id: todo.id,
     title: todo.title,
-    // Why it is here, in one line: the reason, else the rule behind it.
-    detail: people ? todo.detail || (todo.rule ?? "") : todo.detail,
+    // Why it is here, in one line: which lesson its button opens, else the
+    // reason, else the rule behind it.
+    detail: people
+      ? lessonLine(todo) || todo.detail || (todo.rule ?? "")
+      : todo.detail,
     rule: people ? undefined : todo.rule,
     mark: isFirstStep(todo) ? "plain" : "check",
     links: people ? (

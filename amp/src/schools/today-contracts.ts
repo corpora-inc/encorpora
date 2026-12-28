@@ -59,6 +59,9 @@ const todoAction = z.discriminatedUnion("kind", [
     templateId: z.string(),
     skillId: z.string(),
     label: z.string(),
+    /** Which lesson it opens, and whether it is what they miss most (else
+     * it is a lesson on the same skill). */
+    lesson: z.object({ title: z.string(), missed: z.boolean() }).optional(),
   }),
   z.object({
     kind: z.literal("skill"),

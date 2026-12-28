@@ -22,6 +22,7 @@ import {
   practiceCounts,
 } from "../src/schools/practice-rules";
 import { summarize } from "../src/schools/practice-stats";
+import { lessonFor, pickLesson } from "../src/schools/today-lesson";
 
 /** A Friday. */
 const TODAY = "2026-11-06";
@@ -84,7 +85,11 @@ const input = (patch: Partial<TodayInput> = {}): TodayInput => ({
   course: { from: 4.5, to: 5.5, label: "Grade 5" },
   weeklyTargetMinutes: 60,
   skillTitle: (id) => (id === "fraction-addition" ? "Fraction addition" : id),
-  lessonFor: () => "fraction-add",
+  lessonFor: () => ({
+    templateId: "fraction-add",
+    title: "Add fractions",
+    missed: true,
+  }),
   ...patch,
 });
 const kinds = (todos: ReturnType<typeof todayTodos>) =>
@@ -263,6 +268,7 @@ test("a shared gap names the skill and the students, and opens the lesson", () =
     templateId: "fraction-add",
     skillId: "fraction-addition",
     label: "Open the lesson",
+    lesson: { title: "Add fractions", missed: true },
   });
   assert.deepEqual(
     first!.students.map((entry) => entry.id),
@@ -696,4 +702,43 @@ test("today's practiced count never passes the week's, whatever the work", () =>
         `${counts.today} of ${students.length} students practiced today`,
       );
   }
+});
+
+test("a group's lesson is the problem type most students miss, not the one missed most often", () => {
+  const types = [
+    { id: "career-pay", title: "Career pay", gradeBand: "6–8" },
+    { id: "rename", title: "Rename a fraction", gradeBand: "6–8" },
+    { id: "stories", title: "Money stories", gradeBand: "3–5" },
+  ];
+  const missed = (...pairs: [string, string][]) =>
+    pairs.map(([studentId, templateId]) => ({ studentId, templateId }));
+  // One student's three tries at a story never choose for the other two.
+  const group = missed(
+    ["sam", "career-pay"],
+    ["sam", "career-pay"],
+    ["sam", "career-pay"],
+    ["hana", "rename"],
+    ["marcus", "rename"],
+  );
+  assert.deepEqual(pickLesson(types, group, 5), {
+    templateId: "rename",
+    title: "Rename a fraction",
+    missed: true,
+  });
+  // As many students each: the one nearest their grade.
+  const tied = missed(["sam", "career-pay"], ["hana", "stories"]);
+  assert.equal(pickLesson(types, tied, 5)?.templateId, "stories");
+  assert.equal(pickLesson(types, tied, 7)?.templateId, "career-pay");
+  // No type known: a lesson on the skill at their grade, and it says so.
+  assert.deepEqual(pickLesson(types, [], 5), {
+    templateId: "stories",
+    title: "Money stories",
+    missed: false,
+  });
+  assert.equal(pickLesson([], group, 5), null);
+  // The real decimals skill, for grade 5: never the career-pay story.
+  assert.notEqual(
+    lessonFor("decimal-algorithms", [], 5)?.templateId,
+    "lifetime-income-salary",
+  );
 });

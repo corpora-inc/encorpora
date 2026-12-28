@@ -7,6 +7,7 @@ import {
 } from "./grade-policy.js";
 import { minutesWords, PRACTICED, practiced } from "./practice-rules.js";
 import type { TodayTodo } from "./teacher-contracts.js";
+import type { MissedType, TodayLesson } from "./today-lesson.js";
 
 /** One answer as `amp_skill_evidence` keeps its last five. */
 export type RecentOutcome = {
@@ -57,8 +58,13 @@ export type TodayInput = {
   weeklyTargetMinutes: number | null;
   /** What a teacher calls a skill. */
   skillTitle: (skillId: string) => string;
-  /** The lesson to open: the problem type they keep missing, if it has one. */
-  lessonFor: (skillId: string, templateIds: readonly string[]) => string | null;
+  /** The lesson to open: the problem type most of them miss, if it has one
+   * (`today-lesson.ts`). `grade`: where they work, null when not known. */
+  lessonFor: (
+    skillId: string,
+    misses: readonly MissedType[],
+    grade: number | null,
+  ) => TodayLesson | null;
 };
 
 const DAY = 86_400_000;
@@ -92,13 +98,14 @@ const PROPER = /^(?:Pythagorean|Cartesian|Venn|Euclid)/;
 const people = (students: readonly TodayStudent[]) =>
   students.map(({ id, name }) => ({ id, name }));
 
-/** Students who keep missing a skill on their own, right now. A miss counts
- * only unassisted and at full weight; a right answer since clears it. */
-function stuckOn(
+/** The misses that say a student is stuck on a skill right now. A miss
+ * counts only unassisted and at full weight; a right answer since clears
+ * them all. */
+function stuckMisses(
   recent: readonly RecentOutcome[],
   today: string,
   policy: GradePolicy,
-): number {
+): readonly RecentOutcome[] {
   const horizon = dayOf(today) - policy.today.recentDays * DAY;
   const fresh = recent.filter(
     (outcome) => Date.parse(outcome.createdAt) >= horizon,
@@ -106,14 +113,44 @@ function stuckOn(
   const last = fresh.at(-1);
   const independentRight = (outcome: RecentOutcome) =>
     outcome.correct && !outcome.assisted && (outcome.evidenceWeight ?? 1) >= 1;
-  if (!last || independentRight(last)) return 0;
+  if (!last || independentRight(last)) return [];
   return fresh.filter(
     (outcome) =>
       !outcome.correct &&
       !outcome.assisted &&
       (outcome.evidenceWeight ?? 1) >= 1,
-  ).length;
+  );
 }
+const stuckOn = (...of: Parameters<typeof stuckMisses>) =>
+  stuckMisses(...of).length;
+/** Those misses' problem types, for the lesson that answers them. */
+const missedTypes = (
+  studentId: string,
+  misses: readonly RecentOutcome[],
+): MissedType[] =>
+  misses.flatMap(({ templateId }) =>
+    templateId ? [{ studentId, templateId }] : [],
+  );
+/** The grade a lesson for these students should suit: the course's, else
+ * the middle of their own. */
+function gradeOf(students: readonly TodayStudent[], input: TodayInput) {
+  if (input.course) return (input.course.from + input.course.to) / 2;
+  const grades = students
+    .flatMap(({ gradeLevel }) => (gradeLevel === null ? [] : [gradeLevel]))
+    .sort((a, b) => a - b);
+  return grades[Math.floor((grades.length - 1) / 2)] ?? null;
+}
+/** The action that opens a lesson, saying which one it opens. */
+const openLesson = (
+  { templateId, title, missed }: TodayLesson,
+  skillId: string,
+): TodayTodo["action"] => ({
+  kind: "lesson",
+  templateId,
+  skillId,
+  label: "Open the lesson",
+  lesson: { title, missed },
+});
 
 /** Who keeps missing what, by Today's own rules: a skill enough students
  * share, or one a student is stuck on alone. The most shared first. */
@@ -122,11 +159,15 @@ export function keepMissing(
   today: string,
   policy: GradePolicy = DEFAULT_GRADE_POLICY,
 ): ReadonlyMap<string, readonly string[]> {
-  const { sharedGapMisses, sharedGapStudents, stuckMisses } = policy.today;
+  const {
+    sharedGapMisses,
+    sharedGapStudents,
+    stuckMisses: aloneMisses,
+  } = policy.today;
   const bySkill = new Map<string, { studentId: string; misses: number }[]>();
   for (const { studentId, skillId, recent } of rows) {
     const misses = stuckOn(recent, today, policy);
-    if (misses >= Math.min(sharedGapMisses, stuckMisses))
+    if (misses >= Math.min(sharedGapMisses, aloneMisses))
       bySkill.set(skillId, [
         ...(bySkill.get(skillId) ?? []),
         { studentId, misses },
@@ -140,7 +181,7 @@ export function keepMissing(
           skillId,
           (group.length >= sharedGapStudents
             ? group
-            : all.filter((s) => s.misses >= stuckMisses)
+            : all.filter((s) => s.misses >= aloneMisses)
           ).map((s) => s.studentId),
         ];
       })
@@ -294,24 +335,22 @@ export function todayTodos(
     string,
     {
       students: Set<string>;
-      templates: string[];
+      types: MissedType[];
       misses: ReturnType<typeof latestMiss>;
     }
   >();
   for (const row of input.skills) {
     if (!byId.has(row.studentId)) continue;
-    if (stuckOn(row.recent, input.today, policy) < rules.sharedGapMisses)
-      continue;
+    const counted = stuckMisses(row.recent, input.today, policy);
+    if (counted.length < rules.sharedGapMisses) continue;
     const entry = missing.get(row.skillId) ?? {
       students: new Set<string>(),
-      templates: [],
+      types: [],
       misses: [],
     };
     entry.students.add(row.studentId);
     entry.misses.push(...latestMiss(row.studentId, row.skillId, row.recent));
-    for (const outcome of row.recent)
-      if (!outcome.correct && outcome.templateId)
-        entry.templates.push(outcome.templateId);
+    entry.types.push(...missedTypes(row.studentId, counted));
     missing.set(row.skillId, entry);
   }
   const gaps = [...missing.entries()]
@@ -325,7 +364,11 @@ export function todayTodos(
       const group = [...entry.students].map((id) => byId.get(id)!);
       for (const student of group) covered.add(`${student.id}:${skillId}`);
       const skill = inSentence(input.skillTitle(skillId));
-      const lesson = input.lessonFor(skillId, entry.templates);
+      const lesson = input.lessonFor(
+        skillId,
+        entry.types,
+        gradeOf(group, input),
+      );
       return {
         id: `gap:${skillId}`,
         kind: "shared-gap",
@@ -335,12 +378,7 @@ export function todayTodos(
         rule: `Each has ${rules.sharedGapMisses} or more misses without help in the last ${rules.recentDays} days, and no right answer since.`,
         students: people(group),
         action: lesson
-          ? {
-              kind: "lesson",
-              templateId: lesson,
-              skillId,
-              label: "Open the lesson",
-            }
+          ? openLesson(lesson, skillId)
           : { kind: "skill", skillId, label: "Open this skill" },
         groupSheet: { skillId, label: "Print a group sheet" },
         ...(entry.misses.length ? { misses: entry.misses } : {}),
@@ -374,9 +412,11 @@ export function todayTodos(
       if (input.family) {
         const lesson = input.lessonFor(
           row.skillId,
-          row.recent.flatMap((outcome) =>
-            !outcome.correct && outcome.templateId ? [outcome.templateId] : [],
+          missedTypes(
+            row.studentId,
+            stuckMisses(row.recent, input.today, policy),
           ),
+          gradeOf([student], input),
         );
         return {
           id: `stuck:${row.studentId}:${row.skillId}`,
@@ -385,12 +425,7 @@ export function todayTodos(
           detail,
           students: people([student]),
           action: lesson
-            ? {
-                kind: "lesson",
-                templateId: lesson,
-                skillId: row.skillId,
-                label: "Open the lesson",
-              }
+            ? openLesson(lesson, row.skillId)
             : {
                 kind: "student",
                 personId: student.id,
