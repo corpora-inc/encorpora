@@ -641,6 +641,47 @@ test(
         },
       );
 
+      await t.test(
+        "a school whose own agreement ended is sent to its own page, which can fix it",
+        async () => {
+          const lines = async () =>
+            (await get(`/orgs/${district.id}/overview`, DISTRICT))
+              .json()
+              .attention.filter((item: { id: string }) =>
+                item.id.startsWith("agreement"),
+              )
+              .map((item: { action: { org: string } }) => item.action.org);
+          const accept = (org: string) =>
+            post(`/orgs/${org}/setup/agreement`, DISTRICT, {
+              version: AGREEMENT_VERSION,
+              signerName: "Dana Ruiz",
+            });
+          assert.deepEqual(await lines(), []);
+          await db.query(
+            "UPDATE amp_data_agreements SET ended_at=now() WHERE org_id=$1",
+            [district.id],
+          );
+          assert.deepEqual(await lines(), [district.id]);
+          await db.query(
+            `INSERT INTO amp_data_agreements(id,org_id,version,signer_name,accepted_at,ended_at)
+             VALUES(gen_random_uuid(),$1,$2,'Ruth Adeyemi',now(),now())`,
+            [birch.id, AGREEMENT_VERSION],
+          );
+          assert.deepEqual(await lines(), [district.id, birch.id]);
+          // The district's covers the school that has none, and only that one.
+          assert.equal((await accept(district.id)).statusCode, 200);
+          assert.deepEqual(await lines(), [birch.id]);
+          assert.equal((await accept(birch.id)).statusCode, 200);
+          assert.deepEqual(await lines(), []);
+          // The tests below begin as this one did.
+          await db.query(
+            "DELETE FROM amp_data_agreements WHERE org_id=$1 OR signer_name='Dana Ruiz'",
+            [birch.id],
+          );
+          await db.query("UPDATE amp_data_agreements SET ended_at=NULL");
+        },
+      );
+
       const rollover = {
         startsOn: iso(61),
         endsOn: iso(61 + 300),
@@ -697,6 +738,13 @@ test(
             `INSERT INTO amp_reward_game_choices(class_id,game_id,allowed) VALUES($1,'chess',false)`,
             [grade5.id],
           );
+          // One game each that a student who goes on, and one who
+          // graduates, is left out of.
+          await db.query(
+            `INSERT INTO amp_reward_game_choices(class_id,person_id,game_id,allowed)
+             VALUES($1,$2,'canyon-run',false),($1,$3,'canyon-run',false)`,
+            [grade5.id, caleb.personId, senior.personId],
+          );
           const applied = await post(
             `/orgs/${alder.id}/year/apply`,
             HEAD,
@@ -721,7 +769,8 @@ test(
             (
               await db.query(
                 `SELECT s.enabled,s.practice_answers,g.game_id,g.allowed FROM amp_reward_class_settings s
-                 JOIN amp_reward_game_choices g ON g.class_id=s.class_id WHERE s.class_id=$1`,
+                 JOIN amp_reward_game_choices g ON g.class_id=s.class_id AND g.person_id IS NULL
+                 WHERE s.class_id=$1`,
                 [copy.id],
               )
             ).rows,
@@ -730,6 +779,22 @@ test(
                 enabled: false,
                 practice_answers: 35,
                 game_id: "chess",
+                allowed: false,
+              },
+            ],
+          );
+          assert.deepEqual(
+            (
+              await db.query(
+                `SELECT person_id,game_id,allowed FROM amp_reward_game_choices
+                 WHERE class_id=$1 AND person_id IS NOT NULL`,
+                [copy.id],
+              )
+            ).rows,
+            [
+              {
+                person_id: caleb.personId,
+                game_id: "canyon-run",
                 allowed: false,
               },
             ],

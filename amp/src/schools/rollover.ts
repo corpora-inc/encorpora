@@ -331,6 +331,16 @@ export async function runRollover(
             [fromIds, toIds, boundary, graduateIds],
           )
         : { rowCount: 0 };
+      // The games a student is left out of go with them, once they are in the
+      // new class: not for one who graduates or isn't carried over.
+      await client.query(
+        `INSERT INTO amp_reward_game_choices(class_id,person_id,game_id,allowed,updated_by)
+         SELECT m.to_id,g.person_id,g.game_id,g.allowed,g.updated_by
+         FROM unnest($1::uuid[],$2::uuid[]) AS m(from_id,to_id)
+         JOIN amp_reward_game_choices g ON g.class_id=m.from_id
+         JOIN amp_enrollments e ON e.class_id=m.to_id AND e.person_id=g.person_id AND e.role='student'`,
+        [fromIds, toIds],
+      );
       await client.query(
         `UPDATE amp_enrollments SET end_on=GREATEST(begin_on,$2::date)
          WHERE class_id=ANY($1::uuid[]) AND role='student' AND end_on IS NULL`,
