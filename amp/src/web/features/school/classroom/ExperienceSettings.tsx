@@ -444,8 +444,8 @@ export function ExperienceSettings({
             ? // A teacher's own school has no admin to point to: each class
               // chooses for itself.
               solo
-              ? "Each class chooses its own from its Student experience tab."
-              : "A school admin changes these. Each class can choose its own from its Student experience tab, unless it’s locked here."
+              ? "Each class chooses its own in its Settings."
+              : "A school admin changes these. Each class can choose its own in its Settings, unless it’s locked here."
             : "This class’s teacher changes these."}
         </p>
       )}
