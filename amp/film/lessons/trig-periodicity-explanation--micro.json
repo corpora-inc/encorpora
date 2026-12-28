@@ -1,0 +1,285 @@
+{
+  "id": "trig-periodicity-explanation--micro",
+  "title": "Is π a period of cosine?",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-1.55, -2.2, 1.55, 1.55],
+        "points": {
+          "O": [0, 0],
+          "P": { "on": "c", "deg": 60 },
+          "Q": { "on": "c", "deg": 270 },
+          "FP": { "foot": "P" },
+          "FQ": { "foot": "Q" },
+          "RP": [0, -1.66],
+          "RQ": [0, -2.0]
+        },
+        "parts": [
+          { "id": "ax", "axes": true, "step": 0.5, "every": 1, "size": "m", "xrange": [-1.4, 1.4], "yrange": [-1.4, 1.4], "start": true },
+          { "id": "c", "circle": "O", "r": 1, "ink": "ink", "w": 3, "start": true },
+          { "id": "trip", "circle": "O", "r": 1, "arc": ["P", "Q"], "ink": "gold", "w": 9 },
+          { "id": "rod", "seg": ["P", "Q"], "ink": "muted", "w": 7 },
+          { "id": "dropP", "seg": ["P", "FP"], "ink": "accent", "w": 3, "dash": true },
+          { "id": "dropQ", "seg": ["Q", "FQ"], "ink": "warm", "w": 3, "dash": true },
+          { "id": "mP", "dot": "FP", "ink": "accent", "r": 9 },
+          { "id": "mQ", "dot": "FQ", "ink": "warm", "r": 9 },
+          { "id": "dP", "dot": "P", "ink": "accent", "r": 11, "start": true },
+          { "id": "dQ", "dot": "Q", "ink": "warm", "r": 11 },
+          { "id": "lP", "label": "\\theta", "at": "P", "dir": "ne", "ink": "accent", "size": "l", "flies": true, "start": true },
+          { "id": "lQ", "label": "\\theta+\\pi", "at": "Q", "dir": "sw", "ink": "warm", "size": "l", "flies": true },
+          { "id": "rP", "label": "\\cos\\theta = @x", "at": "RP", "of": "FP", "dir": "c", "ink": "accent", "size": "m", "halo": true },
+          { "id": "rQ", "label": "\\cos(\\theta+\\pi) = @x", "at": "RQ", "of": "FQ", "dir": "c", "ink": "warm", "size": "m", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A student claims that pi is a period of cosine: adding pi to any angle gives the same cosine. Which angle shows that the claim is false?",
+          "do": [
+            { "do": "header", "tex": "\\cos(\\theta+\\pi)=\\cos\\theta \\text{ for every } \\theta", "label": "The claim" },
+            { "do": "highlight", "target": ["dP", "lP"], "at": "angle" },
+            { "do": "problem", "text": "Which $\\theta$ proves it false?", "choices": ["$\\theta=\\frac{3\\pi}{2}$", "$\\theta=-\\frac{\\pi}{2}$", "$\\theta=\\frac{\\pi}{2}$", "$\\theta=\\frac{\\pi}{4}$"], "at": "Which" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the unit circle, radius one, an angle theta ends at a point. Cosine is how far right of center that point is, negative if left. Drop a line to the x-axis and read it: one half.",
+          "do": [
+            { "do": "highlight", "target": "c", "at": "unit", "until": "angle" },
+            { "do": "highlight", "target": ["dP", "lP"], "at": "angle", "until": "Cosine" },
+            { "do": "highlight", "target": "dP", "at": "Cosine", "until": "Drop" },
+            { "do": "draw", "target": "dropP", "at": "Drop", "dur": 0.8 },
+            { "do": "show", "target": ["mP", "rP"], "at": "read" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add two pi to the angle. Once around is two pi, so the point makes one full turn and comes home, to the same cosine.",
+          "do": [
+            { "do": "highlight", "target": ["dP", "lP"], "at": "Add", "until": "Once" },
+            { "do": "glide", "point": "P", "deg": 420, "at": "Once", "dur": 3.2 },
+            { "do": "highlight", "target": "c", "at": "turn", "ink": "gold", "until": "same" },
+            { "do": "highlight", "target": ["mP", "rP"], "at": "same", "ink": "own" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is a period: an amount added to any angle that always gives back the same value. One angle where it fails ends the claim.",
+          "do": [
+            { "do": "highlight", "target": "c", "at": "period", "ink": "gold", "until": "value" },
+            { "do": "text", "text": "Period: add it to any angle, get the same value.", "at": "period" },
+            { "do": "highlight", "target": ["mP", "rP"], "at": "value", "ink": "own", "until": "One" },
+            { "do": "highlight", "target": ["dP", "lP"], "at": "fails" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So test pi. Start at pi over two, straight up. Pi is half a turn, so adding pi goes to the bottom.",
+          "do": [
+            { "do": "glide", "point": "P", "deg": 450, "at": "Start", "dur": 1.2 },
+            { "do": "highlight", "target": "c", "at": "half", "until": "adding" },
+            { "do": "draw", "target": "trip", "at": "adding", "dur": 1.8 },
+            { "do": "show", "target": ["dQ", "lQ"], "at": "bottom" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Join the ends with a diameter, a rod through the center. Each end drops its mark to the x-axis. Both land on zero. The claim looks true!",
+          "do": [
+            { "do": "draw", "target": "rod", "at": "rod", "dur": 1 },
+            { "do": "draw", "target": "dropQ", "at": "drops", "dur": 0.6 },
+            { "do": "show", "target": ["mQ", "rQ"], "at": "mark" },
+            { "do": "highlight", "target": ["mP", "mQ"], "at": "zero", "ink": "own" },
+            { "do": "highlight", "target": ["rP", "rQ"], "at": "looks", "ink": "own" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three pi over two and negative pi over two also stand it upright. Agreeing at a few angles proves nothing.",
+          "do": [
+            { "do": "glide", "point": "P", "deg": 630, "at": "Three", "dur": 2.2 },
+            { "do": "glide", "point": "Q", "deg": 450, "at": "Three", "dur": 2.2 },
+            { "do": "highlight", "target": "rod", "at": "upright", "ink": "own", "until": "Agreeing" },
+            { "do": "highlight", "target": ["mP", "mQ"], "at": "Agreeing", "ink": "own" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now tip the rod to pi over four. The marks slide apart: zero point seven oh seven on the right, negative zero point seven oh seven on the left.",
+          "do": [
+            { "do": "glide", "point": "P", "deg": 765, "at": "tip", "dur": 2.4 },
+            { "do": "glide", "point": "Q", "deg": 585, "at": "tip", "dur": 2.4 },
+            { "do": "highlight", "target": ["mP", "mQ"], "at": "slide", "ink": "own", "until": "right" },
+            { "do": "highlight", "target": ["mP", "rP"], "at": "right", "ink": "own", "until": "negative" },
+            { "do": "write", "tex": "\\cos\\tfrac{\\pi}{4} \\approx 0.707,\\quad \\cos\\tfrac{5\\pi}{4} \\approx -0.707", "fresh": true, "at": "right" },
+            { "do": "highlight", "target": ["mQ", "rQ"], "at": "left", "ink": "own" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The far end mirrors this one through the center, so cosine of theta plus pi is negative cosine of theta. They agree only where cosine is zero. Pi over four is the answer: pi is not a period.",
+          "do": [
+            { "do": "highlight", "target": ["dP", "dQ", "rod"], "at": "mirrors", "ink": "own", "until": "cosine" },
+            { "do": "write", "tex": "\\cos(\\theta+\\pi) = -\\cos\\theta", "fresh": true, "at": "cosine" },
+            { "do": "highlight", "target": ["rP", "rQ"], "at": "negative", "ink": "own", "until": "agree" },
+            { "do": "highlight", "target": ["mP", "mQ"], "at": "zero", "ink": "own", "until": "answer" },
+            { "do": "answer", "tex": "\\theta = \\tfrac{\\pi}{4}", "at": "answer" }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.55, -1.95, 1.55, 1.55],
+        "points": {
+          "O": [0, 0],
+          "P": { "on": "c", "deg": 45 },
+          "Q": { "on": "c", "deg": 225 },
+          "T": { "on": "c", "deg": 45 },
+          "FT": { "foot": "T" },
+          "RT": [0, -1.75]
+        },
+        "parts": [
+          { "id": "ax", "axes": true, "step": 0.5, "every": 1, "size": "m", "xrange": [-1.4, 1.4], "yrange": [-1.4, 1.4], "start": true },
+          { "id": "c", "circle": "O", "r": 1, "ink": "ink", "w": 3, "start": true },
+          { "id": "rod", "seg": ["P", "Q"], "ink": "muted", "w": 7, "start": true },
+          { "id": "dP", "dot": "P", "ink": "accent", "r": 11, "start": true },
+          { "id": "dQ", "dot": "Q", "ink": "muted", "r": 9, "start": true },
+          { "id": "lP", "label": "\\text{start}", "at": "P", "dir": "n", "far": 1.3, "ink": "accent", "size": "m", "flies": true, "start": true },
+          { "id": "dropT", "seg": ["T", "FT"], "ink": "gold", "w": 3, "dash": true },
+          { "id": "mT", "dot": "FT", "ink": "gold", "r": 9 },
+          { "id": "dT", "dot": "T", "ink": "gold", "r": 13 },
+          { "id": "rT", "label": "\\cos = @x", "at": "RT", "of": "FT", "dir": "c", "ink": "gold", "size": "m", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Adding to the angle is a trip around the circle. Why is cosine of theta plus four pi equal to cosine of theta?",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Why is $\\cos(\\theta+4\\pi)=\\cos\\theta$ for every $\\theta$?" },
+            { "do": "highlight", "target": ["dP", "lP"], "at": "Why" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Send one end around, half a turn at a time. Pi: the far end. Two pi: home, back where it started. Three pi: the far end again. Four pi: home.",
+          "do": [
+            { "do": "show", "target": ["dT", "dropT", "mT", "rT"], "at": "Send" },
+            { "do": "glide", "point": "T", "deg": 225, "at": "Pi", "dur": 1.1 },
+            { "do": "glide", "point": "T", "deg": 405, "at": "Two", "dur": 1.1 },
+            { "do": "glide", "point": "T", "deg": 585, "at": "Three", "dur": 1.1 },
+            { "do": "glide", "point": "T", "deg": 765, "at": "Four", "dur": 1.1 },
+            { "do": "write", "tex": "4\\pi = 2 \\times 2\\pi:\\ \\text{two full turns}", "at": "Four" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tilt the rod and send it again. Still home. Two full turns end at the same point wherever you start, and the same point has the same cosine.",
+          "do": [
+            { "do": "glide", "point": "P", "deg": 150, "at": "Tilt", "dur": 1.2 },
+            { "do": "glide", "point": "Q", "deg": 330, "at": "Tilt", "dur": 1.2 },
+            { "do": "glide", "point": "T", "deg": 870, "at": "Tilt", "dur": 1.2 },
+            { "do": "glide", "point": "T", "deg": 1590, "at": "send", "dur": 2.6 },
+            { "do": "highlight", "target": ["dT", "rT"], "at": "Still", "ink": "own", "until": "wherever" },
+            { "do": "highlight", "target": "dP", "at": "wherever", "ink": "own" },
+            { "do": "text", "text": "Same point, so the same cosine.", "at": "same", "nth": 2 }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Any whole number of turns works, either way: cosine of theta plus two pi *n* is cosine of theta. Two pi is the smallest, so it is the period.",
+          "do": [
+            { "do": "highlight", "target": ["dT", "dP"], "at": "turns", "ink": "own", "until": "smallest" },
+            { "do": "write", "tex": "\\cos(\\theta+2\\pi n)=\\cos\\theta", "note": "n \\text{ any integer}", "fresh": true, "at": "cosine" },
+            { "do": "text", "text": "Smallest: $2\\pi$, the period of $\\cos$.", "at": "smallest" }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.55, -1.55, 1.55, 1.55],
+        "points": {
+          "O": [0, 0],
+          "P": { "on": "c", "deg": 45 },
+          "Q": { "on": "c", "deg": 225 },
+          "FP": { "foot": "P" },
+          "FQ": { "foot": "Q" }
+        },
+        "parts": [
+          { "id": "ax", "axes": true, "step": 0.5, "every": 1, "size": "m", "xrange": [-1.4, 1.4], "yrange": [-1.4, 1.4], "start": true },
+          { "id": "c", "circle": "O", "r": 1, "ink": "ink", "w": 3, "start": true },
+          { "id": "rod", "seg": ["P", "Q"], "ink": "muted", "w": 7, "start": true },
+          { "id": "acP", "seg": ["O", "FP"], "ink": "blue", "w": 7 },
+          { "id": "upP", "seg": ["FP", "P"], "ink": "violet", "w": 7 },
+          { "id": "acQ", "seg": ["O", "FQ"], "ink": "blue", "w": 7 },
+          { "id": "upQ", "seg": ["FQ", "Q"], "ink": "violet", "w": 7 },
+          { "id": "dP", "dot": "P", "ink": "accent", "r": 11, "start": true },
+          { "id": "dQ", "dot": "Q", "ink": "warm", "r": 11, "start": true },
+          { "id": "la", "label": "a", "at": "acP", "dir": "s", "ink": "blue", "size": "l", "flies": true },
+          { "id": "lb", "label": "b", "at": "upP", "dir": "e", "ink": "violet", "size": "l", "flies": true },
+          { "id": "lna", "label": "-a", "at": "acQ", "dir": "n", "ink": "blue", "size": "l", "flies": true },
+          { "id": "lnb", "label": "-b", "at": "upQ", "dir": "w", "ink": "violet", "size": "l", "flies": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Tangent is height over across, which is how steep the rod is. From this end, *b* over *a*, wherever *a* is not zero.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "\\text{Tangent: height over across}" },
+            { "do": "draw", "target": ["acP", "la"], "at": "across" },
+            { "do": "draw", "target": ["upP", "lb"], "at": "height" },
+            { "do": "highlight", "target": "rod", "at": "steep", "ink": "own" },
+            { "do": "write", "tex": "\\tan\\theta = \\dfrac{b}{a},\\ a \\neq 0", "at": "From" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The far end mirrors this one, so across and height both flip sign: negative *b* over negative *a*, the same steepness. Pi is a period of tangent.",
+          "do": [
+            { "do": "draw", "target": ["acQ", "lna"], "at": "across" },
+            { "do": "draw", "target": ["upQ", "lnb"], "at": "height" },
+            { "do": "write", "tex": "\\tan(\\theta+\\pi) = \\dfrac{-b}{-a} = \\dfrac{b}{a}", "fresh": true, "at": "negative" },
+            { "do": "highlight", "target": "rod", "at": "same", "ink": "own", "until": "Pi" },
+            { "do": "glide", "point": "P", "deg": 25, "at": "steepness", "dur": 2 },
+            { "do": "glide", "point": "Q", "deg": 205, "at": "steepness", "dur": 2 },
+            { "do": "text", "text": "$\\pi$ is a period of tangent.", "at": "period" }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So ask where the trip ends. A full turn comes home: sine, cosine and tangent repeat. Half a turn lands on the other end: sine and cosine flip sign, tangent stays.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "off": true },
+            { "do": "text", "text": "Ask where the trip ends.", "at": "ask" },
+            { "do": "text", "text": "Full turn, $2\\pi$: same point. $\\sin$, $\\cos$, $\\tan$ repeat.", "at": "full" },
+            { "do": "text", "text": "Half turn, $\\pi$: other end. $\\sin$, $\\cos$ flip sign; $\\tan$ repeats.", "at": "Half" },
+            { "do": "highlight", "target": ["dP", "dQ", "rod"], "at": "other", "ink": "own" }
+          ],
+          "pause": 1.8
+        }
+      ]
+    }
+  ]
+}

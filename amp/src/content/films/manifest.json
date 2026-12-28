@@ -22796,6 +22796,27 @@
     ],
     "skill": "residuals-correlation"
   },
+  "restricted-trig-inverse": {
+    "id": "restricted-trig-inverse--micro",
+    "version": "eb957180132affd319e903f217347c2cee6302372a51cf57511e3b9a2b5130e2",
+    "title": "Invert one piece of a wave",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/restricted-trig-inverse--micro/eb957180132affd319e903f217347c2cee6302372a51cf57511e3b9a2b5130e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/restricted-trig-inverse--micro/eb957180132affd319e903f217347c2cee6302372a51cf57511e3b9a2b5130e2/audio.m4a",
+    "duration": 171.87,
+    "teacher": "Paul",
+    "capability": "lesson-film-v6",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/restricted-trig-inverse--micro/eb957180132affd319e903f217347c2cee6302372a51cf57511e3b9a2b5130e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/restricted-trig-inverse--micro/eb957180132affd319e903f217347c2cee6302372a51cf57511e3b9a2b5130e2/audio.m4a",
+        "version": "eb957180132affd319e903f217347c2cee6302372a51cf57511e3b9a2b5130e2",
+        "duration": 171.87
+      }
+    ]
+  },
   "return-claim-check": {
     "id": "successive-percent-change--ss",
     "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
@@ -29289,6 +29310,48 @@
       }
     ]
   },
+  "trig-model-inverse-setup": {
+    "id": "trig-model-inverse-setup--micro",
+    "version": "fc949b47095a254fb612c6ceccdb14c50b151ed8a1482a996b9e6f04322f1c73",
+    "title": "Find the first time",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-model-inverse-setup--micro/fc949b47095a254fb612c6ceccdb14c50b151ed8a1482a996b9e6f04322f1c73/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-model-inverse-setup--micro/fc949b47095a254fb612c6ceccdb14c50b151ed8a1482a996b9e6f04322f1c73/audio.m4a",
+    "duration": 169.59997732426305,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-model-inverse-setup--micro/fc949b47095a254fb612c6ceccdb14c50b151ed8a1482a996b9e6f04322f1c73/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-model-inverse-setup--micro/fc949b47095a254fb612c6ceccdb14c50b151ed8a1482a996b9e6f04322f1c73/audio.m4a",
+        "version": "fc949b47095a254fb612c6ceccdb14c50b151ed8a1482a996b9e6f04322f1c73",
+        "duration": 169.59997732426305
+      }
+    ]
+  },
+  "trig-periodicity-explanation": {
+    "id": "trig-periodicity-explanation--micro",
+    "version": "897a2d503066e925b1b71e39f5da19c5314e781739c05cb1948facc76965ea02",
+    "title": "Is π a period of cosine?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-periodicity-explanation--micro/897a2d503066e925b1b71e39f5da19c5314e781739c05cb1948facc76965ea02/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-periodicity-explanation--micro/897a2d503066e925b1b71e39f5da19c5314e781739c05cb1948facc76965ea02/audio.m4a",
+    "duration": 168.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v6",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-periodicity-explanation--micro/897a2d503066e925b1b71e39f5da19c5314e781739c05cb1948facc76965ea02/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-periodicity-explanation--micro/897a2d503066e925b1b71e39f5da19c5314e781739c05cb1948facc76965ea02/audio.m4a",
+        "version": "897a2d503066e925b1b71e39f5da19c5314e781739c05cb1948facc76965ea02",
+        "duration": 168.04
+      }
+    ]
+  },
   "trig-ratio": {
     "id": "trig-ratio--st",
     "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
@@ -29310,6 +29373,27 @@
       }
     ],
     "skill": "right-triangle-trigonometry"
+  },
+  "trig-restriction-domain": {
+    "id": "trig-restriction-domain--micro",
+    "version": "ac96abfd7832cbbe4973984d0dfe5c15ebe681e426b9a746e11679acd50362c8",
+    "title": "Choose a piece that can be inverted",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-restriction-domain--micro/ac96abfd7832cbbe4973984d0dfe5c15ebe681e426b9a746e11679acd50362c8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-restriction-domain--micro/ac96abfd7832cbbe4973984d0dfe5c15ebe681e426b9a746e11679acd50362c8/audio.m4a",
+    "duration": 174.32002267573696,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v6",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-restriction-domain--micro/ac96abfd7832cbbe4973984d0dfe5c15ebe681e426b9a746e11679acd50362c8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-restriction-domain--micro/ac96abfd7832cbbe4973984d0dfe5c15ebe681e426b9a746e11679acd50362c8/audio.m4a",
+        "version": "ac96abfd7832cbbe4973984d0dfe5c15ebe681e426b9a746e11679acd50362c8",
+        "duration": 174.32002267573696
+      }
+    ]
   },
   "trig-triangle-area": {
     "id": "trig-triangle-area--st",
