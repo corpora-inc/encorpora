@@ -251,8 +251,8 @@ export function firstDays(
   return {
     title:
       right === tried
-        ? `All ${tried} students who tried ${skill} got it right without help`
-        : `${right} of the ${tried} students who tried ${skill} got it right without help`,
+        ? `All ${tried} students who tried ${skill} were right without help`
+        : `${right} of the ${tried} students who tried ${skill} were right without help`,
     detail: teach
       ? ""
       : "No skill stands out to teach yet. A few more sessions will show one.",
@@ -332,10 +332,13 @@ export const skillsEarnedWords = (count: number) =>
   `${count.toLocaleString("en-US")} ${count === 1 ? "skill" : "skills"} earned`;
 /** A child's week in a line. Under a minute, the problems are what they did:
  * never "0 minutes" beside work done. */
-function weekSoFar({ weekMinutes, weekProblems }: TodayStudent): string {
-  if (weekMinutes >= 1 || !weekProblems)
+function weekSoFar(student: TodayStudent): string {
+  const { weekMinutes, weekProblems, todayMinutes } = student;
+  // The week's first day: its minutes are in the title already.
+  const said = todayMinutes >= 1 && todayMinutes === weekMinutes;
+  if ((weekMinutes >= 1 && !said) || !weekProblems)
     return `${capital(minutesWords(weekMinutes))} so far this week.`;
-  return `${weekProblems} ${weekProblems === 1 ? "problem" : "problems"} so far this week${weekMinutes > 0 ? ", in under a minute" : ""}.`;
+  return `${weekProblems} ${weekProblems === 1 ? "problem" : "problems"} so far this week${weekMinutes > 0 && weekMinutes < 1 ? ", in under a minute" : ""}.`;
 }
 /** A family's day, as a parent reads it: everyone worked, or each child who
  * did, by name. */
@@ -456,7 +459,7 @@ export function todayTodos(
       ([a, left], [b, right]) =>
         right.students.size - left.students.size || a.localeCompare(b),
     )
-    .slice(0, rules.maximumSharedGaps)
+    .slice(0, early ? 1 : rules.maximumSharedGaps)
     .map(([skillId, entry]): TodayTodo => {
       const group = [...entry.students].map((id) => byId.get(id)!);
       for (const student of group) covered.add(`${student.id}:${skillId}`);

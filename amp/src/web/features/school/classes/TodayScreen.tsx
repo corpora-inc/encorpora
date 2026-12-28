@@ -185,7 +185,7 @@ function ClassToday({
     <>
       {/* A new class: what it showed it can do, or that it is too early. */}
       {data.firstDays && !closed && (
-        <div data-first-days="">
+        <div className={todayStyles.firstDays} data-first-days="">
           <p className={todayStyles.clear}>{data.firstDays.title}</p>
           {data.firstDays.detail && (
             <p className={todayStyles.todoDetail}>{data.firstDays.detail}</p>

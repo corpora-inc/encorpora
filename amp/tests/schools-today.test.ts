@@ -770,7 +770,7 @@ test("a new class: what nearly all who tried it got right, and what they missed"
   assert.equal(todos[0]!.title, "3 students missed fraction addition");
   assert.equal(todos[0]!.action.kind, "lesson");
   assert.deepEqual(firstDays(given, todos), {
-    title: "All 3 students who tried rounding got it right without help",
+    title: "All 3 students who tried rounding were right without help",
     detail: "",
   });
 });

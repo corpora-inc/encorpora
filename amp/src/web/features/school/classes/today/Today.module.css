@@ -269,6 +269,14 @@
   font-size: var(--text-heading-2);
   line-height: 1.25;
 }
+/* A new class: what it showed, and what comes next, as one thing. */
+.firstDays {
+  display: grid;
+  gap: var(--space-2);
+}
+.firstDays p {
+  margin: 0;
+}
 .weekFacts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

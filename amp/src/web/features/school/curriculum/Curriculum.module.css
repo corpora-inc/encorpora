@@ -54,7 +54,11 @@
   .bar {
     grid-template-areas: "title choose quick";
     grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: var(--space-4);
+  }
+  /* Spacing the controls own: with none, the row ends at the page's edge. */
+  .bar .choose,
+  .quick:not(:empty) {
+    margin-inline-start: var(--space-4);
   }
   .bar h2 {
     font-size: var(--text-heading-2);
