@@ -6,7 +6,7 @@
  * reminds on fixed days and sends one note when access ends unpaid. What the
  * pay sheet, the invoice email and the claim say all read the same count.
  */
-import test from "node:test";
+import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
@@ -107,21 +107,54 @@ type Fixture = {
   pay: (invoice: string) => Promise<void>;
   /** Moves an invoice and everything it started back by `days`. */
   age: (invoice: string, days: number) => Promise<void>;
+  /** Moves a fixture's own clock (`from`) on by `days`; no invoice moves. */
+  pass: (days: number) => Promise<void>;
   /** Sends every due invoice email and reminder; returns what went. */
   deliver: () => Promise<ConsentPayload[]>;
 };
 
-async function fixture(run: (f: Fixture) => Promise<void>) {
+/** Invoice days whose calendar months are 28, 29, 30 and 31 days long, with
+ * the day each month's access ends. */
+const MONTHS = [
+  { from: "2027-01-31T21:00:00.000Z", to: "2027-02-28T21:00:00.000Z" },
+  { from: "2028-01-31T21:00:00.000Z", to: "2028-02-29T21:00:00.000Z" },
+  { from: "2026-11-30T21:00:00.000Z", to: "2026-12-30T21:00:00.000Z" },
+  { from: "2026-12-28T21:00:00.000Z", to: "2027-01-28T21:00:00.000Z" },
+].map(({ from, to }) => ({
+  from: Date.parse(from),
+  to: Date.parse(to),
+  days: (Date.parse(to) - Date.parse(from)) / day,
+}));
+
+/** `from`: the fixture keeps its own clock, starting then, and `pass` moves
+ * it. `age` moves an invoice back instead, which cannot carry a calendar
+ * month: the month that begins on the moved date may be shorter or longer. */
+async function fixture(run: (f: Fixture) => Promise<void>, from?: number) {
   const url = process.env.AMP_TEST_DATABASE_URL!,
     schema = `amp_pending_access_${randomUUID().replaceAll("-", "")}`;
   const admin = new Pool({ connectionString: url, max: 1 });
   const scoped = new URL(url);
-  scoped.searchParams.set("options", `-c search_path=${schema}`);
+  // A `now()` in the schema, ahead of pg_catalog, is the test's own clock.
+  scoped.searchParams.set(
+    "options",
+    `-c search_path=${schema}${from === undefined ? "" : ",pg_catalog"}`,
+  );
   const pool = new Pool({ connectionString: scoped.href, max: 8 });
   const learning = new PostgresRepository(scoped.href);
   const app = Fastify();
   try {
     await admin.query(`CREATE SCHEMA ${schema}`);
+    if (from !== undefined) {
+      await admin.query(
+        `CREATE TABLE ${schema}.test_clock(at timestamptz NOT NULL);
+         INSERT INTO ${schema}.test_clock VALUES('${new Date(from).toISOString()}');
+         CREATE FUNCTION ${schema}.now() RETURNS timestamptz LANGUAGE sql STABLE
+           AS $$ SELECT at FROM ${schema}.test_clock $$;
+         CREATE FUNCTION ${schema}.clock_timestamp() RETURNS timestamptz LANGUAGE sql VOLATILE
+           AS $$ SELECT at FROM ${schema}.test_clock $$;`,
+      );
+      mock.timers.enable({ apis: ["Date"], now: from });
+    }
     await migrate(scoped.href);
     await installConsentPolicy(pool, policy);
     await pool.query(
@@ -246,6 +279,14 @@ async function fixture(run: (f: Fixture) => Promise<void>) {
       age: async (invoice, days) => {
         await shift(invoice, days);
       },
+      pass: async (days) => {
+        assert.ok(from !== undefined, "this fixture runs on the real clock");
+        const at = Date.now() + days * day;
+        await pool.query("UPDATE test_clock SET at=$1", [
+          new Date(at).toISOString(),
+        ]);
+        mock.timers.setTime(at);
+      },
       deliver: async () => {
         sent = [];
         while (await deliverFundingInvoiceMail(pool, transport, policy));
@@ -254,6 +295,7 @@ async function fixture(run: (f: Fixture) => Promise<void>) {
       },
     });
   } finally {
+    if (from !== undefined) mock.timers.reset();
     await app.close();
     await learning.close();
     await pool.end();
@@ -592,28 +634,37 @@ test(
 test(
   "a fixed month reported submitted late gets only the stages still due, a day or more apart",
   enabled,
-  () =>
-    fixture(async (f) => {
-      const invoice = await f.start("child", { offer: monthly });
-      await f.deliver();
-      await f.age(invoice.id, 26.6);
-      await f.invoices.funding.update(
-        OWNER,
-        invoice.id,
-        "parent-reported-submitted",
-      );
-      const sent: { key: string; at: number }[] = [];
-      for (let age = 26.6; age < 33; age += 0.25) {
-        for (const mail of await f.deliver())
-          sent.push({ key: mail.idempotencyKey.split(":").pop()!, at: age });
-        await f.age(invoice.id, 0.25);
-      }
-      assert.deepEqual(
-        sent.map((s) => s.key),
-        ["processing", "access-ended"],
-      );
-      assert.ok(sent[1]!.at - sent[0]!.at >= 1);
-    }),
+  async () => {
+    for (const month of MONTHS)
+      await fixture(async (f) => {
+        const invoice = await f.start("child", { offer: monthly });
+        await f.deliver();
+        await f.pass(26.6);
+        await f.invoices.funding.update(
+          OWNER,
+          invoice.id,
+          "parent-reported-submitted",
+        );
+        const sent: { key: string; at: number }[] = [];
+        for (let age = 26.6; age < 33; age += 0.25) {
+          for (const mail of await f.deliver())
+            sent.push({ key: mail.idempotencyKey.split(":").pop()!, at: age });
+          await f.pass(0.25);
+        }
+        // Three days before a 28-day month's end is day 25, more than a day
+        // before the report: that stage has passed.
+        assert.deepEqual(
+          sent.map((s) => s.key),
+          month.days === 28 ? ["access-ended"] : ["processing", "access-ended"],
+          `${month.days} days`,
+        );
+        for (const { key, at } of sent) {
+          const due = key === "processing" ? month.days - 3 : month.days;
+          assert.ok(at >= due && at < due + 1, `${key} on day ${at}`);
+        }
+        if (sent[1]) assert.ok(sent[1].at - sent[0]!.at >= 1);
+      }, month.from);
+  },
 );
 
 test(
@@ -715,48 +766,56 @@ test(
 test(
   "reminders after submission: day 21, day 40 and three days before day 60; a fixed month keeps only those before its end",
   enabled,
-  () =>
-    fixture(async (f) => {
-      for (const [offer, expected] of [
-        [yearly, ["processing-day-21", "processing-day-40", "processing"]],
-        [monthly, ["processing-day-21", "processing"]],
-      ] as const) {
-        const invoice = await f.start("child", { offer });
-        await f.invoices.funding.update(
-          OWNER,
-          invoice.id,
-          "parent-reported-submitted",
-        );
-        await f.deliver();
-        const keys: string[] = [];
-        for (let age = 0; age < 62; age += 0.5) {
-          await f.age(invoice.id, 0.5);
-          for (const mail of await f.deliver())
-            keys.push(mail.idempotencyKey.split(":").pop()!);
-        }
-        // The last reminder's deadline is the access's own end: day 60, or
-        // the fixed month's end. Moving this test's clock by elapsed days
-        // can move a calendar month's end by a day between the two.
-        const saved = (
-          await f.pool.query(
-            `SELECT m.deadline_at,gr.ends_at,i.created_at FROM amp_funding_invoice_reminders m
-             JOIN amp_funding_invoice_intents i ON i.id=m.invoice_id
-             JOIN amp_access_gifts g ON g.funding_invoice_id=i.id JOIN amp_grants gr ON gr.id=g.grant_id
-             WHERE m.invoice_id=$1 AND m.kind='processing'`,
-            [invoice.id],
-          )
-        ).rows[0];
-        assert.ok(
-          Math.abs(saved.deadline_at - saved.ends_at) <=
-            (offer === monthly ? day : 0),
-        );
-        const days = (saved.ends_at - saved.created_at) / day;
-        if (offer === monthly) assert.ok(days >= 28 && days <= 31, `${days}`);
-        else assert.equal(days, 60);
-        // Each stage once, in order, then the note.
-        assert.deepEqual(keys, [...expected, "access-ended"]);
-      }
-    }),
+  async () => {
+    for (const month of MONTHS)
+      // The yearly invoice's 62 days pass first; the monthly one is made on
+      // the month's first day.
+      await fixture(
+        async (f) => {
+          for (const [offer, expected] of [
+            [yearly, ["processing-day-21", "processing-day-40", "processing"]],
+            [monthly, ["processing-day-21", "processing"]],
+          ] as const) {
+            const invoice = await f.start("child", { offer });
+            await f.invoices.funding.update(
+              OWNER,
+              invoice.id,
+              "parent-reported-submitted",
+            );
+            await f.deliver();
+            const keys: string[] = [];
+            for (let age = 0; age < 62; age += 0.5) {
+              await f.pass(0.5);
+              for (const mail of await f.deliver())
+                keys.push(mail.idempotencyKey.split(":").pop()!);
+            }
+            // Each stage once, in order, then the note.
+            assert.deepEqual(
+              keys,
+              [...expected, "access-ended"],
+              `${offer.id}, ${month.days} days`,
+            );
+            // The last reminder's deadline is the access's own end: day 60, or
+            // the fixed month's end.
+            const saved = (
+              await f.pool.query(
+                `SELECT m.deadline_at,gr.ends_at,i.created_at FROM amp_funding_invoice_reminders m
+               JOIN amp_funding_invoice_intents i ON i.id=m.invoice_id
+               JOIN amp_access_gifts g ON g.funding_invoice_id=i.id JOIN amp_grants gr ON gr.id=g.grant_id
+               WHERE m.invoice_id=$1 AND m.kind='processing'`,
+                [invoice.id],
+              )
+            ).rows[0];
+            assert.equal(saved.deadline_at.getTime(), saved.ends_at.getTime());
+            if (offer === monthly) {
+              assert.equal(saved.created_at.getTime(), month.from);
+              assert.equal(saved.ends_at.getTime(), month.to);
+            } else assert.equal((saved.ends_at - saved.created_at) / day, 60);
+          }
+        },
+        month.from - 62 * day,
+      );
+  },
 );
 
 test(
