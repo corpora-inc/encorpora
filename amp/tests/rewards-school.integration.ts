@@ -245,10 +245,16 @@ test(
         values: { games },
         ...(lock === undefined ? {} : { locks: { games: lock } }),
       });
-    const events = async (orgId: string) =>
-      (
-        await ok("GET", `/school/orgs/${orgId}/activity`, orgAdmin.get(orgId)!)
-      ).events.map((event: { sentence: string }) => event.sentence) as string[];
+    const events = async (orgId: string) => {
+      const { events } = (await ok(
+        "GET",
+        `/school/orgs/${orgId}/activity`,
+        orgAdmin.get(orgId)!,
+      )) as { events: { id: string; sentence: string }[] };
+      // A page from before this release refuses the log over any other id.
+      for (const { id } of events) assert.match(id, /^[0-9a-f-]{36}$/);
+      return events.map(({ sentence }) => sentence);
+    };
     const orgAdmin = new Map<string, string>();
 
     await t.test(
@@ -395,10 +401,11 @@ test(
         assert.equal(await on(klass), true, "the teacher's on was kept");
         const log = await events(school.id);
         assert.ok(
-          log.some((line) => line.endsWith("set games to off for every class")),
+          log.some((line) =>
+            line.endsWith("set games to off for every class and locked it"),
+          ),
           log.join("\n"),
         );
-        assert.ok(log.some((line) => line.endsWith(" locked games")));
         assert.ok(log.some((line) => line.endsWith("unlocked games")));
       },
     );

@@ -107,19 +107,24 @@ function settingWords(
         : freed
           ? [`turned ${name} on`]
           : [];
-    if (key === "games")
+    if (key === "games") {
+      const set =
+        (was.games ?? null) === (now.games ?? null)
+          ? null
+          : has(now.games)
+            ? `to ${now.games}${holds.includes("games") ? " for every class" : "; a class can still choose"}`
+            : "";
+      if (set === null)
+        return locked ? ["locked games"] : freed ? ["unlocked games"] : [];
+      // One press can do both, and is one line that says so.
+      if (freed)
+        return [
+          `unlocked games and ${set ? `set them ${set}` : "stopped setting them"}`,
+        ];
       return [
-        ...((was.games ?? null) === (now.games ?? null)
-          ? []
-          : [
-              !has(now.games)
-                ? "stopped setting games"
-                : holds.includes("games")
-                  ? `set games to ${now.games} for every class`
-                  : `set games to ${now.games}; a class can still choose`,
-            ]),
-        ...(locked ? ["locked games"] : freed ? ["unlocked games"] : []),
+        `${set ? `set games ${set}` : "stopped setting games"}${locked ? " and locked it" : ""}`,
       ];
+    }
     return [
       ...((was[key] ?? null) === (now[key] ?? null)
         ? []
@@ -304,32 +309,6 @@ export function describeEvent({
   }
 }
 
-/** An event's lines, the newest first. Setting a school's games and locking
- * them are two things to know, so one press that did both is two lines. */
-export function describeLines(event: EventWords): string[] {
-  const { before, after } = event.detail;
-  if (event.action === "settings.changed" && before && after) {
-    const locks = (side: Record<string, unknown>) =>
-      Array.isArray(side.locked) ? (side.locked as string[]) : [];
-    const [held, holds] = [locks(before), locks(after)];
-    const value = (side: Record<string, unknown>) =>
-      (side.values as { games?: unknown } | null | undefined)?.games ?? null;
-    if (
-      held.includes("games") !== holds.includes("games") &&
-      value(before) !== value(after)
-    )
-      return [
-        // The lock alone, then everything else under the lock as it now is.
-        { before: { locked: held }, after: { locked: holds } },
-        {
-          before: { ...before, locked: holds },
-          after: { ...after, locked: holds },
-        },
-      ].map((detail) => describeEvent({ ...event, detail }));
-  }
-  return [describeEvent(event)];
-}
-
 /** One press that changed many people or classes (a print of every card, games
  * on in every class) is one line, once there are this many. Fewer keep their
  * names. */
@@ -472,7 +451,7 @@ export async function readActivity(
   );
   const last = page.at(-1);
   return {
-    events: runsOf(page).flatMap((run) => {
+    events: runsOf(page).map((run) => {
       const row = run[0]!;
       const actor = row.actor_person_id
         ? (personName.get(row.actor_person_id) ?? null)
@@ -480,34 +459,34 @@ export async function readActivity(
       const together =
         run.length > 1 &&
         describeRun(row.action, actor, run.length, row.detail ?? {});
-      const lines = together
-        ? [together]
-        : describeLines({
-            action: row.action,
-            actor,
-            person:
-              row.target_kind === "person"
-                ? (personName.get(row.target_id) ?? null)
-                : null,
-            className:
-              row.target_kind === "class"
-                ? (names.get(row.target_id) ?? null)
-                : null,
-            orgName: names.get(row.org_id) ?? null,
-            sessionName:
-              row.target_kind === "session"
-                ? (names.get(row.target_id) ?? null)
-                : null,
-            detail: row.detail ?? {},
-            names,
-          });
-      return lines.map((sentence, index) => ({
-        id: index ? `${row.id}:${index}` : (row.id as string),
+      const sentence =
+        together ||
+        describeEvent({
+          action: row.action,
+          actor,
+          person:
+            row.target_kind === "person"
+              ? (personName.get(row.target_id) ?? null)
+              : null,
+          className:
+            row.target_kind === "class"
+              ? (names.get(row.target_id) ?? null)
+              : null,
+          orgName: names.get(row.org_id) ?? null,
+          sessionName:
+            row.target_kind === "session"
+              ? (names.get(row.target_id) ?? null)
+              : null,
+          detail: row.detail ?? {},
+          names,
+        });
+      return {
+        id: row.id as string,
         at: row.cursor as string,
         day: row.day as string,
         time: row.time as string,
         sentence,
-      }));
+      };
     }),
     next:
       rows.length > ACTIVITY_PAGE && last ? `${last.cursor}_${last.id}` : null,

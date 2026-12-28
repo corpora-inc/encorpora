@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   describeEvent,
-  describeLines,
   describeRun,
   RUN,
   runsOf,
@@ -67,7 +66,7 @@ describe("the activity log says who changed games", () => {
 });
 
 describe("a school's games setting is said as it was stored", () => {
-  const lines = (
+  const line = (
     before: [string | null, string[]],
     after: [string | null, string[]],
   ) => {
@@ -75,40 +74,45 @@ describe("a school's games setting is said as it was stored", () => {
       values: { games },
       locked,
     });
-    return describeLines({
-      action: "settings.changed",
-      actor: "Robin Vale",
-      person: null,
-      className: null,
-      orgName: "Alder Creek School",
-      sessionName: null,
+    return event("settings.changed", {
       detail: { before: side(before), after: side(after) },
-      names: new Map(),
     });
   };
   it("unlocked, a class can still choose", () => {
-    assert.deepEqual(lines([null, []], ["off", []]), [
+    assert.equal(
+      line([null, []], ["off", []]),
       "Robin Vale set games to off; a class can still choose",
-    ]);
-    assert.deepEqual(lines(["off", []], [null, []]), [
+    );
+    assert.equal(
+      line(["off", []], [null, []]),
       "Robin Vale stopped setting games",
-    ]);
+    );
   });
-  it("locking is its own line, the newest first", () => {
-    assert.deepEqual(lines([null, []], ["off", ["games"]]), [
+  it("one press that sets and locks is one line that says both", () => {
+    assert.equal(
+      line([null, []], ["off", ["games"]]),
+      "Robin Vale set games to off for every class and locked it",
+    );
+    assert.equal(
+      line(["off", []], ["off", ["games"]]),
       "Robin Vale locked games",
-      "Robin Vale set games to off for every class",
-    ]);
-    assert.deepEqual(lines(["off", []], ["off", ["games"]]), [
-      "Robin Vale locked games",
-    ]);
-    assert.deepEqual(lines(["off", ["games"]], ["on", []]), [
+    );
+    assert.equal(
+      line(["off", ["games"]], ["off", []]),
       "Robin Vale unlocked games",
-      "Robin Vale set games to on; a class can still choose",
-    ]);
-    assert.deepEqual(lines(["off", ["games"]], ["on", ["games"]]), [
+    );
+    assert.equal(
+      line(["off", ["games"]], ["on", []]),
+      "Robin Vale unlocked games and set them to on; a class can still choose",
+    );
+    assert.equal(
+      line(["off", ["games"]], [null, []]),
+      "Robin Vale unlocked games and stopped setting them",
+    );
+    assert.equal(
+      line(["off", ["games"]], ["on", ["games"]]),
       "Robin Vale set games to on for every class",
-    ]);
+    );
   });
 });
 
