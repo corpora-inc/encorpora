@@ -204,7 +204,7 @@
 .inlineLink::after {
   content: "";
   position: absolute;
-  inset: -6px -4px;
+  inset: -9px -4px;
 }
 .note {
   color: var(--color-muted-text);

@@ -37,7 +37,10 @@
   position: relative;
   display: inline-flex;
   margin-block: -14px;
-  margin-inline-end: calc(-1 * var(--space-4) - 1px);
+  /* Never past the narrowest page's gutter, which is as wide. */
+  margin-inline-end: calc(-1 * var(--space-4));
+  flex: none;
+  white-space: nowrap;
 }
 /* The students beside who signs for them, from a tablet up: the agreement's
    tick is on the first screen, never under the foot that holds the action. */
