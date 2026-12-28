@@ -419,7 +419,7 @@
 }
 .splitBar[data-large] > span {
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: var(--text-heading-2);
   font-weight: 400;
 }
 .splitBar > [data-part="behind"],

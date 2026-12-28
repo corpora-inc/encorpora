@@ -1,3 +1,4 @@
+// ui-own modal: a conversation fills the whole screen; Dialog and Sheet are panels over a page
 import * as Dialog from "@radix-ui/react-dialog";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";

@@ -8,8 +8,13 @@
   text-align: center;
 }
 .day h2 {
-  font-size: clamp(28px, 7.6vw, var(--text-heading-1));
+  font-size: var(--text-title-min);
   text-wrap: balance;
+}
+@media (min-width: 480px) {
+  .day h2 {
+    font-size: var(--text-heading-1);
+  }
 }
 .day p {
   max-width: 40ch;
