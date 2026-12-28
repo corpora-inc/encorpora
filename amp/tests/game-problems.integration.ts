@@ -55,7 +55,7 @@ const capabilities = {
 
 /** Off until turned on, whatever the product's start is
  * (rewards/settings.ts): tests/rewards-own.integration.ts holds the starts. */
-const rewardsStart = { own: false, family: false };
+const rewardsStart = { own: false, family: false, school: false };
 
 test(
   "a problem inside a game is practice's next problem, answered as practice answers it",

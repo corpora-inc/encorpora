@@ -64,6 +64,8 @@ import {
   type RewardValues,
 } from "./variables.js";
 
+import { classSwitchSql } from "./school-switch.js";
+
 type Database = Pick<PoolClient, "query">;
 
 /** Rewards in force for one learner: their classes' controls (an own
@@ -109,10 +111,10 @@ export type RewardCredit = {
  * SQL: whether rewards could matter to a learner now, for the read of the
  * learner's own row that every practice request makes anyway
  * (`PostgresRepository.transaction`): a class they are enrolled in has its
- * switch on, their own switch is on, or a visit is open; and, only for a kind
- * of account that starts on (`RewardsStart`), no one has chosen yet. It is
- * wider than `RewardStore.load` (no dates, no archived class, no
- * `AMP_REWARDS` list), never narrower: false means rewards are off for them
+ * switch on (its own choice, or its school's: `classSwitchSql`), their own
+ * switch is on, or a visit is open; and, only for a kind of account that
+ * starts on (`RewardsStart`), no one has chosen yet. It is wider than
+ * `RewardStore.load` (no dates, no `AMP_REWARDS` list), never narrower: false means rewards are off for them
  * with nothing to close, so a request by a learner with rewards off makes no
  * query about them (docs/rewards.md, "What rewards cost practice"). It is
  * read as the request takes the learner's lock: a switch or a visit another
@@ -123,7 +125,11 @@ export const rewardsPossibleSql = (
   start: RewardsStart = REWARDS_START,
 ) =>
   `(EXISTS(SELECT 1 FROM amp_people rp JOIN amp_enrollments re ON re.person_id=rp.id AND re.role='student'
-      JOIN amp_reward_class_settings rs ON rs.class_id=re.class_id AND rs.enabled WHERE rp.learner_id=${learner})
+      JOIN amp_classes rc ON rc.id=re.class_id AND rc.archived_at IS NULL JOIN amp_orgs rg ON rg.id=rc.org_id
+      LEFT JOIN amp_reward_class_settings rs ON rs.class_id=re.class_id
+      WHERE rp.learner_id=${learner} AND COALESCE(${classSwitchSql("rg.path", "rs.enabled")},${
+        start.school ? "rg.kind<>'family'" : "false"
+      }))
     OR EXISTS(SELECT 1 FROM amp_learners rl JOIN amp_reward_own_settings rw ON rw.account_id=rl.account_id AND rw.enabled
       WHERE rl.id=${learner} AND rl.adult AND NOT rl.simulation)
     OR EXISTS(SELECT 1 FROM amp_reward_sessions ro WHERE ro.learner_id=${learner} AND ro.ended_at IS NULL)${
@@ -381,13 +387,15 @@ export class RewardStore {
     // practice profile) the account's own row, stored or not: one read. A
     // class is `family` only for a child the family's own account holds: one
     // from another family, in a tutor's class, has a parent with no switch
-    // here, so their class starts off as a school's does, unless its adult
-    // brought them in by name.
+    // here, so their class starts off, unless its adult brought them in by
+    // name. A school's class reads its switch with its school's and its
+    // district's (`classSwitchSql`).
     const rows = (
       await this.db.query(
         `SELECT false AS own,c.id::text AS id,c.org_id,o.path::text[] AS path,
            (f.class_id IS NOT NULL OR COALESCE(ss."values"->$3::text ? p.id::text,false)) AS family,
-           s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,
+           o.kind<>'family' AS school,${classSwitchSql("o.path", "s.enabled")} AS enabled,
+           s.market_opens,s.market_days,s.practice_answers,s.dials,
            COALESCE(ss."values"->$2::text ? p.id::text,false) AS left_off,NULL::jsonb AS games
          FROM amp_people p JOIN amp_enrollments e ON e.person_id=p.id
          JOIN amp_classes c ON c.id=e.class_id AND c.archived_at IS NULL
@@ -398,7 +406,7 @@ export class RewardStore {
          LEFT JOIN amp_scope_settings ss ON ss.scope_kind='class' AND ss.scope_id=c.id
          WHERE p.learner_id=$1 AND ${studentInClassSql("e", "p", "c", "o")}
          UNION ALL
-         SELECT true,l.id,NULL,NULL,false,
+         SELECT true,l.id,NULL,NULL,false,false,
            s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,false,s.games
          FROM amp_learners l LEFT JOIN amp_reward_own_settings s ON s.account_id=l.account_id
          WHERE l.id=$1 AND l.adult AND NOT l.simulation`,
@@ -411,6 +419,7 @@ export class RewardStore {
       ) & {
         id: string;
         family: boolean;
+        school: boolean;
         left_off: boolean;
         games: OwnGames | null;
       })[];
@@ -418,7 +427,10 @@ export class RewardStore {
       row,
       settings: settingsInForce(
         row,
-        row.own ? this.start.own : row.family && this.start.family,
+        row.own
+          ? this.start.own
+          : (row.family && this.start.family) ||
+              (row.school && this.start.school),
       ),
       available: row.own
         ? rewardsAvailableForOwn(availability, row.id)

@@ -76,6 +76,7 @@ const SETTING_WORDS: Record<string, string> = {
   deviceMode: "devices",
   aiHelp: "AI help",
   look: "Colorful",
+  games: "games",
 };
 /** What a settings event changed, from what it recorded: the values that
  * differ, then the locks. */
@@ -106,6 +107,17 @@ function settingWords(
         : freed
           ? [`turned ${name} on`]
           : [];
+    if (key === "games")
+      return [
+        ...((was.games ?? null) === (now.games ?? null)
+          ? []
+          : [
+              has(now.games)
+                ? `turned games ${now.games} for every class`
+                : "stopped setting games for every class",
+            ]),
+        ...(locked ? ["locked games"] : freed ? ["unlocked games"] : []),
+      ];
     return [
       ...((was[key] ?? null) === (now[key] ?? null)
         ? []

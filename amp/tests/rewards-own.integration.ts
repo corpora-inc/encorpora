@@ -34,8 +34,8 @@ import { testManifest, writeTestShelf } from "./fixtures/arcade-shelf.js";
    with a family's controls and no class made for it. And where rewards
    start: each kind of account by its own constant, a stored choice always
    over it, a school's class always off. Every name here is made up. */
-const off: RewardsStart = { own: false, family: false };
-const on: RewardsStart = { own: true, family: true };
+const off: RewardsStart = { own: false, family: false, school: false };
+const on: RewardsStart = { own: true, family: true, school: false };
 
 test(
   "rewards for an account learning for itself, and where rewards start",
@@ -694,8 +694,8 @@ test(
         for (const start of [
           off,
           on,
-          { own: true, family: false },
-          { own: false, family: true },
+          { own: true, family: false, school: false },
+          { own: false, family: true, school: false },
         ]) {
           const via = await server("all", start);
           for (const [who, wanted] of [
@@ -1213,7 +1213,11 @@ test(
         const { ada, children } = await mixed();
 
         for (const familyStart of [false, true]) {
-          const via = await server("all", { own: false, family: familyStart });
+          const via = await server("all", {
+            own: false,
+            family: familyStart,
+            school: false,
+          });
           assert.deepEqual(await agree(via, tutor, group, [pupil]), {
             switch: false,
             states: [false],
@@ -1223,7 +1227,11 @@ test(
             { switch: familyStart, states: [familyStart, false, false] },
           );
         }
-        const via = await server("all", { own: false, family: true });
+        const via = await server("all", {
+          own: false,
+          family: true,
+          school: false,
+        });
         // The child's own parent has no switch for them there, and never did.
         assert.equal(
           (await call("GET", rewards(group), pupil.account, undefined, via))

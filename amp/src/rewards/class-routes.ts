@@ -2,6 +2,7 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { actorPerson, can, type SchoolTarget } from "../schools/authz.js";
 import { SchoolError } from "../schools/contracts.js";
+import { gamesAt } from "../schools/classroom-settings.js";
 import { recordEvent } from "../schools/events.js";
 import { rangeSchema } from "../schools/evidence.js";
 import { practiceSurfaceSql } from "../learning/practice-time.js";
@@ -48,6 +49,7 @@ const classParam = ({ params }: { params: Record<string, string> }) =>
   ({ kind: "class", classId: params.class! }) as const;
 type ClassTarget = Extract<SchoolTarget, { kind: "class" }>;
 type Db = Pick<Pool, "query">;
+const followSchema = z.strictObject({ enabled: z.null() });
 
 /** Rewards open to this class (`AMP_REWARDS`), or a 404: a class they aren't
  * open to has no rewards to change or report on. */
@@ -114,9 +116,17 @@ async function rewardRoster(db: Db, classId: string): Promise<RosterRow[]> {
  * (`RewardsStart`), so an unchosen class that holds both says it in the words
  * the screen has: the switch is on, and each child from another family is
  * left off. `starts`: that is how it stands, its switch unchosen. A class
- * with none of the family's own children starts off, as a school's does.
+ * with none of the family's own children starts off.
+ *
+ * A school's class reads its switch with its school's and its district's
+ * (`gamesAt`): `school` is what they say, where any does.
  */
-async function classRewards(db: Db, services: SchoolServices, classId: string) {
+async function classRewards(
+  db: Db,
+  services: SchoolServices,
+  target: ClassTarget,
+) {
+  const { classId } = target;
   const row = (
     await db.query(
       "SELECT enabled,market_opens,market_days,practice_answers,dials FROM amp_reward_class_settings WHERE class_id=$1",
@@ -124,12 +134,29 @@ async function classRewards(db: Db, services: SchoolServices, classId: string) {
     )
   ).rows[0] as SettingsRow | undefined;
   const roster = await rewardRoster(db, classId);
-  const { family } = services.rewardsStart ?? REWARDS_START;
+  const { family, school } = services.rewardsStart ?? REWARDS_START;
+  const inFamily =
+    (await db.query("SELECT kind FROM amp_orgs WHERE id=$1", [target.orgId]))
+      .rows[0]?.kind === "family";
+  const games = await gamesAt(db, target, row?.enabled ?? null);
+  const above = games.inherited;
+  const by = above.lockedBy ?? above.setBy;
   const starts =
     row?.enabled == null && family && roster.some((student) => student.starts);
   return {
     row,
-    settings: settingsShown(row, starts),
+    settings: settingsShown(
+      { ...row, enabled: games.on },
+      starts || (school && !inFamily),
+    ),
+    school: by
+      ? {
+          on: above.on ?? school,
+          name: by.name,
+          locked: above.lockedBy !== null,
+          own: row?.enabled != null,
+        }
+      : undefined,
     starts,
     roster: starts
       ? roster.map((student) => ({
@@ -290,15 +317,16 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
       const klass = target as ClassTarget;
       if (!rewardsAvailableFor(services.rewards, klass))
         return { available: false };
-      const { settings, roster } = await classRewards(
+      const { settings, school, roster } = await classRewards(
         pool,
         services,
-        klass.classId,
+        klass,
       );
       return {
         available: true,
         canEdit: can(actor, "settings.write", target),
         settings,
+        ...(school ? { school } : {}),
         dialDefaults: await dialDefaults(pool, "", [klass.classId]),
         students: roster.map(({ id, name, leftOff }) => ({
           id,
@@ -308,7 +336,9 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
       };
     },
   });
-  /** One tap turns rewards on or off; the other controls change alone. */
+  /** One tap turns rewards on or off; the other controls change alone. The
+   * switch is refused while a place above holds it, and `{enabled: null}`
+   * gives the class's own choice up and follows the school's. */
   define({
     method: "POST",
     url: CLASS,
@@ -317,12 +347,19 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
     bodyLimit: 1024,
     handler: async ({ request, actor, target, repository, services }) =>
       repository.transaction(async (client) => {
-        requireAvailable(services, target);
+        const klass = requireAvailable(services, target);
         await client.query("SELECT 1 FROM amp_classes WHERE id=$1 FOR UPDATE", [
           target.classId,
         ]);
-        const before = await classRewards(client, services, target.classId);
-        const next = applyRewardSettings(before.settings, request.body);
+        const before = await classRewards(client, services, klass);
+        const body = (request.body ?? {}) as { enabled?: unknown };
+        if (before.school?.locked && body.enabled !== undefined)
+          throw new SchoolError(409, "setting_locked");
+        const follow =
+          before.school !== undefined && followSchema.safeParse(body).success;
+        const next = follow
+          ? { ...before.settings, enabled: before.school!.on }
+          : applyRewardSettings(before.settings, body);
         // A word about the switch is about the whole class. A limit says
         // nothing of it: each child, one who joins later too, stays as they
         // start.
@@ -330,7 +367,7 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
           client,
           target.classId,
           next,
-          switchToStore(before.row, request.body),
+          follow ? null : switchToStore(before.row, body),
           actorPerson(actor, target),
         );
         // The school's log says who turned games on or off, and when.
@@ -374,7 +411,7 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
         await client.query("SELECT 1 FROM amp_classes WHERE id=$1 FOR UPDATE", [
           klass.classId,
         ]);
-        const before = await classRewards(client, services, klass.classId);
+        const before = await classRewards(client, services, klass);
         const member = before.roster.find((row) => row.id === student);
         if (!member) throw new SchoolError(404, "not_found");
         await changeNamed(
@@ -525,7 +562,7 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
       const { settings, roster } = await classRewards(
         pool,
         services,
-        (target as ClassTarget).classId,
+        target as ClassTarget,
       );
       const rows = (
         await pool.query(

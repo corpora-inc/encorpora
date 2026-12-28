@@ -85,6 +85,13 @@ export const experienceResource = z.object({
     look: experienceSetting(z.enum(looks)),
     aiHelp: experienceSetting(z.enum(aiHelps)),
   }),
+  /** Games for every class of a school or district, where rewards are open
+   * to it (`AMP_REWARDS`). `classes`: how its classes stand now. */
+  games: experienceSetting(z.enum(["on", "off"]))
+    .extend({
+      classes: z.object({ on: z.number().int(), off: z.number().int() }),
+    })
+    .optional(),
   /** A class's roster, with who the teacher left off standings. */
   students: z
     .array(z.object({ id: z.uuid(), name: z.string(), leftOff: z.boolean() }))
@@ -116,7 +123,9 @@ export const classExperienceWriteSchema = z.strictObject({
   locks: z.strictObject({ look: z.boolean().optional() }).optional(),
 });
 export const orgExperienceWriteSchema = z.strictObject({
-  values: writableValues.optional(),
+  values: writableValues
+    .extend({ games: z.enum(["on", "off"]).nullable().optional() })
+    .optional(),
   locks: z
     .strictObject({
       levels: z.boolean().optional(),
@@ -125,6 +134,7 @@ export const orgExperienceWriteSchema = z.strictObject({
       deviceMode: z.boolean().optional(),
       look: z.boolean().optional(),
       aiHelp: z.boolean().optional(),
+      games: z.boolean().optional(),
     })
     .optional(),
 });

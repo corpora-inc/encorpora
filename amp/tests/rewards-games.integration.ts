@@ -39,7 +39,7 @@ import { testManifest, writeTestShelf } from "./fixtures/arcade-shelf.js";
 
 /** Off until turned on, whatever the product's start is
  * (rewards/settings.ts): tests/rewards-own.integration.ts holds the starts. */
-const rewardsStart = { own: false, family: false };
+const rewardsStart = { own: false, family: false, school: false };
 
 test(
   "rewards: the arcade's games, served and metered by AMP",

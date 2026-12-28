@@ -27,6 +27,17 @@ export const rewardClassResource = z.discriminatedUnion("available", [
     /** This reader may change them (a teacher, the family's holder). */
     canEdit: z.boolean(),
     settings: classSettings,
+    /** Where a school or district above the class has a word about the
+     * switch: what it says, who says it, whether it is locked there, and
+     * whether the class chose for itself. Absent while none has. */
+    school: z
+      .strictObject({
+        on: z.boolean(),
+        name: z.string(),
+        locked: z.boolean(),
+        own: z.boolean(),
+      })
+      .optional(),
     /** What each dial is when its adults haven't chosen: the class's
      * policy's value, else the default (variables.ts). */
     dialDefaults: z.record(z.string(), z.unknown()),

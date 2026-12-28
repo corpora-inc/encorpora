@@ -6,15 +6,18 @@ import { z } from "zod";
 import { rewardsAvailableFor } from "../rewards/availability.js";
 import { actorPerson, can, type SchoolTarget } from "./authz.js";
 import { recordEvent } from "./events.js";
+import { REWARDS_START } from "../rewards/settings.js";
 import {
   type Experience,
   marksQuerySchema,
+  orgExperienceWriteSchema,
   saveMarksSchema,
   stackQuerySchema,
   stackWorkbookSchema,
 } from "./classroom-contracts.js";
 import {
   experienceView,
+  orgGamesView,
   orgWeeklyTargetView,
   writeOrgWeeklyTarget,
   setLeftOff,
@@ -63,6 +66,34 @@ async function withRewards(
     : view;
 }
 
+type OrgTarget = Extract<SchoolTarget, { kind: "org" }>;
+/** Whether games are this place's to choose: rewards are open to it, and it
+ * is a school or a district. A family's switch is its class's alone, so
+ * nothing here speaks for a child from another family. */
+async function gamesOffered(
+  pool: Pool,
+  services: SchoolServices,
+  target: OrgTarget,
+) {
+  if (!rewardsAvailableFor(services.rewards, { classId: "", ...target }))
+    return false;
+  const { rows } = await pool.query("SELECT kind FROM amp_orgs WHERE id=$1", [
+    target.orgId,
+  ]);
+  return rows[0]?.kind !== "family";
+}
+async function withGames(
+  pool: Pool,
+  services: SchoolServices,
+  target: OrgTarget,
+  offered: boolean,
+  view: Experience,
+): Promise<Experience> {
+  if (!offered) return view;
+  const { school } = services.rewardsStart ?? REWARDS_START;
+  return { ...view, games: await orgGamesView(pool, target, school) };
+}
+
 /** Called once by `routes.ts`, which owns the table these join. */
 export function defineClassroomRoutes(define: typeof defineSchoolRoute) {
   /* Student experience: one view at any scope, and each scope writes its own. */
@@ -71,7 +102,14 @@ export function defineClassroomRoutes(define: typeof defineSchoolRoute) {
     url: "/api/v1/school/orgs/:org/experience",
     action: "settings.read",
     target: orgParam,
-    handler: ({ actor, target, pool }) => experienceView(pool, actor, target),
+    handler: async ({ actor, target, pool, services }) =>
+      withGames(
+        pool,
+        services,
+        target,
+        await gamesOffered(pool, services, target),
+        await experienceView(pool, actor, target),
+      ),
   });
   define({
     method: "POST",
@@ -79,14 +117,23 @@ export function defineClassroomRoutes(define: typeof defineSchoolRoute) {
     action: "settings.write",
     target: orgParam,
     bodyLimit: 1024,
-    handler: ({ request, actor, target, repository }) =>
-      writeExperience(
+    handler: async ({ request, actor, target, repository, pool, services }) => {
+      const offered = await gamesOffered(pool, services, target);
+      const { values, locks } = orgExperienceWriteSchema.parse(request.body);
+      if (
+        !offered &&
+        (values?.games !== undefined || locks?.games !== undefined)
+      )
+        throw new SchoolError(404, "not_found");
+      const saved = await writeExperience(
         repository,
         actor,
         target,
         request.body,
         actorPerson(actor, target),
-      ),
+      );
+      return withGames(pool, services, target, offered, saved);
+    },
   });
   /* A school's weekly practice target, which its classes follow unless they
      set their own (term-grades.ts). */

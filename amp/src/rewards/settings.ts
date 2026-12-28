@@ -21,17 +21,25 @@ export { marketOpenings };
  * otherwise (docs/rewards.md, "Where rewards start"). Nothing is stored for a
  * start, so changing a value here changes it for every account whose owner
  * never chose, one made years ago too. What an owner chose, on or off, always
- * wins. A school's class has no entry: it starts off.
+ * wins, and for a school's class so does what its school or district chose
+ * (school-switch.ts).
  */
 /** An account learning for itself: the adult's own learner. */
 export const OWN_REWARDS_START_ON: boolean = true;
 /** A family: its family class, for the children the family's own account
  * holds. A child from another family in it (a tutor's) starts off. */
 export const FAMILY_REWARDS_START_ON: boolean = true;
-export type RewardsStart = { readonly own: boolean; readonly family: boolean };
+/** A school's class, while neither it nor any place above it has chosen. */
+export const SCHOOL_REWARDS_START_ON: boolean = false;
+export type RewardsStart = {
+  readonly own: boolean;
+  readonly family: boolean;
+  readonly school: boolean;
+};
 export const REWARDS_START: RewardsStart = Object.freeze({
   own: OWN_REWARDS_START_ON,
   family: FAMILY_REWARDS_START_ON,
+  school: SCHOOL_REWARDS_START_ON,
 });
 const weekday = z
   .number()

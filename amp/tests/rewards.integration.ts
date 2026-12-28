@@ -34,7 +34,7 @@ import { ApiError, PostgresRepository } from "../src/server/repository.js";
 
 /** Off until turned on, whatever the product's start is
  * (rewards/settings.ts): tests/rewards-own.integration.ts holds the starts. */
-const rewardsStart = { own: false, family: false };
+const rewardsStart = { own: false, family: false, school: false };
 
 // Games the server meters, for these tests: no real game is needed.
 listMeteredGame("test-sums", "math");
