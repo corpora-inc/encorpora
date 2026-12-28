@@ -88,11 +88,12 @@ const timeOfDay = (at: number) =>
  * tabular figures) and Stop, which asks first in the app's own dialog.
  */
 export function SessionControl(props: SessionControlProps) {
-  const { live, canManage, ended } = props;
+  const { live, canManage, ended, quietStart } = props;
   return (
     <div
       className={styles.bar}
       data-live-control=""
+      data-quiet={quietStart && !live && !ended ? "" : undefined}
       data-state={live ? "live" : ended ? "ended" : "resting"}
     >
       {live ? (

@@ -128,7 +128,9 @@ function ChildrenRewards({ place }: { place: FamilyPlace }) {
           title={rewards.settings.enabled ? "On" : "Off"}
           meta={
             rewards.settings.enabled
-              ? `${dayLimit(rewards)}. Choose games, limits and days`
+              ? rewards.canEdit
+                ? `${dayLimit(rewards)}. Choose games, limits and days`
+                : dayLimit(rewards)
               : "Practice earns the time to play"
           }
           to={familyRewardsPath(place.family)}

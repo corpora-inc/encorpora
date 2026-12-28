@@ -11,6 +11,11 @@
   /* A page may end its header's line with it. */
   justify-content: var(--live-control-at, flex-start);
 }
+/* One quiet link among others: as wide as its words. */
+.bar[data-quiet] {
+  container-type: normal;
+  height: 44px;
+}
 .quiet {
   margin: 0;
   color: var(--color-muted-text);

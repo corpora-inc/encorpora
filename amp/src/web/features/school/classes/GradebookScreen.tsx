@@ -641,16 +641,25 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
                       {lmsLabel(data.lms)}
                     </Button>
                   )}
-                  <ViewLink
-                    to={host.href("report-cards")}
-                    view={{ term: term.id }}
-                    // Beside Export, never pulled over it: a start-aligned
-                    // quiet button lines up with a column, and this one sits
-                    // in a row.
-                    className={buttonClass("quiet")}
-                  >
-                    Report cards
-                  </ViewLink>
+                  {given && curved && editable && whole && (
+                    <Button variant="quiet" onClick={curveSheet.show}>
+                      Grading scale
+                    </Button>
+                  )}
+                  {host.reportCards !== undefined ? (
+                    host.reportCards
+                  ) : (
+                    <ViewLink
+                      to={host.href("report-cards")}
+                      view={{ term: term.id }}
+                      // Beside Export, never pulled over it: a start-aligned
+                      // quiet button lines up with a column, and this one sits
+                      // in a row.
+                      className={buttonClass("quiet")}
+                    >
+                      Report cards
+                    </ViewLink>
+                  )}
                   {editable && whole && (
                     <Button
                       variant="secondary"
@@ -661,7 +670,8 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
                   )}
                 </div>
               </div>
-              {curved && (
+              {/* How a few siblings spread over the letters says nothing. */}
+              {curved && !given && (
                 <CurveStrip
                   book={shown!}
                   term={term}
