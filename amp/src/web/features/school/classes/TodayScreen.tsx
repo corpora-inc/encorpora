@@ -276,8 +276,8 @@ export function TodayScreen() {
   // A tutoring group's own holder sees which families are still to join.
   const holds = holder && org.data?.kind === "family";
   const approvals = useQuery({ ...approvalsOptions(account), enabled: holds });
-  const families = holds ? familyEntries(approvals.data ?? [], place) : [];
   const data = today.data;
+  const families = holds ? familyEntries(approvals.data ?? [], place) : [];
   const access = useClassAccess(place);
   const pilotNote = pilotLeft(access.view);
   // The header's practice slot (PracticeSlot): the Start action, the code,
@@ -404,6 +404,10 @@ export function TodayScreen() {
                 cards={can.has("signin.manage")}
                 students={data.students.length}
                 course={data.class.course}
+                grades={
+                  // A tutor gives each one’s birth year.
+                  holds || data.students.every((s) => s.gradeLevel !== null)
+                }
                 practicing={practicedToday(data)}
                 can={
                   cockpit

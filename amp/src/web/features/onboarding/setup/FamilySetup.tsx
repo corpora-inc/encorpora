@@ -19,13 +19,14 @@ import { QueryBlock } from "../../../ui/QueryBlock";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { RowButton, RowList } from "../../../ui/RowList";
 import { JoinClass } from "../../school/join/JoinClass";
+import { TextField } from "../../../ui/TextField";
 import { Toast } from "../../../ui/Toast";
 import { approvalsOptions } from "../../family-approval/api";
 import { presenceOptions } from "../../school/classes/api";
 import { finishingSignIn, useFinishSignIn } from "../../school/join/api";
 import { useFinishSetup, useStartPlace } from "../starter-api";
 import { setupOf } from "../guard";
-import { familyPlacesOptions } from "../../family/api";
+import { familyPlacesOptions, saveProfile } from "../../family/api";
 import { DevicesSheet } from "../../family/Devices";
 import { useFamilyPlaceOf } from "../../family/FamilyFrame";
 import { useSheet } from "../../../nav/sheet";
@@ -339,6 +340,10 @@ function StudentsStep(props: StepProps) {
   });
   const rows = mine ? draft.rows : created ? [] : [{ name: "", year: "" }];
   const [saving, setSaving] = useState(false);
+  // An account made with an email has no name yet, and a parent approves
+  // who is asking: asked once, here, before any link goes out.
+  const [unnamed] = useState(!me.account.displayName?.trim());
+  const [name, setName] = useState("");
   const [error, setError] = useState("");
   const setRows = (next: Draft["rows"]) =>
     draft.set(session.accountId, { rows: next });
@@ -355,14 +360,23 @@ function StudentsStep(props: StepProps) {
   const missingYear = rows.some((row) => !row.year);
   const [asked, setAsked] = useState(false);
   const next = async () => {
-    if (missingYear) return setAsked(true);
+    const nameless = unnamed && !created && !name.trim();
+    if (missingYear || nameless) return setAsked(true);
     if (hint || saving) return;
     setSaving(true);
     setError("");
     try {
       // Students join once, when the class is made; later ones come by
       // their parent's link from Today.
-      if (!created)
+      if (!created) {
+        if (unnamed) {
+          const words = name.trim().split(/\s+/);
+          const last = words.length > 1 ? words.pop()! : null;
+          await saveProfile(session, {
+            givenName: words.join(" "),
+            familyName: last,
+          });
+        }
         await start.mutateAsync({
           as: "tutor",
           students: rows.map((row) => ({
@@ -370,6 +384,7 @@ function StudentsStep(props: StepProps) {
             ...(row.name.trim() ? { nickname: row.name.trim() } : {}),
           })),
         });
+      }
       setupDone(props);
       draft.set(session.accountId, { rows: [] });
       // The class is made: its Today shows the code its students sign in
@@ -418,7 +433,12 @@ function StudentsStep(props: StepProps) {
         <Button
           variant="primary"
           aria-busy={saving || undefined}
-          data-waiting={missingYear || !!hint || undefined}
+          data-waiting={
+            missingYear ||
+            !!hint ||
+            (unnamed && !created && !name.trim()) ||
+            undefined
+          }
           disabled={saving}
           onClick={() => void next()}
         >
@@ -439,36 +459,50 @@ function StudentsStep(props: StepProps) {
           </ul>
         )
       ) : (
-        <People
-          nameNote={hint}
-          missingYear={asked}
-          field={{
-            label: "Nickname or initials",
-            placeholder: "Optional",
-            max: NICKNAME_MAX,
-          }}
-          invalid={invalid}
-          disabled={saving}
-          rows={rows.map((row, at) => ({
-            key: `new-${at}`,
-            label: `Student ${at + 1}`,
-            name: row.name,
-            year: row.year,
-            onName: (name: string) =>
-              setRows(rows.map((r, i) => (i === at ? { ...r, name } : r))),
-            onYear: (year: string) =>
-              setRows(rows.map((r, i) => (i === at ? { ...r, year } : r))),
-            onRemove: () => setRows(rows.filter((_, i) => i !== at)),
-          }))}
-          add={
-            rows.length < 30
-              ? {
-                  label: "Add a student",
-                  onAdd: () => setRows([...rows, { name: "", year: "" }]),
-                }
-              : null
-          }
-        />
+        <>
+          {unnamed && (
+            <TextField
+              label="Your name"
+              hint="Parents see it when you ask them to approve."
+              autoComplete="name"
+              value={name}
+              maxLength={100}
+              disabled={saving}
+              error={asked && !name.trim() ? "Add your name." : undefined}
+              onChange={(event) => setName(event.target.value)}
+            />
+          )}
+          <People
+            nameNote={hint}
+            missingYear={asked}
+            field={{
+              label: "Nickname or initials",
+              placeholder: "Optional",
+              max: NICKNAME_MAX,
+            }}
+            invalid={invalid}
+            disabled={saving}
+            rows={rows.map((row, at) => ({
+              key: `new-${at}`,
+              label: `Student ${at + 1}`,
+              name: row.name,
+              year: row.year,
+              onName: (name: string) =>
+                setRows(rows.map((r, i) => (i === at ? { ...r, name } : r))),
+              onYear: (year: string) =>
+                setRows(rows.map((r, i) => (i === at ? { ...r, year } : r))),
+              onRemove: () => setRows(rows.filter((_, i) => i !== at)),
+            }))}
+            add={
+              rows.length < 30
+                ? {
+                    label: "Add a student",
+                    onAdd: () => setRows([...rows, { name: "", year: "" }]),
+                  }
+                : null
+            }
+          />
+        </>
       )}
       <Toast message={error} onDismiss={() => setError("")} />
     </Frame>

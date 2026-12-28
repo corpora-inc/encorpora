@@ -42,7 +42,8 @@ export function familyEntries(
           {
             id: "families-invite",
             title: `Invite the parents of ${students(uninvited)}`,
-            detail: "Each gets a link to approve and add their child’s name.",
+            detail:
+              "Students can practice meanwhile. Each parent gets a link to approve and add their child’s name.",
             mark: "status" as const,
             actions: see("Invite parents"),
           },

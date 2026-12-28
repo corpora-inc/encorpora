@@ -41,6 +41,7 @@ export function FirstDay({
   cards,
   students,
   course,
+  grades,
   practicing,
   can,
   onGoOn,
@@ -53,6 +54,8 @@ export function FirstDay({
   students: number;
   /** The class's course: where its students' practice begins. */
   course: { label: string; level: number } | null;
+  /** Every student's grade is known (a tutor gives birth years). */
+  grades: boolean;
   /** How many have answered a problem today. */
   practicing: number;
   /** What this adult may answer here; null when not a session's to watch. */
@@ -120,12 +123,15 @@ export function FirstDay({
         )}
         <CopyButton text={link} label="Copy link" copied="Link copied" />
       </div>
+      {more && <div className={styles.more}>{more}</div>}
       {/* The first problems are a warm start, easier than the course
           (learning/practice-policy.ts): said before a teacher sees one. */}
       <p className={styles.how}>
         {course && course.level >= 1
           ? `Practice opens a little easier than ${course.label.replace(" ", "\u00a0")}, then finds each student’s level.`
-          : "Practice opens easy, then finds each student’s level."}
+          : grades
+            ? "Practice opens a little easier than each student’s grade, then finds their level."
+            : "Practice opens easy, then finds each student’s level."}
       </p>
       {/* A student who forgot their pictures waits for this adult. The line
           is always held: a request or an arrival moves nothing. */}
@@ -144,7 +150,6 @@ export function FirstDay({
           </Button>
         )}
       </div>
-      {more && <div className={styles.more}>{more}</div>}
     </section>
   );
 }
