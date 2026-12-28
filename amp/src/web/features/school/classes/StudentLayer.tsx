@@ -92,7 +92,6 @@ export function StudentLayer({
       ) : (
         <div className={styles.sheetRecord} data-map-student-record={student}>
           <div className={styles.recordAction}>
-            <TryAsStudent personId={data.student.id} />
             {/* One parent's link, for whoever the server lets share it. */}
             <ShareWithFamily
               student={data.student.id}
@@ -125,6 +124,9 @@ export function StudentLayer({
             single
             workPath={(attempt) => work(data.student.id, attempt)}
           />
+          <div className={styles.recordAction}>
+            <TryAsStudent personId={data.student.id} />
+          </div>
         </div>
       )}
       {canMove && data && (

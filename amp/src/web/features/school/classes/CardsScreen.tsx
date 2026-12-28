@@ -147,7 +147,11 @@ export function CardsScreen({ host: given }: { host?: ClassHost } = {}) {
               ? "1 card ready"
               : `${issued.cards.length} cards ready`
           }
-          subtitle="Print these now. They can’t be shown again, and any new card replaces the one before it."
+          subtitle={
+            issued.cards.length === 1
+              ? "Print it now. It can’t be shown again, and a new card replaces it."
+              : "Print these now. They can’t be shown again, and any new card replaces the one before it."
+          }
           actions={
             <PrintButton
               variant="primary"
