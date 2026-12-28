@@ -129,27 +129,17 @@ export const rewardsPossibleSql = (
       LEFT JOIN amp_reward_class_settings rs ON rs.class_id=re.class_id
       WHERE rp.learner_id=${learner} AND COALESCE(${classSwitchSql("rg.path", "rs.enabled")},${
         start.school ? "rg.kind<>'family'" : "false"
-      }))
-    OR EXISTS(SELECT 1 FROM amp_learners rl JOIN amp_reward_own_settings rw ON rw.account_id=rl.account_id AND rw.enabled
-      WHERE rl.id=${learner} AND rl.adult AND NOT rl.simulation)
-    OR EXISTS(SELECT 1 FROM amp_reward_sessions ro WHERE ro.learner_id=${learner} AND ro.ended_at IS NULL)${
-      start.family
-        ? `
-    OR EXISTS(SELECT 1 FROM amp_people rp JOIN amp_enrollments re ON re.person_id=rp.id AND re.role='student'
-      LEFT JOIN amp_reward_class_settings rs ON rs.class_id=re.class_id
-      WHERE rp.learner_id=${learner} AND rs.enabled IS NULL AND (
-        EXISTS(SELECT 1 FROM amp_learners rl JOIN amp_families rf ON rf.account_id=rl.account_id
-          WHERE rl.id=rp.learner_id AND rf.class_id=re.class_id)
+      }${
+        start.family
+          ? ` OR re.class_id=(SELECT rf.class_id FROM amp_learners rl JOIN amp_families rf ON rf.account_id=rl.account_id
+          WHERE rl.id=${learner})
         OR EXISTS(SELECT 1 FROM amp_scope_settings rb WHERE rb.scope_kind='class' AND rb.scope_id=re.class_id
-          AND rb."values"->'${REWARDS_BROUGHT_IN_KEY}' ? rp.id::text)))`
-        : ""
-    }${
-      start.own
-        ? `
+          AND rb."values"->'${REWARDS_BROUGHT_IN_KEY}' ? rp.id::text)`
+          : ""
+      }))
     OR EXISTS(SELECT 1 FROM amp_learners rl LEFT JOIN amp_reward_own_settings rw ON rw.account_id=rl.account_id
-      WHERE rl.id=${learner} AND rl.adult AND NOT rl.simulation AND rw.enabled IS NULL)`
-        : ""
-    })`;
+      WHERE rl.id=${learner} AND rl.adult AND NOT rl.simulation AND COALESCE(rw.enabled,${start.own}))
+    OR EXISTS(SELECT 1 FROM amp_reward_sessions ro WHERE ro.learner_id=${learner} AND ro.ended_at IS NULL))`;
 
 /** The policy for a learner: their own latest assignment, else the latest
  * of their classes', else the default. A version this code doesn't know
