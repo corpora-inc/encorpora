@@ -277,6 +277,12 @@ function RowSkills({ row, lines }: { row: ReportRow; lines: 1 | 2 }) {
   );
 }
 
+/** How a student ended. Someone who answered nothing was not "Working". */
+const endWord = ({ status, problems }: ReportRow, words: ReportWords) =>
+  status === "working" && problems === 0
+    ? "No answers"
+    : (words.statusWords?.[status] ?? STATUS_WORDS[status].word);
+
 /**
  * One student under the table's width: the name and how they ended, percent
  * of problems, level and the help they opened, then their skills on one
@@ -301,7 +307,7 @@ function RowCard({ row }: { row: ReportRow }) {
           className={`${styles.statusWord} ${styles.rowStatus}`}
           data-status={row.status}
         >
-          {words.statusWords?.[row.status] ?? STATUS_WORDS[row.status].word}
+          {endWord(row, words)}
         </span>
       </div>
       <div className={styles.rowFigures}>
@@ -322,7 +328,7 @@ function RowCard({ row }: { row: ReportRow }) {
                 <span className={styles.rowOf}> of {row.problems}</span>
               </>
             ) : (
-              <span className={styles.rowOf}>—</span>
+              <span className={styles.rowOf}>0 problems</span>
             )}
           </span>
           {level && (
@@ -336,9 +342,11 @@ function RowCard({ row }: { row: ReportRow }) {
           <HelpCounts help={row} />
         </span>
       </div>
-      <div className={styles.rowSkills}>
-        <RowSkills row={row} lines={1} />
-      </div>
+      {row.problems > 0 && (
+        <div className={styles.rowSkills}>
+          <RowSkills row={row} lines={1} />
+        </div>
+      )}
     </div>
   );
 }
@@ -440,8 +448,6 @@ function columns(
   // Where levels are a per-person setting and none is on, no column.
   const showLevels =
     !kit.levelShown || rows.some((row) => kit.levelShown!(row.personId));
-  const word = (status: LiveStatus) =>
-    words.statusWords?.[status] ?? STATUS_WORDS[status].word;
   return [
     {
       id: "student",
@@ -462,7 +468,7 @@ function columns(
       compare: (a, b) => statusRank(a.status) - statusRank(b.status),
       cell: (row) => (
         <span className={styles.statusWord} data-status={row.status}>
-          {word(row.status)}
+          {endWord(row, words)}
         </span>
       ),
     },

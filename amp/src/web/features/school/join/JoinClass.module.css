@@ -122,6 +122,11 @@
     grid-area: code;
     align-self: start;
   }
+  /* Without its label the code has both rows, on one line with New code. */
+  .compact .code:first-child {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
   .compact .newCode {
     grid-area: newcode;
     justify-self: start;
