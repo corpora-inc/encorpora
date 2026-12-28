@@ -182,10 +182,43 @@ button.accessLink {
   margin-top: var(--space-4);
 }
 
-/* A record's sections on a child's page. */
-.record {
+/* A child's page: their record, and what a parent does with it. */
+.childLayout {
   display: grid;
   gap: var(--space-6);
+  min-width: 0;
+}
+/* One column: the sections of both in one run. The workbook made from these
+   answers and their time come right after the recent work. */
+.childMain,
+.childSide {
+  display: contents;
+}
+.childMain > *,
+.childSide > * {
+  order: 2;
+}
+.childMain > :is([aria-labelledby="child-skills"], [data-child-checked]) {
+  order: 3;
+}
+.childSide > :is([data-child-workbooks], [data-child-reports]) {
+  order: 4;
+}
+@container (min-width: 880px) {
+  .childLayout {
+    grid-template-columns: minmax(0, 1fr) 304px;
+    align-items: start;
+    column-gap: var(--space-8);
+  }
+  .childMain,
+  .childSide {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+  .childSide {
+    container-type: inline-size;
+  }
 }
 .section {
   display: grid;

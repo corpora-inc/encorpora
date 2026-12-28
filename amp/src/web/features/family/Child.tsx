@@ -141,6 +141,7 @@ export function ChildScreen() {
   return (
     <FamilyFrame
       place={place}
+      width="wide"
       title={child?.name}
       description={child?.birthYear ? `Born ${child.birthYear}` : undefined}
       loading={
@@ -174,143 +175,170 @@ export function ChildScreen() {
           {data.capabilities.askInsights && (
             <AskLine family={family} child={child} />
           )}
-          <section aria-labelledby="child-week" className={styles.section}>
-            <h2 id="child-week" className={styles.label}>
-              This week
-            </h2>
-            <div className={styles.weekRow}>
-              <WeekFactsOf child={child} today={data.today.date} steady />
-              {!child.access.hasAccess && <AccessFact child={child} />}
-            </div>
-            {board?.level && <ChildFocus child={child} board={board} />}
-            <ChildGames
-              state={games}
-              child={child}
-              classId={place.own?.id}
-              family={family}
-            />
-          </section>
-          {checkpoint && (
-            <AskCard moment={checkpoint.moment} learnerId={child.id} progress />
-          )}
-          {record ? (
-            <div className={styles.record}>
-              <section
-                aria-labelledby="child-levels"
-                className={styles.section}
-              >
-                <h2 id="child-levels">Where {child.name} is</h2>
-                <RecordLevels
-                  plain
-                  record={record}
-                  empty={`We’ll find ${child.name}’s level in a few minutes of practice.`}
-                  openAreas
-                  holdFirst={!!openedUnmeasured.current}
+          {/* The record, and beside it what a parent does with it: time,
+              workbooks and reports. One column on a phone and a tablet held
+              upright. */}
+          <div className={styles.childLayout}>
+            <div className={styles.childMain}>
+              <section aria-labelledby="child-week" className={styles.section}>
+                <h2 id="child-week" className={styles.label}>
+                  This week
+                </h2>
+                <div className={styles.weekRow}>
+                  <WeekFactsOf child={child} today={data.today.date} steady />
+                  {!child.access.hasAccess && <AccessFact child={child} />}
+                </div>
+                {board?.level && <ChildFocus child={child} board={board} />}
+                <ChildGames
+                  state={games}
+                  child={child}
+                  classId={place.own?.id}
+                  family={family}
                 />
               </section>
-              <section aria-labelledby="child-work" className={styles.section}>
-                <div className={styles.sectionHead}>
-                  <h2 id="child-work">Recent work</h2>
-                </div>
-                <RecordWork
-                  record={record}
-                  workPath={
-                    person
-                      ? (attempt) => ({
-                          kind: "work",
-                          id: `${person}.${attempt}`,
-                        })
-                      : undefined
-                  }
+              {checkpoint && (
+                <AskCard
+                  moment={checkpoint.moment}
+                  learnerId={child.id}
+                  progress
                 />
-              </section>
-              <FirstWorkbookUntilMade
-                learnerId={child.id}
-                answered={record?.level?.overall.answered}
-                canMake={
-                  child.capabilities.createWorkbook &&
-                  canMakeWorkbook(child.access)
-                }
-              />
-              <ChildActivity place={place} learner={child.id} record={record} />
-              <section
-                aria-labelledby="child-skills"
-                className={styles.section}
-              >
-                <div className={styles.sectionHead}>
-                  <h2 id="child-skills">Skills earned</h2>
-                  {/* Their map and inventory, at their own addresses. */}
-                  <span className={styles.sectionLinks}>
-                    <Link
-                      to="/$"
-                      params={{
-                        _splat: familyHref(family, `kids/${child.id}/pathways`),
-                      }}
-                      className={buttonClass("secondary")}
-                    >
-                      Pathways
-                    </Link>
-                    <Link
-                      to="/$"
-                      params={{
-                        _splat: familyHref(
-                          family,
-                          `kids/${child.id}/inventory`,
-                        ),
-                      }}
-                      className={buttonClass("secondary")}
-                    >
-                      Inventory
-                    </Link>
-                  </span>
-                </div>
-                <RecordObjectives record={record} openSkills />
-              </section>
-              {board?.level &&
-                board.areas.some((area) => area.checked?.skills) && (
+              )}
+              {record ? (
+                <>
                   <section
-                    aria-labelledby="child-checked"
+                    aria-labelledby="child-levels"
                     className={styles.section}
-                    data-child-checked=""
                   >
-                    <h2 id="child-checked">Earlier grades</h2>
-                    <SkillKey />
-                    <ChildDashboard
-                      child={child}
-                      board={board}
-                      levels={false}
+                    <h2 id="child-levels">Where {child.name} is</h2>
+                    <RecordLevels
+                      plain
+                      record={record}
+                      empty={`We’ll find ${child.name}’s level in a few minutes of practice.`}
+                      openAreas
+                      holdFirst={!!openedUnmeasured.current}
                     />
                   </section>
-                )}
-            </div>
-          ) : progress.isError ? (
-            <EmptyState
-              title={`${child.name}’s record didn’t load`}
-              action={
-                <Button
-                  variant="primary"
-                  onClick={() => void progress.refetch()}
+                  <section
+                    aria-labelledby="child-work"
+                    className={styles.section}
+                  >
+                    <div className={styles.sectionHead}>
+                      <h2 id="child-work">Recent work</h2>
+                    </div>
+                    <RecordWork
+                      record={record}
+                      workPath={
+                        person
+                          ? (attempt) => ({
+                              kind: "work",
+                              id: `${person}.${attempt}`,
+                            })
+                          : undefined
+                      }
+                    />
+                  </section>
+                  <section
+                    aria-labelledby="child-skills"
+                    className={styles.section}
+                  >
+                    <div className={styles.sectionHead}>
+                      <h2 id="child-skills">Skills earned</h2>
+                      {/* Their map and inventory, at their own addresses. */}
+                      <span className={styles.sectionLinks}>
+                        <Link
+                          to="/$"
+                          params={{
+                            _splat: familyHref(
+                              family,
+                              `kids/${child.id}/pathways`,
+                            ),
+                          }}
+                          className={buttonClass("secondary")}
+                        >
+                          Pathways
+                        </Link>
+                        <Link
+                          to="/$"
+                          params={{
+                            _splat: familyHref(
+                              family,
+                              `kids/${child.id}/inventory`,
+                            ),
+                          }}
+                          className={buttonClass("secondary")}
+                        >
+                          Inventory
+                        </Link>
+                      </span>
+                    </div>
+                    <RecordObjectives record={record} openSkills />
+                  </section>
+                  {board?.level &&
+                    board.areas.some((area) => area.checked?.skills) && (
+                      <section
+                        aria-labelledby="child-checked"
+                        className={styles.section}
+                        data-child-checked=""
+                      >
+                        <h2 id="child-checked">Earlier grades</h2>
+                        <SkillKey />
+                        <ChildDashboard
+                          child={child}
+                          board={board}
+                          levels={false}
+                        />
+                      </section>
+                    )}
+                </>
+              ) : progress.isError ? (
+                <EmptyState
+                  title={`${child.name}’s record didn’t load`}
+                  action={
+                    <Button
+                      variant="primary"
+                      onClick={() => void progress.refetch()}
+                    >
+                      Try again
+                    </Button>
+                  }
                 >
-                  Try again
-                </Button>
-              }
-            >
-              Check your connection, then try again.
-            </EmptyState>
-          ) : null}
-          <ChildWorkbooks place={place} child={child} />
-          {/* A progress report once there is progress to report, decided
+                  Check your connection, then try again.
+                </EmptyState>
+              ) : null}
+            </div>
+            <div className={styles.childSide}>
+              {record && (
+                <FirstWorkbookUntilMade
+                  learnerId={child.id}
+                  answered={record?.level?.overall.answered}
+                  canMake={
+                    child.capabilities.createWorkbook &&
+                    canMakeWorkbook(child.access)
+                  }
+                />
+              )}
+              {record && (
+                <ChildActivity
+                  place={place}
+                  learner={child.id}
+                  record={record}
+                />
+              )}
+              <ChildWorkbooks place={place} child={child} />
+              {/* A progress report once there is progress to report, decided
               when the page opens: a first answer while it is open adds
               nothing above the settings. */}
-          <ChildReports
-            place={place}
-            child={child}
-            progress={
-              child.capabilities.readProgress &&
-              hasReport &&
-              openedUnmeasured.current === false
-            }
-          />
+              <ChildReports
+                place={place}
+                child={child}
+                progress={
+                  child.capabilities.readProgress &&
+                  hasReport &&
+                  openedUnmeasured.current === false
+                }
+              />
+            </div>
+          </div>
           <ChildSettings place={place} child={child} />
           <ChildWorkbookOverlay place={place} child={child} />
           <NotAskedSheet
