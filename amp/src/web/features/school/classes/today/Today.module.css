@@ -43,6 +43,69 @@
   }
 }
 
+/* A class's Today: the name, Ask AMP and Start class in one line, then what
+   needs the teacher. While a session runs the cockpit takes the page's
+   width under the name, and the code comes up beside it. */
+.classPage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-6) var(--space-4);
+}
+.classPage > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.classPage > .title {
+  grid-column: 1;
+  overflow-wrap: anywhere;
+}
+.classPage > .ask {
+  grid-column: 2;
+  align-self: start;
+}
+.classPage h1 {
+  line-height: 1.1;
+}
+/* A phone: Start sits close under the name, on the held line's room. */
+@container (max-width: 719px) {
+  .classPage:not([data-live]) > .title {
+    margin-bottom: calc(-1 * var(--space-5));
+  }
+}
+/* At rest the line held for requests is the space above the feed. */
+.classPage > [data-cockpit="resting"] {
+  margin-bottom: calc(-1 * var(--space-6));
+}
+.lower {
+  display: grid;
+  gap: var(--space-6);
+}
+.lower .codeSlotShown > * {
+  justify-content: flex-start;
+}
+@container (min-width: 720px) {
+  .classPage {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .classPage > [data-cockpit="resting"] {
+    grid-row: 1;
+    grid-column: 3;
+    width: 17rem;
+  }
+  .classPage > [data-cockpit="resting"] [data-live-control] {
+    justify-content: flex-end;
+  }
+}
+@container (min-width: 960px) {
+  .classPage > [data-cockpit="resting"] {
+    width: 360px;
+  }
+  .classPage[data-code="beside"] > .codeSlot {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}
+
 /* Section headings: serif, 12 px above their rows. */
 .sectionTitle {
   margin: 0 0 var(--space-3);
@@ -156,6 +219,19 @@
   font-size: var(--text-label);
   font-weight: 600;
   letter-spacing: 0;
+}
+.weekHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+/* Nothing to act on: said once, where the list would be. */
+.clear {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-2);
+  line-height: 1.25;
 }
 .weekFacts {
   display: grid;
@@ -386,28 +462,20 @@
 .todoLinks {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--space-3);
+  align-items: center;
+  column-gap: var(--space-4);
   margin: 0;
-  font-size: var(--text-table-small);
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
 }
 .todoLinks a {
   display: inline-flex;
   align-items: center;
+  min-width: 44px;
   min-height: 44px;
   color: var(--color-primary);
   font-weight: 600;
   text-underline-offset: 2px;
-}
-.todoPeople {
-  display: flex;
-  align-items: center;
-  margin-top: var(--space-2);
-}
-.morePeople {
-  margin-inline-start: var(--space-2);
-  color: var(--color-muted-text);
-  font-size: var(--text-table-small);
-  font-variant-numeric: var(--numeric);
 }
 .todoActions {
   grid-column: 2;
@@ -623,14 +691,11 @@
    their room, so the Live bar, the totals, the requests and four students
    reach the first screen (390 x 844). */
 @media (max-width: 559px) {
-  .today[data-live] {
+  .classPage[data-live] {
     gap: var(--space-3);
   }
-  .today[data-live] .head {
-    gap: var(--space-1);
-  }
   /* Always, note or none: one arriving late would push the roster down. */
-  .today[data-live] .title p[data-pilot-left] {
+  .classPage[data-live] .title p[data-pilot-left] {
     display: none;
   }
 }

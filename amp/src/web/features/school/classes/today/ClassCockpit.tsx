@@ -103,7 +103,7 @@ const Totals = memo(LiveTotals);
  * scrolls, inside it. Measured before paint and on resize; everything
  * above it holds a fixed height, so the measure never changes under it.
  */
-function useFillHeight() {
+function useFillHeight(showing: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   const [top, setTop] = useState(240);
   useLayoutEffect(() => {
@@ -118,7 +118,8 @@ function useFillHeight() {
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, []);
+    // The cockpit takes a row of its own when it shows a session.
+  }, [showing]);
   return { ref, height: `max(480px, calc(100dvh - ${top}px - 16px))` };
 }
 
@@ -199,7 +200,7 @@ export function ClassCockpit({
   const reset = useResetPictures(session, place);
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
   const [error, setError] = useState("");
-  const fill = useFillHeight();
+  const fill = useFillHeight(!!shown?.session);
   const statuses = useMemo(
     () =>
       shown?.session
@@ -260,6 +261,7 @@ export function ClassCockpit({
       onAcknowledge={onAcknowledge}
       onResetPictures={onResetPictures}
       pending={pending}
+      resting={!shown?.session}
     />
   );
   const done = () => client.setQueryData(liveEndedKey(session, place), null);

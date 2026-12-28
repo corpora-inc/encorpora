@@ -3,6 +3,7 @@ import { standing } from "../../../lib/AppError";
 import { ScreenTitle } from "../../../ui/ScreenTitle";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import type { TodayResponse } from "../../../../schools/teacher-contracts";
 import { Button, buttonClass } from "../../../ui/Button";
 import { EmptyState } from "../../../ui/EmptyState";
@@ -49,6 +50,8 @@ function ClassToday({
   place,
   headed,
   cockpit,
+  math,
+  code,
 }: {
   data: TodayResponse;
   place: { org: string; class: string };
@@ -58,6 +61,10 @@ function ClassToday({
   /** The session control is on the page above: it is how class starts, so
    * the feed doesn't say "Start class" again. */
   cockpit: boolean;
+  /** What the class is on in its curriculum, under what needs doing. */
+  math: ReactNode;
+  /** The class code, last, unless it leads the page. */
+  code: ReactNode;
 }) {
   const [done, setDone] = useChecks(place.class, data.today);
   const { start: canStart } = useSchoolNavigation({
@@ -103,6 +110,8 @@ function ClassToday({
     // started) waits for practice: the board would only say it's closed.
     todos: data.todos.filter(
       (todo) =>
+        // How many practiced is the week's figure, below: never a task.
+        todo.id !== "good-day" &&
         (adds || todo.id !== "add-students") &&
         !(cockpit && todo.id === "start-class") &&
         ((canStart && !closed) ||
@@ -154,18 +163,37 @@ function ClassToday({
     });
   return (
     <>
-      <Feed
-        label="What needs you today"
-        entries={entries}
-        done={done}
-        onDone={setDone}
-      />
+      {entries.length ? (
+        <Feed
+          label="What needs you today"
+          entries={entries}
+          done={done}
+          onDone={setDone}
+        />
+      ) : (
+        data.week.problems > 0 && (
+          <p className={todayStyles.clear}>
+            No one is stuck on a skill right now.
+          </p>
+        )
+      )}
+      {math}
       <WeekFacts
         week={data.week}
         words={spaceWords("classroom")}
         target={data.weeklyTargetMinutes}
         students={data.students}
+        more={
+          <Link
+            to="/school/$org/classes/$class/time"
+            params={place}
+            className={todayStyles.inlineLink}
+          >
+            See each student’s time
+          </Link>
+        }
       />
+      {code}
     </>
   );
 }
@@ -220,6 +248,31 @@ export function TodayScreen() {
   // While the cockpit shows a session, a phone's header gives its code one
   // short row so the roster starts on the first screen.
   const live = useCockpitShown(place, cockpit);
+  // The code leads while it is what gets the class going: a session runs,
+  // no one has signed in yet, or practice waits to start or has ended.
+  // Otherwise the page opens on what needs the teacher.
+  const codeLeads =
+    live ||
+    access.closed ||
+    !!data?.todos.some((todo) => todo.id === "start-class");
+  // The code waits for a roster, and for practice.
+  const code = headed && (
+    <PracticeSlot
+      key="code"
+      place={place}
+      words={spaceWords("classroom")}
+      // The board, projected, is opened from the code: Start class starts
+      // the session (#2465).
+      board
+      // New code, from the class's own actions: known before the slot first
+      // paints (the code's read comes after), so its width never grows under
+      // the person (premium rule 1). The server answers both with the same
+      // check (`signin.code`).
+      manage={can.has("signin.code")}
+      locked={!!presence.data?.class.joinLockedUntil}
+      live={live}
+    />
+  );
   // A class's code has its own place (PracticeSlot), loading or failing
   // there without holding the page.
   const loading = access.pending || org.isPending || today.isPending;
@@ -234,20 +287,17 @@ export function TodayScreen() {
       {!data ? (
         <LoadFailed what="Today" onRetry={() => void today.refetch()} />
       ) : (
-        <div className={todayStyles.today} data-live={live || undefined}>
-          <header className={todayStyles.head}>
+        <div className={todayStyles.today}>
+          <div
+            className={todayStyles.classPage}
+            data-live={live || undefined}
+            data-code={codeLeads ? "beside" : undefined}
+          >
             {/* The title is the class's name: never a greeting or the
                 viewer's own name. */}
             <div className={todayStyles.title}>
-              <div className={todayStyles.classTitle}>
-                <div>
-                  <h1 data-today-title="">{data.class.name}</h1>
-                  <p>{fullDay(data.today)}</p>
-                </div>
-                {data.canAsk && !!data.students.length && !nativeRuntime && (
-                  <ClassInsights today={data} />
-                )}
-              </div>
+              <h1 data-today-title="">{data.class.name}</h1>
+              <p>{fullDay(data.today)}</p>
               {/* Days left in the pilot or its grace. Its line is always
                   held, so a pilot starting, its grace or the paywall never
                   moves the header (premium rule 1). */}
@@ -259,50 +309,43 @@ export function TodayScreen() {
                 {pilotNote ?? "\u00a0"}
               </p>
             </div>
-            {/* The code waits for a roster, and for practice. A family's
-                children mostly practice on the parent's device: their code
-                is an option under the children, not the page's lead. */}
-            {headed && (
-              <PracticeSlot
+            {data.canAsk && !!data.students.length && !nativeRuntime && (
+              <div className={todayStyles.ask}>
+                <ClassInsights today={data} />
+              </div>
+            )}
+            {codeLeads && code}
+            {signedIn && holder && <FamilyNotice me={signedIn} />}
+            {cockpit && (
+              <ClassCockpit
+                key="cockpit"
                 place={place}
-                words={spaceWords("classroom")}
-                // The board, projected, is opened from the code: the bar's
-                // Start class starts the session (#2465).
-                board
-                // New code, from the class's own actions: known before the
-                // slot first paints (the code's read comes after), so its
-                // width never grows under the person (premium rule 1). The
-                // server answers both with the same check (`signin.code`).
-                manage={can.has("signin.code")}
-                locked={!!presence.data?.class.joinLockedUntil}
-                live={live}
+                available={canStart}
+                words={COCKPIT_WORDS}
+                can={{
+                  resolve: can.has("signal.resolve"),
+                  resetPictures: can.has("signin.manage"),
+                }}
+                // Staff see levels, as on the map and in grades; the class's
+                // "levels" setting is what its students see.
+                showGradeNumbers
               />
             )}
-          </header>
-          {signedIn && holder && <FamilyNotice me={signedIn} />}
-          {cockpit && (
-            <ClassCockpit
-              place={place}
-              available={canStart}
-              words={COCKPIT_WORDS}
-              can={{
-                resolve: can.has("signal.resolve"),
-                resetPictures: can.has("signin.manage"),
-              }}
-              // Staff see levels, as on the map and in grades; the class's
-              // "levels" setting is what its students see.
-              showGradeNumbers
-            />
-          )}
-          {can.has("settings.read") && (
-            <CurriculumSlot kind="class" id={place.class} />
-          )}
-          <ClassToday
-            data={data}
-            place={place}
-            headed={headed}
-            cockpit={cockpit && canStart}
-          />
+            <div className={todayStyles.lower}>
+              <ClassToday
+                data={data}
+                place={place}
+                headed={headed}
+                cockpit={cockpit && canStart}
+                math={
+                  can.has("settings.read") && (
+                    <CurriculumSlot kind="class" id={place.class} />
+                  )
+                }
+                code={!codeLeads && code}
+              />
+            </div>
+          </div>
           {/* Its teacher, in a pilot, is asked to bring AMP to the school
               (features/ask); never in a demo. */}
           {access.teaches &&

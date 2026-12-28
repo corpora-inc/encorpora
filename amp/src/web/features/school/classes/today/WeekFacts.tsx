@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   minutesFigure,
   minutesNoun,
@@ -24,6 +24,7 @@ export function WeekFacts({
   words,
   target = null,
   students,
+  more,
   earned = ["skill shown twice on its own", "skills shown twice on their own"],
 }: {
   /** What a skill earned this week is called, one and several, in the
@@ -36,13 +37,18 @@ export function WeekFacts({
   target?: number | null;
   /** A class's students, for the spread of the week. */
   students?: TodayResponse["students"];
+  /** The way to the whole of it, beside the heading. */
+  more?: ReactNode;
 }) {
   if (week.minutes <= 0 && week.problems <= 0) return null;
   return (
     <section className={styles.week} aria-labelledby="today-week">
-      <h2 id="today-week" className={styles.sectionTitle}>
-        This week
-      </h2>
+      <div className={styles.weekHead}>
+        <h2 id="today-week" className={styles.sectionTitle}>
+          This week
+        </h2>
+        {more}
+      </div>
       <dl className={styles.weekFacts}>
         <div>
           <dt>{minutesNoun(week.minutes, "active minute")}</dt>
