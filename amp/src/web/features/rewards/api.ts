@@ -10,6 +10,7 @@ import {
   rewardGameResource,
   rewardGamesResource,
   rewardReportResource,
+  WITH_SCHOOL,
   type RewardClass,
   type RewardGames,
 } from "../../../rewards/class-contracts";
@@ -50,10 +51,13 @@ export const rewardClassOptions = (session: Session, classId: string) =>
     queryKey: classKey(session, classId, "settings"),
     enabled: !!session && !!classId,
     queryFn: ({ signal }) =>
-      request(path(classId), rewardClassResource, {
-        token: session?.token,
-        signal,
-      }),
+      request(
+        classId === OWN_REWARDS
+          ? path(classId)
+          : `${path(classId)}?${WITH_SCHOOL}=1`,
+        rewardClassResource,
+        { token: session?.token, signal },
+      ),
   });
 
 /** The arcade's games and what this class chose about each: a read of its

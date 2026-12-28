@@ -210,7 +210,8 @@ test("where rewards aren't open to the class, its settings show nothing of them"
     </div>,
   );
   await waitFor(() => expect(gets.length).toBe(1));
-  expect(gets[0]).toContain(`/school/classes/${C}/rewards`);
+  // It asks to be told what the school says (class-contracts.ts).
+  expect(gets[0]).toContain(`/school/classes/${C}/rewards?school=1`);
   expect(rendered.getByTestId("page").innerHTML).toBe("");
 });
 

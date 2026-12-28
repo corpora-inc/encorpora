@@ -715,7 +715,7 @@ try {
         `/school/${orgId}/classes/${classId}/rewards`,
       );
       // Not open to the class: the page as it was, nothing of rewards.
-      await tPage.route("**/api/v1/school/classes/*/rewards", (route) =>
+      await tPage.route("**/api/v1/school/classes/*/rewards*", (route) =>
         route.request().method() === "GET"
           ? route.fulfill({ json: { available: false } })
           : route.continue(),
@@ -773,7 +773,7 @@ try {
           }),
         `/family/${familyId}/rewards`,
       );
-      await fPage.route("**/api/v1/school/classes/*/rewards", (route) =>
+      await fPage.route("**/api/v1/school/classes/*/rewards*", (route) =>
         route.request().method() === "GET"
           ? route.fulfill({ json: { available: false } })
           : route.continue(),
