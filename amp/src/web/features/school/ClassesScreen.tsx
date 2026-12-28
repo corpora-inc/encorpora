@@ -255,6 +255,8 @@ const classColumns = (
   invited: InvitedTeachers,
   /** Some class grades by other periods than the rest: worth a column. */
   mixed: boolean,
+  /** Some class has a course: with none, every row would say the same. */
+  taught: boolean,
 ): DataGridColumn<ClassResource>[] => [
   // The same Class and Teacher columns as the Overview's table.
   classColumn<ClassResource>((row) => classHome(orgId, row.id, earlier)),
@@ -268,12 +270,16 @@ const classColumns = (
     compare: (a, b) => a.studentCount - b.studentCount,
     cell: (row) => row.studentCount,
   },
-  {
-    id: "course",
-    header: "Course",
-    width: 160,
-    cell: (row) => courseLabel(row.courseBands),
-  },
+  ...(taught
+    ? [
+        {
+          id: "course",
+          header: "Course",
+          width: 160,
+          cell: (row: ClassResource) => courseLabel(row.courseBands),
+        },
+      ]
+    : []),
   ...(mixed
     ? [
         {
@@ -403,6 +409,7 @@ export function ClassesScreen() {
             org?.personName,
             invited,
             new Set(rows.map((row) => row.gradingKind)).size > 1,
+            rows.some((row) => row.courseBands.length > 0),
           )}
           rows={rows}
           href={(row) => classHome(orgId, row.id, earlier)}
@@ -413,7 +420,11 @@ export function ClassesScreen() {
               invited={invited.get(row.id)}
             />
           )}
-          figures={classFigures}
+          figures={
+            rows.some((row) => row.courseBands.length > 0)
+              ? classFigures
+              : classFigures.filter(({ column }) => column !== "course")
+          }
           action={
             canAdd ? (
               <Button variant="primary" onClick={() => setAdding(true)}>

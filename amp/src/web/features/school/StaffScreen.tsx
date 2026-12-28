@@ -355,7 +355,7 @@ function PersonSheet({
             <p>
               {invited
                 ? "The link stops working. You can invite them again."
-                : "They can’t open this school any more. Their classes, students and grades stay."}
+                : "They can’t open this school anymore. Their classes, students and grades stay."}
             </p>
             {confirming ? (
               <div className={styles.dangerActions}>

@@ -8,7 +8,6 @@ import { classesOptions } from "../api";
 import { useStaffSession } from "../classes/api";
 import { compareClassNames } from "../sort";
 import rows from "./Experience.module.css";
-import styles from "../School.module.css";
 
 /** Names in the line before it only counts. */
 const NAMED = 3;
@@ -63,40 +62,37 @@ export function SchoolGames({ orgId }: { orgId: string }) {
     }
   };
   return (
-    <section className={styles.settingsSection} aria-labelledby="school-games">
-      <h2 id="school-games">Games</h2>
-      <div className={rows.rows}>
-        <section className={rows.row} aria-labelledby="setting-games">
-          <div className={rows.rowText}>
-            <h2 id="setting-games">Games in every class</h2>
-            <p>
-              {stands === null
-                ? `On in ${
-                    on.length <= NAMED
-                      ? on.map((klass) => klass.name).join(", ")
-                      : `${on.length} of ${open.length} classes`
-                  }.`
-                : "Practice earns the time to play."}{" "}
-              Each teacher sets the days, the limit and which games.
-            </p>
-          </div>
-          <div className={rows.rowControl}>
-            <Segmented
-              label="Games in every class"
-              options={[
-                { value: "on", label: "On" },
-                { value: "off", label: "Off" },
-              ]}
-              value={busy ?? stands}
-              compact
-              dense
-              disabled={!open.every((klass) => klass.canEdit) || !!busy}
-              onChange={(next) => void choose(next)}
-            />
-          </div>
-        </section>
-      </div>
+    <>
+      <section className={rows.row} aria-labelledby="setting-games">
+        <div className={rows.rowText}>
+          <h2 id="setting-games">Games in every class</h2>
+          <p>
+            {stands === null
+              ? `On in ${
+                  on.length <= NAMED
+                    ? on.map((klass) => klass.name).join(", ")
+                    : `${on.length} of ${open.length} classes`
+                }.`
+              : "Practice earns the time to play."}{" "}
+            Each teacher sets the days, the limit and which games.
+          </p>
+        </div>
+        <div className={rows.rowControl}>
+          <Segmented
+            label="Games in every class"
+            options={[
+              { value: "on", label: "On" },
+              { value: "off", label: "Off" },
+            ]}
+            value={busy ?? stands}
+            compact
+            dense
+            disabled={!open.every((klass) => klass.canEdit) || !!busy}
+            onChange={(next) => void choose(next)}
+          />
+        </div>
+      </section>
       <Toast message={error} onDismiss={() => setError("")} />
-    </section>
+    </>
   );
 }

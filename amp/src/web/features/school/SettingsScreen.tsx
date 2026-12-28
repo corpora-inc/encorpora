@@ -26,10 +26,14 @@ export function OrgSettingsScreen() {
       <div className={styles.settingsPage}>
         <PageHead title="Settings" />
         {can.has("settings.read") && org?.kind !== "family" && (
-          <WeeklyTargetSection orgId={orgId} />
-        )}
-        {org?.kind === "school" && can.has("settings.write") && (
-          <SchoolGames orgId={orgId} />
+          <WeeklyTargetSection
+            orgId={orgId}
+            more={
+              org?.kind === "school" && can.has("settings.write") ? (
+                <SchoolGames orgId={orgId} />
+              ) : undefined
+            }
+          />
         )}
         {can.has("settings.read") && <CurriculumSlot kind="org" id={orgId} />}
         {can.has("settings.read") && <OrgExperienceSection orgId={orgId} />}

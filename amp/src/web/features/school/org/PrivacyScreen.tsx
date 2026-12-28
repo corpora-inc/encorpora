@@ -31,7 +31,7 @@ import {
 import { displayName } from "../ClassesScreen";
 import { number } from "../classes/teacher-shared";
 import { OrgFrame } from "../OrgFrame";
-import { FormNote, PageHead } from "../parts";
+import { FormNote, gradeLabel, PageHead } from "../parts";
 import { orgPath } from "../paths";
 import { AgreementText } from "../SetupScreen";
 import {
@@ -209,7 +209,6 @@ function ExportSection({ orgId, orgName }: { orgId: string; orgName: string }) {
         enrollments, grades, skills by day, time by day and levels by day. The
         activity log records who exported it.
       </p>
-      <FormNote error={error} status={status} />
       <Button
         variant="secondary"
         aria-busy={busy}
@@ -233,6 +232,7 @@ function ExportSection({ orgId, orgName }: { orgId: string; orgName: string }) {
       >
         Export all student data
       </Button>
+      <FormNote error={error} status={status} />
     </section>
   );
 }
@@ -261,9 +261,11 @@ function ProgressLine({
             ? `Stopped after ${number(progress.done)} of ${number(progress.total)}. Everyone else is untouched, and it picks up where it left off.`
             : `Deleting ${number(progress.done)} of ${number(progress.total)} students.`}
       </p>
-      <span className={styles.seatTrack} aria-hidden="true">
-        <span className={styles.seatFill} style={{ width: `${share}%` }} />
-      </span>
+      {progress.state !== "finished" && (
+        <span className={styles.seatTrack} aria-hidden="true">
+          <span className={styles.seatFill} style={{ width: `${share}%` }} />
+        </span>
+      )}
       {progress.state === "failed" && (
         <Button variant="secondary" onClick={onResume}>
           Try again
@@ -360,7 +362,16 @@ function DeleteSome({ orgId }: { orgId: string }) {
                 />
                 <span className={styles.classWords}>
                   <strong>{displayName(row)}</strong>
-                  {row.identifier && <span>ID {row.identifier}</span>}
+                  <span>
+                    {[
+                      row.gradeLevel === null
+                        ? ""
+                        : `Grade ${gradeLabel(row.gradeLevel)}`,
+                      row.identifier ? `ID ${row.identifier}` : "",
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </span>
                 </span>
               </label>
             </li>

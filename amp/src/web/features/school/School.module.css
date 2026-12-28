@@ -182,6 +182,7 @@ button.accountTrigger:hover:not(:disabled) {
   min-width: 0;
 }
 .classChecks legend {
+  margin-bottom: var(--space-2);
   padding: 0;
 }
 .studentCard {
@@ -255,14 +256,11 @@ button.accountTrigger:hover:not(:disabled) {
   padding: 0;
   border: 0;
 }
+/* Side by side where two names fit. The sheet scrolls, never this list. */
 .classCheckList {
   display: grid;
-  /* Rows at their content's height: in a list that scrolls, an auto row would
-     stop at the row's minimum and let its checkbox spill out. */
-  grid-auto-rows: max-content;
-  gap: var(--space-1);
-  max-height: 268px;
-  overflow: auto;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-2);
 }
 .dangerZone {
   display: grid;

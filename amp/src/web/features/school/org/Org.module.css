@@ -516,10 +516,6 @@
   gap: var(--space-7);
   min-width: 0;
 }
-.integrations,
-.privacy {
-  margin-top: var(--space-5);
-}
 .integrationList {
   display: grid;
   margin-top: calc(-1 * var(--space-3));
@@ -606,6 +602,9 @@
   gap: var(--space-3);
   justify-items: start;
   min-width: 0;
+}
+.privacySection > details {
+  width: 100%;
 }
 .privacySection > .sectionTitle {
   margin-bottom: var(--space-1);
@@ -753,7 +752,7 @@ button.danger:disabled {
   gap: var(--space-3);
   align-items: start;
   max-width: var(--page-standard);
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
 }
 .filters > .filterField:nth-child(-n + 2) {
   grid-column: 1 / -1;
