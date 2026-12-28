@@ -17,7 +17,8 @@ const types: Record<string, string> = {
   ".txt": "text/plain",
   ".xml": "application/xml",
 };
-export async function startServer(root = resolve("dist")) {
+/** Serves the built site on loopback: on the port given, or on a free one. */
+export async function startServer(root = resolve("dist"), port = 0) {
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? "/", "http://localhost");
@@ -40,7 +41,7 @@ export async function startServer(root = resolve("dist")) {
       } catch { res.writeHead(404).end("Not found"); }
     }
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
   const address = server.address();
   if (!address || typeof address === "string")
     throw new Error("No preview port");

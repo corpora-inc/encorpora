@@ -6,14 +6,34 @@ import { mkdir, readFile, writeFile, cp, rm } from "node:fs/promises";
 import React, { renderToStaticMarkup } from "./react.js";
 import type { SiteConfig } from "./config.js";
 import { Page, RedirectPage, routesFor, title } from "./pages.js";
-import { externalLinks, redirects } from "./navigation.js";
+import { externalLinks } from "./navigation.js";
+import { movedAddresses } from "./retired.js";
+import { articleByPath } from "./library/catalog.js";
 import { markLoneLinks } from "./lone-links.js";
 import { build as bundle } from "esbuild";
 import { product } from "./product.js";
 import { apps } from "./apps.js";
 import { writeIcons } from "./icons.js";
 import { parseTokens, renderCard } from "./social-card.js";
+import { commandPath } from "./command.js";
+import { commandTheme, commandThemeCss } from "./command-theme.js";
+import { companyThemeCss } from "./company-theme.js";
+import arcade from "../../amp/src/public-arcade/games.json";
 const standing = (page: Parameters<typeof renderToStaticMarkup>[0]) => markLoneLinks(renderToStaticMarkup(page));
+/** The company's typeface, from its package: the files this site's languages
+ * need, and the rules that name them. No request leaves the site for a font. */
+async function companyFaces(output: string) {
+  const from = "node_modules/@fontsource-variable/encode-sans";
+  const faces = (await readFile(`${from}/wdth.css`, "utf8"))
+    .split("@font-face")
+    .filter((face) => /encode-sans-latin(-ext)?-wdth-normal\.woff2/.test(face))
+    .map((face) => "@font-face" + face.replaceAll("url(./files/", "url(/assets/fonts/"));
+  if (faces.length !== 2) throw new Error("The company typeface's rules were not found");
+  await mkdir(`${output}/assets/fonts`, { recursive: true });
+  for (const set of ["latin", "latin-ext"])
+    await cp(`${from}/files/encode-sans-${set}-wdth-normal.woff2`, `${output}/assets/fonts/encode-sans-${set}-wdth-normal.woff2`);
+  return faces.join("");
+}
 export async function buildSite(config: SiteConfig, output: string = "dist") {
   const routes = routesFor(config);
   // A checkout without LFS must fail before publishing pointer text as a PDF.
@@ -33,11 +53,18 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
   if (!tokens) throw new Error("AMP theme token block not found");
   await writeFile(
     `${output}/assets/site.css`,
-    [await readFile("../ui/parts/src/styles/tokens.css", "utf8"), tokens, await readFile("src/site.css", "utf8")].join("\n"),
+    [await readFile("../ui/parts/src/styles/tokens.css", "utf8"), tokens, commandThemeCss, companyThemeCss, await companyFaces(output), await readFile("src/site.css", "utf8")].join("\n"),
   );
+  await cp("src/home.css", `${output}/assets/home.css`);
   await cp("src/library.css", `${output}/assets/library.css`);
   await writeFile(`${output}/assets/resources.css`, printFigureCss()+"\n"+publicationCss.split("}").filter(rule=>rule.trim().startsWith(".print-")).map(rule=>rule+"}").join("\n")+"\n"+await readFile("src/resources.css","utf8"));
   await cp("public", output, { recursive: true });
+  // The home page shows the products' own pictures: one source for each.
+  await mkdir(`${output}/home/amp`, { recursive: true });
+  await mkdir(`${output}/home/games`, { recursive: true });
+  await cp("../amp/src/web/features/pitch/showcase/graph-wide-dark.webp", `${output}/home/amp/practice.webp`);
+  await cp("../amp/src/web/features/pitch/showcase/workbook-page-1.webp", `${output}/home/amp/workbook.webp`);
+  for (const { image } of arcade.games) await cp(`../amp/src/public-arcade/cards/${image.file}`, `${output}/home/games/${image.file}`);
   for (const { logo } of apps) await cp(`../web/io/public${logo}`, `${output}${logo}`);
   await cp(
     "../amp/node_modules/katex/dist/katex.min.css",
@@ -59,8 +86,9 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
   // card is never served from a social network's stale image cache.
   await mkdir(`${output}/assets/social`, { recursive: true });
   const themeTokens = parseTokens(theme);
+  const commandTokens = new Map([...themeTokens, ...Object.entries(commandTheme)]);
   for (const route of routes) {
-    const card = renderCard(route, config, themeTokens);
+    const card = renderCard(route, config, route === commandPath ? commandTokens : themeTokens);
     await writeFile(`${output}/assets/social/${card.name}`, card.png);
     const dir = `${output}${route}`;
     await mkdir(dir, { recursive: true });
@@ -77,10 +105,9 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
     );
   }
   await writeFile(`${output}/404.html`, "<!doctype html>" + externalLinks(standing(<Page route="/404/" config={config} />), config.siteUrl));
-  for (const [previous, destination] of Object.entries(redirects)) {
-    if (!routes.includes(destination) || routes.includes(previous)) throw new Error(`Invalid page redirect: ${previous}`);
+  for (const [previous, { to, label }] of movedAddresses(routes, (route) => articleByPath.get(route)?.label ?? title(route, config))) {
     await mkdir(`${output}${previous}`, { recursive: true });
-    await writeFile(`${output}${previous}index.html`, "<!doctype html>" + renderToStaticMarkup(<RedirectPage destination={destination} config={config} />));
+    await writeFile(`${output}${previous}index.html`, "<!doctype html>" + renderToStaticMarkup(<RedirectPage destination={to} label={label} config={config} />));
   }
   await writeDiscovery(output, config, routes);
   await writeFile(
@@ -113,7 +140,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
     `${output}/robots.txt`,
     config.mode === "preview"
       ? "User-agent: *\nDisallow: /\n"
-      : `User-agent: *\nAllow: /\nSitemap: ${new URL("/sitemap.xml", config.siteUrl).href}\nSitemap: ${new URL("/video-sitemap.xml", config.siteUrl).href}\n`,
+      : `User-agent: *\nAllow: /\nSitemap: ${new URL("/sitemap.xml", config.siteUrl).href}\n`,
   );
   if (config.siteUrl)
     await writeFile(

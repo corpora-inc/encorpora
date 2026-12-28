@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
+    "@fontsource-variable/encode-sans": "^6.0.2",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^22.18.0",
     "@types/react": "^19.2.0",

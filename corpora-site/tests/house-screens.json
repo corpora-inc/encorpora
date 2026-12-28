@@ -22,11 +22,6 @@
       "ready": "main h1"
     },
     {
-      "name": "lessons",
-      "path": "/lessons/",
-      "ready": "main h1"
-    },
-    {
       "name": "workbooks",
       "path": "/workbooks/",
       "ready": "main h1"
