@@ -2,6 +2,7 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { actorPerson, can, type SchoolTarget } from "../schools/authz.js";
 import { SchoolError } from "../schools/contracts.js";
+import { recordEvent } from "../schools/events.js";
 import { rangeSchema } from "../schools/evidence.js";
 import { practiceSurfaceSql } from "../learning/practice-time.js";
 import { activeToday } from "../schools/principal.js";
@@ -332,6 +333,25 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
           switchToStore(before.row, request.body),
           actorPerson(actor, target),
         );
+        // The school's log says who turned games on or off, and when.
+        const was = before.settings;
+        const switched = was.enabled !== next.enabled;
+        if (switched || JSON.stringify(was) !== JSON.stringify(next))
+          await recordEvent(client, {
+            orgId: target.orgId,
+            actorPersonId: actorPerson(actor, target),
+            action: switched ? "games.switched" : "games.limits",
+            targetKind: "class",
+            targetId: target.classId,
+            ...(switched
+              ? {
+                  detail: {
+                    before: { on: was.enabled },
+                    after: { on: next.enabled },
+                  },
+                }
+              : {}),
+          });
         return { settings: next };
       }),
   });
@@ -374,6 +394,15 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
             student,
             true,
           );
+        if (member.leftOff !== leftOff)
+          await recordEvent(client, {
+            orgId: klass.orgId,
+            actorPersonId: actorPerson(actor, target),
+            action: "games.student",
+            targetKind: "person",
+            targetId: student,
+            detail: { after: { leftOff, classId: klass.classId } },
+          });
         return { id: student, leftOff };
       });
     },
@@ -412,18 +441,29 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
     action: "settings.write",
     target: classParam,
     bodyLimit: 256,
-    handler: async ({ request, actor, target, pool, services }) => {
-      const { classId } = requireAvailable(services, target);
-      const { id } = shelfGame(request.params);
+    handler: async ({ request, actor, target, repository, services }) => {
+      const { classId, orgId } = requireAvailable(services, target);
+      const { id, manifest } = shelfGame(request.params);
       const { on } = rewardGameWriteSchema.parse(request.body);
-      await pool.query(
-        `INSERT INTO amp_reward_game_choices(class_id,game_id,allowed,updated_by) VALUES($1,$2,$3,$4)
-         ON CONFLICT(class_id,game_id) WHERE person_id IS NULL
-         DO UPDATE SET allowed=EXCLUDED.allowed,updated_by=EXCLUDED.updated_by,updated_at=clock_timestamp()
-         WHERE amp_reward_game_choices.allowed<>EXCLUDED.allowed`,
-        [classId, id, on, actorPerson(actor, target)],
-      );
-      return { id, on };
+      return repository.transaction(async (client) => {
+        const { rowCount } = await client.query(
+          `INSERT INTO amp_reward_game_choices(class_id,game_id,allowed,updated_by) VALUES($1,$2,$3,$4)
+           ON CONFLICT(class_id,game_id) WHERE person_id IS NULL
+           DO UPDATE SET allowed=EXCLUDED.allowed,updated_by=EXCLUDED.updated_by,updated_at=clock_timestamp()
+           WHERE amp_reward_game_choices.allowed<>EXCLUDED.allowed`,
+          [classId, id, on, actorPerson(actor, target)],
+        );
+        if (rowCount)
+          await recordEvent(client, {
+            orgId,
+            actorPersonId: actorPerson(actor, target),
+            action: "games.game",
+            targetKind: "class",
+            targetId: classId,
+            detail: { after: { on, game: manifest.title } },
+          });
+        return { id, on };
+      });
     },
   });
   /** Leaves one student off one game, or brings them back to what the class
@@ -434,28 +474,41 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
     action: "settings.write",
     target: classParam,
     bodyLimit: 256,
-    handler: async ({ request, actor, target, pool, services }) => {
-      const { classId } = requireAvailable(services, target);
-      const { id } = shelfGame(request.params);
+    handler: async ({ request, actor, target, repository, services }) => {
+      const { classId, orgId } = requireAvailable(services, target);
+      const { id, manifest } = shelfGame(request.params);
       const { student } = z.object({ student: z.uuid() }).parse(request.params);
       const { leftOff } = rewardLeaveOffSchema.parse(request.body);
-      if (
-        !(await rewardRoster(pool, classId)).some((row) => row.id === student)
-      )
-        throw new SchoolError(404, "not_found");
-      await pool.query(
-        leftOff
-          ? `INSERT INTO amp_reward_game_choices(class_id,person_id,game_id,allowed,updated_by) VALUES($1,$2,$3,false,$4)
-             ON CONFLICT(person_id,class_id,game_id) WHERE person_id IS NOT NULL DO NOTHING`
-          : `DELETE FROM amp_reward_game_choices WHERE class_id=$1 AND person_id=$2 AND game_id=$3`,
-        [
-          classId,
-          student,
-          id,
-          ...(leftOff ? [actorPerson(actor, target)] : []),
-        ],
-      );
-      return { id, student, leftOff };
+      return repository.transaction(async (client) => {
+        if (
+          !(await rewardRoster(client, classId)).some(
+            (row) => row.id === student,
+          )
+        )
+          throw new SchoolError(404, "not_found");
+        const { rowCount } = await client.query(
+          leftOff
+            ? `INSERT INTO amp_reward_game_choices(class_id,person_id,game_id,allowed,updated_by) VALUES($1,$2,$3,false,$4)
+               ON CONFLICT(person_id,class_id,game_id) WHERE person_id IS NOT NULL DO NOTHING`
+            : `DELETE FROM amp_reward_game_choices WHERE class_id=$1 AND person_id=$2 AND game_id=$3`,
+          [
+            classId,
+            student,
+            id,
+            ...(leftOff ? [actorPerson(actor, target)] : []),
+          ],
+        );
+        if (rowCount)
+          await recordEvent(client, {
+            orgId,
+            actorPersonId: actorPerson(actor, target),
+            action: "games.student",
+            targetKind: "person",
+            targetId: student,
+            detail: { after: { leftOff, classId, game: manifest.title } },
+          });
+        return { id, student, leftOff };
+      });
     },
   });
   /** Per student over `from`–`to` (their own days): seconds earned and

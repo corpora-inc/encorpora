@@ -22,7 +22,7 @@ const KIND_PREFIXES: Record<ActivityKind, readonly string[]> = {
     "student.moved-school",
     "seat.",
   ],
-  classes: ["class.", "settings.", "standings."],
+  classes: ["class.", "settings.", "standings.", "games."],
   staff: ["staff."],
   "sign-in": [
     "student.pictures",
@@ -212,6 +212,19 @@ export function describeEvent({
       return `Sign-in to ${klass} paused after too many wrong tries`;
     case "settings.changed":
       return `${who} ${settingWords(before, after)}${className ? ` in ${className}` : ""}`;
+    case "games.switched":
+      return `${who} turned games ${after.on ? "on" : "off"} in ${klass}`;
+    case "games.limits":
+      return `${who} changed the time and limits for games in ${klass}`;
+    case "games.game":
+      return `${who} turned ${String(after.game ?? "a game")} ${after.on ? "on" : "off"} in ${klass}`;
+    case "games.student": {
+      const where = nameOf(after.classId) ? ` in ${nameOf(after.classId)}` : "";
+      const what = has(after.game) ? String(after.game) : "games";
+      return after.leftOff
+        ? `${who} left ${student} out of ${what}${where}`
+        : `${who} let ${student} back into ${what}${where}`;
+    }
     case "pilot.class-activated":
       return `${who} started practice in ${klass}`;
     case "class.authorized":
@@ -275,6 +288,62 @@ export function describeEvent({
     default:
       return `${who} made a change`;
   }
+}
+
+/** One press that changed many people or classes (a print of every card, games
+ * on in every class) is one line, once there are this many. Fewer keep their
+ * names. */
+export const RUN = 4;
+type RunRow = {
+  action: string;
+  actor_person_id: string | null;
+  day: string;
+  time: string;
+  detail?: Detail | null;
+};
+/** The line for a run of `count`, or null for an action that never runs. */
+export function describeRun(
+  action: string,
+  actor: string | null,
+  count: number,
+  detail: Detail,
+): string | null {
+  const who = actor ?? "AMP";
+  const many = count.toLocaleString("en-US");
+  switch (action) {
+    case "student.card-issued":
+      return `${who} made ${many} sign-in cards`;
+    case "student.card-reissued":
+      return `${who} made ${many} new sign-in cards`;
+    case "student.added":
+      return `${who} added ${many} students`;
+    case "pilot.class-activated":
+      return `${who} started practice in ${many} classes`;
+    case "games.switched":
+      return `${who} turned games ${detail.after?.on ? "on" : "off"} in ${many} classes`;
+    default:
+      return null;
+  }
+}
+/** Neighbouring rows of one action by one person in one minute, together;
+ * every other row on its own. */
+export function runsOf<Row extends RunRow>(rows: readonly Row[]): Row[][] {
+  const runs: Row[][] = [];
+  const same = (a: Row, b: Row) =>
+    a.action === b.action &&
+    a.actor_person_id === b.actor_person_id &&
+    a.day === b.day &&
+    a.time === b.time &&
+    a.detail?.after?.on === b.detail?.after?.on &&
+    describeRun(a.action, null, RUN, a.detail ?? {}) !== null;
+  for (const row of rows) {
+    const run = runs.at(-1);
+    if (run && same(run[0]!, row)) run.push(row);
+    else runs.push([row]);
+  }
+  return runs.flatMap((run) =>
+    run.length >= RUN ? [run] : run.map((row) => [row]),
+  );
 }
 
 const CLOCK = `to_char(e."at" AT TIME ZONE $2::text,'FMHH12:MI AM')`;
@@ -363,33 +432,40 @@ export async function readActivity(
   );
   const last = page.at(-1);
   return {
-    events: page.map((row) => ({
-      id: row.id,
-      at: row.cursor,
-      day: row.day,
-      time: row.time,
-      sentence: describeEvent({
-        action: row.action,
-        actor: row.actor_person_id
-          ? (personName.get(row.actor_person_id) ?? null)
-          : null,
-        person:
-          row.target_kind === "person"
-            ? (personName.get(row.target_id) ?? null)
-            : null,
-        className:
-          row.target_kind === "class"
-            ? (names.get(row.target_id) ?? null)
-            : null,
-        orgName: names.get(row.org_id) ?? null,
-        sessionName:
-          row.target_kind === "session"
-            ? (names.get(row.target_id) ?? null)
-            : null,
-        detail: row.detail ?? {},
-        names,
-      }),
-    })),
+    events: runsOf(page).map((run) => {
+      const row = run[0]!;
+      const actor = row.actor_person_id
+        ? (personName.get(row.actor_person_id) ?? null)
+        : null;
+      return {
+        id: row.id,
+        at: row.cursor,
+        day: row.day,
+        time: row.time,
+        sentence:
+          (run.length > 1 &&
+            describeRun(row.action, actor, run.length, row.detail ?? {})) ||
+          describeEvent({
+            action: row.action,
+            actor,
+            person:
+              row.target_kind === "person"
+                ? (personName.get(row.target_id) ?? null)
+                : null,
+            className:
+              row.target_kind === "class"
+                ? (names.get(row.target_id) ?? null)
+                : null,
+            orgName: names.get(row.org_id) ?? null,
+            sessionName:
+              row.target_kind === "session"
+                ? (names.get(row.target_id) ?? null)
+                : null,
+            detail: row.detail ?? {},
+            names,
+          }),
+      };
+    }),
     next:
       rows.length > ACTIVITY_PAGE && last ? `${last.cursor}_${last.id}` : null,
     person:
