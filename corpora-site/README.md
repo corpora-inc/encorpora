@@ -1,6 +1,6 @@
 # Corpora website
 
-The site for Corpora Inc: the home page, a page for each main product (`/amp/`, `/corpan/`, `/command/`), the list of shipped apps (`/apps/`), and AMP’s grade guides, lessons, workbooks, comparisons, education-fund guides and policies.
+The site for Corpora Inc: the home page, a page for each main product (`/amp/`, `/corpan/`, `/command/`), the list of shipped apps (`/apps/`), and AMP’s free workbooks, education-fund guides and policies. AMP’s comparisons, lesson films, written lessons and worksheets by grade are on AMP’s own site, https://amp.corpora.inc; the pages that held them here are retired and each old address redirects (see “Retired pages”).
 
 The output is static HTML and local assets. It needs no running AMP server or database to build or preview. There is no client framework bundle or external font request. Production pages use the existing AMP first-party engagement and Google Analytics integrations. A small first-party script opens the browser print dialog on the printable page; native disclosure controls work without JavaScript.
 
@@ -50,9 +50,9 @@ The strict schema in `src/config.ts` rejects unknown keys. Its fields are:
 
 Production mode requires the two URLs, operator contacts, privacy details, and the legal acknowledgement. The configured prices are presentation data, not checkout authority: keep them synchronized with the merchant's active offer. AMP checkout is authoritative. Missing prices send visitors to AMP to review plans. An expired review date never stops the build: it prints one warning per entry (a GitHub `::warning::` annotation in Actions), and that entry's pages say when its guide was last reviewed (an entry without a guide shows no date) instead of how long it is valid. A `reviewedOn` after the build date is a data error and fails the build. Renew review dates in the configuration; static output does not update itself. An empty funding list states that guidance is unavailable and makes no eligibility claim.
 
-Production engagement uses fixed page categories and actions, with a build-compiled allowlist of public page paths and titles for Google Analytics. Workbook downloads and video starts/completions are measured without learner records or form contents. Browser validation uses Zod Mini to keep server validation machinery out of the public bundle.
+Production engagement uses fixed page categories and actions, with a build-compiled allowlist of public page paths and titles for Google Analytics. Workbook downloads are measured without learner records or form contents. Browser validation uses Zod Mini to keep server validation machinery out of the public bundle.
 
-A page opened with the fragment `#from-games` (a link from AMP’s free games, which are made for children) loads no analytics, reads or creates no visitor identifier and sends no attribution, nor do later pages in that tab. `src/from-games.ts` keeps the flag in session storage and every measurement script asks it first; the privacy notice describes it, and `npm run test:ui` checks it. A new measurement script must ask it too.
+A page opened with the fragment `#from-games` (a link from AMP’s free games, which are made for children) loads no analytics, reads or creates no visitor identifier and sends no attribution, nor do later pages in that tab. `src/from-games.ts` keeps the flag in session storage and every measurement script asks it first; the privacy notice describes it, and `npm run test:ui` checks it. A new measurement script must ask it too. A redirect page asks it as well, and sends `#from-games` on to the new address.
 
 ## Validation
 
@@ -89,9 +89,15 @@ Use program-specific facts and distinguish tax benefits from reimbursement or di
 
 The funding directory groups program cards by state and displays the number of published parent guides separately from AMP purchase-status text. Inclusion in the directory does not imply vendor approval. Each card shows its guide’s purchase status so readers see unresolved eligibility before following a purchase route. State navigation and program links work without JavaScript.
 
-## Resource library and media
+## Retired pages
 
-`src/resources/catalog.ts` connects the public routes to AMP’s curriculum and lesson sources. Grade labels through Grade 8 map to the curriculum’s grade bands. High-school grade guides offer course choices; they do not assert that a grade has one universal course. Written lessons reuse AMP’s source text and illustrations. Comparisons keep their official sources and review dates in `comparisons.json`.
+`src/retired.ts` lists every address this site no longer publishes and where its reader goes: a page here, or one on AMP’s site. The build writes a small page at each old address with the new address as its canonical link, an instant refresh, a script and a visible link. GitHub Pages cannot answer with a 301. The script keeps the query the reader arrived with. A section named by the new address wins over the one the old link named. A tab that came from AMP’s free games carries `#from-games` on, in place of any section, so the next page does not measure the visit. Redirect pages are indexable and are not in the sitemap. The build stops if an old address is still a page or a new one is neither a page here nor on AMP’s site.
+
+To retire a page, remove it and add its address to `retired`. Link to the new address directly from the pages that stay; a test fails on a link to a retired address. `redirects` in `src/navigation.ts` is for a guide that moved within the site and keeps its analytics category; it stays one to one.
+
+## Free workbooks
+
+`src/resources/catalog.ts` connects the workbook pages to AMP’s curriculum, and to each level’s skills, lesson film and written lessons on AMP’s site.
 
 The public workbook manifest records the edition date, grade/course, actual duration estimate, page counts and SHA-256 for each Letter/A4 PDF. Downloads are anonymous and include a blank name line plus worked answers. Date-stamped URLs identify an immutable edition. The initial files live under `public/workbooks/`; they are actual outputs from the same composer and renderer used by AMP. To prepare another edition, run from `amp/`:
 
@@ -101,8 +107,6 @@ npx tsx --tsconfig tsconfig.json scripts/regenerate-free-workbooks.ts --out /pat
 
 The generator validates pagination, prompt/answer correspondence and named-grade coverage before recording a PDF. Review representative output when changing its sources; routine daily editions use the same validation checks. It uses no learner accounts or database.
 
-`src/resources/videos.json` records the published native MP4, poster, captions, transcript, actual website upload timestamp and content hashes. A watch page publishes VideoObject metadata for that playable asset. Retain a film’s verified narration provenance in the private media records; do not substitute a voice while refreshing a website asset.
-
 Product screenshots use synthetic data. `amp/scripts/capture-public-site-assets.ts` captures actual AMP components with a local fixture and no live account. The public image manifest records dimensions and source revision. Operational media paths, storage access and publication receipts stay outside this repository.
 
 ## Daily editions and discovery
@@ -111,7 +115,7 @@ The website publisher checks for a complete UTC-dated workbook edition on each h
 
 `CORPORA_WORKBOOK_MANIFEST` selects a schema-validated edition file for a build. Deployment credentials and storage configuration belong in the publisher’s external configuration. No learner account or database participates in public workbook generation. Changes to the composer or public grade mapping should be checked across all thirteen levels before publication; failed pagination or answer correspondence prevents that daily release.
 
-Production builds publish `/sitemap.xml`, `/video-sitemap.xml`, `/resource-catalog.json`, `/workbook-editions.json` and `/llms.txt`. These describe the same visible resources and canonical pages. The text index is an optional reading aid, not a requirement for AI search or a ranking promise. Google’s [AI search guidance](https://developers.google.com/search/docs/appearance/ai-features) uses ordinary crawling, indexing and content-quality requirements. Public crawler access remains open in `robots.txt`; account information lives in the separate application.
+Production builds publish `/sitemap.xml`, `/resource-catalog.json`, `/workbook-editions.json` and `/llms.txt`. These describe the same visible resources and canonical pages. The text index is an optional reading aid, not a requirement for AI search or a ranking promise. Google’s [AI search guidance](https://developers.google.com/search/docs/appearance/ai-features) uses ordinary crawling, indexing and content-quality requirements. Public crawler access remains open in `robots.txt`; account information lives in the separate application.
 
 Optional `discovery` configuration accepts `indexNowKey`, `googleSiteVerification` and `bingSiteVerification`. Verification values come from the respective webmaster account. The public IndexNow ownership file is generated at the site root. After a successful deployment, `scripts/submit-indexnow.mjs` compares live document hashes with the preceding submission and sends only changed or removed URLs. Its HTTP 200/202 receipt records submission to participating engines; it does not assert that a URL is indexed. [IndexNow documentation](https://www.indexnow.org/documentation) describes those responses.
 
