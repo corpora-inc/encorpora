@@ -618,10 +618,7 @@ export function SignInScreen() {
     };
     // Said under the field, where the next try is typed.
     if (result.error.code === "INVALID_EMAIL_OR_PASSWORD")
-      throw new FieldError(
-        "password",
-        "Wrong email or password.",
-      );
+      throw new FieldError("password", "Wrong email or password.");
     throw new Error(
       result.error.status === 429
         ? "Too many attempts. Wait a minute, then try again."
@@ -882,7 +879,14 @@ export function SignInScreen() {
   const signInWithPasskey = () =>
     void run(async () => {
       await prepareSignup();
-      fail(await (await passkeyAccountClient()).signIn.passkey());
+      const result = await (await passkeyAccountClient()).signIn.passkey();
+      // The prompt was closed, or this device has no passkey for AMP: the
+      // browser does not say which.
+      if (/^(AUTH_CANCELLED|ERROR_)/.test(result.error?.code ?? ""))
+        throw new Error(
+          "No passkey was used. Try again, or sign in another way.",
+        );
+      fail(result);
       await done();
     });
   const showProviders = step === "sign-in" || step === "create";
