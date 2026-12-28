@@ -8,6 +8,8 @@
   box-sizing: border-box;
   height: 56px;
   min-width: 0;
+  /* A page may end its header's line with it. */
+  justify-content: var(--live-control-at, flex-start);
 }
 .quiet {
   margin: 0;

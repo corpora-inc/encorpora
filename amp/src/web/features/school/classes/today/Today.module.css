@@ -91,9 +91,7 @@
     grid-row: 1;
     grid-column: 3;
     width: 17rem;
-  }
-  .classPage > [data-cockpit="resting"] [data-live-control] {
-    justify-content: flex-end;
+    --live-control-at: flex-end;
   }
 }
 @container (min-width: 960px) {
@@ -103,6 +101,12 @@
   .classPage[data-code="beside"] > .codeSlot {
     grid-row: 1;
     grid-column: 3;
+  }
+}
+/* A tablet, live: the name, whole, beside the code; Ask AMP is its mark. */
+@container (min-width: 960px) and (max-width: 1099px) {
+  .classPage[data-live] > .ask [data-ask-label] {
+    display: none;
   }
 }
 
@@ -694,10 +698,10 @@
   .classPage[data-live] {
     gap: var(--space-3);
   }
-  /* Always, note or none: one arriving late would push the roster down. */
-  .classPage[data-live] .title p[data-pilot-left] {
-    display: none;
-  }
+}
+/* Always, note or none: one arriving late would push the roster down. */
+.classPage[data-live] .title p[data-pilot-left] {
+  display: none;
 }
 
 /* While the code is still being read, the same one short row, quiet. */

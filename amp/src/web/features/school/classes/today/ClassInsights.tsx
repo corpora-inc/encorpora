@@ -282,7 +282,9 @@ export function ClassInsights({ today }: { today: TodayResponse }) {
         <span className={mark.orb}>
           <AskMark />
         </span>
-        <span className={styles.label}>Ask AMP</span>
+        <span className={styles.label} data-ask-label="">
+          Ask AMP
+        </span>
       </Button>
       <Sheet
         open={sheet.open}
