@@ -225,8 +225,10 @@ try {
   page.on("pageerror", (error) => console.error("page error:", error));
   // The leader's school, and one of its classes, as its list links them.
   await page.goto(`${origin}/school`);
-  await page.waitForURL(/\/school\/[0-9a-f-]{36}$/);
-  const school = new URL(page.url()).pathname;
+  await page.waitForURL(/\/school\/[0-9a-f-]{36}(\/|$)/);
+  const school = new URL(page.url()).pathname.match(
+    /^\/school\/[0-9a-f-]{36}/,
+  )![0];
   const link = page.locator(`main a[href^="${school}/classes/"]`).first();
   await link.waitFor();
   const classId = (await link.getAttribute("href"))!.match(
