@@ -41,10 +41,10 @@ export type RewardWords = {
   afterPractice: string;
   /** A game's switch, over its picture. */
   gameOn: string;
-  /** The one switch, and what it turns on. */
+  /** What a failed change names. */
   title: string;
-  /** The switch's own words, where a heading over it already says `title`. */
-  turnOn?: string;
+  /** The one switch, under a heading that says Games. */
+  turnOn: string;
   about: string;
   /** When they may spend what they earned. */
   opens: string;
@@ -54,66 +54,37 @@ export type RewardWords = {
   days: string;
   leaveOff: string;
   leftOff: string;
-  /** What an adult changes most comes first: a parent sets a limit and
-   * picks games; what earns time is set once. */
-  limitsFirst: boolean;
 };
-const market = {
-  title: "Rewards",
-  about:
-    "Practice adds time to a bank. The bank opens the market: avatar items and games. Help never costs anything.",
-  opens: "When the market opens",
-  which: "Games",
-  days: "Market days",
-  leaveOff: "Leave off rewards",
-  limitsFirst: false,
-};
-const others = (one: string, many: string, place: string): RewardWords => ({
+/** The thing itself is games: no adult meets a "market" or a "bank". */
+const games = (one: string, many: string, place: string): RewardWords => ({
   one,
   many,
   place,
-  rewards: "this class’s rewards",
-  anyTime: `Once a ${one}’s bank holds enough.`,
-  afterPractice: `Once a ${one} has answered this many problems that day.`,
-  gameOn: `On for the ${place}`,
-  ...market,
-  leftOff: "earn no time and see no market. Their practice doesn’t change.",
-});
-/** At home and in a class the thing itself is games: a parent or a teacher
- * never meets a "market". */
-const games = (one: string, many: string, place: string): RewardWords => ({
-  ...others(one, many, place),
   rewards: `this ${place}’s games`,
   title: "Games",
+  turnOn: `On for the ${place}`,
   about:
     "Practice earns time for games and avatar items. Help never costs any.",
   opens: "When they can play",
   anyTime: `Whenever a ${one} has enough time saved.`,
   afterPractice: `Once a ${one} has answered this many problems that day.`,
+  gameOn: `On for the ${place}`,
   which: "Which games",
   days: "Days to play",
   leaveOff: "Leave off games",
   leftOff: "earn no time and see no games. Their practice doesn’t change.",
-  limitsFirst: true,
 });
 const words: Record<RewardsOf, RewardWords> = {
-  class: {
-    ...games("student", "students", "class"),
-    turnOn: "On for the class",
-  },
-  family: {
-    ...games("child", "children", "family"),
-    turnOn: "On for the family",
-  },
+  class: games("student", "students", "class"),
+  family: games("child", "children", "family"),
   own: {
-    one: "you",
-    many: "you",
-    place: "you",
-    rewards: "rewards",
-    anyTime: "Once your bank holds enough.",
-    afterPractice: "Once you’ve answered this many problems that day.",
+    ...games("you", "you", "you"),
+    rewards: "your games",
+    turnOn: "On for you",
     gameOn: "On for you",
-    ...market,
+    opens: "When you can play",
+    anyTime: "Whenever you have enough time saved.",
+    afterPractice: "Once you’ve answered this many problems that day.",
     leftOff: "",
   },
 };
@@ -411,7 +382,7 @@ export function RewardsControls({
         data-setting="rewards"
       >
         <Switch
-          label={words.turnOn ?? words.title}
+          label={words.turnOn}
           checked={settings.enabled}
           disabled={!canEdit}
           detail={words.about}
@@ -425,19 +396,11 @@ export function RewardsControls({
       </section>
       <Reveal open={settings.enabled}>
         <div className={experience.rows}>
-          {words.limitsFirst ? (
-            <>
-              {limits}
-              {games}
-              {earning}
-            </>
-          ) : (
-            <>
-              {earning}
-              {limits}
-              {games}
-            </>
-          )}
+          {/* What an adult changes most comes first; what earns time is set
+              once. */}
+          {limits}
+          {games}
+          {earning}
           {/* One child left off is games off. */}
           {classId !== OWN_REWARDS && offFor && (
             <LeaveOffRow

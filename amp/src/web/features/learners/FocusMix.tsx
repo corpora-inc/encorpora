@@ -16,7 +16,7 @@ export const FOCUS_WORDS: Record<FocusKey, string> = {
   "catching-up": "Catching up",
   reviewing: "Reviewing",
   "checking-earlier": "Checking earlier skills",
-  "new-ground": "New ground",
+  "new-ground": "New",
   chosen: "Chosen practice",
 };
 

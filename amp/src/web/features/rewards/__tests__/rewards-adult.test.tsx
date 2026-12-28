@@ -397,7 +397,7 @@ test("your own rewards: the same controls at your own address, said to you, with
     undefined,
     arcade,
   );
-  const toggle = await screen.findByRole("switch", { name: "Rewards" });
+  const toggle = await screen.findByRole("switch", { name: "On for you" });
   expect(gets[0]).toMatch(/\/api\/v1\/me\/rewards$/);
   // What practice and the market read while they were off, on this same tab.
   const practice = qk.practiceSettings(auth.accountId, ANA);
@@ -419,12 +419,12 @@ test("your own rewards: the same controls at your own address, said to you, with
     "What earns time",
     "Needed before playing",
     "Daily limit",
-    "When the market opens",
+    "When you can play",
     "Games",
   ])
     expect(await screen.findByRole("heading", { name })).toBeTruthy();
   const words = [document.body.textContent];
-  expect(screen.getByText("Once your bank holds enough.")).toBeTruthy();
+  expect(screen.getByText("Whenever you have enough time saved.")).toBeTruthy();
   fireEvent.click(screen.getByRole("radio", { name: "After practice" }));
   expect(
     await screen.findByText(
@@ -453,11 +453,11 @@ test("your own rewards refused: put back, and said in your words", async () => {
   await mount(open({ students: [] }), <OwnRewardsSection />, () =>
     json({ error: "not_found" }, 404),
   );
-  const toggle = await screen.findByRole("switch", { name: "Rewards" });
+  const toggle = await screen.findByRole("switch", { name: "On for you" });
   fireEvent.click(toggle);
   expect(
     await screen.findByText(
-      "Turning rewards on didn’t save: rewards aren’t open to your account. Reload the page.",
+      "Turning games on didn’t save: your games aren’t open to your account. Reload the page.",
     ),
   ).toBeTruthy();
   await waitFor(() =>

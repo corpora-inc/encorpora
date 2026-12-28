@@ -3,6 +3,10 @@
 .section {
   max-width: var(--page-standard);
 }
+/* Opened from "Set limits": its title clears the bar over the page. */
+.section [id="own-rewards"] {
+  scroll-margin-top: calc(var(--shell-bar, 56px) + var(--space-5));
+}
 .controls {
   display: grid;
   min-width: 0;

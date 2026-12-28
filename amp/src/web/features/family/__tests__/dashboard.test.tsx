@@ -286,7 +286,7 @@ test("a child's last problems are one line; the skills behind them open in a she
     within(sheet)
       .getAllByRole("heading", { level: 3 })
       .map((heading) => heading.textContent),
-  ).toEqual(["Catching up7", "Reviewing11", "New ground2"]);
+  ).toEqual(["Catching up7", "Reviewing11", "New2"]);
   expect(sheet.textContent).not.toMatch(/and \d+ more/);
   // The sheet is the history entry's: Back closes it to Today.
   expect(router.history.location.pathname).toBe("/family/f1");

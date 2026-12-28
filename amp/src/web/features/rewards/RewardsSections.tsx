@@ -77,7 +77,7 @@ export function ClassRewardsSection({
  * family's for a parent who practices too. Nothing without a practice of your
  * own, or where rewards aren't open to it.
  */
-export function OwnRewardsSection({ title = "Rewards" }: { title?: string }) {
+export function OwnRewardsSection({ title = "Games" }: { title?: string }) {
   const session = useSession();
   const me = useQuery(meOptions(session)).data;
   const practice = me?.signedIn ? me.adultPractice : undefined;
