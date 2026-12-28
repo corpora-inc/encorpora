@@ -661,8 +661,8 @@ export function FamilyTodayScreen() {
         {selfRow}
       </li>
     );
-  // Under a child's row, never above it: the plan offer about them, and with
-  // the first child the one-time research request.
+  // Under a child's row, never above it: the plan offer about them. The
+  // one-time research request is the family's, after the children.
   const firstChild = children[0]?.id;
   const askedAbout = checkpoint
     ? byId.has(checkpoint.learnerId)
@@ -670,25 +670,22 @@ export function FamilyTodayScreen() {
       : firstChild
     : undefined;
   const asks = (child: FamilyChild) =>
-    (child.id === askedAbout || child.id === firstChild) && (
+    checkpoint &&
+    child.id === askedAbout && (
       <div className={dash.asks}>
-        {checkpoint && child.id === askedAbout && (
-          <AskCard
-            moment={checkpoint.moment}
-            learnerId={checkpoint.learnerId}
-            // Practice, on the row above, is the one filled button.
-            quiet
-            progress
-          />
-        )}
-        {me && child.id === firstChild && (
-          <DataUseAsk
-            me={me}
-            privacy={familyHref(family, "settings/privacy")}
-          />
-        )}
+        <AskCard
+          moment={checkpoint.moment}
+          learnerId={checkpoint.learnerId}
+          // Practice, on the row above, is the one filled button.
+          quiet
+          progress
+        />
       </div>
     );
+  // Several children read as a list: each one's week, what AMP is working on
+  // and their own links. Their areas are their page's (Child.tsx), a tap on
+  // the name. An only child's are here: the whole answer fits one screen.
+  const only = children.length === 1;
   // The key to the bars, once, right over the first of them.
   const keyed = children.find((child) => boards.has(child.id))?.id;
   // A new family (no plan, and no child at the first checkpoint yet) opens on
@@ -861,23 +858,29 @@ export function FamilyTodayScreen() {
                         />
                         {accessLine(child)}
                         {asks(child)}
-                        {checking && child.id === keyed && (
+                        {only && checking && child.id === keyed && (
                           <div className={dash.key}>
                             <SkillKey level="Likely level" />
                           </div>
                         )}
                         {childBoard && (
-                          <ChildDashboard child={child} board={childBoard} />
+                          <ChildDashboard
+                            child={child}
+                            board={childBoard}
+                            areas={only}
+                          />
                         )}
-                        <FirstWorkbookUntilMade
-                          inRow
-                          learnerId={child.id}
-                          answered={childBoard?.level?.answered}
-                          canMake={
-                            child.capabilities.createWorkbook &&
-                            canMakeWorkbook(child.access)
-                          }
-                        />
+                        {only && (
+                          <FirstWorkbookUntilMade
+                            inRow
+                            learnerId={child.id}
+                            answered={childBoard?.level?.answered}
+                            canMake={
+                              child.capabilities.createWorkbook &&
+                              canMakeWorkbook(child.access)
+                            }
+                          />
+                        )}
                         {links(child)}
                       </li>
                     );
@@ -886,6 +889,12 @@ export function FamilyTodayScreen() {
                 </ul>
                 {children.length > 1 && <ForAllKids place={place} />}
               </section>
+              {me && (
+                <DataUseAsk
+                  me={me}
+                  privacy={familyHref(family, "settings/privacy")}
+                />
+              )}
               {isNew && feed}
               {board && (
                 <FamilyWeekSummary

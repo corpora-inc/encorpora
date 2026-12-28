@@ -130,6 +130,13 @@ export function familyRoutes(root: AnyRoute) {
       .catch(orNull("The family"));
     const child = data?.children.find((entry) => entry.id === learner);
     if (!child) return;
+    // What AMP is working on with them, and what it has checked: the same
+    // read as Today's, there already when the page opens from it.
+    const board = child.capabilities.readProgress
+      ? import("../features/family/dashboard-api").then((m) =>
+          preload(m.familyDashboardOptions(session, id)),
+        )
+      : undefined;
     // Its workbooks and report card arrive with it too, so no part
     // lands late and pushes the page down.
     const me = child.capabilities.readGrades
@@ -159,6 +166,7 @@ export function familyRoutes(root: AnyRoute) {
             ),
           )
         : null,
+      board,
     ]);
   };
 

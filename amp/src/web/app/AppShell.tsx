@@ -43,7 +43,7 @@ import {
 } from "../features/school/classes/session-action-slot";
 import { FamilyReturn } from "../features/family/FamilyReturn";
 import { InsightsEntry } from "../features/family/insights/Entry";
-import { Tabs } from "../ui/Tabs";
+import { Tabs, tabOf } from "../ui/Tabs";
 import { Toast } from "../ui/Toast";
 import { Button, buttonClass } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
@@ -206,13 +206,9 @@ function ShellBar({
       <Tabs
         label={space.words.tabs}
         items={space.tabs}
-        // A tab of another row (a child's workbooks under Overview) keeps
-        // its row's first tab marked.
-        active={
-          space.tabs.some((tab) => tab.id === space.active)
-            ? space.active
-            : (space.tabs[0]?.id ?? null)
-        }
+        // The tab that holds the open view; a screen of another row (a
+        // child's workbooks under Overview) keeps its row's first marked.
+        active={(tabOf(space.tabs, space.active) ?? space.tabs[0])?.id ?? null}
       />
     ) : null;
   return (

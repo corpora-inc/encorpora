@@ -99,6 +99,28 @@ const focusSheet = (learner: string) => `focus:${learner}`;
 const focusLabel = (answered: number) =>
   answered === 1 ? "Last problem" : `Last ${answered} problems`;
 
+/** A child's last problems, counted by the reason AMP chose each: one line
+ * that opens the skills behind it (`FocusSheet`). */
+export function ChildFocus({
+  child,
+  board,
+}: {
+  child: FamilyChild;
+  board: DashboardChild;
+}) {
+  const sheets = useSheetNav();
+  const label = focusLabel(board.focus.answered);
+  return (
+    <FocusLine
+      answered={board.focus.answered}
+      mix={board.focus.mix}
+      label={label}
+      openLabel={`${child.name}’s ${label.toLowerCase()}`}
+      onOpen={() => sheets.show(focusSheet(child.id))}
+    />
+  );
+}
+
 /**
  * What AMP is working on with a child and where they are, under their row:
  * one line counting their last problems by the reason each was chosen (the
@@ -109,9 +131,17 @@ const focusLabel = (answered: number) =>
 export function ChildDashboard({
   child,
   board,
+  areas = true,
+  levels = true,
 }: {
   child: FamilyChild;
   board: DashboardChild;
+  /** Their five areas under the line; a list of several children leaves
+   * them to each child's page. */
+  areas?: boolean;
+  /** Each area's level, under the line of their last problems. The child's
+   * page has both already (This week, Current estimates). */
+  levels?: boolean;
 }) {
   const sheets = useSheetNav();
   if (!board.level)
@@ -143,21 +173,22 @@ export function ChildDashboard({
   };
   return (
     <div className={styles.child}>
-      <FocusLine
-        answered={board.focus.answered}
-        mix={board.focus.mix}
-        label={focusLabel(board.focus.answered)}
-        openLabel={`${child.name}’s ${focusLabel(board.focus.answered).toLowerCase()}`}
-        onOpen={() => sheets.show(focusSheet(child.id))}
-      />
-      <AreaRows
-        areas={board.areas}
-        overall={board.level}
-        numbers={numbers}
-        label={`${child.name}’s math areas`}
-        action={action}
-        caption={`Levels from ${plural(board.level.answered, "answer")}.`}
-      />
+      {levels && <ChildFocus child={child} board={board} />}
+      {areas && (
+        <AreaRows
+          areas={board.areas}
+          overall={board.level}
+          numbers={numbers}
+          label={`${child.name}’s math areas`}
+          action={action}
+          levels={levels}
+          caption={
+            levels
+              ? `Levels from ${plural(board.level.answered, "answer")}.`
+              : undefined
+          }
+        />
+      )}
     </div>
   );
 }

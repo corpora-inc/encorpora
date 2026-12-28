@@ -166,3 +166,17 @@
     height: 44px;
   }
 }
+
+/* The checked bars alone, where the screen already shows the levels. */
+.areas[data-levels="none"] .row {
+  grid-template-areas: "title title action" "checked checked checked";
+}
+@container area-rows (min-width: 600px) {
+  .areas[data-levels="none"] .row {
+    grid-template-columns: minmax(8rem, 10.5rem) minmax(0, 1fr) var(
+        --area-action,
+        9rem
+      );
+    grid-template-areas: "title checked action";
+  }
+}

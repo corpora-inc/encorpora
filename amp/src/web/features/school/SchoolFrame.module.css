@@ -130,7 +130,7 @@
 .links {
   display: flex;
   gap: var(--space-5);
-  margin: calc(-1 * var(--space-2)) 0 var(--space-5);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
   overflow-x: auto;
   scrollbar-width: none;
   box-shadow: inset 0 -1px 0 var(--color-border);
@@ -179,6 +179,7 @@
     padding-top: var(--space-4);
   }
   .links {
-    margin-bottom: var(--space-4);
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
   }
 }
