@@ -328,6 +328,16 @@ function Summary({ result, done }: { result: RolloverResult; done: boolean }) {
     : result.graduates.slice(0, GRADUATES_FIRST);
   return (
     <dl className={styles.summary}>
+      {/* The one thing to stop for, before what will happen. */}
+      {!done && result.yearRunning && (
+        <div>
+          <dt>This year isn’t over yet</dt>
+          <dd>
+            Grades move up and graduating students lose access as soon as you
+            confirm. It’s usually best to do this after the last day of school.
+          </dd>
+        </div>
+      )}
       <div>
         <dt>{result.year.name}</dt>
         <dd>
@@ -392,15 +402,6 @@ function Summary({ result, done }: { result: RolloverResult; done: boolean }) {
           )}
         </dd>
       </div>
-      {!done && result.yearRunning && (
-        <div>
-          <dt>This year isn’t over yet</dt>
-          <dd>
-            Grades move up and graduating students lose access as soon as you
-            confirm. It’s usually best to do this after the last day of school.
-          </dd>
-        </div>
-      )}
       {!done && result.openClasses > 0 && (
         <div>
           <dt>
@@ -525,6 +526,7 @@ export function RolloverScreen() {
       ]}
     >
       <PageHead
+        own
         title={
           result ? `${result.year.name} is ready` : "Start the new school year"
         }

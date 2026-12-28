@@ -15,6 +15,7 @@ import { AppError } from "../../../lib/AppError";
 import { useLoggedError } from "../../../feedback";
 import { Button, buttonClass } from "../../../ui/Button";
 import { CheckboxControl } from "../../../ui/Checkbox";
+import { Disclosure } from "../../../ui/Disclosure";
 import { EmptyState } from "../../../ui/EmptyState";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { SearchField } from "../../../ui/SearchField";
@@ -442,14 +443,12 @@ function DeleteAll({
   if (progress)
     return (
       <div className={styles.deleteBlock}>
-        <h3>All of {orgName}’s student data</h3>
         <ProgressLine progress={progress} onResume={() => void run()} />
         <FormNote error={error} />
       </div>
     );
   return (
     <div className={styles.deleteBlock}>
-      <h3>All of {orgName}’s student data</h3>
       <p>
         Permanently deletes every student’s learning data, final grades and
         school ID here. Students who moved to another school in your district
@@ -493,14 +492,7 @@ export function PrivacyScreen() {
   const isSchool = org?.kind === "school";
   return (
     <OrgFrame orgId={orgId} nav="privacy" title="Privacy">
-      <PageHead
-        title="Privacy"
-        detail={
-          data
-            ? `${number(data.students)} ${data.students === 1 ? "student" : "students"} here today`
-            : " "
-        }
-      />
+      <PageHead title="Privacy" />
       {privacy.isPending ? (
         <LoadingScreen overlay />
       ) : !data || !org ? (
@@ -552,7 +544,12 @@ export function PrivacyScreen() {
                   </h2>
                   <DeleteSome orgId={orgId} />
                   {isSchool ? (
-                    <DeleteAll orgId={orgId} orgName={org.name} data={data} />
+                    <Disclosure
+                      summary={`All of ${org.name}’s student data`}
+                      defaultOpen={!!data.erasing}
+                    >
+                      <DeleteAll orgId={orgId} orgName={org.name} data={data} />
+                    </Disclosure>
                   ) : (
                     <div className={styles.deleteBlock}>
                       <h3>A whole school</h3>

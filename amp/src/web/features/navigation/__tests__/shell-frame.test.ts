@@ -148,10 +148,10 @@ test("class sub-screens retain their tab and existing URLs", () => {
 
 test("school sub-screens map to their own tabs", () => {
   for (const [leaf, active] of [
-    ["import", "classes"],
-    ["students/id", "classes"],
+    ["import", "import"],
+    ["students/id", "students"],
     ["experience", "settings"],
-    ["year", "settings"],
+    ["year", "calendar"],
     ["integrations", "integrations"],
     ["calendar", "calendar"],
     ["license", "license"],

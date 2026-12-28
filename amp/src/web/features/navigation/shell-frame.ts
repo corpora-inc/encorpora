@@ -125,12 +125,10 @@ export function shellFrame(
     const active =
       (
         {
-          students: "classes",
-          import: "classes",
           "sign-in-help": "staff",
-          // The year's rollover and what students see are Settings'.
+          // What students see is Settings'; the year's rollover, Calendar's.
           experience: "settings",
-          year: "settings",
+          year: "calendar",
         } as Record<string, string>
       )[leaf] ?? leaf;
     return { kind: "school", org: school[1]!, active };
