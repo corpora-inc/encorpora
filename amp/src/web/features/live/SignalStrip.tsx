@@ -66,14 +66,20 @@ function Request({
   actions,
   width,
   inSheet = false,
+  roomy = false,
 }: {
   signal: LiveSignal;
   now: number;
   actions: SignalActions;
   width?: number;
   inSheet?: boolean;
+  /** The strip is wide enough for the action's fuller words. */
+  roomy?: boolean;
 }) {
   const words = SIGNAL_WORDS[signal.kind];
+  const label = inSheet
+    ? words.action
+    : ((roomy ? words.roomy : undefined) ?? words.short);
   const busy = actions.pending?.has(signal.id) ?? false;
   const act =
     signal.kind === "hand" ? actions.onAcknowledge : actions.onResetPictures;
@@ -109,10 +115,10 @@ function Request({
           className={styles.action}
           aria-busy={busy || undefined}
           disabled={busy}
-          aria-label={`${inSheet ? words.action : words.short}: ${signal.name}, ${words.what.toLowerCase()}`}
+          aria-label={`${label}: ${signal.name}, ${words.what.toLowerCase()}`}
           onClick={() => act(signal)}
         >
-          <span>{inSheet ? words.action : words.short}</span>
+          <span>{label}</span>
         </Button>
       )}
     </li>
@@ -198,6 +204,7 @@ export function SignalStrip({
               now={now}
               actions={actions}
               width={chip}
+              roomy={roomy}
             />
           ))}
         </ul>

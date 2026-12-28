@@ -3,16 +3,17 @@ import styles from "./SignalGlyph.module.css";
 
 /** Each request's words: what it is, its action in full (for a screen
  * reader and the sheet), and the action's short label for a strip that
- * must fit a 320 px phone. */
+ * must fit a 320 px phone; `roomy` says more where a strip is wider. */
 export const SIGNAL_WORDS: Record<
   SignalKind,
-  { what: string; action: string; short: string }
+  { what: string; action: string; short: string; roomy?: string }
 > = {
   hand: { what: "Hand raised", action: "Acknowledge", short: "Got it" },
   forgot_picture: {
     what: "Forgot picture",
     action: "Reset pictures",
     short: "Reset",
+    roomy: "New pictures",
   },
 };
 
