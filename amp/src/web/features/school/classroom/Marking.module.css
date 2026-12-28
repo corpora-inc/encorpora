@@ -414,3 +414,9 @@ button.phoneStep {
 .phoneAll {
   min-width: 142px;
 }
+/* Keys are for a keyboard: a tablet marked by touch has none to press. */
+@media (pointer: coarse) {
+  .legend .keys {
+    display: none;
+  }
+}
