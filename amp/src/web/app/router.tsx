@@ -263,8 +263,10 @@ const root = createRootRoute({
     // screen renders, so the frame's first paint is the destination's
     // (features/spaces/useSpace.ts `loadSpaceFrame`). Cached, it costs
     // nothing: a warm move paints at once.
+    // During a hand-over that is the child it is for, whose identity
+    // arrives with the screen (join/deferred-identity.ts).
     await loadSpaceFrame(
-      session ?? null,
+      deferredIdentity() ?? session ?? null,
       location.pathname,
       location.search as Record<string, unknown>,
     );
