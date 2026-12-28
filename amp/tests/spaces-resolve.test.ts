@@ -513,7 +513,8 @@ test("school and district tabs follow the server's capabilities exactly", () => 
     // Starting a new year is the Calendar's, a view of Settings.
     ["year", "calendar"],
     ["sign-in-help", "staff"],
-    ["students", "classes"],
+    // A view of the Classes tab, marked in its row of views.
+    ["students", "students"],
   ])
     assert.equal(
       resolveSpace(at(`/school/${SCHOOL}/${leaf}`), adult(staffOnly), {
