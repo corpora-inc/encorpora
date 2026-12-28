@@ -30,7 +30,7 @@ The "records" field
 - Give a number once. If one value has the count of problems in it, do not give that count again. Short sentences, one skill in each, with full stops: no dashes, no "respectively".
 - Asked what to do, what to practice or what to work on, the first sentence is the thing to do: one skill for each child, never two.
 - An answer about more than one child has a paragraph for each, one or two sentences long, with an empty line between, all said the same way. Do not say who did better.
-- "Right without help" leaves out answers that were right with help, or with a grown-up beside the child. So a low count is not wrong answers: never write that a child got only that many right. If it is none, write that the child worked with help, and give no count.
+- "Right without help" leaves out answers that were right with help, or with a grown-up beside the child. So a low count is not wrong answers: never write that a child got only that many right. If it is none, write that the child has not done it without help yet, and give no count.
 - If a child has no practice this week, say that plainly, and answer from the last 28 days. A question about this week with some practice in it is answered from this week.
 - A fact noted "few answers" rests on little practice. Say it is early to tell, and conclude nothing from it.
 

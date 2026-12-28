@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import {
   FAMILY_QUESTIONS_A_DAY,
   FREE_QUESTIONS,
+  type InsightAnswer,
   type InsightStatus,
-  type InsightTarget,
 } from "../../../../ai/insights/contracts";
 import { closeTo } from "../../../lib/return-to";
 import { EntityLink } from "../../../nav/links";
@@ -23,14 +23,33 @@ import styles from "./Insights.module.css";
 
 export { loadInsights } from "./api";
 
-/** The one child an answer is about: the only one it opens, else the one
- * whose page the question came from; nobody when it names several. */
-const aboutOne = (all: readonly InsightTarget[], from: string | undefined) => {
-  const kids = all.flatMap(({ to }) =>
+/** The child a skill in an answer is for: the one its own paragraph names;
+ * else the only one the answer opens, or the one whose page the question
+ * came from. Nobody when that leaves more than one. */
+export function childFor(
+  skill: string,
+  answer: Pick<InsightAnswer, "records" | "suggestion" | "actions">,
+  children: readonly Pick<FamilyChild, "id" | "name">[],
+  from: string | undefined,
+): string | undefined {
+  const paragraphs = `${answer.records}\n${answer.suggestion ?? ""}`
+    .toLowerCase()
+    .split(/\n+/)
+    .filter((text) => text.includes(skill.toLowerCase()));
+  for (const text of paragraphs) {
+    const words = new Set(text.match(/[\p{L}\p{N}]+/gu));
+    const named = children.filter((child) =>
+      (child.name.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).every((part) =>
+        words.has(part),
+      ),
+    );
+    if (named.length === 1) return named[0]!.id;
+  }
+  const kids = answer.actions.flatMap(({ to }) =>
     to.kind === "child" ? [to.learner] : [],
   );
   return kids.length > 1 ? undefined : (kids[0] ?? from);
-};
+}
 
 /** What a parent usually wants to know, about their own kids. */
 export function firstQuestions(names: readonly string[]): string[] {
@@ -117,26 +136,33 @@ export function FamilyInsightsScreen() {
               </p>
             </Start>
           )}
-          open={({ label, to }, all) =>
-            to.kind === "child" ? (
-              <Link
-                to="/$"
-                params={{ _splat: familyHref(family, `kids/${to.learner}`) }}
-                className={buttonClass("secondary")}
-              >
-                {label}
-              </Link>
-            ) : to.kind === "skill" ? (
+          open={({ label, to }, answer) => {
+            if (to.kind === "child")
+              return (
+                <Link
+                  to="/$"
+                  params={{ _splat: familyHref(family, `kids/${to.learner}`) }}
+                  className={buttonClass("secondary")}
+                >
+                  {label}
+                </Link>
+              );
+            if (to.kind !== "skill") return null;
+            const id = childFor(label, answer, children, one?.id);
+            const child = children.find((entry) => entry.id === id);
+            return (
               <EntityLink
                 entity={{ kind: "skill", id: to.skill }}
-                // An answer about one child: the skill offers their practice.
-                with={{ for: aboutOne(all, one?.id) }}
+                // The skill offers this child's practice.
+                with={{ for: id }}
                 className={buttonClass("secondary")}
               >
-                {label}
+                {child && children.length > 1
+                  ? `${child.name}: ${label}`
+                  : label}
               </EntityLink>
-            ) : null
-          }
+            );
+          }}
           instead={
             <div className={styles.suggestions} role="group" aria-label="Open">
               {children.map((child) => (
