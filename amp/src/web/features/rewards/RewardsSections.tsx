@@ -7,6 +7,7 @@ import type { FamilyPlace } from "../family/FamilyFrame";
 import schoolStyles from "../school/School.module.css";
 import { OWN_REWARDS } from "./api";
 import {
+  dayLimit,
   RewardsControls,
   rewardWords,
   useRewardClass,
@@ -97,15 +98,15 @@ export function OwnRewardsSection({ title = "Rewards" }: { title?: string }) {
 }
 
 /**
- * A family's Settings → Rewards: its own class's controls, the same ones a
- * teacher has, and the way to the report. Nothing where rewards aren't open
- * to the family.
+ * A family's Settings → Games: one row, saying how they stand, to the
+ * family's Games page, where everything about them is. Nothing where they
+ * aren't open to the family.
  */
 export function FamilyRewardsSection({ place }: { place: FamilyPlace }) {
   return (
     <>
       <ChildrenRewards place={place} />
-      <OwnRewardsSection title="Your own rewards" />
+      <OwnRewardsSection title="Your own games" />
     </>
   );
 }
@@ -115,17 +116,23 @@ function ChildrenRewards({ place }: { place: FamilyPlace }) {
   if (!own || !rewards || !place.family) return null;
   return (
     <PageSection
-      title="Rewards"
+      title="Games"
       titleId="family-rewards"
       className={styles.section}
       data-rewards-section=""
     >
-      <RewardsControls
-        classId={own.id}
-        rewards={rewards}
-        words={rewardWords("family")}
-      />
-      <ReportLink to={familyRewardsPath(place.family)} whose="family" />
+      <RowList label="Games">
+        <RowLink
+          title={rewards.settings.enabled ? "On" : "Off"}
+          meta={
+            rewards.settings.enabled
+              ? `${dayLimit(rewards)}. Choose games, limits and days`
+              : "Practice earns the time to play"
+          }
+          to={familyRewardsPath(place.family)}
+          data-rewards-report-link=""
+        />
+      </RowList>
     </PageSection>
   );
 }

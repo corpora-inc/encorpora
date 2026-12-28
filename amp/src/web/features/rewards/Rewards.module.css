@@ -46,6 +46,11 @@
 
 /* The arcade's games: each a picture and a name (one target, what the game
    is) with its switch at the row's end. */
+.shelf {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
 .games {
   display: grid;
   gap: var(--space-1);
@@ -228,6 +233,35 @@ button.about:focus-visible {
   font-size: var(--text-table-small);
   font-variant-numeric: var(--numeric);
   line-height: 1.4;
+}
+/* A family's children on their Games page: who, what they have to play, and
+   under it what they did in the period chosen. */
+.kids {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.kid:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+.kid > strong {
+  font-size: var(--text-heading-3);
+}
+.kidTime {
+  font-weight: 600;
+  font-variant-numeric: var(--numeric);
+}
+.kid > .cardLine {
+  grid-column: 1 / -1;
 }
 .skeleton {
   display: grid;

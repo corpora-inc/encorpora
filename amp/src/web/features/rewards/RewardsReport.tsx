@@ -262,3 +262,83 @@ export function RewardsReport({
     </div>
   );
 }
+
+/**
+ * A family's children on their Games page: the time each has to play now,
+ * then what they practiced, earned and played in the period chosen. A few
+ * rows, never a table.
+ */
+export function FamilyGamesReport({
+  classId,
+  entry,
+  order,
+}: {
+  classId: string;
+  /** The children as Today lists them, by roster person. */
+  order: readonly (string | undefined)[];
+  /** Seconds a child must have saved before they can play. */
+  entry: number;
+}) {
+  const session = useSessionOrNull();
+  const [view, setView] = useScreenView<{ period: string }>();
+  const period = periodOf(view.period);
+  const report = useQuery({
+    ...rewardReportOptions(session, classId, rewardRange(period)),
+    placeholderData: keepPreviousData,
+  });
+  useEffect(() => {
+    if (report.isError)
+      console.error("What the kids played didn't load", report.error);
+  }, [report.isError, report.error]);
+  if (!report.data)
+    return report.isError ? (
+      <p>
+        What the kids played didn’t load.{" "}
+        <Button variant="quiet" onClick={() => void report.refetch()}>
+          Try again
+        </Button>
+      </p>
+    ) : (
+      <Skeleton count={3} />
+    );
+  const rows = [...report.data.students].sort(
+    (a, b) => order.indexOf(a.personId) - order.indexOf(b.personId),
+  );
+  return (
+    <div className={styles.report} data-family-games-report="">
+      <div className={styles.periods}>
+        <Segmented
+          label="Period"
+          options={PERIODS}
+          value={period}
+          compact
+          dense
+          onChange={(next) => setView({ period: next })}
+        />
+      </div>
+      <ul className={styles.kids} aria-label="Your kids">
+        {rows.map((row) => (
+          <li key={row.personId} className={styles.kid}>
+            <strong>{row.name}</strong>
+            <span className={styles.kidTime}>
+              {row.leftOff
+                ? "Off"
+                : row.balanceSeconds > 0 && row.balanceSeconds >= entry
+                  ? `${Math.floor(row.balanceSeconds / 60)} min to play`
+                  : `${Math.floor(row.balanceSeconds / 60)} of ${Math.round(entry / 60)} min earned`}
+            </span>
+            <span className={styles.cardLine}>
+              {[
+                `Practiced ${minutes(row.practiceMinutes)}`,
+                row.earnedSeconds > 0 && `earned ${banked(row.earnedSeconds)}`,
+                row.gameMinutes > 0 && `played ${minutes(row.gameMinutes)}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

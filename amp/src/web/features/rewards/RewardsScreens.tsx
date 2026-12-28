@@ -3,8 +3,13 @@ import { EmptyState } from "../../ui/EmptyState";
 import { FamilyFrame, useFamilyPlace } from "../family/FamilyFrame";
 import { ClassFrame } from "../school/classes/ClassFrame";
 import { PageHead } from "../school/parts";
-import { rewardWords, useRewardClass } from "./RewardsControls";
-import { RewardsReport } from "./RewardsReport";
+import {
+  playStarts,
+  RewardsControls,
+  rewardWords,
+  useRewardClass,
+} from "./RewardsControls";
+import { FamilyGamesReport, RewardsReport } from "./RewardsReport";
 import styles from "./Rewards.module.css";
 
 /* The rewards report's screens, one chunk the router loads on its own. */
@@ -44,22 +49,37 @@ export function ClassRewardsScreen() {
   );
 }
 
-/** `/family/<family>/rewards`: the family's report, over its own class. */
+/** `/family/<family>/rewards`: a family's Games, all of it in one place:
+ * what each child has to play and played, then the limits, the games and
+ * what earns them. */
 export function FamilyRewardsScreen() {
   const place = useFamilyPlace();
   const own = place.own;
   const rewards = useRewardClass(own?.id ?? "");
   return (
-    <FamilyFrame place={place} title="Time in rewards">
+    <FamilyFrame place={place} title="Games">
       {place.data &&
         (own && rewards ? (
-          <RewardsReport
-            classId={own.id}
-            words={rewardWords("family")}
-            expected={rewards.students.length}
-          />
+          <div className={styles.screen} data-family-games-page="">
+            {rewards.settings.enabled && rewards.students.length > 0 && (
+              <FamilyGamesReport
+                classId={own.id}
+                entry={playStarts(rewards)}
+                order={place.data.children.map(
+                  (child) =>
+                    child.classes.find((entry) => entry.id === own.id)
+                      ?.personId,
+                )}
+              />
+            )}
+            <RewardsControls
+              classId={own.id}
+              rewards={rewards}
+              words={rewardWords("family")}
+            />
+          </div>
         ) : (
-          <Unavailable />
+          <EmptyState title="Games aren’t open to your family yet" />
         ))}
     </FamilyFrame>
   );

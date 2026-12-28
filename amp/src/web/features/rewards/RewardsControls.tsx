@@ -41,6 +41,33 @@ export type RewardWords = {
   afterPractice: string;
   /** A game's switch, over its picture. */
   gameOn: string;
+  /** The one switch, and what it turns on. */
+  title: string;
+  about: string;
+  /** When they may spend what they earned. */
+  opens: string;
+  /** What must be saved first. */
+  entry: (seconds: number, registry: string) => string;
+  /** Over the games to choose from. */
+  which: string;
+  /** The days chosen, as a group. */
+  days: string;
+  leaveOff: string;
+  leftOff: string;
+  /** What an adult changes most comes first: a parent sets a limit and
+   * picks games; what earns time is set once. */
+  limitsFirst: boolean;
+};
+const market = {
+  title: "Rewards",
+  about:
+    "Practice adds time to a bank. The bank opens the market: avatar items and games. Help never costs anything.",
+  opens: "When the market opens",
+  entry: (_seconds: number, registry: string) => `${registry}.`,
+  which: "Games",
+  days: "Market days",
+  leaveOff: "Leave off rewards",
+  limitsFirst: false,
 };
 const others = (one: string, many: string, place: string): RewardWords => ({
   one,
@@ -50,10 +77,31 @@ const others = (one: string, many: string, place: string): RewardWords => ({
   anyTime: `Once a ${one}’s bank holds enough.`,
   afterPractice: `Once a ${one} has answered this many problems that day.`,
   gameOn: `On for the ${place}`,
+  ...market,
+  leftOff: "earn no time and see no market. Their practice doesn’t change.",
 });
 const words: Record<RewardsOf, RewardWords> = {
   class: others("student", "students", "class"),
-  family: others("child", "children", "family"),
+  // At home the thing itself is games: a parent never meets a "market".
+  family: {
+    ...others("child", "children", "family"),
+    rewards: "this family’s games",
+    title: "Games",
+    about:
+      "Practice earns time for games and avatar items. Help never costs any.",
+    opens: "When they can play",
+    anyTime: "Whenever a child has enough time saved.",
+    afterPractice: "Once a child has answered this many problems that day.",
+    entry: (seconds) =>
+      seconds
+        ? `Play starts with ${shortTime(seconds)} saved.`
+        : "Play starts with any time saved.",
+    which: "Which games",
+    days: "Days to play",
+    leaveOff: "Leave off games",
+    leftOff: "earn no time and see no games. Their practice doesn’t change.",
+    limitsFirst: true,
+  },
   own: {
     one: "you",
     many: "you",
@@ -62,6 +110,8 @@ const words: Record<RewardsOf, RewardWords> = {
     anyTime: "Once your bank holds enough.",
     afterPractice: "Once you’ve answered this many problems that day.",
     gameOn: "On for you",
+    ...market,
+    leftOff: "",
   },
 };
 export const rewardWords = (whose: RewardsOf): RewardWords => words[whose];
@@ -107,6 +157,14 @@ const shortTime = (seconds: number) =>
   seconds % SECONDS_PER_MINUTE === 0
     ? `${seconds / SECONDS_PER_MINUTE} min`
     : `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(seconds % SECONDS_PER_MINUTE).padStart(2, "0")}`;
+/** Seconds a learner must have saved before they can play. */
+export const playStarts = (rewards: RewardClassOpen) =>
+  dialOf<number>(rewards, "bank.entrySeconds");
+/** The most a learner may play in a day, in words. */
+export const dayLimit = (rewards: RewardClassOpen) => {
+  const limit = dialOf<number | null>(rewards, "limit.dailySeconds");
+  return limit === null ? "No daily limit" : `${shortTime(limit)} a day`;
+};
 const EARN_STEP = 15;
 /** The daily limit moves by five minutes: 0 is no limit. */
 const LIMIT_STEP = 5 * SECONDS_PER_MINUTE;
@@ -167,6 +225,184 @@ export function RewardsControls({
   const earnRange = rewardVariables[earnId] as { min: number; max: number };
   const entryRange = rewardVariables["bank.entrySeconds"] as { max: number };
   const limitRange = rewardVariables["limit.dailySeconds"] as { max: number };
+  const earning = (
+    <>
+      <section
+        className={experience.row}
+        aria-labelledby={`${id}-earn`}
+        data-setting="earn"
+      >
+        <div className={experience.rowText}>
+          <h2 id={`${id}-earn`}>{labelOf("earn.basis")}</h2>
+          <p>{wordsOf(earnId, earn)}.</p>
+        </div>
+        <div className={styles.control}>
+          <Segmented
+            label={labelOf("earn.basis")}
+            options={BASES}
+            value={basis}
+            compact
+            dense
+            disabled={!canEdit}
+            onChange={(next) => {
+              if (next !== basis) dial("earn.basis", next);
+            }}
+          />
+          <div className={styles.sub}>
+            {canEdit ? (
+              <Stepper
+                label={labelOf(earnId)}
+                value={earn}
+                min={Math.ceil(earnRange.min / EARN_STEP) * EARN_STEP}
+                max={Math.floor(earnRange.max / EARN_STEP) * EARN_STEP}
+                step={EARN_STEP}
+                format={shortTime}
+                onChange={(value) => dial(earnId, value)}
+              />
+            ) : (
+              <p className={styles.fixed}>{shortTime(earn)}</p>
+            )}
+          </div>
+        </div>
+      </section>
+      <section
+        className={experience.row}
+        aria-labelledby={`${id}-entry`}
+        data-setting="entry"
+      >
+        <div className={experience.rowText}>
+          <h2 id={`${id}-entry`}>{labelOf("bank.entrySeconds")}</h2>
+          <p>{words.entry(entry, wordsOf("bank.entrySeconds", entry))}</p>
+        </div>
+        <div className={styles.control}>
+          {canEdit ? (
+            <Stepper
+              label={labelOf("bank.entrySeconds")}
+              hideLabel
+              value={entry}
+              min={0}
+              max={entryRange.max}
+              step={SECONDS_PER_MINUTE}
+              format={(seconds) => (seconds ? shortTime(seconds) : "None")}
+              onChange={(value) => dial("bank.entrySeconds", value)}
+            />
+          ) : (
+            <p className={styles.fixed}>{shortTime(entry)}</p>
+          )}
+        </div>
+      </section>
+    </>
+  );
+  const limits = (
+    <>
+      <section
+        className={experience.row}
+        aria-labelledby={`${id}-limit`}
+        data-setting="daily-limit"
+      >
+        <div className={experience.rowText}>
+          <h2 id={`${id}-limit`}>{labelOf("limit.dailySeconds")}</h2>
+          <p>{wordsOf("limit.dailySeconds", limit)}.</p>
+        </div>
+        <div className={styles.control}>
+          {canEdit ? (
+            <Stepper
+              label={labelOf("limit.dailySeconds")}
+              hideLabel
+              value={limit ?? 0}
+              min={0}
+              max={limitRange.max}
+              step={LIMIT_STEP}
+              format={(seconds) => (seconds ? shortTime(seconds) : "No limit")}
+              onChange={(value) =>
+                dial("limit.dailySeconds", value === 0 ? null : value)
+              }
+            />
+          ) : (
+            <p className={styles.fixed}>
+              {limit === null ? "No limit" : shortTime(limit)}
+            </p>
+          )}
+        </div>
+      </section>
+      <section
+        className={experience.row}
+        aria-labelledby={`${id}-market`}
+        data-setting="market-opens"
+      >
+        <div className={experience.rowText}>
+          <h2 id={`${id}-market`}>{words.opens}</h2>
+          <p>{describe[settings.marketOpens]}</p>
+        </div>
+        <div className={styles.control}>
+          <Segmented
+            label={words.opens}
+            options={OPENINGS}
+            value={settings.marketOpens}
+            compact
+            dense
+            disabled={!canEdit}
+            onChange={(marketOpens) => {
+              if (marketOpens === settings.marketOpens) return;
+              // Set days with none chosen can't open: school days first.
+              send(
+                marketOpens === "days" && !settings.marketDays.length
+                  ? { marketOpens, marketDays: [1, 2, 3, 4, 5] }
+                  : { marketOpens },
+                "That change",
+              );
+            }}
+          />
+          <Reveal open={settings.marketOpens === "after-practice"}>
+            <div className={styles.sub}>
+              {canEdit ? (
+                <Stepper
+                  label="Answers first"
+                  value={settings.practiceAnswers}
+                  min={5}
+                  max={200}
+                  step={5}
+                  onChange={(practiceAnswers) =>
+                    send({ practiceAnswers }, "That change")
+                  }
+                />
+              ) : (
+                <p className={styles.fixed}>
+                  {settings.practiceAnswers} answers first
+                </p>
+              )}
+            </div>
+          </Reveal>
+          <Reveal open={settings.marketOpens === "days"}>
+            <div className={styles.sub}>
+              <Chips
+                label={words.days}
+                options={WEEK}
+                value={days}
+                disabled={!canEdit}
+                onChange={(next) => {
+                  // The last day stays: set days need one.
+                  if (!next.length) {
+                    setError(`Choose at least one day, or “Any time”.`);
+                    return;
+                  }
+                  send({ marketDays: next.map(Number).sort() }, "That change");
+                }}
+              />
+            </div>
+          </Reveal>
+        </div>
+      </section>
+    </>
+  );
+  const games = (
+    <RewardsGames
+      classId={classId}
+      rewards={rewards}
+      words={words}
+      onError={setError}
+    />
+  );
   return (
     <div className={styles.controls} data-rewards-controls="">
       <section
@@ -174,200 +410,38 @@ export function RewardsControls({
         data-setting="rewards"
       >
         <Switch
-          label="Rewards"
+          label={words.title}
           checked={settings.enabled}
           disabled={!canEdit}
-          detail="Practice adds time to a bank. The bank opens the market: avatar items and games. Help never costs anything."
+          detail={words.about}
           onChange={(enabled) =>
             send(
               { enabled },
-              enabled ? "Turning rewards on" : "Turning rewards off",
+              `Turning ${words.title.toLowerCase()} ${enabled ? "on" : "off"}`,
             )
           }
         />
       </section>
       <Reveal open={settings.enabled}>
         <div className={experience.rows}>
-          <section
-            className={experience.row}
-            aria-labelledby={`${id}-earn`}
-            data-setting="earn"
-          >
-            <div className={experience.rowText}>
-              <h2 id={`${id}-earn`}>{labelOf("earn.basis")}</h2>
-              <p>{wordsOf(earnId, earn)}.</p>
-            </div>
-            <div className={styles.control}>
-              <Segmented
-                label={labelOf("earn.basis")}
-                options={BASES}
-                value={basis}
-                compact
-                dense
-                disabled={!canEdit}
-                onChange={(next) => {
-                  if (next !== basis) dial("earn.basis", next);
-                }}
-              />
-              <div className={styles.sub}>
-                {canEdit ? (
-                  <Stepper
-                    label={labelOf(earnId)}
-                    value={earn}
-                    min={Math.ceil(earnRange.min / EARN_STEP) * EARN_STEP}
-                    max={Math.floor(earnRange.max / EARN_STEP) * EARN_STEP}
-                    step={EARN_STEP}
-                    format={shortTime}
-                    onChange={(value) => dial(earnId, value)}
-                  />
-                ) : (
-                  <p className={styles.fixed}>{shortTime(earn)}</p>
-                )}
-              </div>
-            </div>
-          </section>
-          <section
-            className={experience.row}
-            aria-labelledby={`${id}-entry`}
-            data-setting="entry"
-          >
-            <div className={experience.rowText}>
-              <h2 id={`${id}-entry`}>{labelOf("bank.entrySeconds")}</h2>
-              <p>{wordsOf("bank.entrySeconds", entry)}.</p>
-            </div>
-            <div className={styles.control}>
-              {canEdit ? (
-                <Stepper
-                  label={labelOf("bank.entrySeconds")}
-                  hideLabel
-                  value={entry}
-                  min={0}
-                  max={entryRange.max}
-                  step={SECONDS_PER_MINUTE}
-                  format={(seconds) => (seconds ? shortTime(seconds) : "None")}
-                  onChange={(value) => dial("bank.entrySeconds", value)}
-                />
-              ) : (
-                <p className={styles.fixed}>{shortTime(entry)}</p>
-              )}
-            </div>
-          </section>
-          <section
-            className={experience.row}
-            aria-labelledby={`${id}-limit`}
-            data-setting="daily-limit"
-          >
-            <div className={experience.rowText}>
-              <h2 id={`${id}-limit`}>{labelOf("limit.dailySeconds")}</h2>
-              <p>{wordsOf("limit.dailySeconds", limit)}.</p>
-            </div>
-            <div className={styles.control}>
-              {canEdit ? (
-                <Stepper
-                  label={labelOf("limit.dailySeconds")}
-                  hideLabel
-                  value={limit ?? 0}
-                  min={0}
-                  max={limitRange.max}
-                  step={LIMIT_STEP}
-                  format={(seconds) =>
-                    seconds ? shortTime(seconds) : "No limit"
-                  }
-                  onChange={(value) =>
-                    dial("limit.dailySeconds", value === 0 ? null : value)
-                  }
-                />
-              ) : (
-                <p className={styles.fixed}>
-                  {limit === null ? "No limit" : shortTime(limit)}
-                </p>
-              )}
-            </div>
-          </section>
-          <section
-            className={experience.row}
-            aria-labelledby={`${id}-market`}
-            data-setting="market-opens"
-          >
-            <div className={experience.rowText}>
-              <h2 id={`${id}-market`}>When the market opens</h2>
-              <p>{describe[settings.marketOpens]}</p>
-            </div>
-            <div className={styles.control}>
-              <Segmented
-                label="When the market opens"
-                options={OPENINGS}
-                value={settings.marketOpens}
-                compact
-                dense
-                disabled={!canEdit}
-                onChange={(marketOpens) => {
-                  if (marketOpens === settings.marketOpens) return;
-                  // Set days with none chosen can't open: school days first.
-                  send(
-                    marketOpens === "days" && !settings.marketDays.length
-                      ? { marketOpens, marketDays: [1, 2, 3, 4, 5] }
-                      : { marketOpens },
-                    "That change",
-                  );
-                }}
-              />
-              <Reveal open={settings.marketOpens === "after-practice"}>
-                <div className={styles.sub}>
-                  {canEdit ? (
-                    <Stepper
-                      label="Answers first"
-                      value={settings.practiceAnswers}
-                      min={5}
-                      max={200}
-                      step={5}
-                      onChange={(practiceAnswers) =>
-                        send({ practiceAnswers }, "That change")
-                      }
-                    />
-                  ) : (
-                    <p className={styles.fixed}>
-                      {settings.practiceAnswers} answers first
-                    </p>
-                  )}
-                </div>
-              </Reveal>
-              <Reveal open={settings.marketOpens === "days"}>
-                <div className={styles.sub}>
-                  <Chips
-                    label="Market days"
-                    options={WEEK}
-                    value={days}
-                    disabled={!canEdit}
-                    onChange={(next) => {
-                      // The last day stays: set days need one.
-                      if (!next.length) {
-                        setError(
-                          "Choose at least one day for the market, or let it open any time.",
-                        );
-                        return;
-                      }
-                      send(
-                        { marketDays: next.map(Number).sort() },
-                        "That change",
-                      );
-                    }}
-                  />
-                </div>
-              </Reveal>
-            </div>
-          </section>
-          <RewardsGames
-            classId={classId}
-            rewards={rewards}
-            words={words}
-            onError={setError}
-          />
+          {words.limitsFirst ? (
+            <>
+              {limits}
+              {games}
+              {earning}
+            </>
+          ) : (
+            <>
+              {earning}
+              {limits}
+              {games}
+            </>
+          )}
           {classId !== OWN_REWARDS && (
             <LeaveOffRow
               id="rewards-left-off"
-              title="Leave off rewards"
-              label="Left off rewards"
+              title={words.leaveOff}
+              label={words.leaveOff.replace("Leave", "Left")}
               none={`${Many} added to this ${words.place} show here.`}
               students={students}
               disabled={!canEdit}
@@ -380,8 +454,7 @@ export function RewardsControls({
                 })
               }
             >
-              {Many} left off earn no time and see no market. Their practice
-              doesn’t change.
+              {Many} left off {words.leftOff}
             </LeaveOffRow>
           )}
         </div>

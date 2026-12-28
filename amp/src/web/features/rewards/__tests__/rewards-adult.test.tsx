@@ -257,7 +257,7 @@ test("the market's rule, each dial and a child left off each save alone, in plai
     marketOpens: "days",
     marketDays: [1, 2, 3, 4, 5],
   });
-  const days = await screen.findByRole("group", { name: "Market days" });
+  const days = await screen.findByRole("group", { name: "Days to play" });
   expect(
     within(days)
       .getByRole("button", { name: "Mon" })
@@ -280,7 +280,7 @@ test("the market's rule, each dial and a child left off each save alone, in plai
   expect(await screen.findByText("One right answer earns 45 seconds of play.")).toBeTruthy();
 
   // The entry minimum and the daily limit, each its own dial.
-  expect(screen.getByText("The market opens with 10 minutes saved.")).toBeTruthy();
+  expect(screen.getByText("Play starts with 10 min saved.")).toBeTruthy();
   const entry = screen.getByRole("group", { name: "Needed before playing" });
   fireEvent.click(
     within(entry).getByRole("button", { name: "Increase needed before playing" }),
@@ -295,7 +295,7 @@ test("the market's rule, each dial and a child left off each save alone, in plai
   expect(posts[4]!.body).toEqual({ dials: { "limit.dailySeconds": 300 } });
   expect(await screen.findByText("At most 5 minutes of play a day.")).toBeTruthy();
   // Both dials kept: a change names only its own.
-  expect(screen.getByText("The market opens with 11 minutes saved.")).toBeTruthy();
+  expect(screen.getByText("Play starts with 11 min saved.")).toBeTruthy();
 
   // What earns time: practice minutes instead of right answers.
   fireEvent.click(screen.getByRole("radio", { name: "Practice time" }));
@@ -307,9 +307,9 @@ test("the market's rule, each dial and a child left off each save alone, in plai
 
   // A family's words: children.
   expect(
-    screen.getByText(/Children left off earn no time and see no market/),
+    screen.getByText(/Children left off earn no time and see no games/),
   ).toBeTruthy();
-  const left = screen.getByRole("group", { name: "Left off rewards" });
+  const left = screen.getByRole("group", { name: "Left off games" });
   fireEvent.click(within(left).getByRole("button", { name: "Ben T." }));
   await waitFor(() => expect(posts).toHaveLength(7));
   expect(posts[6]!.url).toContain(`/rewards/students/${BEN}`);
@@ -355,7 +355,7 @@ test("the arcade's games: each on until turned off, one child left off one, a re
     new RegExp(`/rewards/games/sum-garden/students/${BEN}$`),
   );
   expect(posts[1]!.body).toEqual({ leftOff: true });
-  await waitFor(() => expect(screen.getByText("Off for 1")).toBeTruthy());
+  await waitFor(() => expect(screen.getByText("Off for Ben T.")).toBeTruthy());
 
   // Refused: back to what the server has, said and logged.
   refuse = true;
@@ -543,7 +543,7 @@ test("no games to choose from: no games row", async () => {
     open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
     <ClassRewardsSection orgId={O} classId={C} family />,
   );
-  await screen.findByRole("switch", { name: "Rewards" });
+  await screen.findByRole("switch", { name: "Games" });
   expect(screen.queryByRole("heading", { name: "Games" })).toBeNull();
 });
 
@@ -580,7 +580,7 @@ test("a reader who can't change them sees the values, not controls that would fa
     <ClassRewardsSection orgId={O} classId={C} family />,
   );
   const toggle = await screen.findByRole("switch", {
-    name: "Rewards",
+    name: "Games",
   });
   expect((toggle as HTMLButtonElement).disabled).toBe(true);
   expect(screen.queryByRole("group", { name: "Daily limit" })).toBeNull();
