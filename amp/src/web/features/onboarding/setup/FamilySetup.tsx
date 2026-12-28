@@ -114,8 +114,8 @@ export function FamilySetup({ kind, step }: { kind: SetupKind; step: string }) {
   if (!me?.signedIn)
     return (
       <StepFrame
-        steps={STEPS[kind]}
-        index={index}
+        steps={kind === "parent" ? STEPS.parent.slice(0, 1) : STEPS[kind]}
+        index={kind === "parent" ? 0 : index}
         title={
           index === 0
             ? kind === "parent"
@@ -155,8 +155,14 @@ function Frame({
   kind,
   ...rest
 }: Omit<Parameters<typeof StepFrame>[0], "href"> & { kind: SetupKind }) {
-  // A done step is a link to its own address, in the stepper.
-  return <StepFrame href={(id) => stepUrl(kind, id)} {...rest} />;
+  // A parent's setup shows no stepper: with one child the next thing is their
+  // first problem, and with several one question. A tutor's has three steps,
+  // and a done one is a link to its own address.
+  const at =
+    kind === "parent"
+      ? { steps: [rest.steps[rest.index]!], index: 0 }
+      : undefined;
+  return <StepFrame href={(id) => stepUrl(kind, id)} {...rest} {...at} />;
 }
 
 const reportSetupFailure = (failure: unknown, fallback: string) => {
@@ -308,7 +314,8 @@ function ChildrenStep(props: StepProps) {
           disabled={leaving}
           onClick={() => void next()}
         >
-          Next
+          {/* One child goes straight to their first problem. */}
+          {editor.total === 1 && !setup.done ? "Start practice" : "Next"}
         </Button>
       }
     >
