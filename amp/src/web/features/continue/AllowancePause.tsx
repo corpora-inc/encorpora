@@ -105,9 +105,15 @@ export function AllowancePause({
   });
   // A parent's device in their child's hands: the offer the parent's own
   // sign-in shows, which takes the device back to them as it opens.
+  // Kept while it does: the hand-over ends before the way to pay shows, and
+  // the child's screen holds its words and its button until then.
+  const [leaving, setLeaving] = useState<HandedPause | null>(null);
+  const returning = leaving !== null;
   const back =
-    viewer === "student" && kind === "problems" && learner ? handed : undefined;
-  const [returning, setReturning] = useState(false);
+    leaving ??
+    (viewer === "student" && kind === "problems" && learner
+      ? handed
+      : undefined);
   const errors = useErrorToast();
   const words = pauseWords(kind, viewer, learner?.name ?? "", !!back);
   const headingId = `pause-${kind}-${learner?.id ?? viewer}`;
@@ -226,7 +232,7 @@ export function AllowancePause({
           aria-busy={returning || undefined}
           onClick={() => {
             if (returning) return;
-            setReturning(true);
+            setLeaving(back);
             openingPay("pause");
             // The device goes back to the parent (a family hand-over ends,
             // as its way home ends it), and paying opens over the child's
@@ -241,7 +247,7 @@ export function AllowancePause({
                 }
               })
               .catch((failure: unknown) => {
-                setReturning(false);
+                setLeaving(null);
                 errors.report(failure, {
                   doing: "open Continue with AMP",
                   fallback: "That didn’t open. Try again.",
