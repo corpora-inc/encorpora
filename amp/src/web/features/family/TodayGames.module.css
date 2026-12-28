@@ -1,0 +1,74 @@
+/* Games on a family's Today (TodayGames.tsx): a child's line, the same
+   shape as what they are working on above it (FocusMix.module.css `line`),
+   and the family's block of pictures. */
+.line {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr) 12px;
+  align-items: center;
+  box-sizing: border-box;
+  width: calc(100% + 2 * var(--space-2));
+  min-height: 44px;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  color: inherit;
+  font-size: var(--text-table);
+  font-variant-numeric: var(--numeric);
+  line-height: 1.4;
+  text-decoration: none;
+}
+.line:hover {
+  background: var(--color-surface-hover);
+}
+.line:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.line svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--color-muted-text);
+  stroke-width: 2;
+}
+.label {
+  color: var(--color-muted-text);
+}
+
+.games {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pictures img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+  object-fit: cover;
+}
+@container (max-width: 479px) {
+  .pictures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.words {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

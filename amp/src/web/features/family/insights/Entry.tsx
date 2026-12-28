@@ -22,3 +22,19 @@ export const InsightsEntry = ({ family }: { family: string }) => (
     </span>
   </Link>
 );
+
+/** The same way in, in words, where a parent reads about their kids: a line
+ * that looks like the question box it opens. */
+export const AskLine = ({ family }: { family: string }) => (
+  <Link
+    to="/$"
+    params={{ _splat: familyHref(family, "ask") }}
+    className={styles.askLine}
+    data-ask-line=""
+  >
+    <span className={styles.orb}>
+      <AskMark />
+    </span>
+    Ask about your kids’ math
+  </Link>
+);

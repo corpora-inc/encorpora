@@ -60,10 +60,51 @@ export async function familySessions(session: AuthSession, familyId: string) {
 export async function todayLoader(session: AuthSession, id: string) {
   const { familyDashboardOptions } =
     await import("../features/family/dashboard-api");
+  const board = preload(familyDashboardOptions(session, id));
   await Promise.all([
-    preload(familyDashboardOptions(session, id)),
+    board,
     familySessions(session, id),
+    familyGames(session, id, board),
   ]);
+}
+
+/** Today's games, so their lines paint with the children: asked only where
+ * the family's class says they are open to it (settings-rewards.ts), and the
+ * week's figures only where they are on. */
+async function familyGames(
+  session: AuthSession,
+  id: string,
+  dashboard: Promise<unknown>,
+) {
+  const [data, me] = await Promise.all([
+    queryClient
+      .ensureQueryData(familyOptions(session, id))
+      .catch(orNull("The family")),
+    queryClient
+      .ensureQueryData(meOptions(session))
+      .catch(orNull("Your account")),
+  ]);
+  const own = ownClassOf(me?.signedIn ? me : null, id, data);
+  if (!own) return;
+  const { experienceOptions } =
+    await import("../features/school/classroom/api");
+  const experience = (await preload(
+    experienceOptions(session, { kind: "class", id: own.id }),
+  )) as { rewards?: unknown } | undefined;
+  if (experience?.rewards !== true) return;
+  const { rewardClassOptions, rewardGamesOptions, rewardReportOptions } =
+    await import("../features/rewards/api");
+  const [rewards, board] = (await Promise.all([
+    preload(rewardClassOptions(session, own.id)),
+    dashboard,
+    preload(rewardGamesOptions(session, own.id)),
+  ])) as [
+    { available: boolean; settings?: { enabled: boolean } } | undefined,
+    { week: { from: string; to: string } } | undefined,
+    unknown,
+  ];
+  if (rewards?.available && rewards.settings?.enabled && board)
+    await preload(rewardReportOptions(session, own.id, board.week));
 }
 
 /** A session's report, with the dashboard's per-child settings. */

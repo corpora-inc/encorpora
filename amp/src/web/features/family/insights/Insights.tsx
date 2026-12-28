@@ -24,13 +24,12 @@ export { loadInsights } from "./api";
 
 /** What a parent usually wants to know, about their own kids. */
 export function firstQuestions(names: readonly string[]): string[] {
-  const [first, second] = names;
+  const [first] = names;
   if (!first) return [];
-  return second
+  return names.length > 1
     ? [
-        "How did everyone do this week?",
-        `What should ${first} work on next?`,
-        `What should ${second} work on next?`,
+        "How is everyone doing?",
+        ...names.slice(0, 3).map((name) => `What should ${name} work on next?`),
       ]
     : [
         `How is ${first} doing?`,

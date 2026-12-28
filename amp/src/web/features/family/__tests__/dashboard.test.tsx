@@ -199,7 +199,7 @@ test("a quiet week says when they last practiced; a new child, not started", () 
     />,
   );
   expect(document.querySelector("[data-week-quiet]")!.textContent).toBe(
-    "Last practiced Nov 12",
+    "Last practiced 6 days ago",
   );
   rerender(
     <ChildWeekFacts
@@ -264,12 +264,11 @@ test("a child's last problems are one line; the skills behind them open in a she
       <FocusSheet dashboard={dashboard([pip])} children={[kid]} />
     </>,
   );
-  // On the page: the counts, and no skill's name.
-  const line = screen.getByRole("button", { name: /^Pip’s last 20 problems/ });
-  expect(line.textContent?.trim()).toBe(
-    "Last 20 problems Catching up 7 Reviewing 11 Checking earlier 0 New ground 2",
-  );
-  expect(document.querySelector("main")!.textContent).not.toContain("Skill ");
+  // On the page: what they are catching up on, and what is new.
+  const line = screen.getByRole("button", { name: /Pip’s last 20 problems$/ });
+  expect(
+    [...line.querySelectorAll("[data-focus]")].map((row) => row.textContent),
+  ).toEqual(["Catching up Skill a", "New Skill f"]);
   expect(screen.queryByRole("dialog")).toBeNull();
   await act(async () => {
     fireEvent.click(line);

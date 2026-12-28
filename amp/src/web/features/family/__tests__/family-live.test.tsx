@@ -24,7 +24,7 @@ import type {
 import { LIVE_RULES, liveTotals } from "../../../../schools/live/status";
 import { queryClient, sessionOptions } from "../../../lib/query";
 import { liveKey } from "../../live/api";
-import { FamilyLive } from "../FamilyLive";
+import { FamilyLive, FamilyLiveStart } from "../FamilyLive";
 import type { FamilyCockpitProps } from "../FamilyCockpit";
 import { loadFamilyCockpit } from "../cockpit-chunk";
 
@@ -237,6 +237,7 @@ async function mount(data: LiveSnapshot, given: FamilyCockpitProps = props()) {
       <main>
         <FamilyLive {...given} />
         <p>Beside</p>
+        <FamilyLiveStart place={given.place} />
       </main>
     ),
   });
@@ -275,7 +276,8 @@ test("a session started elsewhere while Today is open: the cockpit's code arrive
   const said = vi.spyOn(console, "error");
   try {
     await mount(snapshot({ session: null, rows: [] }));
-    expect(document.querySelector('[data-family-live="rest"]')).toBeTruthy();
+    // Nothing above the children: the way to start one is after them.
+    expect(document.querySelector("[data-family-live]")).toBeNull();
     const resting = chunk.asked;
     // The other parent starts it: the stream brings the session here, and
     // the cockpit's place is held while its code is on the way.
@@ -319,7 +321,8 @@ test("a session started elsewhere while Today is open: the cockpit's code arrive
 
 test("at rest: one quiet Start live session, and none of the roster's code", async () => {
   await mount(snapshot({ session: null, rows: [] }));
-  expect(document.querySelector('[data-family-live="rest"]')).toBeTruthy();
+  // Nothing above the children: the way to start one is after them.
+  expect(document.querySelector("[data-family-live]")).toBeNull();
   expect(document.querySelector("[data-live-roster]")).toBeNull();
   expect(document.querySelector("[data-live-totals]")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Start live session" }));
