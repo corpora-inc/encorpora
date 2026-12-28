@@ -720,9 +720,9 @@ async function journeys(browser: Browser, engine: string) {
     for (const expected of [
       "Grade 5 Math",
       "Where Amara is",
-      "Active time",
-      "Skills shown on their own",
-      "Recently shown on their own",
+      "Time spent on math",
+      "Skills done without help",
+      "Latest skills done without help",
       "Final grades",
       "A-",
     ])

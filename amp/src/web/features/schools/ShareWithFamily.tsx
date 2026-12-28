@@ -16,6 +16,15 @@ const longDate = (iso: string) =>
     year: "numeric",
   });
 
+const canSend = () =>
+  typeof navigator !== "undefined" && typeof navigator.share === "function";
+const sendLink = (url: string) =>
+  void navigator.share({ url }).catch((error: unknown) => {
+    // Closing the share sheet is a choice, not a failure.
+    if ((error as Error)?.name !== "AbortError")
+      console.error("The family link could not be shared", error);
+  });
+
 /** A read-only link for one student's family: make it, copy it, revoke it. It
  * shows only for someone who can, and only for a student a link would show
  * something about. */
@@ -56,9 +65,8 @@ export function ShareWithFamily({
       >
         <div className={styles.body}>
           <p>
-            A read-only page with {first}’s levels, time, objectives and any
-            final grades you’ve entered. Anyone with the link can open it, and
-            no sign-in is needed.
+            Shows {first}’s levels, time, skills and any final grades you’ve
+            entered. Anyone with the link can open it, without signing in.
           </p>
           {data.link ? (
             <>
@@ -69,10 +77,20 @@ export function ShareWithFamily({
                 onFocus={(event) => event.target.select()}
               />
               <div className={styles.actions}>
+                {/* On a phone, straight into a message to the parent. */}
+                {canSend() && (
+                  <Button
+                    variant="primary"
+                    onClick={() => sendLink(data.link!.url)}
+                  >
+                    Send link
+                  </Button>
+                )}
                 <CopyButton
                   text={data.link.url}
                   label="Copy link"
                   copied="Link copied"
+                  primary={!canSend()}
                 />
                 <Button
                   variant="quiet"
