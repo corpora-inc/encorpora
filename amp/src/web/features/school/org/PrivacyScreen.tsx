@@ -46,6 +46,10 @@ const COLLECTED = [
   "How they sign in: a card, class code and pictures, or their school account.",
   "The problems they’re given, their answers, and the time they spend.",
   "What AMP works out from that: skills shown, levels and suggested grades.",
+  // The school is told what is collected (the agreement, section 4): a
+  // class whose teacher turned games on has these records too
+  // (docs/rewards.md, "Privacy").
+  "Where a class has games and rewards on: the time each student earns and spends, the avatar pieces they own and wear, what they buy inside games with earned time, their time in the market and in games, and each game’s saved progress.",
 ];
 const NEVER_COLLECTED =
   "Never a home address, a phone number or a government ID, and no advertising trackers of any kind.";
