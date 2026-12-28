@@ -368,12 +368,14 @@ export function Legal({
               Where rewards start is `REWARDS_START` in amp/src/rewards/
               settings.ts; the parent's direct notice says the same. */}
           <p>
-            A parent or teacher can turn rewards on or off in Settings at any
-            time, and so can an adult who learns for themselves. Rewards may
-            start on in a family’s account and for an adult learning for
-            themselves. In a school’s class, and for a child from another family
-            in a family’s or a tutor’s class, they are off until the adult who
-            runs the class turns them on. When rewards are on, AMP records the
+            A parent can turn rewards on or off for their family in Settings at
+            any time. In a class another adult runs, that adult turns them on or
+            off and sees the report. An adult learning for themselves can change
+            their own setting. Rewards may start on in a family’s account and
+            for an adult learning for themselves. In a school’s class, and for a
+            child from another family in a family’s or a tutor’s class, they are
+            off until the adult who runs the class turns them on. When rewards
+            are on, AMP records the
             time a learner earns and spends, the avatar pieces they own and
             wear, what they buy inside a game with earned time, how long each
             visit to the market lasts and how much of it goes to games, and each
