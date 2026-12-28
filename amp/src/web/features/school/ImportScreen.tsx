@@ -637,7 +637,10 @@ function AttentionRow({
                 ? "Matches more than one student."
                 : plan.reason === "name_changed"
                   ? `This ID belongs to ${plan.existing} on your roster, under a different name.`
-                  : `${plan.existing} is already on your roster, without this ID.`
+                  : row?.sourcedId.startsWith("name:")
+                    ? // Matched by name alone: the file has no IDs to speak of.
+                      `${plan.existing} is already on your roster.`
+                    : `${plan.existing} is already on your roster, without this ID.`
             : issue
               ? issueText[issue.code](issue.value)
               : ""}
@@ -670,10 +673,7 @@ function AttentionRow({
             options={[
               {
                 value: "same",
-                label:
-                  plan.reason === "name_changed"
-                    ? "Same student"
-                    : "Same student",
+                label: "Same student",
               },
               { value: "new", label: "Different student" },
             ]}
@@ -1009,6 +1009,15 @@ function ReviewStep({
           `${attention.toLocaleString("en-US")} ${attention === 1 ? "needs" : "need"} attention`,
         ]
   ).join(", ");
+  const alreadyHere = held.filter((row) => {
+    const plan = planFor(row);
+    return (
+      plan?.status === "held" &&
+      !["outside_class", "ambiguous_match", "name_changed"].includes(
+        plan.reason ?? "",
+      )
+    );
+  });
   // Filters only where the rows differ: all new needs no filter.
   const filters = counts.changed + counts.unchanged + counts.attention > 0;
   return (
@@ -1051,7 +1060,28 @@ function ReviewStep({
       </header>
       {attention > 0 && (
         <section className={styles.attentionList}>
-          <h2>{plural(attention, "row")} to look at</h2>
+          <div className={styles.attentionHead}>
+            <h2>{plural(attention, "row")} to look at</h2>
+            {/* A class list brought in again: one answer for every name
+                already here. */}
+            {alreadyHere.length > 1 && (
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  patch({
+                    resolutions: {
+                      ...draft.resolutions,
+                      ...Object.fromEntries(
+                        alreadyHere.map((row) => [row.line, "same" as const]),
+                      ),
+                    },
+                  })
+                }
+              >
+                All {alreadyHere.length} are the same students
+              </Button>
+            )}
+          </div>
           <ul>
             {[
               ...blocked.map((issue) => ({

@@ -225,6 +225,13 @@ h1.diffHeadline {
   display: grid;
   gap: var(--space-2);
 }
+.attentionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
 .attentionList ul {
   display: grid;
   margin-top: var(--space-2);
