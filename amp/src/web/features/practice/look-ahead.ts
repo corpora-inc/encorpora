@@ -106,6 +106,8 @@ export function clearAhead() {
 
 /** Reads under way, per learner: two screens asking share one. */
 const reading = new Map<string, Promise<void>>();
+/** The learners whose points badge came with their look (look-first.ts). */
+const brought = new Set<string>();
 
 /**
  * The learner's look, read before their first screen paints (the frame's
@@ -117,22 +119,24 @@ const reading = new Map<string, Promise<void>>();
  * inside the app must land within the frame it was asked in (closing a book
  * puts the focus back on its button on the next frame, and a chunk import
  * here, even one already loaded, landed the screen a frame too late for it).
+ * The menu reads the same practice state for its Look: with rewards on, that
+ * answer alone is not everything the bar's first frame shows.
  */
 export function lookFirst(
   scope: { identity: string; learnerId: string; token?: string } | null,
 ): Promise<void> {
   if (!scope?.learnerId) return Promise.resolve();
-  if (
-    queryClient.getQueryData(
-      qk.practiceSettings(scope.identity, scope.learnerId),
-    ) !== undefined
-  )
-    return Promise.resolve();
   const key = `${scope.identity}:${scope.learnerId}`;
+  const known = queryClient.getQueryData<{ rewards?: true }>(
+    qk.practiceSettings(scope.identity, scope.learnerId),
+  );
+  if (known !== undefined && (!known.rewards || brought.has(key)))
+    return Promise.resolve();
   let pending = reading.get(key);
   if (!pending) {
     pending = import("./look-first")
       .then(({ lookBeforePaint }) => lookBeforePaint(scope))
+      .then(() => void brought.add(key))
       .catch((error: unknown) =>
         logAhead("The look didn’t load ahead; the screen reads it", error),
       )
