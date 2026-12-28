@@ -63,11 +63,12 @@ export function FamilyRewardsScreen() {
       (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
     ),
   };
-  // Turned off on this visit, the children stay above the switch, each Off:
-  // it never moves from under the hand that pressed it.
+  // Whether the children are above the switch is settled as the page opens:
+  // turned off here, they stay, each Off; turned on here, they come with the
+  // next visit. The switch never moves from under the hand that pressed it.
   const on = !!rewards?.settings.enabled;
-  const [listed, setListed] = useState(on);
-  if (on && !listed) setListed(true);
+  const [listed, setListed] = useState<boolean | null>(null);
+  if (rewards && listed === null) setListed(on);
   return (
     <FamilyFrame place={place} title="Games">
       {place.data &&
