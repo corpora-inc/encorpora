@@ -1,10 +1,10 @@
 // Page eyebrows and headings, shared by the rendered pages and their social
 // cards so a shared link always previews the heading the reader will see.
 export const pageCopy = {
-  "/": { label: "Corpora", heading: "Learning software", emphasis: "built from a body of knowledge." },
+  "/": { label: "Corpora", heading: "Any body of knowledge.", emphasis: "Any way of learning it." },
   "/amp/": { label: "AMP Mathematics", heading: "You put in the time. AMP does the rest." },
-  "/corpan/": { label: "Languages", heading: "Learn languages from real sentences." },
-  "/apps/": { label: "Apps", heading: "Our apps." },
+  "/corpan/": { label: "Languages", heading: "Ten ways into a language, in one app." },
+  "/apps/": { label: "Products", heading: "Everything we make." },
   "/esa/": { label: "Education funds", heading: "Pay for AMP with education funds." },
   "/parents/": { label: "For parents", heading: "Know what you’re choosing." },
   "/schools/": { label: "Schools and districts", heading: "AMP for your school." },

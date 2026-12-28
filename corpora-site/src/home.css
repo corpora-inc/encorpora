@@ -403,6 +403,11 @@ main.home .home-close h2 {
   }
 }
 @media (max-width: 560px) {
+  .home-lead {
+    font-size: var(--ui-text-title);
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
   .home-close {
     grid-template-columns: minmax(0, 1fr);
   }

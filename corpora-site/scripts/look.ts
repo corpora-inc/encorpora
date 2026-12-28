@@ -30,6 +30,17 @@ for (const [width, height] of sizes) {
       for (let y = 0; y < document.documentElement.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
       scrollTo(0, 0);
     });
+    if (!fold) {
+      // Pictures below the window load as they come near: walk the page down once.
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
+          window.scrollTo(0, y);
+          await new Promise((done) => setTimeout(done, 60));
+        }
+        window.scrollTo(0, 0);
+      });
+      await page.waitForLoadState("networkidle");
+    }
     await page.waitForTimeout(300);
     const name = `${(path.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home")}-${width}`;
     await page.screenshot({ path: `${out}/${name}${fold ? "-fold" : ""}.png`, fullPage: !fold });

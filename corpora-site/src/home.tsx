@@ -13,7 +13,7 @@ import arcade from "../../amp/src/public-arcade/games.json";
 const count = (value: number) => value.toLocaleString("en-US");
 const small = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 /** A count that opens a sentence: a word up to twelve, figures after. */
-const spoken = (value: number) => {
+export const spoken = (value: number) => {
   const word = small[value];
   return word ? word[0]!.toUpperCase() + word.slice(1) : count(value);
 };
@@ -249,7 +249,7 @@ export function Home({ config }: { config: SiteConfig }) {
             </li>
           ))}
         </ul>
-        <p className="home-after"><a className="home-link" href="/apps/">Every app we make</a></p>
+        <p className="home-after"><a className="home-link" href="/apps/">Everything we make</a></p>
       </section>
 
       <section className="home-close">

@@ -69,8 +69,10 @@ test("the home page and navigation show every product", () => {
   const main = html.split("<main")[1]!.split("</main>")[0]!;
   const header = html.split("<header")[1]!.split("</header>")[0]!;
   for (const path of ["/amp/", "/corpan/", "/command/"])
-    for (const part of [main, header])
-      assert.ok(part.includes(`href="${path}"`), path);
+    assert.ok(main.includes(`href="${path}"`), path);
+  // The header names the two largest products and the page that lists the rest.
+  for (const path of ["/amp/", "/command/", "/apps/"])
+    assert.ok(header.includes(`href="${path}"`), path);
 });
 
 test("the apps page links each app to the stores it ships in", () => {

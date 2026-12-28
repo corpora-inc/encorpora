@@ -1,5 +1,4 @@
 import { gradePath, levels, resources, resourceByPath, skillsFor } from "./resources/catalog.js";
-import { apps, corpan, type App } from "./apps.js";
 import { ResourcePage, resourceStructuredData } from "./resources/page.js";
 import { PlansPage, plansMeta } from "./resources/plans-page.js";
 import { articleByPath, libraryRoutes } from "./library/catalog.js";
@@ -22,6 +21,7 @@ import { CommandPage, commandCopy, commandOrder, commandOrderLabel, commandPath 
 import { commandTheme } from "./command-theme.js";
 import { companyRoute, companyTheme } from "./company-theme.js";
 import { Home, homeDescription } from "./home.js";
+import { Corpan, Products } from "./company-pages.js";
 import { formatPrice, reviewExpired, type SiteConfig } from "./config.js";
 import {
   FundingPage,
@@ -68,8 +68,8 @@ const titles: Record<string, string> = {
   "/404/": "Page not found · Corpora",
   "/": "Corpora · Any body of knowledge, any way of learning it",
   "/amp/": "AMP Mathematics · A complete math curriculum",
-  "/corpan/": "Corpán · Learn more than 50 languages",
-  "/apps/": "Apps · Corpora",
+  "/corpan/": "Corpán · Ten ways into a language, in one app",
+  "/apps/": "Products · Corpora",
   "/esa/": "Pay with education funds · Corpora",
   "/parents/": "Parents’ questions · AMP Mathematics",
   "/schools/": "Mathematics curriculum for schools and districts · Corpora",
@@ -85,9 +85,9 @@ const descriptions: Record<string, string> = {
   "/amp/":
     "AMP moves at your child’s pace, from counting to precalculus: ahead as fast as they’re ready, back to fill every gap. Thirty minutes a day, nothing to plan.",
   "/corpan/":
-    "Corpán teaches more than 50 languages with everyday sentences, audio, audiobooks, radio and games. For iPhone, iPad and Android.",
+    "Corpán is Corpora’s language lab: 10,000 phrases in each of fifty-one languages, a 3D reader, a turntable, a tutor that runs on your device. For iPhone, iPad and Android.",
   "/apps/":
-    "The apps Corpora makes for mathematics, languages, homeschooling and reflection, and where to get each one.",
+    "Everything Corpora makes: AMP, Corpora Command, Corpán, Atlas, games, lesson films, workbooks, books and apps, and where to get each one.",
   "/esa/":
     "Education savings accounts (ESAs), scholarships and family savings can pay for AMP. See each program’s route and rules.",
   "/parents/":
@@ -292,72 +292,6 @@ function Coverage() {
         <a href="/coverage.json">Every problem type, as data</a>
       </p>
     </section>
-  );
-}
-function StoreLinks({ app }: { app: App }) {
-  return (
-    <>
-      {app.platforms.map(({ name, link }) => (
-        <a key={name} href={link}>
-          {name === "Web" ? "Open in a browser" : name === "iOS" ? "App Store" : name === "Android" ? "Google Play" : name}
-          <span className="visually-hidden">: {app.name}</span>
-        </a>
-      ))}
-    </>
-  );
-}
-function Corpan() {
-  return (
-    <>
-      <Intro
-        label={pageCopy["/corpan/"].label}
-        heading={pageCopy["/corpan/"].heading}
-      >
-        <p className="lead">
-          Corpán teaches more than 50 languages with sentences people use in
-          daily life, travel and work. Hear each one spoken, and read it beside
-          the languages you know.
-        </p>
-        <div className="actions store-actions">
-          <StoreLinks app={corpan} />
-        </div>
-        <p className="fine">Free to start. A subscription opens more content.</p>
-      </Intro>
-      <section className="prose">
-        <ul>
-          <li><strong>Sentences</strong> by topic and level. They work offline, and so does the audio once offline voices are installed.</li>
-          <li><strong>Audiobooks</strong> read sentence by sentence, with the translation beside them.</li>
-          <li><strong>Pronunciation feedback</strong> that runs on your device.</li>
-          <li><strong>Live radio</strong> from around the world, and word games.</li>
-        </ul>
-        <p>The app itself is translated into every language it teaches.</p>
-      </section>
-    </>
-  );
-}
-function Apps({ config }: { config: SiteConfig }) {
-  return (
-    <>
-      <Intro label={pageCopy["/apps/"].label} heading={pageCopy["/apps/"].heading} />
-      <ul className="app-list">
-        {apps.map((app) => (
-          <li key={app.id}>
-            <img src={app.logo} alt="" width="64" height="64" />
-            <div>
-              <h2>{app.page ? <a href={app.page}>{app.name}</a> : app.name}</h2>
-              <p>{app.line}</p>
-              <div className="app-links"><StoreLinks app={app} /></div>
-            </div>
-          </li>
-        ))}
-      </ul>
-      {config.command && (
-        <p className="app-more">
-          For organizations: <a href={commandPath}>Corpora Command</a> builds
-          manuals into lessons and questions.
-        </p>
-      )}
-    </>
   );
 }
 function Amp({ config }: { config: SiteConfig }) {
@@ -745,7 +679,7 @@ export function Page({
   else if (route === "/") content = <Home config={config} />;
   else if (route === "/amp/") content = <Amp config={config} />;
   else if (route === "/corpan/") content = <Corpan />;
-  else if (route === "/apps/") content = <Apps config={config} />;
+  else if (route === "/apps/") content = <Products config={config} />;
   else if (route === "/esa/") content = <Esa config={config} />;
   else if (funding) content = <FundingPage funding={funding} supportEmail={config.supportEmail} appUrl={config.appUrl} plans={config.plans} />;
   else if (route === "/parents/") content = <Parents config={config} />;
@@ -961,7 +895,7 @@ export function Page({
               {config.command && <a href={commandPath}>Corpora Command</a>}
               <a href="/corpan/">Corpán</a>
               <a href="https://ap-world-history-modern.corpora.inc/">Atlas</a>
-              <a href="/apps/">All apps</a>
+              <a href="/apps/">Everything we make</a>
             </div>
             <div>
               <h2>AMP</h2>
