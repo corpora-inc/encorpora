@@ -27,7 +27,7 @@ const lastSeenWords = (iso: string) => {
 
 /**
  * One student's record, as its sections: where they are, their grades, their
- * time, objectives, recent work and how they sign in. The student page and
+ * answers, the skills they showed, their time and how they sign in. The student page and
  * the class map's student sheet both show these, so they never drift apart.
  * `single` keeps one column (a sheet); each part shows only once it has
  * something to say, and time is one line until two weeks have some.
@@ -105,6 +105,18 @@ export function StudentSections({
           </ul>
         </section>
       )}
+      {data.work.length > 0 && (
+        <section className={styles.recordSection}>
+          <h2>Recent work</h2>
+          <RecordWork record={data} workPath={workPath} />
+        </section>
+      )}
+      {data.objectives.length > 0 && (
+        <section className={styles.recordSection}>
+          <h2>Skills shown on their own</h2>
+          <RecordObjectives record={data} openSkills />
+        </section>
+      )}
       {minutes > 0 && (
         <section className={styles.recordSection}>
           <h2>Time</h2>
@@ -116,18 +128,6 @@ export function StudentSections({
         </section>
       )}
       <HelpUsed weeks={data.help} className={styles.recordSection} />
-      {data.objectives.length > 0 && (
-        <section className={styles.recordSection}>
-          <h2>Skills shown on their own</h2>
-          <RecordObjectives record={data} openSkills />
-        </section>
-      )}
-      {data.work.length > 0 && (
-        <section className={styles.recordSection}>
-          <h2>Recent work</h2>
-          <RecordWork record={data} workPath={workPath} />
-        </section>
-      )}
       <section className={`${styles.recordSection} ${styles.noPrint}`}>
         <h2>Signing in</h2>
         <dl className={styles.signIn}>
