@@ -688,6 +688,15 @@ test(
         "year rollover: all at once, idempotent, history stays",
         async () => {
           const body = { ...rollover, graduating: { [alder.id]: 8 } };
+          // The class's games: off, with a limit, and one game off.
+          await db.query(
+            `INSERT INTO amp_reward_class_settings(class_id,enabled,practice_answers) VALUES($1,false,35)`,
+            [grade5.id],
+          );
+          await db.query(
+            `INSERT INTO amp_reward_game_choices(class_id,game_id,allowed) VALUES($1,'chess',false)`,
+            [grade5.id],
+          );
           const applied = await post(
             `/orgs/${alder.id}/year/apply`,
             HEAD,
@@ -707,6 +716,30 @@ test(
           assert.notEqual(copy.join_code, grade5.joinCode);
           assert.equal(copy.session_id, result.year.id);
           assert.equal(copy.name, "Grade 5 Math");
+          // What its teacher chose about games goes with it.
+          assert.deepEqual(
+            (
+              await db.query(
+                `SELECT s.enabled,s.practice_answers,g.game_id,g.allowed FROM amp_reward_class_settings s
+                 JOIN amp_reward_game_choices g ON g.class_id=s.class_id WHERE s.class_id=$1`,
+                [copy.id],
+              )
+            ).rows,
+            [
+              {
+                enabled: false,
+                practice_answers: 35,
+                game_id: "chess",
+                allowed: false,
+              },
+            ],
+          );
+          // The export's tests, below, begin with no games anywhere.
+          for (const table of [
+            "amp_reward_class_settings",
+            "amp_reward_game_choices",
+          ])
+            await db.query(`DELETE FROM ${table}`);
           const teacher = await db.query(
             "SELECT 1 FROM amp_enrollments WHERE class_id=$1 AND person_id=$2 AND role='teacher'",
             [copy.id, staff.personId],
@@ -1118,9 +1151,12 @@ test(
             ))
               chunks.push(chunk as Buffer);
             return Object.fromEntries(
-              Object.entries(unzipSync(new Uint8Array(Buffer.concat(chunks)))).map(
-                ([name, data]) => [name, strFromU8(data).replace(/^\uFEFF/, "")],
-              ),
+              Object.entries(
+                unzipSync(new Uint8Array(Buffer.concat(chunks))),
+              ).map(([name, data]) => [
+                name,
+                strFromU8(data).replace(/^\uFEFF/, ""),
+              ]),
             );
           };
           const rewardFiles = (exported: Record<string, string>) =>
@@ -1130,9 +1166,16 @@ test(
           // Offered nowhere, no rows: the export is what it was before rewards.
           assert.deepEqual(rewardFiles(await files()), []);
           // Offered elsewhere only: still nothing.
-          assert.deepEqual(rewardFiles(await files(new Set([randomUUID()]))), []);
+          assert.deepEqual(
+            rewardFiles(await files(new Set([randomUUID()]))),
+            [],
+          );
           // Offered to every class, to this school, or to one of its classes.
-          for (const open of ["all" as const, new Set([alder.id]), new Set([grade5.id])])
+          for (const open of [
+            "all" as const,
+            new Set([alder.id]),
+            new Set([grade5.id]),
+          ])
             assert.deepEqual(rewardFiles(await files(open)), REWARD_FILES);
           // Rows a student earned while rewards were open stay theirs, and
           // in the school's export, after rewards are withdrawn.
@@ -1146,7 +1189,10 @@ test(
              VALUES($1,NULL,'canyon-run',true),($1,$2,'canyon-run',false)`,
             [grade5.id, amara.personId],
           );
-          const response = await get(`/orgs/${alder.id}/privacy/export.zip`, HEAD);
+          const response = await get(
+            `/orgs/${alder.id}/privacy/export.zip`,
+            HEAD,
+          );
           const exported = Object.fromEntries(
             Object.entries(unzipSync(new Uint8Array(response.rawPayload))).map(
               ([name, data]) => [name, strFromU8(data).replace(/^\uFEFF/, "")],
@@ -1154,18 +1200,30 @@ test(
           );
           assert.deepEqual(rewardFiles(exported), REWARD_FILES);
           const choices = exported["game_choices.csv"]!.trim().split("\r\n");
-          assert.equal(choices[0], "class_id,class,person_id,game_id,choice,updated_at");
+          assert.equal(
+            choices[0],
+            "class_id,class,person_id,game_id,choice,updated_at",
+          );
           assert.deepEqual(
-            choices.slice(1).map((line) => line.split(",").slice(2, 5)).sort(),
+            choices
+              .slice(1)
+              .map((line) => line.split(",").slice(2, 5))
+              .sort(),
             [
               ["", "canyon-run", "on"],
               [amara.personId, "canyon-run", "off"],
             ],
           );
           const ledger = exported["reward_ledger.csv"]!.trim().split("\r\n");
-          assert.equal(ledger[0], "person_id,day,at,amount,reason,policy_version");
+          assert.equal(
+            ledger[0],
+            "person_id,day,at,amount,reason,policy_version",
+          );
           assert.equal(ledger.length, 2);
-          assert.match(ledger[1]!, new RegExp(`^${amara.personId},.*,1,correct,rewards-default-v1$`));
+          assert.match(
+            ledger[1]!,
+            new RegExp(`^${amara.personId},.*,1,correct,rewards-default-v1$`),
+          );
         },
       );
 

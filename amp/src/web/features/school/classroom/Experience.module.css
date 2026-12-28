@@ -223,3 +223,9 @@ button.lock[aria-pressed="true"] .lockMark {
   color: var(--color-subtle-text);
   font-size: var(--text-table);
 }
+/* A lock says it is on with its mark and its word, like "Locked by": a filled
+   button would hang past the column's edge. */
+button.lock[aria-pressed="true"] {
+  background: transparent;
+  color: var(--color-on-surface);
+}

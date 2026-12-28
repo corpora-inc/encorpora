@@ -1,97 +1,70 @@
-import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { reportError } from "../../../lib/report-error";
-import { Segmented } from "../../../ui/Segmented";
 import { Toast } from "../../../ui/Toast";
-import { rewardClassOptions, writeRewardClass } from "../../rewards/api";
-import { classesOptions } from "../api";
 import { useStaffSession } from "../classes/api";
-import { compareClassNames } from "../sort";
-import rows from "./Experience.module.css";
+import { experienceOptions, say, useExperienceWrite } from "./api";
+import { SettingRow } from "./ExperienceSettings";
 
-/** Names in the line before it only counts. */
-const NAMED = 3;
+/** How many classes stand apart from the school's own choice. */
+const apart = (count: number, word: string) =>
+  count === 1
+    ? `1 class has them ${word}.`
+    : `${count.toLocaleString("en-US")} classes have them ${word}.`;
 
 /**
- * Games for the whole school: one choice that turns them on, or off, in every
- * class it has today. Each class keeps its own setting (its teacher can
- * change it after, with its days, limits and games), so this says how the
- * classes stand and changes them together. Nothing where games aren't open to
- * any class here.
+ * Games for a whole school or district: its own setting, which every class
+ * follows until its teacher chooses, one added later too. A lock holds every
+ * class to it. Nothing where games aren't open to this place.
  */
 export function SchoolGames({ orgId }: { orgId: string }) {
   const session = useStaffSession();
-  const client = useQueryClient();
-  const classes = [
-    ...(useQuery(classesOptions(session, orgId)).data ?? []),
-  ].sort((a, b) => compareClassNames(a.name, b.name));
-  const reads = useQueries({
-    queries: classes.map(({ id }) => rewardClassOptions(session, id)),
-  });
-  const [busy, setBusy] = useState<"on" | "off" | null>(null);
+  const scope = { kind: "org", id: orgId } as const;
+  const experience = useQuery(experienceOptions(session, scope)).data;
+  const write = useExperienceWrite(session, scope);
   const [error, setError] = useState("");
-  const open = classes.flatMap((klass, index) => {
-    const data = reads[index]!.data;
-    return data?.available
-      ? [{ ...klass, on: data.settings.enabled, canEdit: data.canEdit }]
-      : [];
-  });
-  if (!open.length) return null;
-  const on = open.filter((klass) => klass.on);
-  const stands =
-    on.length === open.length ? "on" : on.length === 0 ? "off" : null;
-  const choose = async (next: "on" | "off") => {
-    if (busy) return;
-    setBusy(next);
-    setError("");
-    try {
-      for (const klass of open)
-        if (klass.on !== (next === "on"))
-          await writeRewardClass(client, session, klass.id, {
-            enabled: next === "on",
-          });
-    } catch (failure) {
-      setError(
-        reportError(failure, {
-          doing: "change games in every class",
-          fallback: "Not every class changed. Try again.",
-        }),
-      );
-    } finally {
-      setBusy(null);
-    }
-  };
+  const games = experience?.games;
+  if (!experience || !games) return null;
+  const send = (body: Parameters<typeof write.mutate>[0]) =>
+    write.mutate(body, {
+      onError: (failure) => setError(say(failure, "That change didn’t save.")),
+    });
+  const differ =
+    games.value === "on"
+      ? { count: games.classes.off, word: "off" }
+      : { count: games.classes.on, word: "on" };
+  // The count is of the value the server has: while a change is on its way,
+  // the last one would say the wrong thing.
+  const line = `${
+    differ.count && !write.isPending
+      ? apart(differ.count, differ.word)
+      : "Practice earns the time to play."
+  } Teachers set the limits.`;
   return (
     <>
-      <section className={rows.row} aria-labelledby="setting-games">
-        <div className={rows.rowText}>
-          <h2 id="setting-games">Games in every class</h2>
-          <p>
-            {stands === null
-              ? `On in ${
-                  on.length <= NAMED
-                    ? on.map((klass) => klass.name).join(", ")
-                    : `${on.length} of ${open.length} classes`
-                }.`
-              : "Practice earns the time to play."}{" "}
-            Each teacher sets the days, the limit and which games.
-          </p>
-        </div>
-        <div className={rows.rowControl}>
-          <Segmented
-            label="Games in every class"
-            options={[
-              { value: "on", label: "On" },
-              { value: "off", label: "Off" },
-            ]}
-            value={busy ?? stands}
-            compact
-            dense
-            disabled={!open.every((klass) => klass.canEdit) || !!busy}
-            onChange={(next) => void choose(next)}
-          />
-        </div>
-      </section>
+      <SettingRow
+        row={{
+          key: "games",
+          title: "Games in every class",
+          options: [
+            { value: "on", label: "On" },
+            { value: "off", label: "Off" },
+          ],
+          describe: { on: line, off: line },
+        }}
+        setting={games}
+        lockable={experience.canLock}
+        experience={experience}
+        disabled={false}
+        onValue={(value) => send({ values: { games: value } })}
+        onFollow={() => send({ values: { games: null } })}
+        onLock={(locked) =>
+          send({
+            locks: { games: locked },
+            // A lock holds this place's own choice, whatever it's showing.
+            ...(locked && !games.own ? { values: { games: games.value } } : {}),
+          })
+        }
+      />
       <Toast message={error} onDismiss={() => setError("")} />
     </>
   );

@@ -27,7 +27,7 @@ export function OrgSettingsScreen() {
           <WeeklyTargetSection
             orgId={orgId}
             more={
-              org?.kind === "school" && can.has("settings.write") ? (
+              can.has("settings.write") ? (
                 <SchoolGames orgId={orgId} />
               ) : undefined
             }

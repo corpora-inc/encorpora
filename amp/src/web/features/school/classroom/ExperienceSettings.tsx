@@ -187,8 +187,12 @@ function AllowColorful({
   );
 }
 
-function SettingRow<K extends ChoiceKey>({
+/** One setting as a row: its choices, who set or locked it, the way back to
+ * the value above, and an admin's lock. */
+export function SettingRow({
   row,
+  setting,
+  lockable,
   experience,
   disabled,
   note,
@@ -196,31 +200,43 @@ function SettingRow<K extends ChoiceKey>({
   onFollow,
   onLock,
 }: {
-  row: Row<K>;
-  experience: Experience;
+  row: {
+    key: string;
+    title: string;
+    options: { value: string; label: string }[];
+    describe: Record<string, string>;
+  };
+  setting: {
+    value: string;
+    own: boolean;
+    setBy: NamedScope | null;
+    lockedBy: NamedScope | null;
+    inherited: { value: string; from: NamedScope | null };
+  };
+  /** This person may lock it here. */
+  lockable: boolean;
+  experience: Pick<Experience, "scope" | "canEdit" | "standingsOptions">;
   disabled: boolean;
   note?: string;
   onValue: (value: string) => void;
   onFollow: () => void;
   onLock: (locked: boolean) => void;
 }) {
-  const setting = experience.settings[row.key];
   const lockedAbove =
     !!setting.lockedBy && setting.lockedBy.id !== experience.scope.id;
   const lockedHere =
     !!setting.lockedBy && setting.lockedBy.id === experience.scope.id;
   const fixed = !experience.canEdit || lockedAbove;
-  const value = setting.value as string;
-  const options = (row.options as { value: string; label: string }[]).filter(
+  const { value } = setting;
+  const options = row.options.filter(
     (option) =>
       row.key !== "standings" ||
       experience.standingsOptions.includes(option.value as never) ||
       option.value === value,
   );
-  const describe = row.describe as Record<string, string>;
-  const said = note ?? describe[value];
+  const said = note ?? row.describe[value];
   const inClass = experience.scope.kind === "class";
-  const canLock = experience.lockable.includes(row.key) && !lockedAbove;
+  const canLock = lockable && !lockedAbove;
   const lock = (
     <Button
       variant="quiet"
@@ -270,12 +286,11 @@ function SettingRow<K extends ChoiceKey>({
             !fixed &&
             setting.own &&
             setting.inherited.from !== null &&
-            value !== (setting.inherited.value as string)
+            value !== setting.inherited.value
               ? {
                   label: `${inClass ? "Use the school’s:" : "Reset to"} ${
                     options.find(
-                      (option) =>
-                        option.value === (setting.inherited.value as string),
+                      (option) => option.value === setting.inherited.value,
                     )?.label ?? "the default"
                   }`,
                   onClick: onFollow,
@@ -355,6 +370,8 @@ export function ExperienceSettings({
       <SettingRow
         key={key}
         row={rowOf[key] as Row<ChoiceKey>}
+        setting={settings[key]}
+        lockable={experience.lockable.includes(key)}
         experience={experience}
         disabled={false}
         {...(key === "measure" &&

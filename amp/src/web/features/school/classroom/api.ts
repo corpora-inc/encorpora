@@ -112,9 +112,10 @@ export function useWeeklyTargetWrite(session: Session, orgId: string) {
   });
 }
 
+type WriteKey = ExperienceKey | "games";
 export type ExperienceWrite = {
-  values?: Partial<Record<ExperienceKey, string | null>>;
-  locks?: Partial<Record<ExperienceKey, boolean>>;
+  values?: Partial<Record<WriteKey, string | null>>;
+  locks?: Partial<Record<WriteKey, boolean>>;
 };
 /** The screen shows a choice the moment it's made, and returns to what the
  * server has if it's refused. Every other scope below re-reads. */
@@ -135,7 +136,9 @@ export function useExperienceWrite(session: Session, scope: ExperienceScope) {
           ExperienceKey,
           Experience["settings"][ExperienceKey]
         >;
-        for (const [name, value] of Object.entries(body.values ?? {})) {
+        const { games, ...values } = body.values ?? {};
+        const next = before.games;
+        for (const [name, value] of Object.entries(values)) {
           const entry = name as ExperienceKey;
           settings[entry] = {
             ...settings[entry],
@@ -157,6 +160,15 @@ export function useExperienceWrite(session: Session, scope: ExperienceScope) {
         client.setQueryData(queryKey, {
           ...before,
           settings: settings as Experience["settings"],
+          ...(next && games !== undefined
+            ? {
+                games: {
+                  ...next,
+                  value: (games as "on" | "off" | null) ?? next.inherited.value,
+                  own: games !== null,
+                },
+              }
+            : {}),
         });
       }
       return { before };
@@ -165,8 +177,16 @@ export function useExperienceWrite(session: Session, scope: ExperienceScope) {
       if (context?.before) client.setQueryData(queryKey, context.before);
     },
     onSuccess: (saved) => client.setQueryData(queryKey, saved),
-    onSettled: () =>
-      client.invalidateQueries({ queryKey: key(session, "experience") }),
+    onSettled: (_saved, _error, body) => {
+      // Every class's own Games follows a school's.
+      if (body.values?.games !== undefined || body.locks?.games !== undefined)
+        void client.invalidateQueries({
+          queryKey: qk.account(session?.accountId ?? null, "school", "rewards"),
+        });
+      return client.invalidateQueries({
+        queryKey: key(session, "experience"),
+      });
+    },
   });
 }
 export function useLeaveOff(session: Session, classId: string) {

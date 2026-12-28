@@ -34,6 +34,7 @@ import {
 import { STUDENT_LABEL, STUDENT_NAME } from "./sign-in.js";
 import { clearStandingsCache } from "./standings.js";
 import { classTeachers, TEACHERS_HIDDEN_KEY } from "./teacher-line.js";
+import { YEAR_IN_USE } from "./years.js";
 
 type Database = Pick<PoolClient, "query">;
 type Target = Extract<SchoolTarget, { kind: "org" | "class" }>;
@@ -118,7 +119,7 @@ export async function gamesAt(
 }
 
 /** A school's or district's games, for its Settings: its choice, its lock and
- * how its classes stand. `startsOn`: where a class starts with nothing chosen
+ * how this year's classes stand. `startsOn`: where a class starts with nothing chosen
  * (rewards/settings.ts). */
 export async function orgGamesView(
   db: Database,
@@ -130,8 +131,9 @@ export async function orgGamesView(
     await db.query(
       `SELECT count(*)::int AS total,count(*) FILTER (WHERE COALESCE(${classSwitchSql("o.path", "s.enabled")},$2))::int AS on
        FROM amp_classes c JOIN amp_orgs o ON o.id=c.org_id
+       JOIN amp_academic_sessions cs ON cs.id=c.session_id
        LEFT JOIN amp_reward_class_settings s ON s.class_id=c.id
-       WHERE o.path @> ARRAY[$1]::uuid[] AND c.archived_at IS NULL`,
+       WHERE o.path @> ARRAY[$1]::uuid[] AND c.archived_at IS NULL AND ${YEAR_IN_USE}`,
       [target.orgId, startsOn],
     )
   ).rows[0] as { on: number; total: number };
