@@ -53,6 +53,8 @@ function useStart() {
   const schools = (orgs.data ?? []).filter(
     (org) => org.kind === "school" && !org.demo,
   );
+  // Come from the demo: no need to offer it again.
+  const explored = (orgs.data ?? []).some((org) => org.demo);
   const school =
     draft.school === NEW_SCHOOL
       ? null
@@ -91,6 +93,7 @@ function useStart() {
       (!!draft.made && classes.isPending),
     draft,
     schools,
+    explored,
     school,
     course,
     classReady,
@@ -194,7 +197,7 @@ function MadeStep({ start, step }: { start: Start; step: StartStep }) {
 /** Step one: the school (a teacher's own, or a new one), the class and its
  * course. Nothing is saved until the class is made. */
 function ClassStep({ start }: { start: Start }) {
-  const { draft, schools, school, course, classReady, edit } = start;
+  const { draft, schools, explored, school, course, classReady, edit } = start;
   const navigate = useNavigate();
   const demo = useStartDemo(start.session);
   const [error, setError] = useState("");
@@ -230,7 +233,7 @@ function ClassStep({ start }: { start: Start }) {
         }
         next={
           <>
-            {!schools.length && (
+            {!schools.length && !explored && (
               <Button
                 type="button"
                 variant="quiet"
