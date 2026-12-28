@@ -1,7 +1,7 @@
 import { SchoolError } from "./contracts.js";
 import { adultNameSql } from "../account/profile.js";
 import type { Pool } from "pg";
-import { levelAndRange } from "../learning/level-check.js";
+import { levelAndRange, levelRange } from "../learning/level-check.js";
 import { EARNED_AFTER } from "../learning/earned.js";
 import {
   classRoster,
@@ -767,8 +767,9 @@ export async function readReportCards(
         final,
         minutes: Math.round(suggestion.inputs.activeMinutes),
         objectivesGained: suggestion.inputs.objectivesGained,
-        levelFrom: end ? Math.max(0, end.level - 1.64 * end.sd) : null,
-        levelTo: end ? Math.min(13, end.level + 1.64 * end.sd) : null,
+        // The likely range every other screen and report gives.
+        levelFrom: end ? levelRange(end)[0] : null,
+        levelTo: end ? levelRange(end)[1] : null,
       };
     }),
   };
