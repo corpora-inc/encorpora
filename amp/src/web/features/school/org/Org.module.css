@@ -947,7 +947,7 @@ button.danger:disabled {
 .heatStrip,
 .heatTicks {
   display: grid;
-  grid-template-columns: repeat(var(--heat-columns), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--heat-columns), minmax(0, 32px));
   gap: 2px;
   width: 100%;
 }

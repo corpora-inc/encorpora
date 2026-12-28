@@ -526,11 +526,13 @@ export function OverviewScreen() {
                   {/* The answer is the screen's title; the bar above says
                       whose it is. */}
                   <h1 className={styles.ledeFigures}>
-                    {free?.kind === "start" && !view.week.active
-                      ? `${number(view.week.students)} ${view.week.students === 1 ? "student is" : "students are"} ready to start`
-                      : unbegun && canPractice && !district
-                        ? `Practice is on for ${number(view.week.students)} ${view.week.students === 1 ? "student" : "students"}`
-                        : `${number(view.week.active)} of ${number(view.week.students)} ${view.week.students === 1 ? "student has" : "students have"} practiced this week`}
+                    {!view.week.students
+                      ? "No students yet"
+                      : free?.kind === "start" && !view.week.active
+                        ? `${number(view.week.students)} ${view.week.students === 1 ? "student is" : "students are"} ready to start`
+                        : unbegun && canPractice && !district
+                          ? `Practice is on for ${number(view.week.students)} ${view.week.students === 1 ? "student" : "students"}`
+                          : `${number(view.week.active)} of ${number(view.week.students)} ${view.week.students === 1 ? "student has" : "students have"} practiced this week`}
                   </h1>
                   <p className={styles.ledeDay}>
                     {fullDay(view.today)}

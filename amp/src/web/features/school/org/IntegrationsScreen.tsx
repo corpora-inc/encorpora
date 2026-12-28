@@ -24,6 +24,7 @@ import { number } from "../classes/teacher-shared";
 import { OrgFrame } from "../OrgFrame";
 import { PageHead } from "../parts";
 import { orgPath } from "../paths";
+import { overSchools } from "../school-names";
 import {
   integrationsOptions,
   requestIntegration,
@@ -134,7 +135,9 @@ export function IntegrationsScreen() {
   const data = view.data;
   const canManage = org?.can?.includes("integrations.manage") === true;
   const clever = cleverEnabled(useQuery(authConfigOptions).data);
-  const canImport = org?.can?.includes("roster.import") === true;
+  // A roster lives in a school: a district imports at each of its own.
+  const canImport =
+    org?.can?.includes("roster.import") === true && !overSchools(org);
   const [saving, setSaving] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");

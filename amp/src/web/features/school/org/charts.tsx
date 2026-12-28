@@ -1,5 +1,6 @@
 import type { OverviewResponse } from "../../../../schools/org-contracts";
 import { number, shortDay, TipZone } from "../classes/teacher-shared";
+import { weeksToShow } from "./term-weeks";
 import styles from "./Org.module.css";
 
 const DAY = 86_400_000;
@@ -44,7 +45,7 @@ const unit = (count: number, measure: TrendMeasure) =>
  * they did with a hint or lesson. Both draw on one axis frame, so switching
  * never moves the page. */
 export function TrendChart({
-  weeks,
+  weeks: term,
   today,
   measure = "minutes",
   small = false,
@@ -56,6 +57,11 @@ export function TrendChart({
   small?: boolean;
 }) {
   const current = weekStart(today);
+  const [from, to] = weeksToShow(
+    term.map((week) => week.minutes > 0 || week.problems > 0),
+    term.findIndex((week) => week.week === current),
+  );
+  const weeks = term.slice(from, to);
   const past = weeks.filter((week) => week.week <= current);
   const top = roundUp(
     Math.max(0, ...past.map((week) => valueOf(week, measure))),

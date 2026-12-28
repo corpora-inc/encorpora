@@ -22,6 +22,7 @@ import {
   type HeatMeasure,
 } from "../practice/heat";
 import { compareClassNames } from "../sort";
+import { weeksToShow } from "./term-weeks";
 import styles from "./Org.module.css";
 
 type Data = PracticeResponse;
@@ -40,7 +41,7 @@ const valueOf = (
  * whose middle is the class's weekly target. Every number is a hover or a tap away; rows sort by name or
  * by their weekly mean, and the order is in the address bar. */
 export function PracticeMap({
-  data,
+  data: term,
   orgId,
   measure,
   sort: rawSort,
@@ -51,6 +52,22 @@ export function PracticeMap({
   sort: unknown;
 }) {
   const navigate = useNavigate();
+  const data = useMemo<Data>(() => {
+    const [from, to] = weeksToShow(
+      term.weeks.map((_, index) =>
+        term.rows.some((row) => (row.cells[index]?.practiced ?? 0) > 0),
+      ),
+      term.weeks.indexOf(term.current),
+    );
+    return {
+      ...term,
+      weeks: term.weeks.slice(from, to),
+      rows: term.rows.map((row) => ({
+        ...row,
+        cells: row.cells.slice(from, to),
+      })),
+    };
+  }, [term]);
   // The rows' order: the screen's view (view-store.ts), shared with the
   // screen that reads it as `sort`.
   const [, setView] = useScreenView<{ rows: string }>();
@@ -127,8 +144,10 @@ export function PracticeMap({
     >
       {data.weeks.map((week, index) => (
         <span key={week}>
+          {/* A month that begins right after the first week waits for the
+              next: two dates side by side run together. */}
           {index === 0 ||
-          week.slice(5, 7) !== data.weeks[index - 1]!.slice(5, 7)
+          (index > 2 && week.slice(5, 7) !== data.weeks[index - 1]!.slice(5, 7))
             ? shortDay(week)
             : ""}
         </span>

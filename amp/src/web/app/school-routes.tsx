@@ -77,6 +77,15 @@ export function schoolRoutes(root: AnyRoute) {
         ? api().then((m) => preload(m.staffOptions(session, orgId)))
         : undefined,
     );
+  // A district's lists name each class's school from the first paint.
+  const schoolsAhead = (session: AuthSession, orgId: string) =>
+    preload(orgOptions(session, orgId)).then((org) =>
+      ["district", "network"].includes(
+        (org as { kind?: string } | undefined)?.kind ?? "",
+      )
+        ? orgApi().then((m) => preload(m.schoolsOptions(session, orgId)))
+        : undefined,
+    );
   const orgPlace = createRoute({
     getParentRoute: () => root,
     path: "/school/$org",
@@ -264,11 +273,15 @@ export function schoolRoutes(root: AnyRoute) {
     orgScreen("/classes", screens.classes, (session, orgId) => [
       orgApi().then((m) => preload(m.yearsOptions(session, orgId))),
       staffAhead(session, orgId),
+      schoolsAhead(session, orgId),
     ]),
     orgScreen(
       "/students",
       screens.students,
-      (session, orgId) => [licenseAhead(session, orgId)],
+      (session, orgId) => [
+        licenseAhead(session, orgId),
+        schoolsAhead(session, orgId),
+      ],
       "roster",
     ),
     // The school-level student page from before layers, and one of their
@@ -278,6 +291,7 @@ export function schoolRoutes(root: AnyRoute) {
       screens.staff,
       (session, orgId) => [
         api().then((m) => preload(m.staffOptions(session, orgId))),
+        schoolsAhead(session, orgId),
       ],
       "roster",
     ),

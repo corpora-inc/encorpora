@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useMemo } from "react";
+import type { StandingCurve } from "../../../../schools/standing-contracts";
 import { Button } from "../../../ui/Button";
 import { Disclosure } from "../../../ui/Disclosure";
 import { EmptyState } from "../../../ui/EmptyState";
@@ -23,6 +24,11 @@ import {
 } from "./parts";
 import { orgStandingOptions } from "./standing-api";
 import styles from "./Standing.module.css";
+
+/** Most of a group's levels are still the starting guess: counts of them
+ * would say something nobody has shown. */
+const early = (curve: StandingCurve) =>
+  curve.n > 0 && curve.settling > curve.n / 2;
 
 /**
  * The Overview's third view: how many students work behind, at and ahead of
@@ -64,10 +70,12 @@ export function StandingScreen() {
             <h1>
               {data.all.n === 0
                 ? "No students yet"
-                : `About ${(split.within + split.ahead).toLocaleString("en-US")} of ${students(data.all.n)} ${data.all.n === 1 ? "works" : "work"} at grade level or ahead`}
+                : early(data.all)
+                  ? "Too early to say where students work"
+                  : `About ${(split.within + split.ahead).toLocaleString("en-US")} of ${students(data.all.n)} ${data.all.n === 1 ? "works" : "work"} at grade level or ahead`}
             </h1>
           </header>
-          {data.all.n > 0 && (
+          {data.all.n > 0 && !early(data.all) && (
             <div className={styles.split}>
               <SplitBar curve={data.all} large />
               <InfoPopover
@@ -122,14 +130,21 @@ export function StandingScreen() {
                             .join(" · ")}
                         </span>
                       </span>
-                      {group.curve.n > 0 && <SplitBar curve={group.curve} />}
+                      {group.curve.n > 0 &&
+                        (early(group.curve) ? (
+                          <span className={styles.settling}>
+                            Too early to say
+                          </span>
+                        ) : (
+                          <SplitBar curve={group.curve} />
+                        ))}
                     </Link>
                   </li>
                 ))}
               </ul>
             </section>
           )}
-          {data.all.n > 1 && (
+          {data.all.n > 1 && !early(data.all) && (
             <Disclosure summary="The whole spread, as a curve">
               <div className={styles.lead}>
                 <figure className={styles.figure}>

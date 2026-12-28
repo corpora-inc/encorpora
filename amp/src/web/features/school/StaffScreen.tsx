@@ -28,6 +28,7 @@ import { CopyButton } from "../../ui/CopyButton";
 import { FormNote, PageHead, roleNames } from "./parts";
 import { orgPath } from "./paths";
 import styles from "./School.module.css";
+import { classAt, useSchoolNames } from "./school-names";
 import { compareClassNames } from "./sort";
 import { Form } from "../../ui/Form";
 
@@ -59,6 +60,10 @@ function InviteForm({ orgId }: { orgId: string }) {
   const classes = [
     ...(useQuery(classesOptions(session, orgId)).data ?? []),
   ].sort((a, b) => compareClassNames(a.name, b.name));
+  const schools = useSchoolNames(
+    orgId,
+    useQuery(orgOptions(session, orgId)).data,
+  );
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<InviteRole>("teacher");
   const [classIds, setClassIds] = useState<string[]>([]);
@@ -156,7 +161,7 @@ function InviteForm({ orgId }: { orgId: string }) {
                   )
                 }
               >
-                {klass.name}
+                {classAt(klass, schools)}
               </Checkbox>
             ))}
           </div>
@@ -206,6 +211,10 @@ function PersonSheet({
   const classes = [
     ...(useQuery(classesOptions(session, orgId)).data ?? []),
   ].sort((a, b) => compareClassNames(a.name, b.name));
+  const schools = useSchoolNames(
+    orgId,
+    useQuery(orgOptions(session, orgId)).data,
+  );
   const [classIds, setClassIds] = useState(person.classIds);
   const [busy, setBusy] = useState<"save" | "resend" | "end" | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -331,7 +340,7 @@ function PersonSheet({
                     )
                   }
                 >
-                  {klass.name}
+                  {classAt(klass, schools)}
                 </Checkbox>
               ))}
             </div>
@@ -399,6 +408,7 @@ export function StaffScreen() {
   const org = useQuery(orgOptions(session, orgId)).data;
   const staff = useQuery(staffOptions(session, orgId));
   const classes = useQuery(classesOptions(session, orgId)).data;
+  const schools = useSchoolNames(orgId, org);
   const manages = org?.can?.includes("staff.manage") === true;
   const rows = staff.data ?? [];
   const admins = rows.filter(
@@ -408,8 +418,8 @@ export function StaffScreen() {
     ? rows.find((person) => openSheet === `person:${person.id}`)
     : undefined;
   const classNames = useMemo(
-    () => new Map(classes?.map((klass) => [klass.id, klass.name])),
-    [classes],
+    () => new Map(classes?.map((klass) => [klass.id, classAt(klass, schools)])),
+    [classes, schools],
   );
   const taught = (person: StaffResource) =>
     canTeach(person)

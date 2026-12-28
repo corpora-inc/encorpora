@@ -1,10 +1,10 @@
 import { reportError } from "../../../lib/report-error";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useSheet } from "../../../nav/sheet";
 import { useState } from "react";
 import { useLoggedError } from "../../../feedback";
-import { Button } from "../../../ui/Button";
+import { Button, buttonClass } from "../../../ui/Button";
 import { EmptyState } from "../../../ui/EmptyState";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { Select } from "../../../ui/Select";
@@ -13,7 +13,7 @@ import { TextField } from "../../../ui/TextField";
 import { call, currentSession, orgOptions, refreshSchool } from "../api";
 import { OrgFrame } from "../OrgFrame";
 import { FormNote, PageHead } from "../parts";
-import { orgPath } from "../paths";
+import { adoptPath, orgPath } from "../paths";
 import { COMMON_ZONES } from "../SetupScreen";
 import { schoolsOptions } from "./org-api";
 import { SchoolTable } from "./OverviewScreen";
@@ -24,11 +24,14 @@ import { Form } from "../../../ui/Form";
 function AddSchool({
   orgId,
   timezone,
+  adopts,
   open,
   onOpenChange,
 }: {
   orgId: string;
   timezone: string;
+  /** A district can bring in a school that already uses AMP. */
+  adopts: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -114,6 +117,23 @@ function AddSchool({
           Add school
         </Button>
       </Form>
+      {adopts && (
+        <div className={schoolStyles.dangerZone}>
+          <h3>Already uses AMP?</h3>
+          <p>
+            It joins with its classes, students and grades, once it approves.
+          </p>
+          <div className={schoolStyles.dangerActions}>
+            <Link
+              to="/$"
+              params={{ _splat: adoptPath(orgId, true) }}
+              className={buttonClass("secondary")}
+            >
+              Invite the school
+            </Link>
+          </div>
+        </div>
+      )}
     </Sheet>
   );
 }
@@ -180,6 +200,7 @@ export function SchoolsScreen() {
         <AddSchool
           orgId={orgId}
           timezone={data.timezone}
+          adopts={org?.kind === "district"}
           open={adding}
           onOpenChange={setAdding}
         />

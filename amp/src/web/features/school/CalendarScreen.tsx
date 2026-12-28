@@ -31,6 +31,7 @@ import {
 } from "./api";
 import { FormNote, PageHead } from "./parts";
 import { orgPath } from "./paths";
+import { overSchools } from "./school-names";
 import { YearRibbon } from "./YearRibbon";
 import { gradingChoices, gradingWords } from "../school-year/model";
 import styles from "./School.module.css";
@@ -193,7 +194,22 @@ export function YearCalendar({
       }
     />
   ) : !year ? (
-    calendar.isPending ? null : (
+    calendar.isPending ? null : overSchools(org) ? (
+      <EmptyState
+        title="Each school keeps its own year"
+        action={
+          <Link
+            to="/$"
+            params={{ _splat: orgPath(orgId, "schools") }}
+            className={buttonClass("secondary")}
+          >
+            See schools
+          </Link>
+        }
+      >
+        Its dates, terms and grading periods are in that school’s Settings.
+      </EmptyState>
+    ) : (
       <EmptyState title="No school year yet">
         A default year appears when the first class is added.
       </EmptyState>

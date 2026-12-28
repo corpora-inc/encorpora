@@ -6,7 +6,7 @@ import {
   TeacherNames,
   type ListFigure,
 } from "./class-columns";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useSheet } from "../../nav/sheet";
 import { useScreenView } from "./view-store";
@@ -45,6 +45,7 @@ import { useRewardsSections } from "../rewards/sections-slot";
 import { FormNote, PageHead } from "./parts";
 import { yearsOptions } from "./org/org-api";
 import { classPath, orgPath } from "./paths";
+import { overSchools, useSchoolNames } from "./school-names";
 import { SmallClassGrades } from "./classes/SmallClassGrades";
 import { AccessLine, AccessSheets } from "./pilots/ClassAccess";
 import { SMALL_CLASS } from "../navigation/shell-frame";
@@ -257,9 +258,26 @@ const classColumns = (
   mixed: boolean,
   /** Some class has a course: with none, every row would say the same. */
   taught: boolean,
+  /** A district's schools, by id. */
+  schools: ReadonlyMap<string, string>,
 ): DataGridColumn<ClassResource>[] => [
   // The same Class and Teacher columns as the Overview's table.
   classColumn<ClassResource>((row) => classHome(orgId, row.id, earlier)),
+  ...(schools.size
+    ? [
+        {
+          id: "school",
+          header: "School",
+          width: 180,
+          compare: (a: ClassResource, b: ClassResource) =>
+            (schools.get(a.orgId) ?? "").localeCompare(
+              schools.get(b.orgId) ?? "",
+              "en",
+            ),
+          cell: (row: ClassResource) => schools.get(row.orgId) ?? "",
+        },
+      ]
+    : []),
   teacherColumn<ClassResource>(self, invited),
   // Who is in it today: an earlier year's class has nobody, and its gradebook
   // lists who was.
@@ -321,6 +339,28 @@ const classHome = (orgId: string, classId: string, earlier: boolean) =>
     ? `${classPath(orgId, classId)}/gradebook`
     : classPath(orgId, classId);
 
+/** The years to switch between. A district's schools each hold their own
+ * "2026–27", and it is one year to whoever reads the list. */
+type YearChoice = {
+  id: string;
+  ids: string[];
+  name: string;
+  startsOn: string;
+  endsOn: string;
+  inUse: boolean;
+};
+function yearsByName(years: readonly Omit<YearChoice, "ids">[]): YearChoice[] {
+  const byName = new Map<string, YearChoice>();
+  for (const year of years) {
+    const same = byName.get(year.name);
+    if (same) {
+      same.ids.push(year.id);
+      same.inUse ||= year.inUse;
+    } else byName.set(year.name, { ...year, ids: [year.id] });
+  }
+  return [...byName.values()];
+}
+
 export function ClassesScreen() {
   const { org: orgId } = useParams({ strict: false }) as { org: string };
   // The year shown and the "own periods" filter: this screen's view, never
@@ -331,26 +371,35 @@ export function ClassesScreen() {
   }>();
   const session = currentSession();
   const org = useQuery(orgOptions(session, orgId)).data;
-  const years = useQuery(yearsOptions(session, orgId)).data ?? [];
+  const years = yearsByName(useQuery(yearsOptions(session, orgId)).data ?? []);
   // From the school's Settings: only the classes with their own periods.
   const grading = useQuery({
     ...schoolGradingOptions(session, orgId),
     enabled: search.periods === "own",
   }).data;
   const inUse = years.find((entry) => entry.inUse);
-  const asked = years.find((entry) => entry.id === search.year);
+  const asked = years.find((entry) => entry.ids.includes(search.year ?? ""));
   // The year in use is the plain address; anything else is a year someone chose.
   const year = asked && asked.id !== inUse?.id ? asked : undefined;
-  const classes = useQuery({
-    ...classesOptions(session, orgId, year?.id),
-    placeholderData: keepPreviousData,
+  const classes = useQueries({
+    queries: (year?.ids ?? [undefined]).map((id) => ({
+      ...classesOptions(session, orgId, id),
+      placeholderData: keepPreviousData,
+    })),
+    combine: (reads) => ({
+      data: reads.flatMap((read) => read.data ?? []),
+      isError: reads.some((read) => read.isError),
+      refetch: () => Promise.all(reads.map((read) => read.refetch())),
+    }),
   });
+  const district = overSchools(org);
+  const schools = useSchoolNames(orgId, org);
   const ownPeriods = search.periods === "own" && !!grading;
-  const rows = (classes.data ?? []).filter(
+  const rows = classes.data.filter(
     (row) => !ownPeriods || row.gradingKind !== grading!.kind,
   );
   const earlier = !!year && !!inUse && year.endsOn < inUse.startsOn;
-  const canAdd = org?.can?.includes("classes.create") && !year;
+  const canAdd = org?.can?.includes("classes.create") && !year && !district;
   const invited = useInvitedTeachers(orgId, org?.can);
   const { open: adding, onOpenChange: setAdding } = useSheet("add");
   return (
@@ -412,15 +461,19 @@ export function ClassesScreen() {
             invited,
             new Set(rows.map((row) => row.gradingKind)).size > 1,
             rows.some((row) => row.courseBands.length > 0),
+            schools,
           )}
           rows={rows}
           href={(row) => classHome(orgId, row.id, earlier)}
           detail={(row) => (
-            <TeacherNames
-              teachers={row.teachers}
-              self={org?.personName}
-              invited={invited.get(row.id)}
-            />
+            <>
+              {schools.has(row.orgId) && `${schools.get(row.orgId)} · `}
+              <TeacherNames
+                teachers={row.teachers}
+                self={org?.personName}
+                invited={invited.get(row.id)}
+              />
+            </>
           )}
           figures={classFigures.filter(({ column }) =>
             column === "course"
@@ -435,6 +488,21 @@ export function ClassesScreen() {
             ) : undefined
           }
         />
+      ) : district ? (
+        <EmptyState
+          title="No classes yet"
+          action={
+            <Link
+              to="/$"
+              params={{ _splat: orgPath(orgId, "schools") }}
+              className={buttonClass("primary")}
+            >
+              See schools
+            </Link>
+          }
+        >
+          Each school brings in its own.
+        </EmptyState>
       ) : canAdd ? (
         <FirstClasses
           orgId={orgId}

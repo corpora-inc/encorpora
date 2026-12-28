@@ -51,6 +51,7 @@ import {
   gradeLabel,
 } from "./parts";
 import { orgPath } from "./paths";
+import { classAt, overSchools, useSchoolNames } from "./school-names";
 import styles from "./School.module.css";
 import { Form } from "../../ui/Form";
 
@@ -400,6 +401,7 @@ export function StudentsScreen() {
   const session = currentSession();
   const org = useQuery(orgOptions(session, orgId)).data;
   const classes = useQuery(classesOptions(session, orgId)).data ?? [];
+  const schools = useSchoolNames(orgId, org);
   const typed = typeof search.q === "string" ? search.q.slice(0, 80) : "";
   const [needle, setNeedle] = useState(typed.trim());
   useEffect(() => {
@@ -440,8 +442,8 @@ export function StudentsScreen() {
     ? rows.filter((row) => !row.seated && !row.pilotCovered).length
     : 0;
   const classNames = useMemo(
-    () => new Map(classes.map((klass) => [klass.id, klass.name])),
-    [classes],
+    () => new Map(classes.map((klass) => [klass.id, classAt(klass, schools)])),
+    [classes, schools],
   );
   const columns: DataGridColumn<StudentResource>[] = useMemo(
     () => [
@@ -501,7 +503,8 @@ export function StudentsScreen() {
     [classNames, rows, waiting],
   );
   const can = org?.can ?? [];
-  const canAdd = canAddStudents(org);
+  // A district's students are added at their school.
+  const canAdd = canAddStudents(org) && !overSchools(org);
   // A family's class adds a child (or a tutor's student) its own way.
   const familyAdd = useFamilyAdd(session, org);
   const open = rows.find((row) => openSheet === `student:${row.id}`);
@@ -621,7 +624,16 @@ export function StudentsScreen() {
           title="No students yet"
           action={
             <span className={styles.emptyActions}>
-              {can.includes("roster.import") && (
+              {overSchools(org) && (
+                <Link
+                  to="/$"
+                  params={{ _splat: orgPath(orgId, "schools") }}
+                  className={buttonClass("primary")}
+                >
+                  See schools
+                </Link>
+              )}
+              {can.includes("roster.import") && !overSchools(org) && (
                 <Link
                   to="/$"
                   params={{ _splat: orgPath(orgId, "import") }}
@@ -637,7 +649,9 @@ export function StudentsScreen() {
               )}
             </span>
           }
-        />
+        >
+          {overSchools(org) && "Each school brings in its own."}
+        </EmptyState>
       )}
       {open && (
         <StudentSheet

@@ -444,12 +444,9 @@ export function attentionFor({
           )}. Students there can’t practice until it’s accepted.`
         : "Students can’t practice until someone authorized here accepts it.",
       action: {
-        label: district
-          ? openLabel(unsigned[0]!.id, "")
-          : manages
-            ? "Read and accept"
-            : "Read the agreement",
-        org: district ? unsigned[0]!.id : org.id,
+        label: manages ? "Read and accept" : "Read the agreement",
+        // Accepted at the district, it covers every school that has none.
+        org: org.id,
         path: "privacy",
       },
       rule: "Shown while a school here has no accepted data agreement.",
