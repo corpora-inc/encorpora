@@ -37,6 +37,12 @@ import {
 import { sampleLearners, simulateLearner } from "../src/workbook/synthetic";
 import { workbookChoicesSchema } from "../src/workbook/contracts";
 import { computeWorkbook } from "../src/workbook/compute";
+import { typeLesson } from "../src/workbook/type-lesson";
+import { problemLesson } from "../src/content/problem-lessons";
+import { examplePartsTexts } from "../src/content/example-parts";
+import { PrintMathProse, PrintMathText } from "../src/content/PrintMathText";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { printableSkills } from "../src/workbook/routes";
 
 const now = Date.parse("2026-10-31T13:00:00Z");
@@ -397,6 +403,80 @@ test("a group sheet teaches the lesson Today names, on every copy", () => {
     }),
     compose("third-grade", { focusSkill: "decimal-algorithms" }),
   );
+});
+
+test("a multi-part type's printed lesson keeps its sentence, blanks and options", () => {
+  // Every printable type whose lesson has parts: a sentence with blanks, a
+  // table to classify, labeled slots, cards to place.
+  const multipart = templates
+    .filter(printable)
+    .map((t) => ({ t, parts: problemLesson(t.id, "library").example.parts }))
+    .filter(({ parts }) => parts);
+  assert.ok(multipart.length > 100);
+  for (const { t, parts } of multipart)
+    assert.deepEqual(typeLesson(t.id).workedExample.parts, parts, t.id);
+  const printed = (text: string) =>
+    renderToStaticMarkup(
+      createElement(
+        PrintMathProse.Provider,
+        { value: true },
+        createElement(PrintMathText, { text }),
+      ),
+    );
+  for (const id of [
+    "inline-linear-features", // a sentence, each blank its own options
+    "proportional-match-table", // a table, one set of options
+    "booth-equation-slots", // an equation filled from cards
+    "label-expression-parts", // labeled slots
+  ]) {
+    const { t, parts } = multipart.find((m) => m.t.id === id)!;
+    const spec = compose("third-grade", {
+      focusSkill: t.skillId,
+      focusTemplate: id,
+    });
+    const html = computeWorkbook.html({ spec });
+    // The card, and the whole example the answer key prints when the card
+    // had to leave some of it out.
+    for (const [where, from, to] of [
+      [
+        "card",
+        'class="wb-example wb-example--parts"',
+        'class="wb-example-steps"',
+      ],
+      ["key", 'class="wb-key-example', 'class="wb-key-steps"'],
+    ] as const) {
+      const start = html.indexOf(from);
+      // A blank's label prints with a capital.
+      const shown = html.slice(start, html.indexOf(to, start)).toLowerCase();
+      for (const text of examplePartsTexts(parts))
+        for (const line of text.split("\n").filter((l) => l.trim()))
+          assert.ok(
+            shown.includes(printed(line).toLowerCase()),
+            `${id} ${where}: ${line}`,
+          );
+      parts!.blanks.forEach((_, i) =>
+        assert.ok(shown.includes(`(${i + 1})`), `${id} ${where}: blank ${i}`),
+      );
+    }
+  }
+});
+
+test("a multi-part question printed about a picture keeps that picture on its card", () => {
+  // Its lesson on screen plays the finished plot; the question is to read the
+  // rulers.
+  const { figure } = typeLesson("measure-fraction-plot").workedExample;
+  assert.ok(
+    figure?.kind === "scene" &&
+      figure.scene.elements.some((element) => element.type === "ruler"),
+  );
+  const html = computeWorkbook.html({
+    spec: compose("third-grade", {
+      focusSkill: "fraction-line-plots",
+      focusTemplate: "measure-fraction-plot",
+    }),
+  });
+  // Nothing marks it as content the card may leave out.
+  assert.ok(html.includes('<div class="wb-example-figure">'));
 });
 
 test("the challenge comes from the curated pool, which is printable", () => {

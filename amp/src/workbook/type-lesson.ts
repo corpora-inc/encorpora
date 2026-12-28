@@ -6,7 +6,9 @@ import { problemLesson } from "../content/problem-lessons.js";
  * that screen shows, `server/app.ts`). */
 export function typeLesson(templateId: string): Lesson {
   const view = problemLesson(templateId, "library");
-  const { prompt, choices, figure, steps, answer } = view.example;
+  const { prompt, choices, parts, askedFigure, steps, answer } = view.example;
+  // On paper nothing plays: the question's own picture, not its walkthrough.
+  const figure = askedFigure ?? view.example.figure;
   const method = view.method.join(" ");
   const idea = view.intuition ?? view.principle;
   return {
@@ -27,6 +29,7 @@ export function typeLesson(templateId: string): Lesson {
       steps,
       answer,
       ...(choices ? { choices } : {}),
+      ...(parts ? { parts } : {}),
       ...(figure ? { figure } : {}),
     },
     pitfalls: view.watch ? [view.watch] : [],
