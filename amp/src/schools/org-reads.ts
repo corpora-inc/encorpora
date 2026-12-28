@@ -393,13 +393,16 @@ const shortDate = (iso: string) =>
     timeZone: "UTC",
   });
 
+/** `ended`: the nearest agreement is below the org asked about, and ended. One
+ * accepted at that org is never nearer, so only the school's own page helps. */
+type UnsignedSchool = { id: string; name: string; ended: boolean };
 type Rollup = {
   org: OrgScope;
   students: readonly StudentFact[];
   classes: readonly (ClassUsage & { org: string })[];
   seats: OverviewResponse["seats"];
-  /** The nearest agreement isn't accepted, for these schools. */
-  unsigned: readonly { id: string; name: string }[];
+  /** Schools with no agreement in force. */
+  unsigned: readonly UnsignedSchool[];
   year: { name: string; endsOn: string; next: boolean } | null;
   schoolNames: ReadonlyMap<string, string>;
   /** An admin, not a viewer: only what will work for this person is offered. */
@@ -431,15 +434,17 @@ export function attentionFor({
     district && schoolNames.has(row.org)
       ? `${row.name} at ${schoolNames.get(row.org)}`
       : row.name;
-  if (unsigned.length)
+  const uncovered = unsigned.filter((school) => !school.ended);
+  const ended = unsigned.filter((school) => school.ended);
+  if (uncovered.length)
     items.push({
       id: "agreement",
       title: district
-        ? `${plural(unsigned.length, "school")} still ${unsigned.length === 1 ? "needs" : "need"} the data agreement`
+        ? `${plural(uncovered.length, "school")} still ${uncovered.length === 1 ? "needs" : "need"} the data agreement`
         : "The data agreement isn’t accepted yet",
       detail: district
         ? `${joinNames(
-            unsigned.map((school) => school.name),
+            uncovered.map((school) => school.name),
             NAMES_SHOWN,
           )}. Students there can’t practice until it’s accepted.`
         : "Students can’t practice until someone authorized here accepts it.",
@@ -450,6 +455,19 @@ export function attentionFor({
         path: "privacy",
       },
       rule: "Shown while a school here has no accepted data agreement.",
+    });
+  for (const school of ended)
+    items.push({
+      id: `agreement-ended:${school.id}`,
+      title: `${school.name}’s data agreement has ended`,
+      detail:
+        "Students there can’t practice until it’s accepted again at the school.",
+      action: {
+        label: manages ? "Read and accept" : "Read the agreement",
+        org: school.id,
+        path: "privacy",
+      },
+      rule: "Shown while a school’s own data agreement has ended.",
     });
   const licenseEnd = seats.endsAt?.slice(0, 10) ?? null;
   const daysLeft = licenseEnd
@@ -550,21 +568,23 @@ export function attentionFor({
   return items;
 }
 
-/** Which schools here have no accepted agreement at the nearest org up the path. */
+/** Which schools here have no accepted agreement at the nearest org up the
+ * path, and whether one accepted here would cover them. */
 async function unsignedSchools(db: Database, orgId: string) {
   const { rows } = await db.query(
-    `SELECT o.id,o.name FROM amp_orgs o
+    `SELECT o.id,o.name,COALESCE(array_position(o.path,nearest.org_id)>array_position(o.path,$1::uuid),false) AS ended
+     FROM amp_orgs o
      LEFT JOIN LATERAL (
-       SELECT a.ended_at FROM amp_data_agreements a WHERE a.org_id=ANY(o.path)
+       SELECT a.org_id,a.ended_at FROM amp_data_agreements a WHERE a.org_id=ANY(o.path)
        ORDER BY array_position(o.path,a.org_id) DESC,a.accepted_at DESC,a.id LIMIT 1
      ) nearest ON true
-     WHERE o.path @> ARRAY[$1]::uuid[] AND o.kind='school' AND o.setup_pending=false
+     WHERE o.path @> ARRAY[$1::uuid] AND o.kind='school' AND o.setup_pending=false
        AND (nearest.ended_at IS NOT NULL OR NOT EXISTS(
          SELECT 1 FROM amp_data_agreements a WHERE a.org_id=ANY(o.path)))
      ORDER BY lower(o.name),o.id`,
     [orgId],
   );
-  return rows as { id: string; name: string }[];
+  return rows as UnsignedSchool[];
 }
 
 /** The year classes here are in, and whether a later one is set up. */

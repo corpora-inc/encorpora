@@ -139,3 +139,49 @@ test("an enrolled teacher without a name is not reported as an unstaffed class",
   } as never);
   assert.ok(!items.some((item) => item.id === "no-teacher"));
 });
+
+test("the agreement line opens a page that can fix it", () => {
+  const agreementItems = (
+    kind: "district" | "school",
+    unsigned: { id: string; name: string; ended: boolean }[],
+  ) =>
+    attentionFor({ ...rollup(kind), unsigned } as never)
+      .filter((item) => item.id.startsWith("agreement"))
+      .map(({ title, detail, action }) => ({ title, detail, ...action }));
+  const none = { id: north, name: "North High School", ended: false };
+  const ended = { id: south, name: "South High School", ended: true };
+  // No agreement anywhere above: the district's covers it.
+  assert.deepEqual(agreementItems("district", [none]), [
+    {
+      title: "1 school still needs the data agreement",
+      detail:
+        "North High School. Students there can’t practice until it’s accepted.",
+      label: "Read and accept",
+      org: district,
+      path: "privacy",
+    },
+  ]);
+  // Its own ended: the district's never replaces it, so its own page does.
+  const own = {
+    title: "South High School’s data agreement has ended",
+    detail:
+      "Students there can’t practice until it’s accepted again at the school.",
+    label: "Read and accept",
+    org: south,
+    path: "privacy",
+  };
+  assert.deepEqual(agreementItems("district", [ended]), [own]);
+  const both = agreementItems("district", [none, ended]);
+  assert.deepEqual(
+    both.map((item) => item.org),
+    [district, south],
+  );
+  assert.deepEqual(both[1], own);
+  // At the school itself, one line and its own page.
+  assert.deepEqual(
+    agreementItems("school", [{ ...none, ended: false }]).map(
+      (item) => item.org,
+    ),
+    [north],
+  );
+});
