@@ -7,6 +7,7 @@ import {
 } from "../src/schools/grade-policy";
 import {
   dayOfWeek,
+  firstDays,
   inSentence,
   joinNames,
   skillsEarnedWords,
@@ -743,4 +744,66 @@ test("a group's lesson is the problem type most students miss, at the class's gr
     lessonFor("decimal-algorithms", [], 5)?.templateId,
     "lifetime-income-salary",
   );
+});
+
+const NEW_CLASS = ["Amara", "Diego", "Lena", "Noor"].map((name) =>
+  student(name, { daysEver: 1, weekProblems: 9, review: 0 }),
+);
+const met = (id: string, skillId: string, recent: RecentOutcome[]) => ({
+  studentId: id,
+  skillId,
+  recent,
+});
+test("a new class: what nearly all who tried it got right, and what they missed", () => {
+  const given = input({
+    students: NEW_CLASS,
+    skills: [
+      met("amara", "rounding", [right()]),
+      met("diego", "rounding", [right()]),
+      met("lena", "rounding", [right()]),
+      met("amara", "fraction-addition", [miss()]),
+      met("diego", "fraction-addition", [miss()]),
+      met("noor", "fraction-addition", [miss()]),
+    ],
+  });
+  const todos = todayTodos(given);
+  assert.equal(todos[0]!.title, "3 students missed fraction addition");
+  assert.equal(todos[0]!.action.kind, "lesson");
+  assert.deepEqual(firstDays(given, todos), {
+    title: "All 3 students who tried rounding got it right without help",
+    detail: "",
+  });
+});
+test("a new class with thin evidence: too early, and when to look", () => {
+  const given = input({
+    students: NEW_CLASS,
+    skills: [
+      met("amara", "rounding", [right()]),
+      met("diego", "rounding", [right()]),
+      // Help, or a miss beside it, is not a skill shown.
+      met("lena", "rounding", [{ ...right(), assisted: true }]),
+      met("noor", "rounding", [miss(2), right(1)]),
+    ],
+  });
+  const line = firstDays(given, todayTodos(given));
+  assert.equal(line?.title, "Too early to say what the class can do");
+  assert.match(line!.detail, /After a few more sessions/);
+  // Past its first days, or no work at all: no line.
+  assert.equal(firstDays(input(), []), null);
+  const later = NEW_CLASS.map((s) => ({ ...s, daysEver: 3 }));
+  assert.equal(firstDays(input({ students: later }), []), null);
+});
+test("a child's first minute is its problems, never 0 minutes", () => {
+  const say = (weekMinutes: number, weekProblems: number) =>
+    todayTodos(
+      input({
+        family: true,
+        students: [
+          student("Kit", { weekMinutes, weekProblems, todayProblems: 3 }),
+        ],
+      }),
+    ).find((todo) => todo.kind === "good-day")?.detail;
+  assert.equal(say(0, 3), "3 problems so far this week.");
+  assert.equal(say(0.4, 1), "1 problem so far this week, in under a minute.");
+  assert.equal(say(12, 30), "12 minutes so far this week.");
 });

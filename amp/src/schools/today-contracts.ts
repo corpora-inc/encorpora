@@ -104,6 +104,13 @@ export const todayTodoResource = z.object({
     .optional(),
 });
 export type TodayTodo = z.infer<typeof todayTodoResource>;
+/** A new class's first days, in a sentence: what it showed it can do, or
+ * that it is too early to say. */
+export const firstDaysResource = z.object({
+  title: z.string(),
+  detail: z.string(),
+});
+export type FirstDays = z.infer<typeof firstDaysResource>;
 /** One student's day at a glance: where they work and what they did today. */
 export const todayStudentResource = z.object({
   id,
@@ -141,6 +148,8 @@ export const todayResponse = z.object({
   today: day,
   partOfDay: z.enum(["morning", "afternoon", "evening"]),
   todos: z.array(todayTodoResource),
+  /** Null once the class is past its first days. */
+  firstDays: firstDaysResource.nullish(),
   week: z.object({
     from: day,
     minutes: z.number(),

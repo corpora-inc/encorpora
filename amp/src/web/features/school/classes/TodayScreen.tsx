@@ -183,6 +183,15 @@ function ClassToday({
   if (games.offer && !closed && mostPracticed(data)) entries.push(games.offer);
   return (
     <>
+      {/* A new class: what it showed it can do, or that it is too early. */}
+      {data.firstDays && !closed && (
+        <div data-first-days="">
+          <p className={todayStyles.clear}>{data.firstDays.title}</p>
+          {data.firstDays.detail && (
+            <p className={todayStyles.todoDetail}>{data.firstDays.detail}</p>
+          )}
+        </div>
+      )}
       {entries.length ? (
         <Feed
           label="What needs you today"
@@ -193,6 +202,7 @@ function ClassToday({
         />
       ) : (
         !closed &&
+        !data.firstDays &&
         data.week.problems > 0 && (
           <p className={todayStyles.clear}>
             No one is stuck on a skill right now.

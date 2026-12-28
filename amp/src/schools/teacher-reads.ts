@@ -71,9 +71,11 @@ import { practiceCounts } from "./practice-rules.js";
 import { lessonFor } from "./today-lesson.js";
 import {
   missedSkills,
+  firstDays,
   todayTodos,
   weekStart,
   type RecentOutcome,
+  type TodayInput,
   type TodayStudent,
 } from "./today.js";
 
@@ -220,6 +222,7 @@ export async function readToday(
       todayProblems: dayRows.get(student.id)?.problems ?? 0,
       usualWeeklyMinutes: earlierMinutes > 0 ? earlierMinutes / 4 : null,
       lastActive: lately?.lastActive ?? null,
+      daysEver: lately?.daysEver ?? 0,
       review: lately?.review ?? 0,
       reviewIndependent: lately?.reviewIndependent ?? 0,
       objectivesThisWeek: countedObjectives(
@@ -231,23 +234,21 @@ export async function readToday(
   });
   const course = courseBand(context.courseBands);
   const family = context.orgKind === "family";
-  const todos = todayTodos(
-    {
-      today,
-      family,
-      students,
-      skills: evidence.map((row) => ({
-        studentId: learnerToPerson.get(row.learner_id)!,
-        skillId: row.skill_id,
-        recent: row.recent,
-      })),
-      course,
-      weeklyTargetMinutes: target.minutes,
-      skillTitle: skillTitleOf,
-      lessonFor,
-    },
-    policy,
-  );
+  const input: TodayInput = {
+    today,
+    family,
+    students,
+    skills: evidence.map((row) => ({
+      studentId: learnerToPerson.get(row.learner_id)!,
+      skillId: row.skill_id,
+      recent: row.recent,
+    })),
+    course,
+    weeklyTargetMinutes: target.minutes,
+    skillTitle: skillTitleOf,
+    lessonFor,
+  };
+  const todos = todayTodos(input, policy);
   return {
     class: classSummaryOf(context),
     family,
@@ -276,6 +277,7 @@ export async function readToday(
     today,
     partOfDay: partOfDay(context.hour),
     todos,
+    firstDays: firstDays(input, todos, policy),
     week: {
       from,
       minutes: tenth(week.reduce((sum, row) => sum + row.activeMinutes, 0)),

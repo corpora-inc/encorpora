@@ -6,6 +6,7 @@ import {
   type StudentLevel,
 } from "./grade-policy.js";
 import { minutesWords, PRACTICED, practiced } from "./practice-rules.js";
+import type { FirstDays } from "./today-contracts.js";
 import type { TodayTodo } from "./teacher-contracts.js";
 import type { MissedType, TodayLesson } from "./today-lesson.js";
 
@@ -34,6 +35,8 @@ export type TodayStudent = {
   usualWeeklyMinutes: number | null;
   /** The latest day with any activity, ever. */
   lastActive: string | null;
+  /** Days with any work, ever. */
+  daysEver?: number;
   /** Spaced review over the last few weeks. */
   review: number;
   reviewIndependent: number;
@@ -190,6 +193,72 @@ export function keepMissing(
   );
 }
 
+/** Days of work a class is still new for. */
+const FIRST_DAYS = 2;
+/** A class in its first days: at least half of those who have practiced
+ * did so on one or two days. A family's class is never one. */
+export function inFirstDays({ family, students }: TodayInput): boolean {
+  const begun = students.filter(({ daysEver }) => daysEver);
+  return (
+    !family &&
+    begun.length > 0 &&
+    begun.filter(({ daysEver }) => daysEver! <= FIRST_DAYS).length * 2 >=
+      begun.length
+  );
+}
+
+/** What a new class has shown it can do, in one sentence: the skill most of
+ * its students got right without help, and only when nearly all who tried it
+ * did. Never a guess: with too few answers it says so, and when to look. */
+export function firstDays(
+  input: TodayInput,
+  todos: readonly TodayTodo[],
+  policy: GradePolicy = DEFAULT_GRADE_POLICY,
+): FirstDays | null {
+  if (!inFirstDays(input)) return null;
+  const { sharedGapStudents, readyReviewShare } = policy.today;
+  const known = new Set(input.students.map(({ id }) => id));
+  const horizon = dayOf(input.today) - policy.today.recentDays * DAY;
+  const skills = new Map<string, { tried: number; right: number }>();
+  for (const { studentId, skillId, recent } of input.skills) {
+    if (!known.has(studentId)) continue;
+    const alone = recent.filter(
+      ({ assisted, evidenceWeight, createdAt }) =>
+        !assisted &&
+        (evidenceWeight ?? 1) >= 1 &&
+        Date.parse(createdAt) >= horizon,
+    );
+    if (!alone.length) continue;
+    const entry = skills.get(skillId) ?? { tried: 0, right: 0 };
+    entry.tried++;
+    if (alone.every(({ correct }) => correct)) entry.right++;
+    skills.set(skillId, entry);
+  }
+  const [best] = [...skills]
+    .filter(
+      ([, { tried, right }]) =>
+        right >= sharedGapStudents && right / tried >= readyReviewShare,
+    )
+    .sort(([a, x], [b, y]) => y.right - x.right || a.localeCompare(b));
+  const teach = todos.some(({ kind }) => kind === "shared-gap");
+  if (!best)
+    return {
+      title: "Too early to say what the class can do",
+      detail: `After a few more sessions, Today says what they know${teach ? "" : " and what to teach"}.`,
+    };
+  const [skillId, { tried, right }] = best;
+  const skill = inSentence(input.skillTitle(skillId));
+  return {
+    title:
+      right === tried
+        ? `All ${tried} students who tried ${skill} got it right without help`
+        : `${right} of the ${tried} students who tried ${skill} got it right without help`,
+    detail: teach
+      ? ""
+      : "No skill stands out to teach yet. A few more sessions will show one.",
+  };
+}
+
 /** The skills one student keeps missing right now, the most missed first:
  * what counts toward a shared gap on Today. */
 export function missedSkills(
@@ -261,6 +330,13 @@ const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
  * a grade's "shown twice on their own" (`skillsShownWords`). */
 export const skillsEarnedWords = (count: number) =>
   `${count.toLocaleString("en-US")} ${count === 1 ? "skill" : "skills"} earned`;
+/** A child's week in a line. Under a minute, the problems are what they did:
+ * never "0 minutes" beside work done. */
+function weekSoFar({ weekMinutes, weekProblems }: TodayStudent): string {
+  if (weekMinutes >= 1 || !weekProblems)
+    return `${capital(minutesWords(weekMinutes))} so far this week.`;
+  return `${weekProblems} ${weekProblems === 1 ? "problem" : "problems"} so far this week${weekMinutes > 0 ? ", in under a minute" : ""}.`;
+}
 /** A family's day, as a parent reads it: everyone worked, or each child who
  * did, by name. */
 function familyDay(
@@ -295,7 +371,7 @@ function familyDay(
           : `${student.first} practiced today`,
       detail: student.objectivesThisWeek
         ? `${skillsEarnedWords(student.objectivesThisWeek)} this week.`
-        : `${capital(minutesWords(student.weekMinutes))} so far this week.`,
+        : weekSoFar(student),
       students: people([student]),
       action: {
         kind: "student",
@@ -348,6 +424,10 @@ export function todayTodos(
   const covered = new Set<string>();
 
   // Shared gaps: the same skill, enough students, repeatedly on their own.
+  // In a class's first days each student has met a skill about once, so one
+  // miss each is what there is to teach from, and is said as that.
+  const early = inFirstDays(input);
+  const gapMisses = early ? 1 : rules.sharedGapMisses;
   const missing = new Map<
     string,
     {
@@ -359,7 +439,7 @@ export function todayTodos(
   for (const row of input.skills) {
     if (!byId.has(row.studentId)) continue;
     const counted = stuckMisses(row.recent, input.today, policy);
-    if (counted.length < rules.sharedGapMisses) continue;
+    if (counted.length < gapMisses) continue;
     const entry = missing.get(row.skillId) ?? {
       students: new Set<string>(),
       types: [],
@@ -389,10 +469,12 @@ export function todayTodos(
       return {
         id: `gap:${skillId}`,
         kind: "shared-gap",
-        title: `${group.length} ${plural} keep missing ${skill}`,
+        title: `${group.length} ${plural} ${early ? "missed" : "keep missing"} ${skill}`,
         // The faces and each one's misses below say who; the rule is a tap away.
         detail: "",
-        rule: `Each has ${rules.sharedGapMisses} or more misses without help in the last ${rules.recentDays} days, and no right answer since.`,
+        rule: early
+          ? "Each missed it without help, with no right answer since."
+          : `Each has ${rules.sharedGapMisses} or more misses without help in the last ${rules.recentDays} days, and no right answer since.`,
         students: people(group),
         action: lesson
           ? openLesson(lesson, skillId)
