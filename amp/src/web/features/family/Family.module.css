@@ -459,3 +459,8 @@ button.kidName {
   text-align: start;
   cursor: pointer;
 }
+/* Settings: under the row of a child whose free problems are used. */
+.rowPay {
+  padding-block: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
