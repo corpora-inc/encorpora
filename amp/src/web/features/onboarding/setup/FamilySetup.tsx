@@ -43,7 +43,8 @@ import styles from "./Setup.module.css";
    law or a platform requires comes between (the restricted basis needs only
    the child's birth year: docs/parent-consent.md). Their name, their own
    devices and a second parent wait, optional, in Account, Today and People.
-   A tutor's in-flight setup keeps its steps. */
+   A tutor's is one screen, then their class's Today; its later steps stay
+   for addresses in flight. */
 
 export type { SetupKind } from "./steps";
 const STEPS = SETUP_STEPS;
@@ -155,13 +156,9 @@ function Frame({
   kind,
   ...rest
 }: Omit<Parameters<typeof StepFrame>[0], "href"> & { kind: SetupKind }) {
-  // A parent's setup shows no stepper: with one child the next thing is their
-  // first problem, and with several one question. A tutor's has three steps,
-  // and a done one is a link to its own address.
-  const at =
-    kind === "parent"
-      ? { steps: [rest.steps[rest.index]!], index: 0 }
-      : undefined;
+  // No stepper: a parent's next thing is their child's first problem, or one
+  // question; a tutor's one screen opens their class.
+  const at = { steps: [rest.steps[rest.index]!], index: 0 };
   return <StepFrame href={(id) => stepUrl(kind, id)} {...rest} {...at} />;
 }
 
@@ -332,6 +329,7 @@ function StudentsStep(props: StepProps) {
   useSetupView(props);
   const navigate = useNavigate();
   const start = useStartPlace(session);
+  const finish = useFinishSetup(session);
   const draft = useDraft();
   const mine = draft.owner === session.accountId;
   const created = !!me.familyClass;
@@ -374,7 +372,23 @@ function StudentsStep(props: StepProps) {
         });
       setupDone(props);
       draft.set(session.accountId, { rows: [] });
-      await navigate({ to: nextUrl(props) as never });
+      // The class is made: its Today shows the code its students sign in
+      // with and the parents to invite. That ends the first run; a failure
+      // to record it is logged and keeps no one here.
+      const fresh = await queryClient.fetchQuery({
+        ...meOptions(session),
+        staleTime: 0,
+      });
+      const place = fresh.signedIn ? fresh.familyClass : null;
+      if (!place) return void (await navigate({ to: nextUrl(props) as never }));
+      try {
+        await finish.mutateAsync(kind);
+      } catch (failure) {
+        console.error("The first run wasn't marked done", failure);
+      }
+      const today = todayUrl(place);
+      setHome(session.accountId, today);
+      await navigate({ to: today as never });
     } catch (failure) {
       setError(
         reportSetupFailure(
@@ -408,7 +422,11 @@ function StudentsStep(props: StepProps) {
           disabled={saving}
           onClick={() => void next()}
         >
-          {created || rows.length ? "Next" : "Skip for now"}
+          {created
+            ? "Open your class"
+            : rows.length
+              ? "Create class"
+              : "Skip for now"}
         </Button>
       }
     >
@@ -525,7 +543,7 @@ function JoinStep(props: StepProps) {
       {!parent && (
         <p className={styles.note}>
           Each student’s own parent approves by a link you send from Today
-          (“Send to their parent”). They add the child’s name there.
+          (“Invite parent”). They add the child’s name there.
         </p>
       )}
     </Frame>

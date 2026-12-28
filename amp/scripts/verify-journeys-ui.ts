@@ -1130,7 +1130,7 @@ async function tutorJourney(
   await measured(page, `${label} people`);
   await shot(page, 4, "people", width, theme);
   const first = others.locator("li", { hasText: names[0]! });
-  await first.getByRole("button", { name: "Send to their parent" }).click();
+  await first.getByRole("button", { name: "Invite parent" }).click();
   const sheet = page.getByRole("dialog", {
     name: `Send ${names[0]}’s parent a link`,
   });

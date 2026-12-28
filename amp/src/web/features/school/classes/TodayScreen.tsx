@@ -24,7 +24,9 @@ import { ClassCockpit, type CockpitWords } from "./today/ClassCockpit";
 import { FIRST_DAY_POLL_MS, FirstDay } from "./today/FirstDay";
 import { useClassGames } from "./today/games-offer";
 import { FamilyNotice } from "./today/FamilyNotice";
-import { Feed } from "./today/Feed";
+import { Feed, type FeedEntry } from "./today/Feed";
+import { familyEntries } from "./today/family-entries";
+import { approvalsOptions } from "../../family-approval/api";
 import { PracticeSlot } from "./today/PracticeSlot";
 import { todoEntries, useChecks } from "./today/todo-entries";
 import { useCockpitShown } from "./today/use-cockpit-shown";
@@ -53,10 +55,13 @@ function ClassToday({
   place,
   headed,
   cockpit,
+  families,
   math,
   code,
 }: {
   data: TodayResponse;
+  /** A tutoring group's families still to join, for its holder. */
+  families: FeedEntry[];
   place: { org: string; class: string };
   /** The header's practice slot says where practice stands (PracticeSlot):
    * starting, waiting, ended and "couldn't check" live there, not here. */
@@ -128,6 +133,7 @@ function ClassToday({
     lead: !practice,
     importStudents: true,
   });
+  entries.push(...families);
   if (practice) entries.unshift(practice);
   // Couldn't check where practice stands: said calmly, with Try again,
   // never a dead closed state.
@@ -253,6 +259,10 @@ export function TodayScreen() {
   const me = useQuery(meOptions(account)).data;
   const signedIn = me?.signedIn ? me : undefined;
   const holder = signedIn?.familyClass?.classId === place.class;
+  // A tutoring group's own holder sees which families are still to join.
+  const holds = holder && org.data?.kind === "family";
+  const approvals = useQuery({ ...approvalsOptions(account), enabled: holds });
+  const families = holds ? familyEntries(approvals.data ?? [], place) : [];
   const data = today.data;
   const access = useClassAccess(place);
   const pilotNote = pilotLeft(access.view);
@@ -320,6 +330,7 @@ export function TodayScreen() {
     access.pending ||
     org.isPending ||
     today.isPending ||
+    (holds && approvals.isPending) ||
     (headed && notStarted(data) && presence.isPending);
   return (
     <ClassFrame
@@ -373,9 +384,17 @@ export function TodayScreen() {
                 cards={can.has("signin.manage")}
                 students={data.students.length}
                 more={
-                  can.has("settings.read") && (
-                    <CurriculumSlot kind="class" id={place.class} />
-                  )
+                  <>
+                    <Feed
+                      label="Families to join"
+                      entries={families}
+                      done={new Set()}
+                      onDone={() => {}}
+                    />
+                    {can.has("settings.read") && (
+                      <CurriculumSlot kind="class" id={place.class} />
+                    )}
+                  </>
                 }
               />
             )}
@@ -410,6 +429,7 @@ export function TodayScreen() {
                   data={data}
                   place={place}
                   headed={headed}
+                  families={families}
                   cockpit={cockpit && canStart}
                   math={
                     can.has("settings.read") && (

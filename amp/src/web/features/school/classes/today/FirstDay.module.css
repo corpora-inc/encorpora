@@ -60,6 +60,8 @@
   font-variant-numeric: var(--numeric);
 }
 .more {
+  display: grid;
+  gap: var(--space-6);
   justify-self: stretch;
   min-width: 0;
 }
