@@ -23,6 +23,7 @@ const points = readyLazy<Props>(
   "Practice points",
 );
 export const preloadPracticePoints = points.preload;
+export const practicePointsReady = points.ready;
 
 /**
  * Practice's one seam for rewards (docs/rewards.md, "Practice"), rendered
