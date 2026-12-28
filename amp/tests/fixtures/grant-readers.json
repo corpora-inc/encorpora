@@ -56,8 +56,13 @@
   },
   {
     "path": "scripts/migrate.ts",
-    "hash": "a8950d52a44f545a8de181fd4107ce13405c60753b53294cb8bc4da9e004c5f0",
-    "reason": "Migration runner repeats a file's one parsed batched UPDATE of an amp_ table until it changes no row; those checksum-reviewed files are independently scanned by this guard."
+    "hash": "19f7c6b986b86a9ce52c33434f1a8f6bd5fbc75f462ed71e56eeaec501ae65f9",
+    "reason": "Migration runner runs the two parsed statements of a batched migration, a bounded UPDATE of an amp_ table and the count of what it has left; those checksum-reviewed files are independently scanned by this guard."
+  },
+  {
+    "path": "scripts/migrate.ts",
+    "hash": "a29eb7b126ac76eaeeaee09ec6671a9910ac4352e40f3588fbe2d5792b0eccec",
+    "reason": "Migration runner runs the two parsed statements of a batched migration, a bounded UPDATE of an amp_ table and the count of what it has left; those checksum-reviewed files are independently scanned by this guard."
   },
   {
     "path": "scripts/perf-animations.ts",

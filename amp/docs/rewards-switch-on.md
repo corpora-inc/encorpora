@@ -39,6 +39,11 @@ WITH batch AS (
 )
 UPDATE amp_reward_class_settings s SET enabled=NULL
 FROM batch WHERE s.class_id=batch.class_id;
+-- How many are left. The runner records the file as done only at 0.
+SELECT count(*) FROM amp_reward_class_settings s
+JOIN amp_families f ON f.class_id=s.class_id
+JOIN amp_parent_followups p ON f.account_id='amp|'||p.user_id
+WHERE p.entry_label='pitch-arcade' AND s.enabled AND s.updated_by IS NULL;
 ```
 
 ## After
@@ -58,4 +63,11 @@ FROM batch WHERE s.class_id=batch.class_id;
 
 ## Turning it off again
 
-`UPDATE amp_rewards_start SET enabled=false;` is enough, at any time, with this release or a later one serving: starts are off at the next request, and what was saved stays. A family from the public games whose stored "on" was cleared is then off like any other. A release before 0206 must not serve once this has been on. If one has to, first run `UPDATE amp_reward_class_settings SET enabled=false WHERE enabled IS NULL;`.
+`UPDATE amp_rewards_start SET enabled=false;` is enough, at any time, with this release or a later one serving: starts are off at the next request, and what was saved stays. A family from the public games whose stored "on" was cleared is then off like any other.
+
+That is the only way back: turn the switch off and keep serving code that understands it. A release before 0206 must not serve again once this has been on, and no change to the data makes it safe:
+
+- A class or a person can hold limits with a switch no one chose (`enabled` null, in `amp_reward_class_settings` and in `amp_reward_own_settings`). An older server reads that as no settings, and drops the limits.
+- `amp_account_told` keeps what an account has been told. An older server doesn't know the table, so deleting an account there leaves its rows behind.
+
+If something else in the release has to be undone, undo it in a new release that still has the switch.

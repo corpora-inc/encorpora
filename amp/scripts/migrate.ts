@@ -3,6 +3,7 @@ import { createDatabasePool } from "../src/server/database.js";
 import { assertTestDatabaseTarget } from "./test-database-preflight.js";
 import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import type { PoolClient } from "pg";
 
 /** Opt-in, index-only migrations. The restricted grammar deliberately excludes
  * functions, quoted identifiers and arbitrary SQL; splitting their statements
@@ -28,27 +29,57 @@ export function concurrentIndexes(sql: string) {
     return { name: match[1]!.toLowerCase(), statement };
   });
 }
-/** Opt-in, for changing many rows of a table people are using: one UPDATE that
- * names at most LIMIT rows it has yet to change, run and committed again until
- * it changes none. No lock outlives a batch, and a run that stops part way
- * goes on from there. It holds one statement and no semicolon in a string. */
+/** Opt-in, for changing many rows of a table people are using. Two statements,
+ * with no semicolon in a string:
+ * 1. one UPDATE that names at most LIMIT rows it has yet to change, run and
+ *    committed again until it changes none. No lock outlives a batch, and a
+ *    run that stops part way goes on from there;
+ * 2. `SELECT count(*) FROM amp_...`, how many rows are left to change. Only
+ *    its 0 lets the migration be recorded as done (`runBatches`).
+ * A batch of none, or one that skips rows in use, would end with work left. */
 export function batchedUpdate(sql: string) {
   if (!sql.startsWith("-- migrate:batches\n")) return null;
-  const statements = sql
+  const [update, remaining, ...more] = sql
     .replace(/^--[^\n]*/gm, "")
     .split(";")
     .map((statement) => statement.trim())
     .filter(Boolean);
-  const [statement] = statements;
   if (
-    !statement ||
-    statements.length > 1 ||
-    !/^WITH batch AS \([\s\S]*\bLIMIT \d+\s+FOR UPDATE\b[\s\S]*\)\s*UPDATE amp_/.test(
-      statement,
+    !update ||
+    !remaining ||
+    more.length ||
+    !/^WITH batch AS \([\s\S]*\bLIMIT 0*[1-9]\d*\s+FOR UPDATE\b[\s\S]*\)\s*UPDATE amp_/.test(
+      update,
+    ) ||
+    !/^SELECT count\(\*\) FROM amp_/.test(remaining) ||
+    // A comment inside a statement could hide either of the other two.
+    [update, remaining].some((statement) =>
+      /--|\/\*|\bLIMIT\s+0+\b|\bSKIP\s+LOCKED\b/i.test(statement),
     )
   )
     throw new Error("Unsupported batched migration");
-  return statement;
+  return { update, remaining };
+}
+/** Runs a batched migration to its end: a batch changes nothing and its own
+ * check finds nothing left. A batch that leaves as many rows as it found has
+ * made no progress, and would for ever: that stops the run, with no receipt. */
+async function runBatches(
+  client: Pick<PoolClient, "query">,
+  name: string,
+  { update, remaining }: NonNullable<ReturnType<typeof batchedUpdate>>,
+) {
+  const count = async () =>
+    Number((await client.query(remaining)).rows[0].count);
+  for (let left = await count(); ;) {
+    const { rowCount } = await client.query(update);
+    const now = await count();
+    if (!rowCount && !now) return;
+    if (now >= left)
+      throw new Error(
+        `Batched migration made no progress: ${name} (${rowCount} rows in the last batch, ${now} left)`,
+      );
+    left = now;
+  }
 }
 /** Renumbered before release, each time main took the next number (its
  * 0125s, 0126 and 0127), so production never applied the earlier names. A
@@ -248,7 +279,7 @@ async function migrateOnce(
         }
         await client.query(`SET lock_timeout=${Math.trunc(lockTimeoutMs)}`);
       } else if (batch) {
-        while ((await client.query(batch)).rowCount);
+        await runBatches(client, name, batch);
       } else {
         await client.query("BEGIN");
         await client.query(

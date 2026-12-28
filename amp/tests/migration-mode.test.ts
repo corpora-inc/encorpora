@@ -35,24 +35,33 @@ test("only an explicit index-only directive opts out of migration transactions",
   }
 });
 
-test("only an explicit directive, over one bounded UPDATE, runs in batches", () => {
-  const statement = `WITH batch AS (
+test("only an explicit directive, over one bounded UPDATE and its check, runs in batches", () => {
+  const update = `WITH batch AS (
   SELECT id FROM amp_fixture WHERE seen IS NULL ORDER BY id LIMIT 500 FOR UPDATE
 )
 UPDATE amp_fixture f SET seen=true FROM batch WHERE f.id=batch.id`;
-  assert.equal(batchedUpdate(`${statement};`), null);
-  assert.equal(
-    batchedUpdate(`-- migrate:batches\n-- comment\n${statement};\n`),
-    statement,
-  );
+  const remaining = "SELECT count(*) FROM amp_fixture WHERE seen IS NULL";
+  const both = (first: string, second = remaining) =>
+    `-- migrate:batches\n-- comment\n${first};\n-- comment\n${second};\n`;
+  assert.equal(batchedUpdate(`${update};\n${remaining};`), null);
+  assert.deepEqual(batchedUpdate(both(update)), { update, remaining });
   for (const sql of [
-    "",
-    "UPDATE amp_fixture SET seen=true;",
-    statement.replace("LIMIT 500 ", ""),
-    `${statement}; DROP TABLE amp_fixture;`,
+    "-- migrate:batches\n",
+    // Without a check, or with something else in its place.
+    `-- migrate:batches\n${update};`,
+    both(update, "DROP TABLE amp_fixture"),
+    both(update, "SELECT id FROM amp_fixture"),
+    `${both(update)}DROP TABLE amp_fixture;`,
+    both("UPDATE amp_fixture SET seen=true"),
+    both(update.replace("LIMIT 500 ", "")),
+    // A batch of none, and one that passes over rows in use: each ends with
+    // work left.
+    both(update.replace("LIMIT 500", "LIMIT 0")),
+    both(update.replace("LIMIT 500", "LIMIT 00")),
+    both(update.replace("FOR UPDATE", "FOR UPDATE SKIP LOCKED")),
+    both(update.replace("FOR UPDATE", "for update skip\n  locked")),
+    both(update.replace("FOR UPDATE", "FOR UPDATE SKIP /* */ LOCKED")),
+    both(update, `${remaining} LIMIT 0`),
   ])
-    assert.throws(
-      () => batchedUpdate(`-- migrate:batches\n${sql}`),
-      /Unsupported/,
-    );
+    assert.throws(() => batchedUpdate(sql), /Unsupported/, sql);
 });
