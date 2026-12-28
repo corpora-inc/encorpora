@@ -506,6 +506,52 @@ test(
       await final(amara.personId, "B+");
     });
 
+    await t.test("a class's grades in one step, and back", async () => {
+      const url = `${CLASS}/gradebook/finals`;
+      const save = (changes: unknown[], account = teacher) =>
+        post(url, account, { term: sessions.first, changes });
+      const finals = async () =>
+        Object.fromEntries(
+          (await get(`${CLASS}/gradebook`, teacher))
+            .json()
+            .students.map((row: { id: string; final: string | null }) => [
+              row.id,
+              row.final,
+            ]),
+        );
+      const before = await finals();
+      assert.equal(before[amara.personId], "B+");
+      assert.equal(before[quiet.personId], null);
+      // Amara's was typed after the page was read as blank: it stays.
+      const step = [amara, quiet].map(({ personId }) => ({
+        student: personId,
+        from: null,
+        to: "C",
+      }));
+      const saved = await save(step);
+      assert.equal(saved.statusCode, 200, saved.body);
+      assert.deepEqual(saved.json().changed, [quiet.personId]);
+      assert.deepEqual(await finals(), { ...before, [quiet.personId]: "C" });
+      // Taking it back clears only what the step set.
+      const back = await save(
+        step.map(({ student }) => ({ student, from: "C", to: null })),
+      );
+      assert.deepEqual(back.json().changed, [quiet.personId]);
+      assert.deepEqual(await finals(), before);
+      // One person outside the class refuses the whole step.
+      const outside = await student(home, other.id, "Remy");
+      assert.equal(
+        (
+          await save([
+            { student: quiet.personId, from: null, to: "C" },
+            { student: outside.personId, from: null, to: "C" },
+          ])
+        ).statusCode,
+        404,
+      );
+      assert.deepEqual(await finals(), before);
+    });
+
     await t.test(
       "access: a teacher can't read another class, a viewer can't write",
       async () => {
@@ -535,6 +581,13 @@ test(
           [
             `${CLASS}/students/${amara.personId}/final`,
             { term: sessions.first, value: "F" },
+          ],
+          [
+            `${CLASS}/gradebook/finals`,
+            {
+              term: sessions.first,
+              changes: [{ student: amara.personId, from: "B+", to: "F" }],
+            },
           ],
           [`${CLASS}/target`, { minutes: 90 }],
           [`${CLASS}/gradebook/close`, { term: sessions.first }],

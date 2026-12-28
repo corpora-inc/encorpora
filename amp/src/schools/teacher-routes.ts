@@ -30,6 +30,7 @@ import {
   classContext,
   gradebookRows,
   setFinalGrade,
+  setFinalGrades,
   setGradeCurve,
   setWeeklyTarget,
   termById,
@@ -41,6 +42,7 @@ import {
   closeTermSchema,
   evidenceQuerySchema,
   finalGradeSchema,
+  finalGradesSchema,
   gradeCurveWriteSchema,
   gradebookExportSchema,
   gradebookQuerySchema,
@@ -305,6 +307,29 @@ export function defineTeacherRoutes(define: typeof defineSchoolRoute) {
         term,
         student,
         body.value,
+        actorPerson(actor, target),
+      );
+    },
+  });
+  define({
+    method: "POST",
+    url: `${CLASS}/gradebook/finals`,
+    action: "grades.write",
+    target: classParam,
+    bodyLimit: 128 * 1024,
+    handler: async ({ request, actor, target, pool, repository, services }) => {
+      const body = finalGradesSchema.parse(request.body);
+      const context = await classContext(
+        pool,
+        target.classId,
+        services.now?.(),
+      );
+      const term = termById(await termsFor(pool, context), body.term);
+      return setFinalGrades(
+        repository,
+        context,
+        term,
+        body.changes,
         actorPerson(actor, target),
       );
     },

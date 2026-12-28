@@ -10,6 +10,7 @@ import {
   classSkillResponse,
   studentSkillResponse,
   evidenceResponse,
+  finalGradesResource,
   gradebookResponse,
   mapResponse,
   reportCardsResponse,
@@ -19,6 +20,7 @@ import {
   todayResponse,
   workReplayResponse,
   type EvidenceResponse,
+  type FinalGradeChange,
   type GradebookResponse,
   type GradebookColumn,
   type TimePeriod,
@@ -320,6 +322,22 @@ export function useSaveFinal(session: Session, place: Place) {
       );
       return refresh();
     },
+  });
+}
+/** Saves many final grades in one step. Answers with who changed. */
+export function useSaveFinals(session: Session, place: Place) {
+  const refresh = useClassRefresh(session, place);
+  return useMutation({
+    mutationFn: (input: {
+      term: string;
+      changes: readonly FinalGradeChange[];
+    }) =>
+      request(`${CLASS(place)}/gradebook/finals`, finalGradesResource, {
+        token: session?.token,
+        body: input,
+      }),
+    // The grid shows them before the dialog closes.
+    onSettled: () => refresh(),
   });
 }
 export function useSetTarget(session: Session, place: Place) {

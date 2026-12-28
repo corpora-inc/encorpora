@@ -142,6 +142,11 @@ button.preset[aria-pressed="true"]:disabled {
     grid-template-columns: 262px minmax(0, 1fr);
   }
 }
+.target {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
 /* One height, whether or not there's an action, so nothing below ever moves. */
 .rowMeta {
   display: flex;

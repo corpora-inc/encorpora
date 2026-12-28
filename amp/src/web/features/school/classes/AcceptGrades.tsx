@@ -1,0 +1,181 @@
+import { useState } from "react";
+import type {
+  FinalGradeChange,
+  GradeRow,
+} from "../../../../schools/teacher-contracts";
+import { useSession } from "../../../lib/session";
+import { Button } from "../../../ui/Button";
+import { Dialog } from "../../../ui/Dialog";
+import { Segmented } from "../../../ui/Segmented";
+import type { ClassHost } from "./host";
+import { failureMessage, useSaveFinals, type Place } from "./teacher-api";
+import styles from "./Teacher.module.css";
+
+type Form = "letter" | "number";
+/** The middle of a row's suggested range, as a letter or a number. */
+const middle = ({ suggestion: { low, high, letter } }: GradeRow, form: Form) =>
+  low === null || high === null || !letter
+    ? null
+    : form === "letter"
+      ? letter
+      : String(Math.round((low + high) / 2));
+/** Numbers for a teacher who has been typing numbers. */
+const usual = (rows: readonly GradeRow[]): Form => {
+  const typed = rows.flatMap((row) => row.final ?? []);
+  const numbers = typed.filter((value) => /^\d+(\.\d+)?%?$/.test(value));
+  return numbers.length * 2 > typed.length ? "number" : "letter";
+};
+
+/**
+ * Every blank final grade in one step: each takes the middle of its suggested
+ * range, and the teacher then changes the few they see differently. A grade
+ * already entered is never touched, here or on the server. Until the page is
+ * left, the same place takes the step back; a grade changed since stays.
+ */
+export function AcceptGrades({
+  place,
+  term,
+  rows,
+  words,
+  onMessage,
+  onError,
+}: {
+  place: Place;
+  term: string;
+  rows: readonly GradeRow[];
+  words: ClassHost["words"];
+  onMessage: (message: string) => void;
+  onError: (message: string) => void;
+}) {
+  const save = useSaveFinals(useSession(), place);
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState<Form>("letter");
+  const [accepted, setAccepted] = useState<readonly FinalGradeChange[]>([]);
+  const blank = rows.filter((row) => !row.final);
+  const changes = blank.flatMap((row): FinalGradeChange[] => {
+    const to = middle(row, form);
+    return to ? [{ student: row.id, from: null, to }] : [];
+  });
+  const finals = new Map(rows.map((row) => [row.id, row.final]));
+  const undo = accepted.filter(({ student, to }) => finals.get(student) === to);
+  const grades = (n: number) => `${n} final ${n === 1 ? "grade" : "grades"}`;
+  const people = (n: number) =>
+    `${n} ${n === 1 ? words.learner : words.learners}`;
+  // Offered as the page opens, it keeps its place: typing the last grades
+  // moves nothing under the teacher's hand.
+  const [offered] = useState(changes.length > 1);
+  const without = blank.length - changes.length;
+  const entered = rows.length - blank.length;
+  const example = blank.find((row) => middle(row, form));
+  const send = (
+    list: readonly FinalGradeChange[],
+    done: (changed: ReadonlySet<string>) => void,
+    failed: string,
+  ) =>
+    save.mutate(
+      { term, changes: list },
+      {
+        onSuccess: ({ changed }) => done(new Set(changed)),
+        onError: (error) => onError(failureMessage(error, failed)),
+        onSettled: () => setOpen(false),
+      },
+    );
+  if (undo.length)
+    return (
+      <Button
+        variant="quiet"
+        aria-busy={save.isPending || undefined}
+        disabled={save.isPending}
+        onClick={() =>
+          send(
+            undo.map(({ student, to }) => ({ student, from: to, to: null })),
+            (changed) => {
+              setAccepted([]);
+              onMessage(`${grades(changed.size)} cleared.`);
+            },
+            "Those grades didn’t clear. Check your connection and try again.",
+          )
+        }
+      >
+        Undo {undo.length} accepted
+      </Button>
+    );
+  if (!offered) return null;
+  return (
+    <>
+      <Button
+        variant="secondary"
+        disabled={!changes.length}
+        onClick={() => {
+          setForm(usual(rows));
+          setOpen(true);
+        }}
+      >
+        Accept suggested grades
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next && !save.isPending) setOpen(false);
+        }}
+        title={`Set ${grades(changes.length)}?`}
+      >
+        <div className={styles.dialog}>
+          <Segmented<Form>
+            label="Grades as"
+            compact
+            disabled={save.isPending}
+            value={form}
+            options={[
+              { value: "letter", label: "Letters" },
+              { value: "number", label: "Numbers" },
+            ]}
+            onChange={setForm}
+          />
+          <p>
+            Each is the middle of the suggested range.
+            {example &&
+              ` ${example.first}’s ${example.suggestion.low}–${example.suggestion.high} becomes ${middle(example, form)}.`}{" "}
+            You can change any of them after.
+          </p>
+          {(entered > 0 || without > 0) && (
+            <p>
+              {entered > 0 &&
+                `The ${entered === 1 ? "one" : entered} you’ve entered ${entered === 1 ? "stays" : "stay"} as ${entered === 1 ? "it is" : "they are"}. `}
+              {without > 0 &&
+                `${people(without)} without enough work ${without === 1 ? "stays" : "stay"} blank.`}
+            </p>
+          )}
+          <div className={styles.dialogActions}>
+            <Button
+              variant="secondary"
+              disabled={save.isPending}
+              onClick={() => setOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              aria-busy={save.isPending || undefined}
+              disabled={save.isPending}
+              onClick={() =>
+                send(
+                  changes,
+                  (changed) => {
+                    setAccepted(
+                      changes.filter(({ student }) => changed.has(student)),
+                    );
+                    onMessage(`${grades(changed.size)} set.`);
+                  },
+                  "Those grades didn’t save. Check your connection and try again.",
+                )
+              }
+            >
+              Set {grades(changes.length)}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+    </>
+  );
+}

@@ -110,6 +110,8 @@ export const suggestionResource = z.object({
   high: z.number().nullable(),
   /** "B to A−"; null without enough work. */
   letters: z.string().nullable(),
+  /** The letter at the middle of the range, for accepting a whole class's. */
+  letter: z.string().nullable().default(null),
   components: z.array(
     z.object({ id: componentId, score: z.number().nullable() }),
   ),
@@ -413,6 +415,28 @@ export const finalGradeSchema = z.strictObject({
     .max(24)
     .refine((value) => !/[\u0000-\u001f\u007f]/.test(value)),
 });
+/** Many final grades in one step. Each changes only where it still is `from`
+ * (null: blank), so nothing typed meanwhile is written over; taking the step
+ * back is the same with the two swapped. */
+const finalValue = finalGradeSchema.shape.value.refine((value) => value !== "");
+export const finalGradesSchema = z.strictObject({
+  term: id,
+  changes: z
+    .array(
+      z.strictObject({
+        student: id,
+        from: finalValue.nullable(),
+        to: finalValue.nullable(),
+      }),
+    )
+    .min(1)
+    .max(500),
+});
+export type FinalGradeChange = z.infer<
+  typeof finalGradesSchema
+>["changes"][number];
+/** The students whose grade changed; the others had another one by then. */
+export const finalGradesResource = z.object({ changed: z.array(id) });
 export const closeTermSchema = z.strictObject({ term: id });
 export const weeklyTargetSchema = z.strictObject({
   minutes: z.number().int().min(1).max(10_080).nullable(),

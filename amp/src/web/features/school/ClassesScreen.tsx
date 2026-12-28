@@ -40,6 +40,7 @@ import { SettingMeta } from "./classroom/SettingMeta";
 import { FirstClasses } from "./FirstClasses";
 import { OrgFrame } from "./OrgFrame";
 import { YearCalendar } from "./CalendarScreen";
+import { ClassTargetSection } from "./classroom/ClassTargetSection";
 import { ClassExperienceSection } from "./classroom/ExperienceScreens";
 import { useRewardsSections } from "../rewards/sections-slot";
 import { FormNote, PageHead } from "./parts";
@@ -628,6 +629,8 @@ export function ClassScreen() {
           )}
           {!family && <AccessLine place={{ org: orgId, class: classId }} />}
         </section>
+        {/* A small family class sets it with its grades, below. */}
+        {!family && <ClassTargetSection orgId={orgId} classId={classId} />}
         {rewards && (
           <rewards.ClassRewardsSection
             orgId={orgId}

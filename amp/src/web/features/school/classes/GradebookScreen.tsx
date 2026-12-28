@@ -35,6 +35,7 @@ import {
   type ClassHost,
 } from "./host";
 import { EvidenceSheet } from "./EvidenceSheet";
+import { AcceptGrades } from "./AcceptGrades";
 import { FinalField, Suggested } from "./grade-parts";
 import { CurveSheet, CurveStrip } from "./GradeCurve";
 import { LmsSheet, lmsLabel } from "./LmsSheet";
@@ -214,15 +215,17 @@ function ExportSheet({
  * and stepping back to it follows the school again; a family's starts at "Not
  * set". Changes settle before they save, so stepping isn't a stream of
  * writes. */
-/** Exported for Settings, where a small class sets it. */
+/** Used by a class's Settings. */
 export function WeeklyTarget({
   place,
   book,
   onError,
+  hideLabel = false,
 }: {
   place: Place;
   book: GradebookResponse;
   onError: (message: string) => void;
+  hideLabel?: boolean;
 }) {
   const session = useSession();
   const save = useSetTarget(session, place);
@@ -243,6 +246,7 @@ export function WeeklyTarget({
   return (
     <Stepper
       label="Weekly target"
+      hideLabel={hideLabel}
       value={value}
       min={inherited === null ? 0 : 15}
       max={300}
@@ -608,14 +612,27 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
                 <div className={styles.toolbarMain}>
                   {term.state === "closed" ? (
                     <Badge>Closed</Badge>
-                  ) : data.canEdit && whole ? (
-                    // The class's weekly target grades everyone in it: set
-                    // only where this page shows the whole class.
+                  ) : data.canEdit && whole && (given || family) ? (
+                    // A family sets it here; it grades everyone in the
+                    // class, so only where all of them are shown.
                     <WeeklyTarget
                       place={place}
                       book={data}
                       onError={setError}
                     />
+                  ) : data.canEdit && whole && !data.targetLocked ? (
+                    // A school class sets it in its Settings.
+                    <Link
+                      to="/$"
+                      params={{
+                        _splat: classUrl(place.org, place.class, "settings"),
+                      }}
+                      className={buttonClass("quiet", "", "start")}
+                    >
+                      {data.weeklyTargetMinutes
+                        ? `Weekly target: ${data.weeklyTargetMinutes} min`
+                        : "Set a weekly target"}
+                    </Link>
                   ) : (
                     <span className={styles.lockedTarget}>
                       {data.weeklyTargetMinutes
@@ -629,6 +646,18 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
                     ? "Grades in a closed term are frozen."
                     : `${entered} of ${rows.length} final grades entered`}
                 </span>
+                {editable && whole && (
+                  <AcceptGrades
+                    // Another term has its own step to take back.
+                    key={term.id}
+                    place={place}
+                    term={term.id}
+                    rows={rows}
+                    words={words}
+                    onMessage={setMessage}
+                    onError={setError}
+                  />
+                )}
                 <div className={styles.toolbarActions}>
                   {whole && (
                     <Button variant="quiet" onClick={exportSheet.show}>

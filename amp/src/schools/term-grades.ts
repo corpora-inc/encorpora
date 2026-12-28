@@ -37,6 +37,7 @@ import {
 import type {
   ClassSummary,
   CourseResource,
+  FinalGradeChange,
   SuggestionResource,
   TermResource,
   WorkItem,
@@ -722,6 +723,10 @@ export const toSuggestionResource = (
   low: suggestion.low,
   high: suggestion.high,
   letters: rangeLetters(suggestion),
+  letter:
+    suggestion.low === null || suggestion.high === null || !suggestion.letterLow
+      ? null
+      : letterFor(Math.round((suggestion.low + suggestion.high) / 2)),
   components: shownComponents(suggestion).map(({ id, score }) => ({
     id,
     score,
@@ -805,6 +810,80 @@ export async function gradebookRows(
   }));
 }
 
+async function writeFinal(
+  client: PoolClient,
+  context: Pick<ClassContext, "id" | "orgId">,
+  term: Pick<Term, "id">,
+  personId: string,
+  before: string | null,
+  after: string | null,
+  actorPersonId: string | null,
+) {
+  await client.query(
+    `INSERT INTO amp_term_grades(class_id,session_id,person_id,final_value,final_by,final_at)
+     VALUES($1,$2,$3,$4,$5,now())
+     ON CONFLICT(class_id,session_id,person_id) DO UPDATE
+     SET final_value=EXCLUDED.final_value,final_by=EXCLUDED.final_by,final_at=now()`,
+    [context.id, term.id, personId, after, actorPersonId],
+  );
+  await recordEvent(client, {
+    orgId: context.orgId,
+    actorPersonId,
+    action: "grade.final-set",
+    targetKind: "person",
+    targetId: personId,
+    detail: {
+      before: { value: before },
+      after: { value: after, classId: context.id, sessionId: term.id },
+    },
+  });
+}
+
+/** Many final grades in one step, all or none: each only where the grade is
+ * still what the teacher saw (`from`), so one typed meanwhile stays. Logged
+ * one by one, as single saves are. */
+export async function setFinalGrades(
+  repository: SchoolRepository,
+  context: ClassContext,
+  term: Term,
+  changes: readonly FinalGradeChange[],
+  by: string | null,
+): Promise<{ changed: string[] }> {
+  if (term.state === "upcoming") throw new SchoolError(404, "not_found");
+  if (term.state === "closed") throw new SchoolError(409, "term_closed");
+  const roster = new Set(
+    (
+      await termRoster(repository.pool, context.id, {
+        from: term.startsOn,
+        to: term.endsOn < context.today ? term.endsOn : context.today,
+      })
+    ).map((student) => student.id),
+  );
+  if (changes.some(({ student }) => !roster.has(student)))
+    throw new SchoolError(404, "not_found");
+  return repository.transaction(async (client) => {
+    await lockTerm(client, context.id, term.id);
+    await assertTermOpen(client, context.id, term.id);
+    const { rows } = await client.query(
+      `SELECT person_id,final_value FROM amp_term_grades
+       WHERE class_id=$1 AND session_id=$2`,
+      [context.id, term.id],
+    );
+    const now = new Map<string, string | null>(
+      rows.map((row) => [row.person_id, row.final_value]),
+    );
+    const changed: string[] = [];
+    for (const { student, from, to } of changes) {
+      const before = now.get(student) ?? null;
+      if (before !== from || before === to) continue;
+      await writeFinal(client, context, term, student, before, to, by);
+      now.set(student, to);
+      changed.push(student);
+    }
+    return { changed };
+  });
+}
+
 /** Saves a final grade, whatever form the school uses, and logs the change. An
  * empty value clears it. */
 export async function setFinalGrade(
@@ -813,7 +892,7 @@ export async function setFinalGrade(
   term: Term,
   personId: string,
   value: string,
-  actorPersonId: string | null,
+  by: string | null,
 ): Promise<{ final: string | null }> {
   if (term.state === "upcoming") throw new SchoolError(404, "not_found");
   if (term.state === "closed") throw new SchoolError(409, "term_closed");
@@ -835,25 +914,8 @@ export async function setFinalGrade(
         )
       ).rows[0]?.final_value ?? null;
     const after = value === "" ? null : value;
-    if (before === after) return { final: after };
-    await client.query(
-      `INSERT INTO amp_term_grades(class_id,session_id,person_id,final_value,final_by,final_at)
-       VALUES($1,$2,$3,$4,$5,now())
-       ON CONFLICT(class_id,session_id,person_id) DO UPDATE
-       SET final_value=EXCLUDED.final_value,final_by=EXCLUDED.final_by,final_at=now()`,
-      [context.id, term.id, personId, after, actorPersonId],
-    );
-    await recordEvent(client, {
-      orgId: context.orgId,
-      actorPersonId,
-      action: "grade.final-set",
-      targetKind: "person",
-      targetId: personId,
-      detail: {
-        before: { value: before },
-        after: { value: after, classId: context.id, sessionId: term.id },
-      },
-    });
+    if (before !== after)
+      await writeFinal(client, context, term, personId, before, after, by);
     return { final: after };
   });
 }
