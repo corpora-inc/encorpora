@@ -230,6 +230,10 @@
   justify-content: space-between;
   gap: var(--space-4);
 }
+.weekLinks {
+  display: flex;
+  gap: var(--space-5);
+}
 /* Nothing to act on: said once, where the list would be. */
 .clear {
   margin: 0;

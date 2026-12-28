@@ -22,6 +22,7 @@ import { CurriculumSlot } from "../curriculum/CurriculumSlot";
 import { ClassInsights } from "./today/ClassInsights";
 import { ClassCockpit, type CockpitWords } from "./today/ClassCockpit";
 import { FIRST_DAY_POLL_MS, FirstDay } from "./today/FirstDay";
+import { useClassGames } from "./today/games-offer";
 import { FamilyNotice } from "./today/FamilyNotice";
 import { Feed } from "./today/Feed";
 import { PracticeSlot } from "./today/PracticeSlot";
@@ -163,6 +164,10 @@ function ClassToday({
         </Link>
       ),
     });
+  const games = useClassGames(place);
+  // After the first practice: a class still getting going has enough to do.
+  if (games.offer && !starting && !closed && data.students.length)
+    entries.push(games.offer);
   return (
     <>
       {entries.length ? (
@@ -171,6 +176,7 @@ function ClassToday({
           entries={entries}
           done={done}
           onDone={setDone}
+          onDismiss={games.dismiss}
         />
       ) : (
         data.week.problems > 0 && (
@@ -186,14 +192,25 @@ function ClassToday({
         target={data.weeklyTargetMinutes}
         students={data.students}
         more={
-          <ViewLink
-            // This week, the least time first: who is behind.
-            to={`school/${place.org}/classes/${place.class}/time`}
-            view={{ period: "week", sort: "minutes:ascending" }}
-            className={todayStyles.inlineLink}
-          >
-            See each student’s time
-          </ViewLink>
+          <span className={todayStyles.weekLinks}>
+            {games.on && (
+              <Link
+                to="/school/$org/classes/$class/rewards"
+                params={place}
+                className={todayStyles.inlineLink}
+              >
+                Games
+              </Link>
+            )}
+            <ViewLink
+              // This week, the least time first: who is behind.
+              to={`school/${place.org}/classes/${place.class}/time`}
+              view={{ period: "week", sort: "minutes:ascending" }}
+              className={todayStyles.inlineLink}
+            >
+              See each student’s time
+            </ViewLink>
+          </span>
         }
       />
       {code}
