@@ -298,6 +298,9 @@ export function YearCalendar({
           body
         ) : (
           <div className={styles.calendarBody}>
+            {/* The choice first: what it draws below changes height, and the
+                control under a finger never moves. */}
+            <SchoolGradingPicker orgId={orgId} />
             {kinds.length === 0 ? (
               <>
                 <YearRibbon
@@ -317,7 +320,8 @@ export function YearCalendar({
                 );
                 return (
                   <div key={kind} className={styles.termSet}>
-                    <h3>{divisionLabels[kind].plural}</h3>
+                    {/* Named only where there are several sets. */}
+                    {kinds.length > 1 && <h3>{divisionLabels[kind].plural}</h3>}
                     <YearRibbon
                       startsOn={year.startsOn}
                       endsOn={year.endsOn}
@@ -350,7 +354,6 @@ export function YearCalendar({
                 );
               })
             )}
-            {section && <SchoolGradingPicker orgId={orgId} />}
           </div>
         )}
         {editing && (

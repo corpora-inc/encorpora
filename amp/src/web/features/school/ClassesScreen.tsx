@@ -261,15 +261,22 @@ const classColumns = (
   // The same Class and Teacher columns as the Overview's table.
   classColumn<ClassResource>((row) => classHome(orgId, row.id, earlier)),
   teacherColumn<ClassResource>(self, invited),
-  {
-    id: "students",
-    header: "Students",
-    width: 90,
-    align: "end",
-    firstSort: "descending",
-    compare: (a, b) => a.studentCount - b.studentCount,
-    cell: (row) => row.studentCount,
-  },
+  // Who is in it today: an earlier year's class has nobody, and its gradebook
+  // lists who was.
+  ...(earlier
+    ? []
+    : [
+        {
+          id: "students",
+          header: "Students",
+          width: 90,
+          align: "end" as const,
+          firstSort: "descending" as const,
+          compare: (a: ClassResource, b: ClassResource) =>
+            a.studentCount - b.studentCount,
+          cell: (row: ClassResource) => row.studentCount,
+        },
+      ]),
   ...(taught
     ? [
         {
@@ -350,17 +357,12 @@ export function ClassesScreen() {
     <OrgFrame orgId={orgId} nav="classes" title="Classes">
       <PageHead
         title="Classes"
-        // A count only for a list that runs past the first screen; the
-        // year when it is not the one in use.
+        // A count only for a list that runs past the first screen. The
+        // year is the switch's to say.
         detail={
-          [
-            rows.length > SMALL_CLASS
-              ? `${rows.length} ${rows.length === 1 ? "class" : "classes"}`
-              : "",
-            year ? year.name : "",
-          ]
-            .filter(Boolean)
-            .join(", ") || undefined
+          rows.length > SMALL_CLASS
+            ? `${rows.length} ${rows.length === 1 ? "class" : "classes"}`
+            : undefined
         }
       />
       {years.length > 1 && (
@@ -420,11 +422,11 @@ export function ClassesScreen() {
               invited={invited.get(row.id)}
             />
           )}
-          figures={
-            rows.some((row) => row.courseBands.length > 0)
-              ? classFigures
-              : classFigures.filter(({ column }) => column !== "course")
-          }
+          figures={classFigures.filter(({ column }) =>
+            column === "course"
+              ? rows.some((row) => row.courseBands.length > 0)
+              : !earlier,
+          )}
           action={
             canAdd ? (
               <Button variant="primary" onClick={() => setAdding(true)}>

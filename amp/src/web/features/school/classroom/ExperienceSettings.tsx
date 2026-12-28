@@ -265,10 +265,12 @@ function SettingRow<K extends ChoiceKey>({
           lockedAbove={lockedAbove ? (setting.lockedBy?.name ?? null) : null}
           disabled={disabled}
           reset={
-            // A class already on its school's value has nothing to go back to.
+            // Nothing to go back to on the same value, or where nobody above
+            // set one: the choice beside it does the same.
             !fixed &&
             setting.own &&
-            !(inClass && value === (setting.inherited.value as string))
+            setting.inherited.from !== null &&
+            value !== (setting.inherited.value as string)
               ? {
                   label: `${inClass ? "Use the school’s:" : "Reset to"} ${
                     options.find(

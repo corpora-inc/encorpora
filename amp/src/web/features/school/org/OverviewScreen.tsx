@@ -89,7 +89,8 @@ function ActiveCell({
   students: number;
   compact?: boolean;
 }) {
-  const share = students ? (active / students) * 100 : 0;
+  if (!students) return <span className={styles.activeWords}>—</span>;
+  const share = (active / students) * 100;
   return (
     <span className={compact ? styles.activeCompact : styles.activeCell}>
       <span className={styles.activeTrack} aria-hidden="true">
@@ -451,8 +452,30 @@ export function OverviewScreen() {
     view.week.students > 0 &&
     view.trend.every((week) => week.minutes === 0) &&
     !view.week.active;
-  const attention = (view?.attention ?? []).filter(
+  // A new year on a new roster: the classes came over empty, and nobody is
+  // in one until this year's list comes in.
+  const empty =
+    !!view?.classes?.length &&
+    view.week.students > 0 &&
+    view.classes.every((row) => !row.students) &&
+    canImport;
+  const unseated = view?.attention.some((item) => item.id === "no-license");
+  const attention: AttentionItem[] = [
+    ...(empty
+      ? [
+          {
+            id: "empty-classes",
+            title: "This year’s classes are empty",
+            detail: "Import the roster to put students in them.",
+            action: { label: "Import", org: orgId, path: "import" },
+          },
+        ]
+      : []),
+    ...(view?.attention ?? []),
+  ].filter(
     (item) =>
+      // With no license, everyone waits for a seat: said once.
+      (!unseated || item.id !== "seats") &&
       (!free || (item.id !== "no-license" && item.id !== "seats")) &&
       (!unbegun || district || item.id !== "never-signed-in"),
   );

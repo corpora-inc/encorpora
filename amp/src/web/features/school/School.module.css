@@ -530,7 +530,7 @@ div.staffCard {
    with its dates, so the year reads as one view rather than a list. */
 @media (min-width: 768px) {
   .sessionList {
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     column-gap: var(--space-5);
   }
 }
