@@ -157,6 +157,7 @@ export function TextArea({
   maxLength,
   value,
   hint,
+  action,
   ...props
 }: TextareaHTMLAttributes<HTMLTextAreaElement> & {
   label: string;
@@ -164,20 +165,24 @@ export function TextArea({
   value: string;
   /** One quiet line under the field: who reads it, what to leave out. */
   hint?: string;
+  /** On the label's line, at its right edge: another way to fill it. */
+  action?: ReactNode;
 }) {
   const id = useId();
   return (
     <label className={styles.field} htmlFor={id}>
       <span className={styles.fieldHeading}>
-        <span>{label}</span>
+        <span id={`${id}-label`}>{label}</span>
         <span className={styles.count} aria-hidden="true">
           {value.length >= maxLength * 0.8
             ? `${value.length}/${maxLength}`
             : ""}
         </span>
+        {action}
       </span>
       <textarea
         {...props}
+        {...(action ? { "aria-labelledby": `${id}-label` } : {})}
         id={id}
         value={value}
         maxLength={maxLength}

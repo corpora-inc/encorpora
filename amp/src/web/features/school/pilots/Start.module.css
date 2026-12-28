@@ -31,6 +31,14 @@
   font-size: var(--text-label);
   line-height: 1.4;
 }
+/* Another way to fill the box, on its label's line: a full press target that
+   takes no room of its own, so the two columns' fields still line up. */
+.file {
+  position: relative;
+  display: inline-flex;
+  margin-block: -14px;
+  margin-inline-end: calc(-1 * var(--space-4) - 1px);
+}
 /* The students beside who signs for them, from a tablet up: the agreement's
    tick is on the first screen, never under the foot that holds the action. */
 .names,

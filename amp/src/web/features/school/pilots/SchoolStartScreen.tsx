@@ -35,6 +35,12 @@ import {
 } from "./start-steps";
 import styles from "./Start.module.css";
 import { Form } from "../../../ui/Form";
+import { FileButton } from "../../../ui/FileButton";
+import { RowButton, RowList } from "../../../ui/RowList";
+import { Sheet } from "../../../ui/Sheet";
+import { readTable } from "../../../../schools/sources/csv";
+import { readRosterFile } from "../roster-file";
+import { classLists, type ClassList } from "./class-list";
 
 /** The most names one class takes at setup (the start contract's limit). */
 const MAX_NAMES = 500;
@@ -364,6 +370,12 @@ function StudentsStep({ start }: { start: Start }) {
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<"signerName" | "names", string>>
   >({});
+  const [reading, setReading] = useState(false);
+  // A file with several classes, or sheets: which one is this class.
+  const [lists, setLists] = useState<ClassList[] | null>(null);
+  // What the last list put in the box: another replaces it, and adds to
+  // names typed by hand.
+  const [placed, setPlaced] = useState("");
   useLoggedError(error);
   useLoggedError(prior.error?.message ?? "");
   useLoggedError(Object.values(fieldErrors).filter(Boolean).join(" "));
@@ -374,6 +386,42 @@ function StudentsStep({ start }: { start: Start }) {
     (!!institution || (authorized && !!signerName.trim())) &&
     !tooMany &&
     !busy;
+  const place = (list: ClassList) => {
+    const kept = draft.names.trim();
+    const read = list.names.join("\n");
+    const next = !kept || kept === placed ? read : `${kept}\n${read}`;
+    edit({ names: next });
+    setPlaced(next);
+    setLists(null);
+  };
+  const namesProblem = (names: string) => setFieldErrors({ names });
+  const choose = (found: ClassList[]) => {
+    if (!found.length)
+      namesProblem("No student names found. Choose a file with one a row.");
+    else if (found.length === 1) place(found[0]!);
+    else setLists(found);
+  };
+  async function readFile(file: File) {
+    setReading(true);
+    setFieldErrors({});
+    try {
+      const read = await readRosterFile(file);
+      if (read.kind === "problem") namesProblem(read.message);
+      else if (read.kind === "oneroster")
+        namesProblem(
+          "That ZIP is a whole school. Choose an Excel or CSV list.",
+        );
+      else
+        choose(
+          read.sheets.flatMap(({ name, table }) => classLists(table, name)),
+        );
+    } catch (failure) {
+      console.error("The class list could not be read", failure);
+      namesProblem("That file can’t be read. Try Excel or CSV, or paste it.");
+    } finally {
+      setReading(false);
+    }
+  }
   async function create() {
     if (!ready) return;
     const requestId = draft.requestId ?? crypto.randomUUID();
@@ -505,8 +553,44 @@ function StudentsStep({ start }: { start: Start }) {
               onChange={(event) => edit({ names: event.target.value })}
               maxLength={20_000}
               rows={6}
-              hint="One per line, or paste your class list. You can also add them later, from a file."
+              hint={
+                placed && draft.names === placed
+                  ? `${names.length} ${names.length === 1 ? "name" : "names"} read. Fix any of them here.`
+                  : "One per line, or paste your class list."
+              }
               disabled={busy}
+              // Cells copied from a spreadsheet: the names, not the columns
+              // beside them.
+              onPaste={(event) => {
+                const text = event.clipboardData.getData("text/plain");
+                if (!text.includes("\t")) return;
+                const found = classLists(readTable(text), "");
+                if (!found.length) return;
+                event.preventDefault();
+                setFieldErrors({});
+                choose(found);
+              }}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                const file = event.dataTransfer.files[0];
+                if (!file) return;
+                event.preventDefault();
+                void readFile(file);
+              }}
+              action={
+                <span className={styles.file}>
+                  <FileButton
+                    label="Choose a class list"
+                    accept=".xlsx,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    onFile={(file) => void readFile(file)}
+                    variant="quiet"
+                    busy={reading}
+                    disabled={busy || reading}
+                  >
+                    Choose a file
+                  </FileButton>
+                </span>
+              }
             />
             <p className={styles.error} aria-live="polite">
               {fieldErrors.names ?? ""}
@@ -538,6 +622,22 @@ function StudentsStep({ start }: { start: Start }) {
           </div>
         </Form>
       </StepFrame>
+      <Sheet
+        open={!!lists}
+        onOpenChange={(open) => !open && setLists(null)}
+        title={`Which one is ${draft.className.trim() || "your class"}?`}
+      >
+        <RowList label="Classes in this file">
+          {(lists ?? []).map((list) => (
+            <RowButton
+              key={list.label}
+              title={list.label || "No class named"}
+              meta={`${list.names.length} ${list.names.length === 1 ? "student" : "students"}`}
+              onClick={() => place(list)}
+            />
+          ))}
+        </RowList>
+      </Sheet>
     </>
   );
 }

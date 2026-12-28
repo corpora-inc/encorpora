@@ -65,6 +65,7 @@ import type { ReactNode } from "react";
 import { GradePicker, PageHead, gradeLabel } from "./parts";
 import { classPath, orgPath } from "./paths";
 import { ClassroomImport } from "./ClassroomImport";
+import { readRosterFile } from "./roster-file";
 import styles from "./Import.module.css";
 import { Form } from "../../ui/Form";
 
@@ -184,56 +185,29 @@ function SourceStep({
     setError("");
     setWorkbook(null);
     try {
-      if (file.size > 10 * 1024 * 1024) {
-        setError("Choose a roster file smaller than 10 MB.");
-        return;
-      }
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      if (/\.xlsx$/i.test(file.name)) {
-        const { readExcelRoster } =
-          await import("../../../schools/sources/excel");
-        const sheets = await readExcelRoster(bytes);
-        if (!sheets.length) setError("That workbook has no roster rows.");
-        else if (sheets.length === 1) fromTable(sheets[0]!.table, file.name);
-        else {
-          setWorkbook({ fileName: file.name, sheets });
-          setSheetName(sheets[0]!.name);
-        }
-        return;
-      }
-      if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
-        const { isOneRoster, oneRosterSchools, readOneRosterZip } =
+      const read = await readRosterFile(file);
+      if (read.kind === "problem") setError(read.message);
+      else if (read.kind === "oneroster") {
+        const { oneRosterSchools } =
           await import("../../../schools/sources/oneroster");
-        const files = readOneRosterZip(bytes);
-        if (!isOneRoster(files)) {
-          setError(
-            "That ZIP isn’t a OneRoster export: it needs users.csv, classes.csv and enrollments.csv. A spreadsheet saved as CSV also works.",
-          );
-          return;
-        }
-        const schools = oneRosterSchools(files);
+        const schools = oneRosterSchools(read.files);
         onLoaded({
           orgId,
           fileName: file.name,
           source: "oneroster",
-          files,
+          files: read.files,
           schools,
           schoolId: schools.length === 1 ? schools[0]!.sourcedId : undefined,
           fallbackClass: null,
           plan: new Map(),
           resolutions: {},
         });
-        return;
+      } else if (read.sheets.length === 1)
+        fromTable(read.sheets[0]!.table, file.name);
+      else {
+        setWorkbook({ fileName: file.name, sheets: read.sheets });
+        setSheetName(read.sheets[0]!.name);
       }
-      const utf16 = bytes[0] === 0xff && bytes[1] === 0xfe;
-      const text = new TextDecoder(utf16 ? "utf-16le" : "utf-8").decode(bytes);
-      if (text.startsWith("{") || /\u0000/.test(text.slice(0, 500))) {
-        setError(
-          "That file can’t be read as a roster. In your spreadsheet, choose Save As, then CSV.",
-        );
-        return;
-      }
-      fromText(text, file.name);
     } catch (failure) {
       console.error("Roster file could not be read", failure);
       setError("That file can’t be read. Try Excel or CSV, or paste the rows.");
