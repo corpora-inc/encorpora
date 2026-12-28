@@ -22,6 +22,7 @@ import {
   ChildWeekFacts,
   FamilyWeekSummary,
   FocusSheet,
+  LastProblems,
 } from "../Dashboard";
 
 beforeEach(() => {
@@ -80,6 +81,8 @@ const child = (lastPracticed: string | null) =>
     id: "pip",
     name: "Pip",
     week: { minutes: 0, problems: 0, lastPracticed },
+    capabilities: { practiceHere: true },
+    access: { canPractice: true },
   }) as unknown as FamilyChild;
 
 test("the family's week: every child's minutes each day, and the week's figures", () => {
@@ -238,7 +241,7 @@ async function onToday(body: React.ReactNode) {
   return router;
 }
 
-test("a child's last problems are one line; the skills behind them open in a sheet over Today, every one", async () => {
+test("a child's two skills each start their practice; every skill behind their last problems is a link away, in a sheet over Today", async () => {
   const skill = (id: string) => ({ id, title: `Skill ${id}` });
   const pip = {
     ...board("pip", [["2026-11-17", 12, 20]], 14),
@@ -258,17 +261,27 @@ test("a child's last problems are one line; the skills behind them open in a she
     },
   } as DashboardChild;
   const kid = child("2026-11-17");
+  const practice = vi.fn();
   const router = await onToday(
     <>
-      <ChildDashboard child={kid} board={pip} />
+      <ChildDashboard child={kid} board={pip} onPractice={practice} />
+      <LastProblems child={kid} answered={pip.focus.answered} />
       <FocusSheet dashboard={dashboard([pip])} children={[kid]} />
     </>,
   );
   // On the page: what they are catching up on, and what is new.
-  const line = screen.getByRole("button", { name: /Pip’s last 20 problems$/ });
   expect(
-    [...line.querySelectorAll("[data-focus]")].map((row) => row.textContent),
+    [...document.querySelectorAll("[data-focus-mix] [data-focus]")].map(
+      (row) => row.textContent,
+    ),
   ).toEqual(["Catching up Skill a", "New Skill f"]);
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: "Catching up: practice Skill a with Pip",
+    }),
+  );
+  expect(practice.mock.calls).toEqual([["pip", { skill: "a" }]]);
+  const line = screen.getByRole("button", { name: "Pip’s last 20 problems" });
   expect(screen.queryByRole("dialog")).toBeNull();
   await act(async () => {
     fireEvent.click(line);

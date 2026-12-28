@@ -588,6 +588,9 @@ export function FamilyTodayScreen() {
           (child.capabilities.readProgress && (level?.answered ?? 0) > 0) ||
           (!!own && child.capabilities.editGrades)
         }
+        // Beside the skills it is one step past; a new family's first look
+        // is where the child starts, and nothing else yet.
+        recent={isNew && only ? 0 : boards.get(child.id)?.focus.answered}
         // An only child's block is their whole page; in a list these two are
         // on the child's own page, and another device is once, for them all.
         skills={only && !!level}
@@ -966,6 +969,10 @@ export function FamilyTodayScreen() {
                               board={childBoard}
                               areas={only}
                               first={isNew}
+                              starting={starting}
+                              onPractice={(learner, filter) =>
+                                void handOver(learner, filter)
+                              }
                             />
                           )}
                           <ChildGames

@@ -40,20 +40,25 @@ const LEAD_WORDS: Record<FocusKey, string> = {
 /**
  * What a learner is working on, by name: the skill they are catching up on
  * and the newest one (at most two, each the most practiced of its reason).
- * The whole of it is one control that opens every skill behind their last
- * problems (`FocusSkills`, in the sheet `onOpen` opens).
+ * Each is its own practice, one tap away; plain words where they can't
+ * practice now. Every skill behind their last problems is a link of theirs
+ * (`FocusSkills`, in a sheet).
  */
 export function FocusLine({
   answered,
   mix,
-  openLabel,
-  onOpen,
+  name,
+  disabled = false,
+  onPractice,
 }: {
   answered: number;
   mix: readonly FocusEntry[];
-  /** The control, for assistive technology: "Pip’s last 20 problems". */
-  openLabel: string;
-  onOpen: () => void;
+  /** Whose practice it is, for assistive technology. */
+  name: string;
+  /** A practice is already starting. */
+  disabled?: boolean;
+  /** Starts practice on that skill, with them. */
+  onPractice?: (skill: string) => void;
 }) {
   if (!answered) return null;
   // A skill is said once: what is caught up on is not also "new".
@@ -66,29 +71,37 @@ export function FocusLine({
   }
   if (!leads.length) return null;
   return (
-    <button
-      type="button"
-      className={styles.line}
-      data-focus-line=""
-      data-focus-mix=""
-      aria-haspopup="dialog"
-      aria-label={`${leads
-        .map(({ key, skill }) => `${LEAD_WORDS[key]} ${skill.title}`)
-        .join(", ")}. ${openLabel}`}
-      onClick={onOpen}
-    >
-      <span className={styles.reasons}>
-        {leads.map(({ key, skill }) => (
-          <span key={key} className={styles.reason} data-focus={key}>
+    <div className={styles.lines} data-focus-mix="">
+      {leads.map(({ key, skill }) => {
+        const words = (
+          <>
             <span className={styles.label}>{LEAD_WORDS[key]}</span>{" "}
             <span>{skill.title}</span>
-          </span>
-        ))}
-      </span>
-      <svg className={styles.chevron} viewBox="0 0 12 12" aria-hidden="true">
-        <path d="m4.5 2.5 3.5 3.5-3.5 3.5" />
-      </svg>
-    </button>
+          </>
+        );
+        return onPractice ? (
+          <button
+            key={key}
+            type="button"
+            className={styles.line}
+            data-focus={key}
+            data-practice-skill={skill.id}
+            disabled={disabled}
+            aria-label={`${LEAD_WORDS[key]}: practice ${skill.title} with ${name}`}
+            onClick={() => onPractice(skill.id)}
+          >
+            {words}
+            <svg className={styles.play} viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4.5 2.8v10.4L13 8 4.5 2.8Z" />
+            </svg>
+          </button>
+        ) : (
+          <p key={key} className={styles.line} data-focus={key}>
+            {words}
+          </p>
+        );
+      })}
+    </div>
   );
 }
 

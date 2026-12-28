@@ -107,31 +107,64 @@ const focusSheet = (learner: string) => `focus:${learner}`;
 const focusLabel = (answered: number) =>
   answered === 1 ? "Last problem" : `Last ${answered} problems`;
 
-/** What a child is catching up on and what is new to them, by name; a press
- * opens every skill behind their last problems (`FocusSheet`). */
+/** What a child is catching up on and what is new to them, by name, each one
+ * tap from its practice on this device, as their row's Practice is. */
 export function ChildFocus({
   child,
   board,
+  starting,
+  onPractice,
 }: {
   child: FamilyChild;
   board: DashboardChild;
+  /** The one child whose practice is starting. */
+  starting: string | null;
+  onPractice: (learnerId: string, filter: PracticeFilter) => void;
 }) {
-  const sheets = useSheetNav();
-  const label = focusLabel(board.focus.answered);
   return (
     <FocusLine
       answered={board.focus.answered}
       mix={board.focus.mix}
-      openLabel={`${child.name}’s ${label.toLowerCase()}`}
-      onOpen={() => sheets.show(focusSheet(child.id))}
+      name={child.name}
+      disabled={starting !== null}
+      onPractice={
+        child.capabilities.practiceHere && child.access.canPractice
+          ? (skill) => onPractice(child.id, { skill })
+          : undefined
+      }
     />
+  );
+}
+
+/** The way to every skill behind a child's last problems (`FocusSheet`). */
+export function LastProblems({
+  child,
+  answered,
+}: {
+  child: FamilyChild;
+  answered: number;
+}) {
+  const sheets = useSheetNav();
+  if (!answered) return null;
+  return (
+    <button
+      type="button"
+      className={`${styles.notAsked} ${styles.more}`}
+      aria-label={`${child.name}’s ${focusLabel(answered).toLowerCase()}`}
+      aria-haspopup="dialog"
+      data-focus-line=""
+      onClick={() => sheets.show(focusSheet(child.id))}
+    >
+      Recent skills
+      <Chevron />
+    </button>
   );
 }
 
 /**
  * What AMP is working on with a child and where they are, under their row:
- * one line counting their last problems by the reason each was chosen (the
- * skills behind them open over Today, `FocusSheet`), then the five areas
+ * the skill they are catching up on and the newest, each one tap from its
+ * practice, then the five areas
  * with what was checked below each and a way to the skills not asked yet.
  * Before the first answer, one line instead.
  */
@@ -141,6 +174,8 @@ export function ChildDashboard({
   areas = true,
   levels = true,
   first = false,
+  starting = null,
+  onPractice,
 }: {
   child: FamilyChild;
   board: DashboardChild;
@@ -152,6 +187,10 @@ export function ChildDashboard({
   levels?: boolean;
   /** The first answers: where they start in each area, and nothing else yet. */
   first?: boolean;
+  /** The one child whose practice is starting. */
+  starting?: string | null;
+  /** Starts their practice on this device, held to a skill. */
+  onPractice?: (learnerId: string, filter: PracticeFilter) => void;
 }) {
   const sheets = useSheetNav();
   if (!board.level)
@@ -188,8 +227,13 @@ export function ChildDashboard({
     <div className={styles.child}>
       {/* An only child's first look is where they start, below; in a list this
           line is all that says what they are on. */}
-      {levels && !(first && areas) && (
-        <ChildFocus child={child} board={board} />
+      {levels && onPractice && !(first && areas) && (
+        <ChildFocus
+          child={child}
+          board={board}
+          starting={starting}
+          onPractice={onPractice}
+        />
       )}
       {areas && (
         <AreaRows
@@ -227,7 +271,8 @@ const Chevron = () => (
 /**
  * What else is a child's, the last line of their block on Today, each only
  * where this reader has it: their workbooks and their reports (parts of
- * their page), every skill of their own grade with where they stand on each
+ * their page), the skills behind their last problems (`FocusSheet`), every
+ * skill of their own grade with where they stand on each
  * (their Inventory, by grade), and practice on another device (a sheet over
  * Today). Practice on this device is their row's button. Nothing when none.
  */
@@ -235,6 +280,7 @@ export function ChildLinks({
   child,
   workbooks,
   reports,
+  recent = 0,
   skills,
   onDevice,
 }: {
@@ -243,6 +289,8 @@ export function ChildLinks({
   workbooks: boolean;
   /** Their page has a report to download or a grade to decide. */
   reports: boolean;
+  /** How many of their last problems there are skills to list for. */
+  recent?: number;
   /** They have a level, so a grade of their own to open on. */
   skills: boolean;
   /** Opens practice on another device, where this reader may. */
@@ -253,7 +301,7 @@ export function ChildLinks({
   const page = childPath(family, child.id).slice(1);
   const inventory = childPath(family, child.id, "inventory");
   const byGrade = skills && child.capabilities.readProgress;
-  if (!workbooks && !reports && !byGrade && !onDevice) return null;
+  if (!workbooks && !reports && !recent && !byGrade && !onDevice) return null;
   const link = `${styles.notAsked} ${styles.more}`;
   return (
     <nav
@@ -287,6 +335,7 @@ export function ChildLinks({
           <Chevron />
         </Link>
       )}
+      <LastProblems child={child} answered={recent} />
       {byGrade && (
         <Link
           to="/$"

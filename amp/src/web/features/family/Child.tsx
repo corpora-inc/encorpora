@@ -49,6 +49,7 @@ import { childProgressOptions, type FamilyChild } from "./api";
 import {
   ChildDashboard,
   ChildFocus,
+  LastProblems,
   FocusSheet,
   NotAskedSheet,
 } from "./Dashboard";
@@ -188,7 +189,14 @@ export function ChildScreen() {
                   <WeekFactsOf child={child} today={data.today.date} steady />
                   {!child.access.hasAccess && <AccessFact child={child} />}
                 </div>
-                {board?.level && <ChildFocus child={child} board={board} />}
+                {board?.level && (
+                  <ChildFocus
+                    child={child}
+                    board={board}
+                    starting={starting}
+                    onPractice={(id, filter) => void handOver(id, filter)}
+                  />
+                )}
                 <ChildGames
                   state={games}
                   child={child}
@@ -224,6 +232,10 @@ export function ChildScreen() {
                   >
                     <div className={styles.sectionHead}>
                       <h2 id="child-work">Recent work</h2>
+                      <LastProblems
+                        child={child}
+                        answered={board?.level ? board.focus.answered : 0}
+                      />
                     </div>
                     <RecordWork
                       record={record}

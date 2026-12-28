@@ -1,18 +1,22 @@
-/* What a learner is working on (FocusLine): a reason, then its skill, a line
-   each, and the way to every skill behind them. One control. */
+/* What a learner is working on (FocusLine): a line each, its reason, its
+   skill, and the mark that starts it. */
+.lines {
+  display: grid;
+  min-width: 0;
+}
 /* The fill and the focus ring keep the same room on every side of the
    words; the control steps out of their place by that room, so its words
-   start on the block's edge. */
+   start on the block's edge. The reasons share a column, so the skills
+   start on one edge down a list. */
 .line {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 12px;
+  grid-template-columns: 6.25rem minmax(0, 1fr) 14px;
   align-items: center;
-  gap: var(--space-3);
   box-sizing: border-box;
   width: calc(100% + 2 * var(--space-2));
   min-height: 44px;
   margin: 0 calc(-1 * var(--space-2));
-  padding: var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border: 0;
   border-radius: var(--radius-control);
   background: none;
@@ -21,35 +25,27 @@
   font-size: var(--text-table);
   line-height: 1.4;
   text-align: start;
+}
+button.line {
   cursor: pointer;
 }
-.line:hover {
+button.line:disabled {
+  cursor: default;
+}
+button.line:hover:not(:disabled) {
   background: var(--color-surface-hover);
 }
-.line:focus-visible {
+button.line:focus-visible {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
-}
-.reasons {
-  display: grid;
-  gap: var(--space-1);
-  min-width: 0;
-}
-/* The reasons share a column, so the skills start on one edge down a list. */
-.reason {
-  display: grid;
-  grid-template-columns: 6.25rem minmax(0, 1fr);
-  min-width: 0;
 }
 .label {
   color: var(--color-muted-text);
 }
-.chevron {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: var(--color-muted-text);
-  stroke-width: 2;
+.play {
+  width: 14px;
+  height: 14px;
+  fill: var(--color-primary);
 }
 
 /* The skills behind them (FocusSkills), in the sheet: each reason a
