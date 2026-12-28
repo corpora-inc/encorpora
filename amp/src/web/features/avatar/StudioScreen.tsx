@@ -37,7 +37,7 @@ import {
   ToMarket,
   useMarketSession,
 } from "../market/session";
-import { shownWords } from "../market/units";
+import { bankWords, shownWords } from "../market/units";
 import { AvatarFigure, type Cheer } from "./AvatarFigure";
 import { Colours, Shelf, tilesFor } from "./StudioParts";
 import { broughtLook } from "../public-arcade/kept";
@@ -101,7 +101,12 @@ export function StudioScreen() {
     studioSound(kind, item.slot, item.rarity);
     setCheer((before) => ({
       id: before.id + 1,
-      cue: { kind, slot: item.slot, rarity: item.rarity, shape: item.art.shape },
+      cue: {
+        kind,
+        slot: item.slot,
+        rarity: item.rarity,
+        shape: item.art.shape,
+      },
     }));
   };
   // The item just bought: wearing it next is the purchase's moment.
@@ -198,14 +203,13 @@ export function StudioScreen() {
     celebrate("try", item);
   };
   const reset = () => setTrying({});
-  const label = (s: string) =>
-    studioSlots.find(([id]) => id === s)?.[1] ?? s;
+  const label = (s: string) => studioSlots.find(([id]) => id === s)?.[1] ?? s;
 
   return (
     <Page width="wide" className={styles.studio}>
       <PageHeader
         title="Studio"
-        subtitle={shownWords(view.left?.bank ?? on.balance, on.display)}
+        subtitle={bankWords(view.left?.bank ?? on.balance, on.display)}
         actions={<ToMarket view={view} />}
       />
       <MarketBar view={view} />
@@ -219,20 +223,28 @@ export function StudioScreen() {
               <AvatarFigure
                 outfit={shown}
                 kind="studio"
-                label={changed ? "Your avatar, trying something on" : "Your avatar"}
+                label={
+                  changed ? "Your avatar, trying something on" : "Your avatar"
+                }
                 cheer={cheer}
                 turnable
                 onSound={reactionSound}
                 className={styles.figure}
               />
               {changed && (
-                <Button variant="secondary" className={styles.reset} onClick={reset}>
+                <Button
+                  variant="secondary"
+                  className={styles.reset}
+                  onClick={reset}
+                >
                   Undo try-on
                 </Button>
               )}
               <Colours
                 item={selected}
-                tile={tiles.find((tile) => tile.items.some((i) => i.id === selected?.id))}
+                tile={tiles.find((tile) =>
+                  tile.items.some((i) => i.id === selected?.id),
+                )}
                 onPick={tryOn}
               />
             </div>
@@ -302,7 +314,8 @@ function SlotTabs({
     const current = nav?.querySelector<HTMLElement>("[aria-current=page]");
     if (!nav || !current || nav.scrollWidth <= nav.clientWidth) return;
     // Sideways only: the page itself never scrolls for this.
-    const left = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+    const left =
+      current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
     nav.scrollTo({ left: Math.max(0, left), behavior: "instant" });
   }, [slot]);
   return (
@@ -353,8 +366,7 @@ function Action({
   onBuy: (item: RewardItem) => void;
 }) {
   let step;
-  if (!item)
-    step = <p className={styles.note}>Pick one to try on</p>;
+  if (!item) step = <p className={styles.note}>Pick one to try on</p>;
   // No visit: the market's overlay says so over the studio, so the step
   // holds its one empty line, and opening the market moves nothing.
   else if (!marketOpen) step = <p className={styles.note}> </p>;
@@ -362,19 +374,31 @@ function Action({
     step = isRequired(slot) ? (
       <p className={styles.note}>Wearing now</p>
     ) : (
-      <Button variant="secondary" aria-busy={busy || undefined} onClick={() => onWear(null)}>
+      <Button
+        variant="secondary"
+        aria-busy={busy || undefined}
+        onClick={() => onWear(null)}
+      >
         Take it off
       </Button>
     );
   else if (wearable(item, owned))
     step = (
-      <Button variant="primary" aria-busy={busy || undefined} onClick={() => onWear(item)}>
+      <Button
+        variant="primary"
+        aria-busy={busy || undefined}
+        onClick={() => onWear(item)}
+      >
         Wear it
       </Button>
     );
   else if (price && price.price <= balance)
     step = (
-      <Button variant="primary" aria-busy={busy || undefined} onClick={() => onBuy(item)}>
+      <Button
+        variant="primary"
+        aria-busy={busy || undefined}
+        onClick={() => onBuy(item)}
+      >
         Buy for {shownWords(price.price, display)}
       </Button>
     );
@@ -382,7 +406,12 @@ function Action({
     step = (
       <div className={styles.saving}>
         <p>{shownWords(price.price - balance, display)} to go</p>
-        <Meter value={balance} max={price.price} label="Toward this item" bare />
+        <Meter
+          value={balance}
+          max={price.price}
+          label="Toward this item"
+          bare
+        />
       </div>
     );
   else step = <p className={styles.note}> </p>;

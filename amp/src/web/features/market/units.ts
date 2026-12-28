@@ -29,6 +29,18 @@ export function shownWords(seconds: number, display: Display): string {
   return `${n.toLocaleString("en-US")} ${n === 1 ? unit : `${unit}s`}`;
 }
 
+/** The bank as the market's screens head it: what it is in the learner's
+ * unit, and the time of games it holds, the number their parent or teacher
+ * reads. "600 points · 10 minutes of games"; in minutes, once. */
+export function bankWords(seconds: number, display: Display): string {
+  const minutes = Math.floor(Math.max(0, seconds) / SECONDS_PER_MINUTE);
+  const some = minutes === 0 && seconds >= 1;
+  const games = `${some ? "under 1" : minutes} ${some || minutes === 1 ? "minute" : "minutes"} of games`;
+  return display.unit === "minutes"
+    ? games
+    : `${shownWords(seconds, display)} · ${games}`;
+}
+
 /** What a right answer paid, as the badge flashes it: "+60", "+1 min". */
 export function shownGain(seconds: number, display: Display): string {
   if (display.unit !== "minutes") return `+${shownAmount(seconds, display)}`;

@@ -12,7 +12,7 @@ import {
   useMarketSession,
   type MarketView,
 } from "../market/session";
-import { shownWords } from "../market/units";
+import { bankWords } from "../market/units";
 import { arcadeShelfOptions, type ShelfCard } from "./api";
 import styles from "./Games.module.css";
 
@@ -40,7 +40,7 @@ export function ArcadeScreen() {
     <Page width="standard" className={styles.arcade}>
       <PageHeader
         title="Arcade"
-        subtitle={shownWords(
+        subtitle={bankWords(
           view.left?.bank ?? view.on.balance,
           view.on.display,
         )}
