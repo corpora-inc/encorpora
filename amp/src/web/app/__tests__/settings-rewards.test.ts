@@ -16,7 +16,8 @@ vi.mock("../../features/rewards/api", () => {
   };
 });
 
-const { ownRewardsAhead, rewardsAhead } = await import("../settings-rewards");
+const { rewardsAhead } = await import("../settings-rewards");
+const { ownRewardsAhead } = await import("../own-rewards-ahead");
 const { queryClient } = await import("../../lib/query");
 const { qk } = await import("../../lib/keys");
 const session = { accountId: "account-1", token: "t" } as AuthSession;

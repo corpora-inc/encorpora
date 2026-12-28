@@ -5,7 +5,8 @@ import { familyOptions } from "../features/family/api";
 import { sessionReport } from "./class-live-loaders";
 import { ownClassOf } from "../features/spaces/resolve";
 import { logAhead } from "../lib/ahead";
-import { ownRewardsAhead, rewardsAhead } from "./settings-rewards";
+import { ownRewardsAhead } from "./own-rewards-ahead";
+import { rewardsAhead } from "./settings-rewards";
 
 const orNull =
   (what: string) =>
@@ -82,6 +83,10 @@ export async function reportLoader(input: {
   if (own)
     await sessionReport(session, { org: own.org, class: own.id }, sessionId);
 }
+
+/** The other settings hub, every other adult's `/account`: your own rewards,
+ * so the page paints with their section in its place. */
+export const accountLoader = () => ownRewardsAhead();
 
 /** Settings paints whole: the school year, the family code, the practice
  * defaults and the second parent are read before the screen shows. */
