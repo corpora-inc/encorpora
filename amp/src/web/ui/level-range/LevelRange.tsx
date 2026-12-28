@@ -3,6 +3,8 @@ import { learnerWhere } from "../../lib/learner-where";
 import {
   gradeName,
   levelDetails,
+  proseGrade,
+  rangeInWords,
   shownGrades,
   type ShownRange,
 } from "../../../learning/level-check";
@@ -46,9 +48,6 @@ export type RowLinkProps = {
 /** An area's row as a link: `area` is the strand's id, or `overall`. */
 export type RowLink = (area: string, props: RowLinkProps) => ReactNode;
 
-/** A grade in a sentence: kindergarten by name. */
-const proseGrade = (level: number) =>
-  Math.round(level) <= 0 ? "Kindergarten" : gradeName(level);
 /** A likely range's grades by name, as the bar draws them (`shownRange`): an
  * open top is "and above", never a grade the answers have not reached. */
 type Named = { from: string; to: string; range: ShownRange };
@@ -82,7 +81,7 @@ export { rangeWords };
 /** A likely range as the Overall sentence says it: "Likely Kindergarten
  * to Grade 1". */
 export function likelyInWords(range: readonly [number, number]) {
-  return words.likely(named(shownGrades(range), proseGrade));
+  return `Likely ${rangeInWords(shownGrades(range))}`;
 }
 
 /** "Likely …" inside a sentence. */
@@ -94,14 +93,7 @@ const lower = (sentence: string) =>
 const problems = (n: number) => `${n} ${n === 1 ? "problem" : "problems"}`;
 const words = {
   /** "Likely Grade 5 to Geometry", "Likely Grade 6 and above". */
-  likely: ({ from, to, range }: Named) =>
-    range.openLow && range.openHigh
-      ? `Likely anywhere from ${from} to ${to}`
-      : range.openHigh
-        ? `Likely ${from} and above`
-        : from === to
-          ? `Likely ${from}`
-          : `Likely ${from} to ${to}`,
+  likely: ({ range }: Named) => `Likely ${rangeInWords(range, gradeName)}`,
   /** What the estimate rests on; the likely range above already says where. */
   summary: (answered: number) => `${problems(answered)} answered.`,
   /** With grade numbers hidden: what the bands mean, without a grade. */

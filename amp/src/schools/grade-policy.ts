@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { levelAndRange } from "../learning/level-check.js";
+import { levelAndRange, proseGrade } from "../learning/level-check.js";
 import type { Allocation, GradeCurve } from "./grade-curve.js";
 
 /**
@@ -866,11 +866,6 @@ export function rangeLetters(
   return letterLow === letterHigh ? letterLow : `${letterLow} to ${letterHigh}`;
 }
 
-/** A level in a teacher's words. */
-function levelWords(level: number): string {
-  if (level < 1) return "kindergarten level";
-  return level < 9 ? `grade ${level.toFixed(1)}` : `level ${level.toFixed(1)}`;
-}
 const plural = (count: number, one: string, many = `${one}s`) =>
   `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 /** A count of problems is a fact worth stating only once it isn't a small one. */
@@ -900,7 +895,11 @@ export function componentSentence(component: GradeComponent): string {
   switch (component.id) {
     case "course": {
       const { workingLevel, expectedLevel: expected, ownGrade } = component;
-      return `Working around ${levelWords(workingLevel!)}, against ${levelWords(expected!)} for this point in ${ownGrade ? "their own grade" : "the course"}.`;
+      const [now, due] = [proseGrade(workingLevel!), proseGrade(expected!)];
+      const point = `this point in ${ownGrade ? "their own grade" : "the course"}`;
+      return now === due
+        ? `Working around ${now}, the grade expected at ${point}.`
+        : `Working around ${now}, against ${due} for ${point}.`;
     }
     case "growth": {
       const { objectivesGained, levelsGained } = component;

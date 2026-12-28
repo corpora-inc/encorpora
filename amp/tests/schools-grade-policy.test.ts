@@ -458,7 +458,7 @@ test("facts only: no letter or range, and every fact still stated", () => {
   const sentences = alone.components.map((component) =>
     componentSentence(component),
   );
-  assert.match(sentences[0]!, /Working around grade/);
+  assert.match(sentences[0]!, /Working around Grade/);
   assert.match(sentences[2]!, /^\d+ active minutes a week, 1,500 problems/);
   assert.doesNotMatch(sentences.join(" "), /class median|most of the class/);
   assert.equal(
@@ -551,7 +551,10 @@ test("a level that went down shows as it is, and scores as no gain", () => {
 test("the sentences state their numbers and never gender a student", () => {
   const result = suggestGrade(persona());
   const sentences = result.components.map(componentSentence);
-  assert.match(sentences[0]!, /grade 5\.\d, against grade \d\.\d/);
+  assert.match(
+    sentences[0]!,
+    /Working around (Grade \d, the grade expected at|Grade \d, against Grade \d for) this point/,
+  );
   assert.match(
     sentences[1]!,
     /10 skills shown twice on their own, and 0\.5 grades gained/,

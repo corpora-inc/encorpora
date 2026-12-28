@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type { ReportCardsResponse } from "../../../../schools/teacher-contracts";
+import { rangeInWords, shownGrades } from "../../../../learning/level-check";
 import { Button } from "../../../ui/Button";
 import { PageHeader } from "../../../ui/PageHeader";
 import { PrintButton } from "../../../ui/PrintButton";
@@ -12,13 +13,6 @@ import { gradebookOptions, reportCardsOptions } from "./teacher-api";
 import { keptPerson, useClassHost, wholeClass, type ClassHost } from "./host";
 import { dayRange, number, useClassView, uuidOr } from "./teacher-shared";
 import styles from "./ReportCard.module.css";
-
-const gradeWords = (level: number) =>
-  level < 1
-    ? "Kindergarten"
-    : level < 9
-      ? `Grade ${level.toFixed(1)}`
-      : `Level ${level.toFixed(1)}`;
 
 function Card({
   data,
@@ -102,7 +96,7 @@ function Card({
           <dd>
             {student.levelFrom === null || student.levelTo === null
               ? "Not enough work yet"
-              : `${gradeWords(student.levelFrom)} to ${student.levelTo.toFixed(1)}`}
+              : rangeInWords(shownGrades([student.levelFrom, student.levelTo]))}
           </dd>
         </div>
       </dl>

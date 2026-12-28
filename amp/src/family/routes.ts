@@ -324,7 +324,7 @@ export async function registerFamilyRoutes(
           paper: format,
           name: record.name,
           first: record.name,
-          subtitle: record.familyDisplayName ?? "Your family",
+          subtitle: record.familyDisplayName ?? "",
           facts: [],
           today: record.today,
           record,

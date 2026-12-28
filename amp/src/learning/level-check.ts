@@ -156,6 +156,21 @@ export function gradeName(level: number) {
   );
 }
 
+/** A grade in a sentence or on its own: kindergarten by name. */
+export const proseGrade = (level: number) =>
+  Math.round(level) <= 0 ? "Kindergarten" : gradeName(level);
+/** A likely range in full grade words: "Grade 5 to Geometry", "Grade 6 and
+ * above" (an open top never names a grade the answers have not reached). */
+export function rangeInWords(
+  range: ShownRange,
+  name: (level: number) => string = proseGrade,
+) {
+  const [from, to] = [name(range.from), name(range.to)];
+  if (range.openLow && range.openHigh) return `anywhere from ${from} to ${to}`;
+  if (range.openHigh) return `${from} and above`;
+  return from === to ? from : `${from} to ${to}`;
+}
+
 /** Preserve hundredths in the readout. The estimator grid extends to -1;
  * numeric bounds must include that region rather than exclude its point. */
 export function levelDetails(

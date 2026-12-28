@@ -1,17 +1,23 @@
 import { byArea } from "../curriculum/areas";
-import { levelRange } from "../learning/level-check";
+import { proseGrade, rangeInWords } from "../learning/level-check";
 import type { AdultStart } from "../learning/starting-point";
 import type {
   ProgressRecord,
   StudentRecordResponse,
   StudentTimeResponse,
 } from "../schools/teacher-contracts";
+import { learnerWhere } from "../web/lib/learner-where";
+import {
+  likelyRange,
+  rangeWords,
+  shownLikely,
+  type Estimate,
+} from "../web/ui/level-range/scale";
 import {
   count,
   dayWords,
   esc,
-  gradeScale,
-  gradeTick,
+  gradeAxis,
   masthead,
   pageFooter,
   plural,
@@ -48,45 +54,50 @@ export type ProgressReportInput = {
 /** Where an adult chose to begin, in words. */
 export { adultStartNames, adultStartPhrases } from "../learning/starting-point";
 
-type Estimate = { level: number; sd: number };
-const fixed = (value: number) => value.toFixed(1);
-
+/** Where they are, in the grade words and on the whole-grade bars the
+ * screens use (web/ui/level-range): never the scale's decimals. */
 function levels(input: ProgressReportInput) {
   const { level, reference, strands } = input.record;
-  if (!level)
+  const where = learnerWhere(level?.overall);
+  if (!level || !where)
     return `<p class="quiet">Levels appear here once ${input.own ? "you have" : `${esc(input.first)} has`} some work to read.</p>`;
-  const center = reference
-    ? (reference.from + reference.to) / 2
-    : level.overall.level;
-  const { at, grades } = gradeScale(
-    center,
-    [level.overall, ...Object.values(level.strands)].map((e) => levelRange(e)),
+  const areas = byArea(
+    strands.filter((s) => level.strands[s.id]),
+    { crossCutting: input.crossCutting },
   );
-  const lines = grades
-    .map((g) => `<span class="gridLine" style="left:${at(g)}"></span>`)
-    .join("");
-  const course = reference
-    ? `<span class="course" style="left:${at(reference.from)};width:calc(${at(reference.to)} - ${at(reference.from)})"></span>`
-    : "";
+  const { at, span, lines, ticks } = gradeAxis(
+    [level.overall, ...areas.map((s) => level.strands[s.id]!)],
+    reference ? [reference.from, reference.to] : [],
+  );
+  const grid =
+    lines
+      .map((left) => `<span class="gridLine" style="left:${left}"></span>`)
+      .join("") +
+    (reference
+      ? `<span class="course" style="${span([reference.from, reference.to])}"></span>`
+      : "");
   const row = (
     label: string,
     estimate: Estimate,
     ink: string,
     lead = false,
     nested = false,
-  ) => {
-    const [from, to] = levelRange(estimate);
-    return `<li class="levelRow${lead ? " lead" : ""}${nested ? " nested" : ""}" style="--ink-strand:${ink}"><span class="levelName">${esc(label)}</span><span class="track">${lines}${course}<span class="band" style="left:${at(from)};width:calc(${at(to)} - ${at(from)})"></span><span class="dot" style="left:${at(estimate.level)}"></span></span><span class="levelNumbers">${fixed(from)}–${fixed(to)}</span></li>`;
-  };
-  const [from, to] = levelRange(level.overall);
-  const axis = grades
-    .map((g) => `<span style="left:${at(g)}">${gradeTick(g)}</span>`)
+  ) =>
+    `<li class="levelRow${lead ? " lead" : ""}${nested ? " nested" : ""}" style="--ink-strand:${ink}"><span class="levelName">${esc(label)}</span><span class="track">${grid}<span class="band" style="${span(shownLikely(estimate))}"></span><span class="dot" style="left:${at(estimate.level)}"></span></span><span class="levelWords">${rangeWords(likelyRange(estimate))}</span></li>`;
+  const axis = ticks
+    .map(({ style, name }) => `<span style="${style}">${name}</span>`)
     .join("");
-  return `<div class="readout"><div><span class="label">Likely grade level, overall</span><p class="big display">${fixed(from)}<span class="dash">–</span>${fixed(to)}</p></div><dl class="facts"><div><dt class="label">Best estimate</dt><dd>Grade ${fixed(level.overall.level)}</dd></div>${reference ? `<div><dt class="label">Course</dt><dd>Grade ${fixed(reference.from)}–${fixed(reference.to)}</dd></div>` : ""}<div><dt class="label">Strands read</dt><dd>${strands.length}</dd></div></dl></div>
-<div class="chart"><div class="axisRow"><span></span><span class="axis">${axis}</span><span class="levelNumbers label">Grade</span></div><ul>${row("Overall", level.overall, "var(--accent)", true)}${byArea(
-    strands.filter((s) => level.strands[s.id]),
-    { crossCutting: input.crossCutting },
-  )
+  // A course's band runs half a grade past the grades it covers.
+  const course = reference
+    ? [
+        ...new Set([
+          proseGrade(reference.from + 0.5),
+          proseGrade(reference.to - 0.5),
+        ]),
+      ].join(" to ")
+    : null;
+  return `<div class="readout"><div><span class="label">Likely grade level, overall</span><p class="big display">${rangeInWords(where.range)}</p></div><dl class="facts"><div><dt class="label">Best estimate</dt><dd>${proseGrade(where.best)}</dd></div>${course ? `<div><dt class="label">Course</dt><dd>${course}</dd></div>` : ""}</dl></div>
+<div class="chart"><div class="axisRow"><span></span><span class="axis">${axis}</span><span></span></div><ul>${row("Overall", level.overall, "var(--accent)", true)}${areas
     .map(
       (s) =>
         (s.heading ? `<li class="levelGroup">${esc(s.heading)}</li>` : "") +
@@ -96,6 +107,8 @@ function levels(input: ProgressReportInput) {
 <p class="note legend"><span class="key"><span class="keyBand"></span>Likely range</span><span class="key"><span class="keyDot"></span>Best estimate</span>${reference ? `<span class="key"><span class="keyCourse"></span>This course</span>` : ""}<span>Ranges narrow as more work is read.</span></p>`;
 }
 
+/** The tallest week's bar, in inches: every other is its share of it. */
+const WEEK_BAR = 0.82;
 function weeks(exact: ProgressRecord) {
   // Whole minutes on paper (a record may carry exact ones).
   const record = {
@@ -110,7 +123,7 @@ function weeks(exact: ProgressRecord) {
   const bars = record.weeks
     .map(
       (w) =>
-        `<span class="weekCol"><span class="weekValue">${w.minutes ? count(w.minutes) : ""}</span><span class="weekBar" style="height:${w.minutes ? Math.max(4, (w.minutes / largest) * 100).toFixed(1) : 0}%"></span><span class="weekDay">${dayWords(w.week, "month")}</span></span>`,
+        `<span class="weekCol"><span class="weekValue">${w.minutes ? count(w.minutes) : ""}</span><span class="weekBar" style="height:${w.minutes ? Math.max(0.04, (w.minutes / largest) * WEEK_BAR).toFixed(3) : 0}in"></span><span class="weekDay">${dayWords(w.week, "month")}</span></span>`,
     )
     .join("");
   return `<dl class="stats"><div><dd class="display">${count(total)}</dd><dt class="label">Active minutes</dt></div><div><dd class="display">${active}<span class="of"> of ${record.weeks.length}</span></dd><dt class="label">Weeks with practice</dt></div><div><dd class="display">${active ? count(total / active) : "0"}</dd><dt class="label">Minutes per active week</dt></div></dl>
@@ -141,10 +154,14 @@ function grades(list: NonNullable<ProgressReportInput["grades"]>) {
   const decision = list.some((g) => g.family)
     ? `Final grades are decided by ${deciders.join(" and ")}`
     : "Final grades are the teacher’s";
-  return `<section class="section"><div class="sectionHead"><h2>Grades</h2><p>${esc(decision)}</p></div><table class="grades"><thead><tr><th>${list.every((g) => g.family) ? "Family" : "Class"}</th><th>Term</th><th>AMP suggests</th><th>Final</th></tr></thead><tbody>${list
+  // Whose grades they are, where that has a name: a family may have none.
+  const place = (g: (typeof list)[number]) =>
+    g.family ? g.family.displayName : g.className;
+  const placed = list.some(place);
+  return `<section class="section"><div class="sectionHead"><h2>Grades</h2><p>${esc(decision)}</p></div><table class="grades"><thead><tr>${placed ? `<th>${list.every((g) => g.family) ? "Family" : "Class"}</th>` : ""}<th>Term</th><th>AMP suggests</th><th>Final</th></tr></thead><tbody>${list
     .map(
       (g) =>
-        `<tr><td>${esc(g.family ? (g.family.displayName ?? "Your family") : g.className)}</td><td>${esc(g.termName)}${g.state === "closed" ? ' <span class="quiet">(closed)</span>' : ""}</td><td>${g.suggestion.letters ? esc(g.suggestion.letters) : '<span class="quiet">Not enough work yet</span>'}</td><td class="final">${g.final ? esc(g.final) : '<span class="quiet">—</span>'}</td></tr>`,
+        `<tr>${placed ? `<td>${esc(place(g) ?? "")}</td>` : ""}<td>${esc(g.termName)}${g.state === "closed" ? ' <span class="quiet">(closed)</span>' : ""}</td><td>${g.suggestion.letters ? esc(g.suggestion.letters) : '<span class="quiet">Not enough work yet</span>'}</td><td class="final">${g.final ? esc(g.final) : '<span class="quiet">—</span>'}</td></tr>`,
     )
     .join("")}</tbody></table></section>`;
 }
@@ -189,21 +206,22 @@ const CSS = `
 .who .sub { margin-top: 3px; font-size: 10.5pt; color: var(--muted); }
 .who .facts { justify-content: flex-end; text-align: right; }
 .readout { display: flex; justify-content: space-between; align-items: flex-end; gap: 0.3in; margin-bottom: 0.14in; }
-.big { font-size: 30pt; line-height: 1.05; color: var(--accent); }
-.big .dash { margin: 0 0.04em; }
-.chart { --name: 1.55in; --numbers: 0.72in; }
-.axisRow, .levelRow { display: grid; grid-template-columns: var(--name) 1fr var(--numbers); align-items: center; column-gap: 0.14in; }
+.big { font-size: 25pt; line-height: 1.1; color: var(--accent); }
+.big::first-letter { text-transform: uppercase; }
+.readout .facts { flex: none; }
+.chart { --name: 1.55in; --words: 0.86in; }
+.axisRow, .levelRow { display: grid; grid-template-columns: var(--name) 1fr var(--words); align-items: center; column-gap: 0.14in; }
 .axisRow { height: 0.2in; }
 .axis { position: relative; height: 100%; }
-.axis span { position: absolute; top: 0; transform: translateX(-50%); font-size: 7.5pt; font-weight: 700; color: var(--muted); }
+.axis span { position: absolute; top: 0; white-space: nowrap; font-size: 7.5pt; font-weight: 700; color: var(--muted); }
 .levelRow { min-height: 0.27in; border-top: 0.6pt solid var(--grid); break-inside: avoid; }
 .levelRow.lead { min-height: 0.36in; border-top: 1pt solid var(--ink); }
-.levelRow.lead .levelName, .levelRow.lead .levelNumbers { font-weight: 700; }
+.levelRow.lead .levelName, .levelRow.lead .levelWords { font-weight: 700; }
 .levelRow:last-child { border-bottom: 0.6pt solid var(--grid); }
 .levelName { font-size: 9.5pt; line-height: 1.2; }
 .levelGroup { padding: 0.08in 0 0.03in; border-top: 0.6pt solid var(--grid); font-size: 8pt; font-weight: 700; break-after: avoid; }
 .levelRow.nested .levelName { padding-left: 0.12in; }
-.levelNumbers { font-size: 9pt; text-align: right; white-space: nowrap; }
+.levelWords { font-size: 9pt; text-align: right; white-space: nowrap; }
 .track { position: relative; align-self: stretch; }
 .gridLine { position: absolute; top: 0; bottom: 0; width: 0; border-left: 0.6pt solid var(--grid); }
 .course { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 9%, transparent); }
@@ -223,7 +241,7 @@ const CSS = `
 .weeks { display: flex; gap: 0; height: 1.2in; }
 .weekCol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; }
 .weekValue { font-size: 7pt; color: var(--muted); }
-.weekBar { width: 58%; max-height: 0.82in; border-radius: 2.5px 2.5px 0 0; background: var(--accent); }
+.weekBar { width: 58%; border-radius: 2.5px 2.5px 0 0; background: var(--accent); }
 .weekDay { width: 100%; padding-top: 3px; border-top: 0.8pt solid var(--ink); font-size: 7pt; color: var(--muted); text-align: center; white-space: nowrap; }
 .subhead { margin: 0.18in 0 0.06in; font-size: 9pt; font-weight: 700; }
 .skills li { display: grid; grid-template-columns: 2.6in 1fr 0.6in; align-items: center; column-gap: 0.14in; padding: 3px 0; border-bottom: 0.6pt solid var(--grid); font-size: 9pt; }

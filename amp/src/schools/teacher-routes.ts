@@ -654,9 +654,10 @@ export function defineTeacherRoutes(define: typeof defineSchoolRoute) {
         subtitle: record.classes
           .map((entry) =>
             entry.familyDisplayName !== undefined
-              ? (entry.familyDisplayName ?? "Your family")
+              ? entry.familyDisplayName
               : entry.name,
           )
+          .filter(Boolean)
           .join(", "),
         facts: [
           ...(record.classes.some(
