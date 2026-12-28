@@ -33,7 +33,7 @@ export function ClassRewardsScreen() {
         {rewards ? (
           <RewardsReport
             classId={params.class}
-            words={rewardWords(false)}
+            words={rewardWords("class")}
             expected={rewards.students.length}
           />
         ) : (
@@ -55,7 +55,7 @@ export function FamilyRewardsScreen() {
         (own && rewards ? (
           <RewardsReport
             classId={own.id}
-            words={rewardWords(true)}
+            words={rewardWords("family")}
             expected={rewards.students.length}
           />
         ) : (

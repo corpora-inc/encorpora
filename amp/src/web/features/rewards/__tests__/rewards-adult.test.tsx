@@ -24,11 +24,13 @@ import type {
 } from "../../../../rewards/class-contracts";
 import { DEFAULT_REWARD_SETTINGS } from "../../../../rewards/settings";
 import { DEFAULT_VALUES, dialIds } from "../../../../rewards/variables";
+import { qk } from "../../../lib/keys";
 import { queryClient, sessionOptions } from "../../../lib/query";
 import { useViewStore } from "../../school/view-store";
 import { rewardRange, periodOf } from "../period";
 import { RewardsReport } from "../RewardsReport";
-import { ClassRewardsSection } from "../RewardsSections";
+import { rewardWords } from "../RewardsControls";
+import { ClassRewardsSection, OwnRewardsSection } from "../RewardsSections";
 
 /* The adult's side of rewards (docs/rewards.md): nothing where they aren't
    open to the class, one switch, controls that save themselves, a child left
@@ -364,6 +366,101 @@ test("the arcade's games: each on until turned off, one child left off one, a re
   expect(logged).toHaveBeenCalled();
 });
 
+/** The account's `/me`, with a practice of its own. */
+const learningForMyself = (rewards: boolean) =>
+  queryClient.setQueryData(qk.account(auth.accountId, "me"), {
+    signedIn: true,
+    adultPractice: {
+      eligible: true,
+      learner: { id: ANA, name: "Ana R.", active: true },
+      ...(rewards ? { rewards: true } : {}),
+    },
+  });
+
+test("your own rewards: the same controls at your own address, said to you, with no one to leave off", async () => {
+  learningForMyself(true);
+  const { posts, gets } = await mount(
+    open({ students: [] }),
+    <OwnRewardsSection />,
+    undefined,
+    arcade,
+  );
+  const toggle = await screen.findByRole("switch", { name: "Rewards" });
+  expect(gets[0]).toMatch(/\/api\/v1\/me\/rewards$/);
+  // What practice and the market read while they were off, on this same tab.
+  const practice = qk.practiceSettings(auth.accountId, ANA);
+  const market = qk.account(auth.accountId, "rewards", ANA);
+  queryClient.setQueryData(practice, { revision: 1 });
+  queryClient.setQueryData(market, { enabled: false });
+  fireEvent.click(toggle);
+  await waitFor(() => expect(posts).toHaveLength(1));
+  expect(posts[0]!.url).toMatch(/\/api\/v1\/me\/rewards$/);
+  expect(posts[0]!.body).toEqual({ enabled: true });
+  // Read afresh, so the next problem has the badge from its first frame.
+  await waitFor(() => expect(queryClient.getQueryData(practice)).toBeUndefined());
+  expect(queryClient.getQueryData(market)).toBeUndefined();
+
+  // Earning, limits, when, and each game: every control a family has.
+  for (const name of [
+    "What earns time",
+    "Needed before playing",
+    "Daily limit",
+    "When the market opens",
+    "Games",
+  ])
+    expect(await screen.findByRole("heading", { name })).toBeTruthy();
+  const words = [document.body.textContent];
+  expect(screen.getByText("Once your bank holds enough.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("radio", { name: "After practice" }));
+  expect(
+    await screen.findByText("Once you’ve answered this many problems that day."),
+  ).toBeTruthy();
+  words.push(document.body.textContent);
+  const list = screen.getByRole("list", { name: "Games" });
+  fireEvent.click(within(list).getByRole("button", { name: /sum-garden/ }));
+  const sheet = await screen.findByRole("dialog", { name: "Game sum-garden" });
+  fireEvent.click(within(sheet).getByRole("switch", { name: "On for you" }));
+  await waitFor(() => expect(posts).toHaveLength(3));
+  expect(posts[2]!.url).toMatch(/\/api\/v1\/me\/rewards\/games\/sum-garden$/);
+  expect(posts[2]!.body).toEqual({ on: false });
+  words.push(document.body.textContent);
+  // No one to leave off, no report on anyone, and no one but you.
+  expect(screen.queryByRole("group", { name: /left off/i })).toBeNull();
+  expect(screen.queryByRole("link")).toBeNull();
+  for (const text of words)
+    expect(text).not.toMatch(/child|learner|student|famil|class/i);
+});
+
+test("your own rewards refused: put back, and said in your words", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  learningForMyself(true);
+  await mount(open({ students: [] }), <OwnRewardsSection />, () =>
+    json({ error: "not_found" }, 404),
+  );
+  const toggle = await screen.findByRole("switch", { name: "Rewards" });
+  fireEvent.click(toggle);
+  expect(
+    await screen.findByText(
+      "Turning rewards on didn’t save: rewards aren’t open to your account. Reload the page.",
+    ),
+  ).toBeTruthy();
+  await waitFor(() =>
+    expect(toggle.getAttribute("aria-checked")).toBe("false"),
+  );
+});
+
+test("no practice of your own, or rewards not open to it: nothing, and nothing asked", async () => {
+  learningForMyself(false);
+  const { gets, rendered } = await mount(
+    open({ students: [] }),
+    <div data-testid="page">
+      <OwnRewardsSection />
+    </div>,
+  );
+  expect(rendered.getByTestId("page").innerHTML).toBe("");
+  expect(gets.filter((url) => url.includes("rewards"))).toEqual([]);
+});
+
 test("two switches tapped in a row: the first one refused still says so", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   const { posts } = await mount(
@@ -496,7 +593,7 @@ test("the report: each student's share of time, a dash before any, never a verdi
     open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
     <RewardsReport
       classId={C}
-      words={{ one: "student", many: "students", place: "class" }}
+      words={rewardWords("class")}
       expected={2}
     />,
   );
@@ -524,7 +621,7 @@ test("the report never reads games as a third part beside the market: games are 
     open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
     <RewardsReport
       classId={C}
-      words={{ one: "student", many: "students", place: "class" }}
+      words={rewardWords("class")}
       expected={2}
     />,
   );

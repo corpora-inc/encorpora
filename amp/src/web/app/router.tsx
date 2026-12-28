@@ -128,7 +128,7 @@ import {
 } from "../features/profiles/practice-mode";
 import { logAhead } from "../lib/ahead";
 import { underStaticPaint } from "./static-paint";
-import { rewardsAhead } from "./settings-rewards";
+import { ownRewardsAhead, rewardsAhead } from "./settings-rewards";
 // The served-address list is only read by the missing-screen fallback. It
 // loads beside the entry, not in it (scripts/check-bundle-budget.ts), and
 // starts loading at once so the fallback never waits for it. A failed load
@@ -1061,6 +1061,11 @@ const accountHub = createRoute({
         ? { back: { return: "billing" as const } }
         : {}),
     });
+  },
+  // Your own rewards, so the page paints with their section in its place.
+  loader: async () => {
+    const session = await queryClient.ensureQueryData(sessionOptions);
+    if (session) await ownRewardsAhead(session);
   },
   component: lazyRouteComponent(
     () => import("../features/account/AccountHub"),

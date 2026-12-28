@@ -1,7 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
+import { meOptions } from "../../lib/query";
+import { useSession } from "../../lib/session";
 import { PageSection } from "../../ui/PageSection";
 import { RowLink, RowList } from "../../ui/RowList";
 import type { FamilyPlace } from "../family/FamilyFrame";
 import schoolStyles from "../school/School.module.css";
+import { OWN_REWARDS } from "./api";
 import {
   RewardsControls,
   rewardWords,
@@ -14,12 +18,12 @@ export const classRewardsPath = (org: string, classId: string) =>
   `school/${org}/classes/${classId}/rewards`;
 export const familyRewardsPath = (family: string) => `family/${family}/rewards`;
 
-function ReportLink({ to, family }: { to: string; family: boolean }) {
+function ReportLink({ to, whose }: { to: string; whose: "class" | "family" }) {
   return (
     <RowList label="Rewards report">
       <RowLink
         title="Time in rewards"
-        meta={`Time earned, in the market and in games, for each ${rewardWords(family).one}`}
+        meta={`Time earned, in the market and in games, for each ${rewardWords(whose).one}`}
         to={to}
         data-rewards-report-link=""
       />
@@ -42,6 +46,7 @@ export function ClassRewardsSection({
   family: boolean;
 }) {
   const rewards = useRewardClass(classId);
+  const whose = family ? "family" : "class";
   if (!rewards) return null;
   return (
     <section
@@ -54,10 +59,40 @@ export function ClassRewardsSection({
       <RewardsControls
         classId={classId}
         rewards={rewards}
-        words={rewardWords(family)}
+        words={rewardWords(whose)}
       />
-      <ReportLink to={classRewardsPath(orgId, classId)} family={family} />
+      <ReportLink to={classRewardsPath(orgId, classId)} whose={whose} />
     </section>
+  );
+}
+
+/**
+ * Your own rewards (docs/rewards.md, "Your own rewards"): the same controls
+ * for the account's own practice, on its Settings (`/account`), and under the
+ * family's for a parent who practices too. Nothing without a practice of your
+ * own, or where rewards aren't open to it.
+ */
+export function OwnRewardsSection({ title = "Rewards" }: { title?: string }) {
+  const session = useSession();
+  const me = useQuery(meOptions(session)).data;
+  const practice = me?.signedIn ? me.adultPractice : undefined;
+  const rewards = useRewardClass(
+    practice?.learner && practice.rewards ? OWN_REWARDS : "",
+  );
+  if (!rewards) return null;
+  return (
+    <PageSection
+      title={title}
+      titleId="own-rewards"
+      className={styles.section}
+      data-own-rewards-section=""
+    >
+      <RewardsControls
+        classId={OWN_REWARDS}
+        rewards={rewards}
+        words={rewardWords("own")}
+      />
+    </PageSection>
   );
 }
 
@@ -67,6 +102,14 @@ export function ClassRewardsSection({
  * to the family.
  */
 export function FamilyRewardsSection({ place }: { place: FamilyPlace }) {
+  return (
+    <>
+      <ChildrenRewards place={place} />
+      <OwnRewardsSection title="Your own rewards" />
+    </>
+  );
+}
+function ChildrenRewards({ place }: { place: FamilyPlace }) {
   const own = place.own;
   const rewards = useRewardClass(own?.id ?? "");
   if (!own || !rewards || !place.family) return null;
@@ -80,9 +123,9 @@ export function FamilyRewardsSection({ place }: { place: FamilyPlace }) {
       <RewardsControls
         classId={own.id}
         rewards={rewards}
-        words={rewardWords(true)}
+        words={rewardWords("family")}
       />
-      <ReportLink to={familyRewardsPath(place.family)} family />
+      <ReportLink to={familyRewardsPath(place.family)} whose="family" />
     </PageSection>
   );
 }

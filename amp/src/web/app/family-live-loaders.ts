@@ -5,7 +5,7 @@ import { familyOptions } from "../features/family/api";
 import { sessionReport } from "./class-live-loaders";
 import { ownClassOf } from "../features/spaces/resolve";
 import { logAhead } from "../lib/ahead";
-import { rewardsAhead } from "./settings-rewards";
+import { ownRewardsAhead, rewardsAhead } from "./settings-rewards";
 
 const orNull =
   (what: string) =>
@@ -128,6 +128,7 @@ export async function settingsLoader(session: AuthSession, id: string) {
       own.id,
       preload(experienceOptions(session, { kind: "class", id: own.id })),
     ),
+    ownRewardsAhead(session),
     data?.capabilities.manageSecondParent
       ? preload(secondParentOptions(session))
       : null,
