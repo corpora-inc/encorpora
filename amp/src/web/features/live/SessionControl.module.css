@@ -28,8 +28,8 @@
 .startShort {
   display: none;
 }
-/* The narrowest phone: Start and the length stepper side by side. */
-@container live-control (max-width: 330px) {
+/* The narrowest phone: Start and its length side by side. */
+@container live-control (max-width: 250px) {
   .startFull {
     display: none;
   }
