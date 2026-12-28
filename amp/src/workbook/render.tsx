@@ -1,3 +1,4 @@
+import { ANSWER_KEY_ID } from "./answer-key";
 import React, { type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import QRCode from "qrcode";
@@ -81,16 +82,17 @@ export const pageGeometry: Record<
 
 /** Each section's printed heading and note: the worksheet pages' samples
  * (library/search-page.tsx) name them the same way. */
-export const sectionCopy: Record<SectionKind, { title: string; note: string }> = {
-  "warm-up": { title: "Warm-up", note: "Quick problems to start." },
-  lesson: { title: "Today's idea", note: "Read the card, then try these." },
-  practice: { title: "Practice", note: "Show your work in the space." },
-  review: { title: "Review", note: "Ideas from earlier." },
-  challenge: {
-    title: "Challenge",
-    note: "Take your time. A picture, a table or a simpler case can help.",
-  },
-};
+export const sectionCopy: Record<SectionKind, { title: string; note: string }> =
+  {
+    "warm-up": { title: "Warm-up", note: "Quick problems to start." },
+    lesson: { title: "Today's idea", note: "Read the card, then try these." },
+    practice: { title: "Practice", note: "Show your work in the space." },
+    review: { title: "Review", note: "Ideas from earlier." },
+    challenge: {
+      title: "Challenge",
+      note: "Take your time. A picture, a table or a simpler case can help.",
+    },
+  };
 
 /** Responses answered in a box; the others are marked on the problem. */
 const boxed = (problem: GeneratedProblem) =>
@@ -268,7 +270,11 @@ export function cardWords(lesson: Lesson): GlossaryEntry[] {
   for (const text of texts)
     for (const id of termsIn(text, context))
       if (!ids.includes(id)) ids.push(id);
-  return ids.slice(0, 6).map(glossaryEntry);
+  // "The point" on a decimals card is the decimal point, never a location.
+  const kept = ids.includes("decimal-point")
+    ? ids.filter((id) => id !== "point")
+    : ids;
+  return kept.slice(0, 6).map(glossaryEntry);
 }
 
 /** Words whose full stop does not end a sentence. */
@@ -610,7 +616,13 @@ function ResultsPage({
       </div>
       <div className="wb-results-intro">
         <ol className="wb-results-steps">
-          <li>Check each problem with the answer key.</li>
+          <li>
+            Check each problem with the{" "}
+            <a className="wb-key-link" href={`#${ANSWER_KEY_ID}`}>
+              answer key
+            </a>
+            .
+          </li>
           <li>
             Tick <strong>Right</strong> or <strong>Not yet</strong> for each
             one.
@@ -882,7 +894,7 @@ export function workbookHtml(
   const keyBlocks: ReactNode[] = [
     <div key="key-head" className="wb-key-head" data-key-head="">
       <div className="wb-page-title">
-        <h2>Answer key</h2>
+        <h2 id={ANSWER_KEY_ID}>Answer key</h2>
         <p>
           {dateLabel(spec.date)} · No. {spec.number} · {code}
         </p>
@@ -1346,6 +1358,7 @@ background-image:${gridLines};background-size:var(--grid) var(--grid);background
 .wb-parent p{margin:0 0 3px}
 .wb-parent p:last-child{margin:0}
 .wb-parent-label{font-size:8pt!important;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent)}
+.wb-key-link{color:inherit;text-decoration:none}
 .wb-key-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0.3in;align-items:start}
 .wb-flow--key{font-size:9.5pt}
 .wb-key-col,.wb-flow--key{font-size:9.5pt;line-height:1.42}

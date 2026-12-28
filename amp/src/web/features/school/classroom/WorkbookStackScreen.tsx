@@ -425,7 +425,7 @@ function Stack({
       return `Joining ${count(printable, "workbook")} into one file`;
     if (status === "done") {
       const pages = here!.files.reduce((sum, file) => sum + file.pages, 0);
-      return `${count(ready, "workbook")} ready, ${count(pages, "page")}.`;
+      return `${count(ready, "workbook")} ready, ${count(pages, "page")}.${ready > 1 ? " Answer keys are last." : ""}`;
     }
     if (status === "paused")
       return here?.note
@@ -603,7 +603,12 @@ function Stack({
                 key={`${entry.date}:${entry.number}:${entry.minutes}:${entry.focus}`}
               >
                 <span className={styles.recentText}>
-                  <strong>{dateLabel(entry.date, "short")}</strong>
+                  <strong>
+                    {dateLabel(entry.date, "short")}
+                    {/* As the marking page tells a day's sets apart. */}
+                    {data.recent.filter((other) => other.date === entry.date)
+                      .length > 1 && `, set ${entry.number}`}
+                  </strong>
                   <span>
                     {entry.focus ? "Group sheet, " : ""}
                     {entry.minutes} minutes,{" "}
