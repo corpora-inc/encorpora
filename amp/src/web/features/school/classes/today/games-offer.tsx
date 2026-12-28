@@ -39,7 +39,12 @@ export function useClassGames(place: { org: string; class: string }): {
   return {
     on: !!rewards?.settings.enabled,
     offer:
-      rewards && !rewards.settings.enabled && rewards.canEdit && !away
+      rewards &&
+      !rewards.settings.enabled &&
+      rewards.canEdit &&
+      // Held off by the school: not the teacher's to turn on.
+      !rewards.school?.locked &&
+      !away
         ? {
             id: "games",
             title: "Turn on games for the class?",
