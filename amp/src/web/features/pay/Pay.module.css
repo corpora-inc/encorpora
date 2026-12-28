@@ -35,6 +35,12 @@
 .actions > .fine.fine {
   flex-basis: 100%;
 }
+/* On a phone the one way on is as wide as the screen. */
+@media (max-width: 559px) {
+  .actions > :is(button, a):first-of-type:not(:has(~ :is(button, a))) {
+    flex: 1 1 100%;
+  }
+}
 .fine.fine {
   margin: 0;
   color: var(--color-muted-text);

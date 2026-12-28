@@ -201,7 +201,7 @@ try {
         ),
       );
       await card(page)
-        .getByRole("button", { name: "Continue to Stripe", exact: true })
+        .getByRole("button", { name: "Continue to payment", exact: true })
         .click();
       await started;
       await card(page)
@@ -216,7 +216,7 @@ try {
       );
       release();
       await card(page)
-        .getByRole("button", { name: "Continue to Stripe", exact: true })
+        .getByRole("button", { name: "Continue to payment", exact: true })
         .waitFor();
       await chosen(page, "card", "Monthly");
       evidence.push("a checkout in flight holds its plan until it answers");

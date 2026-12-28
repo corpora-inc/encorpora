@@ -760,7 +760,7 @@ async function parentJourney(
   await shot(page, 1, "continue", width, theme);
   await pay
     .locator('[data-method="card"]')
-    .getByRole("button", { name: /Continue to Stripe|Resume checkout/ })
+    .getByRole("button", { name: /Continue to payment|Resume checkout/ })
     .click();
   await payInCheckout(page, 1, width, theme);
   // Done puts them on the child's page, the parent's own screen, with the
@@ -951,7 +951,7 @@ async function adultJourney(
   await pay.getByRole("heading", { name: "Choose your plan" }).waitFor();
   const go = pay
     .locator('[data-method="card"]')
-    .getByRole("button", { name: /Continue to Stripe|Resume checkout/ });
+    .getByRole("button", { name: /Continue to payment|Resume checkout/ });
   await go.waitFor();
   await pay.getByText("$120", { exact: false }).first().waitFor();
   await measured(page, `${label} continue`);

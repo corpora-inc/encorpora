@@ -488,11 +488,11 @@ try {
           (await shiftSince(page)) < 0.01,
         );
         const toStripe = sheet(page).getByRole("button", {
-          name: /Continue to Stripe|Resume checkout/,
+          name: /Continue to payment|Resume checkout/,
         });
         if (phone)
           check(
-            `${at} Card's Continue to Stripe is on screen without scrolling`,
+            `${at} Card's Continue to payment is on screen without scrolling`,
             await onScreen(page, toStripe),
           );
         await shot(page, "card-tab-from-ask-card", width, theme);
@@ -863,11 +863,11 @@ try {
         // the card path to the Stripe handoff.
         if (theme === THEMES.at(-1) && width === WIDTHS.at(-1)) {
           await sheet(page)
-            .getByRole("button", { name: /Continue to Stripe|Resume checkout/ })
+            .getByRole("button", { name: /Continue to payment|Resume checkout/ })
             .click();
           await page.waitForURL(/\/__checkout\?id=/);
           check(
-            `${at} Continue to Stripe hands off to checkout`,
+            `${at} Continue to payment hands off to checkout`,
             (await page.title()) === "Test checkout",
           );
         }
@@ -1106,11 +1106,11 @@ try {
         );
         if (phone)
           check(
-            `${at} adult: Continue to Stripe on screen without scrolling`,
+            `${at} adult: Continue to payment on screen without scrolling`,
             await onScreen(
               page,
               sheet(page).getByRole("button", {
-                name: /Continue to Stripe|Resume checkout/,
+                name: /Continue to payment|Resume checkout/,
               }),
             ),
           );

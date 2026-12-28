@@ -173,6 +173,16 @@ export function WeekFactsOf({
 }) {
   if (!child.week.lastPracticed)
     return <Fact value="Not started" label="no practice yet" wide={steady} />;
+  // Nothing yet this week is one line, with the day it last was.
+  if (!practiceMinutes(child.week.minutes, child.week.problems))
+    return (
+      <span className={`${styles.fact} ${styles.factWide}`} data-week-quiet="">
+        <span className={styles.factLabel}>
+          No practice yet this week. Last practiced{" "}
+          {lastPracticed(child.week.lastPracticed, today)}.
+        </span>
+      </span>
+    );
   return (
     <>
       <WeekFact child={child} />
@@ -867,6 +877,18 @@ export function FamilyTodayScreen() {
                   </button>
                 )}
                 {addAnother}
+                {/* Ready to buy before the first problem: one way there. */}
+                {data.capabilities.manageBilling &&
+                  children[0] &&
+                  !children.some((child) => child.access.hasAccess) && (
+                    <PayLink
+                      learnerId={children[0].id}
+                      className={`${dash.notAsked} ${dash.more}`}
+                      onClick={() => selectLearner(children[0]!.id)}
+                    >
+                      See plans
+                    </PayLink>
+                  )}
               </div>
               {sharedLine}
               {live}
