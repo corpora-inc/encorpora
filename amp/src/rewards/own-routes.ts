@@ -18,10 +18,9 @@ import {
 import { GAME_FILES } from "./shelf.js";
 import {
   applyRewardSettings,
-  DEFAULT_REWARD_SETTINGS,
   REWARDS_START,
-  settingsInForce,
-  type RewardSettings,
+  settingsShown,
+  switchToStore,
   type RewardsStart,
   type StoredSettings,
 } from "./settings.js";
@@ -47,19 +46,13 @@ export function registerOwnRewardRoutes(
 ) {
   const { pool, repository, authenticate, rewards } = options;
   const startsOn = (options.rewardsStart ?? REWARDS_START).own;
-  const settingsOf = async (
-    db: Pick<PoolClient, "query">,
-    account: string,
-  ): Promise<RewardSettings> =>
-    settingsInForce(
-      (
-        await db.query<StoredSettings>(
-          "SELECT enabled,market_opens,market_days,practice_answers,dials FROM amp_reward_own_settings WHERE account_id=$1",
-          [account],
-        )
-      ).rows[0],
-      startsOn,
-    ) ?? { ...DEFAULT_REWARD_SETTINGS };
+  const stored = async (db: Pick<PoolClient, "query">, account: string) =>
+    (
+      await db.query<StoredSettings>(
+        "SELECT enabled,market_opens,market_days,practice_answers,dials FROM amp_reward_own_settings WHERE account_id=$1",
+        [account],
+      )
+    ).rows[0];
   /** The own learner rewards are open to, or a 404. */
   const open = (learnerId: string | null | undefined) => {
     if (!learnerId || !rewardsAvailableForOwn(rewards, learnerId))
@@ -90,17 +83,19 @@ export function registerOwnRewardRoutes(
     return {
       available: true,
       canEdit: true,
-      settings: await settingsOf(pool, account),
+      settings: settingsShown(await stored(pool, account), startsOn),
       dialDefaults: await dialDefaults(pool, learnerId, []),
       students: [],
     };
   });
-  /** One tap turns rewards on or off; the other controls change alone. */
+  /** One tap turns rewards on or off; the other controls change alone, and
+   * leave an unchosen switch unchosen. */
   app.post(OWN, { bodyLimit: 1024 }, async (request) => {
     const account = await authenticate(request);
     return change(account, async (client) => {
+      const row = await stored(client, account);
       const next = applyRewardSettings(
-        await settingsOf(client, account),
+        settingsShown(row, startsOn),
         request.body,
       );
       await client.query(
@@ -111,7 +106,7 @@ export function registerOwnRewardRoutes(
            dials=EXCLUDED.dials,updated_at=now()`,
         [
           account,
-          next.enabled,
+          switchToStore(row, request.body),
           next.marketOpens,
           next.marketDays,
           next.practiceAnswers,

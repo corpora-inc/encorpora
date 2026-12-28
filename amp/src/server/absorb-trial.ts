@@ -3,7 +3,6 @@ import { adultLearnerName, adultStartFromYear } from "../account/adult.js";
 import { refreshAdultAccess } from "../account/adult-access.js";
 import { ensureFamilyClass } from "../family/family-class.js";
 import { familyHasLearnerRoom } from "../learning/free-allowance.js";
-import { startOwnRewards } from "../rewards/own.js";
 import { isSchoolAccount } from "../schools/principal.js";
 import { lockLearningAccount } from "./account-access.js";
 import { allocateLabel } from "./learner-label.js";
@@ -165,7 +164,6 @@ async function moveAdultTrial(
     [trial.learner_id],
   );
   await refreshAdultAccess(client, ownerAccountId, trial.learner_id);
-  await startOwnRewards(client, ownerAccountId);
   await client.query(
     "UPDATE amp_trials SET adopted_at=now(),adopted_by=$2 WHERE id=$1",
     [trial.id, ownerAccountId],

@@ -46,6 +46,7 @@ import {
   learnerRewardSettings,
   marketGateOf,
   marketScheduleOpen,
+  REWARDS_BROUGHT_IN_KEY,
   REWARDS_LEFT_OFF_KEY,
   REWARDS_START,
   settingsInForce,
@@ -129,9 +130,12 @@ export const rewardsPossibleSql = (
       start.family
         ? `
     OR EXISTS(SELECT 1 FROM amp_people rp JOIN amp_enrollments re ON re.person_id=rp.id AND re.role='student'
-      JOIN amp_learners rl ON rl.id=rp.learner_id JOIN amp_families rf ON rf.account_id=rl.account_id AND rf.class_id=re.class_id
       LEFT JOIN amp_reward_class_settings rs ON rs.class_id=re.class_id
-      WHERE rp.learner_id=${learner} AND rs.class_id IS NULL)`
+      WHERE rp.learner_id=${learner} AND rs.enabled IS NULL AND (
+        EXISTS(SELECT 1 FROM amp_learners rl JOIN amp_families rf ON rf.account_id=rl.account_id
+          WHERE rl.id=rp.learner_id AND rf.class_id=re.class_id)
+        OR EXISTS(SELECT 1 FROM amp_scope_settings rb WHERE rb.scope_kind='class' AND rb.scope_id=re.class_id
+          AND rb."values"->'${REWARDS_BROUGHT_IN_KEY}' ? rp.id::text)))`
         : ""
     }${
       start.own
@@ -377,10 +381,12 @@ export class RewardStore {
     // practice profile) the account's own row, stored or not: one read. A
     // class is `family` only for a child the family's own account holds: one
     // from another family, in a tutor's class, has a parent with no switch
-    // here, so their class starts off as a school's does.
+    // here, so their class starts off as a school's does, unless its adult
+    // brought them in by name.
     const rows = (
       await this.db.query(
-        `SELECT false AS own,c.id::text AS id,c.org_id,o.path::text[] AS path,f.class_id IS NOT NULL AS family,
+        `SELECT false AS own,c.id::text AS id,c.org_id,o.path::text[] AS path,
+           (f.class_id IS NOT NULL OR COALESCE(ss."values"->$3::text ? p.id::text,false)) AS family,
            s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,
            COALESCE(ss."values"->$2::text ? p.id::text,false) AS left_off,NULL::jsonb AS games
          FROM amp_people p JOIN amp_enrollments e ON e.person_id=p.id
@@ -396,7 +402,7 @@ export class RewardStore {
            s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,false,s.games
          FROM amp_learners l LEFT JOIN amp_reward_own_settings s ON s.account_id=l.account_id
          WHERE l.id=$1 AND l.adult AND NOT l.simulation`,
-        [this.learnerId, REWARDS_LEFT_OFF_KEY],
+        [this.learnerId, REWARDS_LEFT_OFF_KEY, REWARDS_BROUGHT_IN_KEY],
       )
     ).rows as (StoredSettings &
       (

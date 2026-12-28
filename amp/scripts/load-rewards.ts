@@ -181,6 +181,8 @@ try {
   const familyOff = await families("Off");
   const familyHeavy = await families("Heavy");
   const familyOn = await families("On");
+  // No one chose: as a family starts (rewards/settings.ts).
+  const familyUnchosen = await families("Unchosen");
   const schoolOff = await students(offClasses);
   const schoolOn = await students([...offClasses.slice(1), onClass]);
   const turnOn = (classIds: string) =>
@@ -286,7 +288,7 @@ try {
   } finally {
     bulk.release(true);
   }
-  for (const learner of [...familyOn, ...schoolOn])
+  for (const learner of [...familyOn, ...familyUnchosen, ...schoolOn])
     await db.query(
       `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
        VALUES($1,$2,3600,'correct','load:seed','time-bank-v1',repeat('0',64))`,
@@ -383,6 +385,7 @@ try {
     ["family, rewards off", familyOff],
     ["six classes, rewards off", schoolOff],
     ["six classes, on in one", schoolOn],
+    ["family, never chosen", familyUnchosen],
     ["family on", familyOn],
     [`family on, ${HEAVY_ROWS} ledger rows`, familyHeavy],
   ];

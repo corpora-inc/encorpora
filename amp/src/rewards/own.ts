@@ -26,31 +26,6 @@ export async function ownLearnerOf(
   return rows[0]?.id ?? null;
 }
 
-/** An account that signed up here: its sign-in's id follows. */
-const SIGN_UP = "amp|";
-
-/** An account made at a game's ask, whose sign-up said right answers earn
- * play (docs/public-arcade.md), starts with rewards on. Once an account, for
- * the first place it makes: its own practice here, called as the own learner
- * is made, or its family (family/family-class.ts), which has one start of its
- * own. An account with a family has had its start, and its owner may have
- * turned it off since; one with a row here has had it too, or has chosen. It
- * is stored as a choice: the owner changes it in Settings as anyone does. */
-export async function startOwnRewards(
-  db: Database,
-  accountId: string,
-): Promise<void> {
-  if (!accountId.startsWith(SIGN_UP)) return;
-  await db.query(
-    `INSERT INTO amp_reward_own_settings(account_id,enabled)
-     SELECT $1,true FROM amp_parent_followups
-     WHERE user_id=$2 AND entry_label='pitch-arcade'
-       AND NOT EXISTS(SELECT 1 FROM amp_families WHERE account_id=$1)
-     ON CONFLICT(account_id) DO NOTHING`,
-    [accountId, accountId.slice(SIGN_UP.length)],
-  );
-}
-
 /** What the row keeps about each game: on or off, and since when. */
 export type OwnGames = Record<string, { on: boolean; since: string }>;
 

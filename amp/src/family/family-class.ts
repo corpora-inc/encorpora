@@ -291,20 +291,6 @@ async function createFamily(
      ON CONFLICT(scope_kind,scope_id) DO UPDATE SET "values"=amp_scope_settings."values"||excluded."values",updated_at=now()`,
     [created.id, JSON.stringify({ deviceMode: "personal" })],
   );
-  // An account made at a game's ask, whose sign-up said right answers earn
-  // play (docs/public-arcade.md), starts with rewards on. The parent changes
-  // or turns them off in the class's settings, as anyone does. The start is
-  // once an account: one whose own practice had it, or whose owner has chosen
-  // about their own rewards, has none here (rewards/own.ts).
-  await client.query(
-    `INSERT INTO amp_reward_class_settings(class_id,enabled)
-     SELECT $1,true FROM amp_parent_followups
-     WHERE $2::text LIKE 'amp|%' AND user_id=substring($2::text from 5)
-       AND entry_label='pitch-arcade'
-       AND NOT EXISTS(SELECT 1 FROM amp_reward_own_settings WHERE account_id=$2::text AND enabled IS NOT NULL)
-     ON CONFLICT(class_id) DO NOTHING`,
-    [created.id, accountId],
-  );
   await client.query(
     "INSERT INTO amp_families(account_id,org_id,class_id,converted_at) VALUES($1,$2,$3,$4)",
     [accountId, orgId, created.id, converting ? new Date() : null],

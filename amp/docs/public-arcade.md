@@ -24,7 +24,7 @@ A signed-out visitor plays the file a child's arcade plays (`/api/arcade/<id>/<h
 
 1. **Play, signed out.** 10 minutes a day, then play stops until tomorrow.
 2. **An account.** The asks below lead to it, and to the other ways to have AMP.
-3. **Right answers earn play.** The first place the account makes, its family or its own practice, starts with rewards on, because its sign-up said so (`family/family-class.ts` and `rewards/own.ts`, for a sign-up whose entry is `pitch-arcade`; [once an account](rewards.md#whose-controls-and-where-rewards-start)). From there it is [the time bank](rewards.md). They change it or turn it off in Settings.
+3. **Right answers earn play.** The account's family and its own practice start with rewards on, as every account's do ([where rewards start](rewards.md#whose-controls-and-where-rewards-start)); nothing is stored for coming from here. From there it is [the time bank](rewards.md). They change it or turn it off in Settings.
 4. **Free practice runs out**: the paths to buy or to join the study, as for any account.
 
 What asks, and when, by seconds of play in the day, is one table: `src/public-arcade/schedule.ts`. `SCHEDULE` is the row in use; changing it is the whole change.
@@ -98,7 +98,7 @@ Then play one game in a browser past its first minute.
 
 Any other cookie, or a longer one, is wrong. The notice must name exactly what is there.
 
-**Earned play** needs rewards offered to every family: `AMP_REWARDS=all` on the API ([rewards](rewards.md)). Until then `earns` is false, the asks promise no earned play, and an account made from one is a plain free start, counted with the pitch's.
+**Earned play** needs rewards offered to every family (`AMP_REWARDS=all` on the API) and both starts on (`REWARDS_START`, [rewards](rewards.md)). Without either, `earns` is false, the asks promise no earned play, and an account made from one is a plain free start, counted with the pitch's.
 
 **The notice** at [corpora.inc/legal/privacy](https://corpora.inc/legal/privacy/) covers these pages, under "Free games without an account" ([above](#what-the-law-requires)). It says what is counted, what the pages load and which cookie comes with them: change it when any of these changes, and before the switch goes on.
 
