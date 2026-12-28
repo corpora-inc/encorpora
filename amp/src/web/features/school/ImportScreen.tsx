@@ -41,6 +41,7 @@ import {
 import type { OneRosterFiles } from "../../../schools/sources/oneroster";
 import type { RosterSheet } from "../../../schools/sources/excel";
 import { AppError } from "../../lib/AppError";
+import { PrintSchoolCards } from "./cards/SchoolCards";
 import { useLoggedError } from "../../feedback";
 import { Badge, type BadgeTone } from "../../ui/Badge";
 import { Button, buttonClass } from "../../ui/Button";
@@ -963,14 +964,16 @@ function ReviewStep({
     show === "all"
       ? rows
       : rows.filter((row) => bucketOf(planFor(row)) === show);
+  // Filters only where the rows differ: all new needs no filter.
+  const filters = counts.changed + counts.unchanged + counts.attention > 0;
   const headline = classScope
     ? counts.new
       ? plural(counts.new, "new student")
       : "No new students"
     : [
         plural(students.length, "student"),
-        plural(classes.size, "class", "classes"),
-        plural(teachers.length, "teacher"),
+        ...(classes.size ? [plural(classes.size, "class", "classes")] : []),
+        ...(teachers.length ? [plural(teachers.length, "teacher")] : []),
       ].join(", ");
   const summary = (
     classScope
@@ -983,14 +986,18 @@ function ReviewStep({
             : []),
           // The rows to look at are counted once, in their own heading.
         ]
-      : [
-          `${counts.new.toLocaleString("en-US")} new`,
-          ...(counts.changed
-            ? [`${counts.changed.toLocaleString("en-US")} updated`]
-            : []),
-          `${counts.unchanged.toLocaleString("en-US")} unchanged`,
-          `${attention.toLocaleString("en-US")} ${attention === 1 ? "needs" : "need"} attention`,
-        ]
+      : !filters
+        ? // All of it is new: the headline has said so.
+          []
+        : [
+            `${counts.new.toLocaleString("en-US")} new`,
+            ...(counts.changed
+              ? [`${counts.changed.toLocaleString("en-US")} updated`]
+              : []),
+            ...(counts.unchanged
+              ? [`${counts.unchanged.toLocaleString("en-US")} unchanged`]
+              : []),
+          ]
   ).join(", ");
   const alreadyHere = held.filter((row) => {
     const plan = planFor(row);
@@ -1001,16 +1008,12 @@ function ReviewStep({
       )
     );
   });
-  // Filters only where the rows differ: all new needs no filter.
-  const filters = counts.changed + counts.unchanged + counts.attention > 0;
   return (
     <div className={styles.review}>
       <header className={styles.diff}>
-        <h1 className={styles.diffHeadline}>
-          {classScope ? headline : `${headline}.`}
-        </h1>
+        <h1 className={styles.diffHeadline}>{headline}</h1>
         {summary && <p className={styles.diffSummary}>{summary}.</p>}
-        {(!classScope || filters) && (
+        {filters && (
           <div
             className={styles.diffBar}
             role="img"
@@ -1356,8 +1359,8 @@ function DoneStep({
   ).length;
   const addedStaff = count("created") - addedStudents;
   const headline = addedStudents
-    ? `${plural(addedStudents, "student")} added${addedStaff ? `, ${plural(addedStaff, "teacher")} invited` : ""}.`
-    : `${plural(count("updated"), "change")} saved.`;
+    ? `${plural(addedStudents, "student")} added${addedStaff ? `, ${plural(addedStaff, "teacher")} invited` : ""}`
+    : `${plural(count("updated"), "change")} saved`;
   const waiting = applied.filter((row) => row.seated === false).length;
   const failed = applied.filter((row) => row.status === "failed");
   // A school with no license starts on its classes' free days: one press for
@@ -1378,8 +1381,13 @@ function DoneStep({
   return (
     <div className={styles.done}>
       <h1 className={styles.diffHeadline}>{headline}</h1>
-      {practice.kind === "start" && (
-        <p className={styles.doneNote}>{practiceWords(practice)}</p>
+      {(practice.kind === "start" ||
+        practice.kind === "active" ||
+        practice.kind === "ending") && (
+        <p className={styles.doneNote}>
+          {practice.kind === "active" && "Practice is on. "}
+          {practiceWords(practice)}
+        </p>
       )}
       {waiting > 0 && !draft.classId && !free && (
         <p className={styles.doneNote}>
@@ -1401,6 +1409,17 @@ function DoneStep({
           only those.
         </p>
       )}
+      {/* Practice is on: what gets everyone in is their card. */}
+      {!draft.classId &&
+        (practice.kind === "active" ||
+          practice.kind === "ending" ||
+          !!license?.license ||
+          !!license?.pilot) && (
+          <PrintSchoolCards
+            orgId={orgId}
+            classIds={classes.map((klass) => klass.id)}
+          />
+        )}
       <div className={styles.doneActions}>
         {practice.kind === "start" && (
           <StartSchoolPractice classIds={practice.classIds} />
@@ -1408,9 +1427,9 @@ function DoneStep({
         <StudentsLink
           orgId={orgId}
           classId={draft.classId}
-          primary={practice.kind !== "start"}
+          primary={!!draft.classId}
         />
-        {firstClass && (
+        {draft.classId && firstClass && (
           <Link
             to="/$"
             params={{ _splat: classPath(orgId, firstClass.id) }}

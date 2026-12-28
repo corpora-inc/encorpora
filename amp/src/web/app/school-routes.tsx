@@ -70,6 +70,13 @@ export function schoolRoutes(root: AnyRoute) {
         ? api().then((m) => preload(m.licenseOptions(session, orgId)))
         : undefined,
     );
+  // Who is only invited to a class shows in its row from the first paint.
+  const staffAhead = (session: AuthSession, orgId: string) =>
+    preload(orgOptions(session, orgId)).then((org) =>
+      (org as { can?: string[] } | undefined)?.can?.includes("staff.read")
+        ? api().then((m) => preload(m.staffOptions(session, orgId)))
+        : undefined,
+    );
   const orgPlace = createRoute({
     getParentRoute: () => root,
     path: "/school/$org",
@@ -256,6 +263,7 @@ export function schoolRoutes(root: AnyRoute) {
     orgScreen("/activity", screens.activity),
     orgScreen("/classes", screens.classes, (session, orgId) => [
       orgApi().then((m) => preload(m.yearsOptions(session, orgId))),
+      staffAhead(session, orgId),
     ]),
     orgScreen(
       "/students",

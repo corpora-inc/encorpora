@@ -10,7 +10,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useSheet } from "../../nav/sheet";
 import { useScreenView } from "./view-store";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { divisionLabels, formatDay } from "../../../schools/calendar";
 import type {
   ClassResource,
@@ -34,6 +34,7 @@ import {
   refreshSchool,
   school,
   schoolGradingOptions,
+  staffOptions,
 } from "./api";
 import { SettingMeta } from "./classroom/SettingMeta";
 import { FirstClasses } from "./FirstClasses";
@@ -48,7 +49,8 @@ import { SmallClassGrades } from "./classes/SmallClassGrades";
 import { AccessLine, AccessSheets } from "./pilots/ClassAccess";
 import { SMALL_CLASS } from "../navigation/shell-frame";
 import styles from "./School.module.css";
-import { COURSE_OPTIONS, courseLabel } from "./courses";
+import { COURSE_OPTIONS, courseFromName, courseLabel } from "./courses";
+import { useInvitedTeachers, type InvitedTeachers } from "./invited-teachers";
 import { Form } from "../../ui/Form";
 
 const GRADING: GradingKind[] = ["year", "semester", "trimester", "quarter"];
@@ -59,28 +61,51 @@ const gradingLabel = (kind: GradingKind) =>
       ? "Custom"
       : divisionLabels[kind].plural;
 
-/** "Add class", from a screen that can offer it. */
+/** Who teaches a new class: nobody yet, someone new by email, or the person
+ * with this id. */
+const LATER = "";
+const SOMEONE_NEW = "new";
+
+/** "Add class", from a screen that can offer it: its name, who teaches it and
+ * its course. It starts on the school's grading periods, and its Settings
+ * change them. */
 function AddClassSheet({
   orgId,
   open,
+  assigns,
   onOpenChange,
 }: {
   orgId: string;
   open: boolean;
+  /** This person gives classes to teachers. */
+  assigns: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const session = currentSession();
   const navigate = useNavigate();
   const [name, setName] = useState("");
-  const [course, setCourse] = useState("");
-  const [grading, setGrading] = useState<GradingKind>("semester");
-  // A new class starts on the school's periods, until someone picks others.
+  // The course its name says, until someone picks one.
+  const [picked, setPicked] = useState<string | null>(null);
+  const course = picked ?? courseFromName(name) ?? "";
   const schoolGrading = useQuery(schoolGradingOptions(session, orgId)).data;
-  const [pickedGrading, setPickedGrading] = useState(false);
-  useEffect(() => {
-    if (schoolGrading && !pickedGrading && schoolGrading.kind !== "custom")
-      setGrading(schoolGrading.kind);
-  }, [schoolGrading, pickedGrading]);
+  const staff = useQuery({
+    ...staffOptions(session, orgId),
+    enabled: assigns && open,
+  }).data;
+  const teachers = (staff ?? [])
+    .filter((person) =>
+      person.roles.some((role) => role === "teacher" || role === "admin"),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.self) - Number(a.self) || a.name.localeCompare(b.name, "en"),
+    );
+  const [teacher, setTeacher] = useState(LATER);
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+  // Made already, when giving it its teacher failed: a second try goes on
+  // from there and never makes the class twice.
+  const made = useRef<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [nameError, setNameError] = useState("");
   const [error, setError] = useState("");
@@ -90,24 +115,51 @@ function AddClassSheet({
       setNameError("Enter a name for the class.");
       return;
     }
+    const address = email.trim();
+    if (
+      teacher === SOMEONE_NEW &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)
+    ) {
+      setEmailError("Enter their full email address.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      const created = await school.addClass(session, orgId, {
-        name: name.trim(),
-        gradingKind: grading,
-        ...(course ? { courseBands: [course] } : {}),
-      });
+      made.current ??= (
+        await school.addClass(session, orgId, {
+          name: name.trim(),
+          gradingKind:
+            schoolGrading && schoolGrading.kind !== "custom"
+              ? schoolGrading.kind
+              : "semester",
+          ...(course ? { courseBands: [course] } : {}),
+        })
+      ).id;
+      const person = teachers.find(({ id }) => id === teacher);
+      if (teacher === SOMEONE_NEW)
+        await school.invite(session, orgId, {
+          email: address,
+          role: "teacher",
+          classIds: [made.current],
+        });
+      else if (person)
+        await school.setStaffClasses(session, orgId, person.id, [
+          ...person.classIds,
+          made.current,
+        ]);
       await refreshSchool(session);
       await navigate({
         to: "/$",
-        params: { _splat: classPath(orgId, created.id) },
+        params: { _splat: classPath(orgId, made.current) },
       });
     } catch (failure) {
       setError(
         reportError(failure, {
           doing: "save that class",
-          fallback: "That class didn’t save. Try again.",
+          fallback: made.current
+            ? "The class is saved, its teacher isn’t. Try again."
+            : "That class didn’t save. Try again.",
         }),
       );
     } finally {
@@ -134,31 +186,52 @@ function AddClassSheet({
             setNameError("");
           }}
         />
+        {assigns && (
+          <div className={styles.field}>
+            <span className={styles.fieldLabel}>Teacher</span>
+            <Select
+              aria-label="Teacher"
+              value={teacher}
+              onValueChange={setTeacher}
+            >
+              <option value={LATER}>Choose later</option>
+              {teachers.map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.self
+                    ? "You"
+                    : person.status === "invited"
+                      ? `${person.email ?? person.name}, invited`
+                      : person.name}
+                </option>
+              ))}
+              <option value={SOMEONE_NEW}>Invite someone</option>
+            </Select>
+          </div>
+        )}
+        {assigns && teacher === SOMEONE_NEW && (
+          <TextField
+            label="Their email"
+            type="email"
+            inputMode="email"
+            autoComplete="off"
+            placeholder="teacher@school.example"
+            value={email}
+            error={emailError}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setEmailError("");
+            }}
+          />
+        )}
         <div className={styles.field}>
           <span className={styles.fieldLabel}>Course</span>
-          <Select aria-label="Course" value={course} onValueChange={setCourse}>
+          <Select aria-label="Course" value={course} onValueChange={setPicked}>
             {COURSE_OPTIONS.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
           </Select>
-        </div>
-        <div className={styles.field}>
-          <span className={styles.fieldLabel}>Grading periods</span>
-          <Segmented
-            label="Grading periods"
-            compact
-            value={grading}
-            onChange={(next) => {
-              setPickedGrading(true);
-              setGrading(next);
-            }}
-            options={GRADING.map((value) => ({
-              value,
-              label: gradingLabel(value),
-            }))}
-          />
         </div>
         <FormNote error={error} />
         <Button
@@ -179,10 +252,13 @@ const classColumns = (
   orgId: string,
   earlier: boolean,
   self: string | null | undefined,
+  invited: InvitedTeachers,
+  /** Some class grades by other periods than the rest: worth a column. */
+  mixed: boolean,
 ): DataGridColumn<ClassResource>[] => [
   // The same Class and Teacher columns as the Overview's table.
   classColumn<ClassResource>((row) => classHome(orgId, row.id, earlier)),
-  teacherColumn<ClassResource>(self),
+  teacherColumn<ClassResource>(self, invited),
   {
     id: "students",
     header: "Students",
@@ -198,12 +274,16 @@ const classColumns = (
     width: 160,
     cell: (row) => courseLabel(row.courseBands),
   },
-  {
-    id: "grading",
-    header: "Grading periods",
-    width: 130,
-    cell: (row) => gradingLabel(row.gradingKind),
-  },
+  ...(mixed
+    ? [
+        {
+          id: "grading",
+          header: "Grading periods",
+          width: 130,
+          cell: (row: ClassResource) => gradingLabel(row.gradingKind),
+        },
+      ]
+    : []),
 ];
 
 /** On a phone: who's in it and what it teaches; its periods are in its
@@ -258,6 +338,7 @@ export function ClassesScreen() {
   );
   const earlier = !!year && !!inUse && year.endsOn < inUse.startsOn;
   const canAdd = org?.can?.includes("classes.create") && !year;
+  const invited = useInvitedTeachers(orgId, org?.can);
   const { open: adding, onOpenChange: setAdding } = useSheet("add");
   return (
     <OrgFrame orgId={orgId} nav="classes" title="Classes">
@@ -316,11 +397,21 @@ export function ClassesScreen() {
       ) : rows.length ? (
         <ClassList
           label="Classes"
-          columns={classColumns(orgId, earlier, org?.personName)}
+          columns={classColumns(
+            orgId,
+            earlier,
+            org?.personName,
+            invited,
+            new Set(rows.map((row) => row.gradingKind)).size > 1,
+          )}
           rows={rows}
           href={(row) => classHome(orgId, row.id, earlier)}
           detail={(row) => (
-            <TeacherNames teachers={row.teachers} self={org?.personName} />
+            <TeacherNames
+              teachers={row.teachers}
+              self={org?.personName}
+              invited={invited.get(row.id)}
+            />
           )}
           figures={classFigures}
           action={
@@ -347,7 +438,12 @@ export function ClassesScreen() {
         </EmptyState>
       )}
       {canAdd && (
-        <AddClassSheet orgId={orgId} open={adding} onOpenChange={setAdding} />
+        <AddClassSheet
+          orgId={orgId}
+          open={adding}
+          assigns={org?.can?.includes("staff.manage") === true}
+          onOpenChange={setAdding}
+        />
       )}
     </OrgFrame>
   );

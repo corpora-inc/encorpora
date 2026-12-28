@@ -48,6 +48,33 @@
 .toolbar {
   margin-bottom: var(--space-4);
 }
+.toolbar:has(.toolbarCount) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.toolbar[hidden] {
+  display: none;
+}
+.toolbar:has(.toolbarCount) > :first-child {
+  flex: 0 1 320px;
+}
+.toolbarCount {
+  color: var(--color-muted-text);
+  font-variant-numeric: var(--numeric);
+}
+.toolbarAction {
+  margin-inline-start: auto;
+}
+@media (max-width: 639px) {
+  .toolbar:has(.toolbarCount) > :first-child {
+    flex-basis: 100%;
+  }
+}
+.belowTools {
+  margin-bottom: var(--space-4);
+}
 .note {
   min-height: 1.45em;
   font-size: var(--text-table);

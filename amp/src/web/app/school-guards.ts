@@ -246,6 +246,12 @@ export const orgIndexData = async ({
             .map((row) => preload(pilotOptions(session, row.id))),
         );
     }),
+    // Who is only invited to a class shows in its row from the first paint.
+    preload(orgOptions(session, orgId)).then((org) =>
+      (org as { can?: string[] } | undefined)?.can?.includes("staff.read")
+        ? api().then((m) => preload(m.staffOptions(session, orgId)))
+        : undefined,
+    ),
     // The classes to look at come from the term's weeks: with the page, so
     // the list never arrives late and pushes the classes down.
     orgApi().then((m) => preload(m.practiceOptions(session, orgId))),

@@ -539,7 +539,9 @@ export function attentionFor({
     items.push({
       id: "never-signed-in",
       title: `${plural(neverSignedIn, "student hasn’t", "students haven’t")} signed in yet`,
-      detail: "Sign-in cards print from each class roster.",
+      detail: district
+        ? "Each school prints its own sign-in cards."
+        : "See who, and print their sign-in cards.",
       action: {
         label: "See who",
         org: org.id,

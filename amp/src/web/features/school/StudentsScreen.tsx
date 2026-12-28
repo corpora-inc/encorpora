@@ -38,6 +38,7 @@ import {
   studentsKey,
   type StudentStatus,
 } from "./api";
+import { PrintSchoolCards } from "./cards/SchoolCards";
 import { TransferSheet, useCanMove } from "./org/TransferSheet";
 import { displayName } from "./ClassesScreen";
 import { OrgFrame } from "./OrgFrame";
@@ -509,20 +510,7 @@ export function StudentsScreen() {
   const echoed = needle.length > 24 ? `${needle.slice(0, 24)}…` : needle;
   return (
     <OrgFrame orgId={orgId} nav="students" title="Students">
-      <PageHead
-        title="Students"
-        detail={
-          query.isPending
-            ? " "
-            : bare
-              ? undefined
-              : status
-                ? `${total.toLocaleString("en-US")} ${total === 1 ? "student" : "students"} ${statusWords[status]}`
-                : needle
-                  ? `${total} ${total === 1 ? "match" : "matches"}`
-                  : `${total} ${total === 1 ? "student" : "students"}${waiting ? `, ${waiting.toLocaleString("en-US")} without a seat` : ""}`
-        }
-      />
+      <PageHead title="Students" />
       <div className={styles.toolbar} ref={opener} hidden={bare}>
         <SearchField
           label="Search students"
@@ -530,16 +518,43 @@ export function StudentsScreen() {
           value={typed}
           onChange={(value) => setSearch({ q: value || undefined })}
         />
+        {/* Who the list holds, on the search's own line. */}
+        <p className={styles.toolbarCount} role="status">
+          {query.isPending
+            ? " "
+            : status
+              ? `${total.toLocaleString("en-US")} ${total === 1 ? "student" : "students"} ${statusWords[status]}`
+              : needle
+                ? `${total.toLocaleString("en-US")} ${total === 1 ? "match" : "matches"}`
+                : `${total.toLocaleString("en-US")} ${total === 1 ? "student" : "students"}${waiting ? `, ${waiting.toLocaleString("en-US")} without a seat` : ""}`}
+        </p>
         {status && (
           <Button
             variant="quiet"
-            align="start"
             onClick={() => setSearch({ status: undefined })}
           >
             Show everyone
           </Button>
         )}
+        {(canAdd || familyAdd) && !status && (
+          <span className={styles.toolbarAction}>
+            <Button variant="primary" onClick={() => sheets.show("add")}>
+              {familyAdd ? familyAddLabel(familyAdd) : "Add student"}
+            </Button>
+          </span>
+        )}
       </div>
+      {status === "never-signed-in" && rows.length > 0 && !hasNextPage && (
+        <div className={styles.belowTools}>
+          <PrintSchoolCards
+            orgId={orgId}
+            classIds={classes
+              .map((klass) => klass.id)
+              .filter((id) => rows.some((row) => row.classIds.includes(id)))}
+            only={new Set(rows.map((row) => row.id))}
+          />
+        </div>
+      )}
       {query.isError && !rows.length ? (
         <EmptyState
           title="The roster didn’t load"
@@ -559,13 +574,6 @@ export function StudentsScreen() {
           rowKey={(row) => row.id}
           defaultSort={{ column: "name", direction: "ascending" }}
           onRowActivate={(row) => sheets.show(`student:${row.id}`)}
-          action={
-            canAdd || familyAdd ? (
-              <Button variant="primary" onClick={() => sheets.show("add")}>
-                {familyAdd ? familyAddLabel(familyAdd) : "Add student"}
-              </Button>
-            ) : undefined
-          }
           cardLayout="row"
           cardEstimate={72}
           card={(row) => (

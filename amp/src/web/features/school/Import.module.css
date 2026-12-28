@@ -186,9 +186,6 @@
   gap: var(--space-3);
 }
 h1.diffHeadline {
-  font-size: clamp(30px, 4.8vw, 48px);
-  letter-spacing: -0.022em;
-  line-height: 1.06;
   font-variant-numeric: var(--numeric);
 }
 .diffSummary {

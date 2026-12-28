@@ -36,6 +36,8 @@ import { classPath, orgPath } from "../paths";
 import { TrendChart } from "./charts";
 import { intervalWords } from "../standing/format";
 import { compareClassNames } from "../sort";
+import { useInvitedTeachers, type InvitedTeachers } from "../invited-teachers";
+import { PrintSchoolCards } from "../cards/SchoolCards";
 import { FirstClasses } from "../FirstClasses";
 import {
   practiceWords,
@@ -201,19 +203,21 @@ function ClassTable({
   orgId,
   rows,
   self,
+  invited,
 }: {
   orgId: string;
   rows: ClassUsage[];
   self: string | null;
+  invited: InvitedTeachers;
 }) {
   const columns = useMemo<DataGridColumn<ClassUsage>[]>(
     () => [
       // The same Class and Teacher columns as the Classes tab's list.
       classColumn<ClassUsage>((row) => classPath(orgId, row.id)),
-      teacherColumn<ClassUsage>(self),
+      teacherColumn<ClassUsage>(self, invited),
       ...usageColumns<ClassUsage>(),
     ],
-    [orgId, self],
+    [orgId, self, invited],
   );
   return (
     <ClassList
@@ -221,7 +225,13 @@ function ClassTable({
       columns={columns}
       rows={rows}
       href={(row) => classPath(orgId, row.id)}
-      detail={(row) => <TeacherNames teachers={row.teachers} self={self} />}
+      detail={(row) => (
+        <TeacherNames
+          teachers={row.teachers}
+          self={self}
+          invited={invited.get(row.id)}
+        />
+      )}
       figures={usageFigures<ClassUsage>()}
     />
   );
@@ -401,6 +411,7 @@ export function OverviewScreen() {
   const overview = useQuery(overviewOptions(session, orgId));
   const practice = useQuery(practiceOptions(session, orgId)).data;
   const org = useQuery(orgOptions(session, orgId)).data;
+  const invited = useInvitedTeachers(orgId, org?.can);
   const canImport = org?.can?.includes("roster.import") === true;
   const view = overview.data;
   const district = view ? view.org.kind !== "school" : false;
@@ -433,9 +444,19 @@ export function OverviewScreen() {
     practiceDays.kind === "ending"
       ? practiceDays
       : null;
+  // Nobody has practiced yet: the screen says what comes next, and leaves
+  // out who hasn't signed in, since that is everyone.
+  const unbegun =
+    !!view &&
+    view.week.students > 0 &&
+    view.trend.every((week) => week.minutes === 0) &&
+    !view.week.active;
   const attention = (view?.attention ?? []).filter(
-    (item) => !free || (item.id !== "no-license" && item.id !== "seats"),
+    (item) =>
+      (!free || (item.id !== "no-license" && item.id !== "seats")) &&
+      (!unbegun || district || item.id !== "never-signed-in"),
   );
+  const canPractice = !!free || (!!view && !unlicensed(view));
   const teachersOf = (row: Quiet) =>
     (view?.classes?.find((item) => item.id === row.id)?.teachers ?? [])
       .filter((name) => name !== view?.personName)
@@ -484,7 +505,9 @@ export function OverviewScreen() {
                   <h1 className={styles.ledeFigures}>
                     {free?.kind === "start" && !view.week.active
                       ? `${number(view.week.students)} ${view.week.students === 1 ? "student is" : "students are"} ready to start`
-                      : `${number(view.week.active)} of ${number(view.week.students)} ${view.week.students === 1 ? "student has" : "students have"} practiced this week`}
+                      : unbegun && canPractice && !district
+                        ? `Practice is on for ${number(view.week.students)} ${view.week.students === 1 ? "student" : "students"}`
+                        : `${number(view.week.active)} of ${number(view.week.students)} ${view.week.students === 1 ? "student has" : "students have"} practiced this week`}
                   </h1>
                   <p className={styles.ledeDay}>
                     {fullDay(view.today)}
@@ -497,6 +520,22 @@ export function OverviewScreen() {
                     org?.can?.includes("pilot.manage") && (
                       <div className={styles.ledeAction}>
                         <StartSchoolPractice classIds={free.classIds} />
+                      </div>
+                    )}
+                  {/* Practice is on and nobody has begun: their cards are
+                      what gets them in. */}
+                  {unbegun &&
+                    !district &&
+                    canPractice &&
+                    free?.kind !== "start" &&
+                    org?.can?.includes("signin.manage") && (
+                      <div className={styles.ledeAction}>
+                        <PrintSchoolCards
+                          orgId={orgId}
+                          classIds={(view.classes ?? [])
+                            .filter((row) => row.students > 0)
+                            .map((row) => row.id)}
+                        />
                       </div>
                     )}
                   {(view.week.lastActive > 0 || grown !== null) && (
@@ -575,6 +614,7 @@ export function OverviewScreen() {
                     orgId={orgId}
                     rows={view.classes}
                     self={view.personName}
+                    invited={invited}
                   />
                 ) : (
                   <p className={styles.quiet}>
