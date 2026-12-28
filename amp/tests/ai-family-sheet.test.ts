@@ -11,6 +11,7 @@ import { practiceCatalog } from "../src/family/dashboard.js";
 /* A family's records as the model sees them (docs/ai-help.md). Made up. */
 const activity = (problems: number, independent: number) => ({
   problems,
+  correct: independent + (problems ? 3 : 0),
   independent,
   activeMinutes: problems,
   daysActive: problems ? 2 : 0,
@@ -69,6 +70,15 @@ test("the sheet names no child, and every figure is AMP's", () => {
     fact("Student 1", "right without help this week")!.value,
     "21 of 30",
   );
+  // With help too: what Today counts as right.
+  assert.equal(
+    fact("Student 1", "right with help this week")!.value,
+    "3 of 30",
+  );
+  assert.equal(
+    fact("Student 1", "right in all, with help or without, this week")!.value,
+    "24 of 30",
+  );
   assert.equal(
     fact("Student 1", "level change in 28 days")!.value,
     "up 0.3 of a grade",
@@ -82,13 +92,16 @@ test("the sheet names no child, and every figure is AMP's", () => {
   assert.equal(new Set(sheet.facts.map((f) => f.id)).size, sheet.facts.length);
 });
 
-test("no grade is named where the parent hides grades", () => {
+test("a parent asking reads the level, whatever the child's own screens show", () => {
   const { sheet } = familySheet(
     "2026-12-15",
     [child("Ava", { gradeShown: false })],
     none,
   );
-  assert.ok(!sheet.facts.some((f) => /level/i.test(f.what)));
+  assert.equal(
+    sheet.facts.find((f) => f.what === "likely level")?.value,
+    "Grade 4",
+  );
 });
 
 test("an id means the same thing when the records have moved on", () => {
@@ -153,7 +166,7 @@ test("a question brings in the skills it names, by code or by words", () => {
 test("without an AI answer, the week in AMP's words", () => {
   assert.equal(
     weekInWords([child("Ava"), child("Will", { week: activity(0, 0) })]),
-    "Ava: 30 problems on 2 days this week, 30 minutes in all. 21 of 30 right without help.\nWill: no practice yet this week.",
+    "Ava: 30 problems on 2 days this week, 30 minutes in all. 24 of 30 right, 21 without help.\nWill: no practice yet this week.",
   );
 });
 
@@ -264,10 +277,14 @@ test("a family's facts keep their ids", () => {
       "f10001 time this week",
       "f10002 problems this week",
       "f10003 right without help this week",
+      "f10004 right with help this week",
+      "f10005 right in all, with help or without, this week",
       "f10010 days practiced in the last 28 days",
       "f10011 time in the last 28 days",
       "f10012 problems in the last 28 days",
       "f10013 right without help in the last 28 days",
+      "f10014 right with help in the last 28 days",
+      "f10015 right in all, with help or without, in the last 28 days",
       "f10020 practice on Monday",
       "f10030 likely level",
       "f10031 level could be anywhere in",

@@ -1,4 +1,4 @@
-export const INSIGHTS_PROMPT_VERSION = "insights-4";
+export const INSIGHTS_PROMPT_VERSION = "insights-5";
 
 /** A class's. */
 const words = `Words
@@ -30,7 +30,8 @@ The "records" field
 - Give a number once. If one value has the count of problems in it, do not give that count again. Short sentences, one skill in each, with full stops: no dashes, no "respectively".
 - Asked what to do, what to practice or what to work on, the first sentence is the thing to do: one skill for each child, never two.
 - An answer about more than one child has a paragraph for each, one or two sentences long, with an empty line between, all said the same way. Do not say who did better.
-- "Right without help" leaves out answers that were right with help, or with a grown-up beside the child. So a low count is not wrong answers: never write that a child got only that many right. If it is none, write that the child has not done it without help yet, and give no count.
+- How a child did is "right in all": give that count, as "got {f7} right". Then, if it matters to the question, how many were right without help. "Right without help" leaves out answers that were right with help, or with a grown-up beside the child, so a low count is not wrong answers: never write that a child got only that many right. If it is none, write that the right answers were with help, and give no count for it.
+- A likely level is for the parent who asks about level, grade or where a child is. Otherwise leave it out.
 - If a child has no practice this week, say that plainly, and answer from the last 28 days. A question about this week with some practice in it is answered from this week.
 - A fact noted "few answers" rests on little practice. Say it is early to tell, and conclude nothing from it.
 

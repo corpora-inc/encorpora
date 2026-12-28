@@ -35,8 +35,13 @@ import {
   type SheetRows,
 } from "./records";
 
-/** A family's records as one sheet. */
-export type ChildRecords = PersonRecords;
+/** A family's records as one sheet. A child's right answers are counted in
+ * all, as Today counts them, and without help. */
+type Right = { correct: number };
+export type ChildRecords = PersonRecords & {
+  week: PersonRecords["week"] & Right;
+  month: PersonRecords["month"] & Right;
+};
 
 /** At most this many children with all their records on one sheet, and this
  * many skills from the conversation: what a question can cost is bounded
@@ -125,17 +130,31 @@ function childRows(
     [0, "this week", records.week],
     [10, "in the last 28 days", records.month],
   ] as const) {
-    const { problems, independent } = activity;
+    const { problems, correct, independent } = activity;
     add(start, `days practiced ${period}`, count(activity.daysActive, "day"));
     add(start + 1, `time ${period}`, minutes(activity.activeMinutes));
     add(start + 2, `problems ${period}`, count(problems, "problem"));
-    if (problems)
+    if (problems) {
+      const few = problems < FEW;
       add(
         start + 3,
         `right without help ${period}`,
         outOf(independent, problems),
-        problems < FEW,
+        few,
       );
+      add(
+        start + 4,
+        `right with help ${period}`,
+        outOf(correct - independent, problems),
+        few,
+      );
+      add(
+        start + 5,
+        `right in all, with help or without, ${period}`,
+        outOf(correct, problems),
+        few,
+      );
+    }
   }
   records.daily.forEach((day, at) =>
     add(
@@ -146,7 +165,9 @@ function childRows(
         : "none",
     ),
   );
-  if (records.level && records.gradeShown) {
+  // The reader is the parent: the child's own "Show grade level" switch is
+  // about what the child sees.
+  if (records.level) {
     const { level, low, high, answered } = records.level;
     const few = answered < FEW;
     add(30, "likely level", gradeName(level), few);
@@ -199,7 +220,7 @@ export const weekInWords = (children: readonly ChildRecords[]) =>
   children
     .map(({ name, week }) =>
       week.problems
-        ? `${name}: ${count(week.problems, "problem")} on ${count(week.daysActive, "day")} this week, ${minutes(week.activeMinutes)} in all. ${week.independent} of ${week.problems} right without help.`
+        ? `${name}: ${count(week.problems, "problem")} on ${count(week.daysActive, "day")} this week, ${minutes(week.activeMinutes)} in all. ${week.correct} of ${week.problems} right, ${week.independent} without help.`
         : `${name}: no practice yet this week.`,
     )
     .join("\n");
@@ -233,15 +254,22 @@ export async function familyRecords(
         row.personId ===
         roster.find((member) => member.learnerId === learner)!.personId,
     );
-  const none = { problems: 0, independent: 0, activeMinutes: 0, daysActive: 0 };
+  const none = {
+    problems: 0,
+    correct: 0,
+    independent: 0,
+    activeMinutes: 0,
+    daysActive: 0,
+  };
   return {
     today: board.today,
     children: board.children.map((child) => ({
       learnerId: child.id,
       name: child.name,
-      gradeShown: child.gradeLevelShown,
+      gradeShown: true,
       week: {
         problems: child.week.problems,
+        correct: child.week.correct,
         independent: child.week.independent,
         activeMinutes: child.week.minutes,
         daysActive: child.week.days,
