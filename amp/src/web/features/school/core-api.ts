@@ -164,6 +164,8 @@ export const classYearResource = z.object({
   orgId: z.uuid().optional(),
   path: z.array(z.uuid()).optional(),
   name: z.string().nullable().optional(),
+  /** The school year it belongs to ("2025–26"). */
+  yearName: z.string().nullable().optional(),
   can: z.array(z.enum(schoolActions)).optional(),
   /** Whether the class's students can practice, for anyone who reads the
    * class (SPEC R14): its sign-in tools follow this, whatever the role. */

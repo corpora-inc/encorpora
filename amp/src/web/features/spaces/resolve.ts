@@ -97,6 +97,8 @@ export type SpaceResources = {
     /** The orgs from the top down to the class's own. */
     path?: readonly string[];
     name?: string | null;
+    /** The school year it belongs to ("2025–26"). */
+    yearName?: string | null;
     can?: readonly string[];
     /** Whether its students can practice, for every reader of the class:
      * the one state the sign-in board follows (SPEC R14). */
@@ -250,6 +252,17 @@ type Frame = {
    * always on a phone: a class without its school. The bar never cuts a
    * name short (AppShell's PlaceName). */
   shortLabel: string | null;
+  /** The places this one is in that this person can open, from the top down:
+   * a district over its school, a school over its class. The bar's name leads
+   * to them (navigation/PlaceMenu.tsx). */
+  above: readonly PlaceAbove[];
+};
+/** Its path, without the leading slash. */
+export type PlaceAbove = {
+  id: string;
+  name: string;
+  kind: "district" | "school";
+  path: string;
 };
 
 export type SpaceDescriptor =
@@ -475,6 +488,7 @@ function resolveOnce(
     place: null,
     label: null,
     shortLabel: null,
+    above: [],
   };
   const words = (space: Space) => ({ words: spaceWords(space) });
   if (session.kind === "student")
@@ -1100,9 +1114,31 @@ function teachingSpace(
           },
         ]
       : [];
+  const above: PlaceAbove[] =
+    status === "unavailable" || !org
+      ? []
+      : [
+          ...(org.ancestors ?? []).map(({ id, name }) => ({
+            id,
+            name,
+            kind: "district" as const,
+            path: `school/${id}`,
+          })),
+          ...(onClass && school.length
+            ? [
+                {
+                  id: org.id,
+                  name: org.name,
+                  kind: "school" as const,
+                  path: school[0]!.path,
+                },
+              ]
+            : []),
+        ];
   if (!onClass)
     return {
       ...base,
+      above,
       space: "school",
       status,
       org: orgRef,
@@ -1115,6 +1151,7 @@ function teachingSpace(
     };
   return {
     ...base,
+    above,
     space: space === "school" ? "classroom" : space,
     status,
     org: orgRef,
@@ -1163,7 +1200,12 @@ function teachingSpace(
     // The class and its school, by name (R16), a one-class school too; the
     // class alone on a phone or where both don't fit.
     ...(() => {
-      const name = klass?.name ?? year?.name ?? null;
+      const called = klass?.name ?? year?.name ?? null;
+      // A class of an earlier year says which: this year's has the same name.
+      const name =
+        called && past && year?.yearName
+          ? `${called}, ${year.yearName}`
+          : called;
       const named = !!name && status !== "unavailable";
       return {
         label: named ? (org ? `${name} · ${org.name}` : name) : null,

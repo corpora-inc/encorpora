@@ -20,6 +20,7 @@ import { forSession, useSessionOrNull } from "../lib/session";
 import { useCurrentLearner } from "../learner-store";
 import { practicePath } from "../features/spaces/identity";
 import { useShellSlots } from "../lib/shell-slots";
+import { PlaceMenu } from "../features/navigation/PlaceMenu";
 import { usePlaces } from "../features/navigation/PlaceSwitcher";
 import type { SpaceDescriptor } from "../features/spaces/resolve";
 import {
@@ -150,7 +151,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         data-shell-content={space ? "" : undefined}
       >
         <InAppFrame.Provider value={!!space}>
-          {blocked ? <SpaceBlocked failed={blocked === "failed"} /> : children}
+          {blocked ? (
+            <SpaceBlocked failed={blocked === "failed"} space={resolved} />
+          ) : (
+            children
+          )}
         </InAppFrame.Provider>
       </div>
       {framed.current && (
@@ -235,9 +240,13 @@ function ShellBar({
             else setDrawerOpen(!open);
           }}
         />
-        {space.label && !practice && (
-          <PlaceName name={space.label} short={space.shortLabel} />
-        )}
+        {space.label &&
+          !practice &&
+          (space.above.length || space.space === "school" ? (
+            <PlaceMenu space={space} />
+          ) : (
+            <PlaceName name={space.label} short={space.shortLabel} />
+          ))}
         {demo && <DemoMark />}
         {practice && <ProfileMark />}
       </div>
@@ -335,7 +344,21 @@ function useAccount(): SignedInMe | null {
 
 /** In place of a screen this person can't open, or one that didn't load:
  * what happened and the one way on. */
-function SpaceBlocked({ failed }: { failed: boolean }) {
+function SpaceBlocked({
+  failed,
+  space,
+}: {
+  failed: boolean;
+  space: SpaceDescriptor | null;
+}) {
+  // A school this account last worked at on this device, refused whole: the
+  // school ended their access. Any other address says only that it is closed.
+  const home = useHomeHref();
+  const ended =
+    !failed &&
+    (space?.space === "school" || space?.space === "classroom") &&
+    space.org.name === null &&
+    !!home?.startsWith(`/school/${space.org.id}`);
   const queries = useQueryClient();
   // A read that failed is said here and logged once, never in silence.
   useEffect(() => {
@@ -356,7 +379,11 @@ function SpaceBlocked({ failed }: { failed: boolean }) {
     <main className={styles.blocked} data-space-blocked>
       <EmptyState
         title={
-          failed ? "This didn’t load" : "This isn’t available to your account"
+          failed
+            ? "This didn’t load"
+            : ended
+              ? "Your access to this school has ended"
+              : "This isn’t available to your account"
         }
         action={
           failed ? (
@@ -376,6 +403,8 @@ function SpaceBlocked({ failed }: { failed: boolean }) {
         {failed ? (
           // Said as it happens, beside its one recovery.
           <span role="alert">Check your connection, then try again.</span>
+        ) : ended ? (
+          "The school ended it. To come back, ask one of its admins to invite this account again."
         ) : (
           "If someone sent you this link, ask them to share it with this account."
         )}
