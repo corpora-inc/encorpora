@@ -69,6 +69,54 @@ const roleWord: Record<string, string> = {
   aide: "an aide",
   viewer: "a viewer",
 };
+const SETTING_WORDS: Record<string, string> = {
+  levels: "levels",
+  standings: "standings",
+  measure: "what boards count",
+  deviceMode: "devices",
+  aiHelp: "AI help",
+  look: "Colorful",
+};
+/** What a settings event changed, from what it recorded: the values that
+ * differ, then the locks. */
+function settingWords(
+  before: Record<string, unknown>,
+  after: Record<string, unknown>,
+) {
+  if ("weeklyTargetMinutes" in after)
+    return has(after.weeklyTargetMinutes)
+      ? `set the weekly target to ${after.weeklyTargetMinutes} minutes`
+      : "cleared the weekly target";
+  const side = (value: unknown) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : {};
+  const list = (value: unknown) =>
+    Array.isArray(value) ? (value as string[]) : [];
+  const [was, now] = [side(before.values), side(after.values)];
+  const [held, holds] = [list(before.locked), list(after.locked)];
+  const parts = Object.keys(SETTING_WORDS).flatMap((key) => {
+    const name = SETTING_WORDS[key]!;
+    const locked = holds.includes(key) && !held.includes(key);
+    const freed = held.includes(key) && !holds.includes(key);
+    // Colorful is one switch: held to Calm is off, anything else is on.
+    if (key === "look")
+      return locked
+        ? [`turned ${name} off`]
+        : freed
+          ? [`turned ${name} on`]
+          : [];
+    return [
+      ...((was[key] ?? null) === (now[key] ?? null)
+        ? []
+        : has(now[key])
+          ? [`set ${name} to ${now[key]}`]
+          : [`reset ${name}`]),
+      ...(locked ? [`locked ${name}`] : freed ? [`unlocked ${name}`] : []),
+    ];
+  });
+  return parts.length ? parts.join(", ") : "changed what students see";
+}
 const dateWords = (iso: unknown) =>
   typeof iso === "string"
     ? new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", {
@@ -111,7 +159,7 @@ export function describeEvent({
     case "term.closed":
       return `${who} closed ${nameOf(after.sessionId) ?? "a term"} for ${klass}, freezing ${words(after.students as number, "grade", "grades")}`;
     case "student.added":
-      return `${who} added ${student}${after.seated === false ? ", who needs a seat" : ""}`;
+      return `${who} added ${student}`;
     case "student.updated":
       return has(after.gradeLevel)
         ? `${who} moved ${student} to ${grade(after.gradeLevel)}`
@@ -163,11 +211,21 @@ export function describeEvent({
     case "class.join-locked":
       return `Sign-in to ${klass} paused after too many wrong tries`;
     case "settings.changed":
-      return `${who} changed student experience settings`;
+      return `${who} ${settingWords(before, after)}${className ? ` in ${className}` : ""}`;
+    case "pilot.class-activated":
+      return `${who} started practice in ${klass}`;
+    case "class.authorized":
+      return `${who} accepted the data agreement for ${klass}`;
+    case "class.authorization-revoked":
+      return `${who} withdrew the data agreement for ${klass}`;
+    case "curriculum.changed":
+      return `${who} changed the curriculum${className ? ` in ${className}` : ""}`;
     case "staff.added":
       return `${person ?? "Someone"} joined${has(after.role) ? ` as ${roleWord[after.role] ?? "staff"}` : ""}`;
     case "staff.invited":
-      return `${who} invited ${person ?? "someone"}${has(after.role) ? ` as ${roleWord[after.role] ?? "staff"}` : ""}`;
+      return person
+        ? `${who} invited ${person}${has(after.role) ? ` as ${roleWord[after.role] ?? "staff"}` : ""}`
+        : `${who} invited ${(has(after.role) && roleWord[after.role]) || "someone"}`;
     case "staff.accepted":
       return `${person ?? "Someone"} accepted their invitation`;
     case "staff.ended":
