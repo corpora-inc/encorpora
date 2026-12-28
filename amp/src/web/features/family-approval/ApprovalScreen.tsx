@@ -129,9 +129,9 @@ export function ApprovalScreen() {
             {child} is in {view.className}
           </h1>
           <p>
-            {teachers} gives {child} the class code and three pictures to sign
-            in with. {child}’s learning is yours: see it any time, and withdraw
-            consent or delete it in Family.
+            They sign in with the class code, from {teachers}, and three
+            pictures they pick. Their learning is yours: see it any time, and
+            withdraw consent or delete it in Family.
           </p>
           <div className={styles.access} data-access>
             {view.access.active && view.access.endsAt ? (
