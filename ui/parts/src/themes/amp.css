@@ -21,6 +21,7 @@
   --ui-accent: var(--color-primary, #1f5f55);
   --ui-on-accent: var(--color-on-primary, #fffefa);
   --ui-danger: var(--color-danger-accent, #a84b23);
+  --ui-warning: var(--color-warning-accent, #8f6210);
   --ui-scrim: var(--color-scrim, #0e1f1c99);
   --ui-shade: var(--shadow-overlay, 0 20px 80px #183e3a1f);
   --ui-focus-color: var(--color-focus-ring, #1f5f55);

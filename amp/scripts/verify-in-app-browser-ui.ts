@@ -10,6 +10,7 @@ import {
 } from "playwright";
 import { createServer } from "vite";
 import { eventBatchSchema } from "../src/analytics/events";
+import { onlyNamed } from "./lib/only";
 import type { BrowserKind } from "../src/analytics/browser-kind";
 
 /**
@@ -46,7 +47,6 @@ const engines =
     ? (["chromium", "webkit"] as const)
     : ([argument("engine")] as ["chromium" | "webkit"]);
 const widths = (argument("widths") ?? "390,1280").split(",").map(Number);
-const only = argument("only")?.split(",");
 const verbose = process.argv.includes("--verbose");
 const shots = argument("shots") ?? "artifacts/in-app-browser";
 await mkdir(shots, { recursive: true });
@@ -123,6 +123,10 @@ const conditions: Condition[] = [
     hostile: ["inject", "storage", "autoplay", "keepalive", "apis"],
   },
 ];
+const wants = onlyNamed(
+  argument("only"),
+  conditions.map((condition) => condition.name),
+);
 
 /** What each in-app webview does to a page, installed before any page script. */
 function hostile(kinds: Hostility[]) {
@@ -568,7 +572,7 @@ try {
     try {
       const started = Date.now();
       const cases = conditions
-        .filter((condition) => !only || only.includes(condition.name))
+        .filter((condition) => wants(condition.name))
         .flatMap((condition) =>
           widths.flatMap((width) =>
             (["light", "dark"] as const).map(
@@ -602,7 +606,7 @@ try {
       console.log(
         `PASS ${engine}: pitch in ${conditions
           .map((c) => c.name)
-          .filter((name) => !only || only.includes(name))
+          .filter(wants)
           .join(
             ", ",
           )} at ${widths.join("/")} px, light and dark (${cases.length} pages, ${Math.round((Date.now() - started) / 1000)} s); none blamed on AMP; webview errors recorded: ${[...tally].map(([key, count]) => `${count} ${key}`).join(", ") || "none"}`,

@@ -16,19 +16,19 @@ export const screenSizes = {
 export const commandScreens = {
   library: {
     taken: false,
-    alt: "Command’s library: a list of modules, each with the body that published its manual, its edition and its chapters",
+    alt: "Corpora Command’s library: a list of modules, each with the body that published its manual, its edition and its chapters",
   },
   tutor: {
     taken: false,
-    alt: "Command’s tutor teaching from a manual, with a question for the learner and a citation to the passage",
+    alt: "Corpora Command’s tutor teaching from a manual, with a question for the learner and a citation to the passage",
   },
   job: {
     taken: false,
-    alt: "On the job in Command: one question, and the passages that match it, grouped by manual with each manual’s edition",
+    alt: "On the job in Corpora Command: one question, and the passages that match it, grouped by manual with each manual’s edition",
   },
   note: {
     taken: false,
-    alt: "A passage of a manual in Command with an approved note under it, marked as not part of the manual",
+    alt: "A passage of a manual in Corpora Command with an approved note under it, marked as not part of the manual",
     caption: "The person and the unit are demonstration data.",
   },
 } as const satisfies Record<

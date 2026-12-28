@@ -24,6 +24,7 @@ import { chromium as rawChromium, webkit, type Page } from "playwright";
 const chromium = secureChromium(rawChromium);
 import { lessons } from "../src/content/lessons";
 import { lessonSheetHarness } from "./lib/lesson-sheet-harness";
+import { onlyNamed } from "./lib/only";
 
 const { values } = parseArgs({
   options: {
@@ -66,14 +67,15 @@ for (const id of REFERENCES)
   );
 
 type View = { mode: "dialog" | "sheet" | "reader"; id: string };
-const only = values.only?.split(",");
-const VIEWS: View[] = [
+const ALL: View[] = [
   ...PROBLEMS.flatMap((id) => [
     { mode: "dialog" as const, id },
     { mode: "sheet" as const, id },
   ]),
   ...REFERENCES.map((id) => ({ mode: "reader" as const, id })),
-].filter((view) => !only || only.includes(view.id));
+];
+const wants = onlyNamed(values.only, [...new Set(ALL.map((view) => view.id))]);
+const VIEWS = ALL.filter((view) => wants(view.id));
 
 const harness = await lessonSheetHarness(
   Number(process.env.AMP_LESSON_READING_PORT ?? 0),

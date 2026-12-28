@@ -243,6 +243,23 @@ test("only the Command page wears Command's look and asks for an order in its he
   assert.ok(commandThemeCss.startsWith(':root[data-site-theme="command"] {'));
 });
 
+test("a reader sees Corpora Command by its whole name, on every page", () => {
+  const config = configSchema.parse({
+    supportEmail: "support@example.test",
+    command: commandFixture,
+  });
+  for (const route of routesFor(config)) {
+    const html = renderToStaticMarkup(createElement(Page, { route, config }));
+    const seen = html
+      .replace(/<(script|style)[^>]*>.*?<\/\1>/gs, " ")
+      .replace(/<[^>]*\b(?:alt|content|aria-label)="([^"]*)"[^>]*>/g, " $1 ")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ");
+    const short = [...seen.matchAll(/(?<!Corpora )\bCommand\b/g)].map((m) => seen.slice(Math.max(0, m.index - 40), m.index + 30));
+    assert.deepEqual(short, [], route);
+  }
+});
+
 test("Command's text and controls keep the contrast WCAG 2.2 asks for", () => {
   const luminance = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map((i) => {

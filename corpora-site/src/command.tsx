@@ -215,8 +215,8 @@ export function CommandPage({ config }: { config: SiteConfig }) {
               on each statement opens the manual’s own words.
             </li>
             <li>
-              <strong>Adaptive practice.</strong> Command records the points
-              each learner has shown and chooses what comes next. Practice uses
+              <strong>Adaptive practice.</strong> Corpora Command
+              records the points each learner has shown and chooses what comes next. Practice uses
               recall and spaced review, the two methods rated highest of ten in{" "}
               <a href="https://www.psychologicalscience.org/news/releases/which-study-strategies-make-the-grade.html">
                 a 2013 review of learning research
@@ -245,18 +245,18 @@ export function CommandPage({ config }: { config: SiteConfig }) {
           <ul>
             <li>
               <strong>One question, every manual.</strong> With no network, a
-              question searches every module on the device by its words. Command
-              returns the exact passages, grouped by manual, each with its
+              question searches every module on the device by its words. Corpora
+              Command returns the exact passages, grouped by manual, each with its
               edition.
             </li>
             <li>
               <strong>Ask the manual.</strong> With a model, a question gets an
-              answer that cites its passages. When Command finds no answer in
-              the manual, Command says so.
+              answer that cites its passages. When the manual holds no answer,
+              Corpora Command says so.
             </li>
             <li>
               <strong>Procedures.</strong> Where a module carries a procedure,
-              Command goes through it step by step, each step with its citation.
+              Corpora Command goes through it step by step, each step with its citation.
             </li>
           </ul>
         </div>
@@ -293,18 +293,18 @@ export function CommandPage({ config }: { config: SiteConfig }) {
       </section>
       <section className="section">
         <div className="section-heading">
-          <h2>Command runs where you work.</h2>
+          <h2>Corpora Command runs where you work.</h2>
           <p>In a browser, or in the app on a device.</p>
         </div>
         <ul className="command-columns">
           <li>
             <h3>Hosted by Corpora.</h3>
-            <p>We run Command for you. Hosting is quoted.</p>
+            <p>We run Corpora Command for you. Hosting is quoted.</p>
           </li>
           <li>
             <h3>Self-hosted.</h3>
             <p>
-              You run Command on your own servers. The Sync Hub is optional: a
+              You run Corpora Command on your own servers. The Sync Hub is optional: a
               database and an API in containers, behind your own sign-in. The
               hub serves modules to browsers, holds the model key and collects
               records.
@@ -313,9 +313,9 @@ export function CommandPage({ config }: { config: SiteConfig }) {
           <li>
             <h3>Air-gapped.</h3>
             <p>
-              Command, its modules and an open-weight model can run entirely
+              Corpora Command, its modules and an open-weight model can run entirely
               inside your own network. On a device with no network at all,
-              Command still teaches, tests and finds the passage.
+              it still teaches, tests and finds the passage.
             </p>
           </li>
           <li>
@@ -445,7 +445,7 @@ export function CommandPage({ config }: { config: SiteConfig }) {
             your first year includes carry the same rights as the rows above.
           </p>
           <p>
-            <strong>Command for a year.</strong>{" "}
+            <strong>Corpora Command for a year.</strong>{" "}
             {exampleCounts(prices)
               .map((n) => `${count(n)} learners: ${$(licence(prices, n))}`)
               .join(". ")}
@@ -453,7 +453,7 @@ export function CommandPage({ config }: { config: SiteConfig }) {
           </p>
           <p>
             <strong>Two first orders,</strong> each with standard setup and
-            Command for up to {count(learnersAtMinimum)} learners for a year.{" "}
+            Corpora Command for up to {count(learnersAtMinimum)} learners for a year.{" "}
             {orders.map((o) => `With ${o.what}: ${$(o.total)}.`).join(" ")}
             {limit && orders.every((o) => o.total < limit.amountMinor)
               ? ` Each is under the ${limit.name} of ${$(limit.amountMinor)} (${limit.source}), before any quoted work. Lower limits apply to some purchases, and your contracting office decides which applies.`
@@ -461,8 +461,8 @@ export function CommandPage({ config }: { config: SiteConfig }) {
           </p>
           <p>
             Prices are in US dollars and exclude any taxes. A model you bring
-            may carry its provider’s own charges. Command and our building tools
-            remain Corpora’s. This page is a price list, not a contract: a
+            may carry its provider’s own charges. Corpora Command and our
+            building tools remain Corpora’s. This page is a price list, not a contract: a
             written agreement sets the scope, the delivery date and the terms
             before any work starts.
           </p>

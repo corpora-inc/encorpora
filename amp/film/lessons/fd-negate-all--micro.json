@@ -1,0 +1,1687 @@
+{
+  "id": "fd-negate-all--micro",
+  "title": "Who breaks the rule?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -2.8,
+          10.4,
+          5.4
+        ],
+        "points": {
+          "S1": [
+            0,
+            3
+          ],
+          "S2": [
+            1.3,
+            3
+          ],
+          "S3": [
+            2.6,
+            3
+          ],
+          "S4": [
+            3.9,
+            3
+          ],
+          "S5": [
+            5.2,
+            3
+          ],
+          "S6": [
+            6.5,
+            3
+          ],
+          "S7": [
+            7.8,
+            3
+          ],
+          "S8": [
+            9.1,
+            3
+          ],
+          "S9": [
+            0,
+            -0.4
+          ],
+          "S10": [
+            1.3,
+            -0.4
+          ],
+          "S11": [
+            2.6,
+            -0.4
+          ],
+          "S12": [
+            3.9,
+            -0.4
+          ],
+          "S13": [
+            5.2,
+            -0.4
+          ],
+          "S14": [
+            6.5,
+            -0.4
+          ],
+          "S15": [
+            7.8,
+            -0.4
+          ],
+          "S16": [
+            9.1,
+            -0.4
+          ],
+          "K1": [
+            -1.1,
+            5.0
+          ],
+          "K2": [
+            -1.1,
+            3.75
+          ],
+          "PC": [
+            2.9,
+            1.2
+          ],
+          "BC": [
+            6.3,
+            1.2
+          ],
+          "PL": [
+            1.0,
+            5.0
+          ],
+          "BL": [
+            7.4,
+            5.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "passC",
+            "circle": "PC",
+            "r": 3.3,
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "badgeC",
+            "circle": "BC",
+            "r": 3.3,
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "passName",
+            "label": "\\text{Pass}",
+            "at": "PL",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "badgeName",
+            "label": "\\text{Badge}",
+            "at": "BL",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "body1",
+            "circle": "S1",
+            "r": 0.42,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "body2",
+            "circle": "S2",
+            "r": 0.42,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "body3",
+            "circle": "S3",
+            "r": 0.42,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "body4",
+            "circle": "S4",
+            "r": 0.42,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "body5",
+            "circle": "S5",
+            "r": 0.42,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "body6",
+            "circle": "S6",
+            "r": 0.42,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "body7",
+            "circle": "S7",
+            "r": 0.42,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "body8",
+            "circle": "S8",
+            "r": 0.42,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "body9",
+            "circle": "S9",
+            "r": 0.42,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "body10",
+            "circle": "S10",
+            "r": 0.42,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "body11",
+            "circle": "S11",
+            "r": 0.42,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "body12",
+            "circle": "S12",
+            "r": 0.42,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "body13",
+            "circle": "S13",
+            "r": 0.42,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "body14",
+            "circle": "S14",
+            "r": 0.42,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "body15",
+            "circle": "S15",
+            "r": 0.42,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "body16",
+            "circle": "S16",
+            "r": 0.42,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "disc1",
+            "circle": "S1",
+            "r": 0.2,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "disc2",
+            "circle": "S2",
+            "r": 0.2,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "disc4",
+            "circle": "S4",
+            "r": 0.2,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "disc5",
+            "circle": "S5",
+            "r": 0.2,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "disc6",
+            "circle": "S6",
+            "r": 0.2,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "disc7",
+            "circle": "S7",
+            "r": 0.2,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "disc9",
+            "circle": "S9",
+            "r": 0.2,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "disc10",
+            "circle": "S10",
+            "r": 0.2,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "disc11",
+            "circle": "S11",
+            "r": 0.2,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "disc14",
+            "circle": "S14",
+            "r": 0.2,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "disc15",
+            "circle": "S15",
+            "r": 0.2,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "disc16",
+            "circle": "S16",
+            "r": 0.2,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "rA1",
+            "circle": "S1",
+            "r": 0.62,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "rA3",
+            "circle": "S3",
+            "r": 0.62,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "rA4",
+            "circle": "S4",
+            "r": 0.62,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "rA7",
+            "circle": "S7",
+            "r": 0.62,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "rA8",
+            "circle": "S8",
+            "r": 0.62,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "rA10",
+            "circle": "S10",
+            "r": 0.62,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "rA13",
+            "circle": "S13",
+            "r": 0.62,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "rA15",
+            "circle": "S15",
+            "r": 0.62,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "rB1",
+            "circle": "S1",
+            "r": 0.62,
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "rB2",
+            "circle": "S2",
+            "r": 0.62,
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "rB4",
+            "circle": "S4",
+            "r": 0.62,
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "rB5",
+            "circle": "S5",
+            "r": 0.62,
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "rB6",
+            "circle": "S6",
+            "r": 0.62,
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "rB7",
+            "circle": "S7",
+            "r": 0.62,
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "rB9",
+            "circle": "S9",
+            "r": 0.62,
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "rB10",
+            "circle": "S10",
+            "r": 0.62,
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "rB11",
+            "circle": "S11",
+            "r": 0.62,
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "rB14",
+            "circle": "S14",
+            "r": 0.62,
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "rB15",
+            "circle": "S15",
+            "r": 0.62,
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "rB16",
+            "circle": "S16",
+            "r": 0.62,
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "checker",
+            "vector": [
+              "K1",
+              "K2"
+            ],
+            "ink": "accent",
+            "w": 4
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This lesson is about rules, and who can break them. Here are sixteen students. A blue student holds a pass. A gold dot is a badge.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "header",
+              "text": "Every student has a badge if they have a pass.",
+              "label": "The claim"
+            },
+            {
+              "do": "problem",
+              "text": "16 students: 5 have both a pass and a badge, 8 have a pass in all, 12 have a badge in all. How many violate the claim?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "body1",
+                "body3",
+                "body4",
+                "body7",
+                "body8",
+                "body10",
+                "body13",
+                "body15"
+              ],
+              "at": "blue",
+              "until": "gold"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "disc1",
+                "disc2",
+                "disc4",
+                "disc5",
+                "disc6",
+                "disc7",
+                "disc9",
+                "disc10",
+                "disc11",
+                "disc14",
+                "disc15",
+                "disc16"
+              ],
+              "at": "gold"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five have both a pass and a badge. Eight have a pass in all: that is everyone with a pass, those five included. Twelve have a badge in all, the same five included.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "body1",
+                "body4",
+                "body7",
+                "body10",
+                "body15"
+              ],
+              "at": "Five",
+              "until": "Eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "body1",
+                "body3",
+                "body4",
+                "body7",
+                "body8",
+                "body10",
+                "body13",
+                "body15"
+              ],
+              "at": "Eight",
+              "until": "Twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "disc1",
+                "disc2",
+                "disc4",
+                "disc5",
+                "disc6",
+                "disc7",
+                "disc9",
+                "disc10",
+                "disc11",
+                "disc14",
+                "disc15",
+                "disc16"
+              ],
+              "at": "Twelve",
+              "until": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "body1",
+                "body4",
+                "body7",
+                "body10",
+                "body15"
+              ],
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many violate the claim? To violate a claim is to be a case that makes it false.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "body1",
+                "body2",
+                "body3",
+                "body4",
+                "body5",
+                "body6",
+                "body7",
+                "body8",
+                "body9",
+                "body10",
+                "body11",
+                "body12",
+                "body13",
+                "body14",
+                "body15",
+                "body16"
+              ],
+              "at": "How",
+              "until": "To"
+            },
+            {
+              "do": "text",
+              "text": "Violate: make the claim false",
+              "at": "To"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The if part comes second in the sentence, so read it first: if you have a pass, then you have a badge. It is a promise to pass holders. So a violator has a pass and no badge.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "The if part: if they have a pass",
+              "at": "second"
+            },
+            {
+              "do": "clear",
+              "at": "then"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{pass}\\;\\Rightarrow\\;\\text{badge}",
+              "at": "then"
+            },
+            {
+              "do": "text",
+              "text": "Violator: a pass, and no badge",
+              "at": "violator"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A checker walks the line. She stops at every pass and skips everyone else: eight stops in total.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "checker",
+              "at": "checker"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K1": [
+                  0,
+                  5.0
+                ],
+                "K2": [
+                  0,
+                  3.75
+                ]
+              },
+              "at": "She",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "rA1",
+              "at": "She"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K1": [
+                  2.6,
+                  5.0
+                ],
+                "K2": [
+                  2.6,
+                  3.75
+                ]
+              },
+              "at": "stops",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "rA3",
+              "at": "stops"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K1": [
+                  3.9,
+                  5.0
+                ],
+                "K2": [
+                  3.9,
+                  3.75
+                ]
+              },
+              "at": "every",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "rA4",
+              "at": "every"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K1": [
+                  7.8,
+                  5.0
+                ],
+                "K2": [
+                  7.8,
+                  3.75
+                ]
+              },
+              "at": "pass",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "rA7",
+              "at": "pass"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K1": [
+                  9.1,
+                  5.0
+                ],
+                "K2": [
+                  9.1,
+                  3.75
+                ]
+              },
+              "at": "skips",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "rA8",
+              "at": "skips"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K1": [
+                  1.3,
+                  1.6
+                ],
+                "K2": [
+                  1.3,
+                  0.35
+                ]
+              },
+              "at": "everyone",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "rA10",
+              "at": "everyone"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K1": [
+                  5.2,
+                  1.6
+                ],
+                "K2": [
+                  5.2,
+                  0.35
+                ]
+              },
+              "at": "else",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "rA13",
+              "at": "else"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K1": [
+                  7.8,
+                  1.6
+                ],
+                "K2": [
+                  7.8,
+                  0.35
+                ]
+              },
+              "at": "eight",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "rA15",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each one must show a badge. Five can. Three cannot, so they step forward.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "disc1",
+                "disc4",
+                "disc7",
+                "disc10",
+                "disc15"
+              ],
+              "at": "Five",
+              "until": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "8-5=3",
+              "at": "Three"
+            },
+            {
+              "do": "move",
+              "points": {
+                "S3": [
+                  2.6,
+                  1.5
+                ],
+                "S8": [
+                  9.1,
+                  1.5
+                ],
+                "S13": [
+                  5.2,
+                  -1.9
+                ]
+              },
+              "at": "step",
+              "dur": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What about the students with only a badge? No pass, so no question: she walks right past them. The student with nothing? Right past, too.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "body2",
+                "body5",
+                "body6",
+                "body9",
+                "body11",
+                "body14",
+                "body16"
+              ],
+              "at": "only",
+              "until": "nothing"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K1": [
+                  10.0,
+                  1.6
+                ],
+                "K2": [
+                  10.0,
+                  0.35
+                ]
+              },
+              "at": "walks",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "body12",
+              "at": "nothing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three students broke the rule. Everyone else kept it.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "checker"
+            },
+            {
+              "do": "answer",
+              "tex": "3\\text{ violate}",
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now change if to if and only if. The three with a pass and no badge still break it. But now a badge needs a pass, too. Are they the only ones?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "and"
+            },
+            {
+              "do": "header",
+              "text": "Every student has a badge if and only if they have a pass.",
+              "label": "The claim",
+              "at": "and"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rA1",
+                "rA4",
+                "rA7",
+                "rA10",
+                "rA15"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "\\text{pass, no badge: }8-5=3",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "body3",
+                "body8",
+                "body13"
+              ],
+              "at": "three",
+              "until": "now",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "disc1",
+                "disc2",
+                "disc4",
+                "disc5",
+                "disc6",
+                "disc7",
+                "disc9",
+                "disc10",
+                "disc11",
+                "disc14",
+                "disc15",
+                "disc16"
+              ],
+              "at": "badge",
+              "nth": 2,
+              "until": "Are"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No. A second checker asks all twelve badge holders for a pass. Five have one. Seven do not, so they step forward: they break it too.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "rB1",
+                "rB2",
+                "rB4",
+                "rB5",
+                "rB6",
+                "rB7",
+                "rB9",
+                "rB10",
+                "rB11",
+                "rB14",
+                "rB15",
+                "rB16"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "body1",
+                "body4",
+                "body7",
+                "body10",
+                "body15"
+              ],
+              "at": "Five",
+              "until": "Seven"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rB1",
+                "rB4",
+                "rB7",
+                "rB10",
+                "rB15"
+              ],
+              "at": "Seven"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{badge, no pass: }12-5=7",
+              "fresh": true,
+              "at": "Seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "body2",
+                "body5",
+                "body6",
+                "body9",
+                "body11",
+                "body14",
+                "body16"
+              ],
+              "at": "break"
+            },
+            {
+              "do": "move",
+              "points": {
+                "S2": [
+                  1.3,
+                  1.5
+                ],
+                "S5": [
+                  5.2,
+                  1.5
+                ],
+                "S6": [
+                  6.5,
+                  1.5
+                ],
+                "S9": [
+                  0,
+                  -1.9
+                ],
+                "S11": [
+                  2.6,
+                  -1.9
+                ],
+                "S14": [
+                  6.5,
+                  -1.9
+                ],
+                "S16": [
+                  9.1,
+                  -1.9
+                ]
+              },
+              "at": "step",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three plus seven: ten students violate. The student with neither still breaks nothing, because neither half of the rule talks to them.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3+7=10",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "answer",
+              "tex": "10\\text{ violate}",
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "body12",
+              "at": "neither"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now sort the same sixteen students into two circles: pass on the left, badge on the right.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The same 16 students, sorted"
+            },
+            {
+              "do": "move",
+              "points": {
+                "S1": [
+                  4.1,
+                  2.4
+                ],
+                "S4": [
+                  5.1,
+                  2.4
+                ],
+                "S7": [
+                  4.6,
+                  1.2
+                ],
+                "S10": [
+                  4.1,
+                  0.0
+                ],
+                "S15": [
+                  5.1,
+                  0.0
+                ],
+                "S3": [
+                  1.6,
+                  2.5
+                ],
+                "S8": [
+                  0.6,
+                  1.2
+                ],
+                "S13": [
+                  1.6,
+                  -0.1
+                ],
+                "S2": [
+                  7.3,
+                  3.1
+                ],
+                "S5": [
+                  7.3,
+                  1.8
+                ],
+                "S6": [
+                  7.3,
+                  0.5
+                ],
+                "S9": [
+                  7.3,
+                  -0.8
+                ],
+                "S11": [
+                  8.5,
+                  2.45
+                ],
+                "S14": [
+                  8.5,
+                  1.15
+                ],
+                "S16": [
+                  8.5,
+                  -0.15
+                ],
+                "S12": [
+                  9.5,
+                  -2.1
+                ]
+              },
+              "at": "sort",
+              "dur": 2.5
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rA3",
+                "rA8",
+                "rA13",
+                "rB2",
+                "rB5",
+                "rB6",
+                "rB9",
+                "rB11",
+                "rB14",
+                "rB16"
+              ],
+              "at": "sort"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "passC",
+                "passName"
+              ],
+              "at": "pass"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "badgeC",
+                "badgeName"
+              ],
+              "at": "badge"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only a pass: the three who broke the one-way rule. Only a badge: the seven more. The overlap and the outside break nothing.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "body3",
+                "body8",
+                "body13"
+              ],
+              "at": "Only",
+              "until": "badge"
+            },
+            {
+              "do": "text",
+              "text": "Only a pass: 3",
+              "at": "Only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "body2",
+                "body5",
+                "body6",
+                "body9",
+                "body11",
+                "body14",
+                "body16"
+              ],
+              "at": "badge",
+              "until": "overlap"
+            },
+            {
+              "do": "text",
+              "text": "Only a badge: 7",
+              "at": "badge"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "body1",
+                "body4",
+                "body7",
+                "body10",
+                "body15",
+                "body12"
+              ],
+              "at": "overlap"
+            },
+            {
+              "do": "text",
+              "text": "Both, or neither: keep it",
+              "at": "overlap"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.0,
+          -5.0,
+          9.4,
+          5.4
+        ],
+        "points": {
+          "U1": [
+            -4.6,
+            -4.6
+          ],
+          "U2": [
+            9.0,
+            -4.6
+          ],
+          "U3": [
+            9.0,
+            5.0
+          ],
+          "U4": [
+            -4.6,
+            5.0
+          ],
+          "PC": [
+            0,
+            0
+          ],
+          "BC": [
+            4.4,
+            0
+          ],
+          "PL": [
+            -1.2,
+            4.0
+          ],
+          "BL": [
+            5.6,
+            4.0
+          ],
+          "UL": [
+            -2.3,
+            -4.1
+          ],
+          "RA": [
+            -1.4,
+            0
+          ],
+          "RAB": [
+            2.2,
+            0
+          ],
+          "RB": [
+            5.8,
+            0
+          ],
+          "RN": [
+            6.9,
+            -4.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "universe",
+            "poly": [
+              "U1",
+              "U2",
+              "U3",
+              "U4"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "uName",
+            "label": "\\text{44 students}",
+            "at": "UL",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "passC",
+            "circle": "PC",
+            "r": 3.4,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "badgeC",
+            "circle": "BC",
+            "r": 3.4,
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "passName",
+            "label": "\\text{Pass: 23 in all}",
+            "at": "PL",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "badgeName",
+            "label": "\\text{Badge: 23 in all}",
+            "at": "BL",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "nAB",
+            "label": "10",
+            "at": "RAB",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "nA",
+            "label": "13",
+            "at": "RA",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "nB",
+            "label": "13",
+            "at": "RB",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "nN",
+            "label": "\\text{neither: }8",
+            "at": "RN",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "With more students, two overlapping circles replace the line. Forty-four students: ten have both, twenty-three have a pass in all, and twenty-three have a badge in all, the ten included in each.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "44 students: 10 have both, 23 have a pass in all, 23 have a badge in all. How many violate “a badge if and only if a pass”?"
+            },
+            {
+              "do": "highlight",
+              "target": "nAB",
+              "at": "ten",
+              "until": "twenty-three"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "passC",
+                "badgeC"
+              ],
+              "at": "circles"
+            },
+            {
+              "do": "show",
+              "target": "nAB",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "passName",
+              "at": "twenty-three"
+            },
+            {
+              "do": "show",
+              "target": "badgeName",
+              "at": "twenty-three",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "passName",
+              "at": "twenty-three",
+              "until": "twenty-three",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "nAB",
+              "at": "included"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only a pass: twenty-three minus ten, which is thirteen. Only a badge: twenty-three minus ten again, thirteen.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "23-10=13",
+              "note": "\\text{each}",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "nA",
+              "at": "thirteen"
+            },
+            {
+              "do": "highlight",
+              "target": "badgeName",
+              "at": "badge",
+              "until": "thirteen",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": "nB",
+              "at": "thirteen",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirteen plus thirteen: twenty-six students violate. The other eight, outside both circles, have neither and break nothing.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "13+13=26",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nA",
+                "nB"
+              ],
+              "at": "plus",
+              "until": "twenty-six"
+            },
+            {
+              "do": "answer",
+              "tex": "26\\text{ violate}",
+              "at": "twenty-six"
+            },
+            {
+              "do": "highlight",
+              "target": "universe",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "nN",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way, in one line: add the two totals, and take the overlap out of each. Twenty-six again.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "23+23-2\\times 10=26",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "passName",
+                "badgeName"
+              ],
+              "at": "totals",
+              "until": "overlap"
+            },
+            {
+              "do": "highlight",
+              "target": "nAB",
+              "at": "overlap"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So first ask who the rule asks something of. Only they can break it. If and only if asks both groups.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Who does the rule ask something of?"
+            },
+            {
+              "do": "text",
+              "text": "Only they can break it.",
+              "at": "Only"
+            },
+            {
+              "do": "text",
+              "text": "If and only if asks both groups.",
+              "at": "both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nA",
+                "nB"
+              ],
+              "at": "both"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

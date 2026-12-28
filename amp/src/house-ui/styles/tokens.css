@@ -2,13 +2,17 @@
 /* The house style: what every Corpora interface has in common, as variables. A product's theme (../themes) sets the look
    on top: colour and type. What is here does not change from product to product. */
 :root {
-  /* Type scale. A field's text is never under 16 px: below that a phone enlarges the page on focus. */
+  /* Type scale: seven steps, and no size between them. 13 under a figure or a row; 15 a label, a detail; 17 the text; 19 what is read at
+     length; 22 a title; 28 a screen's name; 40 the one large thing on a page. A field's text is never under 16 px: below that a phone
+     enlarges the page on focus. */
   --ui-text-small: 0.8125rem;
-  --ui-text-label: 0.875rem;
+  --ui-text-label: 0.9375rem;
   --ui-text-body: 1.0625rem;
-  --ui-text-field: max(1rem, 16px);
+  --ui-text-read: 1.1875rem;
   --ui-text-title: 1.375rem;
   --ui-text-display: 1.75rem;
+  --ui-text-hero: 2.5rem;
+  --ui-text-field: max(1rem, 16px);
   --ui-leading: 1.45;
 
   /* Spacing. */
@@ -49,9 +53,17 @@
   --ui-accent: #1d5c9e;
   --ui-on-accent: #ffffff;
   --ui-danger: #b3261e;
+  --ui-warning: #85560a;
   --ui-scrim: rgb(12 27 43 / 0.45);
   --ui-shade: 0 1px 2px rgb(12 27 43 / 0.08), 0 12px 40px rgb(12 27 43 / 0.14);
   --ui-focus-color: var(--ui-accent);
+}
+/* Made from the look: the ground of what is chosen, the line between two rows, and the edge of a control that is only a shape (3 to 1 on its ground).
+   On whatever carries the theme, so they follow it. */
+:root, [data-ui-theme] {
+  --ui-wash: color-mix(in srgb, var(--ui-accent) 12%, transparent);
+  --ui-hairline: color-mix(in srgb, var(--ui-ink) 14%, transparent);
+  --ui-edge: color-mix(in srgb, var(--ui-ink) 62%, var(--ui-surface));
 }
 @media (prefers-reduced-motion: reduce) {
   :root { --ui-motion-fast: 0ms; --ui-motion: 0ms; }

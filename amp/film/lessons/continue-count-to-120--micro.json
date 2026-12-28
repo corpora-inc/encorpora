@@ -1,0 +1,278 @@
+{
+  "id": "continue-count-to-120--micro",
+  "title": "Count on past 99: ten tens make a hundred",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "b",
+            "blocks": ["hundreds", "tens", "ones"],
+            "rows": [{ "id": "n", "pieces": { "tens": 9, "ones": 11 } }],
+            "squares": "rows",
+            "digits": "later",
+            "labels": [
+              { "id": "tenTag", "on": "n.tens.1", "tex": "10", "dir": "n", "size": "l", "ink": "accent" },
+              { "id": "oneTag", "on": "n.ones.7", "tex": "1", "dir": "n", "size": "l", "ink": "accent" }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What comes after ninety-nine? Count on: ninety-seven, ninety-eight, ninety-nine. Write the next two numbers.",
+          "do": [
+            { "do": "problem", "text": "Count on: 97, 98, 99, □, □. Write the next two numbers.", "at": "What" },
+            { "do": "show", "target": ["b.n.tens", "b.n.ones.1", "b.n.ones.2", "b.n.ones.3", "b.n.ones.4", "b.n.ones.5", "b.n.ones.6", "b.n.ones.7"], "at": "ninety-seven," }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These blocks show ninety-seven. A rod is ten squares joined in a row. We call it a ten.",
+          "do": [
+            { "do": "highlight", "target": "b.n", "ink": "own", "at": "These", "until": "A" },
+            { "do": "highlight", "target": "b.n.tens.1", "at": "rod", "until": "call" },
+            { "do": "show", "target": "tenTag", "at": "rod" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each loose square is a one. Nine tens and seven ones make ninety-seven.",
+          "do": [
+            { "do": "hide", "target": "tenTag", "at": "Each" },
+            { "do": "show", "target": "oneTag", "at": "one" },
+            { "do": "highlight", "target": "b.n.tens", "ink": "own", "at": "Nine", "until": "seven" },
+            { "do": "highlight", "target": "b.n.ones", "ink": "own", "at": "seven" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each column is a place. Squares go in the ones place, rods in the tens place, and flats in the hundreds place.",
+          "do": [
+            { "do": "hide", "target": "oneTag", "at": "Each" },
+            { "do": "highlight", "target": ["b.place.ones", "b.n.ones"], "at": "Squares", "until": "rods" },
+            { "do": "highlight", "target": ["b.place.tens", "b.n.tens"], "at": "rods", "until": "flats" },
+            { "do": "highlight", "target": "b.place.hundreds", "at": "flats" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To count on, add one square each time. Ninety-eight. Ninety-nine.",
+          "do": [
+            { "do": "show", "target": "b.n.ones.8", "at": "Ninety-eight." },
+            { "do": "show", "target": "b.n.ones.9", "at": "Ninety-nine." }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the ones place holds nine squares, and the tens place holds nine rods. What happens with one more square?",
+          "do": [
+            { "do": "highlight", "target": ["b.place.ones", "b.n.ones"], "at": "ones", "until": "and" },
+            { "do": "highlight", "target": ["b.place.tens", "b.n.tens"], "at": "tens", "until": "What" }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "One more square makes ten ones. Ten ones fill a whole rod, so they join into one ten.",
+          "do": [
+            { "do": "show", "target": "b.n.ones.10", "at": "square" },
+            { "do": "highlight", "target": "b.n.ones", "ink": "own", "at": "ten", "until": "join" },
+            { "do": "join", "target": "b.n.ones", "at": "join" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now there are nine tens and one more ten: ten tens. Ten tens join into one flat, and a flat is one hundred!",
+          "do": [
+            { "do": "highlight", "target": "b.n.tens", "ink": "own", "at": "nine", "until": "join" },
+            { "do": "join", "target": "b.n.tens", "at": "join", "dur": 2 }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So after ninety-nine comes one hundred.",
+          "do": [
+            { "do": "write", "tex": "99 + 1 = 100", "fresh": true, "at": "ninety-nine" },
+            { "do": "highlight", "target": "b.n.hundreds", "ink": "own", "at": "hundred." }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add one more square, and we have one hundred one. How do we write it?",
+          "do": [
+            { "do": "show", "target": "b.n.ones.11", "at": "square," }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read the blocks. One flat: a one in the hundreds place. No rods: a zero in the tens place. One square: a one in the ones place.",
+          "do": [
+            { "do": "highlight", "target": "b.n.hundreds", "ink": "own", "at": "flat:", "until": "No" },
+            { "do": "show", "target": "b.digit.hundreds", "at": "hundreds" },
+            { "do": "highlight", "target": "b.place.tens", "at": "No", "until": "square:" },
+            { "do": "show", "target": "b.digit.tens", "at": "tens" },
+            { "do": "highlight", "target": "b.n.ones", "ink": "own", "at": "square:" },
+            { "do": "show", "target": "b.digit.ones", "at": "place.", "nth": 3 }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred one is written one, zero, one. The zero holds the empty tens place.",
+          "do": [
+            { "do": "highlight", "target": "b.digits", "at": "written", "until": "The" },
+            { "do": "highlight", "target": ["b.digit.tens", "b.place.tens"], "at": "zero", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Write one digit in each place. One hundred and then a one would be one, zero, zero, one: one thousand one, a much bigger number.",
+          "do": [
+            { "do": "highlight", "target": "b.digits", "at": "digit", "until": "hundred" },
+            { "do": "highlight", "target": "b.n.hundreds", "ink": "own", "at": "hundred", "until": "then" },
+            { "do": "highlight", "target": "b.n.ones", "ink": "own", "at": "then", "until": "would" },
+            { "do": "highlight", "target": "b.digits", "at": "much" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The next two numbers are one hundred and one hundred one.",
+          "do": [
+            { "do": "answer", "tex": "97,\\ 98,\\ 99,\\ 100,\\ 101", "at": "next" }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "b",
+            "blocks": ["hundreds", "tens", "ones"],
+            "rows": [{ "id": "n", "pieces": { "hundreds": 1, "ones": 10 }, "shown": ["hundreds"] }],
+            "squares": "rows",
+            "digits": "later"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Another problem. Count on: one hundred eight, one hundred nine. Write the next two numbers.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Count on: 108, 109, □, □. Write the next two numbers.", "at": "Another" },
+            { "do": "show", "target": ["b.n.ones.1", "b.n.ones.2", "b.n.ones.3", "b.n.ones.4", "b.n.ones.5", "b.n.ones.6", "b.n.ones.7", "b.n.ones.8"], "at": "eight," }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add one square: one hundred nine. Add one more: ten ones again, so they join into a ten.",
+          "do": [
+            { "do": "show", "target": "b.n.ones.9", "at": "nine." },
+            { "do": "show", "target": "b.n.ones.10", "at": "more:" },
+            { "do": "highlight", "target": "b.n.ones", "ink": "own", "at": "ten", "until": "join" },
+            { "do": "join", "target": "b.n.ones", "at": "join" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read the blocks: one hundred, one ten, no ones. One, one, zero. That is one hundred ten.",
+          "do": [
+            { "do": "highlight", "target": "b.n.hundreds", "ink": "own", "at": "hundred,", "until": "ten," },
+            { "do": "highlight", "target": "b.n.tens", "ink": "own", "at": "ten,", "until": "no" },
+            { "do": "highlight", "target": "b.place.ones", "at": "no", "until": "One,", "untilNth": 3 },
+            { "do": "show", "target": "b.digit.hundreds", "at": "One,", "nth": 3 },
+            { "do": "show", "target": "b.digit.tens", "at": "one,", "nth": 4 },
+            { "do": "show", "target": "b.digit.ones", "at": "zero." },
+            { "do": "highlight", "target": ["b.digit.ones", "b.place.ones"], "at": "zero.", "until": "That" },
+            { "do": "write", "tex": "100 + 10 = 110", "fresh": true, "at": "That" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So after one hundred nine comes one hundred ten. The zero holds the empty ones place.",
+          "do": [
+            { "do": "highlight", "target": "b.digits", "at": "So", "until": "The" },
+            { "do": "highlight", "target": ["b.digit.ones", "b.place.ones"], "at": "zero" }
+          ],
+          "pause": 0.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "b",
+            "blocks": ["hundreds", "tens", "ones"],
+            "rows": [{ "id": "n", "pieces": { "hundreds": 1, "tens": 1, "ones": 1 }, "shown": ["hundreds", "tens"] }],
+            "squares": "rows",
+            "digits": "later"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more square makes one hundred eleven.",
+          "do": [
+            { "do": "show", "target": ["b.digit.hundreds", "b.digit.tens"] },
+            { "do": "show", "target": "b.n.ones", "at": "square" },
+            { "do": "show", "target": "b.digit.ones", "at": "eleven." },
+            { "do": "answer", "tex": "108,\\ 109,\\ 110,\\ 111", "at": "eleven." }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the whole idea. To count on, add one each time.",
+          "do": [
+            { "do": "clear", "at": "Here" },
+            { "do": "text", "text": "Count on: add one each time.", "at": "Here" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten ones make a ten.",
+          "do": [
+            { "do": "text", "text": "Ten ones make a ten.", "at": "Ten" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten tens make a hundred.",
+          "do": [
+            { "do": "text", "text": "Ten tens make a hundred.", "at": "Ten" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then write one digit for each place, with a zero for an empty place.",
+          "do": [
+            { "do": "text", "text": "Write one digit for each place. An empty place gets a $0$.", "at": "write" }
+          ],
+          "pause": 1.5
+        }
+      ]
+    }
+  ]
+}

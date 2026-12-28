@@ -1,0 +1,2622 @@
+{
+  "id": "parallelogram-proof-fill--micro",
+  "title": "Proofs about parallelograms",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.3,
+          -1.2,
+          9.3,
+          5.2
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            6,
+            0
+          ],
+          "C": [
+            8,
+            4
+          ],
+          "D": [
+            2,
+            4
+          ],
+          "M": {
+            "mid": [
+              "A",
+              "C"
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "tLow",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill"
+          },
+          {
+            "id": "tHigh",
+            "poly": [
+              "C",
+              "D",
+              "A"
+            ],
+            "fill": "gold-fill"
+          },
+          {
+            "id": "a1",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 112
+          },
+          {
+            "id": "c1",
+            "angle": [
+              "D",
+              "C",
+              "A"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 112
+          },
+          {
+            "id": "a2",
+            "angle": [
+              "C",
+              "A",
+              "D"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 84
+          },
+          {
+            "id": "c2",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 84
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 5,
+            "arrows": 1,
+            "start": true
+          },
+          {
+            "id": "sDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "w": 5,
+            "arrows": 1,
+            "start": true
+          },
+          {
+            "id": "sAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "w": 5,
+            "arrows": 2,
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 5,
+            "arrows": 2,
+            "start": true
+          },
+          {
+            "id": "dg",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "w": 5
+          },
+          {
+            "id": "kAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 5,
+            "ticks": 1,
+            "tickAt": [
+              0.25
+            ]
+          },
+          {
+            "id": "kDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "w": 5,
+            "ticks": 1,
+            "tickAt": [
+              0.75
+            ]
+          },
+          {
+            "id": "kBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 5,
+            "ticks": 2,
+            "tickAt": [
+              0.25
+            ]
+          },
+          {
+            "id": "kDA",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "w": 5,
+            "ticks": 2,
+            "tickAt": [
+              0.75
+            ]
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "copy",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "gB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 44
+          },
+          {
+            "id": "gD",
+            "angle": [
+              "A",
+              "D",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 44
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A parallelogram is a four-sided shape whose opposite sides are parallel. That is all the definition says. Everything else must be proved.",
+          "do": [
+            {
+              "do": "header",
+              "text": "Every statement in a proof needs a reason"
+            },
+            {
+              "do": "term",
+              "word": "Parallelogram",
+              "meaning": "both pairs of opposite sides are parallel",
+              "at": "parallelogram"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sDC"
+              ],
+              "ink": "warm",
+              "at": "opposite",
+              "until": "That"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAD",
+                "sBC"
+              ],
+              "ink": "violet",
+              "at": "That",
+              "until": "Everything"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "A proof is a list of statements, each with a reason. To fill a blank, ask what the lines above already give.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Proof: a list of statements, each with its reason",
+              "at": "list"
+            },
+            {
+              "do": "text",
+              "text": "To fill a blank: what do the lines above already give?",
+              "at": "blank"
+            }
+          ],
+          "pause": 1.18
+        },
+        {
+          "speaker": "teacher",
+          "say": "First proof: opposite sides are congruent, meaning the same length. Draw one diagonal, from *A* to *C*. Two triangles. Must they match?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Prove: opposite sides of a parallelogram are congruent"
+            },
+            {
+              "do": "text",
+              "text": "Given: $ABCD$ is a parallelogram.",
+              "tone": "muted"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sDC"
+              ],
+              "ink": "warm",
+              "at": "opposite",
+              "until": "meaning"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAD",
+                "sBC"
+              ],
+              "ink": "violet",
+              "at": "meaning",
+              "until": "Draw"
+            },
+            {
+              "do": "draw",
+              "target": "dg",
+              "at": "diagonal",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "tLow",
+                "tHigh"
+              ],
+              "at": "Two"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bottom and top are parallel, and the diagonal crosses both, making a letter *Z*. Between parallel bars, the corner angles of a *Z* are equal: alternate interior angles.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sDC"
+              ],
+              "ink": "warm",
+              "at": "bottom",
+              "until": "diagonal"
+            },
+            {
+              "do": "highlight",
+              "target": "dg",
+              "ink": "warm",
+              "at": "diagonal",
+              "until": "making"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "dg",
+                "sDC"
+              ],
+              "ink": "warm",
+              "at": "making",
+              "until": "alternate"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a1",
+                "c1"
+              ],
+              "at": "angles"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle BAC\\cong\\angle DCA",
+              "note": "\\text{alternate interior angles}",
+              "fresh": true,
+              "at": "alternate"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other two sides are parallel too. Same diagonal, a second *Z*, a second pair of equal angles.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sAD",
+                "dg",
+                "sBC"
+              ],
+              "ink": "violet",
+              "at": "Same",
+              "until": "pair"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a2",
+                "c2"
+              ],
+              "at": "pair"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle DAC\\cong\\angle BCA",
+              "note": "\\text{alternate interior angles}",
+              "fresh": true,
+              "at": "pair"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The diagonal is a side of both triangles, and it is congruent to itself: the reflexive property.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dg",
+              "at": "diagonal"
+            },
+            {
+              "do": "write",
+              "tex": "\\overline{AC}\\cong\\overline{CA}",
+              "note": "\\text{reflexive property}",
+              "fresh": true,
+              "at": "congruent"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "An angle, the side between, and an angle, all matching. That is angle, side, angle: the triangles are congruent. A half turn lays one onto the other.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "That"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "c1"
+              ],
+              "ink": "own",
+              "at": "angle",
+              "until": "the"
+            },
+            {
+              "do": "highlight",
+              "target": "dg",
+              "at": "side",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a2",
+                "c2"
+              ],
+              "ink": "own",
+              "at": "angle",
+              "nth": 2,
+              "until": "That"
+            },
+            {
+              "do": "write",
+              "tex": "\\triangle ABC\\cong\\triangle CDA",
+              "note": "\\text{ASA: angle, side, angle}",
+              "fresh": true,
+              "at": "That"
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "half"
+            },
+            {
+              "do": "turn",
+              "target": "copy",
+              "about": "M",
+              "deg": 180,
+              "at": "turn",
+              "dur": 2.8
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now read the matching parts. *A* *B* landed on *C* *D*, *B* *C* on *D* *A*, and angle *B* on angle *D*. The reason: corresponding parts of congruent triangles are congruent.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "kAB",
+                "kDC"
+              ],
+              "at": "A"
+            },
+            {
+              "do": "show",
+              "target": [
+                "kBC",
+                "kDA"
+              ],
+              "at": "B",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "gB",
+                "gD"
+              ],
+              "at": "angle"
+            },
+            {
+              "do": "clear",
+              "at": "corresponding"
+            },
+            {
+              "do": "text",
+              "text": "CPCTC: Corresponding Parts of Congruent Triangles are Congruent",
+              "at": "corresponding"
+            },
+            {
+              "do": "answer",
+              "tex": "\\overline{AB}\\cong\\overline{CD},\\ \\overline{BC}\\cong\\overline{DA}\\ \\ \\text{(CPCTC)}",
+              "at": "congruent",
+              "nth": 2
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Angles *A* and *C* match too: one of each color. Opposite sides and opposite angles: proved.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\angle B\\cong\\angle D,\\ \\ \\angle A\\cong\\angle C",
+              "note": "\\text{CPCTC; adding the two pairs}",
+              "fresh": true,
+              "at": "match"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "a2"
+              ],
+              "ink": "own",
+              "at": "A",
+              "until": "match"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c2"
+              ],
+              "ink": "own",
+              "at": "C",
+              "until": "Opposite"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "kAB",
+                "kDC",
+                "kBC",
+                "kDA"
+              ],
+              "at": "sides",
+              "until": "angles",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gB",
+                "gD",
+                "a1",
+                "a2",
+                "c1",
+                "c2"
+              ],
+              "ink": "own",
+              "at": "angles",
+              "nth": 2
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.3,
+          -1.2,
+          9.3,
+          5.2
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            6,
+            0
+          ],
+          "C": [
+            8,
+            4
+          ],
+          "D": [
+            2,
+            4
+          ],
+          "E": {
+            "mid": [
+              "A",
+              "C"
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "tB",
+            "poly": [
+              "A",
+              "B",
+              "E"
+            ],
+            "fill": "blue-fill"
+          },
+          {
+            "id": "tT",
+            "poly": [
+              "C",
+              "D",
+              "E"
+            ],
+            "fill": "gold-fill"
+          },
+          {
+            "id": "p1",
+            "angle": [
+              "B",
+              "A",
+              "E"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 112
+          },
+          {
+            "id": "q1",
+            "angle": [
+              "D",
+              "C",
+              "E"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 112
+          },
+          {
+            "id": "p2",
+            "angle": [
+              "E",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 84
+          },
+          {
+            "id": "q2",
+            "angle": [
+              "E",
+              "D",
+              "C"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 84
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 5,
+            "arrows": 1,
+            "start": true
+          },
+          {
+            "id": "sDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "w": 5,
+            "arrows": 1,
+            "start": true
+          },
+          {
+            "id": "sAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "w": 5,
+            "arrows": 2,
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 5,
+            "arrows": 2,
+            "start": true
+          },
+          {
+            "id": "dAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "w": 5
+          },
+          {
+            "id": "dBD",
+            "seg": [
+              "B",
+              "D"
+            ],
+            "w": 5
+          },
+          {
+            "id": "kAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 5,
+            "ticks": 1,
+            "tickAt": [
+              0.25
+            ]
+          },
+          {
+            "id": "kDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "w": 5,
+            "ticks": 1,
+            "tickAt": [
+              0.75
+            ]
+          },
+          {
+            "id": "hAE",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "w": 5,
+            "ticks": 2
+          },
+          {
+            "id": "hCE",
+            "seg": [
+              "C",
+              "E"
+            ],
+            "w": 5,
+            "ticks": 2
+          },
+          {
+            "id": "hBE",
+            "seg": [
+              "B",
+              "E"
+            ],
+            "w": 5,
+            "ticks": 3
+          },
+          {
+            "id": "hDE",
+            "seg": [
+              "D",
+              "E"
+            ],
+            "w": 5,
+            "ticks": 3
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "r": 9
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "e",
+            "far": 1.6,
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "copy",
+            "poly": [
+              "A",
+              "B",
+              "E"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Second proof. Draw both diagonals, crossing at *E*. Prove they bisect each other: each cuts the other in half.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Prove: the diagonals of a parallelogram bisect each other"
+            },
+            {
+              "do": "text",
+              "text": "Bisect: cut into two equal halves.",
+              "tone": "muted",
+              "at": "bisect"
+            },
+            {
+              "do": "draw",
+              "target": "dAC",
+              "at": "Draw",
+              "dur": 1.1
+            },
+            {
+              "do": "draw",
+              "target": "dBD",
+              "at": "diagonals",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "dE",
+                "lE"
+              ],
+              "at": "E"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare the bottom triangle with the top one. Each diagonal makes a *Z* with the parallel sides: two pairs of alternate interior angles.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Each"
+            },
+            {
+              "do": "show",
+              "target": "tB",
+              "at": "bottom"
+            },
+            {
+              "do": "show",
+              "target": "tT",
+              "at": "top"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "dAC",
+                "sDC"
+              ],
+              "ink": "warm",
+              "at": "Each",
+              "until": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p1",
+                "q1"
+              ],
+              "at": "Z"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle BAE\\cong\\angle DCE",
+              "note": "\\text{alternate interior angles}",
+              "fresh": true,
+              "at": "Z"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p2",
+                "q2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "dBD",
+                "sDC"
+              ],
+              "ink": "violet",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle ABE\\cong\\angle CDE",
+              "note": "\\text{alternate interior angles}",
+              "fresh": true,
+              "at": "two"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the side between, use what we just proved: opposite sides are congruent.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "kAB",
+                "kDC"
+              ],
+              "at": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "kAB",
+                "kDC"
+              ],
+              "at": "opposite"
+            },
+            {
+              "do": "write",
+              "tex": "\\overline{AB}\\cong\\overline{CD}",
+              "note": "\\text{opposite sides of a parallelogram}",
+              "fresh": true,
+              "at": "opposite"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Angle, side, angle again. A half turn about *E* shows it.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "again"
+            },
+            {
+              "do": "write",
+              "tex": "\\triangle ABE\\cong\\triangle CDE",
+              "note": "\\text{ASA: angle, side, angle}",
+              "fresh": true,
+              "at": "again"
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "half"
+            },
+            {
+              "do": "turn",
+              "target": "copy",
+              "about": "E",
+              "deg": 180,
+              "at": "turn",
+              "dur": 2.6
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *A* *E* matches *C* *E*, and *B* *E* matches *D* *E*. Each diagonal is cut in half.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "hAE",
+                "hCE"
+              ],
+              "at": "A"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hBE",
+                "hDE"
+              ],
+              "at": "B"
+            },
+            {
+              "do": "answer",
+              "tex": "\\overline{AE}\\cong\\overline{CE},\\ \\overline{BE}\\cong\\overline{DE}\\ \\ \\text{(CPCTC)}",
+              "at": "Each"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.3,
+          -1.2,
+          9.3,
+          5.2
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            6,
+            0
+          ],
+          "C": [
+            8,
+            4
+          ],
+          "D": [
+            2,
+            4
+          ],
+          "E": {
+            "mid": [
+              "A",
+              "C"
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "tB",
+            "poly": [
+              "A",
+              "B",
+              "E"
+            ],
+            "fill": "blue-fill"
+          },
+          {
+            "id": "tT",
+            "poly": [
+              "C",
+              "D",
+              "E"
+            ],
+            "fill": "blue-fill"
+          },
+          {
+            "id": "tL",
+            "poly": [
+              "A",
+              "E",
+              "D"
+            ],
+            "fill": "gold-fill"
+          },
+          {
+            "id": "tR",
+            "poly": [
+              "C",
+              "E",
+              "B"
+            ],
+            "fill": "gold-fill"
+          },
+          {
+            "id": "v1",
+            "angle": [
+              "A",
+              "E",
+              "B"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 50
+          },
+          {
+            "id": "v2",
+            "angle": [
+              "C",
+              "E",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 50
+          },
+          {
+            "id": "p1",
+            "angle": [
+              "B",
+              "A",
+              "E"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 112
+          },
+          {
+            "id": "q1",
+            "angle": [
+              "D",
+              "C",
+              "E"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 112
+          },
+          {
+            "id": "r1",
+            "angle": [
+              "E",
+              "A",
+              "D"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 84
+          },
+          {
+            "id": "r2",
+            "angle": [
+              "E",
+              "C",
+              "B"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 84
+          },
+          {
+            "id": "nAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "nDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "nAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "nBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "pAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 5,
+            "arrows": 1
+          },
+          {
+            "id": "pDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "w": 5,
+            "arrows": 1
+          },
+          {
+            "id": "pAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "w": 5,
+            "arrows": 2
+          },
+          {
+            "id": "pBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 5,
+            "arrows": 2
+          },
+          {
+            "id": "hAE",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "w": 5,
+            "ticks": 1,
+            "start": true
+          },
+          {
+            "id": "hCE",
+            "seg": [
+              "C",
+              "E"
+            ],
+            "w": 5,
+            "ticks": 1,
+            "start": true
+          },
+          {
+            "id": "hBE",
+            "seg": [
+              "B",
+              "E"
+            ],
+            "w": 5,
+            "ticks": 2,
+            "start": true
+          },
+          {
+            "id": "hDE",
+            "seg": [
+              "D",
+              "E"
+            ],
+            "w": 5,
+            "ticks": 2,
+            "start": true
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "e",
+            "far": 1.6,
+            "size": "l",
+            "halo": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now run it backward. Given only that the diagonals cut each other in half, prove the shape is a parallelogram.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Given: diagonals bisect each other. Prove: $ABCD$ is a parallelogram"
+            },
+            {
+              "do": "text",
+              "text": "Given: $AE=CE$ and $BE=DE$.",
+              "tone": "muted"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "hAE",
+                "hCE"
+              ],
+              "ink": "warm",
+              "at": "diagonals",
+              "until": "half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "hBE",
+                "hDE"
+              ],
+              "ink": "violet",
+              "at": "half",
+              "until": "prove"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nAB",
+                "nDC",
+                "nAD",
+                "nBC"
+              ],
+              "at": "shape"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful: no parallelogram theorem may be a reason. That is what we are proving.",
+          "do": [
+            {
+              "do": "watch",
+              "text": "Proving it is a parallelogram: no parallelogram theorem may be a reason."
+            }
+          ],
+          "pause": 0.9
+        },
+        {
+          "speaker": "teacher",
+          "say": "Where lines cross, the angles opposite each other are vertical angles, always equal. So: side, angle between, side. Side, angle, side: congruent triangles.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Given: $AE=CE$ and $BE=DE$.",
+              "tone": "muted"
+            },
+            {
+              "do": "show",
+              "target": [
+                "v1",
+                "v2"
+              ],
+              "at": "opposite"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle AEB\\cong\\angle CED",
+              "note": "\\text{vertical angles}",
+              "fresh": true,
+              "at": "vertical"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tB",
+                "tT"
+              ],
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\triangle AEB\\cong\\triangle CED",
+              "note": "\\text{SAS: side, angle, side}",
+              "fresh": true,
+              "at": "Side",
+              "nth": 3
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Their matching angles sit in the corners of a *Z*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle BAE\\cong\\angle DCE",
+              "note": "\\text{CPCTC}",
+              "fresh": true,
+              "at": "matching"
+            },
+            {
+              "do": "show",
+              "target": "p1",
+              "at": "matching"
+            },
+            {
+              "do": "show",
+              "target": "q1",
+              "at": "corners"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nAB",
+                "hAE",
+                "hCE",
+                "nDC"
+              ],
+              "ink": "warm",
+              "at": "Z"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the bottom and top are parallel. Which reason fills the blank? Not parallel lines give equal angles: that assumes they are parallel. The converse, the reverse direction: equal angles give parallel lines.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\overline{AB}\\parallel\\overline{DC}",
+              "note": "\\text{reason: }\\underline{\\qquad\\qquad\\qquad}",
+              "fresh": true,
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nAB",
+                "nDC"
+              ],
+              "ink": "warm",
+              "at": "bottom",
+              "until": "Which"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{parallel}\\Rightarrow\\text{equal angles}",
+              "id": "fwd",
+              "fresh": true,
+              "at": "Not"
+            },
+            {
+              "do": "strike",
+              "target": "fwd",
+              "at": "assumes"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{equal angles}\\Rightarrow\\text{parallel}",
+              "id": "conv",
+              "fresh": true,
+              "at": "converse"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "p1",
+                "q1"
+              ],
+              "ink": "own",
+              "at": "equal",
+              "nth": 2,
+              "until": "give",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "pAB",
+                "pDC"
+              ],
+              "at": "parallel",
+              "nth": 3
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The left and right triangles do the same for the other sides. Two pairs of parallel sides: by definition, a parallelogram.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\overline{AB}\\parallel\\overline{DC}",
+              "note": "\\text{alternate interior angles converse}",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "tL",
+                "tR"
+              ],
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r1",
+                "r2"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "write",
+              "tex": "\\overline{AD}\\parallel\\overline{BC}",
+              "note": "\\text{the same steps, left and right}",
+              "fresh": true,
+              "at": "other"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pAD",
+                "pBC"
+              ],
+              "at": "other"
+            },
+            {
+              "do": "answer",
+              "tex": "ABCD\\text{ is a parallelogram}",
+              "at": "definition"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -3.6,
+          8.7,
+          5.0
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            6,
+            0
+          ],
+          "C": [
+            6,
+            4
+          ],
+          "D": [
+            0,
+            4
+          ],
+          "P": [
+            3,
+            0
+          ],
+          "Q": [
+            3,
+            4
+          ],
+          "R1a": [
+            0,
+            -2.1
+          ],
+          "R1b": [
+            7.211,
+            -2.1
+          ],
+          "R2a": [
+            0,
+            -3.0
+          ],
+          "R2b": [
+            7.211,
+            -3.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "tL",
+            "poly": [
+              "D",
+              "A",
+              "B"
+            ],
+            "fill": "blue-fill"
+          },
+          {
+            "id": "tR",
+            "poly": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "gold-fill"
+          },
+          {
+            "id": "rA",
+            "angle": [
+              "B",
+              "A",
+              "D"
+            ],
+            "right": true,
+            "r": 58,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "rB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "right": true,
+            "r": 58,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "rC",
+            "angle": [
+              "D",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 58,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "rD",
+            "angle": [
+              "A",
+              "D",
+              "C"
+            ],
+            "right": true,
+            "r": 58,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "dAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "w": 5,
+            "ink": "accent"
+          },
+          {
+            "id": "dBD",
+            "seg": [
+              "B",
+              "D"
+            ],
+            "w": 5,
+            "ink": "warm"
+          },
+          {
+            "id": "u1",
+            "seg": [
+              "R1a",
+              "R1b"
+            ],
+            "w": 7,
+            "ink": "accent"
+          },
+          {
+            "id": "u2",
+            "seg": [
+              "R2a",
+              "R2b"
+            ],
+            "w": 7,
+            "ink": "warm"
+          },
+          {
+            "id": "uL1",
+            "label": "AC",
+            "at": "R1a",
+            "dir": "w",
+            "ink": "accent"
+          },
+          {
+            "id": "uL2",
+            "label": "BD",
+            "at": "R2a",
+            "dir": "w",
+            "ink": "warm"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "copy",
+            "poly": [
+              "D",
+              "A",
+              "B"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, a rectangle: a parallelogram whose corners are all right angles. Prove its diagonals are congruent.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Prove: the diagonals of a rectangle are congruent"
+            },
+            {
+              "do": "term",
+              "word": "Rectangle",
+              "meaning": "a parallelogram with four right angles",
+              "at": "rectangle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rA",
+                "rB",
+                "rC",
+                "rD"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "dAC",
+                "dBD"
+              ],
+              "at": "diagonals",
+              "dur": 1.2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at the two triangles standing on the bottom side. Their upright sides are congruent: opposite sides. Their right angles are congruent. The bottom side is shared.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Given: $ABCD$ is a rectangle.",
+              "tone": "muted"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rC",
+                "rD"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "tL",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "tR",
+              "at": "triangles"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAD",
+                "sBC"
+              ],
+              "at": "upright",
+              "until": "Their",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\overline{AD}\\cong\\overline{BC}",
+              "note": "\\text{opposite sides of a parallelogram}",
+              "fresh": true,
+              "at": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rA",
+                "rB"
+              ],
+              "at": "right",
+              "until": "bottom",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\angle DAB\\cong\\angle CBA",
+              "note": "\\text{right angles are congruent}",
+              "fresh": true,
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "sAB",
+              "at": "bottom",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\overline{AB}\\cong\\overline{BA}",
+              "note": "\\text{reflexive property}",
+              "fresh": true,
+              "at": "bottom",
+              "nth": 2
+            }
+          ],
+          "pause": 0.9
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side, angle, side. The triangles are congruent: this time, mirror images. The diagonals are matching sides, so they are congruent.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "The"
+            },
+            {
+              "do": "write",
+              "tex": "\\triangle DAB\\cong\\triangle CBA",
+              "note": "\\text{SAS: side, angle, side}",
+              "fresh": true,
+              "at": "The"
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "mirror"
+            },
+            {
+              "do": "flip",
+              "target": "copy",
+              "over": [
+                "P",
+                "Q"
+              ],
+              "at": "mirror",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "u1",
+                "u2",
+                "uL1",
+                "uL2"
+              ],
+              "at": "diagonals"
+            },
+            {
+              "do": "answer",
+              "tex": "\\overline{AC}\\cong\\overline{BD}\\ \\ \\text{(CPCTC)}",
+              "at": "matching"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the converse: a parallelogram with congruent diagonals must be a rectangle. Lean it over: still a parallelogram, but one diagonal stretches and the other shrinks. Stand it up, and they are equal again.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Prove: a parallelogram with congruent diagonals is a rectangle"
+            },
+            {
+              "do": "text",
+              "text": "Given: parallelogram $ABCD$ with $AC=BD$.",
+              "tone": "muted"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "copy",
+                "rA",
+                "rB",
+                "tL",
+                "tR"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  1.2,
+                  4
+                ],
+                "C": [
+                  7.2,
+                  4
+                ],
+                "R1b": [
+                  8.237,
+                  -2.1
+                ],
+                "R2b": [
+                  6.248,
+                  -3.0
+                ]
+              },
+              "at": "Lean",
+              "dur": 2.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  0,
+                  4
+                ],
+                "C": [
+                  6,
+                  4
+                ],
+                "R1b": [
+                  7.211,
+                  -2.1
+                ],
+                "R2b": [
+                  7.211,
+                  -3.0
+                ]
+              },
+              "at": "Stand",
+              "dur": 2.2
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why? The same two triangles. *A* *D* and *B* *C* are opposite sides. *A* *B* is shared. The diagonals are given congruent. Side, side, side: congruent triangles, so angles *A* and *B* are congruent.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "tL",
+                "tR"
+              ],
+              "at": "triangles"
+            },
+            {
+              "do": "clear",
+              "at": "A"
+            },
+            {
+              "do": "text",
+              "text": "$\\overline{AD}\\cong\\overline{BC}$: opposite sides",
+              "at": "A"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAD",
+                "sBC"
+              ],
+              "at": "A",
+              "until": "A",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "$\\overline{AB}\\cong\\overline{BA}$: shared side",
+              "at": "A",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "sAB",
+              "at": "A",
+              "nth": 2,
+              "until": "diagonals"
+            },
+            {
+              "do": "text",
+              "text": "$\\overline{DB}\\cong\\overline{CA}$: given",
+              "at": "diagonals"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dAC",
+                "dBD",
+                "u1",
+                "u2"
+              ],
+              "ink": "own",
+              "at": "diagonals",
+              "until": "Side"
+            },
+            {
+              "do": "write",
+              "tex": "\\triangle DAB\\cong\\triangle CBA",
+              "note": "\\text{SSS: side, side, side}",
+              "fresh": true,
+              "at": "Side"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sides *A* *D* and *B* *C* are parallel, and *A* *B* crosses both, so angles *A* and *B*, on the same side, add to one hundred eighty degrees. So each is ninety. The opposite angles match them. Four right angles: a rectangle.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle A\\cong\\angle B",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAD",
+                "sBC"
+              ],
+              "ink": "violet",
+              "at": "Sides",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "sAB",
+              "at": "crosses",
+              "until": "add"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle A+\\angle B=180^\\circ",
+              "note": "\\text{same-side interior angles}",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle A=\\angle B=90^\\circ",
+              "fresh": true,
+              "at": "ninety"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rA",
+                "rB"
+              ],
+              "at": "ninety"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rC",
+                "rD"
+              ],
+              "at": "opposite"
+            },
+            {
+              "do": "answer",
+              "tex": "ABCD\\text{ is a rectangle}",
+              "at": "Four"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.3,
+          -1.2,
+          9.3,
+          5.2
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            6,
+            0
+          ],
+          "C": [
+            8,
+            4
+          ],
+          "D": [
+            2,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "tLow",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill"
+          },
+          {
+            "id": "tHigh",
+            "poly": [
+              "C",
+              "D",
+              "A"
+            ],
+            "fill": "gold-fill"
+          },
+          {
+            "id": "a1",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 112
+          },
+          {
+            "id": "c1",
+            "angle": [
+              "D",
+              "C",
+              "A"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 112
+          },
+          {
+            "id": "a2",
+            "angle": [
+              "C",
+              "A",
+              "D"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 84
+          },
+          {
+            "id": "c2",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 84
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 5,
+            "arrows": 1,
+            "start": true
+          },
+          {
+            "id": "sDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "w": 5,
+            "arrows": 1,
+            "start": true
+          },
+          {
+            "id": "sAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "w": 5,
+            "arrows": 2,
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 5,
+            "arrows": 2,
+            "start": true
+          },
+          {
+            "id": "dg",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "w": 5
+          },
+          {
+            "id": "kAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 5,
+            "ticks": 1,
+            "tickAt": [
+              0.25
+            ]
+          },
+          {
+            "id": "kDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "w": 5,
+            "ticks": 1,
+            "tickAt": [
+              0.75
+            ]
+          },
+          {
+            "id": "kBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 5,
+            "ticks": 2,
+            "tickAt": [
+              0.25
+            ]
+          },
+          {
+            "id": "kDA",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "w": 5,
+            "ticks": 2,
+            "tickAt": [
+              0.75
+            ]
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Every blank asks the same thing: what do the lines above give, and which rule gets you this line? The usual path: parallel sides give equal angles, equal angles and a shared side give congruent triangles, and congruent triangles give the rest.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "To fill a blank, read the lines above it"
+            },
+            {
+              "do": "text",
+              "text": "What do the lines above give?",
+              "at": "lines"
+            },
+            {
+              "do": "text",
+              "text": "Which rule gets you this line?",
+              "at": "rule"
+            },
+            {
+              "do": "draw",
+              "target": "dg",
+              "at": "path",
+              "dur": 1.0
+            },
+            {
+              "do": "text",
+              "text": "Parallel sides $\\to$ equal angles",
+              "at": "parallel"
+            },
+            {
+              "do": "text",
+              "text": "Equal angles + shared side $\\to$ congruent triangles",
+              "at": "equal",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Congruent triangles $\\to$ the rest",
+              "at": "congruent",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sDC",
+                "sAD",
+                "sBC"
+              ],
+              "at": "parallel",
+              "until": "equal"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a1",
+                "c1",
+                "a2",
+                "c2"
+              ],
+              "at": "equal"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tLow",
+                "tHigh"
+              ],
+              "at": "congruent"
+            },
+            {
+              "do": "show",
+              "target": [
+                "kAB",
+                "kDC",
+                "kBC",
+                "kDA"
+              ],
+              "at": "rest"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    }
+  ]
+}

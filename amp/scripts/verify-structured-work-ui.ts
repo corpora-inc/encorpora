@@ -43,6 +43,7 @@ import {
   assertProblemReachable,
   problemInView,
 } from "./ui-viewports";
+import { onlyNamed } from "./lib/only";
 
 const database = process.env.AMP_TEST_DATABASE_URL;
 if (!database) throw new Error("AMP_TEST_DATABASE_URL is required");
@@ -398,7 +399,10 @@ try {
   await assertOrderSpanMeasurement(measurementPage);
   await measurementPage.close();
   // AMP_SW_ONLY (family ids) and AMP_SW_WIDTHS narrow a local rerun.
-  const only = process.env.AMP_SW_ONLY?.split(",");
+  const wants = onlyNamed(
+    process.env.AMP_SW_ONLY,
+    runs.map((x) => x.family),
+  );
   const widths = process.env.AMP_SW_WIDTHS?.split(",").map(Number);
   // Colorful, then Calm in light and dark (scripts/lib/fixture-look.ts);
   // `theme` names the pass in tags.
@@ -448,7 +452,7 @@ try {
       await page.goto(`${origin}/overview`);
       await practiceHere(page, learner.id);
       await assertLookOnScreen(page, look, theme);
-      for (const run of runs.filter((x) => !only || only.includes(x.family))) {
+      for (const run of runs.filter((x) => wants(x.family))) {
         const tag = `${engine === "webkit" ? "webkit-" : ""}${run.family}-${width}-${theme}`;
         const problem = run.problem(`${theme}:${width}`);
         const r = workOf(problem);

@@ -40,7 +40,7 @@
 }
 [data-ui~="scrim"] { position: fixed; inset: 0; z-index: calc(var(--ui-sheet-z, 40) - 1); background: var(--ui-sheet-scrim, transparent); touch-action: none; }
 /* A layout lower than 24rem that no keyboard made (data-ui-low: a window at 400%): nothing is held, and the sheet scrolls whole. */
-:root[data-ui-low] [data-ui~="sheet"][data-narrow] { display: block; overflow-y: auto; overscroll-behavior: contain; }
-:root[data-ui-low] [data-ui~="sheet"][data-narrow] [data-ui~="sheet-body"] { overflow: visible; }
+:root:is([data-ui-low], [data-ui-side]) [data-ui~="sheet"][data-narrow] { display: block; overflow-y: auto; overscroll-behavior: contain; }
+:root:is([data-ui-low], [data-ui-side]) [data-ui~="sheet"][data-narrow] [data-ui~="sheet-body"] { overflow: visible; }
 /* Behind a modal sheet the page does not scroll. */
 :root[data-ui-sheet="modal"], :root[data-ui-sheet="modal"] body { overflow: hidden; overscroll-behavior: none; }

@@ -14,12 +14,13 @@ const DIALOG = '[data-ui="dialog"]', SHEET = '[data-ui="sheet"]', TOAST = '[data
 let served: Served;
 let browser: Browser;
 before(async () => {
-  served = await serve(BUILT);
+  // The browser first: where none is installed this throws, and a server opened before it would keep the run from ever ending.
   browser = await chromium.launch();
+  served = await serve(BUILT);
 });
 after(async () => {
-  await browser.close();
-  await served.close();
+  await browser?.close();
+  await served?.close();
 });
 
 async function onPage(page: string, work: (p: Page) => Promise<void>, size: readonly [number, number] = [390, 844]): Promise<void> {

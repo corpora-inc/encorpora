@@ -143,8 +143,13 @@ const budget = {
    * so a chunk the entry's route lists name.
    * 2026-12-25: no code: the entry names the chunks' files, and a stylesheet
    * with a new hash (the market's bar) made it 5 B more than main, which was
-   * at its limit to the byte. 32 B are for such names, never for code. */
-  entryJs: 302.5 * KB + 836 + 12 + 388 + 46 + 32 + 32,
+   * at its limit to the byte. 32 B are for such names, never for code.
+   * 2026-12-28: 311,184 B, +166 B over main's 311,018 B, 78 B over the
+   * limit: `/me` says whether rewards are open to your own practice, and
+   * `/account` has a loader, so its Rewards section is there from the first
+   * frame (docs/rewards.md, "Your own rewards"). The section, its loader and
+   * its words are in the settings' chunks. 18 B are for names. */
+  entryJs: 302.5 * KB + 836 + 12 + 388 + 46 + 32 + 32 + 96,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:

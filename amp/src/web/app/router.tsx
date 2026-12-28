@@ -1062,6 +1062,8 @@ const accountHub = createRoute({
         : {}),
     });
   },
+  // Your own rewards, so the page paints with their section in its place.
+  loader: async () => (await import("./family-live-loaders")).accountLoader(),
   component: lazyRouteComponent(
     () => import("../features/account/AccountHub"),
     "AccountHost",

@@ -17,6 +17,7 @@ import {
 import { build } from "vite";
 import { eventBatchSchema } from "../src/analytics/events";
 import { markDriven, sealedFromProduction } from "./lib/driven-browser";
+import { onlyNamed } from "./lib/only";
 
 /**
  * AMP's public entry in hostile environments: the production build, served as
@@ -55,7 +56,6 @@ const argument = (name: string) => {
   const index = process.argv.indexOf(`--${name}`);
   return index > 0 ? process.argv[index + 1] : undefined;
 };
-const only = argument("only")?.split(",");
 const engines = (
   argument("engine") ? [argument("engine")] : ["chromium", "webkit"]
 ) as ("chromium" | "webkit")[];
@@ -213,6 +213,10 @@ const cases: Case[] = [
   { name: "deploy-entry", fail: "entry-chunk" },
   { name: "deploy-css", fail: "entry-css-once" },
 ];
+const wants = onlyNamed(
+  argument("only"),
+  cases.map((one) => one.name),
+);
 
 // The Google tag's stand-in: it sends where GA4 sends with ad storage granted,
 // so the browser's own content policy decides, as in production.
@@ -580,7 +584,7 @@ try {
         : browser;
     try {
       for (const test of cases) {
-        if (only && !only.includes(test.name)) continue;
+        if (!wants(test.name)) continue;
         const tag = `${engine}-${test.name}`;
         try {
           await run(test.noThirdPartyCookies ? strict : browser, engine, test);

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType } from "react";
 import type {
   RewardClassOpen,
   RewardGame,
@@ -47,11 +47,12 @@ export function RewardsGames({
   words: RewardWords;
   onError: (message: string) => void;
 }) {
+  const titleId = useId();
   const session = useSessionOrNull();
   const client = useQueryClient();
   const query = useQuery(rewardGamesOptions(session, classId));
   const { mutate: send } = useRewardGameWrite(session, classId, (failure) =>
-    onError(rewardsFailure(failure, "That change")),
+    onError(rewardsFailure(failure, "That change", words.rewards)),
   );
   const [shown, setShown] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
@@ -72,11 +73,11 @@ export function RewardsGames({
     return (
       <section
         className={experience.row}
-        aria-labelledby="rewards-games"
+        aria-labelledby={titleId}
         data-setting="games"
       >
         <div className={experience.rowText}>
-          <h2 id="rewards-games">Games</h2>
+          <h2 id={titleId}>Games</h2>
           <p>The games didn’t load.</p>
         </div>
         <div>
@@ -119,11 +120,11 @@ export function RewardsGames({
   return (
     <section
       className={experience.row}
-      aria-labelledby="rewards-games"
+      aria-labelledby={titleId}
       data-setting="games"
     >
       <div className={experience.rowText}>
-        <h2 id="rewards-games">Games</h2>
+        <h2 id={titleId}>Games</h2>
         <p>{howMany(games)}</p>
       </div>
       <ul className={styles.games} aria-label="Games">
@@ -199,7 +200,7 @@ export function RewardsGames({
             </Button>
             <div className={styles.everyone}>
               <Switch
-                label={`On for the ${words.place}`}
+                label={words.gameOn}
                 checked={game.on}
                 disabled={!canEdit}
                 onChange={(on) => send({ game: game.id, on })}

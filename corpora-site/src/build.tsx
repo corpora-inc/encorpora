@@ -7,6 +7,7 @@ import React, { renderToStaticMarkup } from "./react.js";
 import type { SiteConfig } from "./config.js";
 import { Page, RedirectPage, routesFor, title } from "./pages.js";
 import { externalLinks, redirects } from "./navigation.js";
+import { markLoneLinks } from "./lone-links.js";
 import { build as bundle } from "esbuild";
 import { product } from "./product.js";
 import { apps } from "./apps.js";
@@ -14,6 +15,7 @@ import { writeIcons } from "./icons.js";
 import { parseTokens, renderCard } from "./social-card.js";
 import { commandPath } from "./command.js";
 import { commandTheme, commandThemeCss } from "./command-theme.js";
+const standing = (page: Parameters<typeof renderToStaticMarkup>[0]) => markLoneLinks(renderToStaticMarkup(page));
 export async function buildSite(config: SiteConfig, output: string = "dist") {
   const routes = routesFor(config);
   // A checkout without LFS must fail before publishing pointer text as a PDF.
@@ -25,6 +27,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
   }
   await rm(output, { recursive: true, force: true });
   await mkdir(`${output}/assets`, { recursive: true });
+  // The house's steps for type and spacing first (ui/parts), then AMP's colours.
   // Extract the existing token block; loading the entire app stylesheet would
   // import app layout selectors into an unrelated document.
   const theme = await readFile("../amp/src/web/ui/tokens.css", "utf8");
@@ -32,7 +35,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
   if (!tokens) throw new Error("AMP theme token block not found");
   await writeFile(
     `${output}/assets/site.css`,
-    tokens + "\n" + commandThemeCss + (await readFile("src/site.css", "utf8")),
+    [await readFile("../ui/parts/src/styles/tokens.css", "utf8"), tokens, commandThemeCss, await readFile("src/site.css", "utf8")].join("\n"),
   );
   await cp("src/library.css", `${output}/assets/library.css`);
   await writeFile(`${output}/assets/resources.css`, printFigureCss()+"\n"+publicationCss.split("}").filter(rule=>rule.trim().startsWith(".print-")).map(rule=>rule+"}").join("\n")+"\n"+await readFile("src/resources.css","utf8"));
@@ -67,7 +70,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
     await writeFile(
       `${dir}index.html`,
       "<!doctype html>" +
-        externalLinks(renderToStaticMarkup(
+        externalLinks(standing(
           <Page
             route={route}
             config={config}
@@ -76,7 +79,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
         ), config.siteUrl),
     );
   }
-  await writeFile(`${output}/404.html`, "<!doctype html>" + externalLinks(renderToStaticMarkup(<Page route="/404/" config={config} />), config.siteUrl));
+  await writeFile(`${output}/404.html`, "<!doctype html>" + externalLinks(standing(<Page route="/404/" config={config} />), config.siteUrl));
   for (const [previous, destination] of Object.entries(redirects)) {
     if (!routes.includes(destination) || routes.includes(previous)) throw new Error(`Invalid page redirect: ${previous}`);
     await mkdir(`${output}${previous}`, { recursive: true });

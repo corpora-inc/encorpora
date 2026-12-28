@@ -172,12 +172,12 @@ def test_a_shared_interface_change_runs_only_its_own_job(tmp_path, repo, event):
 
 
 @pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
-def test_a_change_to_the_interface_check_also_judges_amps_screens(tmp_path, repo, event):
-    # A rule that changes can newly fail a product's screens: AMP's are judged with it.
+def test_a_change_to_the_interface_check_also_judges_the_products_screens(tmp_path, repo, event):
+    # A rule that changes can newly fail a product's screens: AMP's and the site's are judged with it.
     base = repo.git('rev-parse', 'HEAD')
     head = repo.commit(['ui/check/src/rules.ts', 'ui/check/fixtures/fine.html'])
     values = repo.select(tmp_path, event, base, head)
-    assert on(values) == {'ui', 'amp_house'}
+    assert on(values) == {'ui', 'amp_house', 'corpora_site'}
 
 
 def test_amps_copy_of_the_parts_is_held_to_the_parts(tmp_path, repo):

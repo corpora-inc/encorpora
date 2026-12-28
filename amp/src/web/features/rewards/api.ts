@@ -28,13 +28,21 @@ import { loadRewardsSections } from "./sections-slot";
 /*
  * A class's rewards (docs/rewards.md), for its teacher and, a family being a
  * class, its parent: one cache entry per class under the account's school
- * reads, so a change shows on every screen that reads it at once.
+ * reads, so a change shows on every screen that reads it at once. An account
+ * learning for itself has no class: its own rewards are read and written the
+ * same way, under `OWN_REWARDS` in a class id's place.
  */
+
+/** In place of a class id: the account's own rewards ("Your own rewards"). */
+export const OWN_REWARDS = "me";
 
 type Session = AuthSession | null;
 const classKey = (session: Session, classId: string, ...rest: unknown[]) =>
   qk.account(session?.accountId ?? null, "school", "rewards", classId, ...rest);
-const path = (classId: string) => `/school/classes/${classId}/rewards`;
+const path = (classId: string) =>
+  classId === OWN_REWARDS
+    ? "/me/rewards"
+    : `/school/classes/${classId}/rewards`;
 
 /** The controls, or `{available: false}` where rewards aren't open. */
 export const rewardClassOptions = (session: Session, classId: string) =>
@@ -93,13 +101,18 @@ export const rewardReportOptions = (
       ),
   });
 
-/** What a failed change means, and what to do about it. */
-export function rewardsFailure(error: unknown, doing: string): string {
+/** What a failed change means, and what to do about it. `whose`: the rewards
+ * it was to, in their adult's words (RewardsControls, `rewardWords`). */
+export function rewardsFailure(
+  error: unknown,
+  doing: string,
+  whose = "this class’s rewards",
+): string {
   if (error instanceof AppError) {
     if (error.code === "market_days_required")
       return "Choose at least one day for the market, or let it open any time.";
     if (error.code === "not_found")
-      return `${doing} didn’t save: this class’s rewards aren’t open to your account. Reload the page.`;
+      return `${doing} didn’t save: ${whose} aren’t open to your account. Reload the page.`;
     if (error.kind === "network")
       return `${doing} didn’t save. Check your connection and try again.`;
   }
@@ -107,9 +120,20 @@ export function rewardsFailure(error: unknown, doing: string): string {
 }
 
 /** Everything a class's rewards show reads again: the controls and every
- * period of the report. */
-const refresh = (client: QueryClient, session: Session, classId: string) =>
-  client.invalidateQueries({ queryKey: classKey(session, classId) });
+ * period of the report. Your own are practiced and spent in this same tab, so
+ * what practice and the market read before the change is read afresh too: the
+ * next problem has the badge, or has none, from its first frame. */
+const refresh = (client: QueryClient, session: Session, classId: string) => {
+  if (session && classId === OWN_REWARDS)
+    for (const queryKey of [
+      qk.practiceSettingsOf(session.accountId),
+      qk.account(session.accountId, "rewards"),
+    ]) {
+      client.removeQueries({ queryKey, type: "inactive" });
+      void client.invalidateQueries({ queryKey });
+    }
+  return client.invalidateQueries({ queryKey: classKey(session, classId) });
+};
 
 /** A change of the class's controls: on screen at once, back to what the
  * server has if refused. Only the named fields are sent. */

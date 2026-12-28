@@ -1,0 +1,6 @@
+/* One scroll bar for everything that scrolls: thin, of the theme's ink, over whatever stands behind it. Where the device draws its own over the page
+   and puts it away (a phone, a tablet), that is left as it is. --ui-scrollbar-ink: its colour. It is said for every element at no weight, so a product's
+   own rule for one box still holds. */
+:where(:root) { scrollbar-color: var(--ui-scrollbar-ink, color-mix(in srgb, var(--ui-ink) 32%, transparent)) transparent; }
+:where(*) { scrollbar-width: thin; }
+@media (forced-colors: active) { :where(:root) { scrollbar-color: auto; } }

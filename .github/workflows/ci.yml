@@ -242,7 +242,7 @@ jobs:
           set_output amp_film '^(amp/(film/|src/|package(-lock)?\.json$|tsconfig\.json$))'
           set_output amp_native '^(amp/mobile/|amp/src/web/(auth|native-session|native-runtime|NativeGate|NativePreview|learning-transport|BookReader|main)\.|amp/src/server/(app|auth)\.|amp/scripts/verify-native-session\.)'
           # The static site imports AMP analytics, figures, content, audit and theme at build time.
-          set_output corpora_site '^(corpora-site/|web/io/(data/apps\.json|public/logos/)|amp/(browser-security\.mjs|scripts/(install-browser\.mjs|configure-browser-sandbox\.sh))$|amp/(books/|src/(analytics|math|content|curriculum|books|policy|publishing)/|src/web/([^/]*Figure|MathText)\.tsx$|src/web/ui/tokens\.css$|src/server/trials\.ts$|package(-lock)?\.json$|tsconfig\.json$))'
+          set_output corpora_site '^(corpora-site/|ui/check/src/|web/io/(data/apps\.json|public/logos/)|amp/(browser-security\.mjs|scripts/(install-browser\.mjs|configure-browser-sandbox\.sh))$|amp/(books/|src/(analytics|math|content|curriculum|books|policy|publishing)/|src/web/([^/]*Figure|MathText)\.tsx$|src/web/ui/tokens\.css$|src/server/trials\.ts$|package(-lock)?\.json$|tsconfig\.json$))'
           set_output aha_app '^(amp/(browser-security\.mjs|scripts/(install-browser\.mjs|configure-browser-sandbox\.sh))$|aha/|homeschool-offline/app/src-tauri/plugins/tauri-plugin-ios-share/)'
           set_output ci_scripts '^(\.github/scripts/|\.github/workflows/[^/]+\.ya?ml$|amp/scripts/(test-suite\.mjs|release-status\.sh)$)'
           # `uni check` reads manifests, licenses, provenance, READMEs, and source files for the
@@ -361,7 +361,7 @@ jobs:
           set_output arcade_check '^(arcade/(check|kit|devhost|games/hello)/|amp/src/arcade-kit/|dynawalla/packs/sdk/(src/|package\.json$))'
           # The shared interface and its conformance check (ui/README.md).
           # AMP's copy of the parts (amp/src/house-ui) is held to the parts by their test.
-          set_output ui '^(ui/|amp/src/house-ui/)'
+          set_output ui '^(ui/|amp/src/house-ui/|house\.json$)'
           # The house interface rules over AMP's screens and the arcade's
           # (amp-house): what a judged screen is made from. The app, the server
           # that renders the arcade's pages and answers the app, the problems
@@ -481,7 +481,7 @@ jobs:
           # app compiles all of them). `.github/workflows/ios-native.yml`
           # additionally compiles their Swift, but it is advisory and does not
           # count here.
-          covered='^(tools/universe/|amp/|corpan-beyond/|corpan/corpan-app/|corpan/dja/|corpan/infra/terraform/lambda/|corpan/packs/|corpan/infra/terraform/.*(\.tf|\.tfvars|\.tf\.json)$|corpan/infra/terraform/\.terraform\.lock\.hcl$|web/(io|data|pages|scripts)/|corpan/plugins/|dynawalla/dynawalla-app/|dynawalla/(curriculum|engine|games|packs)/|arcade/|ui/)'
+          covered='^(tools/universe/|amp/|corpan-beyond/|corpan/corpan-app/|corpan/dja/|corpan/infra/terraform/lambda/|corpan/packs/|corpan/infra/terraform/.*(\.tf|\.tfvars|\.tf\.json)$|corpan/infra/terraform/\.terraform\.lock\.hcl$|web/(io|data|pages|scripts)/|corpan/plugins/|dynawalla/dynawalla-app/|dynawalla/(curriculum|engine|games|packs)/|arcade/|ui/|house\.json$)'
 
           # Carve-outs checked BEFORE `covered`, because a broader area prefix
           # would otherwise swallow them. grep -E has no negative lookahead,
@@ -3182,6 +3182,9 @@ jobs:
         working-directory: corpora-site
       - run: npm test && npm run tsc && npm run build && npm run test:ui
         working-directory: corpora-site
+      # The house's interface rules over the site's own pages (ui/README.md).
+      - run: npm run test:house -- --shots artifacts
+        working-directory: corpora-site
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -3633,6 +3636,11 @@ jobs:
             npm run --prefix "${dir}" lint
             npm run --prefix "${dir}" typecheck
           done
+      # The check that stops a product making its own (ui/own/README.md; it runs in hygiene.yml).
+      - name: The own-parts check's suite
+        if: ${{ !cancelled() }}
+        working-directory: ui/own
+        run: npm test
       # From here on whatever the steps above found, so one run tells both.
       - id: playwright
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}

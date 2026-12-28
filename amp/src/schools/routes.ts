@@ -61,6 +61,7 @@ import {
 import type { Repository } from "../server/repository.js";
 import { defineRewardClassRoutes } from "../rewards/class-routes.js";
 import type { RewardsAvailability } from "../rewards/availability.js";
+import type { RewardsStart } from "../rewards/settings.js";
 import type { WorkbookRenderer } from "../workbook/pdf.js";
 import {
   canList,
@@ -141,6 +142,9 @@ export type SchoolServices = {
   /** Where a class's adults may see and turn on rewards (`AMP_REWARDS`,
    * rewards/availability.ts). Absent: nowhere. */
   rewards?: RewardsAvailability;
+  /** Whether a family's rewards start on (rewards/settings.ts). Absent: the
+   * product's. */
+  rewardsStart?: RewardsStart;
 };
 export type SchoolRoute = {
   method: "GET" | "POST" | "PUT";

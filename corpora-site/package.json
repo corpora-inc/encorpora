@@ -10,6 +10,7 @@
     "build": "tsx --tsconfig tsconfig.json scripts/build.tsx",
     "test": "tsx --tsconfig tsconfig.json --test tests/*.test.ts",
     "tsc": "tsc --noEmit",
+    "test:house": "tsx --tsconfig tsconfig.json scripts/verify-house.ts",
     "test:ui": "tsx --tsconfig tsconfig.json scripts/verify-ui.ts",
     "preview": "tsx --tsconfig tsconfig.json scripts/serve.ts"
   },

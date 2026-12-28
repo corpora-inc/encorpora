@@ -181,11 +181,15 @@
 
   /** Each bottom bar that is shown, how far its bottom edge is from the visual viewport's, and whether the page holds it
    *  (`held`: one that is neither fixed nor sticky scrolls away with the page). */
-  function bars(extra) {
+  function barParts(extra) {
     const found = new Set(all(BARS));
     for (const selector of extra || []) for (const el of all(selector)) found.add(el);
+    // A bar of a page that an overlay has made inert is out of use: it is not asked for until the page is back.
+    return [...found].filter((el) => shown(el) && !el.closest("[inert]"));
+  }
+  function bars(extra) {
     const v = box();
-    return [...found].filter(shown).map((el) => {
+    return barParts(extra).map((el) => {
       const r = el.getBoundingClientRect();
       const x = Math.min(Math.max(r.left + r.width / 2, v.left + 1), v.right - 1);
       const hit = under(x, v.bottom - 3);
@@ -221,6 +225,88 @@
       const most = el.scrollHeight - el.clientHeight;
       el.scrollTop = where === "end" ? most : where === "middle" ? most / 2 : 0;
     }
+  }
+
+  /** How far a finger can scroll the document itself, in px: 0 where the page holds it (a shell whose regions scroll). */
+  function pageScrolls() {
+    const root = page();
+    // The window takes its overflow from the root element, or from the body where the root says nothing.
+    const own = style(document.documentElement).overflowY;
+    const o = own === "visible" && document.body ? style(document.body).overflowY : own;
+    return o === "hidden" || o === "clip" ? 0 : Math.max(0, root.scrollHeight - root.clientHeight);
+  }
+
+  /** Main scrolling regions that stop short of their pane, and bars that do. The main one is marked (`fit-scroll`), or takes half of what is seen.
+   *  Its pane is what is seen, less what stands beside it: beside the region itself, or beside anything it is in. */
+  function edges(extra) {
+    const v = box(), out = [];
+    // A marked one is judged with little in it too: it scrolls as soon as there is more.
+    const marked = all('[data-ui~="fit-scroll"], [data-ui~="talk"], [data-ui~="talk-aside"]').filter((el) => shown(el) && /auto|scroll/.test(style(el).overflowY));
+    const main = [...new Set([...marked, ...scrollers()])].filter((el) => el !== document.scrollingElement && !el.closest('dialog, [role="dialog"], [role="alertdialog"], [data-ui~="sheet"]')).filter((el) => {
+      const r = el.getBoundingClientRect();
+      const seen = Math.max(0, Math.min(r.right, v.right) - Math.max(r.left, v.left)) * Math.max(0, Math.min(r.bottom, v.bottom) - Math.max(r.top, v.top));
+      return marked.includes(el) ? seen > 0 : seen >= ((v.right - v.left) * (v.bottom - v.top)) / 2;
+    });
+    const tell = (el, left, right, what) => {
+      const r = el.getBoundingClientRect(), short = Math.max(r.left - left, right - r.right);
+      if (short > 2) out.push({ what: describe(el), fault: `stops ${Math.round(short)} px short of the ${r.left - left > right - r.right ? "left" : "right"} edge of ${what}` });
+    };
+    for (const el of main) {
+      const r = el.getBoundingClientRect();
+      let left = v.left, right = v.right;
+      for (let at = el; at && at !== document.body; at = at.parentElement)
+        for (const by of at.parentElement ? at.parentElement.children : []) {
+          if (by === at || !shown(by)) continue;
+          const b = by.getBoundingClientRect();
+          if (Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) < r.height / 2) continue;
+          if (b.right <= r.left + 1) left = Math.max(left, b.right);
+          else if (b.left >= r.right - 1) right = Math.min(right, b.left);
+        }
+      tell(el, left, right, "its pane: the scrollbar stands inside, and the margin beside it does not scroll");
+      // Under it, not beside it: a phone on its side may have its bar in a column of its own.
+      for (const bar of barParts(extra)) if (bar.getBoundingClientRect().top >= r.bottom - 2 && !el.contains(bar) && (el.closest('[data-ui~="fit-col"]') || el.parentElement).contains(bar)) tell(bar, r.left, r.right, "what scrolls above it");
+    }
+    return out;
+  }
+
+  let gliding = null;
+  /** Scrolls every region to its end and back over `frames` frames, and measures each held bar in every one of them, as soon as the regions have
+   *  moved: a bar put back by a script a moment later has jumped for a person all the same. `hand`: a finger scrolls, and this only looks on. `glided` gives what was seen, or null until it is done. */
+  function glide(extra, frames, hand) {
+    const regions = hand ? [] : scrollers().map((el) => ({ el, from: el.scrollTop }));
+    // Each bar is its own element, whatever its words say meanwhile: two alike are two, and one that says Stop where it said Send is one.
+    const off = (el) => el.getBoundingClientRect().bottom - box().bottom;
+    const seen = new Map(barParts(extra).filter(held).map((el) => [el, { what: describe(el), first: off(el), low: 0, high: 0, gone: 0 }]));
+    // A script that answers the last of the scrolling does so after it: a few frames more are looked at.
+    const last = hand ? frames : frames + 15;
+    const run = { done: false, out: seen };
+    gliding = run;
+    let n = 0;
+    const step = () => {
+      if (gliding !== run) return;
+      n++;
+      const part = n >= frames ? 0 : 1 - Math.abs((2 * n) / frames - 1);
+      if (n <= frames) for (const { el, from } of regions) el.scrollTo({ top: n === frames ? from : part * (el.scrollHeight - el.clientHeight), behavior: "instant" });
+      for (const [el, was] of seen) {
+        if (!el.isConnected || !shown(el)) {
+          was.gone++;
+          continue;
+        }
+        const by = off(el) - was.first;
+        was.low = Math.max(was.low, by);
+        was.high = Math.max(was.high, -by);
+      }
+      if (n < last) requestAnimationFrame(step);
+      else run.done = true;
+    };
+    requestAnimationFrame(step);
+    return true;
+  }
+  function glided() {
+    if (!gliding || !gliding.done) return null;
+    const out = [...gliding.out.values()].map((s) => ({ what: s.what, gone: s.gone, low: Math.round(s.low * 10) / 10, high: Math.round(s.high * 10) / 10 }));
+    gliding = null;
+    return out;
   }
 
   // Where each scrolling region outside the open overlay stood, and the farthest it has been from there since: a region
@@ -273,8 +359,9 @@
 
   // --- fields ---------------------------------------------------------------
 
+  // A button that opens a list (`button[role=combobox]`) is not one: nothing is typed in it, and no keyboard comes up for it.
   const FIELDS =
-    'textarea, select, [contenteditable]:not([contenteditable="false"]), [role=textbox], [role=searchbox], [role=combobox], input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]):not([type=file]):not([type=color]):not([type=image])';
+    'textarea, select, [contenteditable]:not([contenteditable="false"]), [role=textbox], [role=searchbox], [role=combobox]:not(button), input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]):not([type=file]):not([type=color]):not([type=image])';
 
   /** The fields in view of a person, each given a number the check can ask about. */
   function fields(rootSelector, excuses) {
@@ -461,6 +548,8 @@
     return (modal && document.querySelector("[data-ui-check-overlay]")) || document.body;
   }
 
+  const justScrolls = (el) => !el.matches("a, button, input, select, textarea, summary, [role=button], [role=link]") && /auto|scroll/.test(style(el).overflowY);
+
   /** Controls a finger cannot press well: small, covered, or on top of each other. */
   function targets(least, excuses, modal) {
     const out = [];
@@ -505,6 +594,8 @@
         if (a.contains(b) || b.contains(a)) continue;
         if ((a.labels && [...a.labels].some((l) => l.contains(b))) || (b.labels && [...b.labels].some((l) => l.contains(a)))) continue;
         if (!inSight(a) || !inSight(b)) continue;
+        // A region that takes the focus only to be scrolled by the keys is nothing to press: a button may float over it.
+        if (justScrolls(a) || justScrolls(b)) continue;
         // What scrolls passes under what is held: that is covering, judged above, not crowding.
         if (frame(a) !== frame(b)) continue;
         const p = a.getBoundingClientRect();
@@ -565,7 +656,8 @@
         continue;
       }
       const s = style(el);
-      if (ownText(el) && s.display !== "inline") {
+      // A row's passage stops at two lines on purpose (ui/parts, `Row`, `brief`): the row opens the whole of it.
+      if (ownText(el) && s.display !== "inline" && !el.matches('[data-ui~="row-detail"][data-brief]')) {
         const cutX = (s.overflowX === "hidden" || s.overflowX === "clip") && el.scrollWidth - el.clientWidth > 1;
         const cutY = (s.overflowY === "hidden" || s.overflowY === "clip") && el.scrollHeight - el.clientHeight > 2;
         if (cutX || cutY) {
@@ -780,7 +872,70 @@
     });
   }
 
+  // --- a talk ---------------------------------------------------------------
+
+  // The words last said in each talk (`[data-ui~=talk]` > `[data-ui~=turn]` > `[data-ui~=turn-said]`), looked at in every frame while the answer to them
+  // comes. A page may draw a new turn up to its place, which takes it a moment (`DRAWN`): from when that has come to rest, the words stay where they are.
+  const DRAWN = 700;
+  let talks = null;
+  function talkWatch() {
+    const mine = { seen: new Map() };
+    talks = mine;
+    const look = () => {
+      if (talks !== mine) return;
+      for (const talk of all('[data-ui~="talk"]')) {
+        const turns = [...talk.children].filter((el) => el.matches('[data-ui~="turn"]'));
+        const turn = turns[turns.length - 1];
+        const said = turn && turn.querySelector('[data-ui~="turn-said"]');
+        if (!said || !shown(talk)) continue; // a talk that something else stands in the place of
+        let was = mine.seen.get(turn);
+        // One that was there, answered, before this began is not judged.
+        if (!was) {
+          was = { said, at: performance.now(), from: null, most: 0, lost: false, begun: false, over: false };
+          mine.seen.set(turn, was);
+        }
+        const busy = turn.getAttribute("aria-busy") === "true";
+        was.begun ||= busy;
+        // The answer is all there: from now on what moves the talk is the reader.
+        was.over ||= was.begun && !busy;
+        if (!was.begun || was.over) continue;
+        const since = performance.now() - was.at;
+        if (was.from === null && (since < 150 || (performance.now() - scrolled < 200 && since < DRAWN))) continue; // a glide begins a frame or two after the turn is there
+        const r = said.getBoundingClientRect();
+        const c = talk.getBoundingClientRect();
+        if (was.from === null) was.from = r.top;
+        if (Math.abs(r.top - was.from) > Math.abs(was.most)) was.most = r.top - was.from;
+        was.lost ||= !shown(said) || r.bottom <= c.top + 1 || r.top >= c.bottom - 1;
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  }
+
+  /** Whether an answer is still coming. */
+  const answering = () => all('[data-ui~="turn"][aria-busy="true"]').some(shown);
+
+  /** What was said and did not stay, since `talkWatch`. */
+  function talkMoved() {
+    const out = [];
+    for (const was of talks ? talks.seen.values() : []) {
+      if (was.lost) out.push({ what: describe(was.said), fault: "was out of sight while its answer came" });
+      else if (Math.abs(was.most) > 1) out.push({ what: describe(was.said), fault: `moved ${Math.round(was.most)} px while its answer came` });
+    }
+    talks = null;
+    return out;
+  }
+
   // --- overlays -------------------------------------------------------------
+
+  /** A sheet over a sheet, or over a talk that covers the page: what is open and is not inside another. */
+  function stacked() {
+    const open = all('[data-ui~="sheet"], [data-ui~="conversation"][data-over]').filter((el) => {
+      const r = el.getBoundingClientRect(), v = box();
+      return shown(el) && !el.closest("[inert]") && r.left < v.right && r.right > v.left && r.top < v.bottom && r.bottom > v.top; // a drawer kept beside the screen is not open
+    });
+    return open.length > 1 ? open.map(describe) : [];
+  }
 
   const OVERLAYS = '[role=dialog], [role=alertdialog], dialog[open], [data-ui~="sheet"], [data-ui~="dialog"]';
   const SCRIMS = '[data-ui~="scrim"]';
@@ -903,5 +1058,5 @@
     return { inside: Boolean(root && active && root.contains(active)), onTrigger: Boolean(active && active.hasAttribute("data-ui-check-trigger")), what: describe(active), open: Boolean(root && shown(root)) };
   }
 
-  window.__ui = { keyboard, tall, box, bars, scrollAll, scrollWatch, scrollMoved, stops, grips, fields, reveal, fieldStands, targets, clipping, onLines, shifted, settled, quiet, overlay, overlayStands, focusAt, describe };
+  window.__ui = { keyboard, tall, box, bars, scrollAll, pageScrolls, edges, glide, glided, scrollWatch, scrollMoved, stops, grips, fields, reveal, fieldStands, targets, clipping, onLines, shifted, settled, quiet, talkWatch, answering, talkMoved, stacked, overlay, overlayStands, focusAt, describe };
 })();

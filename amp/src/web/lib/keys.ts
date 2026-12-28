@@ -63,8 +63,9 @@ export type AccountResources = {
   "pathways-frontier": [learner?: string];
   /** A learner's rewards (features/market/api.ts): their state, the
    * market's catalog (`"catalog"`), and the arcade's shelf and one game on
-   * it (`"arcade"`, features/games/api.ts). */
+   * it (`"arcade"`, features/games/api.ts). Alone: every learner's. */
   rewards:
+    | []
     | [learner: string, part?: "catalog"]
     | [learner: string, part: "arcade", game?: string];
 };

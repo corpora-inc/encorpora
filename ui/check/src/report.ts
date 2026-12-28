@@ -1,6 +1,6 @@
 // What a person reads: each fault once, with the sizes it was found at; and which faults fail the run.
 
-import { RULES, SIZES } from "./rules.ts";
+import { EVERY_SIZE, RULES } from "./rules.ts";
 import type { Finding, Report } from "./run.ts";
 import type { Known } from "./screens.ts";
 
@@ -117,7 +117,7 @@ export function verdict(report: Report): Verdict {
 
 function sizes(found: string[], judged: number): string {
   if (found.length === judged && judged > 1) return "every size";
-  const order = SIZES.map((s) => s.name);
+  const order = EVERY_SIZE.map((s) => s.name);
   return [...found].sort((a, b) => order.indexOf(a) - order.indexOf(b)).join(", ");
 }
 

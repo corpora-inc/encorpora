@@ -9,10 +9,30 @@ import {
   type Dials,
 } from "./variables.js";
 
-/** A class's reward controls (`amp_reward_class_settings`). A family's are
- * its family class's, so a parent and a teacher use the same ones: the
- * switch, when the market opens, and the dials (variables.ts, `adult`). */
+/** Reward controls: the switch, when the market opens, and the dials
+ * (variables.ts, `adult`). A class's are in `amp_reward_class_settings`; a
+ * family's are its family class's, so a parent and a teacher use the same
+ * ones. An account learning for itself has no class: its own are in
+ * `amp_reward_own_settings` (own.ts), with the same fields and rules. */
 export { marketOpenings };
+
+/**
+ * Whether rewards start on, for each kind of account, until its owner says
+ * otherwise (docs/rewards.md, "Where rewards start"). Nothing is stored for a
+ * start, so changing a value here changes it for every account whose owner
+ * never chose, one made years ago too. What an owner chose, on or off, always
+ * wins. A school's class has no entry: it starts off.
+ */
+/** An account learning for itself: the adult's own learner. */
+export const OWN_REWARDS_START_ON: boolean = false;
+/** A family: its family class, for the children the family's own account
+ * holds. A child from another family in it (a tutor's) starts off. */
+export const FAMILY_REWARDS_START_ON: boolean = false;
+export type RewardsStart = { readonly own: boolean; readonly family: boolean };
+export const REWARDS_START: RewardsStart = Object.freeze({
+  own: OWN_REWARDS_START_ON,
+  family: FAMILY_REWARDS_START_ON,
+});
 const weekday = z
   .number()
   .int()
@@ -105,9 +125,22 @@ export function settingsFromRow(row: SettingsRow): RewardSettings {
     dials: storedDials(row.dials ?? {}),
   };
 }
+/** The controls as a query joins them: every column null where no one has
+ * chosen the switch (no row, or an own learner's that holds only games). */
+export type StoredSettings =
+  SettingsRow | { [K in keyof SettingsRow]?: SettingsRow[K] | null };
+/** The controls in force: what the owner chose, else the start of their kind
+ * of account (`RewardsStart`). Null: no one chose, and it starts off. */
+export function settingsInForce(
+  row: StoredSettings | undefined,
+  startsOn: boolean,
+): RewardSettings | null {
+  if (row && row.enabled != null) return settingsFromRow(row as SettingsRow);
+  return startsOn ? { ...DEFAULT_REWARD_SETTINGS, enabled: true } : null;
+}
 
-/** What a learner's classes decide together, or null when rewards are off
- * for them. */
+/** What a learner's classes, and their own switch where they learn for
+ * themselves, decide together, or null when rewards are off for them. */
 export type LearnerRewardSettings = {
   schedules: Pick<
     RewardSettings,
@@ -117,10 +150,10 @@ export type LearnerRewardSettings = {
    * (variables.ts `resolveRewardValues`). */
   dials: Dials[];
 };
-/** One of a learner's classes as their rewards read it: its stored controls
- * (null when its adults never set them), whether rewards are open to it
- * (`AMP_REWARDS`, availability.ts), and whether its adults left this learner
- * off. */
+/** One of a learner's classes as their rewards read it: its controls in force
+ * (null when its adults never set them and it starts off), whether rewards
+ * are open to it (`AMP_REWARDS`, availability.ts), and whether its adults left
+ * this learner off. An own learner's controls are one more, read the same. */
 export type ClassRewardVote = {
   settings: RewardSettings | null;
   available: boolean;

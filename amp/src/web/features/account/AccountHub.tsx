@@ -9,6 +9,7 @@ import { PageHeader } from "../../ui/PageHeader";
 import { PageSection } from "../../ui/PageSection";
 import { OwnPractice } from "../me/OwnPractice";
 import { PayLink } from "../pay/link";
+import { useRewardsSections } from "../rewards/sections-slot";
 import { secondParentOnly } from "../second-parent/api";
 import { AccountSections } from "./AccountSections";
 import { managesPlan } from "./BillingSummary";
@@ -16,8 +17,8 @@ import { NameEditor } from "./NameEditor";
 
 /**
  * The account (`/account`, the IA v2 spec, §4): one page for every adult,
- * with no tabs. You, your own practice when you have one, the plan when the
- * account holds one, then Privacy and Account, one row each, every row an
+ * with no tabs. You, your own practice and its rewards when you have one, the
+ * plan when the account holds one, then Privacy and Account, one row each, every row an
  * overlay over this page (app/account-overlays.tsx). The same sections as
  * a family's Settings (AccountSections), without the family's: a family's
  * parent keeps all of this in their family's Settings, and this page still
@@ -26,6 +27,7 @@ import { NameEditor } from "./NameEditor";
 export function AccountHubScreen() {
   const session = useSession();
   const me = useQuery(meOptions(session));
+  const rewards = useRewardsSections();
   const account = me.data?.signedIn ? me.data : null;
   if (!account)
     return (
@@ -55,6 +57,7 @@ export function AccountHubScreen() {
           )}
         </PageSection>
       )}
+      {rewards && <rewards.OwnRewardsSection />}
       <AccountSections plan={plan ? { kind: "manage" } : null} />
     </Page>
   );

@@ -210,6 +210,9 @@ export const meSchema = z.discriminatedUnion("signedIn", [
             active: z.boolean(),
           })
           .nullable(),
+        /** Rewards are open to their own learner (docs/rewards.md, "Your own
+         * rewards"), so Settings has their controls. Absent: they are not. */
+        rewards: z.literal(true).optional(),
       })
       .optional(),
     /** Practice profiles (docs/families.md): the adult practicing as someone

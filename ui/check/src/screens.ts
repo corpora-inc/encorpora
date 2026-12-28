@@ -3,7 +3,7 @@
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { type RuleId, RULES, SIZES } from "./rules.ts";
+import { EVERY_SIZE, type RuleId, RULES } from "./rules.ts";
 
 /** One thing done to the page, as a person would. Exactly one of the keys. */
 export type Step =
@@ -165,7 +165,7 @@ function knowns(where: string, value: unknown, names: Set<string>): Known[] {
     const out: Known = { rule: rule(`${at}.rule`, k.rule), match: Array.isArray(k.match) ? words : (words[0] as string), why: why(at, k.why) };
     if (k.sizes !== undefined) {
       if (!Array.isArray(k.sizes) || k.sizes.length === 0) fail(`${at}.sizes`, "must be a list of sizes");
-      for (const size of k.sizes) if (!SIZES.some((s) => s.name === size)) fail(`${at}.sizes`, `no size ${String(size)}`);
+      for (const size of k.sizes) if (!EVERY_SIZE.some((s) => s.name === size)) fail(`${at}.sizes`, `no size ${String(size)}`);
       out.sizes = k.sizes as string[];
     }
     if (k.screen !== undefined) {
@@ -245,7 +245,7 @@ export function parseProduct(source: string, file = "screens"): Product {
           if (!Array.isArray(overlay.sizes) || overlay.sizes.length === 0) fail(`${where}.sizes`, "must be a list of sizes");
           out.sizes = (overlay.sizes as unknown[]).map((size, k) => {
             const named = text(`${where}.sizes[${k}]`, size);
-            if (!SIZES.some((known) => known.name === named)) fail(`${where}.sizes[${k}]`, `no size ${named}`);
+            if (!EVERY_SIZE.some((known) => known.name === named)) fail(`${where}.sizes[${k}]`, `no size ${named}`);
             return named;
           });
         }
@@ -257,7 +257,7 @@ export function parseProduct(source: string, file = "screens"): Product {
     if (s.sizes !== undefined) {
       screen.sizes = (s.sizes as unknown[]).map((size, j) => {
         const named = text(`${at}.sizes[${j}]`, size);
-        if (!SIZES.some((known) => known.name === named)) fail(`${at}.sizes[${j}]`, `no size ${named}`);
+        if (!EVERY_SIZE.some((known) => known.name === named)) fail(`${at}.sizes[${j}]`, `no size ${named}`);
         return named;
       });
     }

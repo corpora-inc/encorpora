@@ -32,6 +32,10 @@ import { ApiError, PostgresRepository } from "../src/server/repository.js";
    and atomic under the learner's lock, and every row names the values that
    wrote it. Every name here is made up. */
 
+/** Off until turned on, whatever the product's start is
+ * (rewards/settings.ts): tests/rewards-own.integration.ts holds the starts. */
+const rewardsStart = { own: false, family: false };
+
 // Games the server meters, for these tests: no real game is needed.
 listMeteredGame("test-sums", "math");
 listMeteredGame("test-balloons", "fun");
@@ -70,7 +74,7 @@ test(
     const servers: { close(): Promise<void> }[] = [];
     const server = async (rewards: RewardsAvailability | undefined) => {
       const learning = new PostgresRepository(scoped.href, {
-        ...(rewards ? { rewards } : {}),
+        ...(rewards ? { rewards, rewardsStart } : {}),
       });
       /** The queries this server has asked, counted. */
       const asked = { queries: 0 };
@@ -88,7 +92,7 @@ test(
         secret,
         origin,
         mail,
-        ...(rewards ? { rewards } : {}),
+        ...(rewards ? { rewards, rewardsStart } : {}),
       };
       await registerFamilyRoutes(app, {
         pool: learning.pool,
@@ -104,7 +108,7 @@ test(
         pool: learning.pool,
         authenticate,
         signer,
-        ...(rewards ? { rewards } : {}),
+        ...(rewards ? { rewards, rewardsStart } : {}),
       });
       await app.ready();
       servers.push({

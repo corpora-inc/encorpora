@@ -991,7 +991,7 @@ export function Page({
             {[
               ["/amp/", "AMP"],
               ["/corpan/", "Corpán"],
-              ...(config.command ? [[commandPath, "Command"]] : []),
+              ...(config.command ? [[commandPath, "Corpora Command"]] : []),
               ["/esa/", "Education funds"],
             ].map(([href, label]) => (
               <a className="nav-secondary" key={href} href={href} aria-current={route === href ? "page" : undefined}>{label}</a>

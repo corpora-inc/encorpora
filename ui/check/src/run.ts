@@ -5,7 +5,7 @@
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import type { Browser, BrowserContext, CDPSession, Page, Route } from "playwright";
-import { BROWSER_BARS, FIELD_TEXT, FULL_FIELDS, HELD_BACK, LINE_ROOM, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, SLACK, TARGET } from "./rules.ts";
+import { BROWSER_BARS, EVERY_SIZE, FIELD_TEXT, FULL_FIELDS, GLIDE_FRAMES, HELD_BACK, LINE_ROOM, LOW, type RuleId, SHIFT_LIMIT, SIZES, type Size, sizeNamed, SLACK, TARGET } from "./rules.ts";
 import type { Advisory, Excuse, Known, Overlay, Product, Screen, Step } from "./screens.ts";
 
 const PROBE = fileURLToPath(new URL("./page.js", import.meta.url));
@@ -19,6 +19,14 @@ export interface Finding {
   /** The element, in a few words. */
   what: string;
   fault: string;
+}
+
+/** How far a held bar went from where it stood while the screen was scrolled, down and up, and in how many frames it was not there. */
+export interface Glided {
+  what: string;
+  low: number;
+  high: number;
+  gone: number;
 }
 
 export interface Report {
@@ -66,6 +74,10 @@ interface Probe {
   box(): { top: number; left: number; width: number; height: number; bottom: number; right: number };
   bars(extra: string[]): { what: string; held: boolean; off: number; x: number; y: number; typing: boolean; under: string }[];
   scrollAll(where: "start" | "middle" | "end"): void;
+  pageScrolls(): number;
+  edges(extra: string[]): { what: string; fault: string }[];
+  glide(extra: string[], frames: number): boolean;
+  glided(): Glided[] | null;
   scrollWatch(root: string | null): void;
   scrollMoved(): { what: string; by: number }[];
   stops(): number;
@@ -82,6 +94,10 @@ interface Probe {
   shifted(): { value: number; moved: string[] } | null;
   settled(most: number): Promise<boolean>;
   quiet(still: number, most: number): Promise<boolean>;
+  talkWatch(): void;
+  answering(): boolean;
+  talkMoved(): Fault[];
+  stacked(): string[];
   overlay(selector: string | null): string | null;
   overlayStands(
     scrim: string | null,
@@ -292,6 +308,10 @@ class Judge {
     if (this.wants("on-a-line")) {
       for (const f of await page.evaluate(([room, ex, m]) => __ui.onLines(room, ex, m), [LINE_ROOM, this.excuses("on-a-line"), modal] as const)) this.add("on-a-line", when, f.what, f.fault);
     }
+    if (this.wants("one-overlay")) {
+      const open = await page.evaluate(() => __ui.stacked());
+      if (open.length > 1) this.add("one-overlay", when, open[open.length - 1] ?? "a sheet", `is open over ${open.slice(0, -1).join(" and ")}`);
+    }
     if (this.wants("names")) await this.names(when);
   }
 
@@ -347,6 +367,35 @@ class Judge {
         this.add("bar-bottom", when, bar.what, `is covered at the bottom edge by ${bar.under}`);
       }
     }
+  }
+
+  /** The bars stay where they are while the screen scrolls. What a finger does to a phone's own browser bars cannot be made here, so what lets it
+   *  happen is judged: they move when the document scrolls, and only then. */
+  private async stay(when: string): Promise<void> {
+    if (!this.wants("bar-still")) return;
+    const bars = (await this.page.evaluate((extra) => __ui.bars(extra), this.screen.bars ?? [])).filter((bar) => bar.held);
+    // A low window may let go of its bars (`bar-bottom`): then they are not held. One that is held there stays still like any other.
+    if (bars.length === 0) return;
+    const room = await this.page.evaluate(() => __ui.pageScrolls());
+    if (room > SLACK) for (const bar of bars) this.add("bar-still", when, bar.what, `the page itself scrolls under it, by ${round(room)} px: a phone's browser moves its own bars as a page scrolls, and the bar with them. Scroll a region above the bar instead`);
+    await this.page.evaluate(([extra, frames]) => __ui.glide(extra, frames), [this.screen.bars ?? [], GLIDE_FRAMES] as const);
+    const end = Date.now() + 10_000;
+    let seen: Glided[] | null = null;
+    while (seen === null) {
+      if (Date.now() > end) throw new Error("the page drew too few frames in 10 s to say whether its bars stay still");
+      await this.page.waitForTimeout(100);
+      seen = await this.page.evaluate(() => __ui.glided());
+    }
+    for (const bar of seen) {
+      if (bar.gone > 0) this.add("bar-still", when, bar.what, "goes away while the screen scrolls");
+      else if (bar.low > SLACK || bar.high > SLACK) this.add("bar-still", when, bar.what, `moves ${round(Math.max(bar.low, bar.high))} px ${bar.high > bar.low ? "up" : "down"} while the screen scrolls`);
+    }
+    await this.settle(300); // what the scroll set off is over before anything else is measured
+  }
+
+  private async edges(when: string): Promise<void> {
+    if (!this.wants("scroll-edge")) return;
+    for (const f of await this.page.evaluate((extra) => __ui.edges(extra), this.screen.bars ?? [])) this.add("scroll-edge", when, f.what, f.fault);
   }
 
   private async drag(x: number, y: number, by: number): Promise<void> {
@@ -468,12 +517,21 @@ class Judge {
       // Each state from the screen as it loads, not as the rules before left it.
       if (!(await this.load())) return;
       try {
-        await this.page.evaluate(() => __ui.shifted());
+        await this.page.evaluate(() => {
+          __ui.shifted();
+          __ui.talkWatch();
+        });
         await this.steps(state.steps);
         await this.calm();
+        // An answer that is written a while: to its end.
+        for (let waited = 0; waited < 5000 && (await this.page.evaluate(() => __ui.answering())); waited += 100) await this.page.waitForTimeout(100);
+        await this.calm();
+        for (const f of await this.page.evaluate(() => __ui.talkMoved())) this.add("talk-still", when, f.what, f.fault);
         await this.shift(`entering the state "${state.name}"`, state.moves);
         await this.still(when);
         await this.bars(when, false);
+        await this.edges(when);
+        await this.stay(when);
       } catch (error) {
         this.add("loads", when, state.name, firstLine(error));
       }
@@ -604,6 +662,8 @@ class Judge {
     if (!(await this.load())) return;
     await this.shift("while loading", undefined);
     await this.still("as loaded");
+    await this.edges("as loaded");
+    await this.stay("as loaded");
     await this.sweep();
     await this.keyboard();
     await this.states();
@@ -674,10 +734,14 @@ async function judgeOne(browser: Browser, product: Product, screen: Screen, size
 /** Judges every screen of the product at every size. */
 export async function check(product: Product, options: Options): Promise<Report> {
   const log = options.log ?? (() => {});
+  // A name that is not there is an error, also beside one that is: what was asked for and not judged must not read as passed.
+  for (const name of options.screens ?? []) if (!product.screens.some((screen) => screen.name === name)) throw new Error(`no screen named ${name}: one of ${product.screens.map((s) => s.name).join("; ")}`);
+  for (const name of options.sizes ?? []) sizeNamed(name);
   const work: { screen: Screen; size: Size }[] = [];
   for (const screen of product.screens) {
     if (options.screens && !options.screens.includes(screen.name)) continue;
-    for (const size of SIZES) {
+    // The sixteen; the held ones only where the screen names them.
+    for (const size of screen.sizes ? EVERY_SIZE : SIZES) {
       if (screen.sizes && !screen.sizes.includes(size.name)) continue;
       if (options.sizes && !options.sizes.includes(size.name)) continue;
       work.push({ screen, size });

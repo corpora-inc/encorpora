@@ -153,6 +153,7 @@ import type { ProblemFlag } from "../feedback/problem-flags";
 import type { FilmFlag } from "../feedback/film-flags";
 import { saveFilmFlag } from "../feedback/film-flag-store.js";
 import type { RewardsAvailability } from "../rewards/availability.js";
+import { REWARDS_START, type RewardsStart } from "../rewards/settings.js";
 import { RewardStore, rewardsPossibleSql } from "../rewards/store.js";
 import type { WorkbookRecord } from "../workbook/contracts";
 import {
@@ -451,6 +452,9 @@ export class PostgresRepository implements Repository {
       /** Where rewards are offered (`AMP_REWARDS`, rewards/availability.ts).
        * Absent: nowhere, and the answer path does no rewards work. */
       rewards?: RewardsAvailability;
+      /** Whether each kind of account's rewards start on
+       * (rewards/settings.ts). Absent: the product's. */
+      rewardsStart?: RewardsStart;
     } = {},
   ) {
     this.pool = createDatabasePool({ connectionString, ...options.pool });
@@ -611,9 +615,9 @@ export class PostgresRepository implements Repository {
         );
       // Where rewards are offered, the same read says whether they could be on
       // for this learner, so practice with them off asks nothing more.
-      const { rewards } = this.options;
+      const { rewards, rewardsStart = REWARDS_START } = this.options;
       const found = await client.query(
-        `SELECT *${rewards ? `,${rewardsPossibleSql("$1")} AS rewards_possible` : ""} FROM amp_learners WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL FOR UPDATE`,
+        `SELECT *${rewards ? `,${rewardsPossibleSql("$1", rewardsStart)} AS rewards_possible` : ""} FROM amp_learners WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL FOR UPDATE`,
         [learnerId, accountId],
       );
       if (!found.rowCount) throw new ApiError(404, "Learner not found");
@@ -632,6 +636,7 @@ export class PostgresRepository implements Repository {
           this.limits,
           found.rows[0],
           found.rows[0].rewards_possible ? rewards : undefined,
+          rewardsStart,
         ),
       );
       await client.query("COMMIT");
@@ -945,6 +950,7 @@ export class PgTransaction implements LearnerTransaction {
       this.db,
       this.learnerId,
       this.rewardsAvailability,
+      this.rewardsStart,
     ));
   }
   async practiceChange(requestId: string) {
@@ -988,6 +994,7 @@ export class PgTransaction implements LearnerTransaction {
     private learnerRow?: Record<string, unknown>,
     /** Where rewards are offered (`AMP_REWARDS`); absent, nowhere. */
     private rewardsAvailability?: RewardsAvailability,
+    private rewardsStart: RewardsStart = REWARDS_START,
   ) {}
   async startingPoint(): Promise<PracticeStartingPoint> {
     const result = await this.db.query(

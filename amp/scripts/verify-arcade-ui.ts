@@ -50,6 +50,7 @@ import { GLOBAL_RATE_LIMIT } from "../src/server/app";
 import { generateProblem } from "../src/math/engine";
 import type { SavedProblem } from "../src/server/repository";
 import { DEFAULT_VALUES } from "../src/rewards/variables";
+import { onlyNamed } from "./lib/only";
 import { timeLimit } from "./lib/time-limit";
 
 timeLimit("arcade", 20);
@@ -952,6 +953,7 @@ async function open(
 }
 
 const only = argument("only");
+onlyNamed(only, ["problem", "release", "hour"]);
 try {
   for (const { look, theme, name: lookName } of lookThemes())
     for (const viewport of only ? [] : widths) {
