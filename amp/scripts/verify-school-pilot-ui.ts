@@ -65,6 +65,8 @@ const vite = await createServer({
     ? { cacheDir: process.env.AMP_VITE_CACHE_DIR }
     : {}),
   server: {
+    // Edits elsewhere in the tree never reload a page mid-check.
+    hmr: false,
     host: "127.0.0.1",
     port,
     strictPort: true,
@@ -291,6 +293,11 @@ try {
     .getByRole("button", { name: "Set up another class", exact: true })
     .click();
   await page.getByLabel("Class name").fill("Math support");
+  // A name that says no grade: the course is asked for, never assumed.
+  const next = page.getByRole("button", { name: "Next", exact: true });
+  assert.equal(await next.isDisabled(), true, "a class needs its course");
+  await page.getByLabel("Course", { exact: true }).click();
+  await page.getByRole("option", { name: "Grade 3", exact: true }).click();
   assert.equal(await page.getByLabel("School name").count(), 0);
   await page.getByRole("button", { name: "Next", exact: true }).click();
   // The school's agreement already covers a second class: one line, no tick.
@@ -388,7 +395,7 @@ try {
   await page.getByRole("button", { name: "Edit request" }).click();
   await page.getByRole("spinbutton", { name: "Seats" }).press("ArrowUp");
   await page
-    .getByLabel("Note for the buyer (optional)")
+    .getByLabel("Your note (optional)")
     .fill("Please include the whole class.");
   await page.getByRole("button", { name: "Save request" }).click();
   await page.getByRole("button", { name: "Copy link" }).waitFor();
@@ -415,7 +422,7 @@ try {
     }),
   );
   await page.reload();
-  await page.getByText("The buyer request couldn’t load. Try again.").waitFor();
+  await page.getByText("The request couldn’t load. Try again.").waitFor();
   assert.equal(
     await page.getByRole("button", { name: "Get link", exact: true }).count(),
     0,
@@ -469,7 +476,7 @@ try {
     .click();
   await page.getByRole("button", { name: "Get link" }).click();
   await page
-    .getByText(/Rowan Ellis already has a buyer link for this class/)
+    .getByText(/Rowan Ellis already has a link for this class/)
     .waitFor();
   assert.equal(await page.getByRole("button", { name: "Get link" }).count(), 0);
   await capture("buyer-link-held");
@@ -480,7 +487,7 @@ try {
   await page
     .getByRole("button", { name: "Set up another class", exact: true })
     .click();
-  await page.getByLabel("Class name").fill("Empty after pilot");
+  await page.getByLabel("Class name").fill("Grade 3 empty after pilot");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   assert.equal(await page.getByLabel("Your name", { exact: true }).count(), 0);
   // Covered by the agreement this school already accepted.

@@ -72,7 +72,8 @@ const journeys = new Set(
 );
 const apiPort = webPort + 1;
 const origin = `http://127.0.0.1:${webPort}`;
-const committed = `docs/reviews/journeys/${engine}`;
+const committed =
+  process.env.AMP_UI_REVIEW ?? `docs/reviews/journeys/${engine}`;
 const scratch = `artifacts/journeys-ui/${engine}`;
 await mkdir(committed, { recursive: true });
 await mkdir(scratch, { recursive: true });
@@ -1384,7 +1385,9 @@ async function journey7(
   await page.waitForURL(/\/start\/parent$/);
   await heading(page, "Add your kids");
   await pickYear(page, "Birth year, Child 1");
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Start practice", exact: true })
+    .click();
   // One child practices first: their first problem opens on this device,
   // and signing out gives it back to the parent, on Today.
   await page.locator("[data-problem-id]").first().waitFor();

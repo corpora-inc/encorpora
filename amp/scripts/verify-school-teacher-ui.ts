@@ -138,6 +138,8 @@ await api.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
   cacheDir: process.env.AMP_VITE_CACHE_DIR ?? "artifacts/vite-school-teacher",
   server: {
+    // Edits elsewhere in the tree never reload a page mid-check.
+    hmr: false,
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,
@@ -394,6 +396,23 @@ async function open(
   await page.evaluate(() => document.fonts.ready);
   await settle(page, 350);
 }
+/** A sheet over a screen is named in its history entry (nav/sheet.ts). */
+const sheetIs = (page: Page, name: string) =>
+  page.waitForFunction((want) => history.state?.sheet === want, name);
+/** What a teacher had chosen on a screen (features/school/view-store.ts):
+ * kept for this tab by the screen's address, never in the address. */
+const choose = (page: Page, path: string, view: Record<string, string>) =>
+  page.evaluate(
+    ([scope, chosen]) => {
+      const stored = JSON.parse(
+        sessionStorage.getItem("amp.school-views") ??
+          '{"state":{"views":{}},"version":1}',
+      );
+      stored.state.views[scope] = chosen;
+      sessionStorage.setItem("amp.school-views", JSON.stringify(stored));
+    },
+    [`${TEACHER}:${path}`, view] as const,
+  );
 const shot = async (
   page: Page,
   name: string,
@@ -467,6 +486,53 @@ function parseCsv(text: string): string[][] {
   return rows;
 }
 
+/** Accept every suggested grade, change one, then take the step back: the
+ * grade typed since stays, and so does the one typed before. */
+async function acceptAndUndo(page: Page, label: string, isaac: string) {
+  const final = (name: string) =>
+    page.getByRole("textbox", { name: `Final grade for ${name}` });
+  await page.getByRole("button", { name: "Accept suggested grades" }).click();
+  const dialog = page.getByRole("dialog", { name: /^Set \d+ final grades\?$/ });
+  await dialog.getByRole("button", { name: /^Set \d+ final grades$/ }).click();
+  const undo = page.getByRole("button", { name: /^Undo \d+ accepted$/ });
+  await undo.waitFor();
+  const accepted = Number(/\d+/.exec((await undo.textContent())!)![0]);
+  check(`${label} the class's grades are accepted`, accepted > 5, accepted);
+  const changed = final("Amara Osei");
+  check(
+    `${label} an accepted grade shows`,
+    (await changed.inputValue()) !== "",
+  );
+  const saved = page.waitForResponse(/\/final$/);
+  await changed.fill("A+");
+  await changed.blur();
+  await saved;
+  await page
+    .getByRole("button", { name: `Undo ${accepted - 1} accepted` })
+    .click();
+  await page.getByRole("button", { name: "Accept suggested grades" }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Quarter 2 grades" }).waitFor();
+  const left = await page
+    .getByRole("textbox", { name: /^Final grade for / })
+    .evaluateAll((fields) =>
+      (fields as HTMLInputElement[])
+        .filter((field) => field.value)
+        .map((field) => [field.getAttribute("aria-label"), field.value]),
+    );
+  check(
+    `${label} Undo keeps the grades typed by hand, and only those`,
+    left.length === 2 &&
+      (await changed.inputValue()) === "A+" &&
+      (await final("Isaac Moreno").inputValue()) === isaac,
+    left,
+  );
+  const cleared = page.waitForResponse(/\/final$/);
+  await changed.fill("");
+  await changed.blur();
+  await cleared;
+}
+
 /** The whole teacher's day, as one person would do it. Uses the real class, and
  * closes Quarter 1, which later passes read as a frozen term. */
 async function journey(browser: Browser, engine: string, width: number) {
@@ -525,10 +591,8 @@ async function journey(browser: Browser, engine: string, width: number) {
   await page.keyboard.press("Escape");
   await spread.waitFor({ state: "detached" });
   check(
-    `${label} what's going well shows`,
-    /above Grade \d in every strand|practiced today|shown twice on their own this week/i.test(
-      body,
-    ),
+    `${label} the week says how many practiced`,
+    /\b\d+ of 24\b/.test(body) && /students practiced/.test(body),
   );
   check(
     `${label} no gendered pronouns on Today`,
@@ -569,7 +633,34 @@ async function journey(browser: Browser, engine: string, width: number) {
   await settle(page, 200);
 
   // The gradebook, by its tab: a real route.
-  await page.getByRole("link", { name: "Grades", exact: true }).first().click();
+  // Students is the tab, opening on Levels. A student opened there is a
+  // layer, no step in history (docs/design/ia.md, "Navigation"): Back goes
+  // to the screen before, still in the class, and Forward brings Levels
+  // back with the student open, for Escape to put down.
+  await page.locator('[data-app-bar] [data-tab="students"]').click();
+  await page.waitForURL(`**${classUrl("map")}`);
+  const amara = people.get("Amara")!.personId;
+  const student = page.getByRole("dialog", { name: "Amara Osei", exact: true });
+  await page.locator(`[data-map-student="${amara}"]`).first().click();
+  await student.waitFor();
+  await page.goBack();
+  await page.waitForURL(`**${classUrl("today")}`);
+  await student.waitFor({ state: "detached" });
+  await page.goForward();
+  await page.waitForURL(`**${classUrl("map")}`);
+  await student.waitFor();
+  await page.keyboard.press("Escape");
+  await student.waitFor({ state: "detached" });
+  check(
+    `${label} closing a student stays on the class's Levels`,
+    new URL(page.url()).pathname === classUrl("map"),
+    page.url(),
+  );
+  // Grades is another view of the same students.
+  await page
+    .getByRole("navigation", { name: "In this section" })
+    .getByRole("link", { name: "Grades", exact: true })
+    .click();
   await page.getByRole("heading", { name: "Quarter 2 grades" }).waitFor();
   const mode = await page
     .locator("[data-grid-mode]")
@@ -581,10 +672,9 @@ async function journey(browser: Browser, engine: string, width: number) {
   check(`${label} a student with little work reads as not enough`, elias);
 
   // The evidence sheet: why, with real problems and how they were done.
-  const amara = people.get("Amara")!.personId;
   await page.locator(`[data-student="${amara}"]`).first().click();
   await sheet.waitFor();
-  await page.waitForFunction(() => location.search.includes("student="));
+  await sheetIs(page, `student:${amara}`);
   await sheet.getByRole("heading", { name: /^Why / }).waitFor();
   await sheet.getByRole("heading", { name: "Problems" }).waitFor();
   await settle(page, 400);
@@ -663,8 +753,12 @@ async function journey(browser: Browser, engine: string, width: number) {
     )
   ).rows[0].n;
   check(`${label} the final is logged`, logged >= 1, logged);
-  // A shared link opens the sheet, and Back closes it.
-  await page.goto(`${origin}${classUrl("gradebook")}?student=${amara}`);
+  if (width === 1280) await acceptAndUndo(page, label, typed);
+  // The sheet is a step in the tab's history: a reload keeps it, and Back
+  // closes it, on Grades still.
+  await page.locator(`[data-student="${amara}"]`).first().click();
+  await sheet.waitFor();
+  await page.reload();
   await sheet.waitFor();
   await page.goBack();
   await sheet.waitFor({ state: "detached" });
@@ -674,7 +768,7 @@ async function journey(browser: Browser, engine: string, width: number) {
   await page.getByRole("heading", { name: "Quarter 2 grades" }).waitFor();
   await page.getByRole("button", { name: "Export", exact: true }).click();
   await sheet.waitFor();
-  await page.waitForFunction(() => location.search.includes("export=1"));
+  await sheetIs(page, "export");
   await settle(page, 300);
   await shot(page, "export", width, theme);
   const [download] = await Promise.all([
@@ -730,8 +824,8 @@ async function journey(browser: Browser, engine: string, width: number) {
   await page.goBack();
   await page.getByRole("heading", { name: "Quarter 2 grades" }).waitFor();
 
-  // Closing a term, from its own URL, and it stays closed. Once per run.
-  await page.goto(`${origin}${classUrl("gradebook")}?term=${terms.q1}`);
+  // Closing a term, and it stays closed. Once per run.
+  await page.getByRole("radio", { name: "Q1" }).click();
   await page.getByRole("heading", { name: "Quarter 1 grades" }).waitFor();
   const closeButton = page.getByRole("button", { name: "Close term" });
   if (await closeButton.isVisible().catch(() => false)) {
@@ -770,8 +864,9 @@ async function journey(browser: Browser, engine: string, width: number) {
   // Time and the student's record are real routes too.
   await page.goto(origin + classUrl("time"));
   await page.getByRole("heading", { name: "Time", level: 1 }).waitFor();
-  await page.getByRole("radio", { name: "Term" }).click();
-  await page.waitForFunction(() => location.search.includes("period=term"));
+  const wholeTerm = page.getByRole("radio", { name: "Term" });
+  await wholeTerm.click();
+  await wholeTerm.and(page.locator('[aria-checked="true"]')).waitFor();
   await settle(page, 300);
   await page.locator(`[data-student="${amara}"]`).first().click();
   await sheet.waitFor();
@@ -862,28 +957,37 @@ async function sweep(browser: Browser, engine: string) {
   // A kept schema has an earlier run's questions.
   await db.query("DELETE FROM amp_ai_usage");
   const amara = people.get("Amara")!.personId;
-  const screens = [
+  const screens: {
+    id: string;
+    path: string;
+    heading: string;
+    view?: Record<string, string>;
+  }[] = [
     // Titled by the class (docs/design/ia.md), never a greeting.
     { id: "today", path: classUrl("today"), heading: "Grade 5 Math" },
     { id: "map", path: classUrl("map"), heading: "Class map" },
     {
       id: "gradebook",
-      path: `${classUrl("gradebook")}?term=${terms.q2}`,
+      path: classUrl("gradebook"),
+      view: { term: terms.q2 },
       heading: "Quarter 2 grades",
     },
     {
       id: "gradebook-upcoming",
-      path: `${classUrl("gradebook")}?term=${terms.q3}`,
+      path: classUrl("gradebook"),
+      view: { term: terms.q3 },
       heading: "Quarter 3 grades",
     },
     {
       id: "time",
-      path: `${classUrl("time")}?period=term`,
+      path: classUrl("time"),
+      view: { period: "term" },
       heading: "Time",
     },
     {
       id: "time-week",
-      path: `${classUrl("time")}?period=week`,
+      path: classUrl("time"),
+      view: { period: "week" },
       heading: "Time",
     },
     {
@@ -893,7 +997,8 @@ async function sweep(browser: Browser, engine: string) {
     },
     {
       id: "report-card",
-      path: `${classUrl("report-cards")}?term=${terms.q2}&student=${amara}`,
+      path: classUrl("report-cards"),
+      view: { term: terms.q2, student: amara },
       heading: "Amara Osei",
     },
     { id: "settings", path: classUrl("settings"), heading: "Settings" },
@@ -905,7 +1010,7 @@ async function sweep(browser: Browser, engine: string) {
     },
     {
       id: "gradebook-empty",
-      path: `/school/${orgId}/classes/${emptyClassId}/gradebook?term=${terms.q2}`,
+      path: `/school/${orgId}/classes/${emptyClassId}/gradebook`,
       heading: "Quarter 2 grades",
     },
     {
@@ -935,21 +1040,33 @@ async function sweep(browser: Browser, engine: string) {
       });
       for (const screen of screens) {
         const label = `${engine} ${screen.id} ${width}-${theme}`;
+        if (screen.view) await choose(page, screen.path, screen.view);
         await open(page, screen.path, screen.heading, screen.id === "student");
         if (screen.id === "today") {
           const entry = page.getByRole("button", { name: "Ask AMP" });
           await geometry(page, label + " with entry");
           await entry.click();
           const panel = page.getByRole("dialog", { name: "Ask AMP" });
-          const ask = panel.getByRole("button", { name: "Reteach" });
-          await ask.waitFor();
-          await settle(page, 350);
-          const before = await ask.boundingBox();
-          await ask.click();
+          // The ready-made tasks read as questions, and an answer takes
+          // the place of the one asked, as a conversation does.
+          const task = (name: string) =>
+            panel.getByRole("button", { name, exact: true });
+          await task("What could I reteach?").click();
+          const asked = panel.getByRole("heading", {
+            name: "What could I reteach?",
+          });
+          await asked.waitFor();
+          await settle(page, 100);
+          const before = await asked.boundingBox();
           await panel.getByText("AI suggestion", { exact: true }).waitFor();
           assert.match(await panel.innerText(), /Noor|Diego|Lena/);
           assert.match(await panel.innerText(), /Three sixths/);
-          assert.deepEqual(await ask.boundingBox(), before);
+          assert.deepEqual(
+            await asked.boundingBox(),
+            before,
+            "the question holds its place as the idea arrives",
+          );
+          await task("How did practice go this week?").waitFor();
           await geometry(page, label + " insights");
           // A real school's records stay in AMP: its tasks, and no box.
           assert.equal(await panel.getByRole("textbox").count(), 0);
@@ -960,23 +1077,25 @@ async function sweep(browser: Browser, engine: string) {
               (route) => route.fulfill({ json: { status: "limit" } }),
               { times: 1 },
             );
-            await panel.getByRole("button", { name: "This week" }).click();
+            await task("How did practice go this week?").click();
             await panel.getByText(/AI suggestions are paused/).waitFor();
             assert.match(await panel.innerText(), /Class total/);
+            // It fails: the records stay, and the one tap asks again.
             await page.route("**/insights", (route) => route.abort(), {
               times: 1,
             });
-            await panel.getByRole("button", { name: "Exit question" }).click();
+            await task("Give me an exit question").click();
             await panel.getByRole("alert").waitFor();
             assert.match(await panel.innerText(), /Noor|Diego|Lena/);
-            assert.deepEqual(await ask.boundingBox(), before);
+            await task("Try again").click();
+            await panel.getByText("AI suggestion", { exact: true }).waitFor();
             await page.route(
               "**/insights",
               (route) =>
                 route.fulfill({ status: 404, json: { error: "not_found" } }),
               { times: 1 },
             );
-            await panel.getByRole("button", { name: "Reteach" }).click();
+            await task("What could I reteach?").click();
             await panel.getByText(/no longer available/).waitFor();
             assert.doesNotMatch(await panel.innerText(), /Noor|Diego|Lena/);
           }
@@ -987,9 +1106,7 @@ async function sweep(browser: Browser, engine: string) {
             await shot(page, "class-entry", width, theme);
             await questions(page, label, width, theme);
             await open(page, classUrl("settings"), "Settings");
-            await page
-              .getByText(/teachers can ask for teaching ideas/)
-              .waitFor();
+            await page.getByText(/and teachers for teaching ideas/).waitFor();
             await geometry(page, label + " AI setting");
             break;
           }
@@ -1018,15 +1135,20 @@ async function sweep(browser: Browser, engine: string) {
       }
       // Sheets are real screens too.
       const sheet = page.getByRole("dialog");
-      for (const [id, path] of [
-        [
-          "evidence-sweep",
-          `${classUrl("gradebook")}?term=${terms.q2}&student=${amara}`,
-        ],
-        ["export-sweep", `${classUrl("gradebook")}?term=${terms.q2}&export=1`],
+      await choose(page, classUrl("gradebook"), { term: terms.q2 });
+      for (const [id, name] of [
+        ["evidence-sweep", `student:${amara}`],
+        ["export-sweep", "export"],
       ] as const) {
         const label = `${engine} ${id} ${width}-${theme}`;
-        await page.goto(origin + path);
+        await page.goto(origin + classUrl("gradebook"));
+        await page.getByRole("heading", { name: "Quarter 2 grades" }).waitFor();
+        // A reload keeps an open sheet (nav/sheet.ts).
+        await page.evaluate(
+          (open) => history.replaceState({ ...history.state, sheet: open }, ""),
+          name,
+        );
+        await page.reload();
         await sheet.waitFor();
         await settle(page, 700);
         await geometry(page, label);
@@ -1034,18 +1156,20 @@ async function sweep(browser: Browser, engine: string) {
 
       // Back and reload restore, and a failed request moves nothing.
       const label = `${engine} recovery ${width}-${theme}`;
-      await open(
-        page,
-        `${classUrl("gradebook")}?term=${terms.q2}`,
-        "Quarter 2 grades",
-      );
+      await open(page, classUrl("time"), "Time");
+      await open(page, classUrl("gradebook"), "Quarter 2 grades");
       await page.getByRole("radio", { name: "Q4" }).click();
       await page.getByRole("heading", { name: "Quarter 4 grades" }).waitFor();
       await page.reload();
       await page.getByRole("heading", { name: "Quarter 4 grades" }).waitFor();
+      // The term is this screen's own choice, no step in history: Back goes
+      // to Time, and Forward finds the term as it was left.
       await page.goBack();
+      await page.getByRole("heading", { name: "Time", level: 1 }).waitFor();
+      await page.goForward();
+      await page.getByRole("heading", { name: "Quarter 4 grades" }).waitFor();
+      await page.getByRole("radio", { name: "Q2" }).click();
       await page.getByRole("heading", { name: "Quarter 2 grades" }).waitFor();
-      check(`${label} Back restores`, page.url().includes(`term=${terms.q2}`));
       await settle(page, 300);
       await resetRecord(page);
       const final = page.getByRole("textbox", {
@@ -1092,7 +1216,7 @@ async function sweep(browser: Browser, engine: string) {
       // A failed read says so, and offers the step that works.
       const timeRead = "**/api/v1/school/classes/*/time?period=*";
       await page.route(timeRead, (route) => route.abort());
-      await page.goto(`${origin}${classUrl("time")}?period=month`);
+      await page.goto(origin + classUrl("time"));
       await page.getByRole("heading", { name: /didn’t load/ }).waitFor();
       await geometry(page, `${label} failed read`);
       await page.unroute(timeRead);
@@ -1114,7 +1238,7 @@ async function sweep(browser: Browser, engine: string) {
 async function printing(browser: Browser) {
   const context = await newContext(browser, 1280, "light");
   const page = await context.newPage();
-  await page.goto(`${origin}${classUrl("report-cards")}?term=${terms.q2}`);
+  await page.goto(`${origin}${classUrl("report-cards")}`);
   await page
     .getByRole("heading", { name: /report cards$/, level: 1 })
     .waitFor();
@@ -1144,9 +1268,11 @@ async function printing(browser: Browser) {
   await page.setViewportSize({ width: 816, height: 1056 });
   await settle(page, 300);
   await page.screenshot({ path: `${ARTIFACTS}/progress-report-print.png` });
-  await page.goto(
-    `${origin}${classUrl("report-cards")}?term=${terms.q2}&student=${people.get("Amara")!.personId}`,
-  );
+  await choose(page, classUrl("report-cards"), {
+    term: terms.q2,
+    student: people.get("Amara")!.personId,
+  });
+  await page.goto(origin + classUrl("report-cards"));
   await page.locator("article").waitFor();
   await settle(page, 300);
   await page.screenshot({ path: `${ARTIFACTS}/report-card-print.png` });

@@ -114,7 +114,7 @@ export async function walkClassQuestions(
   const panel = page.getByRole("dialog", { name: "Ask AMP" });
   const box = panel.getByRole("textbox", { name: "Your question" });
   await box.waitFor();
-  await panel.getByRole("button", { name: "Reteach" }).waitFor();
+  await panel.getByRole("button", { name: "What could I reteach?" }).waitFor();
   check(
     `${label} says to leave real students out`,
     await panel.getByText("Leave real students out.").isVisible(),

@@ -112,6 +112,8 @@ const vite = await createServer({
   // Its own dependency cache, never a shared node_modules.
   cacheDir: process.env.AMP_VITE_CACHE_DIR ?? "node_modules/.vite-family-class",
   server: {
+    // Edits elsewhere in the tree never reload a page mid-check.
+    hmr: false,
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,

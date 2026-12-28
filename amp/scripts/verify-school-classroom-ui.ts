@@ -593,13 +593,13 @@ async function journeys(browser: Browser, engine: string) {
     const stable = "h1, h2, [role=radio]";
     const before = await boxes(head.page, stable);
     await radio(head.page, "Show levels to students", "Hidden").waitFor();
-    await head.page
-      .locator("section[aria-labelledby='setting-levels']")
-      .getByRole("button", { name: "Lock for everyone below" })
-      .click();
-    await head.page
-      .getByRole("button", { name: "Locked for everyone below" })
-      .waitFor();
+    // Each lock says what it locks and for whom.
+    const lock = head.page.getByRole("button", {
+      name: `Lock Show levels to students for Pine Valley District ${suffix}’s classes`,
+    });
+    await lock.click();
+    await lock.and(head.page.locator('[aria-pressed="true"]')).waitFor();
+    assert.equal((await lock.textContent())?.trim(), "Locked");
     await settled(head.page);
     sameBoxes(`${engine} locking`, before, await boxes(head.page, stable));
     const lockShift = await shellRecord(head.page);
@@ -650,9 +650,8 @@ async function journeys(browser: Browser, engine: string) {
     check(
       `${engine} a teacher can't change the school`,
       (await radio(reading.page, "Standings", "Class").isDisabled()) &&
-        (await reading.page
-          .getByRole("button", { name: /everyone below/ })
-          .count()) === 0,
+        (await reading.page.getByRole("button", { name: /^Lock / }).count()) ===
+          0,
     );
     await reading.context.close();
     open.splice(open.indexOf(reading), 1);
@@ -662,12 +661,19 @@ async function journeys(browser: Browser, engine: string) {
     await resetRecord(teacher.page);
     const teacherBefore = await boxes(teacher.page, stable);
     await radio(teacher.page, "Standings", "Class").click();
-    // Chosen here: a quiet way back, never a "Set by" naming this class
-    // itself (SettingMeta).
-    await teacher.page
-      .locator("section[aria-labelledby='setting-standings']")
-      .getByRole("button", { name: /^Use / })
+    // Chosen here, over AMP's own default: it says nothing about where it
+    // comes from, and the choice itself is the way back (SettingMeta).
+    await radio(teacher.page, "Standings", "Class")
+      .and(teacher.page.locator('[aria-checked="true"]'))
       .waitFor();
+    check(
+      `${engine} a class's own choice isn't "Set by" anyone`,
+      !/Set by|Use the/.test(
+        await teacher.page
+          .locator("section[aria-labelledby='setting-standings']")
+          .innerText(),
+      ),
+    );
     await settled(teacher.page);
     // Turning standings on reveals the settings that depend on it, directly
     // under it (ui/Reveal: the one motion, after the person's own choice).
