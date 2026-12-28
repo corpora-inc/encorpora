@@ -83,7 +83,7 @@ export function launches(
   // or only looked at (a demo): both stay in the place switcher.
   const begun = every.filter((entry) => entry.path !== OWN_PRACTICE_OFFER);
   const real = begun.filter((entry) => !entry.demo);
-  const entries = real.length ? real : begun.length ? begun : every;
+  const entries = inOrder(real.length ? real : begun.length ? begun : every);
   if (me.next === "start" || !entries.length)
     return [
       {
@@ -155,6 +155,32 @@ export async function homeDestination(
   // Where this account's home links go from now on (its place, not /start).
   if (first.place) setHome(me.account.id, href);
   return href;
+}
+
+/** As this list reads them: a class says which school it is in, never the
+ * reader's own role in every row, and a school someone only teaches in comes
+ * after the classes they open each day. */
+function inOrder(entries: readonly PlaceEntry[]): PlaceEntry[] {
+  const listed: PlaceEntry[] = [];
+  for (const entry of entries) {
+    if (listed.some((other) => other.id === entry.id)) continue;
+    const classes = entry.id.startsWith("school:")
+      ? entries.filter((other) =>
+          other.id.startsWith(`class:${schoolOf(entry)}:`),
+        )
+      : [];
+    if (!classes.length) {
+      listed.push(entry);
+      continue;
+    }
+    const taught = classes.map((klass) => ({ ...klass, detail: entry.name }));
+    listed.push(
+      ...(entry.detail === "Teacher"
+        ? [...taught, { ...entry, detail: "All your classes there" }]
+        : [entry, ...taught]),
+    );
+  }
+  return listed;
 }
 
 /** The school a place is in: itself, or a class's. Null outside a school. */

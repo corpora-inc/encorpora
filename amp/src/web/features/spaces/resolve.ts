@@ -430,7 +430,11 @@ export function resolveSpace(
   session: SpaceSession,
   resources: SpaceResources = {},
 ): SpaceDescriptor {
-  const resolved = resolveOnce(match, session, resources);
+  const once = resolveOnce(match, session, resources);
+  // The front door is no one's place: it lists them all, so its bar names
+  // none (never the child last chosen in this tab).
+  const resolved =
+    match.pathname === "/" && "label" in once ? { ...once, label: null } : once;
   // What is still unanswered because a lookup failed, or a place shown to a
   // session whose own account never answered, is `failed`: nothing of it
   // shows until it is asked again.
