@@ -115,10 +115,17 @@ test("long configured text degrades instead of overflowing or failing", () => {
     tokens,
   );
   assert.ok(overlong.includes("…"));
-  // DC's eyebrow drops "Education funds" rather than running into the panel.
+  // The longest state name fits beside "Education funds" in plain type.
   const dc = cardSvg(cardSpec("/esa/district-program/", config), tokens);
-  assert.ok(dc.includes("DISTRICT OF COLUMBIA"));
-  assert.ok(!dc.includes("EDUCATION FUNDS"));
+  assert.ok(dc.includes("District of Columbia"));
+  assert.ok(dc.includes("Education funds"));
+  // A label too long for the column drops its last part rather than run into the panel.
+  const crowded = cardSvg(
+    { ...cardSpec("/esa/district-program/", config), label: "The Commonwealth of the Northern Mariana Islands · Education funds" },
+    tokens,
+  );
+  assert.ok(crowded.includes("Northern Mariana Islands"));
+  assert.ok(!crowded.includes("Education funds"));
 });
 
 test("characters the card fonts lack fail the build instead of rendering boxes", () => {
@@ -133,7 +140,7 @@ test("characters the card fonts lack fail the build instead of rendering boxes",
 });
 
 test("headings of every length stay clear of the rule above the address", () => {
-  const fontFiles = ["Main-Regular", "Main-Italic"].map((name) =>
+  const fontFiles = ["SansSerif-Regular", "SansSerif-Bold"].map((name) =>
     fileURLToPath(
       new URL(`../../amp/node_modules/katex/dist/fonts/KaTeX_${name}.ttf`, import.meta.url),
     ),
@@ -148,10 +155,10 @@ test("headings of every length stay clear of the rule above the address", () => 
   ];
   for (const heading of headings) {
     const svg = cardSvg({ ...cardSpec("/try/", config), heading }, tokens);
-    const text = svg.match(/<text[^>]*font-family="KaTeX_Main"[\s\S]*?<\/text>/g)!.join("");
+    const text = svg.match(/<text class="heading"[\s\S]*?<\/text>/g)!.join("");
     const box = new Resvg(
       `<svg xmlns="http://www.w3.org/2000/svg" width="${cardWidth}" height="${cardHeight}">${text}</svg>`,
-      { font: { fontFiles, loadSystemFonts: false, defaultFontFamily: "KaTeX_Main" } },
+      { font: { fontFiles, loadSystemFonts: false, defaultFontFamily: "KaTeX_SansSerif" } },
     ).getBBox()!;
     assert.ok(box.y + box.height <= ruleY - 20, `${heading}: ink ends at ${box.y + box.height}`);
   }

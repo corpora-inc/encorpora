@@ -18,9 +18,9 @@ import { pageCopy } from "./page-copy.js";
 import { cardHeight, cardWidth } from "./social-card.js";
 import { Contact, Legal, legalTitles, type LegalPage } from "./legal.js";
 import { CommandPage, commandCopy, commandOrder, commandOrderLabel, commandPath } from "./command.js";
-import { commandTheme } from "./command-theme.js";
 import { companyRoute, companyTheme } from "./company-theme.js";
 import { Home, homeDescription } from "./home.js";
+import { figures } from "./figures.js";
 import { Corpan, Products } from "./company-pages.js";
 import { formatPrice, reviewExpired, type SiteConfig } from "./config.js";
 import {
@@ -32,7 +32,7 @@ import {
 } from "./funding.js";
 import { fromGamesScript } from "./from-games.js";
 import { ampSite, redirectScript } from "./retired.js";
-import { darkSurface, lightSurface, siteStructuredData } from "./icons.js";
+import { siteStructuredData } from "./icons.js";
 /** What an old address answers with: the new address as the canonical link, an
  * instant refresh for a reader or crawler without JavaScript, and a link to
  * follow. Indexable, so a search engine reads the move; never in the sitemap. */
@@ -47,7 +47,7 @@ export function RedirectPage({ destination, label, config }: { destination: stri
     <script dangerouslySetInnerHTML={{ __html: redirectScript(destination) }} />
     <meta httpEquiv="refresh" content={`0;url=${destination}`} />
     <link rel="stylesheet" href="/assets/site.css" />
-  </head><body><main id="main"><div className="page-intro"><h1>This page has moved.</h1><p><a href={destination}>{label} →</a></p></div></main></body></html>;
+  </head><body><main id="main"><div className="page-intro"><h1>This page has moved.</h1><p><a href={destination}>{label}</a></p></div></main></body></html>;
 }
 export const routes = [
   "/",
@@ -74,7 +74,7 @@ const titles: Record<string, string> = {
   "/404/": "Page not found · Corpora",
   "/": "Corpora · Any body of knowledge, any way of learning it",
   "/amp/": "AMP Mathematics · A complete math curriculum",
-  "/corpan/": "Corpán · Ten ways into a language, in one app",
+  "/corpan/": "Corpán · Every way into a language, in one app",
   "/apps/": "Products · Corpora",
   "/esa/": "Pay with education funds · Corpora",
   "/parents/": "Parents’ questions · AMP Mathematics",
@@ -91,7 +91,7 @@ const descriptions: Record<string, string> = {
   "/amp/":
     "AMP moves at your child’s pace, from counting to precalculus: ahead as fast as they’re ready, back to fill every gap. Thirty minutes a day, nothing to plan.",
   "/corpan/":
-    "Corpán is Corpora’s language lab: 10,000 phrases in each of fifty-one languages, a 3D reader, a turntable, a tutor that runs on your device. For iPhone, iPad and Android.",
+    `Corpán is Corpora’s language lab: more than ${figures.phrases} phrases across more than ${figures.languages} languages, a 3D reader, a turntable, a tutor that runs on your device. For iPhone, iPad and Android.`,
   "/apps/":
     "Everything Corpora makes: AMP, Corpora Command, Corpán, Atlas, games, lesson films, workbooks, books and apps, and where to get each one.",
   "/esa/":
@@ -142,7 +142,7 @@ const tryFreeNote =
   "Free assessment, adaptive practice and printable workbooks. No credit card.";
 function Try({
   config,
-  label = "Try free",
+  label = "Try AMP free",
 }: {
   config: SiteConfig;
   label?: string;
@@ -150,7 +150,6 @@ function Try({
   return (
     <a className="button" href={tryUrl(config)}>
       {label}
-      <span aria-hidden="true">↗</span>
     </a>
   );
 }
@@ -221,7 +220,7 @@ function Plans({ config }: { config: SiteConfig }) {
           config.plans.map((plan) => (
             <article className="plan" key={plan.interval}>
               <h3>
-                {plan.interval === "year" ? "Annual license" : "Monthly plan"}
+                {plan.interval === "year" ? "Annual access" : "Monthly access"}
               </h3>
               <p className="price">
                 {formatPrice(plan)}
@@ -235,7 +234,7 @@ function Plans({ config }: { config: SiteConfig }) {
                   ? `Renews each ${plan.interval} until cancelled.`
                   : `One ${plan.interval} of access. Does not automatically renew.`}
               </p>
-              <Try config={config} label="Start with free practice" />
+              <Try config={config} />
             </article>
           ))
         ) : (
@@ -258,17 +257,15 @@ function Plans({ config }: { config: SiteConfig }) {
             through the original payment route.
           </p>
           <a href="/legal/refund/">
-            {config.legalReviewed ? "Read the policy" : "Read the draft policy"}{" "}
-            ↗
+            {config.legalReviewed ? "Read the policy" : "Read the draft policy"}
           </a>
           <p>Using education funds?</p>
-          <a href="/esa/">Check your route ↗</a>
+          <a href="/esa/">Check your route</a>
         </aside>
       </div>
     </section>
   );
 }
-const count = (value: number) => value.toLocaleString("en-US");
 function Coverage() {
   return (
     <section className="section" id="coverage">
@@ -278,11 +275,11 @@ function Coverage() {
       </div>
       <div className="coverage-summary">
         <div>
-          <strong>{count(product.skillsWithProblems)}</strong>
+          <strong><small>more than</small> {figures.skills}</strong>
           <span>skills</span>
         </div>
         <div>
-          <strong>{count(product.summary.templatesPresent)}</strong>
+          <strong><small>more than</small> {figures.problemTypes}</strong>
           <span>problem types</span>
         </div>
       </div>
@@ -290,7 +287,6 @@ function Coverage() {
         {levels.map((level) => (
           <li key={level.slug}>
             <a href={levelGuide(level)}>{level.label}</a>
-            <span>{count(skillsFor(level).length)} skills</span>
           </li>
         ))}
       </ul>
@@ -303,18 +299,28 @@ function Coverage() {
 function Amp({ config }: { config: SiteConfig }) {
   return (
     <>
-      <Intro
-        label={pageCopy["/amp/"].label}
-        heading={pageCopy["/amp/"].heading}
-      >
-        <p className="lead">
-          A complete math curriculum, from counting to precalculus. AMP chooses
-          each next problem, explains it, and makes infinite, personalized
-          workbooks.
-        </p>
-        <Try config={config} />
-        <p className="fine">{tryFreeNote}</p>
-      </Intro>
+      {/* The same picture of AMP as on the home page, so the two read as one. */}
+      <div className="intro-row">
+        <Intro
+          label={pageCopy["/amp/"].label}
+          heading={pageCopy["/amp/"].heading}
+        >
+          <p className="lead">
+            A complete math curriculum, from counting to precalculus. AMP chooses
+            each next problem, explains it, and makes infinite, personalized
+            workbooks.
+          </p>
+          <Try config={config} />
+          <p className="fine">{tryFreeNote}</p>
+        </Intro>
+        <img
+          className="intro-picture"
+          src="/home/amp/practice.webp"
+          alt="An AMP problem for grade 8: find the slope of the line through two points on a graph, with a number pad for the answer"
+          width="1600"
+          height="900"
+        />
+      </div>
       <section className="section split">
         <div className="section-heading">
           <h2>
@@ -325,7 +331,7 @@ function Amp({ config }: { config: SiteConfig }) {
           <p>
             Children, adults, tutors and classes use the same curriculum.
           </p>
-          <a href="/amp/how-it-works/">How AMP works →</a>
+          <a href="/amp/how-it-works/">How AMP works</a>
         </div>
         <Steps />
       </section>
@@ -398,9 +404,9 @@ function Esa({ config }: { config: SiteConfig }) {
               ))}
             </nav>
             <p className="directory-count">
-              <strong>{config.funding.filter((r) => r.page).length} parent guides</strong>
-              {states.length > 0 && <>{" · "}{states.length} {states.length === 1 ? "state" : "states"}</>}
-              {groups.includes("US") && <> · Nationwide savings guidance</>}
+              <strong>Parent guides</strong>
+              {states.length > 0 && <> by state</>}
+              {groups.includes("US") && <>. Nationwide savings guidance.</>}
             </p>
             {orderedGroups.map((state) => (
               <section className="state" id={`state-${state}`} key={state}>
@@ -425,12 +431,12 @@ function Esa({ config }: { config: SiteConfig }) {
                       {route.page && (
                         <p>
                           <a href={fundingPath(route.page.slug)}>
-                            Purchase steps and documents →
+                            Purchase steps and documents
                           </a>
                         </p>
                       )}
                       <a href={route.sourceUrl}>
-                        Official program requirements ↗
+                        Official program requirements
                       </a>
                       {/* Eligibility line stays: administrators, not vendors,
                           approve each purchase (amp/docs/funded-purchases.md). */}
@@ -466,7 +472,7 @@ function Esa({ config }: { config: SiteConfig }) {
           </p>
         </div>
         <a href={tryUrl(config)}>
-          Open AMP to review available purchasing routes ↗
+          Open AMP to review available purchasing routes
         </a>
       </section>
     </>
@@ -555,7 +561,7 @@ function Schools({ config }: { config: SiteConfig }) {
               className="button"
               href={`mailto:${config.supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
             >
-              Ask about school licenses <span aria-hidden="true">↗</span>
+              Ask about school licenses
             </a>
           ) : (
             <p>
@@ -564,7 +570,7 @@ function Schools({ config }: { config: SiteConfig }) {
           )}
           {config.appUrl && (
             <a className="text-link" href={new URL("/schools", config.appUrl).href}>
-              See AMP for schools <span aria-hidden="true">↗</span>
+              See AMP for schools
             </a>
           )}
         </div>
@@ -759,12 +765,11 @@ export function Page({
       </>
     );
   }
-  // Command's page wears Command's look, and its header asks for an order.
+  // Every page wears one look. Only the header's action fits the page.
   const onCommand = route === commandPath;
   const order = onCommand ? commandOrder(config) : undefined;
-  // The company's own pages wear the company's look; AMP's pages keep AMP's.
   const onCompany = companyRoute(route);
-  const surface = onCommand ? commandTheme["--color-surface"] : onCompany ? companyTheme["--color-surface"] : undefined;
+  const surface = companyTheme["--color-surface"];
   const links: [string, string][] = [
     ["/amp/", "AMP"],
     ...(config.command ? [[commandPath, "Corpora Command"] as [string, string]] : []),
@@ -772,7 +777,7 @@ export function Page({
     ["/#research", "Research"],
   ];
   return (
-    <html lang="en" data-site-theme={onCommand ? "command" : onCompany ? "company" : undefined}>
+    <html lang="en">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -781,12 +786,12 @@ export function Page({
         <meta
           name="theme-color"
           media="(prefers-color-scheme: light)"
-          content={surface ?? lightSurface}
+          content={surface}
         />
         <meta
           name="theme-color"
           media="(prefers-color-scheme: dark)"
-          content={surface ?? darkSurface}
+          content={surface}
         />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
         <meta name="robots" content={config.mode === "preview" ? "noindex, nofollow" : route === "/404/" ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
@@ -845,9 +850,10 @@ export function Page({
         <link rel="preload" href="/assets/fonts/encode-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="stylesheet" href="/assets/site.css" />
         {route === "/" && <link rel="stylesheet" href="/assets/home.css" />}
-        <link rel="stylesheet" href="/assets/library.css" />
-        <link rel="stylesheet" href="/assets/resources.css" />
-        <link rel="stylesheet" href="/assets/katex.min.css" />
+        {/* The home page has its own sheet and no article, guide or mathematics. */}
+        {route !== "/" && <link rel="stylesheet" href="/assets/library.css" />}
+        {route !== "/" && <link rel="stylesheet" href="/assets/resources.css" />}
+        {route !== "/" && <link rel="stylesheet" href="/assets/katex.min.css" />}
         {fundingForPath(route, config)?.page?.presentation?.invoiceForm && <script src="/assets/invoice.js" defer />}
         {route === "/samples/" && <script src="/assets/print.js" defer />}
         {config.mode === "production" && config.appUrl && ["/esa/arkansas-efa/", "/esa/arizona-esa/", "/esa/new-hampshire-efa/"].includes(route) && (
@@ -886,7 +892,7 @@ export function Page({
             )}
           </nav>
         </header>
-        <main id="main" className={route === "/" ? "home" : undefined}>{content}</main>
+        <main id="main" className={route === "/" ? "home" : onCommand ? "command" : undefined}>{content}</main>
         <footer>
           <div className="footer-lead">
             <a className="brand" href="/">

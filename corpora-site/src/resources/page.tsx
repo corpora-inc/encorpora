@@ -56,7 +56,7 @@ export function resourceStructuredData(page: Resource, config: SiteConfig) {
           {
             "@type": "ListItem",
             position: 1,
-            name: "Home",
+            name: "Corpora",
             item: config.siteUrl,
           },
           { "@type": "ListItem", position: 2, name: page.label, item: url },

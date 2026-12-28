@@ -54,11 +54,11 @@ export function HubPage({
               />
             </a>
             <div className="level-card-actions">
-              <a href={workbookPath(level)}>Print a free workbook ↗</a>
-              <a href={levelGuide(level)}>Explore {level.label} ↗</a>
+              <a href={workbookPath(level)}>Print a free workbook</a>
+              <a href={levelGuide(level)}>Explore {level.label}</a>
               {pathwaysFor(level).map((pathway) => (
                 <a href={pathway.to} key={pathway.to}>
-                  Read: {pathway.label} ↗
+                  Read: {pathway.label}
                 </a>
               ))}
             </div>

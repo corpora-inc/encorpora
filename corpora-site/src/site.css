@@ -2,7 +2,12 @@
 :root {
   /* Type is the house's seven steps (ui/parts, tokens.css), and two that grow with the page. */
   /* ui-own type-size: a page's headline grows with the window, past any step an app needs */
-  --headline: clamp(var(--ui-text-hero), 5.5vw, 4.5rem);
+  --headline: clamp(2.5rem, 5.2vw, 4.75rem);
+  /* ui-own type-size: a headline that shares its row with a picture, or is a long name, is a step quieter */
+  --headline-beside: clamp(2.25rem, 4vw, 3.75rem);
+  --intro-top: clamp(36px, 4.6vw, 72px);
+  --page-max: 1440px;
+  --gutter: clamp(22px, 4.4vw, 72px);
   --heading: clamp(var(--ui-text-display), 3.5vw, var(--ui-text-hero));
   --ink: var(--color-on-surface);
   --ink-2: var(--color-muted-text);
@@ -17,11 +22,10 @@
   box-sizing: border-box;
 }
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 24px;
 }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Encode Sans Variable", system-ui, sans-serif;
   background: var(--color-surface);
   color: var(--color-on-surface);
   margin: 0;
@@ -55,14 +59,17 @@ p {
 }
 h1,
 h2 {
-  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.045em;
-  line-height: 1.06;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  text-wrap: balance;
 }
 h1 {
   font-size: var(--headline);
-  margin-bottom: 26px;
+  letter-spacing: -0.045em;
+  line-height: 0.97;
+  margin-bottom: clamp(20px, 2.4vw, 36px);
 }
 h2 {
   font-size: var(--heading);
@@ -86,10 +93,10 @@ em {
 main,
 .site-header,
 footer {
-  max-width: 1280px;
+  max-width: var(--page-max);
   margin: auto;
-  padding-left: 56px;
-  padding-right: 56px;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
 }
 .site-header {
   display: flex;
@@ -97,7 +104,6 @@ footer {
   justify-content: space-between;
   padding-top: 25px;
   padding-bottom: 25px;
-  border-bottom: 1px solid var(--line);
   gap: 16px;
 }
 .brand {
@@ -117,6 +123,7 @@ footer {
   font-size: var(--ui-text-label);
   font-weight: 600;
   text-decoration: none;
+  color: var(--ink);
 }
 .button,
 button {
@@ -166,13 +173,14 @@ button:hover {
   text-wrap: balance;
 }
 .eyebrow {
-  font-size: var(--ui-text-small);
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  font-weight: 700;
+  font-size: var(--ui-text-label);
+  font-weight: 600;
   line-height: 1.5;
   color: var(--ink-2);
   margin-bottom: 25px;
+}
+.eyebrow:has(+ h1) {
+  display: none;
 }
 .eyebrow .dot {
   margin-right: 9px;
@@ -184,11 +192,15 @@ button:hover {
   background: var(--primary);
   border-radius: 50%;
 }
-.lead {
-  font-size: var(--ui-text-read);
-  line-height: 1.65;
-  max-width: 570px;
-  color: var(--ink-2);
+/* The paragraph under a page's headline: one size and ink on every page. */
+.lead,
+.company-lead,
+.article-deck {
+  font-size: var(--ui-text-title);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  max-width: 34em;
+  color: var(--ink);
 }
 .actions {
   display: flex;
@@ -200,7 +212,6 @@ button:hover {
 .text-link {
   font-size: var(--ui-text-label);
   font-weight: 600;
-  text-decoration: none;
 }
 .fine {
   font-size: var(--ui-text-small);
@@ -212,7 +223,7 @@ button:hover {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 24px;
-  box-shadow: 0 18px 40px -30px #183e3a50;
+  box-shadow: 0 18px 40px -30px var(--color-shadow);
   transform: rotate(1deg);
 }
 .problem {
@@ -228,8 +239,6 @@ button:hover {
   gap: 12px;
   font-size: var(--ui-text-small);
   line-height: 1.5;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   color: var(--ink-2);
   margin-bottom: 27px;
 }
@@ -249,7 +258,7 @@ button:hover {
 }
 .figure text {
   fill: var(--ink);
-  font-family: Arial, sans-serif;
+  font-family: inherit;
   font-size: var(--ui-text-read);
 }
 .solution {
@@ -271,7 +280,7 @@ button:hover {
   display: none;
 }
 .solution[open] summary span {
-  transform: rotate(90deg);
+  transform: rotate(45deg);
 }
 .solution-body {
   padding-top: 18px;
@@ -372,7 +381,7 @@ button:hover {
   font-size: var(--ui-text-small);
 }
 .page-intro {
-  padding: 70px 0 65px;
+  padding: var(--intro-top) 0 65px;
   max-width: 850px;
 }
 .page-intro h1 {
@@ -383,6 +392,37 @@ button:hover {
 }
 .page-intro .button + .fine {
   margin-top: 14px;
+}
+/* A product's page opens with its words beside a picture of it. */
+.intro-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 64px;
+  align-items: start;
+}
+.intro-row .intro-picture {
+  margin-top: var(--intro-top);
+}
+.intro-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+@media (max-width: 900px) {
+  .intro-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-bottom: 48px;
+  }
+  .intro-row .page-intro {
+    padding-bottom: 32px;
+  }
+  .intro-row .intro-picture,
+  .command-hero .command-screen {
+    margin-top: 0;
+  }
 }
 .sample-grid {
   display: grid;
@@ -418,9 +458,20 @@ button:hover {
   max-width: 190px;
 }
 .coverage-summary strong {
-  font-family: Georgia, serif;
   font-size: var(--ui-text-hero);
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.coverage-summary strong small {
+  display: block;
+  font-size: var(--ui-text-label);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+  margin-bottom: 6px;
+  color: var(--ink-2);
 }
 .coverage-summary span {
   font-size: var(--ui-text-small);
@@ -433,7 +484,27 @@ button:hover {
 .faq summary {
   font-weight: 600;
   cursor: pointer;
-  padding-right: 10px;
+}
+/* Every question opens the same way: a plus that becomes a minus. */
+main details > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+}
+main details > summary::-webkit-details-marker {
+  display: none;
+}
+main details > summary::after {
+  content: "+";
+  font-weight: 400;
+}
+main details[open] > summary::after {
+  content: "−";
+}
+main .solution > summary::after {
+  content: none;
 }
 .plans {
   display: flex;
@@ -456,11 +527,13 @@ button:hover {
 }
 .plan .price {
   font-size: var(--ui-text-hero);
-  font-family: Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 .price span {
-  font-family: system-ui, sans-serif;
   font-size: var(--ui-text-small);
+  font-weight: 400;
+  letter-spacing: 0;
 }
 .plan-note {
   padding: 20px;
@@ -522,9 +595,8 @@ button:hover {
   padding-bottom: 75px;
 }
 .prose h2 {
-  font-family: inherit;
   font-size: var(--ui-text-read);
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -0.02em;
   margin: 35px 0 14px;
 }
@@ -579,7 +651,8 @@ button:hover {
 footer {
   padding-top: 45px;
   padding-bottom: 35px;
-  border-top: 1px solid var(--line);
+  /* The footer's rule is as wide as the text above it, not as the gutters. */
+  background: linear-gradient(var(--line), var(--line)) top center / calc(100% - 2 * var(--gutter)) 1px no-repeat;
   display: grid;
   grid-template-columns: 1fr 3fr;
   gap: 30px;
@@ -653,12 +726,6 @@ footer > .fine {
   overflow: hidden;
 }
 @media (max-width: 900px) {
-  main,
-  .site-header,
-  footer {
-    padding-left: 30px;
-    padding-right: 30px;
-  }
   .hero-demo {
     padding: 18px;
   }
@@ -698,12 +765,6 @@ footer > .fine {
   }
 }
 @media (max-width: 680px) {
-  main,
-  .site-header,
-  footer {
-    padding-left: 22px;
-    padding-right: 22px;
-  }
   .site-header {
     padding-top: 20px;
     padding-bottom: 20px;
@@ -724,8 +785,10 @@ footer > .fine {
   .eyebrow {
     margin-bottom: 20px;
   }
-  .lead {
-    font-size: var(--ui-text-body);
+  .lead,
+  .company-lead,
+  .article-deck {
+    font-size: var(--ui-text-read);
   }
   .actions {
     gap: 20px;
@@ -757,9 +820,6 @@ footer > .fine {
     grid-template-columns: 1fr;
     gap: 28px;
   }
-  .section h2 {
-    font-size: var(--ui-text-hero);
-  }
   .steps > li {
     gap: 14px;
   }
@@ -772,9 +832,6 @@ footer > .fine {
   }
   .page-intro {
     padding: 45px 0;
-  }
-  .page-intro h1 {
-    font-size: var(--ui-text-hero);
   }
   .coverage-summary {
     gap: 18px;
@@ -812,12 +869,6 @@ footer > .fine {
   }
 }
 @media (max-width: 350px) {
-  main,
-  .site-header,
-  footer {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
   .site-header nav {
     gap: 12px;
   }
@@ -837,9 +888,6 @@ footer > .fine {
   }
   .problem-label {
     font-size: var(--ui-text-small);
-  }
-  .page-intro h1 {
-    font-size: var(--ui-text-hero);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -947,6 +995,12 @@ footer > .fine {
 .funding-intro h1 {
   overflow-wrap: anywhere;
 }
+.funding-intro h1,
+.intro-row h1,
+.command-row h1 {
+  font-size: var(--headline-beside);
+  line-height: 1;
+}
 .funding-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(240px, 0.55fr);
@@ -1043,14 +1097,13 @@ footer > .fine {
   transform: rotate(-12deg) scale(1.3);
 }
 .state-identity-code { position: relative; font-size: var(--ui-text-hero); line-height: 1; font-weight: 750; letter-spacing: -.06em; }
-.state-identity-name { position: relative; font-size: var(--ui-text-small); font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+.state-identity-name { position: relative; font-size: var(--ui-text-small); font-weight: 650; }
 .state-identity-compact { width: 52px; min-height: 56px; padding: 12px 8px; border-radius: 12px; justify-content: center; align-items: center; }
 .state-identity-compact .state-identity-code { font-size: var(--ui-text-title); letter-spacing: -.03em; }
 .state-heading { display: flex; align-items: center; gap: 16px; }
 .funding-intro { max-width: none; display: flex; align-items: flex-start; gap: 40px; }
 .funding-intro-copy { min-width: 0; max-width: 850px; }
 .funding-intro-copy .eyebrow { margin-top: 0; }
-.funding-intro-copy h1 { font-size: var(--headline); }
 .state .program-card { background: var(--surface-2); }
 .program-card-status { border-color: var(--ink-2); }
 @media (max-width: 760px) {
@@ -1061,10 +1114,6 @@ footer > .fine {
 
 /* Optional guided purchase presentation; ordinary program guides retain their layout. */
 .funding-guided .funding-intro {
-  padding: clamp(24px, 4vw, 56px);
-  border: 1px solid var(--color-border);
-  border-radius: 28px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 8%, var(--surface)), var(--surface));
   gap: 32px;
 }
 .funding-guided .funding-intro h1 { max-width: 18ch; text-wrap: balance; }
@@ -1150,7 +1199,7 @@ footer > .fine {
 
 /* The same invoice form serves state pages and AMP checkout. */
 .invoice-dialog { padding: 0; width: min(560px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 90px #0005; }
-.invoice-dialog::backdrop { background: #10252299; backdrop-filter: blur(4px); }
+.invoice-dialog::backdrop { background: var(--color-scrim); }
 .invoice-dialog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: var(--ui-text-label); font-weight: 600; }
 .invoice-dialog-toolbar button { min-width: 44px; min-height: 44px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .invoice-dialog iframe { display: block; border: 0; width: 100%; height: min(640px, calc(100dvh - 160px)); background: var(--surface); }
@@ -1162,16 +1211,16 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   gap: 64px;
-  align-items: center;
+  align-items: start;
+}
+.command-hero .command-screen {
+  margin-top: var(--intro-top);
 }
 .command-row-alone {
   grid-template-columns: minmax(0, 780px);
 }
 .command-hero {
-  padding: 24px 0;
-}
-[data-site-theme="command"] .section h2 {
-  font-size: var(--ui-text-hero);
+  padding: 0 0 24px;
 }
 .command-points p,
 .command-points li {
@@ -1232,24 +1281,38 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 }
 /* The header's action is longer here than on the other pages. Where the links
    would crowd it, the menu, which holds them all, stands for them. */
-[data-site-theme="command"] .site-header .button {
+.site-header .button {
   white-space: nowrap;
 }
 @media (max-width: 900px) {
-  [data-site-theme="command"] .site-header .nav-secondary {
+  .site-header .nav-secondary {
     display: none;
   }
 }
-@media (max-width: 374px) {
-  [data-site-theme="command"] .site-header,
-  [data-site-theme="command"] .site-header nav {
+/* On a phone the brand, the menu and the action fit inside the gutters
+   whatever the action says, so the header sits the same on every page. */
+@media (max-width: 480px) {
+  .site-header,
+  .site-header nav {
     gap: 10px;
   }
-  [data-site-theme="command"] .site-header .brand {
+  .site-header .button {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 374px) {
+  :root {
+    --gutter: 16px;
+  }
+  .site-header,
+  .site-header nav {
+    gap: 6px;
+  }
+  .site-header .brand {
     font-size: var(--ui-text-read);
   }
-  [data-site-theme="command"] .site-header .button {
-    padding: 8px 10px;
+  .site-header .button {
+    padding: 8px 9px;
     font-size: var(--ui-text-small);
   }
 }
@@ -1266,9 +1329,6 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   }
 }
 @media (max-width: 680px) {
-  [data-site-theme="command"] .section h2 {
-    font-size: var(--ui-text-display);
-  }
   .command-columns {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
@@ -1391,12 +1451,55 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 
 /* The header: the same links on every page. Where they do not fit, the menu holds them. */
 .brand {
-  font-family: "Encode Sans Variable", system-ui, sans-serif;
   font-weight: 800;
   letter-spacing: -0.06em;
 }
 .site-menu {
   display: none;
+  position: relative;
+}
+.site-menu summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: var(--ui-text-label);
+  font-weight: 600;
+  gap: 8px;
+  list-style: none;
+}
+.site-menu summary::-webkit-details-marker {
+  display: none;
+}
+.site-menu summary::after {
+  content: "⌄";
+}
+.site-menu-links {
+  max-height: min(80vh, 760px);
+  overflow: auto;
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  width: 260px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--surface);
+  box-shadow: 0 12px 30px var(--color-shadow);
+  display: grid;
+}
+.site-menu-links a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--ui-text-label);
+  border-radius: 6px;
+}
+.site-menu-links a:hover {
+  background: var(--surface-2);
 }
 @media (max-width: 900px) {
   .site-header .nav-secondary {
@@ -1406,55 +1509,30 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
     display: block;
   }
 }
-
-/* The company's own pages: one typeface, ink on white, a wider measure. */
-[data-site-theme="company"] {
-  --page-max: 1440px;
-  --gutter: clamp(22px, 4.4vw, 72px);
-}
-[data-site-theme="company"] body {
-  font-family: "Encode Sans Variable", system-ui, sans-serif;
-}
-[data-site-theme="company"] :is(h1, h2) {
-  font-family: inherit;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-}
-[data-site-theme="company"] :is(main, .site-header, footer) {
-  max-width: var(--page-max);
-  padding-left: var(--gutter);
-  padding-right: var(--gutter);
-}
-[data-site-theme="company"] .site-header {
-  border-bottom: 0;
-}
-/* The footer's rule is as wide as the text above it, not as the gutters. */
-[data-site-theme="company"] footer {
-  border-top: 0;
-  background: linear-gradient(var(--line), var(--line)) top center / calc(100% - 2 * var(--gutter)) 1px no-repeat;
-}
-[data-site-theme="company"] .site-header nav > a:not(.button) {
-  color: var(--ink);
+@media (max-width: 700px) {
+  .site-header {
+    position: relative;
+  }
+  .site-menu {
+    position: static;
+  }
+  .site-menu-links {
+    top: calc(100% - 8px);
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    max-height: 70vh;
+  }
 }
 
 /* The company's other pages: a heading, then lists that read down the page. */
 .company-intro {
-  padding: clamp(36px, 5.2vw, 84px) 0 clamp(28px, 3vw, 48px);
+  padding: var(--intro-top) 0 clamp(28px, 3vw, 48px);
 }
 .company-intro h1 {
-  /* ui-own type-size: a company page's headline grows with the window, past any step an app needs */
-  font-size: clamp(2.5rem, 6vw, 5.5rem);
-  letter-spacing: -0.045em;
-  line-height: 0.97;
   max-width: 14em;
-  margin: 0 0 clamp(20px, 2.4vw, 36px);
-  text-wrap: balance;
 }
 .company-lead {
-  font-size: var(--ui-text-display);
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-  max-width: 27em;
   margin: 0;
 }
 .company-intro .actions {
@@ -1465,7 +1543,7 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
   gap: 0 clamp(24px, 4vw, 72px);
   padding: 28px 0 clamp(36px, 4vw, 64px);
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--line);
 }
 .catalogue > h2 {
   font-size: var(--ui-text-title);
@@ -1546,11 +1624,6 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   }
   .catalogue-links {
     grid-column: 1;
-  }
-  .company-lead {
-    font-size: var(--ui-text-title);
-    line-height: 1.4;
-    letter-spacing: 0;
   }
   .phone-row {
     grid-template-columns: repeat(5, 58%);
