@@ -457,17 +457,7 @@ export function OverviewScreen() {
         </EmptyState>
       ) : (
         <div className={styles.overview}>
-          {first ? (
-            <PageHead title="Overview" />
-          ) : (
-            <header className={styles.greeting}>
-              <h1>{view.org.name}</h1>
-              <p>
-                {fullDay(view.today)}
-                {termLine(view) ? ` · ${termLine(view)}` : ""}
-              </p>
-            </header>
-          )}
+          {first && <PageHead title="Overview" />}
           {first ? (
             <FirstClasses
               orgId={orgId}
@@ -489,23 +479,17 @@ export function OverviewScreen() {
             <>
               <div className={styles.read}>
                 <div className={styles.lede}>
-                  {free?.kind === "start" && !view.week.active ? (
-                    <p className={styles.ledeFigures}>
-                      {number(view.week.students)}{" "}
-                      {view.week.students === 1 ? "student is" : "students are"}{" "}
-                      ready to start.
-                    </p>
-                  ) : (
-                    <p className={styles.ledeFigures}>
-                      {number(view.week.active)} of {number(view.week.students)}{" "}
-                      {view.week.students === 1
-                        ? "student has"
-                        : "students have"}{" "}
-                      practiced this week.
-                      {view.week.lastActive > 0 &&
-                        ` Last week, ${number(view.week.lastActive)} did.`}
-                    </p>
-                  )}
+                  {/* The answer is the screen's title; the bar above says
+                      whose it is. */}
+                  <h1 className={styles.ledeFigures}>
+                    {free?.kind === "start" && !view.week.active
+                      ? `${number(view.week.students)} ${view.week.students === 1 ? "student is" : "students are"} ready to start`
+                      : `${number(view.week.active)} of ${number(view.week.students)} ${view.week.students === 1 ? "student has" : "students have"} practiced this week`}
+                  </h1>
+                  <p className={styles.ledeDay}>
+                    {fullDay(view.today)}
+                    {termLine(view) ? ` · ${termLine(view)}` : ""}
+                  </p>
                   {free && (
                     <p className={styles.ledeGrowth}>{practiceWords(free)}</p>
                   )}
@@ -515,10 +499,16 @@ export function OverviewScreen() {
                         <StartSchoolPractice classIds={free.classIds} />
                       </div>
                     )}
-                  {grown !== null && (
-                    <p className={styles.ledeGrowth}>
-                      Half of students have grown {grown.toFixed(1)} grade
-                      levels or more this term.
+                  {(view.week.lastActive > 0 || grown !== null) && (
+                    <p className={styles.ledeMore}>
+                      {[
+                        view.week.lastActive > 0 &&
+                          `Last week, ${number(view.week.lastActive)} did.`,
+                        grown !== null &&
+                          `Half of students have grown ${grown.toFixed(1)} grade levels or more this term.`,
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
                     </p>
                   )}
                 </div>

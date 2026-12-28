@@ -1,19 +1,36 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { Button } from "../../../ui/Button";
+import { Disclosure } from "../../../ui/Disclosure";
 import { EmptyState } from "../../../ui/EmptyState";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { Segmented } from "../../../ui/Segmented";
-import { summarize } from "../../../../schools/practice-stats";
+import { summarize, type Fit } from "../../../../schools/practice-stats";
 import { currentSession } from "../api";
 import { OrgFrame } from "../OrgFrame";
 import { measureOf, MEASURES } from "../practice/heat";
 import { useScreenView } from "../view-store";
 import { TrendChart, type TrendMeasure } from "./charts";
-import { DoseResponse, type DoseDots } from "./DoseResponse";
+import {
+  DoseResponse,
+  GrowthByPractice,
+  growthKnown,
+  type DoseDots,
+} from "./DoseResponse";
 import { overviewOptions, practiceOptions } from "./org-api";
 import { PracticeMap } from "./PracticeMap";
 import styles from "./Org.module.css";
+
+/** What the term says so far about practice and growth, as a title: only as
+ * far as the interval allows, and never as a cause. */
+const finding = (fit: Fit | null) =>
+  !fit
+    ? "Practice and growth"
+    : fit.rLow > 0
+      ? "Students who practiced more grew more"
+      : fit.rHigh < 0
+        ? "Students who practiced more grew less"
+        : "Practice time and growth, no clear link yet";
 
 /** `/school/$org/practice`, the Overview's second view: the term's practice
  * week by week, class by class, then whether more practice went with more
@@ -109,18 +126,32 @@ export function PracticeScreen() {
               </section>
               <section aria-labelledby="overview-dose">
                 <h2 id="overview-dose" className={styles.sectionTitle}>
-                  Practice and growth
+                  {finding(data.dose.studentFit)}
                 </h2>
-                <DoseResponse
-                  data={data}
-                  dots={dots}
-                  onDots={(next) =>
-                    setSearch({
-                      dot: next === "classes" ? "classes" : undefined,
-                    })
-                  }
-                  target={target}
-                />
+                {growthKnown(data) && (
+                  <>
+                    <p className={styles.growthLead}>
+                      Grade levels grown this term, by how much a student
+                      practices.
+                    </p>
+                    <GrowthByPractice data={data} />
+                  </>
+                )}
+                <Disclosure
+                  summary="Every student, and week by week"
+                  defaultOpen={!growthKnown(data)}
+                >
+                  <DoseResponse
+                    data={data}
+                    dots={dots}
+                    onDots={(next) =>
+                      setSearch({
+                        dot: next === "classes" ? "classes" : undefined,
+                      })
+                    }
+                    target={target}
+                  />
+                </Disclosure>
               </section>
             </>
           )}

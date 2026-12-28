@@ -36,8 +36,8 @@ const valueOf = (
 ) => (measure === "minutes" ? cell.minutes : cell.problems);
 
 /** Classes (or a district's schools) by week of the term, each cell the mean
- * per rostered student that week, coloured cold to hot against the class's
- * weekly target. Every number is a hover or a tap away; rows sort by name or
+ * per rostered student that week, darker the more they practiced, on a scale
+ * whose middle is the class's weekly target. Every number is a hover or a tap away; rows sort by name or
  * by their weekly mean, and the order is in the address bar. */
 export function PracticeMap({
   data,
@@ -153,8 +153,8 @@ export function PracticeMap({
     },
     {
       id: "mean",
-      header: "Mean per week",
-      width: 96,
+      header: "A usual week",
+      width: 104,
       align: "end",
       firstSort: "descending",
       compare: (a, b) => (a.mean ?? -1) - (b.mean ?? -1),
@@ -184,7 +184,7 @@ export function PracticeMap({
   const legend =
     measure === "minutes" ? (
       <HeatLegend
-        caption={`Active minutes per student, mean for the week`}
+        caption="Minutes a student, each week"
         midpoint={
           targets.size === 1 ? [...targets][0]! : medianOf([...targets])
         }
@@ -195,7 +195,7 @@ export function PracticeMap({
       />
     ) : data.problemsMidpoint ? (
       <HeatLegend
-        caption="Problems per student, mean for the week"
+        caption="Problems a student, each week"
         midpoint={data.problemsMidpoint}
         midpointWord="median"
       />

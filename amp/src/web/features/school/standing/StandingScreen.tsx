@@ -2,23 +2,33 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { Button } from "../../../ui/Button";
+import { Disclosure } from "../../../ui/Disclosure";
 import { EmptyState } from "../../../ui/EmptyState";
+import { InfoPopover } from "../../../ui/InfoPopover";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { currentSession } from "../api";
 import { OrgFrame } from "../OrgFrame";
 import { orgPath } from "../paths";
 import { compareClassNames } from "../sort";
 import { CurveLegend, CurvePlot, GradeAxis, peakOf } from "./CurvePlot";
-import { gradesWords, signed, students } from "./format";
-import { AxisEnds, CurveFacts, curveSentence, SettlingNote } from "./parts";
+import { gradesWords, students } from "./format";
+import {
+  AxisEnds,
+  CurveFacts,
+  curveSentence,
+  SettlingNote,
+  SplitBar,
+  SplitKey,
+  splitOf,
+} from "./parts";
 import { orgStandingOptions } from "./standing-api";
 import styles from "./Standing.module.css";
 
 /**
- * The drill from the overview: the school's curve, then each class's on one
- * shared axis and one shared scale, so a narrow, settled class stands tall and
- * a new one lies flat and wide. A district's rows are its schools. Each row
- * opens the next level down.
+ * The Overview's third view: how many students work behind, at and ahead of
+ * their grade, then the same for each class (a district's rows are its
+ * schools). Each row opens the next level down. The curve the counts come
+ * from is folded at the foot.
  */
 export function StandingScreen() {
   const { org: orgId } = useParams({ strict: false }) as { org: string };
@@ -31,10 +41,7 @@ export function StandingScreen() {
       ),
     [data],
   );
-  const top = useMemo(
-    () => (data ? peakOf(data.groups.map((group) => group.curve)) : 1),
-    [data],
-  );
+  const split = data ? splitOf(data.all) : { behind: 0, within: 0, ahead: 0 };
   const district = data ? data.org.kind !== "school" : false;
   return (
     <OrgFrame orgId={orgId} nav="standing" title="Where students stand">
@@ -54,33 +61,35 @@ export function StandingScreen() {
       ) : (
         <div className={styles.screen}>
           <header className={styles.title}>
-            <h1>Where students stand against grade level</h1>
-            <p>
-              {[data.org.name, gradesWords(data.grades), students(data.all.n)]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
+            <h1>
+              {data.all.n === 0
+                ? "No students yet"
+                : `About ${(split.within + split.ahead).toLocaleString("en-US")} of ${students(data.all.n)} ${data.all.n === 1 ? "works" : "work"} at grade level or ahead`}
+            </h1>
           </header>
-          <div className={styles.lead}>
-            <figure className={styles.figure}>
-              <CurvePlot
-                grid={data.grid}
-                curve={data.all}
-                top={peakOf([data.all])}
-                bandLabel="Their grade"
-                label={curveSentence(data.all)}
-                name={data.org.name}
-                hover
-              />
-              <GradeAxis grid={data.grid} />
-              <AxisEnds />
-              <CurveLegend />
-            </figure>
-            <div className={styles.leadFacts}>
-              <CurveFacts curve={data.all} label={data.org.name} />
-              <SettlingNote curve={data.all} settleAt={data.settleAt} />
+          {data.all.n > 0 && (
+            <div className={styles.split}>
+              <SplitBar curve={data.all} large />
+              <InfoPopover
+                title="How the counts are made"
+                details={
+                  <div className={styles.splitDetails}>
+                    <p>
+                      At grade level is within half a grade of the student’s
+                      own. Behind and Ahead are more than half a grade from it.
+                    </p>
+                    <p>
+                      A level is an estimate, so each student counts toward a
+                      part by how likely they are to be in it.
+                    </p>
+                  </div>
+                }
+              >
+                <SplitKey />
+              </InfoPopover>
             </div>
-          </div>
+          )}
+          <SettlingNote curve={data.all} settleAt={data.settleAt} />
           {groups.length > 0 && (
             <section aria-labelledby="standing-groups">
               <h2 id="standing-groups" className={styles.sectionTitle}>
@@ -102,35 +111,46 @@ export function StandingScreen() {
                       <span className={styles.ridgeName}>
                         <strong>{group.name}</strong>
                         <span>
-                          {[gradesWords(group.grades), students(group.curve.n)]
+                          {[
+                            // "Grade 3 Math" says its grade itself.
+                            group.name.includes(gradesWords(group.grades))
+                              ? ""
+                              : gradesWords(group.grades),
+                            students(group.curve.n),
+                          ]
                             .filter(Boolean)
                             .join(" · ")}
                         </span>
-                        {group.curve.middle && (
-                          <span className={styles.ridgeFigure}>
-                            Median {signed(group.curve.middle.median)}
-                          </span>
-                        )}
                       </span>
-                      <CurvePlot
-                        grid={data.grid}
-                        curve={group.curve}
-                        top={top}
-                        size="compact"
-                        label={`${group.name}. ${curveSentence(group.curve, data.settleAt)}`}
-                      />
+                      {group.curve.n > 0 && <SplitBar curve={group.curve} />}
                     </Link>
                   </li>
                 ))}
               </ul>
-              <div className={styles.ridgeAxis}>
-                <span />
-                <div>
+            </section>
+          )}
+          {data.all.n > 1 && (
+            <Disclosure summary="The whole spread, as a curve">
+              <div className={styles.lead}>
+                <figure className={styles.figure}>
+                  <CurvePlot
+                    grid={data.grid}
+                    curve={data.all}
+                    top={peakOf([data.all])}
+                    bandLabel="Their grade"
+                    label={curveSentence(data.all)}
+                    name={data.org.name}
+                    hover
+                  />
                   <GradeAxis grid={data.grid} />
                   <AxisEnds />
+                  <CurveLegend />
+                </figure>
+                <div className={styles.leadFacts}>
+                  <CurveFacts curve={data.all} label={data.org.name} />
                 </div>
               </div>
-            </section>
+            </Disclosure>
           )}
         </div>
       )}

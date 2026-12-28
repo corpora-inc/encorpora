@@ -105,3 +105,73 @@ export const curveSentence = (curve: StandingCurve, settleAt?: number) => {
       : ""
   }`;
 };
+
+/** Whole students behind, at and ahead of their own grade, adding up to the
+ * group: each estimate counts where its chances fall, so the counts are
+ * expected ones, rounded so none is lost. */
+export function splitOf(curve: StandingCurve) {
+  const exact = [curve.behind, curve.within, curve.ahead];
+  const whole = exact.map(Math.floor);
+  let left = curve.n - whole.reduce((sum, value) => sum + value, 0);
+  const order = [0, 1, 2].sort(
+    (a, b) => exact[b]! - whole[b]! - (exact[a]! - whole[a]!),
+  );
+  for (const index of order) {
+    if (left <= 0) break;
+    whole[index]! += 1;
+    left -= 1;
+  }
+  return { behind: whole[0]!, within: whole[1]!, ahead: whole[2]! };
+}
+const SPLIT = [
+  { key: "behind", label: "Behind" },
+  { key: "within", label: "At grade level" },
+  { key: "ahead", label: "Ahead" },
+] as const;
+
+/** A group in one bar: how many work behind, at and ahead of their grade. */
+export function SplitBar({
+  curve,
+  large = false,
+}: {
+  curve: StandingCurve;
+  large?: boolean;
+}) {
+  const split = splitOf(curve);
+  const parts = SPLIT.map((part) => ({ ...part, count: split[part.key] }));
+  return (
+    <span
+      className={styles.splitBar}
+      data-large={large || undefined}
+      role="img"
+      aria-label={parts
+        .map((part) => `${part.label}: ${part.count}`)
+        .join(", ")}
+    >
+      {parts.map((part) =>
+        part.count ? (
+          <span
+            key={part.key}
+            data-part={part.key}
+            style={{ flexGrow: part.count }}
+          >
+            {part.count}
+          </span>
+        ) : null,
+      )}
+    </span>
+  );
+}
+/** What each part of the bars means, once for all of them. */
+export function SplitKey() {
+  return (
+    <span className={styles.splitKey} aria-hidden="true">
+      {SPLIT.map((part) => (
+        <span key={part.key}>
+          <i data-part={part.key} />
+          {part.label}
+        </span>
+      ))}
+    </span>
+  );
+}

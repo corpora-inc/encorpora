@@ -13,8 +13,7 @@ export const withInterval = (value: {
   median: number;
   low: number;
   high: number;
-}) =>
-  `${signed(value.median)} (${signed(value.low)} to ${signed(value.high)})`;
+}) => `${signed(value.median)} (${signed(value.low)} to ${signed(value.high)})`;
 export const intervalWords = (value: { low: number; high: number }) =>
   `${signed(value.low)} to ${signed(value.high)}`;
 

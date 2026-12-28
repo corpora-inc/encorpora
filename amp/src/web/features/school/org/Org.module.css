@@ -9,20 +9,23 @@
   gap: var(--space-6);
   min-width: 0;
 }
-.greeting p {
-  margin-top: var(--space-1);
-  color: var(--color-muted-text);
-  font-variant-numeric: var(--numeric);
-}
 .lede {
   max-width: 34em;
 }
 .ledeFigures {
-  font-family: var(--font-display);
-  font-size: clamp(21px, 5.4vw, 28px);
   font-variant-numeric: var(--numeric);
-  letter-spacing: -0.01em;
-  line-height: 1.24;
+  text-wrap: balance;
+}
+.ledeDay {
+  margin-top: var(--space-2);
+  color: var(--color-muted-text);
+  font-variant-numeric: var(--numeric);
+}
+.ledeMore {
+  margin-top: var(--space-4);
+  font-size: 18px;
+  font-variant-numeric: var(--numeric);
+  line-height: 1.45;
   text-wrap: pretty;
 }
 /* On a phone: the sentence, where to look, the weeks. Wide: the weeks sit
@@ -889,7 +892,55 @@ button.danger:disabled {
     transition: none;
   }
 }
+/* A leader reads the map as "darker is more practice": one hue, pale at none,
+   the middle at the weekly target. Two hues made the busiest class look like
+   the one in trouble. */
 .heatMap {
+  --color-heat-0: color-mix(
+    in oklab,
+    var(--color-figure-accent) 8%,
+    var(--color-surface)
+  );
+  --color-heat-1: color-mix(
+    in oklab,
+    var(--color-figure-accent) 18%,
+    var(--color-surface)
+  );
+  --color-heat-2: color-mix(
+    in oklab,
+    var(--color-figure-accent) 30%,
+    var(--color-surface)
+  );
+  --color-heat-3: color-mix(
+    in oklab,
+    var(--color-figure-accent) 44%,
+    var(--color-surface)
+  );
+  --color-heat-4: color-mix(
+    in oklab,
+    var(--color-figure-accent) 58%,
+    var(--color-surface)
+  );
+  --color-heat-5: color-mix(
+    in oklab,
+    var(--color-figure-accent) 70%,
+    var(--color-surface)
+  );
+  --color-heat-6: color-mix(
+    in oklab,
+    var(--color-figure-accent) 80%,
+    var(--color-surface)
+  );
+  --color-heat-7: color-mix(
+    in oklab,
+    var(--color-figure-accent) 90%,
+    var(--color-surface)
+  );
+  --color-heat-8: color-mix(
+    in oklab,
+    var(--color-figure-accent) 100%,
+    var(--color-surface)
+  );
   display: grid;
   gap: var(--space-4);
   min-width: 0;
@@ -935,6 +986,51 @@ button.danger:disabled {
 /* Does more practice go with more growth: two figures, side by side when
    there is room. */
 .dose {
+  --color-heat-0: color-mix(
+    in oklab,
+    var(--color-figure-accent) 32%,
+    var(--color-surface)
+  );
+  --color-heat-1: color-mix(
+    in oklab,
+    var(--color-figure-accent) 40%,
+    var(--color-surface)
+  );
+  --color-heat-2: color-mix(
+    in oklab,
+    var(--color-figure-accent) 48%,
+    var(--color-surface)
+  );
+  --color-heat-3: color-mix(
+    in oklab,
+    var(--color-figure-accent) 56%,
+    var(--color-surface)
+  );
+  --color-heat-4: color-mix(
+    in oklab,
+    var(--color-figure-accent) 64%,
+    var(--color-surface)
+  );
+  --color-heat-5: color-mix(
+    in oklab,
+    var(--color-figure-accent) 73%,
+    var(--color-surface)
+  );
+  --color-heat-6: color-mix(
+    in oklab,
+    var(--color-figure-accent) 82%,
+    var(--color-surface)
+  );
+  --color-heat-7: color-mix(
+    in oklab,
+    var(--color-figure-accent) 91%,
+    var(--color-surface)
+  );
+  --color-heat-8: color-mix(
+    in oklab,
+    var(--color-figure-accent) 100%,
+    var(--color-surface)
+  );
   display: grid;
   /* One shrinkable column: a chart measured at a wider width (a rotated
      tablet, a narrowed window) never holds the page open sideways. */
@@ -1113,4 +1209,48 @@ button.danger:disabled {
   margin-inline-end: var(--space-1);
   border-radius: 2px;
   vertical-align: middle;
+}
+
+/* Growth by practice time: one bar a quarter of the students. */
+.growthLead {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  color: var(--color-muted-text);
+}
+.growthBars {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 760px;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: var(--numeric);
+}
+.growthBars > li {
+  display: grid;
+  grid-template-columns: 12.5em minmax(0, 1fr) 3em;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.growthTrack {
+  display: block;
+  height: 20px;
+}
+.growthTrack > span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--color-meter);
+}
+.growthFigure {
+  font-weight: 600;
+  text-align: end;
+}
+@media (max-width: 599px) {
+  .growthBars > li {
+    grid-template-columns: minmax(0, 1fr) 3em;
+  }
+  .growthWho {
+    grid-column: 1 / -1;
+  }
 }

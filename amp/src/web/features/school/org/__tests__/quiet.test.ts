@@ -55,9 +55,7 @@ test("a class well under its target and well under the rest is quiet", () => {
 
 test("weeks when everyone practices less name nobody", () => {
   expect(
-    names(
-      data({ Third: [9, 9, 9, 9, 9, 0], Fourth: [10, 10, 10, 10, 10, 0] }),
-    ),
+    names(data({ Third: [9, 9, 9, 9, 9, 0], Fourth: [10, 10, 10, 10, 10, 0] })),
   ).toEqual([]);
 });
 
