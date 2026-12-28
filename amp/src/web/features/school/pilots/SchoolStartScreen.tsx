@@ -18,6 +18,7 @@ import {
   currentSession,
   orgsOptions,
   refreshSchool,
+  school as schoolApi,
 } from "../api";
 import { COURSE_OPTIONS, courseFromName } from "../courses";
 import { Authorization, CoveredBySchool } from "./Authorization";
@@ -40,7 +41,8 @@ import { RowButton, RowList } from "../../../ui/RowList";
 import { Sheet } from "../../../ui/Sheet";
 import { readTable } from "../../../../schools/sources/csv";
 import { readRosterFile } from "../roster-file";
-import { classLists, type ClassList } from "./class-list";
+import { useFlash } from "../classes/flash";
+import { classLists, listedRows, type ClassList } from "./class-list";
 
 /** The course picker before a course is chosen. */
 const NO_COURSE_YET = "choose";
@@ -360,6 +362,20 @@ function ClassStep({ start }: { start: Start }) {
   );
 }
 
+/** What a file or a paste put in the box: "24 names, IDs and emails read." */
+function readWords(names: number, listed: StartDraft["listed"]) {
+  const what = [
+    names === 1 ? "name" : "names",
+    ...(listed.some(({ identifier }) => identifier) ? ["IDs"] : []),
+    ...(listed.some(({ email }) => email) ? ["emails"] : []),
+  ];
+  const said =
+    what.length > 1
+      ? `${what.slice(0, -1).join(", ")} and ${what.at(-1)}`
+      : what[0];
+  return `${names} ${said} read. Fix any name here.`;
+}
+
 /** Step two: the students' names (optional: they can come later, from a
  * file or Clever), the signer, and the agreement's one tick. Then the class
  * is made, with its students. */
@@ -382,6 +398,7 @@ function StudentsStep({ start }: { start: Start }) {
   const authorized = !!covered || draft.authorized;
   const names = parseNames(draft.names);
   const formId = useId();
+  const showFlash = useFlash((state) => state.show);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<
@@ -407,7 +424,10 @@ function StudentsStep({ start }: { start: Start }) {
     const kept = draft.names.trim();
     const read = list.names.join("\n");
     const next = !kept || kept === placed ? read : `${kept}\n${read}`;
-    edit({ names: next });
+    edit({
+      names: next,
+      listed: next === read ? list.listed : [...draft.listed, ...list.listed],
+    });
     setPlaced(next);
     setLists(null);
   };
@@ -437,6 +457,29 @@ function StudentsStep({ start }: { start: Start }) {
       namesProblem("That file can’t be read. Try Excel or CSV, or paste it.");
     } finally {
       setReading(false);
+    }
+  }
+  /** The list's student IDs and email addresses, through the class's own
+   * import. The class is made either way: false when any wasn't kept. */
+  async function keepListed(created: StartMade) {
+    const rows = listedRows(names, draft.listed);
+    if (!rows.length) return true;
+    try {
+      const { results } = await schoolApi.apply(
+        session,
+        created.orgId,
+        "csv",
+        rows,
+        // Each is the student just made under that name.
+        Object.fromEntries(rows.map(({ line }) => [line, "same" as const])),
+        created.classId,
+      );
+      return results.every(
+        ({ status }) => status !== "held" && status !== "failed",
+      );
+    } catch (failure) {
+      console.error("The list’s IDs and addresses didn’t save", failure);
+      return false;
     }
   }
   async function create() {
@@ -480,9 +523,15 @@ function StudentsStep({ start }: { start: Start }) {
     setFieldErrors({});
     try {
       const created = await pilotApi.start(session, parsed.data);
+      const kept = await keepListed(created);
       await refreshSchool(session);
+      if (!kept)
+        showFlash(
+          "Some student IDs or email addresses weren’t saved. Add the file here to try again.",
+        );
       await navigate({
-        to: classHome(names.length),
+        // Something to mend is said on Students, where the file goes.
+        to: classHome(kept ? names.length : 0),
         params: { org: created.orgId, class: created.classId },
       });
       // The setup is done once the class is on screen: what was typed is
@@ -572,7 +621,7 @@ function StudentsStep({ start }: { start: Start }) {
               rows={6}
               hint={
                 placed && draft.names === placed
-                  ? `${names.length} ${names.length === 1 ? "name" : "names"} read. Fix any of them here.`
+                  ? readWords(names.length, draft.listed)
                   : "One per line, or paste your class list."
               }
               disabled={busy}

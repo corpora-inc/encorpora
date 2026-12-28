@@ -1,14 +1,55 @@
 import {
   guessMapping,
   mappingHasName,
+  namedStudentId,
   tableFromRows,
   type FieldKey,
   type Table,
 } from "../../../../schools/sources/csv";
-import { splitName } from "../../../../schools/sources/rows";
+import {
+  looksLikeEmail,
+  nameKey,
+  splitName,
+  type RosterRow,
+} from "../../../../schools/sources/rows";
 
+/** What a list says of a student beside their name. */
+export type Listed = { name: string; identifier?: string; email?: string };
 /** One class's students, first name first, as a file or a paste lists them. */
-export type ClassList = { label: string; names: string[] };
+export type ClassList = { label: string; names: string[]; listed: Listed[] };
+
+/** The list's IDs and addresses for the students a class was made with, as
+ * the class's own import takes them. A name changed since, or one that two
+ * students share, matches no one and is left out. */
+export function listedRows(
+  names: readonly string[],
+  listed: readonly Listed[],
+): RosterRow[] {
+  const once = (all: readonly string[]) => {
+    const seen = new Map<string, number>();
+    for (const name of all)
+      seen.set(nameKey(name), (seen.get(nameKey(name)) ?? 0) + 1);
+    return (name: string) => seen.get(nameKey(name)) === 1;
+  };
+  const inClass = once(names);
+  const inList = once(listed.map(({ name }) => name));
+  return listed.flatMap(({ name, identifier, email }, index) => {
+    if ((!identifier && !email) || !inClass(name) || !inList(name)) return [];
+    const parts = splitName(name);
+    return [
+      {
+        line: index + 1,
+        role: "student" as const,
+        sourcedId:
+          identifier ?? namedStudentId(parts.givenName, parts.familyName),
+        ...parts,
+        ...(identifier ? { identifier } : {}),
+        ...(email ? { email } : {}),
+        classes: [],
+      },
+    ];
+  });
+}
 
 /** Rows a report prints above its own heading ("Class roster, Fall"). */
 const TITLE_ROWS = 8;
@@ -38,6 +79,7 @@ export function classLists(input: Table, label: string): ClassList[] {
     given: column("givenName"),
     family: column("familyName"),
     id: column("id"),
+    email: column("email"),
     class: column("class"),
     role: column("role"),
   };
@@ -50,7 +92,7 @@ export function classLists(input: Table, label: string): ClassList[] {
     );
   const second =
     !table.headed && at.name >= 0 && looksName(at.name + 1) ? at.name + 1 : -1;
-  const lists = new Map<string, { names: string[]; ids: Set<string> }>();
+  const lists = new Map<string, { listed: Listed[]; ids: Set<string> }>();
   for (const row of table.rows) {
     const read = (index: number) =>
       index < 0 ? "" : (row[index] ?? "").replace(/\s+/g, " ").trim();
@@ -63,12 +105,21 @@ export function classLists(input: Table, label: string): ClassList[] {
     const name = [parts.givenName, parts.familyName].filter(Boolean).join(" ");
     if (!name) continue;
     const key = read(at.class) || label;
-    const list = lists.get(key) ?? { names: [], ids: new Set<string>() };
+    const list = lists.get(key) ?? { listed: [], ids: new Set<string>() };
     lists.set(key, list);
     const id = read(at.id);
     if (id && list.ids.has(id)) continue;
     if (id) list.ids.add(id);
-    list.names.push(name);
+    const email = read(at.email).toLowerCase();
+    list.listed.push({
+      name,
+      ...(id && id.length <= 100 ? { identifier: id } : {}),
+      ...(looksLikeEmail(email) ? { email } : {}),
+    });
   }
-  return [...lists].map(([key, { names }]) => ({ label: key, names }));
+  return [...lists].map(([key, { listed }]) => ({
+    label: key,
+    names: listed.map(({ name }) => name),
+    listed,
+  }));
 }

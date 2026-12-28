@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { AGREEMENT_VERSION } from "../../../../schools/agreement";
+import type { Listed } from "./class-list";
 
 /* A teacher's class setup (`/school/start`), step by step: each step is its
    own URL, and the shared stepper (ui/FlowSteps) links back to the done
@@ -41,6 +42,9 @@ export type StartDraft = {
   authorized: boolean;
   /** Student names as typed, one a line. Kept in memory only. */
   names: string;
+  /** What a file or a paste said beside those names: student IDs and email
+   * addresses. Kept in memory only. */
+  listed: readonly Listed[];
   /** The class this setup made, until another is begun: its steps show
    * that class, saved, and never ask for it again. */
   made: StartMade | null;
@@ -54,6 +58,7 @@ const blank: Omit<StartDraft, "owner"> = {
   signerName: null,
   authorized: false,
   names: "",
+  listed: [],
   made: null,
 };
 

@@ -1,8 +1,10 @@
 import { expect, test } from "vitest";
 import { readTable } from "../../../../../schools/sources/csv";
-import { classLists } from "../class-list";
+import { classLists, listedRows } from "../class-list";
 
-const read = (text: string) => classLists(readTable(text), "list.csv");
+const lists = (text: string) => classLists(readTable(text), "list.csv");
+const read = (text: string) =>
+  lists(text).map(({ label, names }) => ({ label, names }));
 
 test("a school's export reads first name first, past its title rows", () => {
   expect(
@@ -36,4 +38,25 @@ test("cells pasted without a heading keep the name and drop the rest", () => {
 test("two students with one name both stay; one ID listed twice is one", () => {
   expect(read("Name\nAna Ruiz\nAna Ruiz")[0]?.names).toHaveLength(2);
   expect(read("ID,Name\n7,Ana Ruiz\n7,Ana Ruiz")[0]?.names).toHaveLength(1);
+});
+
+test("IDs and emails go to the class's import, for students it is sure of", () => {
+  const [list] = lists(
+    'Student ID,Name,Email\n101,"Ruiz, Ana",Ana@School.test\n102,Bo Lind,not an address\n103,Cy Park,cy@school.test\n104,Cy Park,\n,Di Ode,di@school.test\n',
+  );
+  const rows = listedRows(
+    ["Ana Ruiz", "Bo Lindt", "Cy Park", "Cy Park", "Di Ode"],
+    list!.listed,
+  );
+  expect(rows).toMatchObject([
+    {
+      sourcedId: "101",
+      identifier: "101",
+      email: "ana@school.test",
+      givenName: "Ana",
+      familyName: "Ruiz",
+    },
+    { sourcedId: expect.stringMatching(/^name:v2:/), email: "di@school.test" },
+  ]);
+  expect(listedRows(["Ana Ruiz"], [{ name: "Ana Ruiz" }])).toEqual([]);
 });
