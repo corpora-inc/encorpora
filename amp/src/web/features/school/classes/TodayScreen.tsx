@@ -36,6 +36,7 @@ import { pilotLeft } from "../pilots/presentation";
 import styles from "./Teacher.module.css";
 import {
   accessFeedEntry,
+  pilotEndingEntry,
   useEndedStep,
   AccessSheets,
   useClassAccess,
@@ -135,6 +136,12 @@ function ClassToday({
   });
   entries.push(...families);
   if (practice) entries.unshift(practice);
+  const lastDays = pilotEndingEntry(
+    access.view,
+    access.pilot?.graceEndsAt,
+    access.requests,
+  );
+  if (lastDays) entries.push(lastDays);
   // Couldn't check where practice stands: said calmly, with Try again,
   // never a dead closed state.
   if (access.unavailable && !headed)
@@ -185,6 +192,7 @@ function ClassToday({
           onDismiss={games.dismiss}
         />
       ) : (
+        !closed &&
         data.week.problems > 0 && (
           <p className={todayStyles.clear}>
             No one is stuck on a skill right now.
@@ -468,9 +476,13 @@ export function TodayScreen() {
           {access.teaches &&
             !live &&
             mostPracticed(data) &&
-            ["active", "ending", "ended"].includes(access.view.kind) && (
-              <SchoolAsk demo={!!org.data?.demo} />
-            )}
+            // One ask at a time: near the pilot's end it is Request seats.
+            access.view.kind === "active" &&
+            !pilotEndingEntry(
+              access.view,
+              access.pilot?.graceEndsAt,
+              access.requests,
+            ) && <SchoolAsk demo={!!org.data?.demo} />}
           <AccessSheets place={place} />
         </div>
       )}

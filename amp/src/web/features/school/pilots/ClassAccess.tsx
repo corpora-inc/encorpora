@@ -493,7 +493,7 @@ export function accessFeedEntry(
     case "ending":
       return entry(
         `Practice ends ${practiceDate(view.until)}`,
-        "",
+        "Seats from your school keep it going. The class’s work, grades and reports stay either way.",
         canRequest ? <RequestSeatsButton primary /> : null,
       );
     case "ended":
@@ -515,6 +515,31 @@ export function accessFeedEntry(
     default:
       return null;
   }
+}
+
+/** The pilot's last days, before its grace: asked in time for a school to
+ * say yes. Only on Today; the rest of the pilot needs nothing. */
+const LAST_DAYS = 7;
+export function pilotEndingEntry(
+  view: AccessView,
+  graceEndsAt: string | null | undefined,
+  canRequest: boolean,
+  now = new Date(),
+): FeedEntry | null {
+  if (
+    view.kind !== "active" ||
+    !graceEndsAt ||
+    !canRequest ||
+    Date.parse(view.until) - now.getTime() > LAST_DAYS * 86_400_000
+  )
+    return null;
+  return {
+    id: "practice-last-days",
+    title: `The free pilot ends ${practiceDate(view.until, now)}`,
+    detail: `Practice goes on until ${practiceDate(graceEndsAt, now)}. Seats from your school keep it going after that.`,
+    mark: "status",
+    actions: <RequestSeatsButton primary={false} />,
+  };
 }
 
 /** The Students header's one primary action while practice isn't running:

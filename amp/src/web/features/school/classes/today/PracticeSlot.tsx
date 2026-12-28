@@ -127,7 +127,9 @@ export function PracticeSlot({
         title={ended.title}
         detail={
           ended.action
-            ? undefined
+            ? ended.action === "seats"
+              ? "The class’s work, grades and reports stay."
+              : undefined
             : access.end === "session"
               ? "Its reports and grades stay here."
               : "The class’s teacher can request seats."

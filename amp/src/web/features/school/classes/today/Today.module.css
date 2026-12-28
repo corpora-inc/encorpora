@@ -109,6 +109,23 @@
   }
 }
 @container (min-width: 960px) {
+  .classPage[data-code="beside"][data-live] > .codeSlot {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}
+/* With no session, where practice stands (ended, waiting) waits for more
+   room: on a tablet it is a row of its own, and the name stays whole. */
+@container (min-width: 720px) and (max-width: 1099px) {
+  .classPage:not([data-live]) > .codeSlot .slotLine {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .classPage:not([data-live]) > .codeSlot .slotInfo {
+    text-align: start;
+  }
+}
+@container (min-width: 1100px) {
   .classPage[data-code="beside"] > .codeSlot {
     grid-row: 1;
     grid-column: 3;

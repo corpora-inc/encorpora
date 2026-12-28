@@ -29,6 +29,7 @@ export function studentWaitingWords(
       ) : (
         "Practice for your class has ended."
       ),
+      detail: "Your work is saved. Ask your teacher what comes next.",
     };
   return {
     title: "Ask your teacher about your seat.",
