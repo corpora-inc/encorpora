@@ -216,13 +216,19 @@
 }
 
 /* "Who answered these?": the choice, then what it needs. */
-/* Holds a child's two fields from the start: a parent's choice moves no
-   button. */
+/* Holds what either answer asks from the start (a child's two fields, the
+   grid of your own birth year), so choosing moves no button. */
 .who {
   display: grid;
   align-content: start;
   gap: var(--space-4);
-  min-height: 265px;
+  min-height: 292px;
+}
+/* Four years to a row on a phone, eight from there. */
+@media (min-width: 360px) and (max-width: 599px) {
+  .who {
+    min-height: 409px;
+  }
 }
 .field {
   display: grid;
