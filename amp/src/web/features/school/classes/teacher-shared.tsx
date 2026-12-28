@@ -540,20 +540,24 @@ export function WorkList({
   return (
     <ul className={styles.problems}>
       {work.map((item) => {
+        // What they wrote, then the key where it differs, a line each.
+        // Marked from paper with nothing typed: what they wrote isn't known
+        // here, so the key is only ever called the key.
         const answered =
           item.answer === null
-            ? null
-            : `${
-                // Marked from paper with nothing typed: what they wrote isn't
-                // known here, so the key is only ever called the key.
-                item.response === null
-                  ? `Correct answer ${promptLine(item.answer)}`
-                  : `Answered ${promptLine(
-                      item.result === "missed"
-                        ? `${item.response}, correct answer ${item.answer}`
-                        : item.answer,
-                    )}`
-              }${item.review ? ", spaced review" : ""}`;
+            ? []
+            : [
+                ...(item.response !== null
+                  ? [
+                      `Answered ${promptLine(item.result === "missed" ? item.response : item.answer)}`,
+                    ]
+                  : []),
+                ...(item.response === null || item.result === "missed"
+                  ? [`Correct answer ${promptLine(item.answer)}`]
+                  : []),
+              ].map((line) => line.replace(/\.$/, ""));
+        if (answered.length && item.review)
+          answered[answered.length - 1] += " · spaced review";
         const body = (
           <>
             <span className={styles.when}>
@@ -584,9 +588,11 @@ export function WorkList({
                 Problem text not stored
               </span>
             )}
-            {answered && (
-              <span className={styles.answered} title={answered}>
-                {answered}
+            {answered.length > 0 && (
+              <span className={styles.answered}>
+                {answered.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
               </span>
             )}
           </>

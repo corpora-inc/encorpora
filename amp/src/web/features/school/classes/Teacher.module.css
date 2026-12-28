@@ -597,6 +597,7 @@ a.workRow:focus-visible {
 }
 .answered {
   grid-area: answer;
+  display: grid;
   color: var(--color-muted-text);
 }
 .workResult {
