@@ -6,7 +6,9 @@ import { mkdir, readFile, writeFile, cp, rm } from "node:fs/promises";
 import React, { renderToStaticMarkup } from "./react.js";
 import type { SiteConfig } from "./config.js";
 import { Page, RedirectPage, routesFor, title } from "./pages.js";
-import { externalLinks, redirects } from "./navigation.js";
+import { externalLinks } from "./navigation.js";
+import { movedAddresses } from "./retired.js";
+import { articleByPath } from "./library/catalog.js";
 import { markLoneLinks } from "./lone-links.js";
 import { build as bundle } from "esbuild";
 import { product } from "./product.js";
@@ -103,10 +105,9 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
     );
   }
   await writeFile(`${output}/404.html`, "<!doctype html>" + externalLinks(standing(<Page route="/404/" config={config} />), config.siteUrl));
-  for (const [previous, destination] of Object.entries(redirects)) {
-    if (!routes.includes(destination) || routes.includes(previous)) throw new Error(`Invalid page redirect: ${previous}`);
+  for (const [previous, { to, label }] of movedAddresses(routes, (route) => articleByPath.get(route)?.label ?? title(route, config))) {
     await mkdir(`${output}${previous}`, { recursive: true });
-    await writeFile(`${output}${previous}index.html`, "<!doctype html>" + renderToStaticMarkup(<RedirectPage destination={destination} config={config} />));
+    await writeFile(`${output}${previous}index.html`, "<!doctype html>" + renderToStaticMarkup(<RedirectPage destination={to} label={label} config={config} />));
   }
   await writeDiscovery(output, config, routes);
   await writeFile(

@@ -31,17 +31,23 @@ import {
   fundingStructuredData,
 } from "./funding.js";
 import { fromGamesScript } from "./from-games.js";
+import { redirectScript } from "./retired.js";
 import { darkSurface, lightSurface, siteStructuredData } from "./icons.js";
-export function RedirectPage({ destination, config }: { destination: string; config: SiteConfig }) {
+/** What an old address answers with: the new address as the canonical link, an
+ * instant refresh for a reader or crawler without JavaScript, and a link to
+ * follow. Indexable, so a search engine reads the move; never in the sitemap. */
+export function RedirectPage({ destination, label, config }: { destination: string; label: string; config: SiteConfig }) {
+  const here = destination.startsWith("/");
+  const canonical = here ? config.siteUrl && new URL(destination, config.siteUrl).href : destination;
   return <html lang="en"><head>
     <meta charSet="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>How AMP works · Corpora</title>
+    <title>{`${label} · ${here ? "Corpora" : "AMP Mathematics"}`}</title>
     {config.mode === "preview" && <meta name="robots" content="noindex, nofollow" />}
-    {config.siteUrl && <link rel="canonical" href={new URL(destination, config.siteUrl).href} />}
-    <script dangerouslySetInnerHTML={{ __html: `location.replace(${JSON.stringify(destination)} + location.search + location.hash);` }} />
+    {canonical && <link rel="canonical" href={canonical.split("#")[0]} />}
+    <script dangerouslySetInnerHTML={{ __html: redirectScript(destination) }} />
     <meta httpEquiv="refresh" content={`0;url=${destination}`} />
     <link rel="stylesheet" href="/assets/site.css" />
-  </head><body><main id="main"><div className="page-intro"><h1>How AMP works</h1><p><a href={destination}>Continue to the AMP guide →</a></p></div></main></body></html>;
+  </head><body><main id="main"><div className="page-intro"><h1>This page has moved.</h1><p><a href={destination}>{label} →</a></p></div></main></body></html>;
 }
 export const routes = [
   "/",

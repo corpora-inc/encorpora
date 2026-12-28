@@ -1,9 +1,12 @@
-/** Keep shared article URLs usable while publishing one canonical guide. */
+/** A guide that moved within this site, one old address to one new one, and
+ * kept its analytics category. A page that was retired is in retired.ts. */
 export const redirects: Readonly<Record<string, string>> = {
   "/how-it-works/": "/amp/how-it-works/",
 };
 
-/** Keep an article's historical analytics category when its URL moves. */
+/** Keep an article's historical analytics category when its URL moves. It
+ * reads `redirects` backwards, so that map stays one to one; retired.ts, where
+ * many old addresses share a new one, is not read here. */
 export function analyticsPath(path: string): string {
   const normalized = path.replace(/\/$/, "");
   return Object.entries(redirects).find(([, destination]) => destination.replace(/\/$/, "") === normalized)?.[0] ?? path;
