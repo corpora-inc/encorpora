@@ -54,7 +54,18 @@
   justify-content: center;
   gap: var(--space-3);
 }
-.day .here {
+.requests {
+  width: 100%;
+}
+/* Its line is always held, the height of its action. */
+.here {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+}
+.here p {
   margin: 0;
   font-weight: 600;
   font-variant-numeric: var(--numeric);

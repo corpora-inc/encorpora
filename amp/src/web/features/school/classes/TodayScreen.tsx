@@ -3,7 +3,7 @@ import { standing } from "../../../lib/AppError";
 import { ScreenTitle } from "../../../ui/ScreenTitle";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { TodayResponse } from "../../../../schools/teacher-contracts";
 import { Button, buttonClass } from "../../../ui/Button";
 import { EmptyState } from "../../../ui/EmptyState";
@@ -171,9 +171,9 @@ function ClassToday({
       ),
     });
   const games = useClassGames(place);
-  // After the first practice: a class still getting going has enough to do.
-  if (games.offer && !starting && !closed && data.students.length)
-    entries.push(games.offer);
+  // Once most of the class has practiced: one still getting going has
+  // enough to do.
+  if (games.offer && !closed && mostPracticed(data)) entries.push(games.offer);
   return (
     <>
       {entries.length ? (
@@ -224,10 +224,16 @@ function ClassToday({
   );
 }
 
-/** A class with students, none of whom has practiced yet. */
-const notStarted = (data: TodayResponse | undefined) =>
+/** A class still getting going: fewer than half of it has practiced, and no
+ * one before today. The code stays on the page while the rest sign in. */
+const gettingIn = (data: TodayResponse | undefined) =>
   !!data?.students.length &&
-  data.students.every((student) => !student.lastActive);
+  data.students.every(
+    ({ lastActive }) => !lastActive || lastActive === data.today,
+  ) &&
+  practicedToday(data) * 2 < data.students.length;
+const practicedToday = (data: TodayResponse) =>
+  data.students.filter((student) => student.lastActive === data.today).length;
 
 /** Most of a class has practiced at least once. */
 const mostPracticed = (data: TodayResponse) =>
@@ -250,9 +256,9 @@ export function TodayScreen() {
   // composition, the whole group, in a classroom's words.
   const today = useQuery({
     ...todayOptions(session, place),
-    // The first day becomes Today by itself, at the first answer.
+    // The first day becomes Today by itself, once half the class is in.
     refetchInterval: (query) =>
-      notStarted(query.state.data) ? FIRST_DAY_POLL_MS : false,
+      gettingIn(query.state.data) ? FIRST_DAY_POLL_MS : false,
   });
   // The class's sign-in standing, for the header's practice slot.
   const presence = useQuery(presenceOptions(session, place));
@@ -290,6 +296,7 @@ export function TodayScreen() {
     board: false,
   });
   const cockpit = headed && can.has("session.read");
+  const [goneOn, setGoneOn] = useState(false);
   // While the cockpit shows a session, a phone's header gives its code one
   // short row so the roster starts on the first screen.
   const live = useCockpitShown(place, cockpit);
@@ -300,12 +307,17 @@ export function TodayScreen() {
     live ||
     access.closed ||
     !!data?.todos.some((todo) => todo.id === "start-class");
-  // The class's first day: the code is the page (FirstDay), until someone
-  // practices or a session runs. A code not to be shown (practice waiting,
+  // The class's first day: the code is the page (FirstDay), until half the
+  // class has practiced, a session runs or the teacher goes on. A code not to be shown (practice waiting,
   // ended or being checked) is the slot's to say.
   const joinCode = standing(presence)?.class.joinCode;
   const firstDay =
-    headed && !live && !access.closed && notStarted(data) && !!joinCode;
+    headed &&
+    !live &&
+    !goneOn &&
+    !access.closed &&
+    gettingIn(data) &&
+    !!joinCode;
   // The code waits for a roster, and for practice.
   const code = headed && (
     <PracticeSlot
@@ -331,7 +343,7 @@ export function TodayScreen() {
     org.isPending ||
     today.isPending ||
     (holds && approvals.isPending) ||
-    (headed && notStarted(data) && presence.isPending);
+    (headed && gettingIn(data) && presence.isPending);
   return (
     <ClassFrame
       org={place.org}
@@ -383,18 +395,26 @@ export function TodayScreen() {
                 code={joinCode}
                 cards={can.has("signin.manage")}
                 students={data.students.length}
+                course={data.class.course}
+                practicing={practicedToday(data)}
+                can={
+                  cockpit
+                    ? {
+                        resolve: can.has("signal.resolve"),
+                        resetPictures: can.has("signin.manage"),
+                      }
+                    : null
+                }
+                onGoOn={() => setGoneOn(true)}
                 more={
-                  <>
+                  families.length > 0 && (
                     <Feed
                       label="Families to join"
                       entries={families}
                       done={new Set()}
                       onDone={() => {}}
                     />
-                    {can.has("settings.read") && (
-                      <CurriculumSlot kind="class" id={place.class} />
-                    )}
-                  </>
+                  )
                 }
               />
             )}
