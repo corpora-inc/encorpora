@@ -6,6 +6,7 @@ import {
 import { reportError } from "../../lib/report-error";
 import { useSession } from "../../lib/session";
 import { Button } from "../../ui/Button";
+import { Form } from "../../ui/Form";
 import { Sheet } from "../../ui/Sheet";
 import { TextField } from "../../ui/TextField";
 import { useRenameKid } from "../onboarding/setup/kids-api";
@@ -73,10 +74,9 @@ function NameForm({
     );
   };
   return (
-    <form
+    <Form
       className={styles.addChildren}
       onSubmit={save}
-      noValidate
       data-name-child={child.id}
     >
       <TextField
@@ -101,6 +101,6 @@ function NameForm({
           Save
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }
