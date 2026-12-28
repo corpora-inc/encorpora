@@ -82,6 +82,7 @@
 }
 /* Rows separated by a hairline, on the page (docs/design/ia.md). */
 .list {
+  container-type: inline-size;
   display: grid;
   margin: 0;
   padding: 0;
@@ -484,7 +485,9 @@ h3.optionsTitle {
 /* Phones: rows put their actions under the text, download first; the
    primary action leads; rolling another keeps its dice beside the download,
    its words for assistive technology. */
-@media (max-width: 599.98px) {
+/* By the list's own width, not the screen's: a phone, and the side column of
+   a child's page on a laptop. */
+@container (max-width: 560px) {
   .row {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
@@ -497,6 +500,8 @@ h3.optionsTitle {
     flex-direction: row-reverse;
     justify-content: flex-end;
   }
+}
+@media (max-width: 599.98px) {
   .contents {
     padding: var(--space-5) var(--space-4);
   }
