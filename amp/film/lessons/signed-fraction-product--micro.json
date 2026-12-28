@@ -1,0 +1,1324 @@
+{
+  "id": "signed-fraction-product--micro",
+  "title": "Regroup signed factors: find the pair that makes 1",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          0.4,
+          10.4,
+          9.4
+        ],
+        "points": {
+          "a1": [
+            0.3,
+            2.9
+          ],
+          "a2": [
+            3.1,
+            2.9
+          ],
+          "a3": [
+            3.1,
+            5.9
+          ],
+          "a4": [
+            0.3,
+            5.9
+          ],
+          "pa": [
+            1.7,
+            4.4
+          ],
+          "b1": [
+            3.6,
+            2.9
+          ],
+          "b2": [
+            6.4,
+            2.9
+          ],
+          "b3": [
+            6.4,
+            5.9
+          ],
+          "b4": [
+            3.6,
+            5.9
+          ],
+          "pb": [
+            5,
+            4.4
+          ],
+          "c1": [
+            6.9,
+            2.9
+          ],
+          "c2": [
+            9.7,
+            2.9
+          ],
+          "c3": [
+            9.7,
+            5.9
+          ],
+          "c4": [
+            6.9,
+            5.9
+          ],
+          "pc": [
+            8.3,
+            4.4
+          ],
+          "x1": [
+            3.35,
+            4.4
+          ],
+          "x2": [
+            6.65,
+            4.4
+          ],
+          "k1": [
+            0.3,
+            2.5
+          ],
+          "k2": [
+            6.4,
+            2.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ca",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "paper",
+            "solid": true,
+            "group": "cardA",
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "-\\dfrac{4}{5}",
+            "at": "pa",
+            "dir": "c",
+            "size": "l",
+            "group": "cardA",
+            "start": true
+          },
+          {
+            "id": "cb",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "paper",
+            "solid": true,
+            "group": "cardB",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "6",
+            "at": "pb",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "group": "cardB",
+            "start": true
+          },
+          {
+            "id": "cc",
+            "poly": [
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "fill": "paper",
+            "solid": true,
+            "group": "cardC",
+            "start": true
+          },
+          {
+            "id": "lc",
+            "label": "-\\dfrac{5}{4}",
+            "at": "pc",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "group": "cardC",
+            "start": true
+          },
+          {
+            "id": "t1",
+            "label": "\\times",
+            "at": "x1",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t2",
+            "label": "\\times",
+            "at": "x2",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "pair",
+            "dim": [
+              "k1",
+              "k2"
+            ],
+            "side": "s",
+            "tex": "1",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The numbers in a multiplication are called factors, and its answer is the product. Here are three factors: negative four fifths, times six, times negative five fourths. We will find the product two ways: the long way, and the easy way.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\left(-\\tfrac45\\right)(6)\\left(-\\tfrac54\\right)",
+              "label": "Find the product"
+            },
+            {
+              "do": "term",
+              "word": "Factors",
+              "meaning": "The numbers being multiplied. Their answer is the product.",
+              "at": "numbers"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cb",
+                "cc"
+              ],
+              "ink": "own",
+              "at": "factors",
+              "until": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cb",
+                "cc"
+              ],
+              "ink": "own",
+              "at": "factors",
+              "nth": 2,
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "ca",
+              "ink": "own",
+              "at": "negative",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "cb",
+              "ink": "own",
+              "at": "six",
+              "until": "negative",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "cc",
+              "ink": "own",
+              "at": "negative",
+              "nth": 2,
+              "until": "We"
+            },
+            {
+              "do": "text",
+              "text": "Two ways: long, then easy.",
+              "tone": "muted",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The long way: left to right. Negative four fifths times six is negative twenty-four fifths. Times negative five fourths, that is one hundred twenty over twenty, which is six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cb"
+              ],
+              "ink": "own",
+              "at": "Negative",
+              "until": "Times"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(-\\tfrac45\\right)(6)=-\\tfrac{24}{5}",
+              "fresh": true,
+              "at": "twenty-four"
+            },
+            {
+              "do": "highlight",
+              "target": "cc",
+              "ink": "own",
+              "at": "Times",
+              "until": "which"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(-\\tfrac{24}{5}\\right)\\left(-\\tfrac54\\right)=\\tfrac{120}{20}=6",
+              "fresh": true,
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the easy way. Negative four fifths and negative five fourths are reciprocals: each is the other flipped, with the same sign, so they multiply to one.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Negative"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "ca",
+                "cc"
+              ],
+              "fill": "accent-fill",
+              "at": "Negative"
+            },
+            {
+              "do": "highlight",
+              "target": "ca",
+              "ink": "own",
+              "at": "Negative",
+              "until": "negative",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "cc",
+              "ink": "own",
+              "at": "negative",
+              "nth": 2,
+              "until": "reciprocals"
+            },
+            {
+              "do": "term",
+              "word": "Reciprocals",
+              "meaning": "Two numbers that multiply to 1. Each is the other flipped, with the same sign.",
+              "at": "reciprocals"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "la",
+                "lc"
+              ],
+              "at": "flipped",
+              "until": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "-\\tfrac45\\ \\xrightarrow{\\text{flip}}\\ -\\tfrac54",
+              "fresh": true,
+              "at": "Negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiplication allows two moves. Change the order of the factors: the commutative property. Change which factors are grouped: the associative property. Commuters travel; associates keep company. Either way, the product stays the same.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "order"
+            },
+            {
+              "do": "text",
+              "text": "Commutative: reorder.",
+              "at": "order"
+            },
+            {
+              "do": "text",
+              "text": "Associative: regroup.",
+              "at": "grouped"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cb",
+                "cc"
+              ],
+              "ink": "own",
+              "at": "Commuters",
+              "until": "associates"
+            },
+            {
+              "do": "text",
+              "text": "Commuters travel; associates keep company.",
+              "tone": "muted",
+              "at": "Commuters"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cc"
+              ],
+              "ink": "own",
+              "at": "associates",
+              "until": "Either"
+            },
+            {
+              "do": "text",
+              "text": "The product stays the same.",
+              "at": "Either"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This product uses both. Reorder: negative five fourths moves beside negative four fifths, keeping its sign. Regroup: the two reciprocals go together.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "slide",
+              "target": "cardC",
+              "by": [
+                0,
+                3.2
+              ],
+              "at": "Reorder",
+              "dur": 0.7
+            },
+            {
+              "do": "slide",
+              "target": "cardC",
+              "by": [
+                -3.3,
+                0
+              ],
+              "at": "moves",
+              "dur": 1.1
+            },
+            {
+              "do": "slide",
+              "target": "cardB",
+              "by": [
+                3.3,
+                0
+              ],
+              "at": "moves",
+              "dur": 1.1
+            },
+            {
+              "do": "slide",
+              "target": "cardC",
+              "by": [
+                0,
+                -3.2
+              ],
+              "at": "fifths",
+              "dur": 0.7
+            },
+            {
+              "do": "clear",
+              "at": "fifths"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(-\\tfrac45\\right)\\left(-\\tfrac54\\right)(6)",
+              "fresh": true,
+              "at": "fifths"
+            },
+            {
+              "do": "highlight",
+              "target": "lc",
+              "at": "sign",
+              "until": "Regroup"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cc"
+              ],
+              "ink": "own",
+              "at": "Regroup"
+            },
+            {
+              "do": "write",
+              "tex": "=\\left[\\left(-\\tfrac45\\right)\\left(-\\tfrac54\\right)\\right](6)",
+              "at": "together"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative times negative is positive, and four times five over five times four is twenty twentieths. This pair is exactly one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "la",
+                "lc"
+              ],
+              "at": "Negative",
+              "until": "four"
+            },
+            {
+              "do": "write",
+              "tex": "=\\left(+\\tfrac{4\\times5}{5\\times4}\\right)(6)",
+              "at": "positive"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cc"
+              ],
+              "ink": "own",
+              "at": "pair"
+            },
+            {
+              "do": "show",
+              "target": "pair",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "=(1)(6)",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One times six is six: the same product, with almost no work.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cb",
+              "ink": "own",
+              "at": "six"
+            },
+            {
+              "do": "answer",
+              "tex": "6",
+              "at": "six",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.2,
+          -5.6,
+          10.8,
+          5.4
+        ],
+        "points": {
+          "s1": [
+            0,
+            0
+          ],
+          "s2": [
+            9,
+            0
+          ],
+          "s3": [
+            9,
+            2.4
+          ],
+          "s4": [
+            0,
+            2.4
+          ],
+          "h1": [
+            9,
+            0
+          ],
+          "h2": [
+            9.5,
+            0
+          ],
+          "h3": [
+            9.5,
+            2.4
+          ],
+          "h4": [
+            9,
+            2.4
+          ],
+          "w1": [
+            0,
+            0
+          ],
+          "w2": [
+            9.5,
+            0
+          ],
+          "w3": [
+            9.5,
+            2.4
+          ],
+          "w4": [
+            0,
+            2.4
+          ],
+          "d1": [
+            0,
+            2.7
+          ],
+          "d2": [
+            9.5,
+            2.7
+          ],
+          "left": [
+            -0.3,
+            1.2
+          ],
+          "nc": [
+            4.5,
+            1.2
+          ],
+          "hb": [
+            9.75,
+            0
+          ],
+          "pn": [
+            4.5,
+            -1.6
+          ],
+          "ph": [
+            9.75,
+            -1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "whole",
+            "poly": [
+              "w1",
+              "w2",
+              "w3",
+              "w4"
+            ],
+            "fill": "accent-fill",
+            "start": true
+          },
+          {
+            "id": "nine",
+            "poly": [
+              "s1",
+              "s2",
+              "s3",
+              "s4"
+            ],
+            "fill": "accent-fill"
+          },
+          {
+            "id": "half",
+            "poly": [
+              "h1",
+              "h2",
+              "h3",
+              "h4"
+            ],
+            "fill": "gold-fill",
+            "group": "halfG"
+          },
+          {
+            "id": "len",
+            "dim": [
+              "d1",
+              "d2"
+            ],
+            "side": "n",
+            "tex": "9.5",
+            "start": true
+          },
+          {
+            "id": "six",
+            "label": "(-6)\\times",
+            "at": "left",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "ln",
+            "label": "9",
+            "at": "nc",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "lh",
+            "label": "0.5",
+            "at": "hb",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "prodN",
+            "label": "-54",
+            "at": "pn",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "prodH",
+            "label": "-3",
+            "at": "ph",
+            "dir": "s",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now negative six times nine and a half. No pair makes one, but nine and a half splits into nine, plus one half.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Find the product $(-6)(9.5)$."
+            },
+            {
+              "do": "highlight",
+              "target": "six",
+              "at": "negative",
+              "until": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "len",
+              "at": "nine",
+              "until": "No"
+            },
+            {
+              "do": "highlight",
+              "target": "whole",
+              "ink": "own",
+              "at": "No",
+              "until": "But"
+            },
+            {
+              "do": "hide",
+              "target": "whole",
+              "at": "splits"
+            },
+            {
+              "do": "show",
+              "target": [
+                "nine",
+                "half"
+              ],
+              "at": "splits"
+            },
+            {
+              "do": "slide",
+              "target": "halfG",
+              "by": [
+                0.5,
+                0
+              ],
+              "at": "splits"
+            },
+            {
+              "do": "show",
+              "target": "ln",
+              "at": "nine",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "lh",
+              "at": "half",
+              "nth": 3
+            },
+            {
+              "do": "write",
+              "tex": "(-6)(9+0.5)",
+              "fresh": true,
+              "at": "splits"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Use the distributive property: negative six multiplies each piece, and keeps its sign both times.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "six",
+              "at": "negative",
+              "until": "each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nine",
+                "half"
+              ],
+              "ink": "own",
+              "at": "each",
+              "until": "keeps"
+            },
+            {
+              "do": "text",
+              "text": "Distributive property:",
+              "tone": "muted",
+              "at": "distributive"
+            },
+            {
+              "do": "write",
+              "tex": "(-6)(9)+(-6)(0.5)",
+              "fresh": true,
+              "at": "keeps"
+            },
+            {
+              "do": "highlight",
+              "target": "six",
+              "at": "sign"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative six times nine is negative fifty-four. Negative six times one half is negative three.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "nine",
+              "ink": "own",
+              "at": "nine",
+              "until": "fifty-four"
+            },
+            {
+              "do": "show",
+              "target": "prodN",
+              "at": "fifty-four"
+            },
+            {
+              "do": "highlight",
+              "target": "half",
+              "ink": "own",
+              "at": "half",
+              "until": "three"
+            },
+            {
+              "do": "show",
+              "target": "prodH",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "=-54+(-3)",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative fifty-four plus negative three is negative fifty-seven.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "prodN",
+                "prodH"
+              ],
+              "at": "Negative"
+            },
+            {
+              "do": "answer",
+              "tex": "-57",
+              "at": "fifty-seven"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          0.4,
+          10.4,
+          9.4
+        ],
+        "points": {
+          "a1": [
+            0.3,
+            2.9
+          ],
+          "a2": [
+            3.1,
+            2.9
+          ],
+          "a3": [
+            3.1,
+            5.9
+          ],
+          "a4": [
+            0.3,
+            5.9
+          ],
+          "pa": [
+            1.7,
+            4.4
+          ],
+          "b1": [
+            3.6,
+            2.9
+          ],
+          "b2": [
+            6.4,
+            2.9
+          ],
+          "b3": [
+            6.4,
+            5.9
+          ],
+          "b4": [
+            3.6,
+            5.9
+          ],
+          "pb": [
+            5,
+            4.4
+          ],
+          "c1": [
+            6.9,
+            2.9
+          ],
+          "c2": [
+            9.7,
+            2.9
+          ],
+          "c3": [
+            9.7,
+            5.9
+          ],
+          "c4": [
+            6.9,
+            5.9
+          ],
+          "pc": [
+            8.3,
+            4.4
+          ],
+          "x1": [
+            3.35,
+            4.4
+          ],
+          "x2": [
+            6.65,
+            4.4
+          ],
+          "k1": [
+            0.3,
+            2.5
+          ],
+          "k2": [
+            6.4,
+            2.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ca",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "accent-fill",
+            "solid": true,
+            "group": "cardA",
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "-\\dfrac{2}{3}",
+            "at": "pa",
+            "dir": "c",
+            "size": "l",
+            "group": "cardA",
+            "start": true
+          },
+          {
+            "id": "cb",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "paper",
+            "solid": true,
+            "group": "cardB",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "8",
+            "at": "pb",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "group": "cardB",
+            "start": true
+          },
+          {
+            "id": "cc",
+            "poly": [
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "fill": "accent-fill",
+            "solid": true,
+            "group": "cardC",
+            "start": true
+          },
+          {
+            "id": "lc",
+            "label": "-\\dfrac{3}{2}",
+            "at": "pc",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "group": "cardC",
+            "start": true
+          },
+          {
+            "id": "t1",
+            "label": "\\times",
+            "at": "x1",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t2",
+            "label": "\\times",
+            "at": "x2",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "pair",
+            "dim": [
+              "k1",
+              "k2"
+            ],
+            "side": "s",
+            "tex": "1",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Which grouping keeps the value of negative two thirds, times eight, times negative three halves, and makes it easy to multiply?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which grouping keeps the value of $\\left(-\\tfrac23\\right)(8)\\left(-\\tfrac32\\right)$ and makes it easy to multiply?",
+              "choices": [
+                "$\\left(-\\tfrac23\\right)(8)+\\left(-\\tfrac32\\right)$",
+                "$\\left(\\tfrac23\\right)\\left(\\tfrac32\\right)(-8)$",
+                "$\\left[\\left(-\\tfrac23\\right)\\left(-\\tfrac32\\right)\\right](8)$"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "ca",
+              "ink": "own",
+              "at": "negative",
+              "until": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "cb",
+              "ink": "own",
+              "at": "eight",
+              "until": "negative",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "cc",
+              "ink": "own",
+              "at": "negative",
+              "nth": 2,
+              "until": "makes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cb",
+                "cc"
+              ],
+              "ink": "own",
+              "at": "makes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, the true value. Bring the reciprocals together, each keeping its sign. Negative times negative is positive, so the pair is one, and one times eight is eight.",
+          "pause": 0.96,
+          "do": [
+            {
+              "do": "slide",
+              "target": "cardC",
+              "by": [
+                0,
+                3.2
+              ],
+              "at": "Bring",
+              "dur": 0.7
+            },
+            {
+              "do": "slide",
+              "target": "cardC",
+              "by": [
+                -3.3,
+                0
+              ],
+              "at": "reciprocals",
+              "dur": 1.1
+            },
+            {
+              "do": "slide",
+              "target": "cardB",
+              "by": [
+                3.3,
+                0
+              ],
+              "at": "reciprocals",
+              "dur": 1.1
+            },
+            {
+              "do": "slide",
+              "target": "cardC",
+              "by": [
+                0,
+                -3.2
+              ],
+              "at": "together",
+              "dur": 0.7
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "la",
+                "lc"
+              ],
+              "at": "sign",
+              "until": "pair"
+            },
+            {
+              "do": "show",
+              "target": "pair",
+              "at": "pair"
+            },
+            {
+              "do": "write",
+              "tex": "\\left[\\left(-\\tfrac23\\right)\\left(-\\tfrac32\\right)\\right](8)",
+              "fresh": true,
+              "at": "together"
+            },
+            {
+              "do": "write",
+              "tex": "=1\\times8=8",
+              "at": "times",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Adding is not multiplying: it gives negative forty-one sixths. Moving the signs leaves one negative where there were two, so a sign is lost: negative eight is wrong.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Adding"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(-\\tfrac23\\right)(8)+\\left(-\\tfrac32\\right)",
+              "fresh": true,
+              "at": "Adding"
+            },
+            {
+              "do": "write",
+              "tex": "=-\\tfrac{16}{3}+\\left(-\\tfrac32\\right)",
+              "at": "gives"
+            },
+            {
+              "do": "write",
+              "tex": "=-\\tfrac{41}{6}",
+              "at": "forty-one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "la",
+                "lc"
+              ],
+              "at": "signs",
+              "until": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "lb",
+              "at": "eight",
+              "until": "wrong"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\tfrac23\\right)\\left(\\tfrac32\\right)(-8)=-8",
+              "fresh": true,
+              "at": "Moving"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only pairing the reciprocals keeps the value eight, and it is the easy way.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cc"
+              ],
+              "ink": "own",
+              "at": "pairing"
+            },
+            {
+              "do": "answer",
+              "tex": "\\left[\\left(-\\tfrac23\\right)\\left(-\\tfrac32\\right)\\right](8)=8",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So before you multiply, look for the easy move. Regroup reciprocals, which make one, or split a factor and distribute. And every number keeps its own sign.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "text",
+              "text": "Look for the easy move:",
+              "tone": "muted",
+              "at": "So"
+            },
+            {
+              "do": "text",
+              "text": "Regroup reciprocals: they make 1.",
+              "at": "Regroup"
+            },
+            {
+              "do": "text",
+              "text": "Or split a factor and distribute.",
+              "at": "split"
+            },
+            {
+              "do": "text",
+              "text": "Every number keeps its own sign.",
+              "at": "every"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cc"
+              ],
+              "ink": "own",
+              "at": "Regroup",
+              "until": "split"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "la",
+                "lc"
+              ],
+              "at": "every"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

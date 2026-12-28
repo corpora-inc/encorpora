@@ -1,0 +1,441 @@
+{
+  "id": "bar-chart-difference--micro",
+  "title": "How many more chose dog than cat?",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-1.9, -1.9, 11.9, 10.3],
+        "points": {
+          "O": [0, 0], "Xe": [11.4, 0], "Yt": [0, 8.5],
+          "Ga1": [0, 1], "Gb1": [11.4, 1], "Ga2": [0, 2], "Gb2": [11.4, 2],
+          "Ga3": [0, 3], "Gb3": [11.4, 3], "Ga4": [0, 4], "Gb4": [11.4, 4],
+          "Ga5": [0, 5], "Gb5": [11.4, 5], "Ga6": [0, 6], "Gb6": [11.4, 6],
+          "Ga7": [0, 7], "Gb7": [11.4, 7], "Ga8": [0, 8], "Gb8": [11.4, 8],
+          "Pd": [1.6, 0], "Pc": [4.4, 0], "Pf": [7.2, 0], "Pb": [10, 0], "T": [5.7, 9.4],
+          "D1": [0.8, 0], "D2": [2.4, 0], "D3": [2.4, 0], "D4": [0.8, 0],
+          "C1": [3.6, 0], "C2": [5.2, 0], "C3": [5.2, 0], "C4": [3.6, 0],
+          "F1": [6.4, 0], "F2": [8, 0], "F3": [8, 0], "F4": [6.4, 0],
+          "B1": [9.2, 0], "B2": [10.8, 0], "B3": [10.8, 0], "B4": [9.2, 0]
+        },
+        "parts": [
+          { "id": "g1", "seg": ["Ga1", "Gb1"], "ink": "muted", "w": 1, "group": "grid", "start": true },
+          { "id": "g2", "seg": ["Ga2", "Gb2"], "ink": "muted", "w": 1, "group": "grid", "start": true },
+          { "id": "g3", "seg": ["Ga3", "Gb3"], "ink": "muted", "w": 1, "group": "grid", "start": true },
+          { "id": "g4", "seg": ["Ga4", "Gb4"], "ink": "muted", "w": 1, "group": "grid", "start": true },
+          { "id": "g5", "seg": ["Ga5", "Gb5"], "ink": "muted", "w": 1, "group": "grid", "start": true },
+          { "id": "g6", "seg": ["Ga6", "Gb6"], "ink": "muted", "w": 1, "group": "grid", "start": true },
+          { "id": "g7", "seg": ["Ga7", "Gb7"], "ink": "muted", "w": 1, "group": "grid", "start": true },
+          { "id": "g8", "seg": ["Ga8", "Gb8"], "ink": "muted", "w": 1, "group": "grid", "start": true },
+          { "id": "xa", "seg": ["O", "Xe"], "ink": "ink", "w": 2.5, "start": true },
+          { "id": "ya", "seg": ["O", "Yt"], "ink": "ink", "w": 2.5, "start": true },
+          { "id": "dog", "poly": ["D1", "D2", "D3", "D4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "cat", "poly": ["C1", "C2", "C3", "C4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "fish", "poly": ["F1", "F2", "F3", "F4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "bird", "poly": ["B1", "B2", "B3", "B4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "s0", "label": "0", "at": "O", "dir": "w", "size": "m", "group": "scale", "start": true },
+          { "id": "s1", "label": "1", "at": "Ga1", "dir": "w", "size": "m", "group": "scale", "start": true },
+          { "id": "s2", "label": "2", "at": "Ga2", "dir": "w", "size": "m", "group": "scale", "start": true },
+          { "id": "s3", "label": "3", "at": "Ga3", "dir": "w", "size": "m", "group": "scale", "start": true },
+          { "id": "s4", "label": "4", "at": "Ga4", "dir": "w", "size": "m", "group": "scale", "start": true },
+          { "id": "s5", "label": "5", "at": "Ga5", "dir": "w", "size": "m", "group": "scale", "start": true },
+          { "id": "s6", "label": "6", "at": "Ga6", "dir": "w", "size": "m", "group": "scale", "start": true },
+          { "id": "s7", "label": "7", "at": "Ga7", "dir": "w", "size": "m", "group": "scale", "start": true },
+          { "id": "s8", "label": "8", "at": "Ga8", "dir": "w", "size": "m", "group": "scale", "start": true },
+          { "id": "unit", "label": "\\text{children}", "at": "Yt", "dir": "n", "size": "s", "start": true },
+          { "id": "ttl", "label": "\\text{Favorite pets}", "at": "T", "dir": "c", "size": "l", "start": true },
+          { "id": "nd", "label": "\\text{Dog}", "at": "Pd", "dir": "s", "size": "m", "start": true },
+          { "id": "nc", "label": "\\text{Cat}", "at": "Pc", "dir": "s", "size": "m", "start": true },
+          { "id": "nf", "label": "\\text{Fish}", "at": "Pf", "dir": "s", "size": "m", "start": true },
+          { "id": "nb", "label": "\\text{Bird}", "at": "Pb", "dir": "s", "size": "m", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This is a bar graph. Eighteen children each picked a favorite pet: dog, cat, fish or bird. Each pet gets its own bar.",
+          "do": [
+            { "do": "text", "text": "Bar graph: one bar for each pet", "at": "bar" },
+            { "do": "highlight", "target": ["nd", "nc", "nf", "nb"], "at": "dog", "until": "Each", "untilNth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The numbers up the side are the scale. Each step up the scale is one child.",
+          "do": [
+            { "do": "text", "text": "Scale: the numbers up the side", "at": "scale" },
+            { "do": "highlight", "target": ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"], "at": "numbers", "until": "Each" },
+            { "do": "write", "tex": "1\\text{ step}=1\\text{ child}", "fresh": true, "at": "Each" },
+            { "do": "highlight", "target": "g1", "ink": "warm", "at": "step" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven children chose dog, so the dog bar grows up seven steps, until its top meets seven on the scale.",
+          "do": [
+            { "do": "move", "points": { "D3": [2.4, 7], "D4": [0.8, 7] }, "at": "grows", "dur": 2.4 },
+            { "do": "highlight", "target": "s7", "at": "meets" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four chose cat. Five chose fish. Two chose bird.",
+          "do": [
+            { "do": "move", "points": { "C3": [5.2, 4], "C4": [3.6, 4] }, "at": "Four", "dur": 1.2 },
+            { "do": "move", "points": { "F3": [8, 5], "F4": [6.4, 5] }, "at": "Five", "dur": 1.2 },
+            { "do": "move", "points": { "B3": [10.8, 2], "B4": [9.2, 2] }, "at": "Two", "dur": 1 }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.9, -1.9, 11.9, 10.3],
+        "points": {
+          "O": [0, 0], "Xe": [11.4, 0], "Yt": [0, 8.5],
+          "Ga1": [0, 1], "Gb1": [11.4, 1], "Ga2": [0, 2], "Gb2": [11.4, 2],
+          "Ga3": [0, 3], "Gb3": [11.4, 3], "Ga4": [0, 4], "Gb4": [11.4, 4],
+          "Ga5": [0, 5], "Gb5": [11.4, 5], "Ga6": [0, 6], "Gb6": [11.4, 6],
+          "Ga7": [0, 7], "Gb7": [11.4, 7], "Ga8": [0, 8], "Gb8": [11.4, 8],
+          "Pd": [1.6, 0], "Pc": [4.4, 0], "Pf": [7.2, 0], "Pb": [10, 0], "T": [5.7, 9.4],
+          "D1": [0.8, 0], "D2": [2.4, 0], "D3": [2.4, 7], "D4": [0.8, 7],
+          "C1": [3.6, 0], "C2": [5.2, 0], "C3": [5.2, 4], "C4": [3.6, 4],
+          "F1": [6.4, 0], "F2": [8, 0], "F3": [8, 5], "F4": [6.4, 5],
+          "B1": [9.2, 0], "B2": [10.8, 0], "B3": [10.8, 2], "B4": [9.2, 2],
+          "La": [0, 4], "E1": [0.8, 4], "E2": [2.4, 4],
+          "K1": [1.6, 4.5], "K2": [1.6, 5.5], "K3": [1.6, 6.5]
+        },
+        "parts": [
+          { "id": "g1", "seg": ["Ga1", "Gb1"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g2", "seg": ["Ga2", "Gb2"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g3", "seg": ["Ga3", "Gb3"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g4", "seg": ["Ga4", "Gb4"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g5", "seg": ["Ga5", "Gb5"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g6", "seg": ["Ga6", "Gb6"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g7", "seg": ["Ga7", "Gb7"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g8", "seg": ["Ga8", "Gb8"], "ink": "muted", "w": 1, "start": true },
+          { "id": "xa", "seg": ["O", "Xe"], "ink": "ink", "w": 2.5, "start": true },
+          { "id": "ya", "seg": ["O", "Yt"], "ink": "ink", "w": 2.5, "start": true },
+          { "id": "dog", "poly": ["D1", "D2", "D3", "D4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "cat", "poly": ["C1", "C2", "C3", "C4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "fish", "poly": ["F1", "F2", "F3", "F4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "bird", "poly": ["B1", "B2", "B3", "B4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "ex", "poly": ["E1", "E2", "D3", "D4"], "fill": "warm-fill", "ink": "warm", "w": 3 },
+          { "id": "lvl", "seg": ["C3", "La"], "ink": "warm", "w": 2.5, "dash": true },
+          { "id": "s0", "label": "0", "at": "O", "dir": "w", "size": "m", "start": true },
+          { "id": "s1", "label": "1", "at": "Ga1", "dir": "w", "size": "m", "start": true },
+          { "id": "s2", "label": "2", "at": "Ga2", "dir": "w", "size": "m", "start": true },
+          { "id": "s3", "label": "3", "at": "Ga3", "dir": "w", "size": "m", "start": true },
+          { "id": "s4", "label": "4", "at": "Ga4", "dir": "w", "size": "m", "start": true },
+          { "id": "s5", "label": "5", "at": "Ga5", "dir": "w", "size": "m", "start": true },
+          { "id": "s6", "label": "6", "at": "Ga6", "dir": "w", "size": "m", "start": true },
+          { "id": "s7", "label": "7", "at": "Ga7", "dir": "w", "size": "m", "start": true },
+          { "id": "s8", "label": "8", "at": "Ga8", "dir": "w", "size": "m", "start": true },
+          { "id": "unit", "label": "\\text{children}", "at": "Yt", "dir": "n", "size": "s", "start": true },
+          { "id": "ttl", "label": "\\text{Favorite pets}", "at": "T", "dir": "c", "size": "l", "start": true },
+          { "id": "nd", "label": "\\text{Dog}", "at": "Pd", "dir": "s", "size": "m", "start": true },
+          { "id": "nc", "label": "\\text{Cat}", "at": "Pc", "dir": "s", "size": "m", "flies": true, "start": true },
+          { "id": "nf", "label": "\\text{Fish}", "at": "Pf", "dir": "s", "size": "m", "start": true },
+          { "id": "nb", "label": "\\text{Bird}", "at": "Pb", "dir": "s", "size": "m", "start": true },
+          { "id": "k1", "label": "1", "at": "K1", "dir": "c", "size": "m", "halo": true },
+          { "id": "k2", "label": "2", "at": "K2", "dir": "c", "size": "m", "halo": true },
+          { "id": "k3", "label": "3", "at": "K3", "dir": "c", "size": "m", "halo": true },
+          { "id": "br", "dim": ["E2", "D3"], "side": "e", "tex": "3", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the question: how many more children chose dog than cat?",
+          "do": [
+            { "do": "clear", "at": "Here" },
+            { "do": "problem", "text": "How many more children chose dog than cat?", "at": "Here" },
+            { "do": "highlight", "target": "nd", "at": "dog", "until": "cat" },
+            { "do": "highlight", "target": "nc", "at": "cat" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many more asks how much bigger one group is than the other. That gap is called the difference.",
+          "do": [
+            { "do": "highlight", "target": ["dog", "cat"], "ink": "own", "at": "bigger", "until": "gap" },
+            { "do": "text", "text": "Difference: how many more", "at": "difference" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only two bars matter here. The dog bar reaches seven. The cat bar reaches four.",
+          "do": [
+            { "do": "dim", "target": ["fish", "bird", "nf", "nb"], "at": "Only" },
+            { "do": "highlight", "target": ["dog", "s7"], "ink": "own", "at": "dog", "until": "cat" },
+            { "do": "highlight", "target": ["cat", "s4"], "ink": "own", "at": "cat" },
+            { "do": "write", "tex": "\\text{Dog: }7\\qquad\\text{Cat: }4", "fresh": true, "at": "four" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the cat bar over until it stands right beside the dog bar, like two children checking who is taller.",
+          "do": [
+            { "do": "move", "points": { "C1": [2.4, 0], "C2": [4, 0], "C3": [4, 4], "C4": [2.4, 4], "Pc": [3.2, 0] }, "at": "Slide", "dur": 1.8 },
+            { "do": "highlight", "target": "cat", "ink": "own", "at": "Slide", "until": "beside" },
+            { "do": "highlight", "target": "nc", "at": "beside", "until": "like" },
+            { "do": "highlight", "target": ["dog", "cat"], "ink": "own", "at": "taller" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw a line straight across from the top of the cat bar.",
+          "do": [
+            { "do": "highlight", "target": "cat", "ink": "own", "at": "top" },
+            { "do": "draw", "target": "lvl", "at": "top", "dur": 1.6 },
+            { "do": "highlight", "target": "s4", "at": "cat" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Below the line, the bars match: four steps each. Above it, part of the dog bar sticks up. That part is the difference.",
+          "do": [
+            { "do": "highlight", "target": "s4", "at": "four" },
+            { "do": "draw", "target": "ex", "at": "sticks", "dur": 1 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count its steps: one, two, three.",
+          "do": [
+            { "do": "show", "target": "k1", "at": "one" },
+            { "do": "show", "target": "k2", "at": "two" },
+            { "do": "show", "target": "k3", "at": "three" },
+            { "do": "draw", "target": "br", "at": "three" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "That part is seven take away four. Seven minus four is three.",
+          "do": [
+            { "do": "write", "tex": "7-4=3", "fresh": true, "at": "Seven", "nth": 1 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three more children chose dog than cat.",
+          "do": [
+            { "do": "answer", "tex": "3\\text{ more chose dog}", "at": "Three" }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.9, -1.9, 11.9, 10.3],
+        "points": {
+          "O": [0, 0], "Xe": [11.4, 0], "Yt": [0, 8.5],
+          "Ga1": [0, 1], "Gb1": [11.4, 1], "Ga2": [0, 2], "Gb2": [11.4, 2],
+          "Ga3": [0, 3], "Gb3": [11.4, 3], "Ga4": [0, 4], "Gb4": [11.4, 4],
+          "Ga5": [0, 5], "Gb5": [11.4, 5], "Ga6": [0, 6], "Gb6": [11.4, 6],
+          "Ga7": [0, 7], "Gb7": [11.4, 7], "Ga8": [0, 8], "Gb8": [11.4, 8],
+          "Pd": [1.6, 0], "Pc": [4.4, 0], "Pf": [7.2, 0], "Pb": [10, 0], "T": [5.7, 9.4],
+          "D1": [0.8, 0], "D2": [2.4, 0], "D3": [2.4, 7], "D4": [0.8, 7],
+          "C1": [3.6, 0], "C2": [5.2, 0], "C3": [5.2, 4], "C4": [3.6, 4],
+          "F1": [6.4, 0], "F2": [8, 0], "F3": [8, 5], "F4": [6.4, 5],
+          "B1": [9.2, 0], "B2": [10.8, 0], "B3": [10.8, 2], "B4": [9.2, 2],
+          "Lb": [0, 2], "H1": [0.8, 2], "H2": [2.4, 2],
+          "K1": [1.6, 2.5], "K2": [1.6, 3.5], "K3": [1.6, 4.5], "K4": [1.6, 5.5], "K5": [1.6, 6.5]
+        },
+        "parts": [
+          { "id": "g1", "seg": ["Ga1", "Gb1"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g2", "seg": ["Ga2", "Gb2"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g3", "seg": ["Ga3", "Gb3"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g4", "seg": ["Ga4", "Gb4"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g5", "seg": ["Ga5", "Gb5"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g6", "seg": ["Ga6", "Gb6"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g7", "seg": ["Ga7", "Gb7"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g8", "seg": ["Ga8", "Gb8"], "ink": "muted", "w": 1, "start": true },
+          { "id": "xa", "seg": ["O", "Xe"], "ink": "ink", "w": 2.5, "start": true },
+          { "id": "ya", "seg": ["O", "Yt"], "ink": "ink", "w": 2.5, "start": true },
+          { "id": "dog", "poly": ["D1", "D2", "D3", "D4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "cat", "poly": ["C1", "C2", "C3", "C4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "fish", "poly": ["F1", "F2", "F3", "F4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "bird", "poly": ["B1", "B2", "B3", "B4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "ex", "poly": ["H1", "H2", "D3", "D4"], "fill": "warm-fill", "ink": "warm", "w": 3 },
+          { "id": "lvl", "seg": ["B3", "Lb"], "ink": "warm", "w": 2.5, "dash": true },
+          { "id": "s0", "label": "0", "at": "O", "dir": "w", "size": "m", "start": true },
+          { "id": "s1", "label": "1", "at": "Ga1", "dir": "w", "size": "m", "start": true },
+          { "id": "s2", "label": "2", "at": "Ga2", "dir": "w", "size": "m", "start": true },
+          { "id": "s3", "label": "3", "at": "Ga3", "dir": "w", "size": "m", "start": true },
+          { "id": "s4", "label": "4", "at": "Ga4", "dir": "w", "size": "m", "start": true },
+          { "id": "s5", "label": "5", "at": "Ga5", "dir": "w", "size": "m", "start": true },
+          { "id": "s6", "label": "6", "at": "Ga6", "dir": "w", "size": "m", "start": true },
+          { "id": "s7", "label": "7", "at": "Ga7", "dir": "w", "size": "m", "start": true },
+          { "id": "s8", "label": "8", "at": "Ga8", "dir": "w", "size": "m", "start": true },
+          { "id": "unit", "label": "\\text{children}", "at": "Yt", "dir": "n", "size": "s", "start": true },
+          { "id": "ttl", "label": "\\text{Favorite pets}", "at": "T", "dir": "c", "size": "l", "start": true },
+          { "id": "nd", "label": "\\text{Dog}", "at": "Pd", "dir": "s", "size": "m", "start": true },
+          { "id": "nc", "label": "\\text{Cat}", "at": "Pc", "dir": "s", "size": "m", "start": true },
+          { "id": "nf", "label": "\\text{Fish}", "at": "Pf", "dir": "s", "size": "m", "start": true },
+          { "id": "nb", "label": "\\text{Bird}", "at": "Pb", "dir": "s", "size": "m", "start": true },
+          { "id": "k1", "label": "1", "at": "K1", "dir": "c", "size": "m", "halo": true },
+          { "id": "k2", "label": "2", "at": "K2", "dir": "c", "size": "m", "halo": true },
+          { "id": "k3", "label": "3", "at": "K3", "dir": "c", "size": "m", "halo": true },
+          { "id": "k4", "label": "4", "at": "K4", "dir": "c", "size": "m", "halo": true },
+          { "id": "k5", "label": "5", "at": "K5", "dir": "c", "size": "m", "halo": true },
+          { "id": "br", "dim": ["H2", "D3"], "side": "e", "tex": "5", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a different question: how many fewer children chose bird than dog?",
+          "do": [
+            { "do": "clear", "at": "Now" },
+            { "do": "problem", "text": "How many fewer children chose bird than dog?", "at": "Now" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fewer asks for the difference too. The bird bar reaches two. The dog bar reaches seven.",
+          "do": [
+            { "do": "dim", "target": ["cat", "fish", "nc", "nf"], "at": "Fewer" },
+            { "do": "highlight", "target": ["bird", "s2"], "ink": "own", "at": "bird", "until": "dog" },
+            { "do": "highlight", "target": ["dog", "s7"], "ink": "own", "at": "dog" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "These bars are far apart, so instead of sliding, draw a line across from the top of the bird bar, all the way to the dog bar.",
+          "do": [
+            { "do": "highlight", "target": ["bird", "dog"], "ink": "own", "at": "far", "until": "draw" },
+            { "do": "draw", "target": "lvl", "at": "draw", "dur": 2.4 },
+            { "do": "highlight", "target": "s2", "at": "top" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The dog bar sticks up above the line. Count the steps: one, two, three, four, five.",
+          "do": [
+            { "do": "draw", "target": "ex", "at": "sticks", "dur": 1 },
+            { "do": "show", "target": "k1", "at": "one" },
+            { "do": "show", "target": "k2", "at": "two" },
+            { "do": "show", "target": "k3", "at": "three" },
+            { "do": "show", "target": "k4", "at": "four" },
+            { "do": "show", "target": "k5", "at": "five" },
+            { "do": "draw", "target": "br", "at": "five" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven minus two is five. Five fewer children chose bird than dog.",
+          "do": [
+            { "do": "write", "tex": "7-2=5", "note": "\\text{dog} - \\text{bird}", "fresh": true, "at": "Seven" },
+            { "do": "answer", "tex": "5\\text{ fewer chose bird}", "at": "Five" }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful: do not add. Seven plus two is nine, every child who chose dog or bird. That is not the gap between the bars.",
+          "do": [
+            { "do": "write", "tex": "7+2=9", "fresh": true, "id": "added", "at": "Seven" },
+            { "do": "strike", "target": "added", "at": "not", "nth": 2 },
+            { "do": "highlight", "target": ["dog", "bird"], "ink": "own", "at": "every", "until": "That" },
+            { "do": "highlight", "target": ["k1", "k2", "k3", "k4", "k5"], "at": "gap" }
+          ],
+          "pause": 0.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.9, -1.9, 11.9, 10.3],
+        "points": {
+          "O": [0, 0], "Xe": [11.4, 0], "Yt": [0, 8.5],
+          "Ga1": [0, 1], "Gb1": [11.4, 1], "Ga2": [0, 2], "Gb2": [11.4, 2],
+          "Ga3": [0, 3], "Gb3": [11.4, 3], "Ga4": [0, 4], "Gb4": [11.4, 4],
+          "Ga5": [0, 5], "Gb5": [11.4, 5], "Ga6": [0, 6], "Gb6": [11.4, 6],
+          "Ga7": [0, 7], "Gb7": [11.4, 7], "Ga8": [0, 8], "Gb8": [11.4, 8],
+          "Pd": [1.6, 0], "Pc": [3.2, 0], "Pf": [7.2, 0], "Pb": [10, 0], "T": [5.7, 9.4],
+          "D1": [0.8, 0], "D2": [2.4, 0], "D3": [2.4, 7], "D4": [0.8, 7],
+          "C1": [2.4, 0], "C2": [4, 0], "C3": [4, 4], "C4": [2.4, 4],
+          "F1": [6.4, 0], "F2": [8, 0], "F3": [8, 5], "F4": [6.4, 5],
+          "B1": [9.2, 0], "B2": [10.8, 0], "B3": [10.8, 2], "B4": [9.2, 2],
+          "La": [0, 4], "E1": [0.8, 4], "E2": [2.4, 4]
+        },
+        "parts": [
+          { "id": "g1", "seg": ["Ga1", "Gb1"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g2", "seg": ["Ga2", "Gb2"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g3", "seg": ["Ga3", "Gb3"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g4", "seg": ["Ga4", "Gb4"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g5", "seg": ["Ga5", "Gb5"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g6", "seg": ["Ga6", "Gb6"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g7", "seg": ["Ga7", "Gb7"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g8", "seg": ["Ga8", "Gb8"], "ink": "muted", "w": 1, "start": true },
+          { "id": "xa", "seg": ["O", "Xe"], "ink": "ink", "w": 2.5, "start": true },
+          { "id": "ya", "seg": ["O", "Yt"], "ink": "ink", "w": 2.5, "start": true },
+          { "id": "dog", "poly": ["D1", "D2", "D3", "D4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "cat", "poly": ["C1", "C2", "C3", "C4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "fish", "poly": ["F1", "F2", "F3", "F4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "bird", "poly": ["B1", "B2", "B3", "B4"], "fill": "blue-fill", "ink": "blue", "sheer": true, "start": true },
+          { "id": "ex", "poly": ["E1", "E2", "D3", "D4"], "fill": "warm-fill", "ink": "warm", "w": 3, "start": true },
+          { "id": "lvl", "seg": ["C3", "La"], "ink": "warm", "w": 2.5, "dash": true, "start": true },
+          { "id": "s0", "label": "0", "at": "O", "dir": "w", "size": "m", "start": true },
+          { "id": "s1", "label": "1", "at": "Ga1", "dir": "w", "size": "m", "start": true },
+          { "id": "s2", "label": "2", "at": "Ga2", "dir": "w", "size": "m", "start": true },
+          { "id": "s3", "label": "3", "at": "Ga3", "dir": "w", "size": "m", "start": true },
+          { "id": "s4", "label": "4", "at": "Ga4", "dir": "w", "size": "m", "start": true },
+          { "id": "s5", "label": "5", "at": "Ga5", "dir": "w", "size": "m", "start": true },
+          { "id": "s6", "label": "6", "at": "Ga6", "dir": "w", "size": "m", "start": true },
+          { "id": "s7", "label": "7", "at": "Ga7", "dir": "w", "size": "m", "start": true },
+          { "id": "s8", "label": "8", "at": "Ga8", "dir": "w", "size": "m", "start": true },
+          { "id": "unit", "label": "\\text{children}", "at": "Yt", "dir": "n", "size": "s", "start": true },
+          { "id": "ttl", "label": "\\text{Favorite pets}", "at": "T", "dir": "c", "size": "l", "start": true },
+          { "id": "nd", "label": "\\text{Dog}", "at": "Pd", "dir": "s", "size": "m", "start": true },
+          { "id": "nc", "label": "\\text{Cat}", "at": "Pc", "dir": "s", "size": "m", "start": true },
+          { "id": "nf", "label": "\\text{Fish}", "at": "Pf", "dir": "s", "size": "m", "start": true },
+          { "id": "nb", "label": "\\text{Bird}", "at": "Pb", "dir": "s", "size": "m", "start": true },
+          { "id": "br", "dim": ["E2", "D3"], "side": "e", "tex": "3", "ink": "warm", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So, to compare two bars, draw a line straight across from the top of the shorter bar. The part of the taller bar above that line is the difference.",
+          "do": [
+            { "do": "clear", "at": "So" },
+            { "do": "header", "text": "Compare two bars", "at": "So" },
+            { "do": "text", "text": "Draw a line across from the shorter top.", "at": "draw" },
+            { "do": "highlight", "target": "lvl", "ink": "own", "at": "draw", "until": "taller" },
+            { "do": "text", "text": "The part above the line is the difference.", "at": "taller" },
+            { "do": "highlight", "target": "ex", "ink": "own", "at": "taller" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many more, or how many fewer: either way, take the smaller number from the bigger one. Big minus small.",
+          "do": [
+            { "do": "text", "text": "More or fewer: big minus small.", "at": "either" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three more children chose dog than cat, and five fewer chose bird than dog.",
+          "do": [
+            { "do": "write", "tex": "7-4=3", "fresh": true, "at": "Three" },
+            { "do": "write", "tex": "7-2=5", "fresh": true, "at": "five" }
+          ],
+          "pause": 1.5
+        }
+      ]
+    }
+  ]
+}
