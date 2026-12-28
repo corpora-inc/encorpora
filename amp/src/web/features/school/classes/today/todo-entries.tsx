@@ -7,7 +7,6 @@ import type {
 import { buttonClass } from "../../../../ui/Button";
 import type { FeedEntry } from "./Feed";
 import { classUrl } from "../teacher-shared";
-import { sheetState } from "../../../../nav/sheet";
 import { ViewLink } from "../../ViewLink";
 import { EntityLink } from "../../../../nav/links";
 import { work, type Entity } from "../../../../nav/entities";
@@ -115,12 +114,15 @@ export function TodoAction({
     <Link
       to="/$"
       params={{
-        _splat: classUrl(org, classId, action.tab as ClassTabId | "start"),
+        _splat: classUrl(
+          org,
+          classId,
+          // Adding a student is the roster's.
+          action.tab === "settings"
+            ? "roster"
+            : (action.tab as ClassTabId | "start"),
+        ),
       }}
-      // Settings opens with its add-students sheet (nav/sheet.ts).
-      state={
-        (action.tab === "settings" ? sheetState("add") : undefined) as never
-      }
       className={buttonClass(look)}
     >
       {/* "Start class" starts the live session now (the bar, Today's

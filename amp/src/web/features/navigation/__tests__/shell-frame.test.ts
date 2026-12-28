@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { shellFrame } from "../shell-frame";
-import { phoneTabs } from "../../../ui/Tabs";
+import { phoneTabs, tabOf } from "../../../ui/Tabs";
 import {
   classroomTabs,
   familyTabs,
@@ -173,6 +173,7 @@ test.each(["district", "network"] as const)(
       id: "schools",
       label: "Schools",
       path: "school/org/schools",
+      phone: true,
     });
     expect(schoolTabs({ ...org, can: [] })).toEqual([]);
     expect(
@@ -203,27 +204,27 @@ test("review regression: a lone school hides Overview and Activity, never readab
       | "privacy.read"
     )[],
   };
-  expect(schoolTabs(org, { lone: true }).map((tab) => tab.id)).toEqual([
-    "staff",
-    "calendar",
-    "privacy",
+  const shape = (items: ReturnType<typeof schoolTabs>) =>
+    items.map((tab) => [tab.id, ...(tab.views ?? []).map((view) => view.id)]);
+  expect(shape(schoolTabs(org, { lone: true }))).toEqual([
+    ["staff", "staff", "sign-in-help"],
+    ["settings", "calendar", "privacy"],
   ]);
-  expect(schoolTabs(org).map((tab) => tab.id)).toEqual([
-    "overview",
-    "staff",
-    "calendar",
-    "privacy",
-    "activity",
+  expect(shape(schoolTabs(org))).toEqual([
+    ["overview"],
+    ["staff", "staff", "sign-in-help"],
+    ["settings", "calendar", "privacy", "activity"],
   ]);
+  // A tab leads to the first view this person may open, never one refused.
+  expect(schoolTabs(org).at(-1)!.path).toBe("school/org/calendar");
 });
 
 test("a phone's tabs: each space's own four", () => {
   const ids = (items: readonly { id: string }[]) => items.map((tab) => tab.id);
   expect(ids(phoneTabs(classroomTabs("org", "class")))).toEqual([
     "today",
-    "map",
-    "gradebook",
-    "roster",
+    "students",
+    "settings",
   ]);
   expect(ids(phoneTabs(familyTabs("org", "class", { learners: 3 })))).toEqual([
     "today",
@@ -242,9 +243,45 @@ test("a phone's tabs: each space's own four", () => {
     "time",
     "report-cards",
   ]);
-  expect(ids(classroomTabs("org", "class", { past: true }))).toEqual([
+  const past = classroomTabs("org", "class", { past: true });
+  expect(ids(past)).toEqual(["students"]);
+  expect(ids(past[0]!.views!)).toEqual(["gradebook", "time"]);
+});
+
+test("a class's views of its students are one tab, open on every one of them", () => {
+  const tabs = classroomTabs("org", "class");
+  expect(tabs.map((tab) => tab.label)).toEqual([
+    "Today",
+    "Students",
+    "Settings",
+  ]);
+  for (const leaf of [
+    "map",
     "gradebook",
     "time",
+    "workbooks",
+    "roster",
+    // Opened from a view: a report, the cards, adding students.
+    "report-cards",
+    "sessions/s1",
+    "cards",
+    "import",
+  ]) {
+    const frame = shellFrame(`/school/org/classes/class/${leaf}`);
+    expect(frame?.kind, leaf).toBe("class");
+    expect(tabOf(tabs, (frame as { active: string }).active)?.id, leaf).toBe(
+      "students",
+    );
+  }
+  // One view this person may read: the tab leads there, with no row of one.
+  const aide = classroomTabs("org", "class", { can: ["workbooks.read"] });
+  expect(aide).toEqual([
+    {
+      id: "students",
+      label: "Students",
+      path: "school/org/classes/class/workbooks",
+      phone: true,
+    },
   ]);
 });
 

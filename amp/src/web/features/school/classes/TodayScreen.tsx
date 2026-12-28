@@ -1,4 +1,3 @@
-import { sheetState } from "../../../nav/sheet";
 import { spaceWords } from "../../spaces/words";
 import { standing } from "../../../lib/AppError";
 import { ScreenTitle } from "../../../ui/ScreenTitle";
@@ -390,8 +389,11 @@ function EmptyMap({ org, classId }: { org: string; classId: string }) {
         adds && (
           <Link
             to="/$"
-            params={{ _splat: classUrl(org, classId, "settings") }}
-            state={sheetState("add") as never}
+            params={{
+              // A tutor's students come from their families (People); a
+              // school's are added by name or file.
+              _splat: classUrl(org, classId, family ? "roster" : "import"),
+            }}
             className={buttonClass("primary")}
           >
             Add students

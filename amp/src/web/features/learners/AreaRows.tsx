@@ -75,6 +75,7 @@ export function AreaRows({
   label,
   checkedHead = "Earlier grades",
   action,
+  levels = true,
   caption,
 }: {
   areas: readonly AreaRow[];
@@ -85,6 +86,8 @@ export function AreaRows({
   label: string;
   checkedHead?: string;
   action?: (row: AreaRow) => ReactNode;
+  /** Each area's level; false where the screen already shows them. */
+  levels?: boolean;
   caption?: ReactNode;
 }) {
   const scale = fitScale(
@@ -98,11 +101,12 @@ export function AreaRows({
     <div
       className={styles.areas}
       data-checking={checking || undefined}
+      data-levels={levels ? undefined : "none"}
       data-area-rows=""
     >
       {/* The head names only what the rows cannot: the scale's grades and
           the second bar. The level's own mark is in the key. */}
-      {(numbers || checking) && (
+      {levels && (numbers || checking) && (
         <div className={styles.head} aria-hidden="true">
           <span className={styles.levelHead}>
             {numbers && <LevelAxis scale={scale} />}
@@ -121,30 +125,32 @@ export function AreaRows({
             data-area={row.area}
           >
             <span className={styles.title}>{row.title}</span>
-            <span
-              className={styles.level}
-              role="img"
-              aria-label={
-                row.level
-                  ? numbers
-                    ? `${row.title}: likely ${grades(
-                        Math.round(row.level.low),
-                        Math.round(row.level.high),
-                      )}, best guess ${shortGrade(row.level.level)}`
-                    : `${row.title}: a likely range, narrowing with practice`
-                  : `${row.title}: no answers yet`
-              }
-            >
-              {row.level ? (
-                <LevelBar
-                  estimate={estimate(row.level)}
-                  scale={scale}
-                  estimated={row.level.answered < FEW_ANSWERS}
-                />
-              ) : (
-                <LevelNotStarted label="Not yet" />
-              )}
-            </span>
+            {levels && (
+              <span
+                className={styles.level}
+                role="img"
+                aria-label={
+                  row.level
+                    ? numbers
+                      ? `${row.title}: likely ${grades(
+                          Math.round(row.level.low),
+                          Math.round(row.level.high),
+                        )}, best guess ${shortGrade(row.level.level)}`
+                      : `${row.title}: a likely range, narrowing with practice`
+                    : `${row.title}: no answers yet`
+                }
+              >
+                {row.level ? (
+                  <LevelBar
+                    estimate={estimate(row.level)}
+                    scale={scale}
+                    estimated={row.level.answered < FEW_ANSWERS}
+                  />
+                ) : (
+                  <LevelNotStarted label="Not yet" />
+                )}
+              </span>
+            )}
             {checking && (
               <span className={styles.checked}>
                 {row.checked ? (

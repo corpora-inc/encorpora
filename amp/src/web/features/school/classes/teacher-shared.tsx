@@ -33,7 +33,7 @@ import styles from "./Teacher.module.css";
 export const classUrl = (
   org: string,
   id: string,
-  tab: ClassTabId | "start" | "report-cards",
+  tab: ClassTabId | "start" | "report-cards" | "import",
 ) => `school/${org}/classes/${id}/${tab}`;
 export { buttonClass };
 

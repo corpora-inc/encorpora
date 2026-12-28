@@ -567,16 +567,12 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
                         ? host.href("today")
                         : family
                           ? "family/learners"
-                          : classUrl(place.org, place.class, "settings"),
+                          : classUrl(place.org, place.class, "import"),
                     }}
-                    // The add sheet opens over the screen it lands on: a
-                    // family's own children, or the class's students.
+                    // A family's own children: the add sheet opens over the
+                    // screen it lands on.
                     state={
-                      (given
-                        ? sheetState("add-children")
-                        : family
-                          ? undefined
-                          : sheetState("add")) as never
+                      (given ? sheetState("add-children") : undefined) as never
                     }
                     className={buttonClass("primary")}
                   >

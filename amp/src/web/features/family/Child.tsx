@@ -46,6 +46,14 @@ import { bandLabel, bands } from "../pathways/model";
 import { learnerWhere } from "../../lib/learner-where";
 import { childPath } from "../spaces/identity";
 import { childProgressOptions, type FamilyChild } from "./api";
+import {
+  ChildDashboard,
+  ChildFocus,
+  FocusSheet,
+  NotAskedSheet,
+} from "./Dashboard";
+import { familyDashboardOptions } from "./dashboard-api";
+import { SkillKey } from "../learners/SkillKey";
 import { DevicesSheet, SignInPictures } from "./Devices";
 import { ChildConsentPanel, ChildDeletePanel } from "../privacy/ChildPanels";
 import {
@@ -82,6 +90,11 @@ export function ChildScreen() {
     ...childProgressOptions(session, family, learner),
     enabled: !!child?.capabilities.readProgress,
   });
+  const dashboard = useQuery({
+    ...familyDashboardOptions(session, family),
+    enabled: !!child?.capabilities.readProgress,
+  }).data;
+  const board = dashboard?.children.find((entry) => entry.id === learner);
   const { starting, error, clearError, handOver } = useHandOver(session);
   // Opened before the first answer: this visit keeps the level held, so its
   // bar takes the first estimate in place (CP-5 r2 #2).
@@ -163,6 +176,7 @@ export function ChildScreen() {
               <WeekFactsOf child={child} today={data.today.date} steady />
               <AccessFact child={child} />
             </div>
+            {board?.level && <ChildFocus child={child} board={board} />}
           </section>
           {checkpoint && (
             <AskCard moment={checkpoint.moment} learnerId={child.id} progress />
@@ -182,6 +196,17 @@ export function ChildScreen() {
                   holdFirst={!!openedUnmeasured.current}
                 />
               </section>
+              {board?.level && (
+                <section
+                  aria-labelledby="child-checked"
+                  className={styles.section}
+                  data-child-checked=""
+                >
+                  <h2 id="child-checked">Earlier grades</h2>
+                  <SkillKey />
+                  <ChildDashboard child={child} board={board} levels={false} />
+                </section>
+              )}
               <ChildActivity place={place} learner={child.id} record={record} />
               <section
                 aria-labelledby="child-skills"
@@ -270,6 +295,13 @@ export function ChildScreen() {
           />
           <ChildSettings place={place} child={child} />
           <ChildWorkbookOverlay place={place} child={child} />
+          <NotAskedSheet
+            dashboard={dashboard}
+            children={[child]}
+            starting={starting}
+            onPractice={(id, filter) => void handOver(id, filter)}
+          />
+          <FocusSheet dashboard={dashboard} children={[child]} />
           {place.own && child.capabilities.manageDevices && (
             <DevicesSheet
               place={place}

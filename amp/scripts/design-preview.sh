@@ -20,7 +20,7 @@ RENDER_PORT="${AMP_RENDER_PORT:-4702}"
 # A loopback-only token for the local render service (not a secret).
 RENDER_TOKEN="local-design-preview-render-token-0123456789"
 DB_NAME="${AMP_PREVIEW_DB:-amp_design_pass}"
-PG="postgres://amp:amp@127.0.0.1:55490"
+PG="${AMP_PREVIEW_PG:-postgres://amp:amp@127.0.0.1:55490}"
 DB_URL="$PG/$DB_NAME"
 ORIGIN="http://127.0.0.1:$WEB_PORT"
 RUN="${AMP_PREVIEW_RUN:-${TMPDIR:-/tmp}/amp-design-preview}"
