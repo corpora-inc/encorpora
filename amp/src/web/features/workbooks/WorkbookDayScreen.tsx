@@ -232,7 +232,7 @@ function Today({ learner, date }: DayProps) {
     client.setQueryData(
       workbookHistoryOptions(session, learner.id, date).queryKey,
       (prior: { workbooks: WorkbookSummary[]; pdf: boolean } | undefined) => ({
-        pdf: prior?.pdf ?? false,
+        pdf: prior?.pdf ?? true,
         workbooks: [
           made,
           ...(prior?.workbooks ?? []).filter((book) => book.id !== made.id),
@@ -268,7 +268,7 @@ function Today({ learner, date }: DayProps) {
           learner.id,
           made,
           paper,
-          history.data?.pdf ?? false,
+          history.data?.pdf ?? true,
         );
       } else {
         await navigate({
