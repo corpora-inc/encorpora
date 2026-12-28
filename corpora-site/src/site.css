@@ -591,7 +591,7 @@ footer {
 }
 footer nav {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 24px;
 }
 footer nav h2 {
@@ -1429,4 +1429,47 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   .app-list { grid-template-columns: 1fr; }
   .coverage-levels { columns: 1; }
   .site-header .button span { display: none; }
+}
+
+/* The header: the same links on every page. Where they do not fit, the menu holds them. */
+.brand {
+  font-family: "Encode Sans Variable", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+.site-menu {
+  display: none;
+}
+@media (max-width: 900px) {
+  .site-header .nav-secondary {
+    display: none;
+  }
+  .site-menu {
+    display: block;
+  }
+}
+
+/* The company's own pages: one typeface, ink on white, a wider measure. */
+[data-site-theme="company"] {
+  --page-max: 1440px;
+  --gutter: clamp(22px, 4.4vw, 72px);
+}
+[data-site-theme="company"] body {
+  font-family: "Encode Sans Variable", system-ui, sans-serif;
+}
+[data-site-theme="company"] :is(h1, h2) {
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+[data-site-theme="company"] :is(main, .site-header, footer) {
+  max-width: var(--page-max);
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+[data-site-theme="company"] .site-header {
+  border-bottom: 0;
+}
+[data-site-theme="company"] .site-header nav > a:not(.button) {
+  color: var(--ink);
 }

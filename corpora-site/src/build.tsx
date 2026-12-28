@@ -15,7 +15,23 @@ import { writeIcons } from "./icons.js";
 import { parseTokens, renderCard } from "./social-card.js";
 import { commandPath } from "./command.js";
 import { commandTheme, commandThemeCss } from "./command-theme.js";
+import { companyThemeCss } from "./company-theme.js";
+import arcade from "../../amp/src/public-arcade/games.json";
 const standing = (page: Parameters<typeof renderToStaticMarkup>[0]) => markLoneLinks(renderToStaticMarkup(page));
+/** The company's typeface, from its package: the files this site's languages
+ * need, and the rules that name them. No request leaves the site for a font. */
+async function companyFaces(output: string) {
+  const from = "node_modules/@fontsource-variable/encode-sans";
+  const faces = (await readFile(`${from}/wdth.css`, "utf8"))
+    .split("@font-face")
+    .filter((face) => /encode-sans-latin(-ext)?-wdth-normal\.woff2/.test(face))
+    .map((face) => "@font-face" + face.replaceAll("url(./files/", "url(/assets/fonts/"));
+  if (faces.length !== 2) throw new Error("The company typeface's rules were not found");
+  await mkdir(`${output}/assets/fonts`, { recursive: true });
+  for (const set of ["latin", "latin-ext"])
+    await cp(`${from}/files/encode-sans-${set}-wdth-normal.woff2`, `${output}/assets/fonts/encode-sans-${set}-wdth-normal.woff2`);
+  return faces.join("");
+}
 export async function buildSite(config: SiteConfig, output: string = "dist") {
   const routes = routesFor(config);
   // A checkout without LFS must fail before publishing pointer text as a PDF.
@@ -35,11 +51,18 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
   if (!tokens) throw new Error("AMP theme token block not found");
   await writeFile(
     `${output}/assets/site.css`,
-    [await readFile("../ui/parts/src/styles/tokens.css", "utf8"), tokens, commandThemeCss, await readFile("src/site.css", "utf8")].join("\n"),
+    [await readFile("../ui/parts/src/styles/tokens.css", "utf8"), tokens, commandThemeCss, companyThemeCss, await companyFaces(output), await readFile("src/site.css", "utf8")].join("\n"),
   );
+  await cp("src/home.css", `${output}/assets/home.css`);
   await cp("src/library.css", `${output}/assets/library.css`);
   await writeFile(`${output}/assets/resources.css`, printFigureCss()+"\n"+publicationCss.split("}").filter(rule=>rule.trim().startsWith(".print-")).map(rule=>rule+"}").join("\n")+"\n"+await readFile("src/resources.css","utf8"));
   await cp("public", output, { recursive: true });
+  // The home page shows the products' own pictures: one source for each.
+  await mkdir(`${output}/home/amp`, { recursive: true });
+  await mkdir(`${output}/home/games`, { recursive: true });
+  await cp("../amp/src/web/features/pitch/showcase/area-model-wide-dark.webp", `${output}/home/amp/practice.webp`);
+  await cp("../amp/src/web/features/pitch/showcase/workbook-page-1.webp", `${output}/home/amp/workbook.webp`);
+  for (const { image } of arcade.games) await cp(`../amp/src/public-arcade/cards/${image.file}`, `${output}/home/games/${image.file}`);
   for (const { logo } of apps) await cp(`../web/io/public${logo}`, `${output}${logo}`);
   await cp(
     "../amp/node_modules/katex/dist/katex.min.css",
