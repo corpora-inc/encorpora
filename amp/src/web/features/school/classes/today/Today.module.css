@@ -33,6 +33,19 @@
   margin-top: var(--space-1);
   color: var(--color-muted-text);
 }
+/* The pilot's days left lead to its terms: a full target on its own line. */
+.pilotLink {
+  display: inline-block;
+  margin: -12px 0;
+  padding: 12px 0;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
+}
+.pilotLink:hover {
+  color: var(--color-on-surface);
+}
 /* A line held for what may appear in it (the pilot's days left). */
 .heldLine {
   visibility: hidden;

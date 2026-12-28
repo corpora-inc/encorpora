@@ -31,6 +31,7 @@ import { Authorization } from "./Authorization";
 import { pilotApi, pilotOptions, purchaseRequestOptions } from "./api";
 import {
   accessView,
+  pilotTerms,
   practiceDate,
   practiceView,
   type AccessView,
@@ -540,10 +541,11 @@ export function AccessHeaderAction({
 /** Class Settings: practice, as a section like every other (its heading,
  * one quiet line, and Request seats for its teacher). */
 export function AccessLine({ place }: { place: Place }) {
-  const { view, requests } = useClassAccess(place);
+  const { view, requests, pilot } = useClassAccess(place);
   const seats = useSheet("seats");
   const text =
-    view.kind === "active"
+    pilotTerms(view, pilot?.graceEndsAt) ??
+    (view.kind === "active"
       ? `Through ${practiceDate(view.until)}`
       : view.kind === "ending"
         ? `Ends ${practiceDate(view.until)}`
@@ -551,7 +553,7 @@ export function AccessLine({ place }: { place: Place }) {
           ? "Ended"
           : view.kind === "partial"
             ? `${view.covered} of ${view.students} students have access`
-            : null;
+            : null);
   if (!text) return null;
   return (
     <section
@@ -729,7 +731,8 @@ function RequestSeatsSheet({
         onOpenChange={(next) => {
           if (!next) onClose();
         }}
-        title="Send to your school’s buyer"
+        title="Request seats"
+        description="A link for whoever approves purchases at your school. They see the seats, your note and how to get a quote, never a student’s name."
       >
         {/* Every state holds the form's height, so the sheet never jumps
             between the form, the link and a wait. */}
@@ -738,7 +741,7 @@ function RequestSeatsSheet({
             <Loading className="amp-loading-whole">Opening the request</Loading>
           ) : existing.error ? (
             <div className={styles.sheetBody}>
-              <p role="alert">The buyer request couldn’t load. Try again.</p>
+              <p role="alert">The request couldn’t load. Try again.</p>
               <Button
                 variant="secondary"
                 aria-busy={existing.isFetching}
@@ -752,8 +755,8 @@ function RequestSeatsSheet({
               {holder !== null && (
                 <p className={styles.quiet} role="status">
                   {holder
-                    ? `${holder} already has a buyer link for this class. You can share it below.`
-                    : "A buyer link already covers this class. You can share it below."}
+                    ? `${holder} already has a link for this class. You can share it below.`
+                    : "A link already covers this class. You can share it below."}
                 </p>
               )}
               <p className={styles.quiet}>
@@ -799,8 +802,8 @@ function RequestSeatsSheet({
             <div className={styles.sheetBody}>
               <p className={styles.quiet} role="status">
                 {holder
-                  ? `${holder} already has a buyer link for this class. Ask ${holder} for it.`
-                  : "Another teacher already has a buyer link for this class. Ask them for it."}
+                  ? `${holder} already has a link for this class. Ask ${holder} for it.`
+                  : "Another teacher already has a link for this class. Ask them for it."}
               </p>
             </div>
           ) : (
@@ -818,8 +821,8 @@ function RequestSeatsSheet({
                 onChange={setCount}
               />
               <TextArea
-                label="Note for the buyer (optional)"
-                hint="The buyer sees this. Leave out students’ names."
+                label="Your note (optional)"
+                hint="Leave out students’ names."
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
                 maxLength={1000}

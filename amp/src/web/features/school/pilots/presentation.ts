@@ -117,3 +117,19 @@ export function pilotLeft(view: AccessView, now = new Date()): string | null {
     ? `Free pilot · ${left}`
     : `Grace period · ${left}`;
 }
+
+/** What a free pilot is, in full, for its teacher: until when, what happens
+ * then and what stays (docs/schools.md). Null where no pilot decides it. */
+export function pilotTerms(
+  view: AccessView,
+  graceEndsAt: string | null | undefined,
+): string | null {
+  const stays = "The class’s work, grades and reports stay.";
+  if (view.kind === "active" && graceEndsAt)
+    return `Free through ${practiceDate(view.until)}. If your school has no seats by ${practiceDate(graceEndsAt)}, practice pauses. ${stays}`;
+  if (view.kind === "ending")
+    return `The free pilot is over. Practice goes on until ${practiceDate(view.until)}, then pauses until your school has seats. ${stays}`;
+  if (view.kind === "ended")
+    return `Practice is paused until your school has seats. ${stays}`;
+  return null;
+}

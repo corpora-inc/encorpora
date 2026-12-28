@@ -346,7 +346,18 @@ export function TodayScreen() {
                 aria-hidden={pilotNote ? undefined : true}
                 className={pilotNote ? undefined : todayStyles.heldLine}
               >
-                {pilotNote ?? "\u00a0"}
+                {pilotNote && can.has("settings.read") ? (
+                  // What happens then is said in Settings, beside seats.
+                  <Link
+                    to="/school/$org/classes/$class/settings"
+                    params={place}
+                    className={todayStyles.pilotLink}
+                  >
+                    {pilotNote}
+                  </Link>
+                ) : (
+                  (pilotNote ?? "\u00a0")
+                )}
               </p>
             </div>
             {firstDay && (
