@@ -410,3 +410,7 @@ button.phoneStep {
 .phoneSaved[data-mark="not-yet"] {
   color: var(--color-warning-accent);
 }
+/* Wide enough for either of its names, so marking moves nothing. */
+.phoneAll {
+  min-width: 142px;
+}

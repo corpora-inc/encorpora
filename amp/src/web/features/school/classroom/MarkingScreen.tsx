@@ -190,6 +190,9 @@ function Marks({
   const client = useQueryClient();
   const phone = usePhone();
   const sheet = `${classId}:${date}:${data.set}`;
+  // Only who got one: a sheet for four isn't four among a class of "No
+  // workbook".
+  const students = data.students.filter((student) => student.workbook);
   const drafts = useDrafts((store) => store.sheets[sheet] ?? EMPTY);
   const change = useDrafts((store) => store.change);
   const [saving, setSaving] = useState(false);
@@ -296,12 +299,12 @@ function Marks({
 
   const sets = data.sets;
   const current = phone
-    ? (data.students.find((student) => student.id === view.student) ??
-      data.students.find(
+    ? (students.find((student) => student.id === view.student) ??
+      students.find(
         (student) =>
           student.workbook?.problems.some((problem) => !problem.mark) ?? false,
       ) ??
-      data.students[0]!)
+      students[0]!)
     : null;
   return (
     <div className={styles.page}>
@@ -325,7 +328,7 @@ function Marks({
       {current ? (
         <PhoneSheet
           student={current}
-          students={data.students}
+          students={students}
           drafts={drafts[current.id] ?? {}}
           canMark={data.canMark}
           onMark={(n, mark) => set(current.id, n, mark)}
@@ -334,7 +337,7 @@ function Marks({
         />
       ) : (
         <MarkGrid
-          students={data.students}
+          students={students}
           drafts={drafts}
           canMark={data.canMark}
           focusStudent={view.student}
@@ -666,6 +669,9 @@ function PhoneSheet({
   const next = students[index + 1];
   const problems = student.workbook?.problems ?? [];
   const open = problems.some((problem) => !problem.mark && !drafts[problem.n]);
+  const untouched = problems.every(
+    (problem) => !problem.mark && !drafts[problem.n],
+  );
   return (
     <div className={styles.phone}>
       <div className={styles.phoneHead}>
@@ -715,8 +721,14 @@ function PhoneSheet({
           <div className={styles.phoneSummary}>
             <span>{summaryText(problems, drafts)}</span>
             {canMark && (
-              <Button variant="secondary" disabled={!open} onClick={onAllRight}>
-                All right
+              <Button
+                variant="secondary"
+                className={styles.phoneAll}
+                disabled={!open}
+                onClick={onAllRight}
+              >
+                {/* The few missed are marked first, then the others at once. */}
+                {untouched ? "All right" : "The rest right"}
               </Button>
             )}
           </div>
