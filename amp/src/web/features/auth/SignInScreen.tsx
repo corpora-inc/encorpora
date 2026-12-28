@@ -608,13 +608,17 @@ export function SignInScreen() {
   }) => {
     if (!result.error) return;
     const messages: Record<string, string> = {
-      INVALID_EMAIL_OR_PASSWORD:
-        "Check your email and password, or choose the sign-in method you used before.",
       INVALID_EMAIL:
         "Enter a complete email address, such as name@example.com.",
       USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
         "If you already have an account, choose Sign in and use the method you used before.",
     };
+    // Said under the field, where the next try is typed.
+    if (result.error.code === "INVALID_EMAIL_OR_PASSWORD")
+      throw new FieldError(
+        "password",
+        "That email and password don’t match. Try again.",
+      );
     throw new Error(
       result.error.status === 429
         ? "Too many attempts. Wait a minute, then try again."
@@ -981,7 +985,7 @@ export function SignInScreen() {
         )}
         <Toast
           message={stalled?.error || error}
-          title="Unable to continue"
+          title="That didn’t work"
           placement="top"
           takeFocus
           onDismiss={() => {
@@ -1216,7 +1220,15 @@ export function SignInScreen() {
                     step === "sign-in" ? "current-password" : "new-password"
                   }
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  error={
+                    fieldError?.field === "password"
+                      ? fieldError.message
+                      : undefined
+                  }
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setFieldError(null);
+                  }}
                 />
               )}
               {step === "two-factor" && (

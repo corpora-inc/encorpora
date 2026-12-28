@@ -183,9 +183,9 @@ export function onlyLaunch(
 
 /**
  * `/` for an account with exactly one place: that place's own address (its
- * home, as choosing it would set). Null when `/` has something else to
- * show: a choice of several places, a first question (start), a gift to
- * accept or a student's own practice, none of which is a place.
+ * home, as choosing it would set). A student's is their practice. Null when
+ * `/` has something else to show: a choice of several places, a first
+ * question (start) or a gift to accept, none of which is a place.
  */
 export async function onlyPlace(session: AuthSession): Promise<string | null> {
   // Fresh, as the launcher reads it: a place made a moment ago counts. A
@@ -198,6 +198,7 @@ export async function onlyPlace(session: AuthSession): Promise<string | null> {
       return null;
     });
   if (!me?.signedIn || me.next === "start") return null;
+  if (me.account.kind === "student") return studentPractice(me);
   const groups = await loadPlaceGroups(session, me);
   const only = onlyLaunch(me, groups, rememberedPlace(me.account.id));
   if (!only) return null;
@@ -205,6 +206,15 @@ export async function onlyPlace(session: AuthSession): Promise<string | null> {
   // Where this account's home links go from now on.
   setHome(me.account.id, href);
   return href;
+}
+
+/** A student's one screen from `/`: their practice, never a list of one.
+ * Null when practice is waiting on something (no class, no seat): the
+ * launcher says what. */
+export function studentPractice(me: SignedInMe): string | null {
+  const own = me.family.learners.find((learner) => !learner.deletedAt);
+  if (!own || own.canPractice === false || me.school?.practice) return null;
+  return practicePath(own.id);
 }
 
 async function readMe(session: AuthSession) {
