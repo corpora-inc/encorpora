@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { secureChromium } from "../browser-security.mjs";
 /**
  * The one app frame holds still (app/AppShell.tsx, #2062), asserted in a real
@@ -7,8 +8,8 @@ import { secureChromium } from "../browser-security.mjs";
  *     npx tsx scripts/verify-app-shell-stability.ts [--engines chromium,webkit]
  *       [--widths 320,390,768,1280] [--shots DIR]
  *
- * For every screen on the frame (the family's seven tabs, a child's page and
- * their Pathways and Inventory, the account overlays over the family's
+ * For every screen on the frame (the family's two tabs and its Games, a
+ * child's page and their Pathways and Inventory, the account overlays over the family's
  * Settings (sign-in & security, billing, privacy), practice, an adult's own
  * record, a new parent's child and learner workbooks), at 320, 390, 768 and
  * 1280 px, light and dark, in Chromium and WebKit:
@@ -110,18 +111,14 @@ const familyReady = (p: Page) =>
   p.locator("main[data-dense] h1").first().waitFor();
 const jordan = () => `${familyPath}/kids/${fixture.paid.jordan.id}`;
 const screens: Screen[] = [
-  // The family's tabs: Today at its root, the rest as leaves.
-  ...["", "map", "workbooks", "time", "reports", "people", "settings"].map(
-    (tab): Screen => ({
-      id: `family-${tab || "today"}`,
-      path: tab ? `${familyPath}/${tab}` : familyPath,
-      state: "paid",
-      group: "family",
-      ready: tab
-        ? familyReady
-        : (p) => p.locator("[data-today-title]").waitFor(),
-    }),
-  ),
+  // The family's tabs, Today at its root and Settings, and its Games.
+  ...["", "rewards", "settings"].map((tab): Screen => ({
+    id: `family-${tab || "today"}`,
+    path: tab ? `${familyPath}/${tab}` : familyPath,
+    state: "paid",
+    group: "family",
+    ready: tab ? familyReady : (p) => p.locator("[data-today-title]").waitFor(),
+  })),
   // A child's page keeps the family's tabs; their map and inventory carry
   // the record's own (Overview, Pathways, Inventory).
   {
@@ -483,19 +480,7 @@ for (const engine of engines) {
       // Going between a group's tabs keeps the very same bar: never remounted,
       // its tabs never moved.
       for (const [group, path, order] of [
-        [
-          "family",
-          familyPath,
-          [
-            "map",
-            "workbooks",
-            "time",
-            "reports",
-            "people",
-            "settings",
-            "today",
-          ],
-        ],
+        ["family", familyPath, ["settings", "today"]],
         ["record", `${jordan()}/pathways`, ["inventory", "pathways"]],
       ] as const) {
         const screen = screens.find((s) => s.path === path)!;
@@ -515,17 +500,18 @@ for (const engine of engines) {
           ).__mark = 1;
         });
         const before = await tabBoxes(page);
-        // The tabs this frame offers: a family's small class has no Grades.
+        // Every tab of the frame is walked: a new one is added to its row.
         const offered = await page
           .locator("[data-app-bar] [data-tab]")
           .evaluateAll((tabs) =>
             tabs.map((tab) => tab.getAttribute("data-tab")),
           );
+        assert.deepEqual([...offered].sort(), [...order].sort());
         const logoBefore = await page
           .locator("[data-app-logo]")
           .first()
           .boundingBox();
-        for (const id of order.filter((id) => offered.includes(id))) {
+        for (const id of order) {
           const accountReads = requests.filter(
             (r) => r === "GET /api/v1/me",
           ).length;
