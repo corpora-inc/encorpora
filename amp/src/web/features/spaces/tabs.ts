@@ -171,7 +171,6 @@ export function schoolTabs(
   const can = new Set<string>(org.can ?? []);
   const at = (leaf: string) =>
     leaf === "overview" ? `school/${org.id}` : `school/${org.id}/${leaf}`;
-  const district = org.kind === "district" || org.kind === "network";
   type View = readonly [
     id: string,
     label: string,
@@ -194,7 +193,6 @@ export function schoolTabs(
         ["standing", "Levels", "overview.read", !lone],
       ]),
     ),
-    ...views([["schools", "Schools", "overview.read", district && !lone]]),
     ...group(
       "classes",
       "Classes",

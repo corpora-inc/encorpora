@@ -24,16 +24,18 @@ export type Quiet = {
   id: string;
   name: string;
   /** `quiet`: well under its target for weeks. `stopped`: nobody in it has
-   * practiced this week while the rest have. */
-  why: "quiet" | "stopped";
+   * practiced this week while the rest have. `well`: the one to praise. */
+  why: "quiet" | "stopped" | "well";
   /** Active minutes a student a week over `weeks` finished weeks. */
   minutes: number;
   target: number;
   weeks: number;
 };
 
-/** The classes a school's leader would want to ask about, quietest first. */
-export function quietRows(data: PracticeResponse): Quiet[] {
+/** Each class with students, and what it practiced over the last finished
+ * weeks: how many weeks, the students counted in them, their minutes, and how
+ * many of those students practiced. */
+function recentOf(data: PracticeResponse) {
   const current = data.weeks.indexOf(data.current);
   const finished = data.weeks.flatMap((_, index) =>
     index < current ? [index] : [],
@@ -46,11 +48,45 @@ export function quietRows(data: PracticeResponse): Quiet[] {
       (sum, cell) => sum + cell.n * cell.minutes.mean,
       0,
     );
-    return { weeks: counted.length, students, minutes };
+    const practiced = counted.reduce((sum, cell) => sum + cell.practiced, 0);
+    return { weeks: counted.length, students, minutes, practiced };
   };
-  const rows = data.rows
+  return data.rows
     .filter((row) => row.students > 0)
     .map((row) => ({ row, average: averageOf(row.cells) }));
+}
+
+/** The class a leader can praise: of several, the one furthest past its own
+ * weekly target over the same weeks, most of its students practicing, so one
+ * keen student never speaks for a class. Null when none reached its target. */
+export function doingWell(data: PracticeResponse): Quiet | null {
+  const rows = recentOf(data);
+  if (rows.length < 2) return null;
+  const best = rows
+    .filter(
+      ({ row, average }) =>
+        average.weeks >= QUIET.fewest &&
+        average.minutes >= row.target * average.students &&
+        average.practiced > average.students / 2,
+    )
+    .map(({ row, average }) => ({
+      id: row.id,
+      name: row.name,
+      why: "well" as const,
+      minutes: average.minutes / average.students,
+      target: row.target,
+      weeks: average.weeks,
+    }))
+    .sort((a, b) => b.minutes / b.target - a.minutes / a.target)[0];
+  return best && !quietRows(data).some((row) => row.id === best.id)
+    ? best
+    : null;
+}
+
+/** The classes a school's leader would want to ask about, quietest first. */
+export function quietRows(data: PracticeResponse): Quiet[] {
+  const current = data.weeks.indexOf(data.current);
+  const rows = recentOf(data);
   const students = rows.reduce((sum, { average }) => sum + average.students, 0);
   const everyone = students
     ? rows.reduce((sum, { average }) => sum + average.minutes, 0) / students

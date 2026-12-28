@@ -166,21 +166,11 @@ test("school sub-screens map to their own tabs", () => {
 });
 
 test.each(["district", "network"] as const)(
-  "review regression: %s has its own Schools tab when overview is permitted",
+  "a %s's schools are its Overview's list, never a tab that repeats it",
   (kind) => {
     const org = { id: "org", kind, can: ["overview.read" as const] };
-    expect(schoolTabs(org)).toContainEqual({
-      id: "schools",
-      label: "Schools",
-      path: "school/org/schools",
-      phone: true,
-    });
+    expect(schoolTabs(org).map((tab) => tab.id)).toEqual(["overview"]);
     expect(schoolTabs({ ...org, can: [] })).toEqual([]);
-    expect(
-      schoolTabs({ ...org, kind: "school" }).some(
-        (tab) => tab.id === "schools",
-      ),
-    ).toBe(false);
   },
 );
 

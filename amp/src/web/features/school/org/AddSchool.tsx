@@ -1,27 +1,22 @@
 import { reportError } from "../../../lib/report-error";
-import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { useSheet } from "../../../nav/sheet";
-import { useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useRef, useState } from "react";
 import { useLoggedError } from "../../../feedback";
 import { Button, buttonClass } from "../../../ui/Button";
-import { EmptyState } from "../../../ui/EmptyState";
-import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { Select } from "../../../ui/Select";
 import { Sheet } from "../../../ui/Sheet";
 import { TextField } from "../../../ui/TextField";
-import { call, currentSession, orgOptions, refreshSchool } from "../api";
-import { OrgFrame } from "../OrgFrame";
-import { FormNote, PageHead } from "../parts";
+import { call, currentSession, refreshSchool, school } from "../api";
+import { FormNote } from "../parts";
 import { adoptPath, orgPath } from "../paths";
 import { COMMON_ZONES } from "../SetupScreen";
-import { schoolsOptions } from "./org-api";
-import { SchoolTable } from "./OverviewScreen";
 import schoolStyles from "../School.module.css";
 import { z } from "zod";
 import { Form } from "../../../ui/Form";
 
-function AddSchool({
+/** A district adds a school: its name, its clock and who runs it, who is
+ * invited as its admin. The sheet opens over the district's Overview. */
+export function AddSchool({
   orgId,
   timezone,
   adopts,
@@ -41,6 +36,11 @@ function AddSchool({
   const [zone, setZone] = useState(timezone);
   const [busy, setBusy] = useState(false);
   const [nameError, setNameError] = useState("");
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+  // Made already, when inviting its admin failed: a second try goes on from
+  // there and never makes the school twice.
+  const made = useRef<string | null>(null);
   const [error, setError] = useState("");
   useLoggedError(error);
   const zones = COMMON_ZONES.some(([value]) => value === timezone)
@@ -51,22 +51,36 @@ function AddSchool({
       setNameError("Enter the school’s name.");
       return;
     }
+    const address = email.trim();
+    if (address && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      setEmailError("Enter their full email address.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      const { school } = await call(
-        `/orgs/${orgId}/schools`,
-        z.object({ school: z.object({ id: z.uuid() }) }),
-        session,
-        { body: { name: name.trim(), timezone: zone } },
-      );
+      made.current ??= (
+        await call(
+          `/orgs/${orgId}/schools`,
+          z.object({ school: z.object({ id: z.uuid() }) }),
+          session,
+          { body: { name: name.trim(), timezone: zone } },
+        )
+      ).school.id;
+      if (address)
+        await school.invite(session, made.current, {
+          email: address,
+          role: "admin",
+        });
       await refreshSchool(session);
-      await navigate({ to: "/$", params: { _splat: orgPath(school.id) } });
+      await navigate({ to: "/$", params: { _splat: orgPath(made.current) } });
     } catch (failure) {
       setError(
         reportError(failure, {
           doing: "save that school",
-          fallback: "That school didn’t save. Try again.",
+          fallback: made.current
+            ? "The school is saved, its admin wasn’t invited. Try again."
+            : "That school didn’t save. Try again.",
         }),
       );
       setBusy(false);
@@ -90,6 +104,20 @@ function AddSchool({
           onChange={(event) => {
             setName(event.target.value);
             setNameError("");
+          }}
+        />
+        <TextField
+          label="Its admin’s email"
+          hint="Optional. They get an invitation to run it."
+          type="email"
+          inputMode="email"
+          autoComplete="off"
+          placeholder="principal@school.example"
+          value={email}
+          error={emailError}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setEmailError("");
           }}
         />
         <div className={schoolStyles.field}>
@@ -135,76 +163,5 @@ function AddSchool({
         </div>
       )}
     </Sheet>
-  );
-}
-
-/** A district's schools, with how each is using AMP. */
-export function SchoolsScreen() {
-  const { org: orgId } = useParams({ strict: false }) as { org: string };
-  const session = currentSession();
-  const org = useQuery(orgOptions(session, orgId)).data;
-  const schools = useQuery(schoolsOptions(session, orgId));
-  const data = schools.data;
-  const students = (data?.schools ?? []).reduce(
-    (sum, row) => sum + row.students,
-    0,
-  );
-  const canAdd = org?.can?.includes("schools.add") === true;
-  // Adding a school is a sheet over the list (nav/sheet.ts).
-  const { open: adding, onOpenChange: setAdding } = useSheet("add");
-  return (
-    <OrgFrame orgId={orgId} nav="schools" title="Schools">
-      <PageHead
-        title="Schools"
-        detail={
-          data
-            ? `${data.schools.length} ${data.schools.length === 1 ? "school" : "schools"}, ${students.toLocaleString("en-US")} ${students === 1 ? "student" : "students"}`
-            : " "
-        }
-      />
-      {schools.isPending ? (
-        <LoadingScreen overlay />
-      ) : !data ? (
-        <EmptyState
-          title="The schools didn’t load"
-          action={
-            <Button variant="secondary" onClick={() => void schools.refetch()}>
-              Try again
-            </Button>
-          }
-        />
-      ) : data.schools.length ? (
-        <SchoolTable
-          rows={data.schools}
-          action={
-            canAdd ? (
-              <Button variant="primary" onClick={() => setAdding(true)}>
-                Add school
-              </Button>
-            ) : undefined
-          }
-        />
-      ) : (
-        <EmptyState
-          title="No schools yet"
-          action={
-            canAdd ? (
-              <Button variant="primary" onClick={() => setAdding(true)}>
-                Add a school
-              </Button>
-            ) : undefined
-          }
-        />
-      )}
-      {canAdd && data && (
-        <AddSchool
-          orgId={orgId}
-          timezone={data.timezone}
-          adopts={org?.kind === "district"}
-          open={adding}
-          onOpenChange={setAdding}
-        />
-      )}
-    </OrgFrame>
   );
 }

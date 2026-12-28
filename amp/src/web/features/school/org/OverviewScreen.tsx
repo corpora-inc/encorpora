@@ -7,9 +7,9 @@ import {
 } from "../class-columns";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { sheetState } from "../../../nav/sheet";
+import { sheetState, useSheet } from "../../../nav/sheet";
 import { useOpenView } from "../view-store";
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { formatLastDay } from "../../../../schools/calendar";
 import type {
   AttentionItem,
@@ -44,8 +44,9 @@ import {
   StartSchoolPractice,
   useSchoolPractice,
 } from "../pilots/SchoolPractice";
+import { AddSchool } from "./AddSchool";
 import { overviewOptions, practiceOptions, unlicensed } from "./org-api";
-import { halfHaveGrown, quietRows, type Quiet } from "./quiet";
+import { doingWell, halfHaveGrown, quietRows, type Quiet } from "./quiet";
 import { institutionPilotView, pilotLeft } from "../pilots/presentation";
 import styles from "./Org.module.css";
 
@@ -238,14 +239,7 @@ function ClassTable({
   );
 }
 
-export function SchoolTable({
-  rows,
-  action,
-}: {
-  rows: SchoolUsage[];
-  /** The list's one action, beside its sort: "Add school". */
-  action?: ReactNode;
-}) {
+function SchoolTable({ rows }: { rows: SchoolUsage[] }) {
   const columns = useMemo<DataGridColumn<SchoolUsage>[]>(
     () => [
       {
@@ -286,13 +280,13 @@ export function SchoolTable({
         `${number(row.classes)} ${row.classes === 1 ? "class" : "classes"}`
       }
       figures={usageFigures<SchoolUsage>()}
-      action={action}
     />
   );
 }
 
 /** Everything that wants a look, one row each and the whole row the way
- * there: what the school must do, then the classes practicing least. */
+ * there: what the school must do, the classes practicing least, then the one
+ * to praise. */
 function WhereToLook({
   attention,
   quiet,
@@ -317,6 +311,11 @@ function WhereToLook({
     ...(quiet.some((row) => row.why === "stopped")
       ? [
           "A class where nobody has practiced is shown from Wednesday, once a third of the students here have.",
+        ]
+      : []),
+    ...(quiet.some((row) => row.why === "well")
+      ? [
+          "Doing well is the one furthest past its weekly target over the last four finished weeks, with most of its students practicing.",
         ]
       : []),
   ];
@@ -359,7 +358,9 @@ function WhereToLook({
             title={
               row.why === "quiet"
                 ? `${row.name} is quiet`
-                : `Nobody in ${row.name} has practiced this week`
+                : row.why === "well"
+                  ? `${row.name} is doing well`
+                  : `Nobody in ${row.name} has practiced this week`
             }
             meta={[about(row), quietWords(row)].filter(Boolean).join(" · ")}
             to={hrefOf(row)}
@@ -416,10 +417,11 @@ export function OverviewScreen() {
   const canImport = org?.can?.includes("roster.import") === true;
   const view = overview.data;
   const district = view ? view.org.kind !== "school" : false;
-  const quiet = useMemo(
-    () => (practice ? quietRows(practice) : []),
-    [practice],
-  );
+  const quiet = useMemo(() => {
+    if (!practice) return [];
+    const well = doingWell(practice);
+    return [...quietRows(practice), ...(well ? [well] : [])];
+  }, [practice]);
   const grown = practice ? halfHaveGrown(practice) : null;
   const placed = [...(view?.classes ?? []), ...(view?.schools ?? [])].reduce(
     (sum, row) => sum + row.placed,
@@ -428,6 +430,8 @@ export function OverviewScreen() {
   // A school's first day: nothing here until it has a class.
   const first =
     !!view && !district && !view.classes?.length && !view.week.students;
+  // A district's: nothing until it has a school.
+  const noSchools = !!view && district && !view.schools?.length;
   // With no license, its classes' own free days decide who can practice:
   // they say so, in place of the lines about a license and seats.
   const practiceDays = useSchoolPractice(
@@ -479,6 +483,14 @@ export function OverviewScreen() {
       (!free || (item.id !== "no-license" && item.id !== "seats")) &&
       (!unbegun || district || item.id !== "never-signed-in"),
   );
+  // Adding a school is a sheet over the district's list (nav/sheet.ts).
+  const canAdd = district && org?.can?.includes("schools.add") === true;
+  const { open: adding, onOpenChange: setAdding } = useSheet("add");
+  const addSchool = canAdd ? (
+    <Button variant="primary" onClick={() => setAdding(true)}>
+      Add school
+    </Button>
+  ) : undefined;
   const canPractice = !!free || (!!view && !unlicensed(view));
   const teachersOf = (row: Quiet) =>
     (view?.classes?.find((item) => item.id === row.id)?.teachers ?? [])
@@ -501,8 +513,13 @@ export function OverviewScreen() {
         </EmptyState>
       ) : (
         <div className={styles.overview}>
-          {first && <PageHead title="Overview" />}
-          {first ? (
+          {(first || noSchools) && <PageHead title="Overview" />}
+          {noSchools ? (
+            <EmptyState title="No schools yet" action={addSchool}>
+              Each one keeps its own classes, students and staff. You see how
+              all of them are doing here.
+            </EmptyState>
+          ) : first ? (
             <FirstClasses
               orgId={orgId}
               canImport={canImport}
@@ -620,20 +637,10 @@ export function OverviewScreen() {
                       {district ? "Schools" : "Classes"}
                     </h2>
                   </InfoPopover>
+                  {addSchool}
                 </div>
                 {view.schools?.length ? (
                   <SchoolTable rows={view.schools} />
-                ) : view.schools ? (
-                  <p className={styles.quiet}>
-                    No schools yet.{" "}
-                    <Link
-                      to="/$"
-                      params={{ _splat: orgPath(orgId, "schools") }}
-                      state={sheetState("add") as never}
-                    >
-                      Add a school
-                    </Link>
-                  </p>
                 ) : view.classes?.length ? (
                   <ClassTable
                     orgId={orgId}
@@ -658,6 +665,15 @@ export function OverviewScreen() {
                 <Seats orgId={orgId} seats={view.seats} />
               )}
             </>
+          )}
+          {canAdd && org && (
+            <AddSchool
+              orgId={orgId}
+              timezone={org.timezone}
+              adopts={org.kind === "district"}
+              open={adding}
+              onOpenChange={setAdding}
+            />
           )}
         </div>
       )}

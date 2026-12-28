@@ -200,7 +200,7 @@ export function YearCalendar({
         action={
           <Link
             to="/$"
-            params={{ _splat: orgPath(orgId, "schools") }}
+            params={{ _splat: orgPath(orgId) }}
             className={buttonClass("secondary")}
           >
             See schools

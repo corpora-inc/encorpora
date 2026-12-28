@@ -104,7 +104,13 @@
 }
 /* A list's title with how its figures are made a tap away. */
 .usageHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   margin-bottom: var(--space-2);
+}
+.usageHead > :first-child {
+  flex: 1 1 auto;
 }
 .usageTitle {
   margin: 0;

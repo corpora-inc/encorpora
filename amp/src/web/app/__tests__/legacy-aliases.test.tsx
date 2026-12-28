@@ -647,6 +647,11 @@ const EXAMPLES: Example[] = [
     world: "adult",
     lands: `/school/${SCHOOL}/settings#student-experience`,
   },
+  {
+    from: `/school/${SCHOOL}/schools`,
+    world: "adult",
+    lands: `/school/${SCHOOL}`,
+  },
 
   {
     from: "/family/learners",

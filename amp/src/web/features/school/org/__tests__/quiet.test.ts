@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { PracticeResponse } from "../../../../../schools/org-contracts";
-import { halfHaveGrown, quietRows } from "../quiet";
+import { doingWell, halfHaveGrown, quietRows } from "../quiet";
 
 const weeks = [
   "2026-11-23",
@@ -82,4 +82,24 @@ test("the growth sentence never says more than the figures", () => {
   expect(halfHaveGrown(data({}, { growth: [0.2, 0.79, 0.9, 1.4] }))).toBe(0.7);
   expect(halfHaveGrown(data({}, { growth: [0.79, 0.9] }))).toBeNull();
   expect(halfHaveGrown(data({}, { growth: [-0.4, 0.05, 0.9] }))).toBeNull();
+});
+
+test("the class to praise is the one furthest past its target", () => {
+  const rows = {
+    Third: [30, 20, 30, 40, 18, 1],
+    Fourth: [70, 60, 70, 70, 60, 25],
+    Fifth: [80, 80, 90, 70, 80, 20],
+  };
+  expect(doingWell(data(rows))).toMatchObject({ name: "Fifth", minutes: 80 });
+  // None at its target, or nothing to compare it with: no praise made up.
+  expect(
+    doingWell(
+      data({
+        ...rows,
+        Fourth: [5, 5, 5, 5, 5, 5],
+        Fifth: [50, 50, 50, 50, 50, 5],
+      }),
+    ),
+  ).toBeNull();
+  expect(doingWell(data({ Fifth: rows.Fifth }))).toBeNull();
 });

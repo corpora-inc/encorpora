@@ -107,7 +107,6 @@ export function schoolRoutes(root: AnyRoute) {
     classStanding: screen(standing, "ClassStandingScreen"),
     overview: screen(org, "OverviewScreen"),
     practice: screen(org, "PracticeScreen"),
-    schools: screen(org, "SchoolsScreen"),
     rollover: screen(org, "RolloverScreen"),
     integrations: screen(org, "IntegrationsScreen"),
     privacy: screen(org, "PrivacyScreen"),
@@ -252,9 +251,6 @@ export function schoolRoutes(root: AnyRoute) {
       },
       component: screens.classStanding,
     }),
-    orgScreen("/schools", screens.schools, (session, orgId) => [
-      orgApi().then((m) => preload(m.schoolsOptions(session, orgId))),
-    ]),
     // The new year's steps, each at its own address: `/year` (dates), then
     // `/year/classes`, `/year/grades` and `/year/review`.
     orgScreen("/year", screens.rollover, (session, orgId) => [
