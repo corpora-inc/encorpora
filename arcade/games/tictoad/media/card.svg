@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="title">
+  <title id="title">Tictoad: a toad watches three water lilies in a row</title>
+  <defs>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f5a5e"/><stop offset="1" stop-color="#2b8f86"/></linearGradient>
+    <g id="pad"><path d="M0 0 54 14A56 56 0 1 1 54 -14Z" fill="#8fce5a" stroke="#4d8f35" stroke-width="5" stroke-linejoin="round"/></g>
+    <path id="p" d="M0 0Q20 -14 42 0Q20 14 0 0" fill="#f7a6c4" stroke="#7a3550" stroke-width="1.5"/>
+    <g id="lily"><use href="#p"/><use href="#p" transform="rotate(45)"/><use href="#p" transform="rotate(90)"/><use href="#p" transform="rotate(135)"/><use href="#p" transform="rotate(180)"/><use href="#p" transform="rotate(225)"/><use href="#p" transform="rotate(270)"/><use href="#p" transform="rotate(315)"/><circle r="10" fill="#f7c948"/></g>
+  </defs>
+  <rect width="640" height="360" fill="url(#w)"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="3"><ellipse cx="90" cy="70" rx="60" ry="24"/><ellipse cx="560" cy="110" rx="80" ry="32"/><ellipse cx="320" cy="330" rx="290" ry="26"/></g>
+  <g stroke="#22302a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="232" cy="160" rx="42" ry="30" fill="#b98a4a"/><ellipse cx="408" cy="160" rx="42" ry="30" fill="#b98a4a"/>
+    <path d="M220 170C212 90 258 50 320 50S428 90 420 170C390 196 250 196 220 170Z" fill="#b98a4a"/>
+    <circle cx="272" cy="54" r="29" fill="#b98a4a"/><circle cx="368" cy="54" r="29" fill="#b98a4a"/>
+  </g>
+  <ellipse cx="320" cy="152" rx="60" ry="30" fill="#f1ddb0"/>
+  <g fill="#ffe9a3"><circle cx="272" cy="54" r="20"/><circle cx="368" cy="54" r="20"/></g>
+  <g fill="#22302a"><ellipse cx="276" cy="61" rx="12" ry="7"/><ellipse cx="372" cy="61" rx="12" ry="7"/></g>
+  <path d="M272 108Q320 132 368 108" fill="none" stroke="#22302a" stroke-width="5" stroke-linecap="round"/>
+  <g><use href="#pad" x="170" y="270"/><use href="#pad" x="320" y="270"/><use href="#pad" x="470" y="270"/></g>
+  <path d="M150 270H490" stroke="#22302a" stroke-width="17" stroke-linecap="round"/><path d="M150 270H490" stroke="#ffe45c" stroke-width="10" stroke-linecap="round"/>
+  <g><use href="#lily" x="170" y="270"/><use href="#lily" x="320" y="270"/><use href="#lily" x="470" y="270"/></g>
+</svg>

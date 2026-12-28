@@ -1,0 +1,26 @@
+{
+  "name": "@corpora/arcade-snowscuffle",
+  "version": "0.1.0",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "Snowscuffle: a game for the arcade.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "postinstall": "node ../../parts/bin/tools.ts",
+    "dev": "node ../../devhost/bin/devhost.ts --watch .",
+    "build": "vite build",
+    "accept": "node ../../check/bin/check.ts . && node tools/layout.ts",
+    "career": "node tools/career.ts",
+    "full-save": "node tools/full-save.ts",
+    "layout": "node tools/layout.ts",
+    "lint": "biome lint . && node ../../kit/bin/rules.ts .",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "nx": {
+    "includedScripts": []
+  }
+}

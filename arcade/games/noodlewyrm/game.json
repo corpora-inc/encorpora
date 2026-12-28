@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "id": "noodlewyrm",
+  "version": "0.1.0",
+  "title": "Noodlewyrm",
+  "pitch": {
+    "child": "Steer a noodle wyrm round the soup. Eat, grow, and draw shapes for guests.",
+    "adult": "A growing-wyrm game in short, gentle runs: planning a path, steering ahead, and tracing shapes with a long body."
+  },
+  "play": "endless",
+  "categories": [
+    "action"
+  ],
+  "bands": [
+    "k-2",
+    "3-5"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 95,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest"
+  ],
+  "skus": {
+    "noodle-soba": {
+      "price": 60
+    },
+    "noodle-ramen": {
+      "price": 80
+    },
+    "noodle-spinach": {
+      "price": 100
+    },
+    "noodle-tube": {
+      "price": 120
+    },
+    "noodle-beet": {
+      "price": 140
+    },
+    "noodle-ribbon": {
+      "price": 160
+    },
+    "noodle-bead": {
+      "price": 180
+    },
+    "noodle-bow": {
+      "price": 200
+    },
+    "noodle-ink": {
+      "price": 220
+    },
+    "noodle-twist": {
+      "price": 240
+    },
+    "noodle-star": {
+      "price": 260
+    },
+    "hat-leaf": {
+      "price": 60
+    },
+    "hat-egg": {
+      "price": 80
+    },
+    "hat-sprout": {
+      "price": 100
+    },
+    "hat-shroom": {
+      "price": 120
+    },
+    "hat-pepper": {
+      "price": 140
+    },
+    "hat-swirl": {
+      "price": 160
+    },
+    "hat-flower": {
+      "price": 180
+    },
+    "hat-crown": {
+      "price": 200
+    },
+    "bowl-wave": {
+      "price": 60
+    },
+    "bowl-wood": {
+      "price": 80
+    },
+    "bowl-dots": {
+      "price": 100
+    },
+    "bowl-tile": {
+      "price": 120
+    },
+    "bowl-vine": {
+      "price": 140
+    },
+    "bowl-gold": {
+      "price": 160
+    },
+    "bowl-stars": {
+      "price": 180
+    },
+    "bowl-fish": {
+      "price": 200
+    }
+  },
+  "awards": {},
+  "events": {
+    "round-over": {
+      "garden": {
+        "type": "enum",
+        "values": [
+          "broth",
+          "stones",
+          "hop",
+          "friend",
+          "moon",
+          "whirl",
+          "drift",
+          "wall"
+        ]
+      },
+      "length": {
+        "type": "integer",
+        "min": 3,
+        "max": 200
+      },
+      "wishes": {
+        "type": "integer",
+        "min": 0,
+        "max": 99
+      },
+      "peppers": {
+        "type": "integer",
+        "min": 0,
+        "max": 1
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined"
+        ]
+      }
+    }
+  },
+  "media": {
+    "image": "media/card.webp"
+  },
+  "burn": "standard",
+  "stress": false,
+  "pilot": true,
+  "bar": true,
+  "music": true
+}

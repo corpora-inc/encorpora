@@ -19,6 +19,8 @@
 //   In the game (games/crumblecomet/src/game/sound.ts):
 //     crumble  { degree: how long the rally is }   up the chord
 //     hat      { degree: where on the hat }        soft, low, a spring in it
+//     wish, met: the chord to its fifth, and then to its seventh
+//     gold     { degree: how full the basket is }  up the chord; toss, down it
 //     intensity: how much of the wall is gone; danger: how low the comet is
 //     with nobody under it
 
@@ -114,6 +116,15 @@ export const SCORE = defineScore({
     taste: { phrase: "0:1 1:1 2:3", voice: "glass", on: "chord", level: -13 },
     fell: { phrase: "2:2 1:2 0:4", voice: "squeeze", on: "chord", level: -18 },
     wing: { phrase: "0:1 0?:1 0:1", voice: "flour", on: "drum", level: -15 },
+    // What the baker wishes for: up the chord, and it stops short of the seventh. Met, it has it.
+    wish: { phrase: "0:1 1:1 2:3", voice: "squeeze", on: "chord", level: -19, octave: 1 },
+    met: { phrase: "0:1 1:1 2:1 3:5", voice: "tins", on: "chord", level: -11, octave: 1, body: { voice: "glass", level: -15 } },
+    spoiled: { phrase: "2:1 1:3", voice: "squeeze", on: "chord", level: -21 },
+    // Gold on the hat, a step of the chord for each piece; the whole chord for a full basket; and down again as she throws.
+    gold: { phrase: "0:3", voice: "glass", on: "chord", level: -11, body: { voice: "crust", level: -13 } },
+    full: { phrase: "0:1 1:1 2:1 3:1 4:6", voice: "guitar", on: "chord", level: -10, octave: 1, body: { voice: "glass", level: -14 } },
+    toss: { phrase: "0:2", voice: "tins", on: "chord", level: -13, body: { voice: "dough", level: -14 } },
+    missed: { phrase: "1:1 0:2", voice: "drop", on: "scale", level: -20 },
     tap: { phrase: "0:1", voice: "tins", on: "chord", level: -18 },
     step: { phrase: "0:1", voice: "board", on: "drum", level: -20 },
   },

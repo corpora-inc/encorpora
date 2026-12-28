@@ -1,0 +1,608 @@
+/* The look. Where things go is the shell's (arcade/parts/shell/shell.css).
+   Night by the water: panels are deep water with a rim of moonlight along the
+   top, buttons are lit from inside like lanterns, and corners are uneven, as
+   leaves are. It is night in either scheme. */
+
+:root {
+  --ink: #eef3ea;
+  --soft: #b9cad2;
+  --deep: #10202e;
+  --panel: #1c3a4b;
+  --rim: #5f93a3;
+  --lamp: #ffd977;
+  --lamp-2: #ffb95a;
+  --leaf: #8ad66e;
+  --page: #10273a;
+  --veil: rgba(6, 14, 24, 0.55);
+
+  /* What the shell needs (arcade/parts/shell/tokens.ts). */
+  --font: ui-rounded, "SF Pro Rounded", Nunito, "Varela Round", system-ui, sans-serif;
+  --focus: #ffffff;
+  --edge: transparent;
+  --edge-w: 0px;
+  --btn-h: 54px;
+  --btn-r: 27px 24px 28px 22px;
+  --btn-size: 19px;
+  --tile-min: 64px;
+  --card-w: 380px;
+  --card-pad: 20px 20px 22px;
+  --card-gap: 16px;
+  --moment-pad: 26px 32px;
+  --sheet-w: 320px;
+  --page-max: 1040px;
+}
+html,
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+.primary,
+.secondary,
+.offer,
+.badge,
+.tile-name,
+.look-name,
+.look-foot,
+.card-title,
+.moment-word,
+.menu-title,
+.bar-title,
+.hud-title,
+.tab,
+.news,
+.logo {
+  font-weight: 800;
+}
+
+/* ─── Lanterns and water ──────────────────────────────────────────────────── */
+
+.primary {
+  background: linear-gradient(var(--lamp), var(--lamp-2));
+  color: var(--deep);
+  box-shadow: 0 0 26px rgba(255, 205, 110, 0.35), inset 0 -4px 0 rgba(160, 84, 20, 0.28);
+}
+.secondary,
+.round-btn,
+.tile,
+.level,
+.look,
+.badge,
+.tab,
+.tool {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: inset 0 2px 0 var(--rim), inset 0 -3px 0 rgba(0, 0, 0, 0.22);
+}
+.offer {
+  background: #f3b4cb;
+  color: var(--deep);
+  box-shadow: inset 0 2px 0 #ffe3ec, inset 0 -4px 0 rgba(120, 30, 70, 0.24);
+}
+button:active:not(:disabled) {
+  transform: translateY(2px) scale(0.98);
+}
+.round-btn {
+  border-radius: 20px 23px 19px 24px;
+}
+.tile,
+.level,
+.look {
+  border-radius: 24px 19px 25px 18px;
+}
+.tile:nth-child(even),
+.level:nth-child(even),
+.look:nth-child(even) {
+  border-radius: 18px 25px 20px 24px;
+}
+.badge {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 18px;
+}
+.more-time {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.coin {
+  background: radial-gradient(circle at 35% 30%, #fff0b8, #e7a52c 70%);
+}
+.card,
+.sheet-card,
+.moment-card {
+  background: linear-gradient(#23495a, #16303f);
+  box-shadow: inset 0 3px 0 var(--rim), 0 18px 40px rgba(0, 0, 0, 0.4);
+  color: var(--ink);
+  border-radius: 34px 27px 36px 25px;
+}
+.screen.result,
+.screen.end,
+.screen.moment,
+.sheet {
+  background: var(--veil);
+}
+.screen.page {
+  background: radial-gradient(120% 70% at 18% 0%, #28516a 0%, transparent 60%), var(--page);
+}
+
+/* ─── The title ───────────────────────────────────────────────────────────── */
+
+.logo {
+  font-size: min(17.5cqw, 66cqh, 96px);
+  letter-spacing: -0.02em;
+  color: #f6fbe9;
+  text-shadow: 0 0.05em 0 #2f7a63, 0 0 0.5em rgba(190, 255, 210, 0.35);
+}
+/* The letters float: each on its own swell. */
+.logo .l {
+  display: inline-block;
+  animation: bob 4.2s ease-in-out infinite;
+}
+.logo .l:nth-child(2n) {
+  animation-delay: -1.3s;
+}
+.logo .l:nth-child(3n) {
+  animation-delay: -2.6s;
+}
+.logo .l1,
+.logo .l6 {
+  color: var(--lamp);
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(-0.03em) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(0.05em) rotate(1.5deg);
+  }
+}
+.play {
+  animation: lantern 3.4s ease-in-out infinite;
+}
+@keyframes lantern {
+  50% {
+    box-shadow: 0 0 44px rgba(255, 205, 110, 0.6), inset 0 -4px 0 rgba(160, 84, 20, 0.28);
+  }
+}
+.tiles {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 104px));
+  align-content: end;
+}
+.wide .tiles {
+  align-content: start;
+}
+.tile-sub,
+.play-sub {
+  font-weight: 700;
+}
+
+/* ─── Round the play ──────────────────────────────────────────────────────── */
+
+.hud-title {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+.flies {
+  display: inline-flex;
+  justify-content: center;
+}
+.fly.lit {
+  animation: hover 2.6s ease-in-out infinite;
+}
+.fly.lit:nth-child(2) {
+  animation-delay: -0.9s;
+}
+.fly.lit:nth-child(3) {
+  animation-delay: -1.7s;
+}
+/* One goes to sleep: it drops, turns over, and stays grey. */
+.fly.dozed {
+  animation: doze 900ms ease-in;
+}
+/* A sleeper stirs: it turns over, and its light comes up a little. */
+.fly.stirs {
+  animation: stir 1.3s ease-in-out, hover 3.6s ease-in-out 1.3s infinite;
+}
+@keyframes stir {
+  15%,
+  55% {
+    transform: rotate(-17deg) scale(1.22);
+  }
+  35%,
+  75% {
+    transform: rotate(15deg) scale(1.22);
+  }
+}
+/* One wakes: up it goes, once round, and glows. */
+.fly.woke {
+  animation: wake 900ms ease-out, hover 2.6s ease-in-out 900ms infinite;
+}
+@keyframes wake {
+  0% {
+    transform: translateY(6px) rotate(24deg) scale(0.8);
+  }
+  40% {
+    transform: translateY(-9px) rotate(-22deg) scale(1.6);
+  }
+  70% {
+    transform: translateY(-4px) rotate(12deg) scale(1.25);
+  }
+}
+@keyframes doze {
+  0% {
+    transform: translateY(-16px) rotate(-30deg) scale(1.5);
+  }
+  45% {
+    transform: translateY(-12px) rotate(24deg) scale(1.5);
+  }
+}
+@keyframes hover {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+.strip {
+  justify-content: center;
+  gap: 12px;
+}
+.tool {
+  flex: 0 1 86px;
+  min-width: 44px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border-radius: 24px 21px 26px 20px;
+}
+.tool.on {
+  background: #33697a;
+  box-shadow: inset 0 0 0 3px var(--lamp), 0 0 18px rgba(255, 217, 119, 0.3);
+}
+/* On a phone's side they are smaller. */
+.short .tool canvas {
+  --s: 30px;
+}
+/* Chosen is a shape as well: it stands higher than the others. */
+.tool.on .icon {
+  transform: scale(1.16);
+}
+.tool.hint.on .icon {
+  animation: hover 0.9s ease-in-out infinite;
+}
+.tool.beckon {
+  animation: beckon 1.8s ease-in-out infinite;
+}
+@keyframes beckon {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.wide .strip {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.short .strip {
+  gap: 4px;
+}
+/* Four of them on a phone's side: two and two. */
+.short .strip.four {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(44px, 1fr));
+  align-content: end;
+}
+.short .tool {
+  height: 48px;
+}
+.short .hud-flies canvas {
+  --s: 27px;
+}
+
+/* ─── Cards ───────────────────────────────────────────────────────────────── */
+
+.met-card .card-main {
+  gap: 8px;
+}
+.met-card .big {
+  --s: clamp(72px, 21vh, 150px);
+  animation: surface 520ms cubic-bezier(0.2, 1.5, 0.4, 1) both, hover 3s ease-in-out 600ms infinite;
+}
+@keyframes surface {
+  from {
+    transform: translateY(26px) scale(0.7);
+    opacity: 0;
+  }
+}
+.met-card .fly {
+  --s: 38px;
+}
+.card-said {
+  color: var(--soft);
+  font-weight: 600;
+}
+.card-title {
+  color: var(--lamp);
+}
+.news-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.news {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 12px 0 5px;
+  font-size: 14px;
+  border-radius: 21px;
+  background: rgba(255, 217, 119, 0.16);
+  animation: surface 420ms 500ms ease-out both;
+}
+.end-row {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.card,
+.sheet-card,
+.moment-card {
+  animation: rise 320ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+@keyframes rise {
+  from {
+    transform: translateY(34px) rotate(-1.4deg);
+    opacity: 0;
+  }
+}
+.moment-sub {
+  color: var(--soft);
+}
+@media (max-height: 330px) {
+  :root {
+    --btn-h: 46px;
+  }
+  .met-card .fly {
+    --s: 28px;
+  }
+  .news {
+    height: 32px;
+    font-size: 12px;
+  }
+  .news canvas {
+    --s: 24px;
+  }
+}
+
+/* A small phone: the longest name, line and news still fit one card. */
+@media (max-width: 350px) {
+  .met-card {
+    gap: 12px;
+    padding: 14px 13px;
+  }
+  .met-card .big {
+    --s: 92px;
+  }
+  .met-card .fly {
+    --s: 32px;
+  }
+  .met-card .news {
+    height: 34px;
+    font-size: 13px;
+  }
+  .met-card .news canvas {
+    --s: 26px;
+  }
+}
+/* On a phone's side the buttons keep their room, and the words turn into theirs. */
+.short .met-card .card-side {
+  flex: none;
+  width: max-content;
+  max-width: 280px;
+  gap: 8px;
+}
+@media (max-width: 700px) {
+  .short .met-card .card-actions {
+    flex-wrap: nowrap;
+    max-width: none;
+  }
+  .short .met-card .card-actions .primary {
+    order: 0;
+    flex: 0 1 auto;
+  }
+}
+@media (max-height: 330px) {
+  .met-card .card-main {
+    gap: 5px;
+  }
+  .met-card .card-said {
+    font-size: 15px;
+  }
+  .met-card .news-row {
+    gap: 5px;
+  }
+}
+
+/* ─── Together ──────────────────────────────────────────────────────────────── */
+
+.screen.together {
+  pointer-events: none;
+  padding: calc(var(--top) + 8px) calc(var(--right) + var(--pad)) 0 calc(var(--left) + var(--pad));
+}
+.screen.together button {
+  pointer-events: auto;
+}
+.swim-name {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(16px, 5vw, 22px);
+  font-weight: 800;
+  line-height: 1.05;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+.swim-name small {
+  font-size: 14px;
+  color: var(--lamp);
+}
+
+/* ─── Pages ───────────────────────────────────────────────────────────────── */
+
+.tab {
+  border-radius: 20px 18px 8px 9px;
+}
+/* Five of them on a small phone. */
+@media (max-width: 360px) {
+  .sizes .tab {
+    gap: 1px;
+    font-size: 13px;
+  }
+  .sizes .tab canvas:not(:only-child) {
+    --s: 16px;
+  }
+}
+.tab.on {
+  background: #33697a;
+  box-shadow: inset 0 3px 0 var(--lamp);
+}
+/* Not `.book`: the screen and the title's tile have that name. */
+.leaves {
+  width: 100%;
+  height: 100%;
+  max-width: 640px;
+  max-height: 780px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+.leafing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.leafing .ask {
+  --s: min(46cqw, 46cqh, 56px);
+}
+.leafing .creature {
+  --s: min(70cqw, calc(92cqh - 26px), 120px);
+  animation: hover 3.6s ease-in-out infinite;
+}
+.leafing:nth-child(3n) .creature {
+  animation-delay: -1.2s;
+}
+.leafing:nth-child(3n + 1) .creature {
+  animation-delay: -2.4s;
+}
+.leafing .fly {
+  animation: none;
+  --s: 16px;
+}
+.level.locked,
+.look.locked:disabled {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+}
+@container (min-aspect-ratio: 1/1) {
+  .leaves {
+    max-width: 1040px;
+    max-height: 520px;
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .leaves.n14 {
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .leaves.n12 {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .leaves.n10 {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+.sizes-grid {
+  width: 100%;
+  height: 100%;
+  max-width: 420px;
+  max-height: 560px;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 12px;
+}
+.size {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  font-size: 30px;
+}
+@container (min-aspect-ratio: 1/1) {
+  .sizes-grid {
+    max-width: 900px;
+    max-height: 300px;
+    grid-template-rows: 1fr;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .size {
+    flex-direction: column;
+    gap: 8px;
+    font-size: 24px;
+  }
+}
+.level.chosen,
+.look.chosen {
+  box-shadow: inset 0 0 0 4px var(--lamp);
+}
+.look-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+.look-name {
+  font-size: 13px;
+}
+/* A narrow card: what play still needs, and under it the price. */
+@container (max-width: 170px) {
+  .swatch-art {
+    --s: min(calc(100cqh - 56px), 86cqw, 140px);
+  }
+  .look-name {
+    font-size: 12px;
+  }
+  .look-foot {
+    flex-direction: column;
+    gap: 0;
+    height: 36px;
+    line-height: 18px;
+  }
+}
+@container (max-width: 170px) and (max-height: 112px) {
+  .swatch-art {
+    --s: min(calc(100cqh - 46px), 86cqw);
+  }
+  .look-foot {
+    height: 28px;
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .look-foot canvas.icon {
+    --s: 14px;
+  }
+  .look-foot .coin {
+    width: 12px;
+    height: 12px;
+  }
+}
+@container (min-aspect-ratio: 1/1) {
+  .look-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+.menu .secondary {
+  gap: 10px;
+}

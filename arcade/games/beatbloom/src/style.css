@@ -1,0 +1,649 @@
+/* The look: cut felt and clay. Thick soft shapes, a darker foot under each and
+   no outlines. Where things go is the shell's (arcade/parts/shell/shell.css). */
+
+:root {
+  --ink: #3b2433;
+  --soft: #6d5264;
+  --paper: #fff6e4;
+  --foot: #dcc3a4;
+  --well: rgba(59, 36, 51, 0.1);
+  --main: #c0304a;
+  --main-foot: #841c36;
+  --veil: rgba(48, 28, 46, 0.55);
+  --page: #f3dfc2;
+  --bud: #c0304a;
+
+  /* What the shell needs (arcade/parts/shell/tokens.ts). */
+  --font: "Avenir Next Rounded", "Nunito", ui-rounded, "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+  --focus: #5b2be0;
+  --edge: transparent;
+  --edge-w: 0px;
+  --btn-h: 60px;
+  --btn-r: 26px 22px 28px 20px;
+  --btn-size: 22px;
+  --tile-min: 78px;
+  --card-w: 400px;
+  --card-pad: 22px 22px 26px;
+  --card-gap: 14px;
+  --moment-pad: 22px 30px 26px;
+  --sheet-w: 340px;
+  --page-max: 900px;
+}
+:root[data-scheme="dark"] {
+  --ink: #fdf3dc;
+  --soft: #d9c2c9;
+  --paper: #4b3049;
+  --foot: #2c1a2d;
+  --well: rgba(253, 243, 220, 0.12);
+  --veil: rgba(18, 9, 20, 0.62);
+  --page: #2e1c30;
+  --focus: #ffe08a;
+  --bud: #ff8296;
+}
+html,
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+.primary,
+.secondary,
+.offer,
+.tile-name,
+.friend-name,
+.card-title,
+.moment-word,
+.bar-title,
+.hud-left,
+.end-row,
+.logo {
+  font-weight: 800;
+}
+.primary {
+  background: var(--main);
+  color: #ffffff;
+  box-shadow: 0 6px 0 var(--main-foot);
+}
+.play-sub {
+  font-weight: 600;
+}
+.round-btn,
+.tile,
+.tool,
+.card,
+.moment-card,
+.friend,
+.pot {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--foot);
+}
+.offer {
+  background: #ffd23f;
+  color: #3b2433;
+  box-shadow: 0 5px 0 #c08a12;
+}
+.round-btn {
+  border-radius: 18px 16px 20px 15px;
+}
+.tile {
+  border-radius: 24px 20px 26px 22px;
+}
+.card,
+.moment-card {
+  border-radius: 34px 28px 36px 30px;
+}
+button:active:not(:disabled) {
+  transform: translateY(3px);
+}
+.more-time {
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: var(--well);
+}
+
+/* ─── Title ───────────────────────────────────────────────────────────────── */
+
+.logo {
+  font-size: min(16.5cqw, 66cqh, 104px);
+  letter-spacing: -0.02em;
+  color: #fff9ea;
+  text-shadow: 0 0.05em 0 #6b2a45, 0 0.1em 0 rgba(59, 24, 44, 0.45);
+}
+.logo .l {
+  display: inline-block;
+}
+.logo .l:nth-child(odd) {
+  transform: translateY(-0.05em) rotate(-3deg);
+}
+.logo .l:nth-child(even) {
+  transform: translateY(0.05em) rotate(3deg);
+}
+.logo .l4 {
+  color: #ffd23f;
+}
+.tiles {
+  grid-template: 1fr / none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-bottom: 7px;
+}
+/* The picture is the button: the child's last tune, and whoever they have met. */
+.tile {
+  container-type: size;
+  gap: 2px;
+}
+.tile > canvas {
+  --s: min(94cqw, 100cqh - 24px);
+}
+.tile > canvas.icon,
+.short .tile > canvas.icon {
+  --s: min(94cqw, 100cqh - 24px);
+}
+
+/* ─── Round the bed ───────────────────────────────────────────────────────── */
+
+.strip {
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+.tool {
+  position: relative;
+  flex: 0 1 68px;
+  min-width: 44px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px 17px 22px 16px;
+}
+.tool.place .icon {
+  border-radius: 10px;
+}
+.bud {
+  position: absolute;
+  top: -5px;
+  right: -3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50% 50% 50% 4px;
+  background: var(--bud);
+  border: 2px solid var(--paper);
+}
+.tool.fresh,
+.flip.fresh,
+.friend.fresh {
+  animation: beckon 1.5s ease-in-out infinite;
+}
+@keyframes beckon {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.wide .strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(44px, 1fr));
+  align-content: end;
+  gap: 10px 6px;
+}
+.wide .tool {
+  width: 100%;
+}
+/* The bar's buttons stand side by side, clear of the dancer under them. */
+.wide .bar {
+  flex-flow: row wrap;
+}
+.wide .hud-mid {
+  order: 1;
+}
+.wide.short .bar {
+  gap: 4px;
+}
+.wide.short .bar .round-btn {
+  width: 44px;
+  height: 44px;
+}
+.wide:not(.short) .way-back {
+  width: 52px;
+  height: 52px;
+}
+.short .strip {
+  gap: 5px 4px;
+}
+.short .tool {
+  height: 44px;
+  box-shadow: 0 3px 0 var(--foot);
+}
+.short .tool canvas {
+  --s: 30px;
+}
+/* On paper: it is over any sky, by day and by night. */
+.hud-left {
+  padding: 2px 9px;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* The dancer is drawn, and touched, on the canvas: this is where the keys find it. */
+.dancer-spot {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 24px;
+}
+
+/* ─── Pots ────────────────────────────────────────────────────────────────── */
+
+.pot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.pot {
+  display: grid;
+  place-items: center;
+  min-height: 104px;
+  padding: 8px;
+  border-radius: 24px 20px 26px 22px;
+}
+.pot {
+  position: relative;
+}
+.pot .pot-art {
+  --s: 104px;
+}
+.pot.going > canvas.icon,
+.pot.full > canvas.icon:last-child {
+  --s: 34px;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+.short .pot.going > canvas.icon,
+.short .pot.full > canvas.icon:last-child {
+  --s: 30px;
+  top: 2px;
+  right: 2px;
+}
+.pots-top {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.round-btn.on {
+  outline: 4px solid var(--main);
+  outline-offset: -4px;
+}
+.pot.chosen {
+  outline: 4px solid var(--main);
+  outline-offset: -4px;
+}
+.shelf-foot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+}
+.wide .pot-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  max-width: var(--page-max);
+}
+.wide:not(.short) .pot-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 760px;
+}
+.short .pot canvas {
+  --s: 74px;
+}
+.short .pot {
+  min-height: 92px;
+  padding: 4px;
+}
+.short .shelf-foot {
+  min-height: 54px;
+}
+
+/* ─── Moths ───────────────────────────────────────────────────────────────── */
+
+.moth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+}
+.moth-card {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--foot);
+  border-radius: 24px 20px 26px 22px;
+}
+.moth-card canvas.icon {
+  --s: min(28cqh - 26px, 130px);
+}
+.moth-name {
+  font-size: 15px;
+  font-weight: 800;
+}
+.wide .moth-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 760px;
+}
+.wide .moth-card canvas.icon {
+  --s: min(38cqh - 20px, 150px);
+}
+.short .moth-name {
+  font-size: 13px;
+}
+.short .moth-card {
+  padding: 3px;
+  gap: 0;
+}
+/* A phone on its side: one row, as the pots are, so that each wing can be seen. */
+.short .moth-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  max-width: var(--page-max);
+}
+.short .moth-card canvas.icon {
+  --s: min(14cqw, 72px);
+}
+.short .moth-name {
+  line-height: 1.1;
+}
+.hear {
+  padding: 8px 10px;
+  border-radius: 20px 17px 22px 16px;
+  background: var(--paper);
+  box-shadow: 0 5px 0 var(--foot);
+}
+.hear canvas {
+  --s: min(44cqw, 34cqh, 190px);
+}
+.wide .hear canvas {
+  --s: min(32cqw, 100cqh - 90px, 220px);
+}
+
+/* ─── Dancers ─────────────────────────────────────────────────────────────── */
+
+.friend-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.friend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 12px 6px 6px;
+  text-align: left;
+  border-radius: 22px 18px 24px 20px;
+}
+.friend:disabled {
+  opacity: 1;
+}
+.friend canvas.portrait {
+  --s: clamp(64px, calc(20cqh - 21px), 150px);
+}
+.friend.along {
+  outline: 4px solid var(--main);
+  outline-offset: -4px;
+}
+.friend-side {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.friend-name {
+  font-size: 22px;
+}
+/* One bead for each dance: full when it has been found. */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.steps i {
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid var(--soft);
+}
+.steps i.yes {
+  background: #ffc933;
+  border-color: #ffc933;
+}
+.wide .friend-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: var(--page-max);
+}
+.wide .friend {
+  flex-direction: column;
+  padding: 8px 6px 14px;
+  text-align: center;
+}
+.wide .friend canvas.portrait {
+  --s: min(16cqw, 150px);
+}
+.wide .friend-side {
+  justify-items: center;
+}
+.wide .steps {
+  justify-content: center;
+  max-width: 86px;
+}
+.short .friend-name {
+  font-size: 18px;
+}
+
+.one-dancer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.one-stage,
+.one-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.live {
+  --s: min(56cqw, 38cqh);
+}
+.come {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 4px 18px;
+  border-radius: 20px 17px 22px 16px;
+  background: var(--paper);
+  box-shadow: 0 5px 0 var(--foot);
+  font-size: 18px;
+  font-weight: 800;
+}
+.one-does {
+  display: flex;
+  max-width: 100%;
+  justify-content: center;
+  gap: 8px;
+}
+.come.hat,
+.come.other-side {
+  padding: 4px 10px;
+}
+/* Two words, one over the other where the screen is narrow: letters are wider on some machines than on others. */
+.come {
+  min-width: 0;
+}
+.come canvas {
+  flex: none;
+}
+.come span {
+  line-height: 1.1;
+  text-align: left;
+}
+@media (max-width: 420px) {
+  .come {
+    padding: 4px 12px;
+    font-size: 16px;
+  }
+  .come span {
+    width: min-content;
+  }
+}
+/* On its side a phone has no room for the words: the picture says it. */
+.short .come.along-with span {
+  display: none;
+}
+.short .come.along-with {
+  padding: 4px 10px;
+}
+.step-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 54px);
+  gap: 6px;
+}
+.step {
+  box-sizing: border-box;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 17px 15px 18px 14px;
+  background: var(--paper);
+}
+.step.on {
+  outline: 4px solid var(--main);
+  outline-offset: -4px;
+}
+.step.not-yet {
+  background: none;
+  border: 3px dashed var(--well);
+}
+.one-dancer .step-grid.sounds {
+  grid-template-columns: repeat(6, 45px);
+  gap: 5px;
+}
+.one-dancer .sounds .step {
+  height: 45px;
+}
+@media (min-width: 700px) {
+  :not(.short) > .screen .one-dancer .sounds .step canvas {
+    --s: 62px;
+  }
+}
+.sang {
+  display: flex;
+  gap: 8px;
+}
+.wide .one-dancer {
+  flex-direction: row;
+  gap: 32px;
+}
+.wide .live {
+  --s: min(38cqw, 100cqh - 70px, 380px);
+}
+@media (min-width: 700px) {
+  :root :not(.short) > .screen .step-grid {
+    grid-template-columns: repeat(5, 72px);
+    gap: 10px;
+  }
+  :not(.short) > .screen .step {
+    height: 72px;
+  }
+  :not(.short) > .screen .step canvas {
+    --s: 46px;
+  }
+}
+.short .step-grid {
+  grid-template-columns: repeat(5, 48px);
+}
+.short .step {
+  height: 48px;
+}
+@media (max-width: 600px) {
+  .wide .one-dancer {
+    gap: 16px;
+  }
+}
+
+/* Whoever is here breathes while nothing is touched. */
+.friend:not(:disabled) .portrait,
+.pot:not(.going) .pot-art {
+  animation: breathe 3.4s ease-in-out infinite;
+}
+:is(.friend, .pot):nth-child(2n) canvas {
+  animation-delay: -1.3s;
+}
+:is(.friend, .pot):nth-child(3n) canvas {
+  animation-delay: -2.2s;
+}
+@keyframes breathe {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.wide:not(.short) .pot > canvas:first-child {
+  --s: min(170px, 50cqh - 30px);
+}
+
+/* ─── Cards ───────────────────────────────────────────────────────────────── */
+
+.screen.end,
+.screen.moment {
+  background: var(--veil);
+}
+.screen.page {
+  background: var(--page);
+}
+.end-row {
+  border-radius: 16px;
+  background: var(--well);
+}
+.card,
+.moment-card {
+  animation: grow 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.end-card .card-side {
+  gap: 9px;
+}
+.short .end-card .end-row {
+  width: 230px;
+}
+@keyframes grow {
+  from {
+    transform: scale(0.8, 0.5);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool.fresh,
+  .flip.fresh,
+  .friend.fresh,
+  .friend .portrait,
+  .pot .pot-art,
+  .card,
+  .moment-card {
+    animation: none;
+  }
+}
+:root[data-calm] :is(.tool.fresh, .flip.fresh, .friend.fresh, .friend .portrait, .pot .pot-art, .card, .moment-card) {
+  animation: none;
+}

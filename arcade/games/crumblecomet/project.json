@@ -1,0 +1,9 @@
+{
+  "name": "encorpora/arcade/games/crumblecomet",
+  "targets": {
+    "build": {
+      "cache": true,
+      "outputs": ["{projectRoot}/dist"]
+    }
+  }
+}
