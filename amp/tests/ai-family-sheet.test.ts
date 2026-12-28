@@ -13,6 +13,8 @@ const activity = (problems: number, independent: number) => ({
   problems,
   correct: independent + (problems ? 3 : 0),
   independent,
+  helped: problems ? 3 : 0,
+  paper: { right: 0, marked: 0 },
   activeMinutes: problems,
   daysActive: problems ? 2 : 0,
 });
@@ -75,10 +77,7 @@ test("the sheet names no child, and every figure is AMP's", () => {
     fact("Student 1", "right with help this week")!.value,
     "3 of 30",
   );
-  assert.equal(
-    fact("Student 1", "right in all, with help or without, this week")!.value,
-    "24 of 30",
-  );
+  assert.equal(fact("Student 1", "right in all this week")!.value, "24 of 30");
   assert.equal(
     fact("Student 1", "level change in 28 days")!.value,
     "up 0.3 of a grade",
@@ -201,6 +200,48 @@ test("paper marked right by hand is not right without help", () => {
   assert.ok(!values.includes("5 of the last 5"));
 });
 
+test("work marked from paper is never said to be done with help", () => {
+  // Six problems on paper, five marked right: nobody helped.
+  const week = {
+    ...activity(6, 0),
+    correct: 5,
+    helped: 0,
+    paper: { right: 5, marked: 6 },
+  };
+  const marked = { correct: true, assisted: false, evidenceWeight: 0.5 };
+  const pip = child("Pip", {
+    week,
+    month: week,
+    evidence: [
+      {
+        ...child("Pip").evidence[1]!,
+        recent: [marked, marked, { ...marked, correct: false }],
+      },
+    ],
+  });
+  const { sheet } = familySheet("2026-12-15", [pip], none);
+  const value = (what: string) =>
+    sheet.facts.find((f) => f.what === what)?.value;
+  assert.equal(value("right with help this week"), "0 of 6");
+  assert.equal(value("right in all this week"), "5 of 6");
+  assert.equal(value("right on paper, marked by hand, this week"), "5 of 6");
+  const { id } = sheet.skills[0]!;
+  assert.equal(
+    value(`${id} latest answers marked right from paper`),
+    "2 of the last 3",
+  );
+  assert.equal(
+    weekInWords([pip]),
+    "Pip: 6 problems on 2 days this week, 6 minutes in all. 5 of 6 right, 0 without help, 5 marked from paper.",
+  );
+  // With no paper there is no line about it.
+  assert.ok(
+    !familySheet("2026-12-15", [child("Ava")], none).sheet.facts.some((f) =>
+      /paper/.test(f.what),
+    ),
+  );
+});
+
 test("what a question costs is bounded, whatever is sent and however many children", () => {
   const all = Array.from({ length: 336 }, (_, i) => `{s${i + 1}}`).join("");
   const reply = { records: all, suggestion: null, actions: [], next: [] };
@@ -278,13 +319,13 @@ test("a family's facts keep their ids", () => {
       "f10002 problems this week",
       "f10003 right without help this week",
       "f10004 right with help this week",
-      "f10005 right in all, with help or without, this week",
+      "f10005 right in all this week",
       "f10010 days practiced in the last 28 days",
       "f10011 time in the last 28 days",
       "f10012 problems in the last 28 days",
       "f10013 right without help in the last 28 days",
       "f10014 right with help in the last 28 days",
-      "f10015 right in all, with help or without, in the last 28 days",
+      "f10015 right in all in the last 28 days",
       "f10020 practice on Monday",
       "f10030 likely level",
       "f10031 level could be anywhere in",

@@ -36,8 +36,18 @@ import {
 } from "./records";
 
 /** A family's records as one sheet. A child's right answers are counted in
- * all, as Today counts them, and without help. */
-type Right = { correct: number };
+ * all, as Today counts them, and by how each came about. */
+type Right = {
+  correct: number;
+  /** Right after a hint, a lesson, a film or an example was opened, or with
+   * someone beside them: the answer's own `assisted`. */
+  helped: number;
+  /** Done on paper and marked right or not yet by hand
+   * (`PAPER_MARK_WEIGHT`, workbook/results.ts). Not counted as without help,
+   * and nobody said there was any. An answer typed in from paper is checked
+   * by AMP and counts like any other. */
+  paper: { right: number; marked: number };
+};
 export type ChildRecords = PersonRecords & {
   week: PersonRecords["week"] & Right;
   month: PersonRecords["month"] & Right;
@@ -130,7 +140,7 @@ function childRows(
     [0, "this week", records.week],
     [10, "in the last 28 days", records.month],
   ] as const) {
-    const { problems, correct, independent } = activity;
+    const { problems, correct, independent, helped, paper } = activity;
     add(start, `days practiced ${period}`, count(activity.daysActive, "day"));
     add(start + 1, `time ${period}`, minutes(activity.activeMinutes));
     add(start + 2, `problems ${period}`, count(problems, "problem"));
@@ -142,18 +152,15 @@ function childRows(
         outOf(independent, problems),
         few,
       );
-      add(
-        start + 4,
-        `right with help ${period}`,
-        outOf(correct - independent, problems),
-        few,
-      );
-      add(
-        start + 5,
-        `right in all, with help or without, ${period}`,
-        outOf(correct, problems),
-        few,
-      );
+      add(start + 4, `right with help ${period}`, outOf(helped, problems), few);
+      add(start + 5, `right in all ${period}`, outOf(correct, problems), few);
+      if (paper.marked)
+        add(
+          start + 6,
+          `right on paper, marked by hand, ${period}`,
+          outOf(paper.right, paper.marked),
+          paper.marked < FEW,
+        );
     }
   }
   records.daily.forEach((day, at) =>
@@ -212,6 +219,14 @@ function childRows(
         rightLately(recent),
         recent.length < 5,
       );
+    const onPaper = recent.filter((r) => (r.evidenceWeight ?? 1) < 1);
+    if (onPaper.length)
+      add(
+        3000 + at,
+        `${id} latest answers marked right from paper`,
+        `${onPaper.filter((r) => r.correct).length} of the last ${recent.length}`,
+        recent.length < 5,
+      );
   }
 }
 
@@ -220,10 +235,59 @@ export const weekInWords = (children: readonly ChildRecords[]) =>
   children
     .map(({ name, week }) =>
       week.problems
-        ? `${name}: ${count(week.problems, "problem")} on ${count(week.daysActive, "day")} this week, ${minutes(week.activeMinutes)} in all. ${week.correct} of ${week.problems} right, ${week.independent} without help.`
+        ? `${name}: ${count(week.problems, "problem")} on ${count(week.daysActive, "day")} this week, ${minutes(week.activeMinutes)} in all. ${week.correct} of ${week.problems} right, ${week.independent} without help${week.paper.right ? `, ${week.paper.right} marked from paper` : ""}.`
         : `${name}: no practice yet this week.`,
     )
     .join("\n");
+
+/** Of the right answers in the 28 days to `today` and in this week, those
+ * with help and those marked from paper. The daily rollups keep neither: they
+ * hold what was right and what was right without help, and the difference is
+ * both. */
+async function helpAndPaper(
+  pool: Pool,
+  learners: readonly string[],
+  { from, week, today }: { from: string; week: string; today: string },
+) {
+  type Counts = Pick<Right, "helped"> & { right: number; marked: number };
+  const { rows } = await pool.query<{
+    learner: string;
+    week: Counts;
+    month: Counts;
+  }>(
+    `WITH answers AS (
+       SELECT a.learner_id AS learner,
+         ((a.outcome->>'createdAt')::timestamptz AT TIME ZONE l.zone)::date AS day,
+         COALESCE((a.outcome->>'correct')::boolean,false) AS correct,
+         COALESCE((a.outcome->>'assisted')::boolean,false) AS assisted,
+         COALESCE((a.outcome->>'evidenceWeight')::numeric,1)<1 AS paper
+       FROM (SELECT id,amp_learner_zone(id) AS zone FROM unnest($1::text[]) id) l
+       JOIN amp_attempts a ON a.learner_id=l.id AND a.created_at>=$2::date-2
+     ), counted AS (
+       SELECT learner,p.week,
+         jsonb_build_object(
+           'helped',count(*) FILTER (WHERE correct AND assisted AND NOT paper),
+           'right',count(*) FILTER (WHERE correct AND paper),
+           'marked',count(*) FILTER (WHERE paper)) AS counts
+       FROM answers CROSS JOIN (VALUES (true),(false)) p(week)
+       WHERE day BETWEEN CASE WHEN p.week THEN $3::date ELSE $2::date END AND $4::date
+       GROUP BY learner,p.week
+     )
+     SELECT learner,(array_agg(counts) FILTER (WHERE week))[1] AS week,
+       (array_agg(counts) FILTER (WHERE NOT week))[1] AS month
+     FROM counted GROUP BY learner`,
+    [learners, from, week, today],
+  );
+  const of = new Map(rows.map((row) => [row.learner, row]));
+  return (learner: string, period: "week" | "month") => {
+    const { helped, right, marked } = of.get(learner)?.[period] ?? {
+      helped: 0,
+      right: 0,
+      marked: 0,
+    };
+    return { helped, paper: { right, marked } };
+  };
+}
 
 /** The family's records. `familyDashboard` decides who may read them: its
  * own parents, never a co-teacher. */
@@ -239,11 +303,16 @@ export async function familyRecords(
   }));
   const from = shiftDay(board.today, -27);
   const learners = roster.map((member) => member.learnerId);
-  const [month, before, evidence, reset] = await Promise.all([
+  const [month, before, evidence, reset, split] = await Promise.all([
     totals(pool, roster, { from, to: board.today }),
     levels(pool, roster, from),
     skillRecords(pool, learners),
     resetSince(pool, learners, from),
+    helpAndPaper(pool, learners, {
+      from,
+      week: board.week.from,
+      today: board.today,
+    }),
   ]);
   const rowOf = <T extends ActivityTotals | LevelDay>(
     rows: readonly T[],
@@ -273,8 +342,12 @@ export async function familyRecords(
         independent: child.week.independent,
         activeMinutes: child.week.minutes,
         daysActive: child.week.days,
+        ...split(child.id, "week"),
       },
-      month: rowOf(month, child.id) ?? none,
+      month: {
+        ...(rowOf(month, child.id) ?? none),
+        ...split(child.id, "month"),
+      },
       daily: child.daily,
       level: child.level,
       before: reset.has(child.id)

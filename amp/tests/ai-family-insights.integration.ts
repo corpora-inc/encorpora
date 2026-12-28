@@ -255,3 +255,78 @@ test("no level change is given across a reset", { skip }, async (t) => {
   );
   assert.equal(await before(), null);
 });
+
+test(
+  "help is what was opened before answering; paper is counted as paper",
+  { skip },
+  async (t) => {
+    const f = await fixture(t);
+    const answer = async (outcome: object, daysAgo = 0) => {
+      const id = randomUUID();
+      const { rows } = await f.db.query<{ at: string }>(
+        "SELECT (now()-make_interval(days=>$1))::timestamptz AS at",
+        [daysAgo],
+      );
+      const at = new Date(rows[0]!.at).toISOString();
+      await f.db.query(
+        "INSERT INTO amp_instances(id,learner_id,content) VALUES($1,$2,$3)",
+        [id, f.learner, { public: { skillId: "fraction-addition" } }],
+      );
+      await f.db.query(
+        `INSERT INTO amp_attempts(id,learner_id,problem_id,request_id,outcome,created_at)
+         VALUES($1,$2,$1,$1,$3,$4)`,
+        [
+          id,
+          f.learner,
+          {
+            id,
+            problemId: id,
+            skillId: "fraction-addition",
+            createdAt: at,
+            assisted: false,
+            correct: true,
+            ...outcome,
+          },
+          at,
+        ],
+      );
+    };
+    const paper = { evidenceSource: "paper", evidenceWeight: 0.5 };
+    await answer({});
+    await answer({ assisted: true });
+    await answer({ assisted: true, correct: false });
+    await answer(paper);
+    await answer(paper);
+    await answer({ ...paper, correct: false });
+    // Typed from paper and checked by AMP: right without help.
+    await answer({ evidenceSource: "paper" });
+    // In the 28 days, not this week; then in neither.
+    await answer(paper, 10);
+    await answer(paper, 40);
+    const { week, month } = (await familyRecords(f.db, f.account, f.family))
+      .children[0]!;
+    const counted = ({ correct, independent, helped, paper }: typeof week) => ({
+      correct,
+      independent,
+      helped,
+      paper,
+    });
+    assert.deepEqual(counted(week), {
+      correct: 5,
+      independent: 2,
+      helped: 1,
+      paper: { right: 2, marked: 3 },
+    });
+    assert.deepEqual(counted(month), {
+      correct: 6,
+      independent: 2,
+      helped: 1,
+      paper: { right: 3, marked: 4 },
+    });
+    await f.ask("How is the week?");
+    const sent = JSON.stringify(f.asked);
+    assert.match(sent, /right with help this week/);
+    for (const secret of ["ebulon", f.learner, "2017"])
+      assert.ok(!sent.includes(secret), secret);
+  },
+);

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fillIn, insightMessages } from "../src/ai/insights/answer.js";
+import { insightsSystem } from "../src/ai/insights/prompt.js";
 import { hideNames } from "../src/ai/insights/sheet.js";
 import { familySheet, insightCases } from "./fixtures/ai-cases.js";
 
@@ -183,4 +184,13 @@ test("a label spelled in words is still the child's name", () => {
     fillIn(familySheet, "How much time did Student One practice?"),
     `How much time did ${first!.name} practice?`,
   );
+});
+
+test("the instructions never infer help from a low count without help", () => {
+  assert.doesNotMatch(
+    insightsSystem,
+    /write that the right answers were with help|still needs help/,
+  );
+  assert.match(insightsSystem, /only from the "right with help" count/);
+  assert.match(insightsSystem, /marked by hand/);
 });
