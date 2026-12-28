@@ -563,13 +563,14 @@ export function AccessHeaderAction({
   return null;
 }
 
-/** Class Settings: practice, as a section like every other (its heading,
+/** Class Settings: how long practice is paid for, as a section like every other (its heading,
  * one quiet line, and Request seats for its teacher). */
 export function AccessLine({ place }: { place: Place }) {
   const { view, requests, pilot } = useClassAccess(place);
   const seats = useSheet("seats");
+  const terms = pilotTerms(view, pilot?.graceEndsAt);
   const text =
-    pilotTerms(view, pilot?.graceEndsAt) ??
+    terms ??
     (view.kind === "active"
       ? `Through ${practiceDate(view.until)}`
       : view.kind === "ending"
@@ -588,7 +589,9 @@ export function AccessLine({ place }: { place: Place }) {
     >
       <div className={school.settingsHead}>
         <div>
-          <h2 id="class-practice">Practice</h2>
+          <h2 id="class-practice">
+            {terms && view.kind !== "ended" ? "Free pilot" : "Seats"}
+          </h2>
           <p className={school.quiet}>{text}</p>
         </div>
         {requests && (

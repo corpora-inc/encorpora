@@ -136,7 +136,10 @@ function TaskAnswer({ reply, selected }: Asked) {
         <p>
           <strong>{selected.fact}</strong>
         </p>
-        {selected.names && <p>{selected.names.join(" · ")}</p>}
+        {/* One student is named in the line above. */}
+        {selected.names && selected.names.length > 1 && (
+          <p>{selected.names.join(" · ")}</p>
+        )}
         <p>{selected.detail}</p>
       </div>
       {reply.isPending ? (
