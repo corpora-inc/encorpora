@@ -130,7 +130,7 @@ const definitions = {
     inEffect: true,
     classSetting: true,
     description:
-      "Rewards for a class or a family: off until one of its adults turns them on.",
+      "Rewards for a class, a family or someone learning for themselves: off until its adult turns them on, unless that kind of account starts on (settings.ts).",
     adult: {
       label: "Rewards",
       words: (on: boolean) => (on ? "Rewards are on" : "Rewards are off"),

@@ -24,7 +24,7 @@ A signed-out visitor plays the file a child's arcade plays (`/api/arcade/<id>/<h
 
 1. **Play, signed out.** 10 minutes a day, then play stops until tomorrow.
 2. **An account.** The asks below lead to it, and to the other ways to have AMP.
-3. **Right answers earn play.** The account's family starts with rewards on, because its sign-up said so (`family/family-class.ts`, for a sign-up whose entry is `pitch-arcade`). From there it is [the time bank](rewards.md). A parent changes it or turns it off in Settings.
+3. **Right answers earn play.** The account's family, or its own learner for someone learning for themselves, starts with rewards on, because its sign-up said so (`family/family-class.ts` and `rewards/own.ts`, for a sign-up whose entry is `pitch-arcade`). From there it is [the time bank](rewards.md). They change it or turn it off in Settings.
 4. **Free practice runs out**: the paths to buy or to join the study, as for any account.
 
 What asks, and when, by seconds of play in the day, is one table: `src/public-arcade/schedule.ts`. `SCHEDULE` is the row in use; changing it is the whole change.
