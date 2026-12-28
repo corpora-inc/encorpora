@@ -159,6 +159,7 @@ Each of these is that person's own composition of shared components (rule 6). Th
 
 ### Teacher (a school's class)
 
+- **Today, day 0** (`classes/today/FirstDay.tsx`): until a student practices, one centred column: the class code as the board draws it, its QR, Show it on the board, Print sign-in cards, Copy link, and the curriculum quietly below. It becomes Today by itself at the first answer. The ask to bring AMP to the school waits for that first practice and never shows while a session runs.
 - **Today is the live session's cockpit (#2465).** Its top is the session control: at rest Start class with its length and the requests strip ("Needs you", one line); while a session runs, the cockpit (clock and Stop, the totals, requests, every student live, needs-you first, rows that never reorder by themselves). The feed and the week stay below it. Stop asks, then opens the session's report, a page of its own under Time (`sessions/<session>`): the headline, who to follow up with first, every student, the skills worked on. It prints with Cmd+P. Time lists the class's sessions. A session that ends by its own time stays on screen as it ended, with its report a tap away.
 - **The bar's Start class starts the session** and lands on Today; on Today itself the page's control is the action. While a session runs, every other tab's bar shows Live with the clock, back to Today. The projected sign-in board opens from Today's code (Full screen); the cockpit is private, the board public.
 - **Today's feed:** as in the product shots. Each item is an action with its reason:
