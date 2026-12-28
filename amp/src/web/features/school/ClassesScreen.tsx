@@ -495,7 +495,7 @@ export function ClassesScreen() {
           action={
             <Link
               to="/$"
-              params={{ _splat: orgPath(orgId, "schools") }}
+              params={{ _splat: orgPath(orgId) }}
               className={buttonClass("primary")}
             >
               See schools
@@ -610,11 +610,10 @@ export function ClassScreen() {
         <PageHead
           title="Settings"
           detail={
-            family
+            // Its course, where it has one: who is in it is Students'.
+            family || !klass.courseBands.length
               ? undefined
-              : klass.studentCount
-                ? `${klass.studentCount} ${klass.studentCount === 1 ? "student" : "students"}, ${courseLabel(klass.courseBands).toLowerCase()}`
-                : courseLabel(klass.courseBands)
+              : courseLabel(klass.courseBands)
           }
         />
         <section className={styles.classMeta}>
@@ -623,6 +622,7 @@ export function ClassScreen() {
               orgId={orgId}
               orgName={org?.name ?? "the school"}
               kind={klass.gradingKind}
+              sessionId={klass.sessionId}
               canEdit={!!canEdit}
               onChange={pick}
             />
@@ -691,12 +691,15 @@ function ClassGrading({
   orgId,
   orgName,
   kind,
+  sessionId,
   canEdit,
   onChange,
 }: {
   orgId: string;
   orgName: string;
   kind: GradingKind;
+  /** The class's year (or a term of it): the calendar holds other years'. */
+  sessionId: string;
   canEdit: boolean;
   onChange: (kind: GradingKind) => void;
 }) {
@@ -706,8 +709,10 @@ function ClassGrading({
   const [choosing, setChoosing] = useState(false);
   if (!grading) return null;
   const follows = kind === grading.kind;
+  const own = sessions.find((session) => session.id === sessionId);
+  const year = own?.parentId ?? own?.id;
   const terms = sessions
-    .filter((term) => term.kind === kind)
+    .filter((term) => term.kind === kind && (!year || term.parentId === year))
     .sort((a, b) => a.startsOn.localeCompare(b.startsOn))
     .map(
       (term) =>
