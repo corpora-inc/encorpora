@@ -57,6 +57,8 @@ export function FinalField({
   const typed = useRef(false);
   /** The value on its way to the server, untouched since it was sent. */
   const sending = useRef<string | null>(null);
+  /** The last try failed, and the screen says so. */
+  const failed = useRef(false);
   const fade = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(fade.current), []);
   // A new value from elsewhere (its sheet, a refetch), unless they're typing. A
@@ -83,6 +85,9 @@ export function FinalField({
           // Typed again while it was on its way: that is still to save.
           if (sending.current === value) typed.current = false;
           sending.current = null;
+          // A failure said before this try is over.
+          if (failed.current) onError("");
+          failed.current = false;
           setState("saved");
           onSaved(`Saved ${student.first}’s final grade.`);
           clearTimeout(fade.current);
@@ -90,6 +95,7 @@ export function FinalField({
         },
         onError: (error) => {
           sending.current = null;
+          failed.current = true;
           setState("failed");
           onError(
             `${student.first}’s final grade didn’t save. ${failureMessage(

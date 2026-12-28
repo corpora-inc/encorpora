@@ -9,6 +9,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { FinalField } from "../grade-parts";
 
 const mutate = vi.fn();
+const onError = vi.fn();
 vi.mock("../teacher-api", () => ({
   useSaveFinal: () => ({ mutate }),
   failureMessage: String,
@@ -25,7 +26,7 @@ const field = () => {
       term="t"
       final="A"
       editable
-      onError={() => {}}
+      onError={onError}
       onSaved={() => {}}
     />,
   );
@@ -63,6 +64,8 @@ test("the same grade typed again that didn't save is tried again on leaving the 
   expect(mutate).toHaveBeenCalledTimes(2);
   expect(mutate.mock.calls[1]![0].value).toBe("A");
   answer(1, "onSuccess");
+  // The message about the failure goes with it.
+  expect(onError).toHaveBeenLastCalledWith("");
   pass();
   expect(mutate).toHaveBeenCalledTimes(2);
 });
