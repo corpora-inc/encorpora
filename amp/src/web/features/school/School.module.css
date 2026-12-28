@@ -70,6 +70,7 @@
 @media (max-width: 639px) {
   .toolbar:has(.toolbarCount) > :first-child {
     flex-basis: 100%;
+    max-width: none;
   }
 }
 .belowTools {

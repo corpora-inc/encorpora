@@ -642,6 +642,9 @@
   font-size: var(--text-table);
   line-height: 1.4;
 }
+.acceptForm > button {
+  justify-self: start;
+}
 .acceptForm {
   display: grid;
   gap: var(--space-3);

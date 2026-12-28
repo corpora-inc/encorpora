@@ -1578,12 +1578,18 @@ export function ImportScreen() {
   )
     return frame(
       <EmptyState
-        title="Your school’s admin handles imports"
+        title={
+          org.demo
+            ? "A demo school’s students are made up"
+            : "Your school’s admin handles imports"
+        }
         action={
           <StudentsLink orgId={orgId} classId={classId} primary={false} />
         }
       >
-        You can add students to your own classes one at a time.
+        {org.demo
+          ? "Your own school brings in its roster here, from a file or a pasted list."
+          : "You can add students to your own classes one at a time."}
       </EmptyState>,
     );
   /** A teacher's paste or file whose columns are plain goes straight to the
