@@ -10,6 +10,7 @@ import {
   classSkillResponse,
   studentSkillResponse,
   evidenceResponse,
+  finalGradeResource,
   finalGradesResource,
   gradebookResponse,
   mapResponse,
@@ -297,13 +298,13 @@ export function useSaveFinal(session: Session, place: Place) {
     mutationFn: (input: { student: string; term: string; value: string }) =>
       request(
         `${CLASS(place)}/students/${input.student}/final`,
-        z.object({ final: z.string().nullable() }),
+        finalGradeResource,
         {
           token: session?.token,
           body: { term: input.term, value: input.value },
         },
       ),
-    onSuccess: ({ final }, { student, term }) => {
+    onSuccess: ({ final, revision }, { student, term }) => {
       client.setQueriesData<GradebookResponse>(
         { queryKey: classKey(session, place, "gradebook") },
         (book) =>
@@ -311,7 +312,7 @@ export function useSaveFinal(session: Session, place: Place) {
             ? {
                 ...book,
                 students: book.students.map((row) =>
-                  row.id === student ? { ...row, final } : row,
+                  row.id === student ? { ...row, final, revision } : row,
                 ),
               }
             : book,

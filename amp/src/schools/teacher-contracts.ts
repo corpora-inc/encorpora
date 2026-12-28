@@ -134,6 +134,11 @@ export const suggestionResource = z.object({
     .default(null),
 });
 export type SuggestionResource = z.infer<typeof suggestionResource>;
+/** Which save of a final grade this is; null when none was ever saved. */
+const revision = z
+  .string()
+  .regex(/^\d{1,20}$/)
+  .nullable();
 export const gradeRowResource = z.object({
   id,
   name: z.string(),
@@ -141,6 +146,7 @@ export const gradeRowResource = z.object({
   identifier: z.string().nullable(),
   suggestion: suggestionResource,
   final: z.string().nullable(),
+  revision,
 });
 export type GradeRow = z.infer<typeof gradeRowResource>;
 export const gradebookResponse = z.object({
@@ -415,9 +421,14 @@ export const finalGradeSchema = z.strictObject({
     .max(24)
     .refine((value) => !/[\u0000-\u001f\u007f]/.test(value)),
 });
-/** Many final grades in one step. Each changes only where it still is `from`
- * (null: blank), so nothing typed meanwhile is written over; taking the step
- * back is the same with the two swapped. */
+export const finalGradeResource = z.object({
+  final: z.string().nullable(),
+  revision,
+});
+/** Many final grades in one step. Each changes only where it still is the save
+ * the page read, so nothing typed meanwhile is written over; taking the step
+ * back clears the revisions it made (`finalGradesResource`), and no later
+ * one. */
 const finalValue = finalGradeSchema.shape.value.refine((value) => value !== "");
 export const finalGradesSchema = z.strictObject({
   term: id,
@@ -425,7 +436,7 @@ export const finalGradesSchema = z.strictObject({
     .array(
       z.strictObject({
         student: id,
-        from: finalValue.nullable(),
+        revision,
         to: finalValue.nullable(),
       }),
     )
@@ -435,8 +446,11 @@ export const finalGradesSchema = z.strictObject({
 export type FinalGradeChange = z.infer<
   typeof finalGradesSchema
 >["changes"][number];
-/** The students whose grade changed; the others had another one by then. */
-export const finalGradesResource = z.object({ changed: z.array(id) });
+/** The students whose grade changed, each with its new revision; the others had
+ * another one by then. */
+export const finalGradesResource = z.object({
+  changed: z.array(z.object({ student: id, revision: z.string() })),
+});
 export const closeTermSchema = z.strictObject({ term: id });
 export const weeklyTargetSchema = z.strictObject({
   minutes: z.number().int().min(1).max(10_080).nullable(),

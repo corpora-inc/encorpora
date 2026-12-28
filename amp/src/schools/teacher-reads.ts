@@ -412,13 +412,14 @@ export async function readGradebook(
     targetOwn: target.own,
     inheritedTargetMinutes: target.inherited,
     canEdit,
-    students: rows.map(({ student, suggestion, final }) => ({
+    students: rows.map(({ student, suggestion, final, revision }) => ({
       id: student.id,
       name: student.name,
       first: student.first,
       identifier: student.identifier,
       suggestion: toSuggestionResource(suggestion),
       final,
+      revision,
     })),
     curve:
       term && rows.length

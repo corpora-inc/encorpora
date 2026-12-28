@@ -30,7 +30,8 @@ const usual = (rows: readonly GradeRow[]): Form => {
  * Every blank final grade in one step: each takes the middle of its suggested
  * range, and the teacher then changes the few they see differently. A grade
  * already entered is never touched, here or on the server. Until the page is
- * left, the same place takes the step back; a grade changed since stays.
+ * left, the same place takes the step back; a grade saved since stays, the
+ * same letter too: what is undone is that save (`revision`), not a value.
  */
 export function AcceptGrades({
   place,
@@ -50,14 +51,18 @@ export function AcceptGrades({
   const save = useSaveFinals(useSession(), place);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<Form>("letter");
-  const [accepted, setAccepted] = useState<readonly FinalGradeChange[]>([]);
+  const [accepted, setAccepted] = useState<
+    readonly { student: string; revision: string }[]
+  >([]);
   const blank = rows.filter((row) => !row.final);
   const changes = blank.flatMap((row): FinalGradeChange[] => {
     const to = middle(row, form);
-    return to ? [{ student: row.id, from: null, to }] : [];
+    return to ? [{ student: row.id, revision: row.revision, to }] : [];
   });
-  const finals = new Map(rows.map((row) => [row.id, row.final]));
-  const undo = accepted.filter(({ student, to }) => finals.get(student) === to);
+  const saves = new Map(rows.map((row) => [row.id, row.revision]));
+  const undo = accepted.filter(
+    ({ student, revision }) => saves.get(student) === revision,
+  );
   const grades = (n: number) => `${n} final ${n === 1 ? "grade" : "grades"}`;
   const people = (n: number) =>
     `${n} ${n === 1 ? words.learner : words.learners}`;
@@ -69,13 +74,13 @@ export function AcceptGrades({
   const example = blank.find((row) => middle(row, form));
   const send = (
     list: readonly FinalGradeChange[],
-    done: (changed: ReadonlySet<string>) => void,
+    done: (changed: typeof accepted) => void,
     failed: string,
   ) =>
     save.mutate(
       { term, changes: list },
       {
-        onSuccess: ({ changed }) => done(new Set(changed)),
+        onSuccess: ({ changed }) => done(changed),
         onError: (error) => onError(failureMessage(error, failed)),
         onSettled: () => setOpen(false),
       },
@@ -88,10 +93,10 @@ export function AcceptGrades({
         disabled={save.isPending}
         onClick={() =>
           send(
-            undo.map(({ student, to }) => ({ student, from: to, to: null })),
+            undo.map((save) => ({ ...save, to: null })),
             (changed) => {
               setAccepted([]);
-              onMessage(`${grades(changed.size)} cleared.`);
+              onMessage(`${grades(changed.length)} cleared.`);
             },
             "Those grades didn’t clear. Check your connection and try again.",
           )
@@ -162,10 +167,8 @@ export function AcceptGrades({
                 send(
                   changes,
                   (changed) => {
-                    setAccepted(
-                      changes.filter(({ student }) => changed.has(student)),
-                    );
-                    onMessage(`${grades(changed.size)} set.`);
+                    setAccepted(changed);
+                    onMessage(`${grades(changed.length)} set.`);
                   },
                   "Those grades didn’t save. Check your connection and try again.",
                 )

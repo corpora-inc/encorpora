@@ -50,6 +50,9 @@ export function FinalField({
   const [draft, setDraft] = useState(final ?? "");
   const [state, setState] = useState<"idle" | "saved" | "failed">("idle");
   const editing = useRef(false);
+  /** Typed in since it was entered: the same grade typed again is saved too,
+   * so it is the teacher's own from then on. */
+  const typed = useRef(false);
   const fade = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(fade.current), []);
   // A new value from elsewhere (its sheet, a refetch), unless they're typing. A
@@ -63,7 +66,9 @@ export function FinalField({
     editing.current = false;
     const value = draft.trim();
     if (value !== draft) setDraft(value);
-    if (value === (final ?? "")) return;
+    const again = typed.current && value !== "";
+    typed.current = false;
+    if (value === (final ?? "") && !again) return;
     save.mutate(
       { student: student.id, term, value },
       {
@@ -99,13 +104,19 @@ export function FinalField({
         onFocus={() => {
           editing.current = true;
         }}
+        // An A typed over an A is input, though never a change.
+        onInput={() => {
+          typed.current = true;
+        }}
         onChange={(event) => {
           setDraft(event.target.value);
           if (state !== "idle") setState("idle");
         }}
         onKeyDown={(event) => {
           // Escape takes the edit back, then the grid moves focus to the cell.
-          if (event.key === "Escape") setDraft(final ?? "");
+          if (event.key !== "Escape") return;
+          typed.current = false;
+          setDraft(final ?? "");
         }}
         onBlur={commit}
       />
