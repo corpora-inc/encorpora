@@ -49,7 +49,7 @@ export function TalkToUs({
     const next: Errors = {};
     if (!name.trim()) next.name = "Enter your name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
-      next.email = "Enter an email address we can answer.";
+      next.email = "Enter your email address.";
     if (!school.trim()) next.school = "Enter your school’s name.";
     if (count !== null && !(Number.isInteger(count) && count > 0))
       next.students = "Enter a number, like 120.";
