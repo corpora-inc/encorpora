@@ -25,6 +25,7 @@ import {
   createInvoiceNote,
   howFundsWork,
   programShortName,
+  planStepNote,
   waitForProgram,
 } from "./funds-words";
 import { VerifyEmailStep } from "../onboarding/VerifyEmailStep";
@@ -332,6 +333,14 @@ export function EsaPanel({ active = true }: { active?: boolean }) {
             <Button variant="primary" onClick={() => go("name")}>
               Continue
             </Button>
+            {/* An account whose program is known starts here, past the strip:
+                the same promise, in a line. */}
+            <p className={styles.fine} data-pay-plan-starts="">
+              {planStepNote(
+                program ? shortName(program) : "Your program",
+                startsNow,
+              )}
+            </p>
           </div>
         </>
       )}
