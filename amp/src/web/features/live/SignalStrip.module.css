@@ -109,9 +109,9 @@
   padding-inline: var(--space-3);
   font-size: var(--text-table);
 }
-/* A phone's strip: two words sit on two lines, so the student's name keeps
-   its room beside them. */
-.strip:not([data-roomy]) .request .action {
+/* A phone's strip: "New pictures" sits on two lines, so the student's name
+   keeps its room beside it. "Got it" is short enough for one. */
+.strip:not([data-roomy]) .request .action[data-kind="forgot_picture"] {
   width: min-content;
   padding-inline: var(--space-2);
   line-height: 1.15;

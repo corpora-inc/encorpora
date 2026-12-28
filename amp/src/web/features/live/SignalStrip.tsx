@@ -108,6 +108,7 @@ function Request({
         <Button
           variant="secondary"
           className={styles.action}
+          data-kind={signal.kind}
           aria-busy={busy || undefined}
           disabled={busy}
           aria-label={`${label}: ${signal.name}, ${words.what.toLowerCase()}`}
