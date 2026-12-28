@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { Authenticator } from "../server/auth.js";
 import { ApiError } from "../server/repository.js";
 import type { RewardsAvailability } from "../rewards/availability.js";
+import type { RewardsStart } from "../rewards/settings.js";
 import { OfflineRepository } from "./repository.js";
 import type { PackSigner } from "./signing.js";
 import { issueSchema, reconcileSchema } from "./contracts.js";
@@ -17,6 +18,9 @@ export async function registerOfflineRoutes(
     practicePolicy?: PracticePolicy;
     /** Where rewards are offered (`AMP_REWARDS`); absent, nowhere. */
     rewards?: RewardsAvailability;
+    /** Whether each kind of account's rewards start on
+     * (rewards/settings.ts). Absent: the product's. */
+    rewardsStart?: RewardsStart;
   },
 ) {
   const repository = options.signer
@@ -25,6 +29,7 @@ export async function registerOfflineRoutes(
         options.signer,
         options.practicePolicy,
         options.rewards,
+        options.rewardsStart,
       )
     : null;
   const learnerParams = z.strictObject({ learnerId: z.string().uuid() });
