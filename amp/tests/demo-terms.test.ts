@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import test from "node:test";
 import { build } from "esbuild";
 import { serverBuildOptions } from "../scripts/build-server";
+import { gradeAnswer, isValidResponse } from "../src/math/engine";
 import { SchoolError } from "../src/schools/contracts";
 import {
   demoTerms,
@@ -46,6 +47,34 @@ test("every weekday's shipped term is current, under the 5 MiB file limit, and d
   const klass = await demoTerms("class", weekday);
   assert.equal(klass.length, variantJobs("class", weekday).length);
   assert.deepEqual(klass, school.slice(0, klass.length));
+});
+
+test("no shipped answer is marked wrong when it is right, or right when it is wrong", async () => {
+  const faults = new Map<string, number>();
+  for (const weekday of WEEKDAYS)
+    for (const { answers } of await demoTerms("school", weekday))
+      for (const row of answers) {
+        const problem = JSON.parse(row.content);
+        const { response, correct } = JSON.parse(row.outcome);
+        const fault =
+          correct !== row.correct
+            ? "two marks"
+            : gradeAnswer(problem, response) !== correct
+              ? `marked ${correct ? "right" : "wrong"}`
+              : !correct && response === problem.answer
+                ? "a miss that is the answer"
+                : !isValidResponse(problem.public, response)
+                  ? "not an answer it takes"
+                  : null;
+        if (!fault) continue;
+        const key = `${problem.public.response.kind}: ${fault}`;
+        faults.set(key, (faults.get(key) ?? 0) + 1);
+      }
+  assert.deepEqual(
+    Object.fromEntries(faults),
+    {},
+    "mend them with `npm run demo:terms -- --mend`",
+  );
 });
 
 test("without a current shipped term a demo is refused and logged, never computed", async (t) => {

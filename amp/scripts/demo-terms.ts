@@ -11,15 +11,25 @@
  *     npm run demo:terms                 # compute the stale weekdays
  *     npm run demo:terms -- --force      # compute every weekday again
  *     npm run demo:terms -- --check 2    # recompute Wednesday; compare
+ *     npm run demo:terms -- --mend       # seconds: mend the shipped misses
  *
  * `--check` proves a shipped term is what the engine makes today. After an
  * engine change it may differ, and that is fine: a shipped term is the
  * engine's output when it was made, as a real student's history is.
+ *
+ * `--mend` is for a fault in the made-up wrong answers (`plausibleWrong`): it
+ * gives each miss that is right, or that could not have been given, the
+ * answer the generator gives now, and changes nothing else. Computing the
+ * terms again would also bring today's planner and catalog, so other
+ * problems, answers and levels for every student.
  */
 import { isDeepStrictEqual } from "node:util";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { brotliDecompressSync } from "node:zlib";
+import { gradeAnswer, isValidResponse } from "../src/math/engine";
+import { plausibleWrong } from "../src/schools/demo/simulate";
 import { simulateJobs } from "../src/schools/demo/simulate-pool";
+import type { Simulation } from "../src/schools/demo/term-rows";
 import {
   decodeTerms,
   encodeTerms,
@@ -75,6 +85,54 @@ if (checkAt >= 0) {
     }),
   );
   process.exit(same ? 0 : 1);
+}
+
+/** The terms with every miss a real one, and how many were not. */
+function mend(terms: readonly Simulation[]) {
+  let mended = 0;
+  const mendedTerms = terms.map((term) => ({
+    ...term,
+    answers: term.answers.map((row) => {
+      if (row.correct) return row;
+      const problem = JSON.parse(row.content);
+      const outcome = JSON.parse(row.outcome);
+      const miss = (response: string) =>
+        isValidResponse(problem.public, response) &&
+        !gradeAnswer(problem, response);
+      if (miss(outcome.response)) return row;
+      outcome.response = plausibleWrong(problem);
+      if (!miss(outcome.response))
+        throw new Error(`${row.templateId} has no wrong answer to give`);
+      mended++;
+      return { ...row, outcome: JSON.stringify(outcome) };
+    }),
+  }));
+  return { terms: mendedTerms, mended };
+}
+
+if (flag("--mend")) {
+  const manifest = readManifest()!;
+  for (const entry of manifest.weekdays) {
+    const { weekday } = entry;
+    const file = new URL(termFile(weekday), TERMS_DIR);
+    const shipped = readFileSync(file);
+    if (entry.key !== shippedKey(weekday) || entry.sha256 !== sha256(shipped))
+      throw new Error(`w${weekday}: the shipped term is stale; run demo:terms`);
+    const { terms, mended } = mend(decodeTerms(shipped));
+    if (mended) {
+      const bytes = await encodeTerms(terms);
+      writeFileSync(file, bytes);
+      entry.bytes = bytes.length;
+      entry.sha256 = sha256(bytes);
+      entry.textBytes = brotliDecompressSync(bytes).length;
+    }
+    console.log(JSON.stringify({ weekday, mended, bytes: entry.bytes }));
+  }
+  writeFileSync(
+    new URL(MANIFEST, TERMS_DIR),
+    JSON.stringify(manifest, null, 2) + "\n",
+  );
+  process.exit(0);
 }
 
 mkdirSync(TERMS_DIR, { recursive: true });
