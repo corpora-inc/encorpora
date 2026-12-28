@@ -207,10 +207,5 @@ if (script?.dataset.engagementEndpoint && !optedOut()) {
         screen,
       });
     });
-  for (const video of Array.from(document.querySelectorAll<HTMLVideoElement>("video[data-lesson-video]"))) {
-    let started=false, completed=false;
-    video.addEventListener("play",()=>{ if(started) return; started=true; google.event("video_play"); send("site_action",{eventId:crypto.randomUUID(),action:"video_play",screen}); });
-    video.addEventListener("ended",()=>{ if(completed) return; completed=true; google.event("video_complete"); send("site_action",{eventId:crypto.randomUUID(),action:"video_complete",screen}); });
-  }
   snapshot();
 }

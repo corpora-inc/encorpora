@@ -1,5 +1,4 @@
-import { gradePath, levels, resources, resourceByPath, skillsFor } from "./resources/catalog.js";
-import { apps, corpan, type App } from "./apps.js";
+import { levelGuide, levels, resources, resourceByPath, skillsFor } from "./resources/catalog.js";
 import { ResourcePage, resourceStructuredData } from "./resources/page.js";
 import { PlansPage, plansMeta } from "./resources/plans-page.js";
 import { articleByPath, libraryRoutes } from "./library/catalog.js";
@@ -18,7 +17,11 @@ import {
 import { pageCopy } from "./page-copy.js";
 import { cardHeight, cardWidth } from "./social-card.js";
 import { Contact, Legal, legalTitles, type LegalPage } from "./legal.js";
-import { CommandPage, commandCopy, commandPath } from "./command.js";
+import { CommandPage, commandCopy, commandOrder, commandOrderLabel, commandPath } from "./command.js";
+import { commandTheme } from "./command-theme.js";
+import { companyRoute, companyTheme } from "./company-theme.js";
+import { Home, homeDescription } from "./home.js";
+import { Corpan, Products } from "./company-pages.js";
 import { formatPrice, reviewExpired, type SiteConfig } from "./config.js";
 import {
   FundingPage,
@@ -28,17 +31,23 @@ import {
   fundingStructuredData,
 } from "./funding.js";
 import { fromGamesScript } from "./from-games.js";
+import { ampSite, redirectScript } from "./retired.js";
 import { darkSurface, lightSurface, siteStructuredData } from "./icons.js";
-export function RedirectPage({ destination, config }: { destination: string; config: SiteConfig }) {
+/** What an old address answers with: the new address as the canonical link, an
+ * instant refresh for a reader or crawler without JavaScript, and a link to
+ * follow. Indexable, so a search engine reads the move; never in the sitemap. */
+export function RedirectPage({ destination, label, config }: { destination: string; label: string; config: SiteConfig }) {
+  const here = destination.startsWith("/");
+  const canonical = here ? config.siteUrl && new URL(destination, config.siteUrl).href : destination;
   return <html lang="en"><head>
     <meta charSet="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>How AMP works · Corpora</title>
+    <title>{`${label} · ${here ? "Corpora" : "AMP Mathematics"}`}</title>
     {config.mode === "preview" && <meta name="robots" content="noindex, nofollow" />}
-    {config.siteUrl && <link rel="canonical" href={new URL(destination, config.siteUrl).href} />}
-    <script dangerouslySetInnerHTML={{ __html: `location.replace(${JSON.stringify(destination)} + location.search + location.hash);` }} />
+    {canonical && <link rel="canonical" href={canonical.split("#")[0]} />}
+    <script dangerouslySetInnerHTML={{ __html: redirectScript(destination) }} />
     <meta httpEquiv="refresh" content={`0;url=${destination}`} />
     <link rel="stylesheet" href="/assets/site.css" />
-  </head><body><main id="main"><div className="page-intro"><h1>How AMP works</h1><p><a href={destination}>Continue to the AMP guide →</a></p></div></main></body></html>;
+  </head><body><main id="main"><div className="page-intro"><h1>This page has moved.</h1><p><a href={destination}>{label} →</a></p></div></main></body></html>;
 }
 export const routes = [
   "/",
@@ -63,10 +72,10 @@ export const routesFor = (config: SiteConfig) => [
 ];
 const titles: Record<string, string> = {
   "/404/": "Page not found · Corpora",
-  "/": "Corpora · Learning software for math, languages and manuals",
+  "/": "Corpora · Any body of knowledge, any way of learning it",
   "/amp/": "AMP Mathematics · A complete math curriculum",
-  "/corpan/": "Corpán · Learn more than 50 languages",
-  "/apps/": "Apps · Corpora",
+  "/corpan/": "Corpán · Ten ways into a language, in one app",
+  "/apps/": "Products · Corpora",
   "/esa/": "Pay with education funds · Corpora",
   "/parents/": "Parents’ questions · AMP Mathematics",
   "/schools/": "Mathematics curriculum for schools and districts · Corpora",
@@ -77,14 +86,14 @@ const titles: Record<string, string> = {
 };
 /** What a search result says about each page, in the page's own words. */
 const descriptions: Record<string, string> = {
-  "/404/": "Find Corpora’s products, free math lessons and printable workbooks.",
-  "/": "Corpora makes learning software: AMP, a complete math curriculum from counting to precalculus; Corpán, for more than 50 languages; and Corpora Command, for manuals.",
+  "/404/": "Find Corpora’s products, AMP Mathematics and free printable workbooks.",
+  "/": homeDescription,
   "/amp/":
     "AMP moves at your child’s pace, from counting to precalculus: ahead as fast as they’re ready, back to fill every gap. Thirty minutes a day, nothing to plan.",
   "/corpan/":
-    "Corpán teaches more than 50 languages with everyday sentences, audio, audiobooks, radio and games. For iPhone, iPad and Android.",
+    "Corpán is Corpora’s language lab: 10,000 phrases in each of fifty-one languages, a 3D reader, a turntable, a tutor that runs on your device. For iPhone, iPad and Android.",
   "/apps/":
-    "The apps Corpora makes for mathematics, languages, homeschooling and reflection, and where to get each one.",
+    "Everything Corpora makes: AMP, Corpora Command, Corpán, Atlas, games, lesson films, workbooks, books and apps, and where to get each one.",
   "/esa/":
     "Education savings accounts (ESAs), scholarships and family savings can pay for AMP. See each program’s route and rules.",
   "/parents/":
@@ -265,7 +274,7 @@ function Coverage() {
     <section className="section" id="coverage">
       <div className="section-heading">
         <h2>The full curriculum.</h2>
-        <p>Open a level to see its skills, lessons and a free workbook.</p>
+        <p>Open a level to see what it covers, a sample workbook and its lesson films.</p>
       </div>
       <div className="coverage-summary">
         <div>
@@ -280,7 +289,7 @@ function Coverage() {
       <ul className="coverage-levels">
         {levels.map((level) => (
           <li key={level.slug}>
-            <a href={gradePath(level)}>{level.label}</a>
+            <a href={levelGuide(level)}>{level.label}</a>
             <span>{count(skillsFor(level).length)} skills</span>
           </li>
         ))}
@@ -289,144 +298,6 @@ function Coverage() {
         <a href="/coverage.json">Every problem type, as data</a>
       </p>
     </section>
-  );
-}
-function StoreLinks({ app }: { app: App }) {
-  return (
-    <>
-      {app.platforms.map(({ name, link }) => (
-        <a key={name} href={link}>
-          {name === "Web" ? "Open in a browser" : name === "iOS" ? "App Store" : name === "Android" ? "Google Play" : name}
-          <span className="visually-hidden">: {app.name}</span>
-        </a>
-      ))}
-    </>
-  );
-}
-function Home({ config }: { config: SiteConfig }) {
-  return (
-    <>
-      <section className="home-intro">
-        <h1>
-          {pageCopy["/"].heading} <em>{pageCopy["/"].emphasis}</em>
-        </h1>
-        <p className="lead">
-          Corpora turns a curriculum, a language or a manual into lessons and
-          practice.
-        </p>
-      </section>
-      <section className="product-range" aria-label="Products">
-        <article>
-          <p className="eyebrow">Mathematics</p>
-          <h2><a href="/amp/">AMP</a></h2>
-          <p>
-            A complete math curriculum, from counting to precalculus. It
-            chooses each next problem and explains it.
-          </p>
-          <p className="fine">For families, adults, tutors and schools. On the web.</p>
-        </article>
-        <article>
-          <p className="eyebrow">Languages</p>
-          <h2><a href="/corpan/">Corpán</a></h2>
-          <p>
-            Everyday sentences in more than 50 languages, with audio. Study
-            any of them from any other.
-          </p>
-          <p className="fine">For anyone learning a language. On iOS and Android.</p>
-        </article>
-        {config.command && (
-          <article>
-            <p className="eyebrow">Manuals</p>
-            <h2><a href={commandPath}>Corpora Command</a></h2>
-            <p>
-              Your manuals, built into lessons and questions. Every statement
-              is tied to its page.
-            </p>
-            <p className="fine">For organizations that train people. Early access.</p>
-          </article>
-        )}
-      </section>
-      <section className="section split home-amp">
-        <div className="section-heading">
-          <h2>Try a real AMP problem.</h2>
-          <p>
-            Every problem comes with a hint, a lesson and worked reasoning.
-            Answer a few before you sign up.
-          </p>
-          <div className="actions">
-            <Try config={config} label="Try AMP free" />
-            <a className="text-link" href="/amp/">
-              About AMP <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          <p className="fine">No credit card.</p>
-        </div>
-        <Sample />
-      </section>
-      <section className="section home-company">
-        <h2>Corpora Inc</h2>
-        <p>
-          We also make <a href="/apps/">apps</a> for homeschooling, arithmetic
-          and more. The source code for AMP and Corpán is{" "}
-          <a href="https://github.com/corpora-inc/encorpora">public</a>.
-          Questions go to <a href="/support/">support</a>.
-        </p>
-      </section>
-    </>
-  );
-}
-function Corpan() {
-  return (
-    <>
-      <Intro
-        label={pageCopy["/corpan/"].label}
-        heading={pageCopy["/corpan/"].heading}
-      >
-        <p className="lead">
-          Corpán teaches more than 50 languages with sentences people use in
-          daily life, travel and work. Hear each one spoken, and read it beside
-          the languages you know.
-        </p>
-        <div className="actions store-actions">
-          <StoreLinks app={corpan} />
-        </div>
-        <p className="fine">Free to start. A subscription opens more content.</p>
-      </Intro>
-      <section className="prose">
-        <ul>
-          <li><strong>Sentences</strong> by topic and level. They work offline, and so does the audio once offline voices are installed.</li>
-          <li><strong>Audiobooks</strong> read sentence by sentence, with the translation beside them.</li>
-          <li><strong>Pronunciation feedback</strong> that runs on your device.</li>
-          <li><strong>Live radio</strong> from around the world, and word games.</li>
-        </ul>
-        <p>The app itself is translated into every language it teaches.</p>
-      </section>
-    </>
-  );
-}
-function Apps({ config }: { config: SiteConfig }) {
-  return (
-    <>
-      <Intro label={pageCopy["/apps/"].label} heading={pageCopy["/apps/"].heading} />
-      <ul className="app-list">
-        {apps.map((app) => (
-          <li key={app.id}>
-            <img src={app.logo} alt="" width="64" height="64" />
-            <div>
-              <h2>{app.page ? <a href={app.page}>{app.name}</a> : app.name}</h2>
-              <p>{app.line}</p>
-              <div className="app-links"><StoreLinks app={app} /></div>
-            </div>
-          </li>
-        ))}
-      </ul>
-      {config.command && (
-        <p className="app-more">
-          For organizations: <a href={commandPath}>Corpora Command</a> builds
-          manuals into lessons and questions.
-        </p>
-      )}
-    </>
   );
 }
 function Amp({ config }: { config: SiteConfig }) {
@@ -476,7 +347,7 @@ function Amp({ config }: { config: SiteConfig }) {
         <div className="section-heading">
           <h2>Every problem type has a lesson.</h2>
           <p>
-            <a href="/lessons/">Read and watch more lessons</a>, or{" "}
+            <a href={`${ampSite}/pathways`}>Read and watch more lessons</a>, or{" "}
             <a href="/workbooks/">print a free workbook</a>.
           </p>
         </div>
@@ -708,7 +579,7 @@ function Schools({ config }: { config: SiteConfig }) {
         <h2>Review the curriculum.</h2>
         <p>
           See the <a href="/amp/#coverage">skills at every level</a>,{" "}
-          <a href="/lessons/">sample lessons</a> and a{" "}
+          <a href={`${ampSite}/pathways`}>sample lessons</a> and a{" "}
           <a href="/samples/">worksheet with its solution key</a>. For
           procurement, read the <a href="/legal/privacy/">privacy notice</a>,{" "}
           <a href="/legal/accessibility/">accessibility statement</a>,{" "}
@@ -804,7 +675,7 @@ export function Page({
   if (route === "/404/") content = <>
     <Intro label="Page not found" heading="This page isn’t here." />
     <div className="prose"><p>These may help.</p><ul>
-      <li><a href="/">Corpora’s products</a></li>      <li><a href="/grades/">Math by grade and course</a></li><li><a href="/workbooks/">Free printable workbooks</a></li><li><a href="/lessons/">Video and written lessons</a></li><li><a href="/compare/">Compare math programs</a></li><li><a href="/support/">Contact Corpora</a></li>
+      <li><a href="/">Corpora’s products</a></li><li><a href="/amp/">AMP Mathematics</a></li><li><a href="/workbooks/">Free printable workbooks</a></li><li><a href="/esa/">Pay with education funds</a></li><li><a href="/support/">Contact Corpora</a></li>
     </ul></div>
   </>;
   else if (resource) content = <ResourcePage page={resource} config={config}/>;
@@ -814,7 +685,7 @@ export function Page({
   else if (route === "/") content = <Home config={config} />;
   else if (route === "/amp/") content = <Amp config={config} />;
   else if (route === "/corpan/") content = <Corpan />;
-  else if (route === "/apps/") content = <Apps config={config} />;
+  else if (route === "/apps/") content = <Products config={config} />;
   else if (route === "/esa/") content = <Esa config={config} />;
   else if (funding) content = <FundingPage funding={funding} supportEmail={config.supportEmail} appUrl={config.appUrl} plans={config.plans} />;
   else if (route === "/parents/") content = <Parents config={config} />;
@@ -888,8 +759,20 @@ export function Page({
       </>
     );
   }
+  // Command's page wears Command's look, and its header asks for an order.
+  const onCommand = route === commandPath;
+  const order = onCommand ? commandOrder(config) : undefined;
+  // The company's own pages wear the company's look; AMP's pages keep AMP's.
+  const onCompany = companyRoute(route);
+  const surface = onCommand ? commandTheme["--color-surface"] : onCompany ? companyTheme["--color-surface"] : undefined;
+  const links: [string, string][] = [
+    ["/amp/", "AMP"],
+    ...(config.command ? [[commandPath, "Corpora Command"] as [string, string]] : []),
+    ["/apps/", "Products"],
+    ["/#research", "Research"],
+  ];
   return (
-    <html lang="en">
+    <html lang="en" data-site-theme={onCommand ? "command" : onCompany ? "company" : undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -898,12 +781,12 @@ export function Page({
         <meta
           name="theme-color"
           media="(prefers-color-scheme: light)"
-          content={lightSurface}
+          content={surface ?? lightSurface}
         />
         <meta
           name="theme-color"
           media="(prefers-color-scheme: dark)"
-          content={darkSurface}
+          content={surface ?? darkSurface}
         />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
         <meta name="robots" content={config.mode === "preview" ? "noindex, nofollow" : route === "/404/" ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
@@ -959,7 +842,9 @@ export function Page({
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
+        <link rel="preload" href="/assets/fonts/encode-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="stylesheet" href="/assets/site.css" />
+        {route === "/" && <link rel="stylesheet" href="/assets/home.css" />}
         <link rel="stylesheet" href="/assets/library.css" />
         <link rel="stylesheet" href="/assets/resources.css" />
         <link rel="stylesheet" href="/assets/katex.min.css" />
@@ -984,31 +869,24 @@ export function Page({
             corpora<span aria-hidden="true">.</span>
           </a>
           <nav aria-label="Main navigation">
-            {[
-              ["/amp/", "AMP"],
-              ["/corpan/", "Corpán"],
-              ...(config.command ? [[commandPath, "Command"]] : []),
-              ["/esa/", "Education funds"],
-            ].map(([href, label]) => (
+            {links.map(([href, label]) => (
               <a className="nav-secondary" key={href} href={href} aria-current={route === href ? "page" : undefined}>{label}</a>
             ))}
             <details className="site-menu"><summary>Menu</summary><div className="site-menu-links">
-              <p>Products</p>
-              <a href="/amp/">AMP Mathematics</a><a href="/corpan/">Corpán</a>
-              {config.command && <a href={commandPath}>Corpora Command</a>}
-              <a href="/apps/">All apps</a>
-              <p>AMP</p>
-              <a href="/amp/how-it-works/">How AMP works</a><a href="/grades/">Math by grade</a>
-              <a href="/resources/">Free lessons and workbooks</a><a href="/plans/">Plans</a>
-              <a href="/esa/">Education funds</a><a href="/compare/">Compare programs</a>
-              <p>For</p>
-              <a href="/parents/">Parents</a><a href="/schools/">Schools</a>
-              <a href="/tutors/">Tutors</a><a href="/adult-learners/">Adult learners</a>
+              {links.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+              <a href="/esa/">Education funds</a>
+              <a href="/support/">Support</a>
             </div></details>
-            <Try config={config} label="Try AMP free" />
+            {order ? (
+              <a className="button" href={order}>{commandOrderLabel}</a>
+            ) : onCompany ? (
+              <a className="button" href="/#work-with-us">Work with us</a>
+            ) : (
+              <Try config={config} label="Try AMP free" />
+            )}
           </nav>
         </header>
-        <main id="main">{content}</main>
+        <main id="main" className={route === "/" ? "home" : undefined}>{content}</main>
         <footer>
           <div className="footer-lead">
             <a className="brand" href="/">
@@ -1020,31 +898,23 @@ export function Page({
             <div>
               <h2>Products</h2>
               <a href="/amp/">AMP Mathematics</a>
-              <a href="/corpan/">Corpán</a>
               {config.command && <a href={commandPath}>Corpora Command</a>}
-              <a href="/apps/">All apps</a>
+              <a href="/corpan/">Corpán</a>
+              <a href="https://ap-world-history-modern.corpora.inc/">Atlas</a>
+              <a href="/apps/">Everything we make</a>
             </div>
             <div>
               <h2>AMP</h2>
               <a href="/amp/how-it-works/">How AMP works</a>
-              <a href="/science/">The science</a>
-              <a href="/grades/">Math by grade</a>
-              <a href="/lessons/">Lessons</a>
-              <a href="/workbooks/">Free workbooks</a>
-              <a href="/personalized-workbooks/">Personalized workbooks</a>
-              <a href="/compare/">Compare programs</a>
-            </div>
-            <div>
-              <h2>Get AMP</h2>
               <a href="/plans/">Plans</a>
               <a href="/esa/">Education funds</a>
-              <a href="/parents/">Parents</a>
+              <a href="/workbooks/">Free workbooks</a>
               <a href="/schools/">Schools</a>
-              <a href="/tutors/">Tutors</a>
-              <a href="/adult-learners/">Adult learners</a>
             </div>
             <div>
               <h2>Company</h2>
+              <a href="/#research">Research</a>
+              <a href="/#work-with-us">Work with us</a>
               <a href="/support/">Support</a>
               {Object.entries(legalTitles).map(([slug, label]) => (
                 <a key={slug} href={`/legal/${slug}/`}>

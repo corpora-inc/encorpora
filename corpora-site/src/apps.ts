@@ -18,7 +18,7 @@ const words = [
   {
     id: "dynawalla",
     name: "Dynawalla",
-    line: "Arcade games played with mathematics.",
+    line: "An arcade of math games, for Android.",
   },
   {
     id: "homeschool-offline",

@@ -1,33 +1,33 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { configSchema } from "../src/config.js";
 import { writeDiscovery } from "../src/discovery.js";
 import { Page, routesFor } from "../src/pages.js";
-import { resources, videos, videoPath } from "../src/resources/catalog.js";
+import { resources } from "../src/resources/catalog.js";
+import { ampSite, retired } from "../src/retired.js";
 import { workbookManifestSchema } from "../src/resources/workbook-manifest.js";
 import bundled from "../src/resources/workbooks.json";
 import React, { renderToStaticMarkup } from "../src/react.js";
 const { JSDOM } = createRequire(import.meta.url)("../../amp/node_modules/jsdom");
 
-test("discovery describes real canonical pages and playable video assets", async () => {
+test("discovery describes real canonical pages and no retired one", async () => {
   const config = { ...configSchema.parse({ siteUrl: "https://corpora.inc", discovery: { indexNowKey: "test-public-key-123456" } }), mode: "production" as const };
   const routes = routesFor(config);
   const output = await mkdtemp(join(tmpdir(), "amp-discovery-test-"));
   try {
     for (const route of routes) { await mkdir(`${output}${route}`, { recursive: true }); await writeFile(`${output}${route}index.html`, `<h1>${route}</h1>`); }
     await writeDiscovery(output, config, routes);
-    const map = new JSDOM(await readFile(`${output}/video-sitemap.xml`, "utf8"), { contentType: "application/xml" }).window.document;
-    assert.equal(map.querySelectorAll("parsererror").length, 0);
-    assert.equal(map.querySelectorAll("url").length, videos.length);
-    for (const video of videos) assert.ok(map.documentElement.textContent.includes(`https://corpora.inc${videoPath(video)}`) && map.documentElement.textContent.includes(video.videoUrl));
+    // The films are on AMP's site now, so this site has no video sitemap.
+    assert.ok(!existsSync(`${output}/video-sitemap.xml`));
     const catalog = JSON.parse(await readFile(`${output}/resource-catalog.json`, "utf8"));
     assert.equal(catalog.resources.length, resources.length);
     for (const resource of catalog.resources) assert.ok(routes.includes(new URL(resource.url).pathname));
-    assert.equal(catalog.resources.filter((r: any) => r.video).length, 13);
+    assert.equal(catalog.resources.filter((r: any) => r.files?.length === 2).length, 13);
     const index = JSON.parse(await readFile(`${output}/search-index.json`, "utf8"));
     assert.equal(index.documents.length, routes.length);
     assert.equal(new Set(index.documents.map((d: any) => d.url)).size, routes.length);
@@ -35,8 +35,11 @@ test("discovery describes real canonical pages and playable video assets", async
     const guide = await readFile(`${output}/llms.txt`, "utf8");
     for (const [,url] of guide.matchAll(/\]\((https:\/\/corpora\.inc[^)]+)\)/g)) {
       const path = new URL(url!).pathname;
-      assert.ok(routes.includes(path) || ["/resource-catalog.json", "/workbook-editions.json", "/sitemap.xml", "/video-sitemap.xml"].includes(path), path);
+      assert.ok(routes.includes(path) || ["/resource-catalog.json", "/workbook-editions.json", "/sitemap.xml"].includes(path), path);
     }
+    for (const text of [guide, JSON.stringify(catalog), JSON.stringify(index)])
+      for (const [url] of text.matchAll(/https:\/\/corpora\.inc[^)"\s]*/g)) assert.ok(!(new URL(url).pathname in retired), url);
+    for (const hub of ["/pathways", "/films", "/worksheets", "/versus"]) assert.ok(guide.includes(`(${ampSite}${hub})`));
   } finally { await rm(output, { recursive: true, force: true }); }
 });
 

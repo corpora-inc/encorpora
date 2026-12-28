@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { resources, levels, lessonsFor, workbookFor, videoFor, sampleFor, sampleForLesson } from "../src/resources/catalog.js";
+import { resources, levels, filmFor, levelGuide, pathwaysFor, workbookFor } from "../src/resources/catalog.js";
+import { ampSite, retired } from "../src/retired.js";
+import { skills } from "../../amp/src/curriculum/catalog.js";
 import { resourceStructuredData } from "../src/resources/page.js";
 import { Page, routesFor } from "../src/pages.js";
 import React, { renderToStaticMarkup } from "../src/react.js";
@@ -11,13 +13,19 @@ import { googlePage, googlePageTitle, googleEvent } from "../../amp/src/analytic
 import { marketingScreen } from "../../amp/src/analytics/site-categories.js";
 import { siteActionSchema } from "../../amp/src/analytics/site-actions.js";
 
-test("every grade/course connects valid curriculum, two lessons, paper and video",()=>{
+test("every level has its workbook and its lessons, film and guide on AMP's site",()=>{
   assert.equal(levels.length,13);
   for(const level of levels) {
-    assert.ok(sampleFor(level).explanation.length);
-    const lessons=lessonsFor(level);
-    assert.equal(new Set(lessons.map(l=>l.id)).size,2);
-    for(const lesson of lessons) assert.ok(sampleForLesson(lesson,level).answer);
+    const pathways=pathwaysFor(level);
+    assert.ok(pathways.length===1 || pathways.length===2);
+    assert.equal(new Set(pathways.map(p=>p.to)).size,pathways.length);
+    for(const pathway of pathways) {
+      const skill=skills.find(s=>pathway.to===`${ampSite}/pathways/${s.id}`);
+      assert.ok(skill && skill.gradeBand===level.grade && skill.title===pathway.label,pathway.to);
+    }
+    assert.match(filmFor(level).to,/^https:\/\/amp\.corpora\.inc\/films\/[a-z0-9-]+$/);
+    assert.ok(filmFor(level).label);
+    assert.ok(Object.values(retired).some(page=>page.to===levelGuide(level)),levelGuide(level));
     const workbook=workbookFor(level);
     assert.equal(workbook.files.length,2);
     assert.ok(workbook.minutes>=42.5 && workbook.minutes<=45);
@@ -27,10 +35,6 @@ test("every grade/course connects valid curriculum, two lessons, paper and video
       assert.equal(createHash("sha256").update(bytes).digest("hex"),file.sha256);
       assert.ok(file.answerKeyPages>0 && file.studentPages>0);
     }
-    const video=videoFor(level);
-    for(const key of ["videoUrl","captionsUrl","posterUrl"] as const) assert.equal(new URL(video[key]).protocol,"https:");
-    assert.ok(video.transcript.length>100 && video.durationSeconds>0);
-    assert.ok(Number.isFinite(Date.parse(video.uploadDate)));
   }
 });
 
@@ -53,24 +57,23 @@ test("resource pages have complete static content, valid anchors and distinct ca
     const graph=resourceStructuredData(page,config)!["@graph"];
     assert.ok("url" in graph[0]!);
     assert.equal(graph[0].url,canonical);
-    if(page.kind==="video") {
-      assert.equal(graph[0]!["@type"],"VideoObject");
-      assert.ok(html.includes('<video') && html.includes(page.video.transcript.split(".")[0]!));
-    }
+    assert.equal(graph[0]!["@type"],page.kind==="workbook"?"LearningResource":"CollectionPage");
   }
 });
 
 test("resource measurement accepts only fixed categories and actions",()=>{
-  for(const [path,screen] of [["/grades/3/","marketing_grades"],["/workbooks/grade-3/","marketing_workbooks"],["/videos/count-objects/","marketing_lessons"],["/compare/amp-vs-ixl/","marketing_compare"]]) assert.equal(marketingScreen(path!),screen);
-  for(const action of ["workbook_download","video_play","video_complete"]) assert.ok(siteActionSchema.safeParse({eventId:"50a4962e-1c03-477f-a454-b2edc924c6ae",action,screen:"marketing_lessons"}).success);
-  assert.ok(!siteActionSchema.safeParse({eventId:"50a4962e-1c03-477f-a454-b2edc924c6ae",action:"video_play",screen:"marketing_lessons",learner:"private"}).success);
+  for(const [path,screen] of [["/workbooks/","marketing_workbooks"],["/workbooks/grade-3/","marketing_workbooks"],["/personalized-workbooks/","marketing_workbooks"]]) assert.equal(marketingScreen(path!),screen);
+  assert.ok(siteActionSchema.safeParse({eventId:"50a4962e-1c03-477f-a454-b2edc924c6ae",action:"workbook_download",screen:"marketing_workbooks"}).success);
+  assert.ok(!siteActionSchema.safeParse({eventId:"50a4962e-1c03-477f-a454-b2edc924c6ae",action:"workbook_download",screen:"marketing_workbooks",learner:"private"}).success);
 });
 
 test("GA resource pages use the compiled public catalog and strip private query fields",()=>{
   const pages=Object.fromEntries(resources.map(p=>[p.path.replace(/\/$/,""),p.label]));
-  assert.equal(googlePage("https://corpora.inc/videos/count-objects/?email=private&learner=secret","pitch",pages),"https://corpora.inc/videos/count-objects");
-  assert.equal(googlePageTitle("https://corpora.inc/videos/count-objects/","pitch",pages),"Kindergarten video lesson");
+  assert.equal(googlePage("https://corpora.inc/workbooks/kindergarten/?email=private&learner=secret","pitch",pages),"https://corpora.inc/workbooks/kindergarten");
+  assert.equal(googlePageTitle("https://corpora.inc/workbooks/kindergarten/","pitch",pages),"Kindergarten math workbook");
   assert.equal(googlePage("https://corpora.inc/private/account","pitch",pages),undefined);
-  assert.equal(googlePage("https://amp.corpora.inc/videos/count-objects/","pitch",pages),undefined);
+  assert.equal(googlePage("https://amp.corpora.inc/workbooks/kindergarten/","pitch",pages),undefined);
+  // A retired page is no page of this site's to report.
+  assert.equal(googlePage("https://corpora.inc/videos/count-objects/","pitch",pages),undefined);
   assert.equal(googleEvent("workbook_download",{learner:"private"},"https://corpora.inc/workbooks/")?.name,"file_download");
 });
