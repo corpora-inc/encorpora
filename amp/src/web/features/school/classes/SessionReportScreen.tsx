@@ -179,6 +179,9 @@ const FOLLOW_UP: {
   },
 ];
 
+/** The work to talk about first, then who was away. */
+const SHOWN = ["needed-help", "mostly-helped", "no-answers", "not-signed-in"];
+
 export function followUp(rows: readonly ReportRow[]) {
   const placed = new Set<string>();
   return FOLLOW_UP.map((group) => {
@@ -187,7 +190,9 @@ export function followUp(rows: readonly ReportRow[]) {
     );
     for (const row of members) placed.add(row.personId);
     return { ...group, members };
-  }).filter((group) => group.members.length > 0);
+  })
+    .filter((group) => group.members.length > 0)
+    .sort((a, b) => SHOWN.indexOf(a.id) - SHOWN.indexOf(b.id));
 }
 
 /** Each skill worked on, by how many students, most first; who ended on it
