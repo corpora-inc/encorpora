@@ -42,6 +42,10 @@
   color: var(--color-muted-text);
   font-size: var(--text-table);
 }
+/* Only listens for the press: the link inside lays itself out. */
+.link {
+  display: contents;
+}
 .actions {
   display: flex;
   flex-wrap: wrap;

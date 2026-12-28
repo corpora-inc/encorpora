@@ -18,10 +18,10 @@ import { gamesTold, stillSaying } from "../rewards/told";
  * (app/own-rewards-ahead.ts), so nothing below moves. */
 export function OwnGamesNews() {
   const session = useSession();
-  const [told] = useState(
-    () => gamesTold(session.accountId) && !stillSaying(session.accountId),
-  );
   const me = useQuery(meOptions(session)).data;
+  const [told] = useState(
+    () => gamesTold(me) && !stillSaying(session.accountId, OWN_REWARDS),
+  );
   const practice = me?.signedIn ? me.adultPractice : undefined;
   const id = !told && practice?.learner && practice.rewards ? OWN_REWARDS : "";
   const rewards = useQuery(rewardClassOptions(session, id)).data;

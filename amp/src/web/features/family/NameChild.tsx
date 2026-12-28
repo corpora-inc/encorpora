@@ -1,8 +1,5 @@
 import { useState, type FormEvent } from "react";
-import {
-  CHILD_NAME_MAX,
-  childNameProblem,
-} from "../../../learning/nickname";
+import { CHILD_NAME_MAX, childNameProblem } from "../../../learning/nickname";
 import { reportError } from "../../lib/report-error";
 import { useSession } from "../../lib/session";
 import { Button } from "../../ui/Button";

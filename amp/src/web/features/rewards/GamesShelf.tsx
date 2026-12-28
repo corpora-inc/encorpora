@@ -42,11 +42,12 @@ export function GamesShelf({
 }) {
   const session = useSession();
   const titleId = useId();
-  const { news, seen } = useGamesNews(session.accountId);
+  const { news, seen, done } = useGamesNews(session, classId);
   const write = useRewardSettingsWrite(session, classId);
   const [error, setError] = useState("");
   const turn = (on: boolean) => {
     if (write.isPending) return;
+    done();
     write.mutate(
       { enabled: on },
       {
@@ -92,7 +93,9 @@ export function GamesShelf({
       <div className={styles.actions}>
         {enabled ? (
           <>
-            {link(news ? "Set limits" : "Choose games and limits")}
+            <span className={styles.link} onClickCapture={done}>
+              {link(news ? "Set limits" : "Choose games and limits")}
+            </span>
             {news && canEdit && (
               <Button
                 variant="quiet"
