@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { FinalField } from "../grade-parts";
 
@@ -37,6 +43,41 @@ test("the same grade typed again is saved: it is the teacher's own now", () => {
     term: "t",
     value: "A",
   });
+});
+const answer = (index: number, how: "onSuccess" | "onError") =>
+  act(() => mutate.mock.calls[index]![1][how](new Error("offline")));
+test("the same grade typed again that didn't save is tried again on leaving the field, until it is saved", () => {
+  const input = field();
+  const pass = () => {
+    fireEvent.focus(input);
+    fireEvent.blur(input);
+  };
+  fireEvent.focus(input);
+  fireEvent.input(input);
+  fireEvent.blur(input);
+  // On its way: leaving again sends no second copy.
+  pass();
+  expect(mutate).toHaveBeenCalledTimes(1);
+  answer(0, "onError");
+  pass();
+  expect(mutate).toHaveBeenCalledTimes(2);
+  expect(mutate.mock.calls[1]![0].value).toBe("A");
+  answer(1, "onSuccess");
+  pass();
+  expect(mutate).toHaveBeenCalledTimes(2);
+});
+test("Escape after a failure takes the grade back: nothing is tried again", () => {
+  const input = field();
+  fireEvent.focus(input);
+  fireEvent.input(input);
+  fireEvent.blur(input);
+  answer(0, "onError");
+  expect(input.getAttribute("aria-invalid")).toBe("true");
+  fireEvent.focus(input);
+  fireEvent.keyDown(input, { key: "Escape" });
+  fireEvent.blur(input);
+  expect(mutate).toHaveBeenCalledTimes(1);
+  expect(input.getAttribute("aria-invalid")).toBeNull();
 });
 test("passing through the field, or Escape, saves nothing", () => {
   const input = field();
