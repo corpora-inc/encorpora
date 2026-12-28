@@ -22,7 +22,7 @@ import { practicePath } from "../features/spaces/identity";
 import { useShellSlots } from "../lib/shell-slots";
 import { usePlaceMenu } from "../features/navigation/place-menu-slot";
 import { useHomeHref } from "../lib/home-place";
-import { usePlaces } from "../features/navigation/PlaceSwitcher";
+import { usePlaces } from "../features/navigation/use-places";
 import type { SpaceDescriptor } from "../features/spaces/resolve";
 import {
   blockedBy,
