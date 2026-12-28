@@ -62,11 +62,8 @@ function lastSeen(iso: string | null) {
 const time = (iso: string | null) => (iso ? new Date(iso).getTime() : 0);
 function PicturesBadge({ row }: { row: Row }) {
   if (row.locked) return <Badge tone="warning">Locked for now</Badge>;
-  return row.picturesSet ? (
-    <Badge tone="success">Set</Badge>
-  ) : (
-    <Badge>Not yet</Badge>
-  );
+  // Set is how it should be: only what isn't is marked.
+  return row.picturesSet ? <>Set</> : <Badge>Not yet</Badge>;
 }
 
 /** One made-up line of sign-in status, for an empty class. */
@@ -83,9 +80,7 @@ function ExampleSignIn() {
       </div>
       <div>
         <dt>Pictures</dt>
-        <dd>
-          <Badge tone="success">Set</Badge>
-        </dd>
+        <dd>Set</dd>
       </div>
       <div>
         <dt>Last seen</dt>
@@ -373,6 +368,15 @@ export function RosterScreen() {
               )}
             </div>
             <div className={styles.actions}>
+              {canAdd && !ended && data.students.length > 0 && (
+                <Link
+                  to="/school/$org/classes/$class/import"
+                  params={params}
+                  className={buttonClass("secondary")}
+                >
+                  Add students
+                </Link>
+              )}
               {/* One slot: Start practice before the pilot, the sign-in
                   board while it runs (the bar's Start class starts a
                   session), Request seats after. */}
@@ -532,15 +536,6 @@ export function RosterScreen() {
                 ) : undefined
               }
             />
-          )}
-          {!family && canAdd && !ended && data.students.length > 0 && (
-            <Link
-              to="/school/$org/classes/$class/import"
-              params={params}
-              className={buttonClass("quiet", styles.addMore, "start")}
-            >
-              Add students
-            </Link>
           )}
           {!group && <ClassTeachers org={params.org} classId={params.class} />}
           {group && holder && (
