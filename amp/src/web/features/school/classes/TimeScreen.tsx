@@ -594,7 +594,9 @@ export function TimeScreen({ host: given }: { host?: ClassHost } = {}) {
         header: family ? "Child" : "Student",
         width: 160,
         compare: (a, b) => a.name.localeCompare(b.name, "en"),
-        cell: (row) => <StudentName row={row} onOpen={set} />,
+        cell: (row) => (
+          <StudentName row={row} onOpen={({ student }) => day.show(student)} />
+        ),
       },
       {
         id: "minutes",
@@ -876,7 +878,10 @@ export function TimeScreen({ host: given }: { host?: ClassHost } = {}) {
                   card={(row) => (
                     <div className={styles.heatCard}>
                       <div className={styles.heatCardTop}>
-                        <StudentName row={row} onOpen={set} />
+                        <StudentName
+                          row={row}
+                          onOpen={({ student }) => day.show(student)}
+                        />
                         <span className={styles.heatTotal}>
                           {measure === "minutes"
                             ? `${number(row.minutes)} min`
