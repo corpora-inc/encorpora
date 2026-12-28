@@ -123,19 +123,20 @@ export const rewardsPossibleSql = (
 ) =>
   `(EXISTS(SELECT 1 FROM amp_people rp JOIN amp_enrollments re ON re.person_id=rp.id AND re.role='student'
       JOIN amp_reward_class_settings rs ON rs.class_id=re.class_id AND rs.enabled WHERE rp.learner_id=${learner})
-    OR EXISTS(SELECT 1 FROM amp_reward_own_settings rw WHERE rw.learner_id=${learner} AND rw.enabled)
+    OR EXISTS(SELECT 1 FROM amp_learners rl JOIN amp_reward_own_settings rw ON rw.account_id=rl.account_id AND rw.enabled
+      WHERE rl.id=${learner} AND rl.adult AND NOT rl.simulation)
     OR EXISTS(SELECT 1 FROM amp_reward_sessions ro WHERE ro.learner_id=${learner} AND ro.ended_at IS NULL)${
       start.family
         ? `
     OR EXISTS(SELECT 1 FROM amp_people rp JOIN amp_enrollments re ON re.person_id=rp.id AND re.role='student'
-      JOIN amp_classes rc ON rc.id=re.class_id JOIN amp_families rf ON rf.org_id=rc.org_id AND rf.class_id=rc.id
-      LEFT JOIN amp_reward_class_settings rs ON rs.class_id=rc.id
+      JOIN amp_learners rl ON rl.id=rp.learner_id JOIN amp_families rf ON rf.account_id=rl.account_id AND rf.class_id=re.class_id
+      LEFT JOIN amp_reward_class_settings rs ON rs.class_id=re.class_id
       WHERE rp.learner_id=${learner} AND rs.class_id IS NULL)`
         : ""
     }${
       start.own
         ? `
-    OR EXISTS(SELECT 1 FROM amp_learners rl LEFT JOIN amp_reward_own_settings rw ON rw.learner_id=rl.id
+    OR EXISTS(SELECT 1 FROM amp_learners rl LEFT JOIN amp_reward_own_settings rw ON rw.account_id=rl.account_id
       WHERE rl.id=${learner} AND rl.adult AND NOT rl.simulation AND rw.enabled IS NULL)`
         : ""
     })`;
@@ -373,7 +374,10 @@ export class RewardStore {
     availability: RewardsAvailability,
   ): Promise<RewardContext | null> {
     // The learner's classes, and for an account's own learner (never a
-    // practice profile) their own row, stored or not: one read.
+    // practice profile) the account's own row, stored or not: one read. A
+    // class is `family` only for a child the family's own account holds: one
+    // from another family, in a tutor's class, has a parent with no switch
+    // here, so their class starts off as a school's does.
     const rows = (
       await this.db.query(
         `SELECT false AS own,c.id::text AS id,c.org_id,o.path::text[] AS path,f.class_id IS NOT NULL AS family,
@@ -382,14 +386,15 @@ export class RewardStore {
          FROM amp_people p JOIN amp_enrollments e ON e.person_id=p.id
          JOIN amp_classes c ON c.id=e.class_id AND c.archived_at IS NULL
          JOIN amp_orgs o ON o.id=c.org_id
-         LEFT JOIN amp_families f ON f.org_id=c.org_id AND f.class_id=c.id
+         LEFT JOIN amp_families f ON f.class_id=c.id
+           AND f.account_id=(SELECT h.account_id FROM amp_learners h WHERE h.id=$1)
          LEFT JOIN amp_reward_class_settings s ON s.class_id=c.id
          LEFT JOIN amp_scope_settings ss ON ss.scope_kind='class' AND ss.scope_id=c.id
          WHERE p.learner_id=$1 AND ${studentInClassSql("e", "p", "c", "o")}
          UNION ALL
          SELECT true,l.id,NULL,NULL,false,
            s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,false,s.games
-         FROM amp_learners l LEFT JOIN amp_reward_own_settings s ON s.learner_id=l.id
+         FROM amp_learners l LEFT JOIN amp_reward_own_settings s ON s.account_id=l.account_id
          WHERE l.id=$1 AND l.adult AND NOT l.simulation`,
         [this.learnerId, REWARDS_LEFT_OFF_KEY],
       )

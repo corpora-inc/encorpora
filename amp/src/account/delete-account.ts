@@ -251,9 +251,9 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   // Which games a class's adults chose (migration 0195), for the class or
   // for one child in it: the class's, as its other controls are.
   amp_reward_game_choices: "place",
-  // The controls of an account learning for itself (migration 0203): its own
-  // learner's, so they go with that learner.
-  amp_reward_own_settings: "learner",
+  // The controls of an account learning for itself (migration 0203): the
+  // account's own settings, kept while it is, as its family's are.
+  amp_reward_own_settings: "account",
   // The time bank (migration 0189): a learner's sessions; the terms rows
   // hold only a policy and its values, nothing about a person.
   amp_reward_sessions: "learner",
@@ -798,6 +798,7 @@ export async function deleteAccount(
         "DELETE FROM amp_activation_milestones WHERE account_id=$1",
         "DELETE FROM amp_first_runs WHERE account_id=$1",
         "DELETE FROM amp_account_programs WHERE account_id=$1",
+        "DELETE FROM amp_reward_own_settings WHERE account_id=$1",
         "DELETE FROM amp_ad_click_journeys WHERE account_id=$1",
         "DELETE FROM amp_ad_collection_withdrawals WHERE account_id=$1",
         "DELETE FROM amp_ad_order_attribution WHERE account_id=$1",

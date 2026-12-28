@@ -1,8 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { Pool, type PoolClient } from "pg";
 import { migrate } from "../scripts/migrate.js";
 import {
@@ -10,6 +8,8 @@ import {
   createSignupIntent,
 } from "../src/parent-followup/repository.js";
 import { signupNotice } from "../src/parent-followup/contracts.js";
+import type { ApprovalMail } from "../src/family/approvals.js";
+import { deleteAccount } from "../src/account/delete-account.js";
 import { FamilyRepository } from "../src/family/repository.js";
 import { registerFamilyRoutes } from "../src/family/routes.js";
 import { generateProblem } from "../src/math/engine.js";
@@ -58,6 +58,12 @@ test(
       if (header?.startsWith("Bearer amp|")) return header.slice(7);
       throw new ApiError(401, "Sign in to continue");
     });
+    const secret = randomUUID();
+    /** The last approval link mailed to each address. */
+    const links = new Map<string, string>();
+    const mail: ApprovalMail = async (to, message) => {
+      links.set(to, message.url);
+    };
     const servers: { close(): Promise<void> }[] = [];
     /** An API as main.ts builds it, with one `AMP_REWARDS` and one starting
      * state; without one, the product's own constants. */
@@ -86,9 +92,10 @@ test(
         ...(rewards ? { arcade: { shelf, origins: [] } } : {}),
       });
       const approvals = {
-        secret: randomUUID(),
+        // One key for every server here, as one deployment has.
+        secret,
         origin: "https://amp.example.test",
-        mail: async () => {},
+        mail,
       };
       await registerFamilyRoutes(app, {
         pool: learning.pool,
@@ -108,7 +115,7 @@ test(
           await learning.close();
         },
       });
-      return { app, learning, asked };
+      return { app, learning, asked, start: rewardsStart ?? off };
     };
     type Via = Awaited<ReturnType<typeof server>>;
     const all = await server("all", off);
@@ -169,12 +176,14 @@ test(
       });
       return { account, learnerId: learnerId as string };
     };
-    const family = async () => {
-      const account = await user();
-      await db.query(
+    const consent = (account: string) =>
+      db.query(
         "INSERT INTO amp_parent_consents(account_id,policy_version,verification_method,evidence_reference) VALUES($1,'policy','verified','fixture-proof')",
         [account],
       );
+    const family = async (entry?: "pitch-arcade" | "pitch-try") => {
+      const account = await user(entry);
+      await consent(account);
       const { learnerId } = await ok("POST", "/start", account, {
         as: "parent",
         children: [{ birthYear: new Date().getUTCFullYear() - 9 }],
@@ -236,6 +245,17 @@ test(
         undefined,
         via,
       );
+    /** The store alone, as an offline answer reads it: with no word from the
+     * learner's own row on whether rewards could be on. The two agree. */
+    const storeOn = async (learnerId: string, start: RewardsStart) => {
+      const client = await db.connect();
+      try {
+        const store = new RewardStore(client, learnerId, "all", start);
+        return (await store.context()) !== null;
+      } finally {
+        client.release();
+      }
+    };
     const seed = (learnerId: string, seconds: number) =>
       db.query(
         `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
@@ -376,8 +396,8 @@ test(
         assert.equal(
           (
             await db.query(
-              "SELECT enabled FROM amp_reward_own_settings WHERE learner_id=$1",
-              [gia.learnerId],
+              "SELECT enabled FROM amp_reward_own_settings WHERE account_id=$1",
+              [gia.account],
             )
           ).rows[0].enabled,
           null,
@@ -688,6 +708,16 @@ test(
             assert.equal(await practiceOn(who.own, via), wanted.own, label);
             assert.equal((await bank(who.own, via)).enabled, wanted.own, label);
             assert.equal(
+              await storeOn(who.own.learnerId, start),
+              wanted.own,
+              label,
+            );
+            assert.equal(
+              await storeOn(who.family.learnerId, start),
+              wanted.family,
+              label,
+            );
+            assert.equal(
               await settings.family(who.family, via),
               wanted.family,
               label,
@@ -748,34 +778,431 @@ test(
     );
 
     await t.test(
-      "an account made at a game's ask starts on, and one made before the switch existed is given it",
+      "an account made at a game's ask starts on once, for the first place it makes, and never over an off",
       async () => {
-        assert.equal(await practiceOn(await solo("pitch-arcade")), true);
+        const own = async (account: string) =>
+          (await ok("GET", "/me/rewards", account)).settings.enabled;
+        const families = new FamilyRepository(db);
+        /** Their learning data deleted, and their own practice begun again. */
+        const again = async (account: string, learnerId: string) => {
+          await families.deleteLearning(account, learnerId);
+          const next = await ok("POST", "/me/practice", account, {
+            timezone: "UTC",
+          });
+          assert.notEqual(next.learnerId, learnerId);
+          return { account, learnerId: next.learnerId as string };
+        };
         assert.equal(await practiceOn(await solo("pitch-try")), false);
-        const early = await solo("pitch-arcade");
-        const other = await solo("pitch-try");
-        // As the release before left them.
+        const kept = await solo("pitch-arcade");
+        assert.equal(await practiceOn(kept), true);
+        // Turned off, deleted, begun again: still off.
+        const sol = await solo("pitch-arcade");
+        assert.equal(await practiceOn(sol), true);
+        await ok("POST", "/me/rewards", sol.account, { enabled: false });
+        const back = await again(sol.account, sol.learnerId);
+        assert.equal(await practiceOn(back), false);
+        assert.equal(await own(sol.account), false);
+        // An off holds over a start that is on, across the same deletion.
+        const started = await server("all", on);
+        const eli = await solo();
+        assert.equal(await practiceOn(eli, started), true);
+        await ok("POST", "/me/rewards", eli.account, { enabled: false });
+        assert.equal(
+          await practiceOn(await again(eli.account, eli.learnerId), started),
+          false,
+        );
+
+        // The family had the start: the parent's own practice has none,
+        // whether the family's is on still or was turned off.
+        for (const turnedOff of [true, false]) {
+          const ada = await family("pitch-arcade");
+          assert.equal(await practiceOn(ada), true);
+          if (turnedOff)
+            await ok(
+              "POST",
+              `/school/classes/${ada.classId}/rewards`,
+              ada.account,
+              { enabled: false },
+            );
+          await ok("POST", "/me/practice", ada.account, { timezone: "UTC" });
+          assert.equal(await own(ada.account), false);
+          assert.equal(await practiceOn(ada), !turnedOff);
+        }
+        // An old account, its family's rewards off, that only signed in from
+        // the arcade since.
+        const old = await family();
+        await ok(
+          "POST",
+          `/school/classes/${old.classId}/rewards`,
+          old.account,
+          { enabled: false },
+        );
+        await completeSignup(
+          db,
+          `amp.parent-signup=${await createSignupIntent(db, {
+            newsletter: false,
+            notice: signupNotice,
+            entry: "pitch-arcade",
+          })}`,
+          old.account.slice(4),
+        );
         await db.query(
-          "DELETE FROM amp_reward_own_settings WHERE learner_id=ANY($1)",
-          [[early.learnerId, other.learnerId]],
+          "UPDATE amp_parent_followups SET entry_label='pitch-arcade' WHERE user_id=$1",
+          [old.account.slice(4)],
         );
-        assert.equal(await practiceOn(early), false);
-        const migration = readFileSync(
-          join(import.meta.dirname, "../migrations/0203-own-rewards.sql"),
-          "utf8",
-        );
-        const given = migration.slice(
-          migration.indexOf("INSERT INTO amp_reward_own_settings"),
-        );
-        await db.query(`${given.trimEnd().replace(/;$/, "")}
-          ON CONFLICT(learner_id) DO NOTHING`);
-        assert.equal(await practiceOn(early), true);
-        assert.equal(await practiceOn(other), false);
+        await ok("POST", "/me/practice", old.account, { timezone: "UTC" });
+        assert.equal(await own(old.account), false);
+
+        // Their own practice had it: a family made later has none, on or off.
+        for (const turnedOff of [true, false]) {
+          const mia = await solo("pitch-arcade");
+          if (turnedOff)
+            await ok("POST", "/me/rewards", mia.account, { enabled: false });
+          await consent(mia.account);
+          const child = await ok("POST", "/start", mia.account, {
+            as: "parent",
+            children: [{ birthYear: new Date().getUTCFullYear() - 9 }],
+          });
+          assert.equal(
+            await practiceOn({
+              account: mia.account,
+              learnerId: child.learnerId,
+            }),
+            false,
+          );
+          assert.equal(await own(mia.account), !turnedOff);
+        }
       },
     );
 
     await t.test(
-      "their controls are in their export and go with deletion",
+      "the switch and a game saved together, with nothing stored yet: both saved, neither refused",
+      async () => {
+        const ida = await solo();
+        const both = async () => {
+          const saved = await Promise.all([
+            call("POST", "/me/rewards", ida.account, { enabled: true }),
+            call("POST", "/me/rewards/games/canyon-run", ida.account, {
+              on: false,
+            }),
+          ]);
+          assert.deepEqual(
+            saved.map((response) => response.statusCode),
+            [200, 200],
+            saved.map((response) => response.body).join(),
+          );
+          const row = (
+            await db.query(
+              "SELECT enabled,games->'canyon-run'->>'on' AS game FROM amp_reward_own_settings WHERE account_id=$1",
+              [ida.account],
+            )
+          ).rows[0];
+          assert.deepEqual(row, { enabled: true, game: "false" });
+          await db.query(
+            "DELETE FROM amp_reward_own_settings WHERE account_id=$1",
+            [ida.account],
+          );
+        };
+        for (let pair = 0; pair < 60; pair++) await both();
+        // The order that deadlocked: the learner's row is held, the switch
+        // waits for it first, and a game's choice comes while it waits.
+        const holder = await db.connect();
+        /** How many wait for the holder, or for one that waits for it. */
+        const waiting = async (n: number) => {
+          const { pid } = (await holder.query("SELECT pg_backend_pid() AS pid"))
+            .rows[0];
+          for (let tries = 0; tries < 500; tries++) {
+            const { rows } = await db.query(
+              `WITH RECURSIVE held(pid) AS (SELECT $1::int UNION
+                 SELECT a.pid FROM pg_stat_activity a JOIN held h ON h.pid=ANY(pg_blocking_pids(a.pid)))
+               SELECT count(*)::int-1 AS n FROM held`,
+              [pid],
+            );
+            if (rows[0].n >= n) return;
+            await new Promise((resolve) => setTimeout(resolve, 10));
+          }
+          assert.fail(`${n} never waited`);
+        };
+        try {
+          await holder.query("BEGIN");
+          await holder.query(
+            "SELECT 1 FROM amp_learners WHERE id=$1 FOR UPDATE",
+            [ida.learnerId],
+          );
+          const first = call("POST", "/me/rewards", ida.account, {
+            enabled: true,
+          });
+          await waiting(1);
+          const second = call(
+            "POST",
+            "/me/rewards/games/canyon-run",
+            ida.account,
+            { on: false },
+          );
+          await waiting(2);
+          await holder.query("COMMIT");
+          const saved = await Promise.all([first, second]);
+          assert.deepEqual(
+            saved.map((response) => response.statusCode),
+            [200, 200],
+            saved.map((response) => response.body).join(),
+          );
+        } finally {
+          await holder.query("ROLLBACK");
+          holder.release();
+        }
+      },
+    );
+
+    await t.test(
+      "an own learner who is also in a class: on when one says on, and any off or left off holds",
+      async () => {
+        const schools = new SchoolRepository(db);
+        const org = await schools.createOrg({
+          kind: "school",
+          name: "Birch Hill School",
+          timezone: "UTC",
+        });
+        const klass = await schools.createClass(org.id, {
+          name: "Evening Math",
+          gradingKind: "year",
+        });
+        const nia = await solo();
+        const person = randomUUID();
+        await db.query(
+          `INSERT INTO amp_people(id,tenant_id,given_name,handle,learner_id,timezone) VALUES($1,$2,'Nia',$3,$4,'UTC')`,
+          [person, org.id, `nia-${person.slice(0, 8)}`, nia.learnerId],
+        );
+        await db.query(
+          `INSERT INTO amp_org_roles(id,person_id,org_id,role,begin_on) VALUES($1,$2,$3,'student',current_date-10)`,
+          [randomUUID(), person, org.id],
+        );
+        await db.query(
+          `INSERT INTO amp_enrollments(id,class_id,person_id,role,begin_on) VALUES($1,$2,$3,'student',current_date-10)`,
+          [randomUUID(), klass.id, person],
+        );
+        const said = { on: true, off: false, unchosen: null };
+        for (const start of [off, on]) {
+          const via = await server("all", start);
+          for (const [mine, enabled] of Object.entries(said))
+            for (const [theirs, chosen] of Object.entries(said))
+              for (const leftOff of [false, true]) {
+                await db.query(
+                  "DELETE FROM amp_reward_own_settings WHERE account_id=$1",
+                  [nia.account],
+                );
+                if (enabled !== null)
+                  await ok("POST", "/me/rewards", nia.account, { enabled });
+                await db.query(
+                  "DELETE FROM amp_reward_class_settings WHERE class_id=$1",
+                  [klass.id],
+                );
+                if (chosen !== null)
+                  await db.query(
+                    "INSERT INTO amp_reward_class_settings(class_id,enabled) VALUES($1,$2)",
+                    [klass.id, chosen],
+                  );
+                await db.query(
+                  `INSERT INTO amp_scope_settings(scope_kind,scope_id,"values") VALUES('class',$1,$2)
+                   ON CONFLICT(scope_kind,scope_id) DO UPDATE SET "values"=EXCLUDED."values"`,
+                  [
+                    klass.id,
+                    JSON.stringify(leftOff ? { rewardsLeftOff: [person] } : {}),
+                  ],
+                );
+                const label = JSON.stringify({ start, mine, theirs, leftOff });
+                const own = enabled ?? start.own;
+                const expected =
+                  !leftOff &&
+                  enabled !== false &&
+                  chosen !== false &&
+                  (own || chosen === true);
+                assert.equal(await practiceOn(nia, via), expected, label);
+                assert.equal((await bank(nia, via)).enabled, expected, label);
+                assert.equal(
+                  await storeOn(nia.learnerId, start),
+                  expected,
+                  label,
+                );
+              }
+        }
+      },
+    );
+
+    await t.test(
+      "a child from another family in a family's class starts off, whatever a family starts as, and the screen says so",
+      async () => {
+        const year = new Date().getUTCFullYear();
+        /** Another family's child, by the link their own parent approves. */
+        const approved = async (teacher: string) => {
+          const parent = await user();
+          await consent(parent);
+          const email = `${parent.slice(4)}@own.example`;
+          const sent = await ok("POST", "/family/approvals", teacher, {
+            parentEmail: email,
+          });
+          const [token, proof] = new URL(links.get(email)!).hash
+            .slice(1)
+            .split(".");
+          await ok("POST", "/family/approvals/open", parent, { token, proof });
+          await ok("POST", `/family/approvals/${sent.id}/approve`, parent, {
+            name: "Ana",
+            birthYear: year - 9,
+          });
+          const { rows } = await db.query<{ id: string; person: string }>(
+            `SELECT l.id,p.id AS person FROM amp_learners l JOIN amp_people p ON p.learner_id=l.id WHERE l.account_id=$1`,
+            [parent],
+          );
+          return {
+            account: parent,
+            learnerId: rows[0]!.id,
+            person: rows[0]!.person,
+          };
+        };
+        type Child = { account: string; learnerId: string; person: string };
+        const personOf = async (learnerId: string) =>
+          (
+            await db.query("SELECT id FROM amp_people WHERE learner_id=$1", [
+              learnerId,
+            ])
+          ).rows[0].id as string;
+        /** The class's screen, each child's practice, and that they agree. */
+        const agree = async (
+          via: Via,
+          teacher: string,
+          classId: string,
+          children: Child[],
+        ) => {
+          const screen = await ok(
+            "GET",
+            `/school/classes/${classId}/rewards`,
+            teacher,
+            undefined,
+            via,
+          );
+          const leftOff = new Map(
+            screen.students.map((s: { id: string; leftOff: boolean }) => [
+              s.id,
+              s.leftOff,
+            ]),
+          );
+          const states = [];
+          for (const child of children) {
+            const shown =
+              screen.settings.enabled && leftOff.get(child.person) === false;
+            assert.equal(await practiceOn(child, via), shown);
+            assert.equal((await bank(child, via)).enabled, shown);
+            assert.equal(await storeOn(child.learnerId, via.start), shown);
+            states.push(shown);
+          }
+          return { switch: screen.settings.enabled as boolean, states };
+        };
+        const rewards = (classId: string) =>
+          `/school/classes/${classId}/rewards`;
+        const mixed = async () => {
+          const ada = await family();
+          const own = { ...ada, person: await personOf(ada.learnerId) };
+          return {
+            ada,
+            children: [
+              own,
+              await approved(ada.account),
+              await approved(ada.account),
+            ],
+          };
+        };
+        /** A tutor: a class with no child of the account's own. */
+        const tutor = await user();
+        await ok("POST", "/start", tutor, { as: "tutor", students: [] });
+        const group = (
+          await db.query(
+            "SELECT class_id FROM amp_families WHERE account_id=$1",
+            [tutor],
+          )
+        ).rows[0].class_id as string;
+        const pupil = await approved(tutor);
+        const { ada, children } = await mixed();
+
+        for (const familyStart of [false, true]) {
+          const via = await server("all", { own: false, family: familyStart });
+          assert.deepEqual(await agree(via, tutor, group, [pupil]), {
+            switch: false,
+            states: [false],
+          });
+          assert.deepEqual(
+            await agree(via, ada.account, ada.classId, children),
+            { switch: familyStart, states: [familyStart, false, false] },
+          );
+        }
+        const via = await server("all", { own: false, family: true });
+        // The child's own parent has no switch for them there, and never did.
+        assert.equal(
+          (await call("GET", rewards(group), pupil.account, undefined, via))
+            .statusCode,
+          404,
+        );
+        // A limit saved keeps each child as they stood.
+        await ok(
+          "POST",
+          rewards(ada.classId),
+          ada.account,
+          { dials: { "limit.dailySeconds": 1800 } },
+          via,
+        );
+        assert.deepEqual(await agree(via, ada.account, ada.classId, children), {
+          switch: true,
+          states: [true, false, false],
+        });
+        // One child brought in from nothing stored: that one, and no other.
+        const two = await mixed();
+        await ok(
+          "POST",
+          `${rewards(two.ada.classId)}/students/${two.children[1]!.person}`,
+          two.ada.account,
+          { leftOff: false },
+          via,
+        );
+        assert.deepEqual(
+          await agree(via, two.ada.account, two.ada.classId, two.children),
+          { switch: true, states: [true, true, false] },
+        );
+        // Their own child left off, from nothing stored.
+        const three = await mixed();
+        await ok(
+          "POST",
+          `${rewards(three.ada.classId)}/students/${three.children[0]!.person}`,
+          three.ada.account,
+          { leftOff: true },
+          via,
+        );
+        assert.deepEqual(
+          await agree(
+            via,
+            three.ada.account,
+            three.ada.classId,
+            three.children,
+          ),
+          { switch: true, states: [false, false, false] },
+        );
+        // The adult's own word about the switch is about the whole class.
+        for (const [who, classId, kids] of [
+          [tutor, group, [pupil]],
+          [three.ada.account, three.ada.classId, three.children.slice(1)],
+        ] as const) {
+          await ok("POST", rewards(classId), who, { enabled: false }, via);
+          assert.ok(
+            (await agree(via, who, classId, [...kids])).states.every((s) => !s),
+          );
+          await ok("POST", rewards(classId), who, { enabled: true }, via);
+          assert.ok(
+            (await agree(via, who, classId, [...kids])).states.every(Boolean),
+          );
+        }
+      },
+    );
+
+    await t.test(
+      "their controls are in their export, stay with the account when learning data is deleted, and go with the account",
       async () => {
         const fay = await solo();
         await ok("POST", "/me/rewards", fay.account, { enabled: true });
@@ -817,17 +1244,24 @@ test(
           false,
         );
         assert.ok(lines.some((line) => line.type === "reward-ledger"));
+        assert.equal("account_id" in mine[0]!.data, false);
         const stored = async () =>
           (
             await db.query(
-              `SELECT (SELECT count(*) FROM amp_reward_own_settings WHERE learner_id=$1)::int
-                 +(SELECT count(*) FROM amp_reward_ledger WHERE learner_id=$1)::int AS n`,
-              [fay.learnerId],
+              `SELECT (SELECT count(*)::int FROM amp_reward_own_settings WHERE account_id=$1) AS settings,
+                 (SELECT count(*)::int FROM amp_reward_ledger WHERE learner_id=$2) AS ledger`,
+              [fay.account, fay.learnerId],
             )
-          ).rows[0].n as number;
-        assert.ok((await stored()) > 1);
+          ).rows[0];
+        assert.deepEqual(await stored(), { settings: 1, ledger: 1 });
         await families.deleteLearning(fay.account, fay.learnerId);
-        assert.equal(await stored(), 0);
+        assert.deepEqual(await stored(), { settings: 1, ledger: 0 });
+        await deleteAccount(db, {
+          accountId: fay.account,
+          via: "self",
+          commit: true,
+        });
+        assert.deepEqual(await stored(), { settings: 0, ledger: 0 });
       },
     );
   },

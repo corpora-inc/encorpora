@@ -1,11 +1,14 @@
 -- Rewards for an account learning for itself (docs/rewards.md, "Your own
 -- rewards"). A class's controls are amp_reward_class_settings, and a family is
--- a class; the adult's own learner is in no class, so their controls are here,
--- one row a learner, with the same fields and limits.
+-- a class; the adult's own learner is in no class, so the account keeps them
+-- here, one row an account, with the same fields and limits. The account's and
+-- not the learner's: an owner who turned rewards off, deleted their learning
+-- data and began again still has them off. Account deletion removes the row
+-- (account/delete-account.ts).
 -- Additive: a pod of the release before reads none of it, and that learner's
 -- rewards stay off there.
 CREATE TABLE amp_reward_own_settings (
-  learner_id text PRIMARY KEY REFERENCES amp_learners(id) ON DELETE CASCADE,
+  account_id text PRIMARY KEY,
   -- The switch as they chose it. Null: never chosen, so the code's start holds
   -- (rewards/settings.ts, OWN_REWARDS_START_ON).
   enabled boolean,
@@ -21,12 +24,3 @@ CREATE TABLE amp_reward_own_settings (
   games jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(games)='object'),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
-
--- An account made at a game's ask was told that right answers earn play
--- (docs/public-arcade.md). Its family starts with rewards on; so does its own
--- learner, from here on as it is made (rewards/own.ts), and now for any made
--- before this.
-INSERT INTO amp_reward_own_settings(learner_id,enabled)
-SELECT l.id,true FROM amp_parent_followups p
-JOIN amp_learners l ON l.account_id='amp|'||p.user_id
-WHERE p.entry_label='pitch-arcade' AND l.adult AND NOT l.simulation AND l.deleted_at IS NULL;

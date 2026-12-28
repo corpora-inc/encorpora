@@ -49,13 +49,13 @@ export function registerOwnRewardRoutes(
   const startsOn = (options.rewardsStart ?? REWARDS_START).own;
   const settingsOf = async (
     db: Pick<PoolClient, "query">,
-    learnerId: string,
+    account: string,
   ): Promise<RewardSettings> =>
     settingsInForce(
       (
         await db.query<StoredSettings>(
-          "SELECT enabled,market_opens,market_days,practice_answers,dials FROM amp_reward_own_settings WHERE learner_id=$1",
-          [learnerId],
+          "SELECT enabled,market_opens,market_days,practice_answers,dials FROM amp_reward_own_settings WHERE account_id=$1",
+          [account],
         )
       ).rows[0],
       startsOn,
@@ -66,16 +66,31 @@ export function registerOwnRewardRoutes(
       throw new SchoolError(404, "not_found");
     return learnerId;
   };
+  /** Every change here takes the account's lock, then the own learner's row,
+   * in the order practice does. So the switch and a game saved together wait
+   * for each other, and never deadlock. */
+  const change = async <T>(
+    account: string,
+    run: (client: PoolClient) => Promise<T>,
+  ) =>
+    repository.transaction(account, async (client) => {
+      open(
+        (await client.query(`${OWN_LEARNER} FOR UPDATE`, [account])).rows[0]
+          ?.id,
+      );
+      return run(client);
+    });
 
   /** Not open, or no own learner: only that, so Settings shows nothing. */
   app.get(OWN, async (request): Promise<RewardClass> => {
-    const learnerId = await ownLearnerOf(pool, await authenticate(request));
+    const account = await authenticate(request);
+    const learnerId = await ownLearnerOf(pool, account);
     if (!learnerId || !rewardsAvailableForOwn(rewards, learnerId))
       return { available: false };
     return {
       available: true,
       canEdit: true,
-      settings: await settingsOf(pool, learnerId),
+      settings: await settingsOf(pool, account),
       dialDefaults: await dialDefaults(pool, learnerId, []),
       students: [],
     };
@@ -83,23 +98,19 @@ export function registerOwnRewardRoutes(
   /** One tap turns rewards on or off; the other controls change alone. */
   app.post(OWN, { bodyLimit: 1024 }, async (request) => {
     const account = await authenticate(request);
-    return repository.transaction(account, async (client) => {
-      const learnerId = open(
-        (await client.query(`${OWN_LEARNER} FOR UPDATE`, [account])).rows[0]
-          ?.id,
-      );
+    return change(account, async (client) => {
       const next = applyRewardSettings(
-        await settingsOf(client, learnerId),
+        await settingsOf(client, account),
         request.body,
       );
       await client.query(
-        `INSERT INTO amp_reward_own_settings(learner_id,enabled,market_opens,market_days,practice_answers,dials)
+        `INSERT INTO amp_reward_own_settings(account_id,enabled,market_opens,market_days,practice_answers,dials)
          VALUES($1,$2,$3,$4,$5,$6)
-         ON CONFLICT(learner_id) DO UPDATE SET enabled=EXCLUDED.enabled,market_opens=EXCLUDED.market_opens,
+         ON CONFLICT(account_id) DO UPDATE SET enabled=EXCLUDED.enabled,market_opens=EXCLUDED.market_opens,
            market_days=EXCLUDED.market_days,practice_answers=EXCLUDED.practice_answers,
            dials=EXCLUDED.dials,updated_at=now()`,
         [
-          learnerId,
+          account,
           next.enabled,
           next.marketOpens,
           next.marketDays,
@@ -112,12 +123,11 @@ export function registerOwnRewardRoutes(
   });
   /** Every game on the shelf, with what they chose. No shelf: none. */
   app.get(`${OWN}/games`, async (request) => {
-    const learnerId = open(
-      await ownLearnerOf(pool, await authenticate(request)),
-    );
+    const account = await authenticate(request);
+    const learnerId = open(await ownLearnerOf(pool, account));
     const { rows } = await pool.query<{ games: OwnGames }>(
-      "SELECT games FROM amp_reward_own_settings WHERE learner_id=$1",
-      [learnerId],
+      "SELECT games FROM amp_reward_own_settings WHERE account_id=$1",
+      [account],
     );
     return shelfFor(ownGameChoices(learnerId, rows[0]?.games), learnerId);
   });
@@ -131,18 +141,18 @@ export function registerOwnRewardRoutes(
    * a class (store.ts, `shelved`). It says nothing about the switch: a row
    * made here leaves that unchosen. */
   app.post(`${OWN}/games/:game`, { bodyLimit: 256 }, async (request) => {
-    const learnerId = open(
-      await ownLearnerOf(pool, await authenticate(request)),
-    );
-    const { id } = shelfGame(request.params);
-    const { on } = rewardGameWriteSchema.parse(request.body);
-    await pool.query(
-      `INSERT INTO amp_reward_own_settings AS s(learner_id,games)
-       VALUES($1,jsonb_build_object($2::text,jsonb_build_object('on',$3::boolean,'since',clock_timestamp())))
-       ON CONFLICT(learner_id) DO UPDATE SET games=s.games||EXCLUDED.games,updated_at=now()
-       WHERE (s.games->$2::text->>'on')::boolean IS DISTINCT FROM $3::boolean`,
-      [learnerId, id, on],
-    );
-    return { id, on };
+    const account = await authenticate(request);
+    return change(account, async (client) => {
+      const { id } = shelfGame(request.params);
+      const { on } = rewardGameWriteSchema.parse(request.body);
+      await client.query(
+        `INSERT INTO amp_reward_own_settings AS s(account_id,games)
+         VALUES($1,jsonb_build_object($2::text,jsonb_build_object('on',$3::boolean,'since',clock_timestamp())))
+         ON CONFLICT(account_id) DO UPDATE SET games=s.games||EXCLUDED.games,updated_at=now()
+         WHERE (s.games->$2::text->>'on')::boolean IS DISTINCT FROM $3::boolean`,
+        [account, id, on],
+      );
+      return { id, on };
+    });
   });
 }

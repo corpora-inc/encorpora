@@ -6,8 +6,11 @@ type Database = Pick<PoolClient, "query">;
 /*
  * Rewards for an account learning for itself (docs/rewards.md, "Your own
  * rewards"). A family's and a school's controls are a class's. The adult's own
- * learner (docs/families.md) is in no class, so its controls are one row of
- * `amp_reward_own_settings`, read by the same `RewardStore` as one more vote.
+ * learner (docs/families.md) is in no class, so its controls are the
+ * account's one row of `amp_reward_own_settings`, read by the same
+ * `RewardStore` as one more vote. The row is the account's: it stays when the
+ * learner's data is deleted and practice begins again, and goes with the
+ * account.
  */
 
 /** SQL: the account's own learner, never a child or a practice profile. */
@@ -27,22 +30,24 @@ export async function ownLearnerOf(
 const SIGN_UP = "amp|";
 
 /** An account made at a game's ask, whose sign-up said right answers earn
- * play (docs/public-arcade.md), starts with rewards on for its own learner
- * too, as its family does (family/family-class.ts). It is stored as a choice:
- * the owner changes it in Settings as anyone does. Called as the own learner
- * is made. */
+ * play (docs/public-arcade.md), starts with rewards on. Once an account, for
+ * the first place it makes: its own practice here, called as the own learner
+ * is made, or its family (family/family-class.ts), which has one start of its
+ * own. An account with a family has had its start, and its owner may have
+ * turned it off since; one with a row here has had it too, or has chosen. It
+ * is stored as a choice: the owner changes it in Settings as anyone does. */
 export async function startOwnRewards(
   db: Database,
   accountId: string,
-  learnerId: string,
 ): Promise<void> {
   if (!accountId.startsWith(SIGN_UP)) return;
   await db.query(
-    `INSERT INTO amp_reward_own_settings(learner_id,enabled)
+    `INSERT INTO amp_reward_own_settings(account_id,enabled)
      SELECT $1,true FROM amp_parent_followups
      WHERE user_id=$2 AND entry_label='pitch-arcade'
-     ON CONFLICT(learner_id) DO NOTHING`,
-    [learnerId, accountId.slice(SIGN_UP.length)],
+       AND NOT EXISTS(SELECT 1 FROM amp_families WHERE account_id=$1)
+     ON CONFLICT(account_id) DO NOTHING`,
+    [accountId, accountId.slice(SIGN_UP.length)],
   );
 }
 

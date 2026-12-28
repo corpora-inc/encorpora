@@ -12,7 +12,7 @@ import {
 /** Reward controls: the switch, when the market opens, and the dials
  * (variables.ts, `adult`). A class's are in `amp_reward_class_settings`; a
  * family's are its family class's, so a parent and a teacher use the same
- * ones. An account learning for itself has no class: its own learner's are in
+ * ones. An account learning for itself has no class: its own are in
  * `amp_reward_own_settings` (own.ts), with the same fields and rules. */
 export { marketOpenings };
 
@@ -25,7 +25,8 @@ export { marketOpenings };
  */
 /** An account learning for itself: the adult's own learner. */
 export const OWN_REWARDS_START_ON: boolean = false;
-/** A family: its family class. */
+/** A family: its family class, for the children the family's own account
+ * holds. A child from another family in it (a tutor's) starts off. */
 export const FAMILY_REWARDS_START_ON: boolean = false;
 export type RewardsStart = { readonly own: boolean; readonly family: boolean };
 export const REWARDS_START: RewardsStart = Object.freeze({

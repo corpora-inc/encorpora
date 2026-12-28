@@ -633,8 +633,6 @@ export class FamilyRepository {
       "amp_reward_sessions",
       "amp_reward_ledger",
       "amp_reward_policy_assignments",
-      // An own learner's reward controls (migration 0203).
-      "amp_reward_own_settings",
     ])
       if (
         (await client.query("SELECT to_regclass($1) AS relation", [table]))
@@ -1012,7 +1010,7 @@ export class FamilyRepository {
       )
         datasets.push([
           "reward-own-settings",
-          "SELECT to_jsonb(x) AS value FROM amp_reward_own_settings x JOIN amp_learners l ON l.id=x.learner_id WHERE l.account_id=$1 ORDER BY x.learner_id",
+          "SELECT to_jsonb(x) - 'account_id' AS value FROM amp_reward_own_settings x WHERE x.account_id=$1",
         ]);
       // When a parent or a teacher checked in on a child (migration 0145).
       if (

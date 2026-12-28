@@ -154,7 +154,7 @@ async function beginAdultPractice(
       [learnerId],
     );
     await refreshAdultAccess(client, accountId, learnerId);
-    await startOwnRewards(client, accountId, learnerId);
+    await startOwnRewards(client, accountId);
     return { learnerId };
   });
 }

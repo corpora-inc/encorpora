@@ -293,12 +293,15 @@ async function createFamily(
   );
   // An account made at a game's ask, whose sign-up said right answers earn
   // play (docs/public-arcade.md), starts with rewards on. The parent changes
-  // or turns them off in the class's settings, as anyone does.
+  // or turns them off in the class's settings, as anyone does. The start is
+  // once an account: one whose own practice had it, or whose owner has chosen
+  // about their own rewards, has none here (rewards/own.ts).
   await client.query(
     `INSERT INTO amp_reward_class_settings(class_id,enabled)
      SELECT $1,true FROM amp_parent_followups
      WHERE $2::text LIKE 'amp|%' AND user_id=substring($2::text from 5)
        AND entry_label='pitch-arcade'
+       AND NOT EXISTS(SELECT 1 FROM amp_reward_own_settings WHERE account_id=$2::text AND enabled IS NOT NULL)
      ON CONFLICT(class_id) DO NOTHING`,
     [created.id, accountId],
   );

@@ -165,7 +165,7 @@ async function moveAdultTrial(
     [trial.learner_id],
   );
   await refreshAdultAccess(client, ownerAccountId, trial.learner_id);
-  await startOwnRewards(client, ownerAccountId, trial.learner_id);
+  await startOwnRewards(client, ownerAccountId);
   await client.query(
     "UPDATE amp_trials SET adopted_at=now(),adopted_by=$2 WHERE id=$1",
     [trial.id, ownerAccountId],
