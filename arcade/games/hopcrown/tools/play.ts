@@ -112,6 +112,8 @@ try {
       await seedTwentieth()
       const wearing = JSON.stringify(((await hostDo("save()")) as { data?: unknown } | null) ?? null)
       await doubleTap(`.tile.${tile}`, gap)
+      // Today's puzzle is searched for between frames while the title shows, longer on some dates than others: until it is found the title says so.
+      if (tile === "today") await until("hopcrownTest.state().screen !== 'home'")
       const s = await state()
       assert.equal(s.screen === "play" ? `play ${s.mode}` : s.screen, want, `${tile}, twice in ${gap} ms`)
       if (tile === "looks") assert.equal(JSON.stringify(((await hostDo("save()")) as { data?: unknown } | null) ?? null), wearing, "no look was put on")
