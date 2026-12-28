@@ -681,7 +681,7 @@ function Stack({
                   view={{ set: entry.number, student: undefined }}
                   className={buttonClass("secondary")}
                 >
-                  Mark
+                  {entry.marked === entry.students ? "See marks" : "Mark"}
                 </ViewLink>
               </li>
             ))}
