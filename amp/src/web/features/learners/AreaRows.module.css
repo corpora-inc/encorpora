@@ -167,6 +167,15 @@
   .areas:not([data-checking]) .head {
     grid-template-areas: ". level .";
   }
+  /* No row has an action: the level takes its column too. */
+  .areas:not([data-checking]):not(:has(.action > *)) .head,
+  .areas:not([data-checking]):not(:has(.action > *)) .row {
+    grid-template-columns: minmax(8rem, 10.5rem) minmax(0, 1fr);
+    grid-template-areas: "title level";
+  }
+  .areas:not([data-checking]):not(:has(.action > *)) .head {
+    grid-template-areas: ". level";
+  }
   .row {
     grid-template-rows: 44px;
     height: 44px;
