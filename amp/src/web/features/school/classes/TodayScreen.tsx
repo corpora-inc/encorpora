@@ -223,6 +223,11 @@ const notStarted = (data: TodayResponse | undefined) =>
   !!data?.students.length &&
   data.students.every((student) => !student.lastActive);
 
+/** Most of a class has practiced at least once. */
+const mostPracticed = (data: TodayResponse) =>
+  data.students.filter((student) => student.lastActive).length * 2 >
+  data.students.length;
+
 /** Today for one class, about today (docs/design/ia.md): its name and the
  * date, the class code, the feed, the week. A family's own Today is
  * features/family/Today.tsx. Who else teaches or belongs lives on People. */
@@ -417,11 +422,12 @@ export function TodayScreen() {
             )}
           </div>
           {/* Its teacher, in a pilot, is asked to bring AMP to the school
-              (features/ask) once its students have practiced; never while
-              they are at work, and never in a demo. */}
+              (features/ask) once most of the class has practiced and there is
+              something to show it; never while they are at work, and never
+              in a demo. */}
           {access.teaches &&
             !live &&
-            !notStarted(data) &&
+            mostPracticed(data) &&
             ["active", "ending", "ended"].includes(access.view.kind) && (
               <SchoolAsk demo={!!org.data?.demo} />
             )}
