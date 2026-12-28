@@ -69,9 +69,9 @@ In the warm-up before an account (`/try-it`), Explain shows after an answer too.
 
 ## Teacher Insights
 
-On the web, a teacher opens **Ask AMP** on a class’s Today. It has two parts: ready-made tasks, in every class, and the teacher's own questions, in the demo school and in schools whose agreement covers them.
+On the web, a teacher opens **Ask AMP** on a class’s Today. It has two parts: ready-made tasks, in every class and tutoring group, and the teacher's own questions, in the demo school and in schools whose agreement covers them.
 
-The server checks the current teaching assignment, AI audience and district, school and class AI settings for each. Family classes and staff without a teaching assignment do not get the action. Tasks and questions share a daily allowance of 20 per account across classes, and the AI budget.
+The server checks the current teaching assignment, AI audience and district, school and class AI settings for each. Staff without a teaching assignment do not get the action. A tutoring group's teacher gets the ready-made tasks, which send no record, and never the questions. Tasks and questions share a daily allowance of 20 per account across classes, and the AI budget.
 
 ### Ready-made tasks
 

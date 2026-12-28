@@ -226,24 +226,27 @@ function TasksOnly({ today }: { today: TodayResponse }) {
       <TaskAnswer {...asked} />
       <div className={insights.thread}>
         <Choices asked={asked}>
-          <p className={insights.fine}>
-            To ask your own questions here, a school admin accepts AMP’s current
-            data agreement
-            {reads ? (
-              <>
-                {" on the school’s "}
-                <Link
-                  to="/$"
-                  params={{ _splat: `school/${today.class.orgId}/privacy` }}
-                >
-                  Privacy page
-                </Link>
-                .
-              </>
-            ) : (
-              " on the school’s Privacy page."
-            )}
-          </p>
+          {/* A tutoring group has no school agreement to accept. */}
+          {org?.kind === "school" && (
+            <p className={insights.fine}>
+              To ask your own questions here, a school admin accepts AMP’s
+              current data agreement
+              {reads ? (
+                <>
+                  {" on the school’s "}
+                  <Link
+                    to="/$"
+                    params={{ _splat: `school/${today.class.orgId}/privacy` }}
+                  >
+                    Privacy page
+                  </Link>
+                  .
+                </>
+              ) : (
+                " on the school’s Privacy page."
+              )}
+            </p>
+          )}
         </Choices>
       </div>
     </div>
