@@ -1,0 +1,365 @@
+{
+  "id": "trig-restriction-domain--micro",
+  "title": "Choose a piece that can be inverted",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "stretch": true,
+        "view": [-6.75, -1.75, 4.3, 1.75],
+        "points": {
+          "Xk1": [-4.712389, 0], "Xpi": [-3.141593, 0], "Xv1": [-1.570796, 0], "Xk2": [1.570796, 0],
+          "K1": [-4.712389, 1], "V1": [-1.570796, -1], "K2": [1.570796, 1],
+          "TW": [-3.3, -0.78], "Rlo": [0, -1], "Rhi": [0, 1],
+          "W1": [-3.141593, -1.62], "W2": [0, -1.62], "W3": [0, 1.62], "W4": [-3.141593, 1.62],
+          "E": { "on": "pC", "t": "pi" },
+          "HP0": [-6.5, 0.5], "HP1": [2.1, 0.5], "HPL": [2.75, 0.5],
+          "HN0": [-6.5, -0.5], "HN1": [2.1, -0.5], "HNL": [2.7, -0.5],
+          "P1": [-5.759587, 0.5], "P2": [-3.665191, 0.5], "P3": [0.523599, 0.5],
+          "N1": [-2.617994, -0.5], "N2": [-0.523599, -0.5],
+          "Q": [-2.356194, 0.74],
+          "F1": [3.3, -1], "F2": [3.8, -1], "F3": [3.8, 1], "F4": [3.3, 1],
+          "BL": [3.3, -1], "BR": [3.8, -1], "TR": [3.8, 0], "TL": [3.3, 0],
+          "HB": [3.55, -1.0]
+        },
+        "parts": [
+          { "id": "ax", "axes": true, "step": 1.570796, "every": 100, "ystep": 0.5, "yevery": 1, "xrange": [-6.6, 2.5], "start": true },
+          { "id": "win", "poly": ["W1", "W2", "W3", "W4"], "fill": "gold-fill", "ink": "gold", "w": 3, "sheer": true },
+          { "id": "base", "plot": "sin(x)", "from": -6.4, "to": 2.4, "w": 5 },
+          { "id": "pA", "plot": "sin(x)", "from": -3.141593, "to": 0, "ink": "warm", "w": 10 },
+          { "id": "pB", "plot": "sin(x)", "from": -4.712389, "to": 1.570796, "ink": "warm", "w": 10 },
+          { "id": "pC", "plot": { "x": "-t", "y": "-sin(t)" }, "from": "pi/2", "to": "11pi/6", "upto": "E", "ink": "warm", "w": 10 },
+          { "id": "xl3", "label": "-3\\pi/2", "at": "Xk1", "dir": "sw", "halo": true },
+          { "id": "xl2", "label": "-\\pi", "at": "Xpi", "dir": "sw", "halo": true },
+          { "id": "xl1", "label": "-\\pi/2", "at": "Xv1", "dir": "s", "halo": true },
+          { "id": "xr1", "label": "\\pi/2", "at": "Xk2", "dir": "s", "halo": true },
+          { "id": "tw", "label": "\\text{twice}", "at": "TW", "dir": "w", "ink": "blue", "halo": true },
+          { "id": "rng", "seg": ["Rlo", "Rhi"], "ink": "warm", "w": 9 },
+          { "id": "hP", "seg": ["HP0", "HP1"], "ink": "violet", "w": 3, "dash": true },
+          { "id": "lP", "label": "\\tfrac{1}{2}", "at": "HPL", "dir": "c", "ink": "violet", "halo": true },
+          { "id": "dP1", "dot": "P1", "ink": "violet", "r": 11 },
+          { "id": "dP2", "dot": "P2", "ink": "violet", "r": 11 },
+          { "id": "dP3", "dot": "P3", "ink": "violet", "r": 11 },
+          { "id": "hN", "seg": ["HN0", "HN1"], "ink": "blue", "w": 3, "dash": true },
+          { "id": "lN", "label": "-\\tfrac{1}{2}", "at": "HNL", "dir": "c", "ink": "blue", "halo": true },
+          { "id": "dN1", "dot": "N1", "ink": "blue", "r": 11 },
+          { "id": "dN2", "dot": "N2", "ink": "blue", "r": 11 },
+          { "id": "q", "label": "\\text{no }x", "at": "Q", "dir": "c", "ink": "violet", "halo": true },
+          { "id": "dK1", "dot": "K1", "ink": "ink", "r": 12, "group": "turns" },
+          { "id": "dV1", "dot": "V1", "ink": "ink", "r": 12, "group": "turns" },
+          { "id": "dK2", "dot": "K2", "ink": "ink", "r": 12, "group": "turns" },
+          { "id": "lK1", "label": "\\text{peak}", "at": "K1", "dir": "n", "halo": true, "group": "turns" },
+          { "id": "lV1", "label": "\\text{valley}", "at": "V1", "dir": "s", "halo": true, "group": "turns" },
+          { "id": "lK2", "label": "\\text{peak}", "at": "K2", "dir": "n", "halo": true, "group": "turns" },
+          { "id": "frame", "poly": ["F1", "F2", "F3", "F4"], "fill": "none", "ink": "muted", "w": 3, "group": "bar" },
+          { "id": "fillb", "poly": ["BL", "BR", "TR", "TL"], "fill": "warm-fill", "ink": "warm", "w": 3, "group": "bar" },
+          { "id": "lbar", "label": "\\text{heights}", "at": "HB", "dir": "s", "group": "bar" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is *y* equals sine *x*. Which interval lets its inverse work at every height, every *y*, from negative one to one?",
+          "do": [
+            { "do": "problem", "text": "Which interval could be a restricted domain for sine, so that its inverse is defined at every value from $-1$ to $1$?", "choices": ["$[-\\pi,0]$", "$\\left[-\\frac{3\\pi}{2},\\frac{\\pi}{2}\\right]$", "$\\left[-\\pi,-\\frac{\\pi}{2}\\right]$", "$\\left[-\\frac{3\\pi}{2},-\\frac{\\pi}{2}\\right]$"] },
+            { "do": "draw", "target": "base", "at": "sine", "dur": 2 },
+            { "do": "show", "target": ["xl3", "xl2", "xl1", "xr1"], "at": "interval" },
+            { "do": "draw", "target": "rng", "at": "height" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "An inverse runs the graph backward: give it a height, it hands back the *x*. But the height one half comes from this *x*, this one, and this one. Which should it give?",
+          "do": [
+            { "do": "hide", "target": "rng", "at": "backward" },
+            { "do": "draw", "target": "hP", "at": "height", "nth": 2 },
+            { "do": "show", "target": "lP", "at": "half" },
+            { "do": "show", "target": "dP3", "at": "this" },
+            { "do": "show", "target": "dP2", "at": "this", "nth": 2 },
+            { "do": "show", "target": "dP1", "at": "this", "nth": 3 }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So keep one stretch of *x*, a restricted domain, where each height from negative one to one comes from exactly one *x*.",
+          "do": [
+            { "do": "hide", "target": ["hP", "lP", "dP1", "dP2", "dP3"], "at": "keep" },
+            { "do": "text", "text": "Restricted domain: a stretch of $x$ where each height comes from exactly one $x$.", "at": "restricted" },
+            { "do": "highlight", "target": "base", "ink": "own", "at": "stretch", "until": "where" },
+            { "do": "highlight", "target": "ax", "ink": "own", "at": "each", "until": "exactly" },
+            { "do": "highlight", "target": ["xl3", "xl2", "xl1", "xr1"], "at": "restricted", "until": "each" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Heights repeat only where the wave turns, so dot the turns: a peak at negative three pi over two, a valley at negative pi over two, a peak at pi over two.",
+          "do": [
+            { "do": "highlight", "target": "base", "ink": "own", "at": "wave", "until": "dot" },
+            { "do": "show", "target": ["dK1", "lK1"], "at": "peak" },
+            { "do": "show", "target": ["dV1", "lV1"], "at": "valley" },
+            { "do": "show", "target": ["dK2", "lK2"], "at": "peak", "nth": 2 }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay a window over negative pi to zero. The bar on the right shows the heights it reaches.",
+          "do": [
+            { "do": "show", "target": "win", "at": "window" },
+            { "do": "draw", "target": "pA", "at": "window" },
+            { "do": "show", "target": ["frame", "lbar"], "at": "bar" },
+            { "do": "show", "target": "fillb", "at": "heights" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The valley is inside, so the wave goes down and back up: negative one half comes from two values of *x*.",
+          "do": [
+            { "do": "highlight", "target": ["dV1", "lV1"], "at": "valley", "until": "so" },
+            { "do": "draw", "target": "hN", "at": "negative" },
+            { "do": "show", "target": "lN", "at": "half" },
+            { "do": "show", "target": ["dN1", "dN2"], "at": "two" },
+            { "do": "show", "target": "tw", "at": "values" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative three pi over two to pi over two has that same valley inside. It fails too.",
+          "do": [
+            { "do": "hide", "target": "pA", "at": "Negative" },
+            { "do": "move", "points": { "W1": [-4.712389, -1.62], "W4": [-4.712389, 1.62], "W2": [1.570796, -1.62], "W3": [1.570796, 1.62], "TL": [3.3, 1], "TR": [3.8, 1] }, "at": "Negative", "dur": 1.6 },
+            { "do": "draw", "target": "pB", "at": "two" },
+            { "do": "highlight", "target": ["dV1", "dN1", "dN2"], "at": "same" },
+            { "do": "highlight", "target": "tw", "at": "fails" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now negative pi to negative pi over two. It only falls, so nothing repeats.",
+          "do": [
+            { "do": "hide", "target": "pB", "at": "Now" },
+            { "do": "move", "points": { "W1": [-3.141593, -1.62], "W4": [-3.141593, 1.62], "W2": [-1.570796, -1.62], "W3": [-1.570796, 1.62], "TL": [3.3, 0], "TR": [3.8, 0] }, "at": "Now", "dur": 1.6 },
+            { "do": "draw", "target": "pC", "at": "falls" },
+            { "do": "dim", "target": "dN2", "at": "falls" },
+            { "do": "hide", "target": "tw", "at": "Now" },
+            { "do": "highlight", "target": "dN1", "at": "nothing" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "But look at the bar: only the lower half is filled, zero down to negative one. Ask the inverse about one half: no *x* inside the window has that height.",
+          "do": [
+            { "do": "highlight", "target": "fillb", "ink": "own", "at": "look", "until": "zero" },
+            { "do": "highlight", "target": "dV1", "at": "zero", "until": "Ask" },
+            { "do": "highlight", "target": "frame", "at": "Ask", "until": "no" },
+            { "do": "draw", "target": "hP", "at": "half", "nth": 2 },
+            { "do": "show", "target": "lP", "at": "half", "nth": 2 },
+            { "do": "show", "target": "q", "at": "no" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So pull the window's left edge outward. The upper half of the bar begins to fill,",
+          "do": [
+            { "do": "glide", "point": "E", "t": "5pi/4", "at": "pull", "dur": 2.6 },
+            { "do": "move", "points": { "W1": [-3.926991, -1.62], "W4": [-3.926991, 1.62], "TL": [3.3, 0.7071], "TR": [3.8, 0.7071] }, "at": "pull", "dur": 2.6 },
+            { "do": "hide", "target": "q", "at": "upper" },
+            { "do": "show", "target": "dP2", "at": "upper" }
+          ],
+          "pause": 0.1
+        },
+        {
+          "speaker": "teacher",
+          "say": "and it is full at the very moment the edge touches the peak.",
+          "do": [
+            { "do": "glide", "point": "E", "t": "3pi/2", "at": "full", "dur": 2.2 },
+            { "do": "move", "points": { "W1": [-4.712389, -1.62], "W4": [-4.712389, 1.62], "TL": [3.3, 1], "TR": [3.8, 1] }, "at": "full", "dur": 2.2 },
+            { "do": "highlight", "target": ["dK1", "lK1"], "at": "peak" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Past it, the wave turns down: heights just under one come twice, then one half. So stop at the peak.",
+          "do": [
+            { "do": "glide", "point": "E", "t": "11pi/6", "at": "Past", "dur": 2 },
+            { "do": "move", "points": { "W1": [-5.759587, -1.62], "W4": [-5.759587, 1.62] }, "at": "Past", "dur": 2 },
+            { "do": "show", "target": "dP1", "at": "half" },
+            { "do": "highlight", "target": ["dP1", "dP2"], "at": "half", "until": "stop" },
+            { "do": "glide", "point": "E", "t": "3pi/2", "at": "stop", "dur": 1.4 },
+            { "do": "move", "points": { "W1": [-4.712389, -1.62], "W4": [-4.712389, 1.62] }, "at": "stop", "dur": 1.4 },
+            { "do": "hide", "target": "dP1", "at": "peak" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Peak to the next valley: every height, exactly once. The answer is negative three pi over two to negative pi over two.",
+          "do": [
+            { "do": "highlight", "target": ["dK1", "dV1"], "at": "Peak", "until": "every" },
+            { "do": "highlight", "target": ["pC", "fillb"], "ink": "own", "at": "every", "until": "answer" },
+            { "do": "answer", "tex": "\\left[-\\frac{3\\pi}{2},\\,-\\frac{\\pi}{2}\\right]", "at": "answer" }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [-4.3, -1.75, 4.3, 1.75],
+        "points": {
+          "Xv": [-1.570796, 0], "Xk": [1.570796, 0], "Xp": [3.141593, 0], "O": [0, 0],
+          "SV": [-1.570796, -1], "SK": [1.570796, 1], "CK": [0, 1], "CV": [3.141593, -1],
+          "S1": [-1.570796, -1.38], "S2": [1.570796, -1.38], "S3": [1.570796, 1.38], "S4": [-1.570796, 1.38],
+          "C1": [0, -1.38], "C2": [3.141593, -1.38], "C3": [3.141593, 1.38], "C4": [0, 1.38],
+          "NS": [-3.3, 1.3], "NC": [-3.3, 1.3]
+        },
+        "parts": [
+          { "id": "ax", "axes": true, "step": 1.570796, "every": 100, "ystep": 0.5, "yevery": 1, "start": true },
+          { "id": "lv", "label": "-\\frac{\\pi}{2}", "at": "Xv", "dir": "n", "halo": true, "start": true },
+          { "id": "lk", "label": "\\frac{\\pi}{2}", "at": "Xk", "dir": "s", "halo": true, "start": true },
+          { "id": "lp", "label": "\\pi", "at": "Xp", "dir": "ne", "halo": true, "start": true },
+          { "id": "lo", "label": "0", "at": "O", "dir": "sw", "halo": true, "start": true },
+          { "id": "sWin", "poly": ["S1", "S2", "S3", "S4"], "fill": "gold-fill", "ink": "gold", "w": 3, "sheer": true, "group": "sinG" },
+          { "id": "sBase", "plot": "sin(x)", "from": -4.1, "to": 4.1, "w": 5, "start": true, "group": "sinG" },
+          { "id": "sPiece", "plot": "sin(x)", "from": -1.570796, "to": 1.570796, "ink": "warm", "w": 10, "group": "sinG" },
+          { "id": "sDots", "dot": "SV", "ink": "ink", "r": 12, "group": "sinG" },
+          { "id": "sDot2", "dot": "SK", "ink": "ink", "r": 12, "group": "sinG" },
+          { "id": "sName", "label": "y=\\sin x", "at": "NS", "dir": "c", "size": "l", "ink": "accent", "halo": true, "start": true, "group": "sinG" },
+          { "id": "cWin", "poly": ["C1", "C2", "C3", "C4"], "fill": "gold-fill", "ink": "gold", "w": 3, "sheer": true, "group": "cosG" },
+          { "id": "cBase", "plot": "cos(x)", "from": -4.1, "to": 4.1, "ink": "violet", "w": 5, "group": "cosG" },
+          { "id": "cPiece", "plot": "cos(x)", "from": 0, "to": 3.141593, "ink": "warm", "w": 10, "group": "cosG" },
+          { "id": "cDot1", "dot": "CK", "ink": "ink", "r": 12, "group": "cosG" },
+          { "id": "cDot2", "dot": "CV", "ink": "ink", "r": 12, "group": "cosG" },
+          { "id": "cName", "label": "y=\\cos x", "at": "NC", "dir": "c", "size": "l", "ink": "violet", "halo": true, "group": "cosG" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Each inverse uses one agreed piece. Sine's inverse, arcsine, takes valley to peak through zero: negative pi over two to pi over two.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Each inverse uses one agreed piece", "keep": true },
+            { "do": "highlight", "target": "sBase", "ink": "own", "at": "Each", "until": "valley" },
+            { "do": "highlight", "target": "lo", "at": "zero" },
+            { "do": "show", "target": ["sDots", "sDot2"], "at": "valley" },
+            { "do": "show", "target": "sWin", "at": "valley" },
+            { "do": "draw", "target": "sPiece", "at": "peak" },
+            { "do": "write", "tex": "\\arcsin:\\ \\sin x \\text{ on } \\left[-\\tfrac{\\pi}{2},\\,\\tfrac{\\pi}{2}\\right]", "at": "negative" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cosine's inverse, arccosine, takes its piece from the peak at zero down to the next valley, at pi.",
+          "do": [
+            { "do": "hide", "target": "sinG", "at": "Cosine's" },
+            { "do": "show", "target": ["cBase", "cName"], "at": "Cosine's" },
+            { "do": "show", "target": "cDot1", "at": "peak" },
+            { "do": "show", "target": "cWin", "at": "peak" },
+            { "do": "draw", "target": "cPiece", "at": "down" },
+            { "do": "show", "target": "cDot2", "at": "valley" },
+            { "do": "write", "tex": "\\arccos:\\ \\cos x \\text{ on } [0,\\,\\pi]", "fresh": true, "at": "valley" }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [-2.75, -3.75, 3.55, 3.75],
+        "points": {
+          "Xl": [-1.570796, 0], "Xr": [1.570796, 0], "Xq": [-0.785398, 0], "Xs": [0.785398, 0],
+          "R": { "on": "pR", "x": 0 }, "L": { "on": "pL", "t": 0 },
+          "W1": [0, -3.5], "W2": [0, -3.5], "W3": [0, 3.5], "W4": [0, 3.5],
+          "A0": [-1.570796, -3.6], "A1": [-1.570796, 3.6], "B0": [1.570796, -3.6], "B1": [1.570796, 3.6],
+          "F1": [2.75, -3.5], "F2": [3.2, -3.5], "F3": [3.2, 3.5], "F4": [2.75, 3.5],
+          "BL": [2.75, 0], "BR": [3.2, 0], "TR": [3.2, 0], "TL": [2.75, 0],
+          "U0": [2.975, 2.9], "U1": [2.975, 3.75], "D0": [2.975, -2.9], "D1": [2.975, -3.75],
+          "HB": [2.975, 3.5]
+        },
+        "parts": [
+          { "id": "ax", "axes": true, "step": 0.785398, "every": 100, "ystep": 1, "yevery": 1, "xrange": [-2.6, 2.4], "start": true },
+          { "id": "win", "poly": ["W1", "W2", "W3", "W4"], "fill": "gold-fill", "ink": "gold", "w": 3, "sheer": true },
+          { "id": "base", "plot": "tan(x)", "from": -1.3, "to": 1.3, "w": 5, "start": true },
+          { "id": "baseL", "plot": "tan(x)", "from": -2.6, "to": -1.85, "w": 5, "start": true },
+          { "id": "baseR", "plot": "tan(x)", "from": 1.85, "to": 2.4, "w": 5, "start": true },
+          { "id": "pR", "plot": "tan(x)", "from": 0, "to": 1.3, "upto": "R", "ink": "warm", "w": 10 },
+          { "id": "pL", "plot": { "x": "-t", "y": "-tan(t)" }, "from": 0, "to": 1.3, "upto": "L", "ink": "warm", "w": 10 },
+          { "id": "xl", "label": "-\\frac{\\pi}{2}", "at": "Xl", "dir": "sw", "halo": true, "start": true },
+          { "id": "xr", "label": "\\frac{\\pi}{2}", "at": "Xr", "dir": "ne", "halo": true, "start": true },
+          { "id": "xq", "label": "-\\frac{\\pi}{4}", "at": "Xq", "dir": "n", "halo": true },
+          { "id": "xs", "label": "\\frac{\\pi}{4}", "at": "Xs", "dir": "s", "halo": true },
+          { "id": "wl", "seg": ["A0", "A1"], "ink": "warm", "w": 4, "dash": true, "group": "walls" },
+          { "id": "wr", "seg": ["B0", "B1"], "ink": "warm", "w": 4, "dash": true, "group": "walls" },
+          { "id": "frame", "poly": ["F1", "F2", "F3", "F4"], "fill": "none", "ink": "muted", "w": 3, "group": "bar" },
+          { "id": "fillb", "poly": ["BL", "BR", "TR", "TL"], "fill": "warm-fill", "ink": "warm", "w": 3, "group": "bar" },
+          { "id": "up", "vector": ["U0", "U1"], "ink": "warm", "w": 6, "group": "beyond" },
+          { "id": "dn", "vector": ["D0", "D1"], "ink": "warm", "w": 6, "group": "beyond" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Tangent has no turns. Open a window from zero both ways. At plus or minus pi over four, the heights already run from negative one to one.",
+          "do": [
+            { "do": "show", "target": ["win", "bar", "pR", "pL"], "at": "Open" },
+            { "do": "glide", "point": "R", "x": 0.785398, "at": "window", "dur": 2.2 },
+            { "do": "glide", "point": "L", "t": 0.785398, "at": "window", "dur": 2.2 },
+            { "do": "move", "points": { "W1": [-0.785398, -3.5], "W4": [-0.785398, 3.5], "W2": [0.785398, -3.5], "W3": [0.785398, 3.5], "BL": [2.75, -1], "BR": [3.2, -1], "TR": [3.2, 1], "TL": [2.75, 1] }, "at": "window", "dur": 2.2 },
+            { "do": "show", "target": ["xq", "xs"], "at": "plus" },
+            { "do": "highlight", "target": "fillb", "ink": "own", "at": "heights" },
+            { "do": "write", "tex": "\\tan\\left(\\pm\\tfrac{\\pi}{4}\\right)=\\pm 1", "fresh": true, "at": "four" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "But tangent reaches every number, so its inverse needs every height at all. The window grows toward the walls at plus or minus pi over two, vertical asymptotes, where tangent has no value.",
+          "do": [
+            { "do": "highlight", "target": "frame", "at": "every", "until": "grows" },
+            { "do": "glide", "point": "R", "x": 1.3, "at": "grows", "dur": 2.4 },
+            { "do": "glide", "point": "L", "t": 1.3, "at": "grows", "dur": 2.4 },
+            { "do": "move", "points": { "W1": [-1.53, -3.5], "W4": [-1.53, 3.5], "W2": [1.53, -3.5], "W3": [1.53, 3.5], "BL": [2.75, -3.5], "BR": [3.2, -3.5], "TR": [3.2, 3.5], "TL": [2.75, 3.5] }, "at": "grows", "dur": 3 },
+            { "do": "show", "target": "beyond", "at": "walls" },
+            { "do": "draw", "target": "walls", "at": "asymptotes" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "All of them come before the walls, and the walls stay out: negative pi over two to pi over two, round brackets.",
+          "do": [
+            { "do": "highlight", "target": ["pR", "pL"], "ink": "own", "at": "All", "until": "walls" },
+            { "do": "highlight", "target": "walls", "ink": "own", "at": "stay" },
+            { "do": "answer", "tex": "\\arctan:\\ \\left(-\\tfrac{\\pi}{2},\\,\\tfrac{\\pi}{2}\\right)", "at": "negative" }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So a restricted domain runs from one turn to the very next, or from wall to wall: every height, exactly once.",
+          "do": [
+            { "do": "clear", "at": "So" },
+            { "do": "header", "text": "Restricted domain: turn to next turn, or wall to wall", "at": "So" },
+            { "do": "write", "tex": "\\arcsin:\\ \\left[-\\tfrac{\\pi}{2},\\,\\tfrac{\\pi}{2}\\right]", "fresh": true, "at": "turn" },
+            { "do": "write", "tex": "\\arccos:\\ [0,\\,\\pi]", "fresh": true, "at": "next" },
+            { "do": "write", "tex": "\\arctan:\\ \\left(-\\tfrac{\\pi}{2},\\,\\tfrac{\\pi}{2}\\right)", "fresh": true, "at": "wall" }
+          ],
+          "pause": 2.5
+        }
+      ]
+    }
+  ]
+}
