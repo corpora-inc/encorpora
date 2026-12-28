@@ -125,7 +125,7 @@ fn primary(ws: &Ws) -> Result<PathBuf> {
 
 /// A directory shaped like the universe, with a worktree on branch `slug` of each named repository
 /// and a read-only checkout of each repository those build against.
-pub fn work(ws: &Ws, slug: &str, names: &[String]) -> Result<()> {
+pub fn work(ws: &Ws, slug: &str, names: &[String], full: bool) -> Result<()> {
     let u = ws.universe()?;
     let root = primary(ws)?;
     let set = set_dir(ws, slug)?;
@@ -139,18 +139,18 @@ pub fn work(ws: &Ws, slug: &str, names: &[String]) -> Result<()> {
     }
     if !set.exists() {
         fs::create_dir_all(set.parent().unwrap())?;
-        add(&root, &set, slug, false)?;
+        add(&root, &set, slug, false, true)?;
     }
     for n in names {
         let dir = set.join(n);
         if !dir.join(".git").exists() {
             git(&root.join(n), &["fetch", "--quiet", "origin", "main"])?;
-            add(&root.join(n), &dir, slug, false)?;
+            add(&root.join(n), &dir, slug, false, full)?;
             println!("{n}: branch {slug}");
         } else if git(&dir, &["branch", "--show-current"])?.is_empty() {
             // It was here read-only, as an upstream.
             git(&dir, &["switch", "--quiet", "--no-track", "-c", slug])?;
-            let _ = git(&dir, &["lfs", "checkout"]);
+            checkout_lfs(&dir)?;
             println!("{n}: now on branch {slug}");
         }
     }
@@ -164,7 +164,7 @@ pub fn work(ws: &Ws, slug: &str, names: &[String]) -> Result<()> {
         let Ok(r) = read_repo(&set.join(&n)) else { continue };
         for up in r.upstream.keys() {
             if !set.join(up).join(".git").exists() && root.join(up).join(".git").exists() {
-                add(&root.join(up), &set.join(up), slug, true)?;
+                add(&root.join(up), &set.join(up), slug, true, full)?;
                 println!("{up}: read-only at origin/main");
             }
             todo.push(up.clone());
@@ -174,17 +174,74 @@ pub fn work(ws: &Ws, slug: &str, names: &[String]) -> Result<()> {
     Ok(())
 }
 
-fn add(repo: &Path, dir: &Path, slug: &str, read_only: bool) -> Result<()> {
-    let d = dir.to_string_lossy().into_owned();
+/// Git LFS can materialize files outside a sparse checkout, even with skip-worktree set.
+/// On promotion, limit it to files actually present in the upstream checkout.
+fn checkout_lfs(dir: &Path) -> Result<()> {
+    if git(dir, &["config", "--bool", "core.sparseCheckout"]).as_deref().ok() != Some("true") {
+        let _ = git(dir, &["lfs", "checkout"]);
+        return Ok(());
+    }
+    let Ok(names) = git(dir, &["lfs", "ls-files", "--name-only"]) else { return Ok(()) };
+    let present: Vec<_> = names.lines().filter(|name| dir.join(name).is_file()).collect();
+    // Bound command-line size. An empty argument list would check out every asset.
+    for files in present.chunks(256) {
+        let mut args = vec!["lfs", "checkout", "--"];
+        args.extend_from_slice(files);
+        git(dir, &args)?;
+    }
+    Ok(())
+}
+
+/// A local profile belongs to the primary clone. Never change an existing checkout's selection.
+fn add(repo: &Path, dir: &Path, slug: &str, read_only: bool, full: bool) -> Result<()> {
+    let profile = repo.join(".git/info/uni-sparse");
+    let patterns = if !full && profile.try_exists()? {
+        let meta = fs::metadata(&profile)?;
+        if !meta.is_file() || meta.len() == 0 {
+            bail!("expected sparse checkout patterns in {}", profile.display());
+        }
+        Some(fs::File::open(&profile)?)
+    } else {
+        None
+    };
+    let d = dir.to_string_lossy();
     let base = if git_ok(repo, &["rev-parse", "--verify", "--quiet", "origin/main"]) { "origin/main" } else { "main" };
+    let mut args = vec!["worktree", "add", "--quiet"];
+    if patterns.is_some() {
+        args.push("--no-checkout");
+    }
+    // Keep large files as pointers in upstreams, including during the initial sparse checkout.
+    let env: &[(&str, &str)] = if read_only { &[("GIT_LFS_SKIP_SMUDGE", "1")] } else { &[] };
     if read_only {
-        // Its images and other large files stay pointers: nothing builds from them.
-        return show(repo, &["worktree", "add", "--quiet", "--detach", &d, base], &[("GIT_LFS_SKIP_SMUDGE", "1")]);
+        args.extend(["--detach", &d, base]);
+    } else if git_ok(repo, &["rev-parse", "--verify", "--quiet", &format!("refs/heads/{slug}")]) {
+        args.extend([&d, slug]);
+    } else {
+        args.extend(["--no-track", "-b", slug, &d, base]);
     }
-    if git_ok(repo, &["rev-parse", "--verify", "--quiet", &format!("refs/heads/{slug}")]) {
-        return show(repo, &["worktree", "add", "--quiet", &d, slug], &[]);
+    show(repo, &args, env)?;
+    if let Some(file) = patterns {
+        // Set the patterns before populating the index so even the first checkout skips bulky files.
+        let status = Command::new("git")
+            .current_dir(dir)
+            .args(["sparse-checkout", "set", "--no-cone", "--stdin"])
+            .envs(env.iter().copied())
+            .stdin(file)
+            .status()?;
+        if !status.success() {
+            bail!("could not apply {} in {}", profile.display(), dir.display());
+        }
+        show(dir, &["read-tree", "-mu", "HEAD"], env)?;
+        // --no-checkout suppresses the usual new-worktree post-checkout hook.
+        let head = git(dir, &["rev-parse", "HEAD"])?;
+        show(dir, &["hook", "run", "--ignore-missing", "post-checkout", "--", &"0".repeat(head.len()), &head, "1"], env)?;
+        eprintln!(
+            "{}: sparse checkout from {}. Run git sparse-checkout disable here for all paths.",
+            dir.display(),
+            profile.display()
+        );
     }
-    show(repo, &["worktree", "add", "--quiet", "--no-track", "-b", slug, &d, base], &[])
+    Ok(())
 }
 
 /// Directories and files a build makes again.
