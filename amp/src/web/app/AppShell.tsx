@@ -21,6 +21,7 @@ import { useCurrentLearner } from "../learner-store";
 import { practicePath } from "../features/spaces/identity";
 import { useShellSlots } from "../lib/shell-slots";
 import { PlaceMenu } from "../features/navigation/PlaceMenu";
+import { useHomeHref } from "../lib/home-place";
 import { usePlaces } from "../features/navigation/PlaceSwitcher";
 import type { SpaceDescriptor } from "../features/spaces/resolve";
 import {
