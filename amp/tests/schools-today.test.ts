@@ -704,7 +704,7 @@ test("today's practiced count never passes the week's, whatever the work", () =>
   }
 });
 
-test("a group's lesson is the problem type most students miss, not the one missed most often", () => {
+test("a group's lesson is the problem type most students miss, at the class's grade", () => {
   const types = [
     { id: "career-pay", title: "Career pay", gradeBand: "6–8" },
     { id: "rename", title: "Rename a fraction", gradeBand: "6–8" },
@@ -720,15 +720,17 @@ test("a group's lesson is the problem type most students miss, not the one misse
     ["hana", "rename"],
     ["marcus", "rename"],
   );
-  assert.deepEqual(pickLesson(types, group, 5), {
+  assert.deepEqual(pickLesson(types, group, 7), {
     templateId: "rename",
     title: "Rename a fraction",
     missed: true,
   });
-  // As many students each: the one nearest their grade.
-  const tied = missed(["sam", "career-pay"], ["hana", "stories"]);
-  assert.equal(pickLesson(types, tied, 5)?.templateId, "stories");
-  assert.equal(pickLesson(types, tied, 7)?.templateId, "career-pay");
+  // A lesson at the class's grade comes before a commoner miss above it.
+  assert.deepEqual(pickLesson(types, group, 5), {
+    templateId: "stories",
+    title: "Money stories",
+    missed: false,
+  });
   // No type known: a lesson on the skill at their grade, and it says so.
   assert.deepEqual(pickLesson(types, [], 5), {
     templateId: "stories",

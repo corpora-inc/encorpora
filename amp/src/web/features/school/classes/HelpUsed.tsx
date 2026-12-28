@@ -51,6 +51,10 @@ export function HelpUsed({
         shown.reduce((sum, week) => sum + week.answersWith[kind], 0),
       ] as const,
   ).filter(([, count]) => count > 0);
+  // A kind no one has opened has no column.
+  const kinds = KINDS.filter(([kind]) =>
+    shown.some((week) => week[kind].count > 0 || week[kind].minutes > 0),
+  );
   return (
     <section className={className} data-help-used>
       <h2>{title}</h2>
@@ -58,7 +62,7 @@ export function HelpUsed({
         <thead>
           <tr>
             <th scope="col">Week of</th>
-            {KINDS.map(([kind, label]) => (
+            {kinds.map(([kind, label]) => (
               <th key={kind} scope="col">
                 {label}
               </th>
@@ -69,7 +73,7 @@ export function HelpUsed({
           {shown.map((week) => (
             <tr key={week.week}>
               <th scope="row">{shortDay(week.week)}</th>
-              {KINDS.map(([kind]) => {
+              {kinds.map(([kind]) => {
                 const { count, minutes } = week[kind];
                 return (
                   <td key={kind}>

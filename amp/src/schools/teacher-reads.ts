@@ -70,6 +70,7 @@ import { helpWeeks } from "./help-events.js";
 import { practiceCounts } from "./practice-rules.js";
 import { lessonFor } from "./today-lesson.js";
 import {
+  missedSkills,
   todayTodos,
   weekStart,
   type RecentOutcome,
@@ -917,77 +918,87 @@ export async function readStudentRecord(
     from: shift(weekStart(today), -7 * 11),
     to: today,
   });
-  const [progress, signIn, gradeRows, help] = await Promise.all([
-    readProgress(
-      pool,
-      {
-        personId: person.id,
-        learnerId: person.learnerId,
-        gradeLevel: person.gradeLevel,
-      },
-      person.timezone,
-      today,
-      course
-        ? { from: course.from, to: course.to }
-        : person.gradeLevel === null
-          ? null
-          : { from: person.gradeLevel - 0.5, to: person.gradeLevel + 0.5 },
-    ),
-    pool.query(
-      `SELECT
+  const [progress, signIn, gradeRows, help, targets, evidence] =
+    await Promise.all([
+      readProgress(
+        pool,
+        {
+          personId: person.id,
+          learnerId: person.learnerId,
+          gradeLevel: person.gradeLevel,
+        },
+        person.timezone,
+        today,
+        course
+          ? { from: course.from, to: course.to }
+          : person.gradeLevel === null
+            ? null
+            : { from: person.gradeLevel - 0.5, to: person.gradeLevel + 0.5 },
+      ),
+      pool.query(
+        `SELECT
          (SELECT max(k.created_at) FROM amp_person_credentials k
           WHERE k.person_id=$1 AND k.kind='card' AND k.revoked_at IS NULL AND (k.expires_at IS NULL OR k.expires_at>now())) AS "cardIssuedAt",
          EXISTS(SELECT 1 FROM amp_person_credentials k WHERE k.person_id=$1 AND k.kind='picture' AND k.revoked_at IS NULL) AS "picturesSet",
          EXISTS(SELECT 1 FROM amp_person_credentials k WHERE k.person_id=$1 AND k.kind='picture' AND k.revoked_at IS NULL AND k.locked_until>now()) AS locked,
          (SELECT count(*)::int FROM amp_student_sessions s WHERE s.person_id=$1 AND s.revoked_at IS NULL AND s.expires_at>now()) AS "activeSessions",
          (SELECT max(s.last_seen_at) FROM amp_student_sessions s WHERE s.person_id=$1) AS "lastSeenAt"`,
-      [personId],
-    ),
-    Promise.all(
-      contexts
-        .filter((context) => grades(context.id))
-        .map(async (context) => {
-          const target = await weeklyTargetFor(pool, context);
-          const terms = (await termsFor(pool, context)).filter(
-            (term): term is Term & { state: "open" | "closed" } =>
-              term.state !== "upcoming",
-          );
-          return Promise.all(
-            terms.map(async (term) => {
-              const row = (
-                await gradebookRows(pool, context, term, target)
-              ).find((entry) => entry.student.id === personId);
-              return row
-                ? [
-                    {
-                      classId: context.id,
-                      className: context.name,
-                      ...(context.orgKind === "family"
-                        ? {
-                            family: {
-                              displayName: context.familyDisplayName ?? null,
-                              parentName: context.parentName ?? null,
-                            },
-                          }
-                        : {}),
-                      termId: term.id,
-                      termName: term.name,
-                      state: term.state,
-                      suggestion: toSuggestionResource(row.suggestion),
-                      final: row.final,
-                    },
-                  ]
-                : [];
-            }),
-          );
-        }),
-    ),
-    helpWeeks(
-      pool,
-      [{ learnerId: person.learnerId, from: helpWeekList[0]!, to: today }],
-      helpWeekList,
-    ),
-  ]);
+        [personId],
+      ),
+      Promise.all(
+        contexts
+          .filter((context) => grades(context.id))
+          .map(async (context) => {
+            const target = await weeklyTargetFor(pool, context);
+            const terms = (await termsFor(pool, context)).filter(
+              (term): term is Term & { state: "open" | "closed" } =>
+                term.state !== "upcoming",
+            );
+            return Promise.all(
+              terms.map(async (term) => {
+                const row = (
+                  await gradebookRows(pool, context, term, target)
+                ).find((entry) => entry.student.id === personId);
+                return row
+                  ? [
+                      {
+                        classId: context.id,
+                        className: context.name,
+                        ...(context.orgKind === "family"
+                          ? {
+                              family: {
+                                displayName: context.familyDisplayName ?? null,
+                                parentName: context.parentName ?? null,
+                              },
+                            }
+                          : {}),
+                        termId: term.id,
+                        termName: term.name,
+                        state: term.state,
+                        suggestion: toSuggestionResource(row.suggestion),
+                        final: row.final,
+                      },
+                    ]
+                  : [];
+              }),
+            );
+          }),
+      ),
+      helpWeeks(
+        pool,
+        [{ learnerId: person.learnerId, from: helpWeekList[0]!, to: today }],
+        helpWeekList,
+      ),
+      Promise.all(contexts.map((context) => weeklyTargetFor(pool, context))),
+      pool.query(
+        `SELECT skill_id AS "skillId",state->'recentOutcomes' AS recent FROM amp_skill_evidence
+       WHERE learner_id=$1 AND (state->'recentOutcomes'->-1->>'createdAt')::timestamptz>=$2::date`,
+        [
+          person.learnerId,
+          shift(today, -DEFAULT_GRADE_POLICY.today.recentDays),
+        ],
+      ),
+    ]);
   const flags = signIn.rows[0];
   return {
     student: {
@@ -1008,6 +1019,16 @@ export async function readStudentRecord(
     })),
     ...progress,
     grades: gradeRows.flat(2),
+    now: {
+      targetMinutes:
+        targets.map((target) => target.minutes).find((m) => m !== null) ?? null,
+      missing: missedSkills(
+        evidence.rows as { skillId: string; recent: RecentOutcome[] }[],
+        today,
+      )
+        .slice(0, 3)
+        .map((skillId) => ({ skillId, title: skillTitleOf(skillId) })),
+    },
     help,
     signIn: {
       cardIssuedAt: flags.cardIssuedAt?.toISOString() ?? null,

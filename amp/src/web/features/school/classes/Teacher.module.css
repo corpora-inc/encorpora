@@ -942,6 +942,26 @@ label.columnPick {
   display: grid;
   gap: var(--space-6);
 }
+/* This week in a line or two, above everything else in the record. */
+.recordNow {
+  display: grid;
+  font-variant-numeric: var(--numeric);
+}
+.recordMissing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+}
+.recordMissing > span {
+  color: var(--color-muted-text);
+}
+.recordMissing a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  font-weight: 600;
+}
 .recordSection {
   display: grid;
   gap: var(--space-4);

@@ -190,6 +190,23 @@ export function keepMissing(
   );
 }
 
+/** The skills one student keeps missing right now, the most missed first:
+ * what counts toward a shared gap on Today. */
+export function missedSkills(
+  rows: readonly { skillId: string; recent: readonly RecentOutcome[] }[],
+  today: string,
+  policy: GradePolicy = DEFAULT_GRADE_POLICY,
+): readonly string[] {
+  return rows
+    .map(({ skillId, recent }) => ({
+      skillId,
+      misses: stuckOn(recent, today, policy),
+    }))
+    .filter(({ misses }) => misses >= policy.today.sharedGapMisses)
+    .sort((a, b) => b.misses - a.misses || a.skillId.localeCompare(b.skillId))
+    .map(({ skillId }) => skillId);
+}
+
 /** The latest miss without help, to replay from a "keeps missing" item. */
 function latestMiss(
   studentId: string,

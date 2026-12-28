@@ -384,6 +384,14 @@ export const studentRecordResponse = progressRecordResource.extend({
       final: z.string().nullable(),
     }),
   ),
+  /** This week at a glance: the time against the weekly target, and the
+   * skills they keep missing, by Today's own rule (`missedSkills`). */
+  now: z
+    .object({
+      targetMinutes: z.number().nullable(),
+      missing: z.array(z.object({ skillId: z.string(), title: z.string() })),
+    })
+    .optional(),
   /** Help the student used over the record's 12 weeks. */
   help: z.array(helpWeekResource),
   signIn: z.object({

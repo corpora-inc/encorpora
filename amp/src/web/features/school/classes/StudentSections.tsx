@@ -1,4 +1,5 @@
 import type { Entity } from "../../../nav/entities";
+import { EntityLink } from "../../../nav/links";
 import { sheetState } from "../../../nav/sheet";
 import { Link } from "@tanstack/react-router";
 import { useRef } from "react";
@@ -24,6 +25,35 @@ const lastSeenWords = (iso: string) => {
     ? `Today, ${date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`
     : date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 };
+
+/** What a teacher asks first: this week's time against the target, and what
+ * the student keeps missing, each skill opening their answers on it. */
+export function RecordNow({ data }: { data: StudentRecordResponse }) {
+  // Before any practice the record's own words say so.
+  if (!data.now || !data.weeks.some((week) => week.minutes > 0)) return null;
+  const { targetMinutes, missing } = data.now;
+  const week = number(Math.round(data.weeks.at(-1)?.minutes ?? 0));
+  return (
+    <section className={styles.recordNow} aria-label="This week">
+      <p>
+        <strong>{week}</strong>
+        {targetMinutes === null
+          ? " active minutes this week"
+          : ` of ${number(targetMinutes)} active minutes this week`}
+      </p>
+      {missing.length > 0 && (
+        <p className={styles.recordMissing}>
+          <span>Keeps missing</span>
+          {missing.map(({ skillId, title }) => (
+            <EntityLink key={skillId} entity={{ kind: "skill", id: skillId }}>
+              {title}
+            </EntityLink>
+          ))}
+        </p>
+      )}
+    </section>
+  );
+}
 
 /**
  * One student's record, as its sections: where they are, their grades, their
@@ -97,9 +127,9 @@ export function StudentSections({
                 <span className={styles.gradeLineSuggested}>
                   <Suggested suggestion={grade.suggestion} />
                 </span>
-                <span className={styles.gradeLineFinal}>
-                  {grade.final ?? "—"}
-                </span>
+                {grade.final && (
+                  <span className={styles.gradeLineFinal}>{grade.final}</span>
+                )}
               </li>
             ))}
           </ul>

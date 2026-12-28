@@ -3,8 +3,8 @@ import { templates } from "../math/engine.js";
 
 /** One miss that counts toward "keeps missing": whose, and the problem type. */
 export type MissedType = { studentId: string; templateId: string };
-/** The lesson an item on Today opens. `missed`: it is the problem type they
- * miss, not only a lesson on the same skill. */
+/** The lesson an item on Today opens. `missed`: it is the problem type
+ * most of them miss, not only a lesson on the same skill. */
 export type TodayLesson = {
   templateId: string;
   title: string;
@@ -23,10 +23,10 @@ function gradesAway(band: string, grade: number | null): number {
 
 /**
  * The lesson for what a group keeps missing, from its skill's problem types
- * that have one: the type the most students miss, so one student's two tries
- * at an unusual story never choose the group's lesson; then the nearest to
- * their grade; then the most misses. With no type known, the lesson on the
- * skill nearest their grade. Pure.
+ * that have one: at the class's grade first, so a grade 5 class is never sent
+ * to a middle school story because two students met one; then the type the
+ * most students miss, so one student's many tries never choose for the
+ * group; then the most misses. Pure.
  */
 export function pickLesson(
   candidates: readonly Candidate[],
@@ -46,8 +46,8 @@ export function pickLesson(
     })
     .sort(
       (a, b) =>
-        b.students - a.students ||
         a.away - b.away ||
+        b.students - a.students ||
         b.misses - a.misses ||
         a.order - b.order,
     );
@@ -56,7 +56,10 @@ export function pickLesson(
     ? {
         templateId: best.type.id,
         title: best.type.title,
-        missed: best.students > 0,
+        // "Missed most" only when it is: the grade may have chosen another.
+        missed:
+          best.students > 0 &&
+          ranked.every(({ students }) => students <= best.students),
       }
     : null;
 }

@@ -15,7 +15,7 @@ import { ShareWithFamily } from "../../schools/ShareWithFamily";
 import { shareOptions } from "../../schools/share-api";
 import { TryAsStudent } from "../../profiles/TryAsStudent";
 import { useStaffSession } from "./api";
-import { StudentSections } from "./StudentSections";
+import { RecordNow, StudentSections } from "./StudentSections";
 import { studentRecordOptions } from "./teacher-api";
 import { LoadFailed } from "./teacher-shared";
 import styles from "./Teacher.module.css";
@@ -91,6 +91,7 @@ export function StudentLayer({
         )
       ) : (
         <div className={styles.sheetRecord} data-map-student-record={student}>
+          <RecordNow data={data} />
           <div className={styles.recordAction}>
             {/* One parent's link, for whoever the server lets share it. */}
             <ShareWithFamily
