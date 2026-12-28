@@ -132,6 +132,13 @@ button.kidName:hover {
   line-height: 1.3;
   text-underline-offset: 3px;
 }
+button.accessLink {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .accessLink:hover {
   background: var(--color-surface-hover);
 }

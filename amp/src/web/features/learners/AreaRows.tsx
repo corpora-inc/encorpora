@@ -106,10 +106,19 @@ export function AreaRows({
     >
       {/* The head names only what the rows cannot: the scale's grades and
           the second bar. The level's own mark is in the key. */}
-      {levels && (numbers || checking) && (
+      {levels && (
         <div className={styles.head} aria-hidden="true">
           <span className={styles.levelHead}>
-            {numbers && <LevelAxis scale={scale} />}
+            {numbers ? (
+              <LevelAxis scale={scale} />
+            ) : (
+              !checking && (
+                <span className={styles.ends}>
+                  <span>Easier</span>
+                  <span>Harder</span>
+                </span>
+              )
+            )}
           </span>
           {checking && (
             <span className={styles.checkedHead}>{checkedHead}</span>

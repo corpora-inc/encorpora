@@ -34,6 +34,17 @@ import styles from "./Dashboard.module.css";
 const plural = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
+/** How long since a child practiced, as a parent counts it: "5 days ago" up
+ * to two weeks, then the date. */
+function sinceWords(last: string, today: string) {
+  const days = Math.round((Date.parse(today) - Date.parse(last)) / 86_400_000);
+  return days >= 2 && days <= 14
+    ? `${days} days ago`
+    : lastPracticed(last, today).replace(/^(Today|Yesterday)$/, (day) =>
+        day.toLowerCase(),
+      );
+}
+
 /** A child's week on their row: seven dots, then minutes, problems and how
  * many were right; in a quiet week the empty dots say so and the words say
  * when they last practiced (short enough never to be cut). */
@@ -79,10 +90,7 @@ export function ChildWeekFacts({
         </span>
       ) : (
         <span className={styles.figures} data-week-quiet="">
-          Last practiced{" "}
-          {lastPracticed(last, today).replace(/^(Today|Yesterday)$/, (day) =>
-            day.toLowerCase(),
-          )}
+          Last practiced {sinceWords(last, today)}
         </span>
       )}
     </span>
@@ -99,8 +107,8 @@ const focusSheet = (learner: string) => `focus:${learner}`;
 const focusLabel = (answered: number) =>
   answered === 1 ? "Last problem" : `Last ${answered} problems`;
 
-/** A child's last problems, counted by the reason AMP chose each: one line
- * that opens the skills behind it (`FocusSheet`). */
+/** What a child is catching up on and what is new to them, by name; a press
+ * opens every skill behind their last problems (`FocusSheet`). */
 export function ChildFocus({
   child,
   board,
@@ -114,7 +122,6 @@ export function ChildFocus({
     <FocusLine
       answered={board.focus.answered}
       mix={board.focus.mix}
-      label={label}
       openLabel={`${child.name}’s ${label.toLowerCase()}`}
       onOpen={() => sheets.show(focusSheet(child.id))}
     />
@@ -133,6 +140,7 @@ export function ChildDashboard({
   board,
   areas = true,
   levels = true,
+  first = false,
 }: {
   child: FamilyChild;
   board: DashboardChild;
@@ -142,6 +150,8 @@ export function ChildDashboard({
   /** Each area's level, under the line of their last problems. The child's
    * page has both already (This week, Current estimates). */
   levels?: boolean;
+  /** The first answers: where they start in each area, and nothing else yet. */
+  first?: boolean;
 }) {
   const sheets = useSheetNav();
   if (!board.level)
@@ -173,10 +183,14 @@ export function ChildDashboard({
   };
   return (
     <div className={styles.child}>
-      {levels && <ChildFocus child={child} board={board} />}
+      {levels && !first && <ChildFocus child={child} board={board} />}
       {areas && (
         <AreaRows
-          areas={board.areas}
+          areas={
+            first
+              ? board.areas.map((area) => ({ ...area, checked: null }))
+              : board.areas
+          }
           overall={board.level}
           numbers={numbers}
           label={`${child.name}’s math areas`}
