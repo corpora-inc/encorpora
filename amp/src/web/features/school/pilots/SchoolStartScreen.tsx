@@ -42,6 +42,8 @@ import { readTable } from "../../../../schools/sources/csv";
 import { readRosterFile } from "../roster-file";
 import { classLists, type ClassList } from "./class-list";
 
+/** The course picker before a course is chosen. */
+const NO_COURSE_YET = "choose";
 /** The most names one class takes at setup (the start contract's limit). */
 const MAX_NAMES = 500;
 const fieldOk = (
@@ -68,10 +70,14 @@ function useStart() {
   const edit = (change: Partial<StartDraft>) =>
     store.edit(session.accountId, change);
   // The class's course, suggested by its name until the teacher picks one.
-  const course = draft.course ?? courseFromName(draft.className) ?? "";
-  // What the first step needs before the students: a school and a class.
-  const classReady =
+  // Never assumed: names alone say no grade, and a class of no course opens
+  // on kindergarten counting.
+  const course = draft.course ?? courseFromName(draft.className);
+  const named =
     !!draft.className.trim() && (!!school || !!draft.schoolName.trim());
+  // What the first step needs before the students: a school, a class and
+  // its course.
+  const classReady = named && course !== null;
   // The class this setup made, as the server has it now: its name and its
   // students are read, never kept here. A class the server no longer lists
   // (archived, or this teacher left it) is not shown as made.
@@ -102,6 +108,7 @@ function useStart() {
     explored,
     school,
     course,
+    named,
     classReady,
     made,
     edit,
@@ -203,7 +210,8 @@ function MadeStep({ start, step }: { start: Start; step: StartStep }) {
 /** Step one: the school (a teacher's own, or a new one), the class and its
  * course. Nothing is saved until the class is made. */
 function ClassStep({ start }: { start: Start }) {
-  const { draft, schools, explored, school, course, classReady, edit } = start;
+  const { draft, schools, explored, school, course, named, classReady, edit } =
+    start;
   const navigate = useNavigate();
   const demo = useStartDemo(start.session);
   const [error, setError] = useState("");
@@ -233,9 +241,11 @@ function ClassStep({ start }: { start: Start }) {
         hint={
           classReady
             ? ""
-            : school
-              ? "Name your class to go on."
-              : "Name your school and class to go on."
+            : named
+              ? "Choose the course practice starts from."
+              : school
+                ? "Name your class to go on."
+                : "Name your school and class to go on."
         }
         next={
           <>
@@ -326,14 +336,21 @@ function ClassStep({ start }: { start: Start }) {
             </span>
             <Select
               aria-label="Course"
-              value={course}
-              onValueChange={(value) => edit({ course: value })}
+              value={course ?? NO_COURSE_YET}
+              onValueChange={(value) =>
+                value !== NO_COURSE_YET && edit({ course: value })
+              }
             >
-              {COURSE_OPTIONS.map(([option, label]) => (
-                <option key={option} value={option}>
-                  {label}
-                </option>
-              ))}
+              {course === null && (
+                <option value={NO_COURSE_YET}>Choose a course</option>
+              )}
+              {[...COURSE_OPTIONS.slice(1), ["", "Mixed grades"] as const].map(
+                ([option, label]) => (
+                  <option key={option} value={option}>
+                    {label}
+                  </option>
+                ),
+              )}
             </Select>
           </div>
         </Form>
