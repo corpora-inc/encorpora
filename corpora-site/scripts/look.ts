@@ -40,6 +40,14 @@ for (const [width, height] of sizes) {
         window.scrollTo(0, 0);
       });
       await page.waitForLoadState("networkidle");
+      await page.evaluate(() =>
+        Promise.all(
+          [...document.images].map((image) => {
+            image.loading = "eager";
+            return image.complete ? null : new Promise((done) => { image.onload = image.onerror = done; });
+          }),
+        ),
+      );
     }
     await page.waitForTimeout(300);
     const name = `${(path.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home")}-${width}`;

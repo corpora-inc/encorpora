@@ -60,7 +60,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
   // The home page shows the products' own pictures: one source for each.
   await mkdir(`${output}/home/amp`, { recursive: true });
   await mkdir(`${output}/home/games`, { recursive: true });
-  await cp("../amp/src/web/features/pitch/showcase/area-model-wide-dark.webp", `${output}/home/amp/practice.webp`);
+  await cp("../amp/src/web/features/pitch/showcase/graph-wide-dark.webp", `${output}/home/amp/practice.webp`);
   await cp("../amp/src/web/features/pitch/showcase/workbook-page-1.webp", `${output}/home/amp/workbook.webp`);
   for (const { image } of arcade.games) await cp(`../amp/src/public-arcade/cards/${image.file}`, `${output}/home/games/${image.file}`);
   for (const { logo } of apps) await cp(`../web/io/public${logo}`, `${output}${logo}`);

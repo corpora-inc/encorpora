@@ -31,7 +31,7 @@
     "icon": "/logos/corpan-logo.webp",
     "featured": true,
     "platforms": [
-      { "name": "iOS", "link": "https://apps.apple.com/gb/app/corp%C3%A1n/id6746082061", "iconKey": "appStore" },
+      { "name": "iOS", "link": "https://apps.apple.com/app/corp%C3%A1n/id6746082061", "iconKey": "appStore" },
       { "name": "Android", "link": "https://play.google.com/store/apps/details?id=com.corpora.corpan", "iconKey": "googlePlay" }
     ],
     "landingUrl": "/corpan/",
@@ -55,7 +55,7 @@
     "icon": "/logos/iching-logo.webp",
     "featured": false,
     "platforms": [
-      { "name": "iOS", "link": "https://apps.apple.com/gb/app/y%C3%ACj%C4%ABng/id6744656859", "iconKey": "appStore" },
+      { "name": "iOS", "link": "https://apps.apple.com/app/y%C3%ACj%C4%ABng/id6744656859", "iconKey": "appStore" },
       { "name": "Android", "link": "https://play.google.com/store/apps/details?id=com.corpora_yijing.app", "iconKey": "googlePlay" }
     ],
     "github": "https://github.com/corpora-inc/yijing"
@@ -67,7 +67,7 @@
     "icon": "/logos/pako-logo.webp",
     "featured": false,
     "platforms": [
-      { "name": "iOS", "link": "https://apps.apple.com/gb/app/pako-a1/id6745461113", "iconKey": "appStore" },
+      { "name": "iOS", "link": "https://apps.apple.com/app/pako-a1/id6745461113", "iconKey": "appStore" },
       { "name": "Android", "link": "https://play.google.com/store/apps/details?id=com.pako.app", "iconKey": "googlePlay" }
     ],
     "github": "https://github.com/corpora-inc/pako"

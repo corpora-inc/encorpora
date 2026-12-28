@@ -15,16 +15,16 @@ export const screenSizes = {
  * it out. */
 export const commandScreens = {
   library: {
-    taken: false,
+    taken: true,
     alt: "Corpora Command’s library: a list of modules, each with the body that published its manual, its edition and its chapters",
   },
   tutor: {
-    taken: false,
+    taken: true,
     alt: "Corpora Command’s tutor teaching from a manual, with a question for the learner and a citation to the passage",
   },
   job: {
-    taken: false,
-    alt: "On the job in Corpora Command: one question, and the passages that match it, grouped by manual with each manual’s edition",
+    taken: true,
+    alt: "On the job in Corpora Command: one question, found in two manuals, and the first manual’s matching passage with its publisher, edition, chapter and page",
   },
   note: {
     taken: false,

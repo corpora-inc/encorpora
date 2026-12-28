@@ -18,8 +18,6 @@ export const spoken = (value: number) => {
   return word ? word[0]!.toUpperCase() + word.slice(1) : count(value);
 };
 
-/** AMP's films, by the address each has there. */
-const filmSlugs = new Set(Object.values(lessonFilms).map((film) => film.id.split("--")[0]!));
 export const homeFigures = {
   skills: product.skillsWithProblems,
   problemTypes: product.summary.templatesPresent,
@@ -27,15 +25,19 @@ export const homeFigures = {
   games: arcade.games.length,
 };
 
-/** Four films chosen for their pictures; each is a page on AMP. */
+/** Four films, one from each stretch of school. Each is a page on AMP under
+ * the kind of problem it teaches, and the build fails if AMP drops one. */
 const films = [
-  { id: "similarity-theorem-length", title: "The Pythagorean theorem" },
-  { id: "graph-quadratic-points", title: "Graphing a quadratic" },
-  { id: "inscribed-polygon-reasoning", title: "A hexagon in a circle" },
-  { id: "tide-cosine-equation", title: "A tide as a cosine" },
+  { id: "number-line-hops", title: "Adding with number-line hops" },
+  { id: "line-slope", title: "Slope through two points" },
+  { id: "parabola-derive-equation", title: "A parabola from its focus and directrix" },
+  { id: "unit-circle-symmetry-derivation", title: "Symmetry on the unit circle" },
 ];
 for (const film of films)
-  if (!filmSlugs.has(film.id)) throw new Error(`The home page shows a film AMP no longer has: ${film.id}`);
+  if (!(film.id in lessonFilms)) throw new Error(`The home page shows a film AMP no longer has: ${film.id}`);
+
+/** What Corpora Command has built from public manuals; its own page says the same. */
+export const commandFigures = { chapters: 151, items: "30,000+" };
 
 export const homeDescription =
   "Corpora builds bodies of knowledge into ways of learning them: AMP, a complete math curriculum; games and films; and Corpora Command, which trains people from an organization’s own manuals.";
@@ -44,28 +46,21 @@ const more = [
   {
     name: "Corpán",
     what: "Languages",
-    line: "Fifty-one languages, with 10,000 phrases in each, a reader that flies a book past you in 3D, and a tutor that runs on your phone.",
+    line: "Fifty-one languages with 10,000 phrases in each, and ten ways to learn: a reader that flies a book past you in 3D, a turntable, a tutor that runs on your phone.",
     href: "/corpan/",
     picture: "/home/more/corpan.webp",
   },
   {
     name: "Atlas",
     what: "World history",
-    line: "Eight centuries on a globe you can turn, with 1,373 linked articles, a timeline and exam practice.",
+    line: "Eight centuries on a globe you can turn: 1,373 linked articles, a timeline, a map of moving borders and 707 exam questions.",
     href: "https://ap-world-history-modern.corpora.inc/",
     picture: "/home/more/atlas.webp",
   },
   {
-    name: "Workbooks",
-    what: "On paper",
-    line: "Free printable math workbooks for every level from kindergarten to precalculus, with worked answer keys.",
-    href: "/workbooks/",
-    picture: "/home/more/workbook.webp",
-  },
-  {
-    name: "Books",
+    name: "History of Thailand",
     what: "In print",
-    line: "History of Thailand: Journey through the Land of Smiles, in paperback.",
+    line: "Journey through the Land of Smiles. A book in paperback.",
     href: "https://www.amazon.com/dp/B0F8WL4PV1",
     picture: "/home/more/thailand.webp",
   },
@@ -83,26 +78,28 @@ export function Home({ config }: { config: SiteConfig }) {
         <div className="home-open-under">
           <p className="home-lead">
             A corpus is a body of knowledge. All of school math is one. So is a
-            language, and so are the manuals a trade runs on. Corpora builds
-            each into whatever teaches it best.
+            language, and so are the manuals a trade runs on. Corpora turns
+            each one into lessons, practice, games, films, tutors and books.
           </p>
           <div className="home-index">
             <div>
               <h2>Bodies of knowledge</h2>
               <ul>
-                <li><a href="#amp">School math, K to 12</a></li>
-                <li><a href="#more">Fifty-one languages</a></li>
-                <li><a href="#more">World history</a></li>
-                {config.command && <li><a href="#command">Your manuals</a></li>}
+                <li><a href="#amp">School math, K to 12 <span>{count(figures.skills)} skills</span></a></li>
+                <li><a href="#more">Fifty-one languages <span>10,000 phrases each</span></a></li>
+                <li><a href="/corpan/">Chinese characters <span>3,344</span></a></li>
+                <li><a href="#more">World history <span>1,373 articles</span></a></li>
+                {config.command && <li><a href="#command">Your manuals <span>any of them</span></a></li>}
               </ul>
             </div>
             <div>
               <h2>Ways of learning</h2>
               <ul>
-                <li><a href="#amp">Adaptive practice</a></li>
-                <li><a href="#play">Games and films</a></li>
-                {config.command && <li><a href="#command">Voice tutors</a></li>}
-                <li><a href="#more">Printed books</a></li>
+                <li><a href="#amp">Adaptive practice <span>{count(figures.problemTypes)} kinds of problem</span></a></li>
+                <li><a href="#films">Lesson films <span>{count(figures.films)}</span></a></li>
+                <li><a href="#play">Games <span>{spoken(figures.games).toLowerCase()}, in 2D and 3D</span></a></li>
+                <li><a href={config.command ? "#command" : "/corpan/"}>Tutors <span>by text or by voice</span></a></li>
+                <li><a href="/workbooks/">Print <span>workbooks and books</span></a></li>
               </ul>
             </div>
           </div>
@@ -110,41 +107,61 @@ export function Home({ config }: { config: SiteConfig }) {
       </section>
 
       <section className="home-band home-amp" id="amp" aria-labelledby="amp-heading">
-        <div className="home-band-in home-split">
-          <div className="home-words">
-            <h2 id="amp-heading">All of school math.</h2>
-            <p>
-              AMP is a complete curriculum, from counting to precalculus. It
-              finds a learner’s level in every area of math and chooses each
-              next problem from the last answer. Every kind of problem has a
-              lesson, and every learner can print a workbook made for them.
-            </p>
-            <dl className="home-figures">
-              <div><dt>{count(figures.skills)}</dt><dd>skills</dd></div>
-              <div><dt>{count(figures.problemTypes)}</dt><dd>kinds of problem</dd></div>
-              <div><dt>{count(figures.films)}</dt><dd>lesson films</dd></div>
-            </dl>
-            <div className="home-actions">
-              {amp && <a className="home-button" href={amp}>Try AMP free</a>}
-              <a className="home-link" href="/amp/">About AMP</a>
+        <div className="home-band-in">
+          <div className="home-split">
+            <div className="home-words">
+              <h2 id="amp-heading">All of school math.</h2>
+              <p>
+                AMP is a complete K–12 math curriculum, from counting to
+                precalculus. It finds a learner’s level in every area of math
+                and chooses every next problem from what the learner just did.
+                Every kind of problem has a lesson, and AMP makes infinite,
+                personalized workbooks.
+              </p>
+              <dl className="home-figures">
+                <div><dt>{count(figures.skills)}</dt><dd>skills</dd></div>
+                <div><dt>{count(figures.problemTypes)}</dt><dd>kinds of problem</dd></div>
+                <div><dt>{count(figures.films)}</dt><dd>lesson films</dd></div>
+              </dl>
+              <div className="home-actions">
+                {amp && <a className="home-button" href={amp}>Try AMP free</a>}
+                <a className="home-link" href="/amp/">About AMP</a>
+              </div>
+            </div>
+            <div className="home-shot home-shot-amp">
+              <img
+                className="home-shot-screen"
+                src="/home/amp/practice.webp"
+                alt="An AMP problem for grade 8: find the slope of the line through two points on a graph, with a number pad for the answer"
+                width="1600"
+                height="900"
+              />
+              <img
+                className="home-shot-paper"
+                src="/home/amp/workbook.webp"
+                alt="The first page of a printed AMP workbook"
+                width="680"
+                height="880"
+                loading="lazy"
+              />
             </div>
           </div>
-          <div className="home-shot home-shot-amp">
-            <img
-              className="home-shot-screen"
-              src="/home/amp/practice.webp"
-              alt="An AMP problem: an area model splits 49 × 56 by place value, with the worked answer beside it"
-              width="1600"
-              height="900"
-            />
-            <img
-              className="home-shot-paper"
-              src="/home/amp/workbook.webp"
-              alt="The first page of a printed AMP workbook"
-              width="680"
-              height="880"
-              loading="lazy"
-            />
+          <div className="home-row" id="films">
+            <h3>Every film is free to watch.</h3>
+            <ul className="home-tiles" aria-label="Lesson films">
+              {films.map((film) => (
+                <li key={film.id}>
+                  <a href={amp ? `${amp}/films/${film.id}` : "/amp/"}>
+                    <img src={`/home/films/${film.id}.webp`} alt="" width="640" height="360" loading="lazy" />
+                    <span><strong>{film.title}</strong> Watch</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="home-after">
+              {amp && <a className="home-link" href={`${amp}/films`}>All {count(figures.films)} films</a>}
+              <a className="home-link" href="/workbooks/">Free workbooks to print</a>
+            </p>
           </div>
         </div>
       </section>
@@ -152,14 +169,11 @@ export function Home({ config }: { config: SiteConfig }) {
       <section className="home-band home-play" id="play" aria-labelledby="play-heading">
         <div className="home-band-in">
           <div className="home-head">
-            <h2 id="play-heading">
-              {spoken(figures.games)} games. {count(figures.films)} films.
-            </h2>
+            <h2 id="play-heading">{spoken(figures.games)} games.</h2>
             <p>
-              Learning takes whatever form holds a person’s attention. Our games
-              run in a browser, in two and three dimensions, and right answers
-              in AMP earn time in them. Our films teach one idea each, and all
-              of them are free to watch.
+              Games in two and three dimensions that run in any browser. Right
+              answers in AMP earn time in them, and anyone can play free for
+              ten minutes a day, with no account.
             </p>
           </div>
           <ul className="home-tiles" aria-label="Games">
@@ -172,20 +186,9 @@ export function Home({ config }: { config: SiteConfig }) {
               </li>
             ))}
           </ul>
-          <ul className="home-tiles home-tiles-films" aria-label="Films">
-            {films.map((film) => (
-              <li key={film.id}>
-                <a href={amp ? `${amp}/films/${film.id}` : "/amp/"}>
-                  <img src={`/home/films/${film.id}.webp`} alt="" width="640" height="360" loading="lazy" />
-                  <span><strong>{film.title}</strong> Watch</span>
-                </a>
-              </li>
-            ))}
-          </ul>
           {amp && (
             <p className="home-after">
               <a className="home-link" href={`${amp}/games`}>All the games</a>
-              <a className="home-link" href={`${amp}/films`}>All {count(figures.films)} films</a>
             </p>
           )}
         </div>
@@ -193,43 +196,47 @@ export function Home({ config }: { config: SiteConfig }) {
 
       {config.command && (
         <section className="home-band home-command" id="command" aria-labelledby="command-heading">
-          <div className="home-band-in home-split">
-            <div className="home-words">
-              <h2 id="command-heading">{commandCopy.heading}</h2>
-              <p>
-                Corpora Command builds an organization’s manuals into a module
-                that trains its people and helps them on the job. A tutor
-                teaches from the manual in text or on a live call, a question
-                at work returns the exact passages, and every statement cites
-                its source.
-              </p>
-              <ul className="home-points">
-                <li>Lessons, adaptive practice and assessments</li>
-                <li>A tutor, in text or by voice</li>
-                <li>Answers on the job, with or without a network</li>
-                <li>Notes from your experts, kept with the manual</li>
-              </ul>
-              <div className="home-actions">
-                <a className="home-button" href={commandPath}>See Corpora Command</a>
+          <div className="home-band-in">
+            <div className="home-split">
+              <div className="home-words">
+                <h2 id="command-heading">{commandCopy.heading}</h2>
+                <p>
+                  Corpora Command builds an organization’s manuals into a module
+                  that trains its people and helps them on the job. A tutor
+                  teaches from the manual, in text or on a live call. Ask a
+                  question at work and get the exact passage. Every statement
+                  cites its source.
+                </p>
+                <dl className="home-figures">
+                  <div><dt>{commandFigures.chapters}</dt><dd>chapters built</dd></div>
+                  <div><dt>{commandFigures.items}</dt><dd>knowledge items</dd></div>
+                </dl>
+                <p className="home-note">
+                  Built so far from public manuals of the Navy, the Army, the
+                  Air Force, the FAA, NIST, FEMA, OSHA and USCIS.
+                </p>
+                <div className="home-actions">
+                  <a className="home-button" href={commandPath}>See Corpora Command</a>
+                </div>
               </div>
-            </div>
-            <div className="home-shot home-shot-command">
-              <img
-                className="home-shot-screen"
-                src="/home/command/module.webp"
-                alt="A module in Corpora Command built from an aviation maintenance handbook: its chapters drawn as a map, each with the number of ideas in it"
-                width="1800"
-                height="851"
-                loading="lazy"
-              />
-              <img
-                className="home-shot-card"
-                src="/home/command/job.webp"
-                alt="On the job in Corpora Command: one box that asks every manual on the device, with questions about a tourniquet, a crane and a hazard label"
-                width="1100"
-                height="487"
-                loading="lazy"
-              />
+              <div className="home-shot home-shot-command">
+                <img
+                  className="home-shot-screen"
+                  src="/home/command/module.webp"
+                  alt="A module in Corpora Command built from an aviation maintenance handbook: its chapters drawn as a map, each with the number of ideas in it"
+                  width="1800"
+                  height="851"
+                  loading="lazy"
+                />
+                <img
+                  className="home-shot-card"
+                  src="/home/command/job.webp"
+                  alt="On the job in Corpora Command: the question “What are the signs of heat stroke?”, found in two manuals, with the Army’s Casualty Care passage and its chapter and page"
+                  width="780"
+                  height="850"
+                  loading="lazy"
+                />
+              </div>
             </div>
           </div>
         </section>
@@ -241,9 +248,9 @@ export function Home({ config }: { config: SiteConfig }) {
           {more.map((item) => (
             <li key={item.name}>
               <a href={item.href}>
-                <img src={item.picture} alt="" width="640" height="640" loading="lazy" />
+                <img src={item.picture} alt="" width="960" height="720" loading="lazy" />
                 <span className="home-card-what">{item.what}</span>
-                <strong>{item.name}</strong>
+                <h3>{item.name}</h3>
                 <span>{item.line}</span>
               </a>
             </li>
@@ -256,9 +263,8 @@ export function Home({ config }: { config: SiteConfig }) {
         <div id="research">
           <h2>Research</h2>
           <p>
-            What helps people learn, and what makes them want to? We build our
-            products to answer both. We register each study before it starts
-            and publish every result.
+            What helps people learn, and what makes them want to? Every study
+            is registered before it starts and published whatever the result.
           </p>
           {amp && (
             <p className="home-after">
@@ -270,8 +276,8 @@ export function Home({ config }: { config: SiteConfig }) {
         <div id="work-with-us">
           <h2>Work with us</h2>
           <p>
-            We work with schools, agencies, researchers and funders, and we
-            want to hear from people who would like to build this with us.
+            Bring us a body of knowledge. We want to hear from schools,
+            agencies, researchers and funders.
           </p>
           {config.supportEmail && (
             <p className="home-after">

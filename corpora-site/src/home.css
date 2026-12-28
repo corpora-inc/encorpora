@@ -46,8 +46,8 @@ main.home h2 {
 }
 .home-open-under {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  gap: clamp(32px, 6vw, 104px);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 5vw, 88px);
   align-items: start;
 }
 .home-lead {
@@ -81,13 +81,24 @@ main.home .home-index h2 {
 }
 .home-index a {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
   min-height: 44px;
   font-size: var(--ui-text-body);
   font-weight: 600;
   line-height: 1.25;
   color: var(--ink);
   text-decoration: none;
+}
+/* What stands behind the name: a count, or the forms it takes. */
+.home-index a span {
+  flex: none;
+  font-size: var(--ui-text-label);
+  font-weight: 400;
+  color: var(--ink-2);
+  text-align: right;
 }
 .home-index a:hover {
   text-decoration: underline;
@@ -97,6 +108,8 @@ main.home .home-index h2 {
 .home-band {
   background: var(--band);
   color: var(--band-ink);
+  /* A picture's shadow stays on its own band. */
+  overflow: clip;
 }
 .home-amp {
   --band: #122522;
@@ -209,15 +222,37 @@ main.home .home-index h2 {
 .home-link:hover {
   text-decoration-thickness: 2px;
 }
-.home-after {
+main.home .home-after {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 32px;
+  max-width: none;
   margin: clamp(20px, 2vw, 28px) 0 0;
 }
 .home-band .home-after {
-  max-width: none;
   color: var(--band-ink);
+}
+/* A line under a band's figures, saying where they come from. */
+main.home .home-note {
+  font-size: var(--ui-text-label);
+  margin-top: 16px;
+}
+/* A second row in a band: more of the same product, under a rule. */
+.home-row {
+  margin-top: clamp(40px, 4.4vw, 72px);
+  padding-top: clamp(24px, 2.4vw, 36px);
+  border-top: 1px solid var(--band-line);
+  scroll-margin-top: 24px;
+}
+.home-row h3 {
+  font-size: var(--ui-text-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0;
+}
+.home-row .home-tiles {
+  margin-top: clamp(18px, 2vw, 28px);
 }
 
 /* A picture of the product, on the product's own ground. */
@@ -237,7 +272,7 @@ main.home .home-index h2 {
   padding: 0 6% 9% 0;
 }
 .home-shot-command {
-  padding: 0 0 15% 0;
+  padding: 0 0 20% 0;
 }
 .home-shot-paper,
 .home-shot-card {
@@ -252,7 +287,7 @@ main.home .home-index h2 {
   border-radius: 3px;
 }
 .home-shot-card {
-  width: 60%;
+  width: 40%;
   border-radius: 14px;
   border: 1px solid var(--band-line);
 }
@@ -274,9 +309,6 @@ main.home .home-index h2 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(18px, 2vw, 28px) clamp(12px, 1.4vw, 22px);
-}
-.home-tiles-films {
-  margin-top: clamp(18px, 2vw, 28px);
 }
 .home-tiles a {
   display: block;
@@ -325,8 +357,8 @@ main.home .home-index h2 {
   margin: clamp(28px, 3vw, 48px) 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px clamp(16px, 2vw, 32px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px clamp(18px, 2.4vw, 40px);
 }
 .home-cards a {
   display: block;
@@ -344,23 +376,23 @@ main.home .home-index h2 {
 }
 .home-cards span {
   display: block;
-  font-size: var(--ui-text-label);
+  font-size: var(--ui-text-body);
   line-height: 1.45;
+  max-width: 30em;
   color: var(--ink-2);
 }
 .home-cards .home-card-what {
   margin-top: 14px;
   font-size: var(--ui-text-small);
 }
-.home-cards strong {
-  display: block;
-  font-size: var(--ui-text-title);
+.home-cards h3 {
+  font-size: var(--ui-text-display);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
-  margin: 2px 0 6px;
+  margin: 2px 0 8px;
 }
-.home-cards a:hover strong {
+.home-cards a:hover h3 {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
@@ -394,15 +426,23 @@ main.home .home-close h2 {
   .home-head {
     grid-template-columns: minmax(0, 1fr);
   }
-  .home-tiles,
-  .home-cards {
+  .home-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-cards {
+    grid-template-columns: minmax(0, 1fr);
   }
   .home-shot-amp {
     padding-right: 0;
   }
 }
 @media (max-width: 560px) {
+  .home-open h1 {
+    line-height: 1.04;
+  }
+  .home-index {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .home-lead {
     font-size: var(--ui-text-title);
     line-height: 1.4;

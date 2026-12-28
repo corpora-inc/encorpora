@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import React, { renderToStaticMarkup } from "../src/react.js";
 const { createElement } = React;
@@ -16,6 +16,7 @@ import { cardSpec } from "../src/social-card.js";
 import {
   commandScreens,
   screenFile,
+  screenSizes,
   type ScreenId,
 } from "../src/command-screens.js";
 import { commandTheme, commandThemeCss } from "../src/command-theme.js";
@@ -234,7 +235,17 @@ test("only the Command page wears Command's look and asks for an order in its he
   assert.match(command, /<html[^>]* data-site-theme="command"/);
   assert.ok(header(command).includes("Ask about an order"));
   assert.ok(!header(command).includes("Try AMP free"));
-  for (const route of ["/", "/amp/", "/esa/", "/support/"]) {
+  // The company's own pages wear the company's look and ask for work.
+  for (const route of ["/", "/support/"]) {
+    const other = page(route);
+    assert.match(other, /<html[^>]* data-site-theme="company"/, route);
+    assert.ok(!other.includes('data-site-theme="command"'), route);
+    assert.ok(header(other).includes("Work with us"), route);
+    assert.ok(!header(other).includes("Ask about an order"), route);
+    assert.ok(!header(other).includes("Try AMP free"), route);
+  }
+  // AMP's pages wear no theme and keep AMP's own action.
+  for (const route of ["/amp/", "/esa/"]) {
     const other = page(route);
     assert.ok(!other.includes("data-site-theme"), route);
     assert.ok(header(other).includes("Try AMP free"), route);
@@ -307,7 +318,19 @@ test("a picture of Command is published only once it is taken", () => {
     const { taken, alt } = commandScreens[id];
     assert.ok(alt, id);
     assert.equal(production.includes(screenFile(id, "wide")), taken, id);
-    for (const size of ["wide", "phone"] as const)
-      assert.equal(existsSync(`public${screenFile(id, size)}`), taken, id);
+    for (const size of ["wide", "phone"] as const) {
+      const file = `public${screenFile(id, size)}`;
+      assert.equal(existsSync(file), taken, id);
+      if (!taken) continue;
+      // The page states each picture's size, two image pixels to each of the
+      // app's: a file of another size would move the text as it loads.
+      const head = readFileSync(file).subarray(0, 30);
+      assert.equal(head.toString("latin1", 8, 16), "WEBPVP8 ", file);
+      assert.deepEqual(
+        [head.readUInt16LE(26) & 0x3fff, head.readUInt16LE(28) & 0x3fff],
+        [screenSizes[size].width * 2, screenSizes[size].height * 2],
+        file,
+      );
+    }
   }
 });

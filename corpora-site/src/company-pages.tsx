@@ -53,7 +53,7 @@ export function Products({ config }: { config: SiteConfig }) {
           : []),
         {
           name: "Corpán",
-          line: "A language lab: fifty-one languages, and ten ways into each.",
+          line: "A language lab: fifty-one languages and ten ways to learn, in one app.",
           links: [{ label: "About Corpán", href: "/corpan/" }, ...store(corpan)],
         },
         {
@@ -70,12 +70,12 @@ export function Products({ config }: { config: SiteConfig }) {
           ? [
               {
                 name: "Games",
-                line: `${spoken(homeFigures.games)} games in a browser, free to play with no account.`,
+                line: `${spoken(homeFigures.games)} games in a browser. Anyone can play free for ten minutes a day, with no account.`,
                 links: [{ label: "Play", href: `${amp}/games` }],
               },
               {
                 name: "Lesson films",
-                line: `${homeFigures.films.toLocaleString("en-US")} short films, one idea each, free to watch.`,
+                line: `${homeFigures.films.toLocaleString("en-US")} narrated lesson films, free to watch.`,
                 links: [{ label: "Watch", href: `${amp}/films` }],
               },
             ]
@@ -156,8 +156,8 @@ export function Corpan() {
         <h1>{pageCopy["/corpan/"].heading}</h1>
         <p className="company-lead">
           Corpán is our language lab. It starts with 10,000 phrases in each of
-          fifty-one languages, from Catalan to Cantonese, and it is where we
-          try every way of learning one that we can think of.
+          fifty-one languages, from Catalan to Cantonese. Read, listen, speak,
+          write, play and make music in the one you are learning.
         </p>
         <div className="actions store-actions">
           <StoreLinks app={corpan} />
@@ -172,7 +172,7 @@ export function Corpan() {
         ))}
       </ul>
       <section className="catalogue" aria-labelledby="corpan-ways">
-        <h2 id="corpan-ways">The ten</h2>
+        <h2 id="corpan-ways">The ten ways</h2>
         <ul>
           {ways.map(([name, line]) => (
             <li key={name}>

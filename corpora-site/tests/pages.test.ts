@@ -8,6 +8,7 @@ import { configSchema } from "../src/config.js";
 import { product } from "../src/product.js";
 import { gradePath, levels, skillsFor } from "../src/resources/catalog.js";
 import { apps, corpan } from "../src/apps.js";
+import { commandFigures } from "../src/home.js";
 import { readdirSync } from "node:fs";
 import { commandFixture } from "./command-fixture.js";
 import { guidedFundingFixture } from "./funding-fixture.js";
@@ -73,6 +74,13 @@ test("the home page and navigation show every product", () => {
   // The header names the two largest products and the page that lists the rest.
   for (const path of ["/amp/", "/command/", "/apps/"])
     assert.ok(header.includes(`href="${path}"`), path);
+});
+
+test("the home page counts for Corpora Command what its own page counts", () => {
+  const config = configSchema.parse({ supportEmail: "support@example.test", command: commandFixture });
+  const page = (route: string) => renderToStaticMarkup(createElement(Page, { route, config }));
+  for (const figure of [String(commandFigures.chapters), commandFigures.items.replace("+", "")])
+    for (const route of ["/", "/command/"]) assert.ok(page(route).includes(figure), `${figure} on ${route}`);
 });
 
 test("the apps page links each app to the stores it ships in", () => {
