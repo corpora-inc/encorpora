@@ -510,7 +510,8 @@ test("school and district tabs follow the server's capabilities exactly", () => 
     ["calendar", "calendar"],
     ["privacy", "privacy"],
     ["integrations", "integrations"],
-    ["year", "settings"],
+    // Starting a new year is the Calendar's, a view of Settings.
+    ["year", "calendar"],
     ["sign-in-help", "staff"],
     ["students", "classes"],
   ])
