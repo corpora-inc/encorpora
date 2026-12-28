@@ -55,6 +55,11 @@
     "reason": "Migration runner executes checksum-reviewed SQL files and parsed concurrent index statements; those files are independently scanned by this guard."
   },
   {
+    "path": "scripts/migrate.ts",
+    "hash": "a8950d52a44f545a8de181fd4107ce13405c60753b53294cb8bc4da9e004c5f0",
+    "reason": "Migration runner repeats a file's one parsed batched UPDATE of an amp_ table until it changes no row; those checksum-reviewed files are independently scanned by this guard."
+  },
+  {
     "path": "scripts/perf-animations.ts",
     "hash": "cb7474566b550fdc527c8a09c9d92239cd118074cbe7a14dbc97bf21815ba9cf",
     "reason": "Performance harness: the string is the Chrome trace category 'v8.execute', not SQL; the script reads no grant ledger."
