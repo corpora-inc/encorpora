@@ -266,17 +266,22 @@ export function ChildScreen() {
                 </div>
                 <RecordObjectives record={record} openSkills />
               </section>
-              {board?.level && (
-                <section
-                  aria-labelledby="child-checked"
-                  className={styles.section}
-                  data-child-checked=""
-                >
-                  <h2 id="child-checked">Earlier grades</h2>
-                  <SkillKey />
-                  <ChildDashboard child={child} board={board} levels={false} />
-                </section>
-              )}
+              {board?.level &&
+                board.areas.some((area) => area.checked?.skills) && (
+                  <section
+                    aria-labelledby="child-checked"
+                    className={styles.section}
+                    data-child-checked=""
+                  >
+                    <h2 id="child-checked">Earlier grades</h2>
+                    <SkillKey />
+                    <ChildDashboard
+                      child={child}
+                      board={board}
+                      levels={false}
+                    />
+                  </section>
+                )}
             </div>
           ) : progress.isError ? (
             <EmptyState

@@ -94,15 +94,18 @@ export async function familyGames(
   if (experience?.rewards !== true) return;
   const { rewardClassOptions, rewardGamesOptions, rewardReportOptions } =
     await import("../features/rewards/api");
-  const [rewards, board] = (await Promise.all([
+  const [rewards, board, shelf] = (await Promise.all([
     preload(rewardClassOptions(session, own.id)),
     dashboard,
     preload(rewardGamesOptions(session, own.id)),
   ])) as [
     { available: boolean; settings?: { enabled: boolean } } | undefined,
     { week: { from: string; to: string } } | undefined,
-    unknown,
+    { games?: { on: boolean; image: string }[] } | undefined,
   ];
+  // The pictures Today shows start now, not once it has drawn.
+  for (const game of (shelf?.games ?? []).filter(({ on }) => on).slice(0, 4))
+    new Image().src = game.image;
   if (rewards?.available && rewards.settings?.enabled && board)
     await preload(rewardReportOptions(session, own.id, board.week));
 }

@@ -56,10 +56,14 @@ export function FocusLine({
   onOpen: () => void;
 }) {
   if (!answered) return null;
-  const leads = LEADS.flatMap((key) => {
-    const skill = mix.find((entry) => entry.key === key)?.skills[0];
-    return skill ? [{ key, skill }] : [];
-  }).slice(0, 2);
+  // A skill is said once: what is caught up on is not also "new".
+  const leads: { key: FocusKey; skill: FocusSkill }[] = [];
+  for (const key of LEADS) {
+    const skill = mix
+      .find((entry) => entry.key === key)
+      ?.skills.find(({ id }) => !leads.some((lead) => lead.skill.id === id));
+    if (skill && leads.length < 2) leads.push({ key, skill });
+  }
   if (!leads.length) return null;
   return (
     <button

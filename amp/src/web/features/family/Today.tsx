@@ -46,11 +46,9 @@ import {
   NotAskedSheet,
 } from "./Dashboard";
 import dash from "./Dashboard.module.css";
-import { FamilyReportCards, useFamilyReportCards } from "./Records";
 import { useOpenSheet, useSheet, useSheetNav } from "../../nav/sheet";
 import { Sheet } from "../../ui/Sheet";
 import { JoinWays } from "../school/join/JoinWays";
-import { ActionRow } from "../../ui/ActionRow";
 import { FamilyFrame, familyHref, useFamilyPlace } from "./FamilyFrame";
 import styles from "./Family.module.css";
 import { PayLink } from "../pay/link";
@@ -505,7 +503,8 @@ export function FamilyTodayScreen() {
   );
   const entries = data
     ? familyEntries(
-        data.today.tasks,
+        // That a child practiced is on their own row, with how it went.
+        data.today.tasks.filter((todo) => todo.kind !== "good-day"),
         family,
         data.children.length === 1 ? data.children[0]!.id : null,
         (todo) => {
@@ -985,6 +984,16 @@ export function FamilyTodayScreen() {
                   <div className={dash.links}>{addAnother}</div>
                 )}
               </section>
+              {/* A total says something once two have practiced; until then it is
+                  the one child’s row again. */}
+              {board &&
+                board.children.filter((kid) => kid.week.problems > 0).length >
+                  1 && (
+                  <FamilyWeekSummary
+                    dashboard={board}
+                    objectives={data.today.week.objectives}
+                  />
+                )}
               <FamilyGames state={games} classId={own?.id} family={family} />
               <ForAllKids
                 place={place}
@@ -994,7 +1003,12 @@ export function FamilyTodayScreen() {
                 start={
                   !isNew &&
                   watch &&
-                  classPlace && <FamilyLiveStart place={classPlace} />
+                  classPlace && (
+                    <FamilyLiveStart
+                      place={classPlace}
+                      quiet={`${dash.notAsked} ${dash.more}`}
+                    />
+                  )
                 }
               />
               {sharedLine}
@@ -1005,12 +1019,6 @@ export function FamilyTodayScreen() {
                 />
               )}
               {isNew && feed}
-              {board && !(isNew && only) && (
-                <FamilyWeekSummary
-                  dashboard={board}
-                  objectives={data.today.week.objectives}
-                />
-              )}
             </div>
           )}
           {watch && classPlace && !dayZero && (
@@ -1031,11 +1039,11 @@ export function FamilyTodayScreen() {
 }
 
 /**
- * For all the kids at once (several children), the last block of the
- * children's list: the family's report cards, once there is term work to
- * report on, and the workbook print for them all (the family's workbooks
- * address), practice on another device, and a live session to start. Each
- * child's own are in their block. Nothing until one applies.
+ * For all the kids at once (several children): the workbook print for them
+ * all (the family's workbooks address), practice on another device, and a
+ * live session to start. Quiet links, the weight of a child's own: none is
+ * what this screen is for. Report cards are with each child's Reports and,
+ * for them all, with the family's grades. Nothing until one applies.
  */
 function ForAllKids({
   place,
@@ -1053,28 +1061,34 @@ function ForAllKids({
     children.length > 1 &&
     !!place.own &&
     children.some((child) => child.capabilities.createWorkbook);
-  const cards = useFamilyReportCards(place);
-  if (!several && !cards && !onDevices && !start) return null;
+  if (!several && !onDevices && !start) return null;
   return (
-    <div className={dash.all} data-all-kids="">
-      <ActionRow label="For all your kids">
-        {several && (
-          <Link
-            to="/$"
-            params={{ _splat: familyHref(place.family, "workbooks") }}
-            className={buttonClass("secondary")}
-            data-workbooks-several=""
-          >
-            Workbooks for all kids
-          </Link>
-        )}
-        {cards && children.length > 1 && <FamilyReportCards cards={cards} />}
-        {onDevices && (
-          <Button variant="secondary" data-own-devices="" onClick={onDevices}>
-            {ANOTHER_DEVICE}
-          </Button>
-        )}
-      </ActionRow>
+    <div
+      className={dash.all}
+      role="group"
+      aria-label="For all your kids"
+      data-all-kids=""
+    >
+      {several && (
+        <Link
+          to="/$"
+          params={{ _splat: familyHref(place.family, "workbooks") }}
+          className={`${dash.notAsked} ${dash.more}`}
+          data-workbooks-several=""
+        >
+          Workbooks for all kids
+        </Link>
+      )}
+      {onDevices && (
+        <button
+          type="button"
+          className={`${dash.notAsked} ${dash.more}`}
+          data-own-devices=""
+          onClick={onDevices}
+        >
+          {ANOTHER_DEVICE}
+        </button>
+      )}
       {start}
     </div>
   );

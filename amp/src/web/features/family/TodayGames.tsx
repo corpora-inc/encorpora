@@ -68,6 +68,9 @@ export function useFamilyGames(
   return { rewards: available, games: games.games, report };
 }
 
+/** How many games' pictures Today shows. */
+const SHOWN = 4;
+
 const whole = (seconds: number) => `${Math.floor(seconds / 60)} min`;
 
 /** What the bank must hold before they can play: the family's choice, else
@@ -156,14 +159,16 @@ export function FamilyGames({
         Games
       </h2>
       <ul className={styles.pictures} aria-hidden="true">
-        {shown.slice(0, 4).map((game) => (
+        {shown.slice(0, SHOWN).map((game) => (
           <li key={game.id}>
             <img
               src={game.image}
               alt=""
               width={960}
               height={540}
-              decoding="async"
+              // Fetched with Today's reads (family-live-loaders.ts), and
+              // drawn as it lands: never a grey tile waiting on a decode.
+              decoding="sync"
             />
           </li>
         ))}

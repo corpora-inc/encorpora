@@ -53,14 +53,20 @@ export function FamilyLive(props: FamilyCockpitProps) {
 /** Start live session, for a parent who may, until the cockpit has been
  * needed: from then on it holds the control (`FamilyLive`). It reads the
  * snapshot that `FamilyLive` keeps current, so it opens no stream. */
-export function FamilyLiveStart({ place }: Pick<FamilyCockpitProps, "place">) {
+export function FamilyLiveStart({
+  place,
+  quiet,
+}: Pick<FamilyCockpitProps, "place"> & {
+  /** The class of a quiet link, where it stands among others. */
+  quiet?: string;
+}) {
   const session = useSession();
   const snapshot = useQuery(liveOptions(session, place)).data;
   const wanted = !!snapshot?.session || (snapshot?.signals.length ?? 0) > 0;
   const [engaged, setEngaged] = useState(false);
   if (wanted && !engaged) setEngaged(true);
   if (!snapshot?.can.manage || engaged || wanted) return null;
-  return <Rest place={place} snapshot={snapshot} />;
+  return <Rest place={place} snapshot={snapshot} quiet={quiet} />;
 }
 
 /** The cockpit, once its chunk is in (the route's loader asks for it when a
@@ -79,9 +85,11 @@ function Cockpit(props: FamilyCockpitProps) {
 function Rest({
   place,
   snapshot,
+  quiet,
 }: {
   place: FamilyCockpitProps["place"];
   snapshot: LiveSnapshot;
+  quiet: string | undefined;
 }) {
   const [length, setLength] = useLiveLength(place);
   const start = useStartSession(place);
@@ -113,6 +121,7 @@ function Rest({
         canManage={snapshot.can.manage}
         startLabel={FAMILY_START}
         about={<AboutFamilySession />}
+        quietStart={quiet}
       />
       <Toast message={error} onDismiss={() => setError("")} />
     </div>

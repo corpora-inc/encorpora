@@ -55,6 +55,9 @@ export type SessionControlProps = {
    * the length under it, and starts from there. Without it (a teacher), the
    * length stands beside Start. */
   about?: ReactNode;
+  /** The start button's class, where Start is one quiet link among others
+   * (a family's Today); else it is a button. */
+  quietStart?: string;
   /** What Stop's question tells the adult stays safe, after how long it
    * ran: a class's words by default. */
   keptWords?: string;
@@ -132,14 +135,15 @@ function Resting({
   starting = false,
   startLabel,
   about,
+  quietStart,
 }: SessionControlProps) {
   const [asking, setAsking] = useState(false);
   if (about)
     return (
       <>
         <Button
-          variant="secondary"
-          className={styles.start}
+          variant={quietStart ? "quiet" : "secondary"}
+          className={quietStart ?? styles.start}
           aria-busy={starting || undefined}
           disabled={starting}
           onClick={() => setAsking(true)}
