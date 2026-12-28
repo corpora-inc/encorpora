@@ -909,3 +909,7 @@ div.staffCard {
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
+/* A district's class, on a phone: its school on a line of its own. */
+.rowSchool {
+  display: block;
+}

@@ -134,6 +134,10 @@ button.preset[aria-pressed="true"]:disabled {
   .rowControl {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* A short control has room beside it: no empty line under it. */
+  .rowControl.beside {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
 }
 /* Wide: every control takes the same column (the widest, three choices),
    so each row's action starts at the same place and fits on one line. */

@@ -67,6 +67,7 @@
 /* The bar's own name as a menu: the name keeps the bar's type and place, and
    gains a chevron. */
 button.barTrigger {
+  flex: 0 1 auto;
   gap: var(--space-1);
   min-width: 0;
   min-height: 44px;
@@ -81,6 +82,10 @@ button.barTrigger[data-state="open"],
 button.barTrigger[data-state="open"]:hover:not(:disabled) {
   background: transparent;
   color: var(--color-on-surface);
+}
+/* No name fits beside a demo's mark and its action: nothing to press. */
+button.barTrigger:has([data-fit="none"]) {
+  visibility: hidden;
 }
 .barChevron {
   width: 12px;

@@ -56,7 +56,7 @@ export function WeeklyTargetSection({
               <h2 id="setting-target">Weekly target</h2>
               <p>Minutes for each student. Suggested grades count it too.</p>
             </div>
-            <div className={rows.rowControl}>
+            <div className={`${rows.rowControl} ${rows.beside}`}>
               {fixed ? (
                 <p className={rows.readOnly}>
                   {minutesWords(data.minutes ?? 0)} a week

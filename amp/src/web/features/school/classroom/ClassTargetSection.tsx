@@ -37,7 +37,7 @@ export function ClassTargetSection({
             <h2 id="setting-target">Weekly target</h2>
             <p>Minutes for each student. Suggested grades count it too.</p>
           </div>
-          <div className={rows.rowControl}>
+          <div className={`${rows.rowControl} ${rows.beside}`}>
             {/* The control's height is held while its number loads. */}
             <div className={rows.target}>
               {book &&

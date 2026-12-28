@@ -427,7 +427,9 @@ export function StaffScreen() {
           .map((id) => classNames.get(id))
           .filter((name) => name !== undefined)
           .sort(compareClassNames)
-          .join(", ") || "No classes yet"
+          .join(", ") ||
+        // An admin needs none.
+        (person.roles.includes("admin") ? "" : "No classes yet")
       : "";
   const standing = (person: StaffResource) => (
     <>

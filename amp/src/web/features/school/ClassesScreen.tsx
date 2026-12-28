@@ -468,7 +468,11 @@ export function ClassesScreen() {
           href={(row) => classHome(orgId, row.id, earlier)}
           detail={(row) => (
             <>
-              {schools.has(row.orgId) && `${schools.get(row.orgId)} · `}
+              {schools.has(row.orgId) && (
+                <span className={styles.rowSchool}>
+                  {schools.get(row.orgId)}
+                </span>
+              )}
               <TeacherNames
                 teachers={row.teachers}
                 self={org?.personName}

@@ -289,11 +289,14 @@ export function YearCalendar({
         <div className={styles.settingsHead}>
           <div>
             <h2 id="school-year">School year and terms</h2>
-            <p className={styles.quiet}>
-              {year
-                ? `${formatDay(year.startsOn)} to ${formatDay(year.endsOn)}`
-                : "\u00a0"}
-            </p>
+            {/* A district has none of its own: what is below says so. */}
+            {(year || !overSchools(org)) && (
+              <p className={styles.quiet}>
+                {year
+                  ? `${formatDay(year.startsOn)} to ${formatDay(year.endsOn)}`
+                  : "\u00a0"}
+              </p>
+            )}
           </div>
           {canEdit && year && (
             <div className={styles.settingsActions}>

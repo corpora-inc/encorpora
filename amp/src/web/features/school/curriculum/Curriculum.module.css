@@ -14,6 +14,10 @@
   font-size: var(--text-heading-3);
   min-height: var(--target-size);
 }
+/* In a school's Settings, a heading among its sections' headings. */
+.bar[data-scope="org"] h2 {
+  font-size: var(--text-heading-2);
+}
 .quick {
   grid-area: quick;
   display: flex;

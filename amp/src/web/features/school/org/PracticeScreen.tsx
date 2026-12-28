@@ -124,35 +124,38 @@ export function PracticeScreen() {
                   sort={search.rows}
                 />
               </section>
-              <section aria-labelledby="overview-dose">
-                <h2 id="overview-dose" className={styles.sectionTitle}>
-                  {finding(data.dose.studentFit)}
-                </h2>
-                {growthKnown(data) && (
-                  <>
-                    <p className={styles.growthLead}>
-                      Grade levels grown this term, by how much a student
-                      practices.
-                    </p>
-                    <GrowthByPractice data={data} />
-                  </>
-                )}
-                <Disclosure
-                  summary="Every student, and week by week"
-                  defaultOpen={!growthKnown(data)}
-                >
-                  <DoseResponse
-                    data={data}
-                    dots={dots}
-                    onDots={(next) =>
-                      setSearch({
-                        dot: next === "classes" ? "classes" : undefined,
-                      })
-                    }
-                    target={target}
-                  />
-                </Disclosure>
-              </section>
+              {/* Nothing until someone's growth is known. */}
+              {data.dose.students.length > 0 && (
+                <section aria-labelledby="overview-dose">
+                  <h2 id="overview-dose" className={styles.sectionTitle}>
+                    {finding(data.dose.studentFit)}
+                  </h2>
+                  {growthKnown(data) && (
+                    <>
+                      <p className={styles.growthLead}>
+                        Grade levels grown this term, by how much a student
+                        practices.
+                      </p>
+                      <GrowthByPractice data={data} />
+                    </>
+                  )}
+                  <Disclosure
+                    summary="Every student, and week by week"
+                    defaultOpen={!growthKnown(data)}
+                  >
+                    <DoseResponse
+                      data={data}
+                      dots={dots}
+                      onDots={(next) =>
+                        setSearch({
+                          dot: next === "classes" ? "classes" : undefined,
+                        })
+                      }
+                      target={target}
+                    />
+                  </Disclosure>
+                </section>
+              )}
             </>
           )}
         </div>
