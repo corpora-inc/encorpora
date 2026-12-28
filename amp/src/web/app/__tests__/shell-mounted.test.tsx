@@ -365,6 +365,14 @@ test("CP-2 r3 M1: a new session whose account didn't load shows nothing of the o
   expect(screen.queryByText(/OLD LATE RESPONSE/)).toBeNull();
 });
 
+/** Inviting is a sheet over the staff list. */
+async function openInvite() {
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Invite someone" }));
+    await flushUpdates();
+  });
+}
+
 test("CP-2 r3 M1: the real staff screen's management form goes with the old session", async () => {
   seedSchool();
   queryClient.setQueryData(staffOptions(auth, O).queryKey, [] as never);
@@ -374,6 +382,7 @@ test("CP-2 r3 M1: the real staff screen's management form goes with the old sess
     undefined,
     "/school/$org/staff",
   );
+  await openInvite();
   expect(screen.getByRole("heading", { name: "Invite someone" })).toBeTruthy();
   const replacement = deferred();
   h.request.mockImplementation((path: string) =>
@@ -400,6 +409,7 @@ test("CP-2 r4 N4: a routine renewal for the same account keeps the staff form's 
     undefined,
     "/school/$org/staff",
   );
+  await openInvite();
   const email = () =>
     screen.getByRole("textbox", { name: "Email" }) as HTMLInputElement;
   fireEvent.change(email(), { target: { value: "colleague@example.test" } });
@@ -443,6 +453,7 @@ test("a pending renewal refuses staff invitations while keeping the editable dra
     undefined,
     "/school/$org/staff",
   );
+  await openInvite();
   const email = screen.getByRole("textbox", {
     name: "Email",
   }) as HTMLInputElement;
@@ -486,6 +497,7 @@ test("an edited draft survives refused submissions and submits after renewal con
     undefined,
     "/school/$org/staff",
   );
+  await openInvite();
   const email = screen.getByRole("textbox", {
     name: "Email",
   }) as HTMLInputElement;
