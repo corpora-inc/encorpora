@@ -6,6 +6,7 @@ import { marketLearner } from "../features/navigation/shell-frame";
 import {
   addressedIdentity,
   namesLearnerByPath,
+  practiceFocus,
 } from "../features/spaces/identity";
 import { childFamily } from "../features/spaces/learner-urls";
 import { request } from "./api";
@@ -227,6 +228,17 @@ async function reconcile(
   if (!grant) return;
   signal.throwIfAborted();
   const session = { accountId: grant.accountId, token: grant.token };
+  // An address with no skill, type or area in it is the child's Practice
+  // button: mixed practice. (Back and Forward are the visit they return to.)
+  if (named && !Object.keys(practiceFocus(location.pathname)).length) {
+    const { startMixed } = await import("../features/practice/start-mixed");
+    await startMixed({
+      identity: session.accountId,
+      learnerId: named.learnerId,
+      token: session.token,
+    });
+    signal.throwIfAborted();
+  }
   rememberStudentSession(session, grant.mode, true, wanted.returnTo);
   notifyDeviceSessionChanged(session, { handoff: true });
   await queryClient.ensureQueryData(meOptions(session));

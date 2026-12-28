@@ -21,6 +21,8 @@ vi.mock("../../auth", () => ({
   notifyDeviceSessionChanged: publish,
 }));
 vi.mock("../api", () => ({ request }));
+const startMixed = vi.hoisted(() => vi.fn(async (_scope: unknown) => {}));
+vi.mock("../../features/practice/start-mixed", () => ({ startMixed }));
 vi.mock("../../features/profiles/practice-mode", () => ({
   isLearningPath: (path: string) =>
     /^\/(practice|pathways|lessons)(\/|$)/.test(path),
@@ -105,6 +107,8 @@ test("Forward authorizes the named child once even when the session switch remou
   );
   expect(state.student.accountId).toBe("school:child");
   expect(publish.mock.calls.at(-1)?.[0]).toEqual(state.student);
+  // The visit they return to, as it was: not a new start.
+  expect(startMixed).not.toHaveBeenCalled();
 });
 test("a refused child never falls back to the adult; the same history entry can retry", async () => {
   request.mockRejectedValueOnce(new Error("Access refused"));
@@ -173,6 +177,12 @@ test("a child's practice opened by its address alone is handed over, as the butt
     token: "new-child-session",
   });
   expect(state.handed).toBe(true);
+  // Mixed practice, as the button starts it, in the child's own session.
+  expect(startMixed).toHaveBeenCalledExactlyOnceWith({
+    identity: "school:child",
+    learnerId: child,
+    token: "new-child-session",
+  });
   // Its way back is the child's family.
   expect(state.returnTo).toBe(`/family/${FAMILY}`);
   // Nothing was taken back first: the tab was the adult's all along.
@@ -184,6 +194,7 @@ test("practice held to a skill, opened by address, is the child's too", async ()
   await history.restoreFamilyPractice(
     address(`/practice/${child}/skills/add-within-20`),
   );
+  expect(startMixed).not.toHaveBeenCalled();
   expect(request).toHaveBeenCalledTimes(1);
   expect(state.student?.accountId).toBe("school:child");
 });

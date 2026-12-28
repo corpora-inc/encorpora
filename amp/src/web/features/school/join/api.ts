@@ -182,6 +182,17 @@ export function useFinishSignIn() {
       returnName?: string,
     ) => {
       const session = { accountId: grant.accountId, token: grant.token };
+      // A family's plain Practice is mixed practice, whatever the child was
+      // held to last (practice/start-mixed.ts): before anything changes
+      // hands, so a failure leaves the parent's screen as it was.
+      if (handed && learnerId && !Object.values(filter ?? {}).some(Boolean)) {
+        const { startMixed } = await import("../../practice/start-mixed");
+        await startMixed({
+          identity: session.accountId,
+          learnerId,
+          token: session.token,
+        });
+      }
       setFinishingSignIn(true);
       rememberStudentSession(session, grant.mode, handed, returnTo, returnName);
       // A parent's device handed to their child from a screen of theirs
