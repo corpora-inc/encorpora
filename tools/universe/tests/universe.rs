@@ -468,6 +468,68 @@ fn a_worktree_set_opens_and_closes() {
 }
 
 #[test]
+fn sparse_profiles_only_affect_new_checkouts_in_their_clone() {
+    let u = Universe::new();
+    for repo in ["low", "mid"] {
+        write(&u.p(&format!("{repo}/media/movie")), "frames");
+        u.publish(repo);
+        write(&u.p(&format!("{repo}/.git/info/uni-sparse")), "/*\n!/media/\n");
+    }
+    git(&u.p("mid"), &["branch", "small"]);
+    let (ok, out) = u.uni(&["work", "small", "mid"]);
+    assert!(ok && out.contains("sparse-checkout disable"), "{out}");
+    let sets = u.tmp.path().canonicalize().unwrap().join("wt");
+    let small = sets.join("small");
+    for repo in ["low", "mid"] {
+        let dir = small.join(repo);
+        assert!(dir.join("repo.toml").exists());
+        assert!(!dir.join("media").exists());
+        assert_eq!(git(&dir, &["status", "--porcelain"]), "");
+        assert!(u.p(&format!("{repo}/media/movie")).exists());
+    }
+    // Promoting a detached upstream keeps the selection and changes in other checkouts.
+    write(&small.join("mid/engine/README.md"), "editing");
+    assert!(u.uni(&["work", "small", "low"]).0);
+    assert_eq!(git(&small.join("low"), &["branch", "--show-current"]), "small");
+    assert!(!small.join("low/media").exists());
+    assert_eq!(fs::read_to_string(small.join("mid/engine/README.md")).unwrap(), "editing");
+    git(&small.join("mid"), &["restore", "engine/README.md"]);
+
+    let (ok, out) = u.uni(&["work", "--full", "large", "mid"]);
+    assert!(ok, "{out}");
+    assert!(sets.join("large/low/media/movie").exists() && sets.join("large/mid/media/movie").exists());
+    assert!(!small.join("mid/media").exists());
+    git(&small.join("mid"), &["sparse-checkout", "disable"]);
+    assert!(small.join("mid/media/movie").exists());
+    assert!(u.uni(&["done", "small"]).0);
+    assert!(u.uni(&["done", "large"]).0);
+}
+
+#[test]
+fn promoting_a_sparse_upstream_only_materializes_included_lfs_files() {
+    if !Command::new("git").args(["lfs", "version"]).output().is_ok_and(|o| o.status.success()) {
+        return;
+    }
+    let u = Universe::new();
+    git(&u.p("low"), &["lfs", "install", "--local"]);
+    write(&u.p("low/.gitattributes"), "*.large filter=lfs diff=lfs merge=lfs -text\n");
+    write(&u.p("low/visible.large"), "keep this");
+    write(&u.p("low/archive/hidden.large"), "skip this");
+    u.publish("low");
+    write(&u.p("low/.git/info/uni-sparse"), "/*\n!/archive/\n");
+    let low = u.tmp.path().join("wt/s/low");
+    let (ok, out) = u.uni(&["work", "s", "mid"]);
+    assert!(ok, "{out}");
+    assert!(fs::read_to_string(low.join("visible.large")).unwrap().contains("oid sha256:"));
+    assert!(!low.join("archive").exists());
+    let (ok, out) = u.uni(&["work", "s", "low"]);
+    assert!(ok, "{out}");
+    assert_eq!(fs::read_to_string(low.join("visible.large")).unwrap(), "keep this");
+    assert!(!low.join("archive").exists());
+    assert_eq!(git(&low, &["status", "--porcelain"]), "");
+}
+
+#[test]
 fn a_repository_names_what_its_builds_make_again() {
     let u = Universe::new();
     let toml = fs::read_to_string(u.p("mid/repo.toml")).unwrap();

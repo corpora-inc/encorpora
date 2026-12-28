@@ -32,6 +32,9 @@ enum Cmd {
     Status,
     /// Make a worktree set for one change: a branch in each named repository, and what they build against
     Work {
+        /// Ignore local sparse profiles when creating new checkouts
+        #[arg(long)]
+        full: bool,
         slug: String,
         #[arg(required = true)]
         repos: Vec<String>,
@@ -115,7 +118,7 @@ fn run() -> Result<bool> {
     match cli.cmd {
         Cmd::Sync => work::sync(&ws)?,
         Cmd::Status => work::status(&ws)?,
-        Cmd::Work { slug, repos } => work::work(&ws, &slug, &repos)?,
+        Cmd::Work { slug, repos, full } => work::work(&ws, &slug, &repos, full)?,
         Cmd::Done { slug } => work::done(&ws, &slug)?,
         Cmd::Affected { target, base } => {
             let files = work::changed(&ws, &base)?;
