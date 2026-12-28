@@ -78,6 +78,9 @@ export type ReportWords = {
   nameHeader: string;
   /** The section's heading: "Every student". */
   every: string;
+  /** The table holds only who was here: a class's absent are already named
+   * above it, and would stand before everyone who worked. */
+  hereOnly?: boolean;
   /** The table, for assistive technology. */
   everyLabel: string;
   /** The first follow-up group. */
@@ -94,8 +97,9 @@ export type ReportWords = {
 };
 export const CLASS_REPORT_WORDS: ReportWords = {
   nameHeader: "Student",
-  every: "Every student",
-  everyLabel: "Every student in the session",
+  every: "Who was here",
+  hereOnly: true,
+  everyLabel: "Students in the session",
   notSignedIn: "Didn’t sign in",
   noAnswers: "Signed in, no answers",
   firstSeen: (at) => `Signed in ${at}`,
@@ -659,6 +663,9 @@ export function Report({
     direction: "ascending" as const,
   };
   const everyColumns = columns(kit, rows);
+  const everyRows = words.hereOnly
+    ? rows.filter((row) => row.status !== "not_signed_in")
+    : rows;
   const student = useKeyedSheet("session-student");
   const title = `Session on ${day(session.startedAt)}`;
   return (
@@ -736,30 +743,32 @@ export function Report({
             </section>
           )}
 
-          <section className={styles.section} aria-labelledby="every-student">
-            {/* The heading and the key to the help drawings its rows show:
+          {everyRows.length > 0 && (
+            <section className={styles.section} aria-labelledby="every-student">
+              {/* The heading and the key to the help drawings its rows show:
               one line with room, two without; there from the first paint. */}
-            <div className={styles.everyHead}>
-              <h2 id="every-student">{words.every}</h2>
-              <HelpKey className={styles.helpKey} />
-            </div>
-            <DataGrid
-              label={words.everyLabel}
-              columns={everyColumns}
-              cardsBelow={TABLE_FROM}
-              card={(row) => <RowCard row={row} />}
-              onRowActivate={(row) => student.show(row.personId)}
-              rows={rows}
-              rowKey={(row) => row.personId}
-              sort={sort}
-              onSortChange={(next) =>
-                set({ sort: `${next.column}:${next.direction}` })
-              }
-              cardLayout="list"
-              cardsSort={rows.length > 6}
-              className={styles.grid}
-            />
-          </section>
+              <div className={styles.everyHead}>
+                <h2 id="every-student">{words.every}</h2>
+                <HelpKey className={styles.helpKey} />
+              </div>
+              <DataGrid
+                label={words.everyLabel}
+                columns={everyColumns}
+                cardsBelow={TABLE_FROM}
+                card={(row) => <RowCard row={row} />}
+                onRowActivate={(row) => student.show(row.personId)}
+                rows={everyRows}
+                rowKey={(row) => row.personId}
+                sort={sort}
+                onSortChange={(next) =>
+                  set({ sort: `${next.column}:${next.direction}` })
+                }
+                cardLayout="list"
+                cardsSort={everyRows.length > 6}
+                className={styles.grid}
+              />
+            </section>
+          )}
 
           {skills.length > 0 && (
             <section className={styles.section} aria-labelledby="skills">
