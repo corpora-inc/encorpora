@@ -7,6 +7,11 @@ export const orgPath = (orgId: string, rest = "") =>
 export const classPath = (orgId: string, classId: string) =>
   orgPath(orgId, `classes/${classId}`);
 
+/** Staff's invitation, a sheet over the list (nav/sheet.ts), and the same
+ * one with a class chosen: a class's "Invite a co-teacher". */
+export const INVITE = "invite";
+export const inviteSheet = (classId: string) => `${INVITE}:${classId}`;
+
 export const setupSteps = [
   "school",
   "calendar",

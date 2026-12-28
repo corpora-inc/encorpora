@@ -26,7 +26,7 @@ import {
 import { OrgFrame } from "./OrgFrame";
 import { CopyButton } from "../../ui/CopyButton";
 import { FormNote, PageHead, roleNames } from "./parts";
-import { orgPath } from "./paths";
+import { INVITE, orgPath } from "./paths";
 import styles from "./School.module.css";
 import { classAt, useSchoolNames } from "./school-names";
 import { compareClassNames } from "./sort";
@@ -55,7 +55,14 @@ const roleHelp: Record<InviteRole, string> = {
   viewer: "Reads everything. Changes nothing.",
 };
 
-function InviteForm({ orgId }: { orgId: string }) {
+function InviteForm({
+  orgId,
+  classId,
+}: {
+  orgId: string;
+  /** The class it was opened from, already chosen. */
+  classId?: string;
+}) {
   const session = currentSession();
   const classes = [
     ...(useQuery(classesOptions(session, orgId)).data ?? []),
@@ -66,7 +73,7 @@ function InviteForm({ orgId }: { orgId: string }) {
   );
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<InviteRole>("teacher");
-  const [classIds, setClassIds] = useState<string[]>([]);
+  const [classIds, setClassIds] = useState<string[]>(classId ? [classId] : []);
   const [busy, setBusy] = useState(false);
   const [emailError, setEmailError] = useState("");
   const [error, setError] = useState("");
@@ -404,6 +411,7 @@ export function StaffScreen() {
   // The invitation, and one person, are sheets over the list (nav/sheet.ts).
   const sheets = useSheetNav();
   const openSheet = useOpenSheet();
+  const inviting = openSheet?.split(":")[0] === INVITE ? openSheet : null;
   const session = currentSession();
   const org = useQuery(orgOptions(session, orgId)).data;
   const staff = useQuery(staffOptions(session, orgId));
@@ -488,7 +496,7 @@ export function StaffScreen() {
           onRowActivate={manages ? open : undefined}
           action={
             manages ? (
-              <Button variant="primary" onClick={() => sheets.show("invite")}>
+              <Button variant="primary" onClick={() => sheets.show(INVITE)}>
                 Invite someone
               </Button>
             ) : undefined
@@ -531,13 +539,16 @@ export function StaffScreen() {
       )}
       {manages && (
         <Sheet
-          open={openSheet === "invite"}
+          open={inviting !== null}
           onOpenChange={(next) =>
-            next ? sheets.show("invite") : sheets.close("invite")
+            next ? sheets.show(INVITE) : sheets.close(inviting ?? INVITE)
           }
           title="Invite someone"
         >
-          <InviteForm orgId={orgId} />
+          <InviteForm
+            orgId={orgId}
+            classId={inviting?.slice(INVITE.length + 1) || undefined}
+          />
         </Sheet>
       )}
       {editing && (

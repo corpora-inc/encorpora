@@ -31,7 +31,8 @@ import { classesOptions, currentSession, orgOptions } from "../api";
 import { ClassPeople } from "./people/ClassPeople";
 import { canAddStudents } from "../permissions";
 import { classUrl } from "./teacher-shared";
-import { ViewLink } from "../ViewLink";
+import { inviteSheet } from "../paths";
+import { sheetState } from "../../../nav/sheet";
 import { approvalsOptions } from "../../family-approval/api";
 import { secondParentOptions } from "../../second-parent/api";
 import styles from "./Roster.module.css";
@@ -649,13 +650,14 @@ function ClassTeachers({ org, classId }: { org: string; classId: string }) {
         </ul>
       )}
       {invites && (
-        <ViewLink
-          to={`school/${org}/staff`}
-          view={{ class: classId }}
+        <Link
+          to="/$"
+          params={{ _splat: `school/${org}/staff` }}
+          state={sheetState(inviteSheet(classId)) as never}
           className={buttonClass("quiet", "", "start")}
         >
           Invite a co-teacher
-        </ViewLink>
+        </Link>
       )}
     </section>
   );
