@@ -293,6 +293,7 @@ function ExampleGrade({ name }: { name: string }) {
             low: 85,
             high: 90,
             letters: "B to A−",
+            letter: "B+",
             components: [],
             curve: null,
           }}
