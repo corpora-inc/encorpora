@@ -1093,16 +1093,8 @@ async function tutorJourney(
   await page.getByLabel("Nickname or initials, Student 1").fill("KJ");
   await measured(page, `${label} students`);
   await shot(page, 4, "students", width, theme);
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.waitForURL(/\/start\/tutor\/join$/);
-  await heading(page, "How they join");
-  await measured(page, `${label} how they join`);
-  await shot(page, 4, "setup-join", width, theme);
-  await page.getByRole("link", { name: "Next", exact: true }).click();
-  await page.waitForURL(/\/start\/tutor\/ready$/);
-  await heading(page, "Your class is ready");
-  await shot(page, 4, "setup-ready", width, theme);
-  await page.getByRole("button", { name: "Go to Today" }).click();
+  // One screen, then the group's Today: the code and the parents to invite.
+  await page.getByRole("button", { name: "Create class" }).click();
   // Other families' children only: the tutoring group is its class's
   // classroom, never a family; its people are the class's Students.
   await page.waitForURL(CLASS_TODAY);
@@ -1118,13 +1110,13 @@ async function tutorJourney(
     )
   ).rows.map((row) => row.name);
   check(`${label} three numbered students`, names.length === 3, names);
-  const others = page.getByRole("region", { name: "From other families" });
+  const others = page.getByRole("region", { name: "Parents" });
   for (const name of names)
     await others.getByText(name, { exact: true }).waitFor();
   check(
     `${label} the quiet count on each student`,
     (await others
-      .getByText("100 free problems left", { exact: true })
+      .getByText("100 free problems left", { exact: false })
       .count()) === 3,
   );
   await measured(page, `${label} people`);
