@@ -20,7 +20,7 @@ import { forSession, useSessionOrNull } from "../lib/session";
 import { useCurrentLearner } from "../learner-store";
 import { practicePath } from "../features/spaces/identity";
 import { useShellSlots } from "../lib/shell-slots";
-import { PlaceMenu } from "../features/navigation/PlaceMenu";
+import { usePlaceMenu } from "../features/navigation/place-menu-slot";
 import { useHomeHref } from "../lib/home-place";
 import { usePlaces } from "../features/navigation/PlaceSwitcher";
 import type { SpaceDescriptor } from "../features/spaces/resolve";
@@ -44,7 +44,7 @@ import {
   type ClassSessionActionProps,
 } from "../features/school/classes/session-action-slot";
 import { FamilyReturn } from "../features/family/FamilyReturn";
-import { InsightsEntry } from "../features/family/insights/Entry";
+import { InsightsEntry } from "../features/family/insights/BarEntry";
 import { Tabs, tabOf } from "../ui/Tabs";
 import { Toast } from "../ui/Toast";
 import { Button, buttonClass } from "../ui/Button";
@@ -207,6 +207,7 @@ function ShellBar({
   const actions = market ? [] : space.actions;
   const demo =
     (space.space === "classroom" || space.space === "school") && space.org.demo;
+  const PlaceMenu = usePlaceMenu();
   const tabs =
     space.bar === "tabs" ? (
       <Tabs
@@ -243,7 +244,7 @@ function ShellBar({
         />
         {space.label &&
           !practice &&
-          (space.above.length || space.space === "school" ? (
+          (PlaceMenu && (space.above.length || space.space === "school") ? (
             <PlaceMenu space={space} />
           ) : (
             <PlaceName name={space.label} short={space.shortLabel} />

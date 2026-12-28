@@ -1,3 +1,5 @@
+import { PlaceMenu } from "../features/navigation/PlaceMenu";
+import { setPlaceMenu } from "../features/navigation/place-menu-slot";
 import type { AuthSession } from "../auth";
 import type { OrgResource } from "../../schools/contracts";
 import {
@@ -26,6 +28,8 @@ import {
    where an old or a family's address opens instead, and what loads with it.
    Loaded only when a school address is opened (app/school-routes.tsx keeps
    the route table, in the app's entry, to paths and lazy screens). */
+
+setPlaceMenu(PlaceMenu);
 
 const api = () => import("../features/school/api");
 const orgApi = () => import("../features/school/org/org-api");
@@ -115,6 +119,28 @@ export const calendar = async (context: {
     .catch(logged("The school's classes", []));
   return elsewhere(schoolCalendar(org, classes));
 };
+
+/** What the school may let this person read beside a screen's own reads. */
+export const licenseAhead = (session: AuthSession, orgId: string) =>
+  preload(orgOptions(session, orgId)).then((org) =>
+    (org as { can?: string[] } | undefined)?.can?.includes("license.read")
+      ? api().then((m) => preload(m.licenseOptions(session, orgId)))
+      : undefined,
+  );
+export const staffAhead = (session: AuthSession, orgId: string) =>
+  preload(orgOptions(session, orgId)).then((org) =>
+    (org as { can?: string[] } | undefined)?.can?.includes("staff.read")
+      ? api().then((m) => preload(m.staffOptions(session, orgId)))
+      : undefined,
+  );
+export const schoolsAhead = (session: AuthSession, orgId: string) =>
+  preload(orgOptions(session, orgId)).then((org) =>
+    ["district", "network"].includes(
+      (org as { kind?: string } | undefined)?.kind ?? "",
+    )
+      ? orgApi().then((m) => preload(m.schoolsOptions(session, orgId)))
+      : undefined,
+  );
 
 /** The frame's data, loaded with the screen so its navigation is whole. */
 export async function frameData(session: AuthSession, orgId: string) {

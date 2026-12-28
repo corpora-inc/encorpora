@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type { ReportCardsResponse } from "../../../../schools/teacher-contracts";
-import { rangeInWords, shownGrades } from "../../../../learning/level-check";
+import { shownGrades } from "../../../../learning/level-check";
+import { rangeInWords } from "../../../../learning/range-words";
 import { Button } from "../../../ui/Button";
 import { PageHeader } from "../../../ui/PageHeader";
 import { PrintButton } from "../../../ui/PrintButton";

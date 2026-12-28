@@ -1,5 +1,5 @@
 import { byArea } from "../curriculum/areas";
-import { proseGrade, rangeInWords } from "../learning/level-check";
+import { proseGrade, rangeInWords } from "../learning/range-words";
 import type { AdultStart } from "../learning/starting-point";
 import type {
   ProgressRecord,

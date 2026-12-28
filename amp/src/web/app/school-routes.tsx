@@ -14,8 +14,9 @@ const standingApi = () => import("../features/school/standing/standing-api");
  * opens, so the route table in the app's entry carries none of it. */
 const guards = () => import("./school-guards");
 type Guards = Awaited<ReturnType<typeof guards>>;
+type Ahead = "licenseAhead" | "staffAhead" | "schoolsAhead";
 const guard =
-  <K extends Exclude<keyof Guards, "familyEquivalent" | "frameData">>(
+  <K extends Exclude<keyof Guards, "familyEquivalent" | "frameData" | Ahead>>(
     name: K,
   ) =>
   (context: unknown) =>
@@ -64,28 +65,14 @@ export function schoolRoutes(root: AnyRoute) {
       },
       component,
     });
-  const licenseAhead = (session: AuthSession, orgId: string) =>
-    preload(orgOptions(session, orgId)).then((org) =>
-      (org as { can?: string[] } | undefined)?.can?.includes("license.read")
-        ? api().then((m) => preload(m.licenseOptions(session, orgId)))
-        : undefined,
-    );
+  // What a screen draws beside its own reads, asked for with them.
+  const ahead = (name: Ahead) => (session: AuthSession, orgId: string) =>
+    guards().then((m) => m[name](session, orgId));
+  const licenseAhead = ahead("licenseAhead");
   // Who is only invited to a class shows in its row from the first paint.
-  const staffAhead = (session: AuthSession, orgId: string) =>
-    preload(orgOptions(session, orgId)).then((org) =>
-      (org as { can?: string[] } | undefined)?.can?.includes("staff.read")
-        ? api().then((m) => preload(m.staffOptions(session, orgId)))
-        : undefined,
-    );
+  const staffAhead = ahead("staffAhead");
   // A district's lists name each class's school from the first paint.
-  const schoolsAhead = (session: AuthSession, orgId: string) =>
-    preload(orgOptions(session, orgId)).then((org) =>
-      ["district", "network"].includes(
-        (org as { kind?: string } | undefined)?.kind ?? "",
-      )
-        ? orgApi().then((m) => preload(m.schoolsOptions(session, orgId)))
-        : undefined,
-    );
+  const schoolsAhead = ahead("schoolsAhead");
   const orgPlace = createRoute({
     getParentRoute: () => root,
     path: "/school/$org",

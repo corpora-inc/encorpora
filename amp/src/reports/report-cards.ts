@@ -1,4 +1,5 @@
-import { rangeInWords, shownGrades } from "../learning/level-check";
+import { shownGrades } from "../learning/level-check";
+import { rangeInWords } from "../learning/range-words";
 import type { ReportCardsResponse } from "../schools/teacher-contracts";
 import { shownLikely } from "../web/ui/level-range/scale";
 import {

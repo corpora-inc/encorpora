@@ -109,7 +109,6 @@ import { payAddresses, payOverlays, practicePayOverlays } from "./pay-routes";
 import { appReturn } from "../features/spaces/returns";
 import { loadSpaceFrame } from "../features/spaces/useSpace";
 import { applyRouteHead, routeHead, type OwnDocumentTitle } from "./route-head";
-import { loadScope, loadSchoolsHome } from "../features/schools/api";
 import { designAllowed } from "../features/design/search";
 import { stampPrevious, VIEW_KEYS } from "../lib/return-to";
 import { externalSignInFrom } from "./external-sign-in";
@@ -1717,12 +1716,15 @@ async function loadOwnPractice(session: AuthSession, learnerId: string) {
 /** The public school pages, one chunk between them. */
 const schoolsPublic = () => import("../features/schools");
 const notInTheApp = () => admit({ web: true });
+/** The public school pages' reads and their schemas: with those pages, never
+ * in the entry. */
+const schoolsApi = () => import("../features/schools/api");
 const schoolsHome = createRoute({
   getParentRoute: () => root,
   path: "/schools",
   staticData: { space: "public" },
   beforeLoad: notInTheApp,
-  loader: loadSchoolsHome,
+  loader: () => schoolsApi().then((api) => api.loadSchoolsHome()),
   component: lazyRouteComponent(schoolsPublic, "SchoolsScreen"),
 });
 const schoolsScope = createRoute({
@@ -1730,7 +1732,7 @@ const schoolsScope = createRoute({
   path: "/schools/scope-and-sequence",
   staticData: { space: "public" },
   beforeLoad: notInTheApp,
-  loader: loadScope,
+  loader: () => schoolsApi().then((api) => api.loadScope()),
   component: lazyRouteComponent(schoolsPublic, "ScopeScreen"),
 });
 const lessonGuide = () => import("../features/schools/LessonGuide");

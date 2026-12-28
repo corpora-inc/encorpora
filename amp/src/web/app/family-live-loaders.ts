@@ -1,7 +1,7 @@
 import type { AuthSession } from "../auth";
 import { meOptions, queryClient } from "../lib/query";
 import { classYearOptions, preload } from "../features/school/core-api";
-import { familyOptions } from "../features/family/api";
+import { childProgressOptions, familyOptions } from "../features/family/api";
 import { sessionReport } from "./class-live-loaders";
 import { ownClassOf } from "../features/spaces/resolve";
 import { logAhead } from "../lib/ahead";
@@ -65,6 +65,55 @@ export async function todayLoader(session: AuthSession, id: string) {
     board,
     familySessions(session, id),
     familyGames(session, id, board),
+  ]);
+}
+
+/** A child's page: its record (levels, and whether there is anything to
+ * report yet), its workbooks and its report card's term arrive with it, once
+ * the family's own projection says this reader may read them. */
+export async function childLoader(
+  session: AuthSession,
+  id: string,
+  learner: string,
+) {
+  const data = await queryClient
+    .ensureQueryData(familyOptions(session, id))
+    .catch(orNull("The family"));
+  const child = data?.children.find((entry) => entry.id === learner);
+  if (!child) return;
+  // What AMP is working on with them, and what it has checked: the same
+  // read as Today's, there already when the page opens from it.
+  const board = child.capabilities.readProgress
+    ? import("../features/family/dashboard-api").then((m) =>
+        preload(m.familyDashboardOptions(session, id)),
+      )
+    : undefined;
+  // Its workbooks and report card arrive with it too, so no part
+  // lands late and pushes the page down.
+  const me = child.capabilities.readGrades
+    ? await queryClient
+        .ensureQueryData(meOptions(session))
+        .catch(orNull("Your account"))
+    : null;
+  const own = ownClassOf(me?.signedIn ? me : null, id, data);
+  const [{ workbookHistoryOptions }, { gradebookOptions }] = await Promise.all([
+    import("../features/workbooks/api"),
+    import("../features/school/classes/teacher-api"),
+  ]);
+  await Promise.all([
+    child.capabilities.readProgress
+      ? preload(childProgressOptions(session, id, learner))
+      : null,
+    child.capabilities.readWorkbooks
+      ? preload(workbookHistoryOptions(session, learner))
+      : null,
+    own
+      ? preload(
+          gradebookOptions(session, { org: own.org, class: own.id }, undefined),
+        )
+      : null,
+    board,
+    board && familyGames(session, id, board),
   ]);
 }
 

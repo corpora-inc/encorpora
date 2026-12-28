@@ -3,11 +3,10 @@ import { learnerWhere } from "../../lib/learner-where";
 import {
   gradeName,
   levelDetails,
-  proseGrade,
-  rangeInWords,
   shownGrades,
   type ShownRange,
 } from "../../../learning/level-check";
+import { proseGrade, rangeInWords } from "../../../learning/range-words";
 import { LevelAxis, LevelBar, LevelNotStarted } from "./LevelBar";
 import { LevelPath, type PathPoint } from "./LevelPath";
 import {

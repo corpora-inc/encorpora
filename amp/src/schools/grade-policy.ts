@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { levelAndRange, proseGrade } from "../learning/level-check.js";
+import { levelAndRange } from "../learning/level-check.js";
+import { proseGrade } from "../learning/range-words.js";
 import type { Allocation, GradeCurve } from "./grade-curve.js";
 
 /**
