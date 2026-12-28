@@ -3,6 +3,7 @@ import { studentGrantResource } from "../../../../schools/contracts";
 import { request } from "../../../lib/api";
 import { AppError } from "../../../lib/AppError";
 import { handingOver } from "../../../lib/hand-over";
+import { usePracticeStarting } from "../../../lib/practice-starting";
 import { Button } from "../../../ui/Button";
 import { Toast } from "../../../ui/Toast";
 import { currentSession } from "../core-api";
@@ -27,6 +28,8 @@ export function PracticeAs({
 }) {
   const finish = useFinishSignIn();
   const [starting, setStarting] = useState(false);
+  // Another student's practice is starting from this roster.
+  const elsewhere = usePracticeStarting();
   const [error, setError] = useState("");
   const start = async () => {
     setStarting(true);
@@ -66,7 +69,7 @@ export function PracticeAs({
         className={styles.practice}
         aria-label={`Practice as ${student.name}`}
         aria-busy={starting || undefined}
-        disabled={starting}
+        disabled={starting || elsewhere}
         onClick={() => void start()}
       >
         Practice as

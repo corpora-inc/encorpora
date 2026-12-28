@@ -255,9 +255,8 @@ export function ChildAction({
     return (
       <Button
         variant={primary ? "primary" : "secondary"}
-        // Another child pressed while this one starts: the last press wins
-        // (lib/hand-over.ts).
         aria-busy={starting === child.id || undefined}
+        disabled={starting !== null && starting !== child.id}
         onClick={() => onPracticeHere(child.id)}
         aria-label={`Practice with ${child.name}`}
         data-practice-here={child.id}

@@ -1,3 +1,4 @@
+import { startingPractice } from "./practice-starting";
 import { currentSessionToken } from "./session-generation";
 
 /**
@@ -6,8 +7,9 @@ import { currentSessionToken } from "./session-generation";
  * (docs/architecture/spaces.md, "One tab, one person").
  *
  * It takes several answers from the server, and the parent may do something
- * else meanwhile. Only the newest hand-over, by the session that began it
- * and on the screen it began on, may change anything on this device: every
+ * else meanwhile. While one is on its way no other begins: the first child
+ * pressed is the one who practices. It may change this device only for the
+ * session that began it and on the screen it began on, so every
  * step that does asks `check` first, after its last wait. One that is over
  * stops there, quietly: nothing cleared, nobody signed in, no navigation.
  *
@@ -26,7 +28,7 @@ export class HandOver {
   get signal() {
     return this.ended.signal;
   }
-  /** Something newer took its place, or the parent went elsewhere. */
+  /** The parent went elsewhere, or signed out. */
   end() {
     this.ended.abort();
   }
@@ -58,18 +60,17 @@ let latest: HandOver | null = null;
 /**
  * Runs a hand-over from its press. False: it was over before it finished
  * (or never began), and changed nothing. A failure of one still wanted is
- * thrown. While a child's practice is already opening the device is theirs,
- * so another press on the screen it is leaving begins nothing.
+ * thrown. While one is on its way another press begins nothing, and the
+ * screens disable their other ways to start one (`usePracticeStarting`).
  */
 export async function handingOver(
   work: (turn: HandOver) => Promise<void>,
 ): Promise<boolean> {
-  if (latest?.committed) return false;
-  latest?.end();
+  if (latest && !latest.over()) return false;
   const turn = new HandOver();
   latest = turn;
   try {
-    await work(turn);
+    await startingPractice(() => work(turn));
     return !turn.signal.aborted;
   } catch (error) {
     if (turn.over()) return false;

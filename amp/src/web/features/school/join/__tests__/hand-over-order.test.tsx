@@ -1,4 +1,10 @@
-import { act, cleanup, renderHook } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { changeSession } from "../../../../lib/session-generation";
 import { restoreFamilyPractice } from "../../../../lib/family-practice-history";
@@ -9,11 +15,14 @@ import {
   rememberAreaProblem,
   rememberOpenProblem,
 } from "../../../practice/open-problem";
+import { usePracticeStarting } from "../../../../lib/practice-starting";
+import type { FamilyChild } from "../../../family/api";
+import { ChildAction } from "../../../family/Today";
 import { useHandOver } from "../../classes/today/use-hand-over";
 import { deferredIdentity } from "../deferred-identity";
 
 /** One tab is one person: of the hand-overs begun in this tab only the
- * newest, by the adult who began it, on the screen it began on, installs. */
+ * first, by the adult who began it, on the screen it began on, installs. */
 const WREN = "11111111-1111-4111-8111-111111111111";
 const PIP = "22222222-2222-4222-8222-222222222222";
 const PARENT = { accountId: "amp|parent", token: "parent" };
@@ -22,6 +31,8 @@ const server = vi.hoisted(() => ({
   /** What each path waits for, by a piece of it. */
   held: new Map<string, Promise<void>>(),
   arriving: null as null | Promise<void>,
+  /** The step that fails. */
+  failing: "",
 }));
 const nameOf = (path: string) => (path.includes("11111111") ? "wren" : "pip");
 vi.mock("../../../../lib/api", async (actual) => ({
@@ -37,6 +48,7 @@ vi.mock("../../../../lib/api", async (actual) => ({
             : "read"
           : "other";
       await server.held.get(`${step} ${name}`);
+      if (server.failing === `${step} ${name}`) throw new Error("no");
       if (step === "other") return { signedIn: false };
       server.log.push(`${step} ${name}`);
       if (step === "grant")
@@ -108,6 +120,7 @@ beforeEach(() => {
   server.log = [];
   server.held.clear();
   server.arriving = null;
+  server.failing = "";
   shown.mockClear();
   vi.stubGlobal(
     "fetch",
@@ -123,47 +136,86 @@ afterEach(() => {
 });
 const family = () => renderHook(() => useHandOver(PARENT)).result;
 
-for (const late of ["grant wren", "read wren", "clear wren"])
-  test(`two children pressed in quick succession: the second wins (late: ${late})`, async () => {
-    const release = hold(late);
+for (const late of ["grant wren", "read wren", "clear wren", "open wren"])
+  test(`a second child pressed while the first one's practice starts: nothing happens, and the first opens (late: ${late})`, async () => {
+    let release = hold(late);
+    if (late === "open wren")
+      server.arriving = new Promise<void>((resolve) => (release = resolve));
     const hook = family();
     let first!: Promise<void>;
     act(() => void (first = hook.current.handOver(WREN)));
     await settle();
     await act(() => hook.current.handOver(PIP));
-    expect(studentSession()?.token).toBe("st_pip");
+    // The same child again is no second start either.
+    await act(() => hook.current.handOver(WREN));
+    expect(hook.current.starting).toBe(WREN);
     release();
     await act(() => first);
     await settle();
-    expect(studentSession()?.token).toBe("st_pip");
-    expect(server.log.filter((line) => line.startsWith("open"))).toEqual([
-      "open pip",
+    expect(studentSession()?.token).toBe("st_wren");
+    expect(server.log).toEqual([
+      "grant wren",
+      "read wren",
+      "clear wren",
+      "open wren",
     ]);
     expect(hook.current.error).toBe("");
   });
 
-test("the second child wins when their reply is the last one too", async () => {
-  const wren = hold("read wren");
-  const pip = hold("grant pip");
+test("a second child pressed on another part of the screen: nothing happens either", async () => {
+  const release = hold("read wren");
+  const today = family();
+  const sheet = family();
+  const starting = renderHook(() => usePracticeStarting()).result;
+  let first!: Promise<void>;
+  act(() => void (first = today.current.handOver(WREN)));
+  await settle();
+  // What the other part disables its Practice by.
+  expect(starting.current).toBe(true);
+  await act(() => sheet.current.handOver(PIP));
+  release();
+  await act(() => first);
+  expect(studentSession()?.token).toBe("st_wren");
+  expect(server.log).not.toContain("grant pip");
+  expect(starting.current).toBe(false);
+});
+
+test("a start that failed gives every button back: the next child pressed opens", async () => {
+  server.failing = "grant wren";
   const hook = family();
-  let both!: Promise<unknown>;
-  act(() => {
-    both = Promise.all([
-      hook.current.handOver(WREN),
-      hook.current.handOver(PIP),
-    ]);
-  });
-  await settle();
-  wren();
-  await settle();
-  // Wren's is over: nothing of it happens while Pip's is still on its way.
-  expect(studentSession()).toBeNull();
-  expect(server.log).not.toContain("clear wren");
-  expect(hook.current.starting).toBe(PIP);
-  pip();
-  await act(() => both);
+  await act(() => hook.current.handOver(WREN));
+  expect(hook.current.starting).toBeNull();
+  expect(hook.current.error).not.toBe("");
+  await act(() => hook.current.handOver(PIP));
   expect(studentSession()?.token).toBe("st_pip");
-  expect(server.log.at(-1)).toBe("open pip");
+});
+
+test("while one child's practice starts, every other child's button is disabled", () => {
+  const child = (id: string, name: string) =>
+    ({
+      id,
+      name,
+      capabilities: { practiceHere: true },
+      access: { canPractice: true },
+    }) as FamilyChild;
+  render(
+    <>
+      {[child(WREN, "Wren"), child(PIP, "Pip")].map((each) => (
+        <ChildAction
+          key={each.id}
+          child={each}
+          family="f"
+          accountId={PARENT.accountId}
+          starting={WREN}
+          onPracticeHere={() => undefined}
+        />
+      ))}
+    </>,
+  );
+  const button = (name: string) =>
+    screen.getByRole<HTMLButtonElement>("button", { name });
+  expect(button("Practice with Wren").getAttribute("aria-busy")).toBe("true");
+  expect(button("Practice with Pip").disabled).toBe(true);
 });
 
 test("a sign-out while a hand-over is on its way: nobody is signed in by it", async () => {

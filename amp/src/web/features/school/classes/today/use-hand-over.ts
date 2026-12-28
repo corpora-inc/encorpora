@@ -5,7 +5,6 @@ import type { AuthSession } from "../../../../auth";
 import { request } from "../../../../lib/api";
 import { AppError } from "../../../../lib/AppError";
 import { handingOver, type HandOver } from "../../../../lib/hand-over";
-import { startingPractice } from "../../../../lib/practice-starting";
 import { useFinishSignIn } from "../../join/api";
 import type { PracticeFilter } from "../../../practice/curriculum-filter";
 
@@ -20,8 +19,9 @@ const failures: Record<string, string> = {
 
 /** "Let Fox practice here": starts that child's own session on this device
  * and goes straight to practice; the parent's view returns when they sign
- * out (docs/families.md). `starting` holds the one child it's starting: the
- * last one pressed (lib/hand-over.ts). */
+ * out (docs/families.md). `starting` holds the one child it's starting: every
+ * other child's button is disabled meanwhile, and a press that gets through
+ * begins nothing (lib/hand-over.ts). */
 export function useHandOver(session: AuthSession) {
   const finish = useFinishSignIn();
   const location = useLocation();
@@ -35,31 +35,23 @@ export function useHandOver(session: AuthSession) {
   ) => {
     setError("");
     let mine: HandOver | undefined;
-    // The wave goes off, unless a newer press of this screen's has it.
+    // The wave goes off, unless a later start of this screen's has it.
     const stop = () => {
       if (mine && newest.current === mine) setStarting(null);
     };
     try {
       // Practice is starting from this screen until it replaces it: the
       // screen asks nothing more meanwhile (lib/practice-starting.ts).
-      const opened = await startingPractice(() =>
-        handingOver(async (turn) => {
-          newest.current = mine = turn;
-          setStarting(learnerId);
-          const grant = await request(
-            `/family/learners/${learnerId}/practice-here`,
-            studentGrantResource,
-            { token: session.token, body: {}, signal: turn.signal },
-          );
-          await finish(
-            grant,
-            turn,
-            returnTo ?? location.href,
-            filter,
-            learnerId,
-          );
-        }),
-      );
+      const opened = await handingOver(async (turn) => {
+        newest.current = mine = turn;
+        setStarting(learnerId);
+        const grant = await request(
+          `/family/learners/${learnerId}/practice-here`,
+          studentGrantResource,
+          { token: session.token, body: {}, signal: turn.signal },
+        );
+        await finish(grant, turn, returnTo ?? location.href, filter, learnerId);
+      });
       if (!opened) stop();
     } catch (failure) {
       console.error("Practice on this device didn’t start", failure);
