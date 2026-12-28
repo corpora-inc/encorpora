@@ -313,25 +313,12 @@ export function schoolRoutes(root: AnyRoute) {
         import("../features/school/classroom/api").then(
           ({ experienceOptions, weeklyTargetOptions }) =>
             Promise.all([
+              // What students see, and how many classes have games on.
               preload(experienceOptions(session, { kind: "org", id: orgId })),
               // The first section: arriving late, it pushed every one below.
               preload(weeklyTargetOptions(session, orgId)),
             ]),
         ),
-        // Whether each class has games: its line stands above the others.
-        Promise.all([
-          import("../features/school/core-api"),
-          import("../features/rewards/api"),
-        ]).then(async ([core, rewards]) => {
-          const classes = (await preload(
-            core.classesOptions(session, orgId),
-          )) as { id: string }[] | undefined;
-          await Promise.all(
-            (classes ?? []).map(({ id }) =>
-              preload(rewards.rewardClassOptions(session, id)),
-            ),
-          );
-        }),
       ],
       "settings",
     ),
