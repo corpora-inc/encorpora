@@ -1,0 +1,2610 @@
+{
+  "id": "vector-components--micro",
+  "title": "Find 2u − v",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -6.4,
+          -4.4,
+          10.4,
+          5.4
+        ],
+        "points": {
+          "G": [
+            -6,
+            4
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "U": [
+            4,
+            1
+          ],
+          "Ux": [
+            4,
+            0
+          ],
+          "V": [
+            5,
+            -2
+          ],
+          "Vx": [
+            5,
+            0
+          ],
+          "M": [
+            2.5,
+            -1
+          ],
+          "R": [
+            3,
+            4
+          ],
+          "Rx": [
+            3,
+            0
+          ],
+          "L1": [
+            -2.5,
+            0
+          ],
+          "L2": [
+            -5,
+            1
+          ],
+          "L7": [
+            -2.5,
+            1
+          ],
+          "L3": [
+            3.7,
+            1.5
+          ],
+          "L4": [
+            3,
+            2.75
+          ],
+          "L5": [
+            5.6,
+            3.05
+          ],
+          "L6": [
+            1.5,
+            2
+          ],
+          "A4": [
+            3.3,
+            0
+          ],
+          "A5": [
+            4.6,
+            0
+          ],
+          "A8": [
+            6.6,
+            0
+          ],
+          "A2u": [
+            6.4,
+            1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "paper",
+            "grid": [
+              8,
+              4
+            ],
+            "at": "G",
+            "size": 2,
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "slip",
+            "vector": [
+              "O",
+              "Rx"
+            ],
+            "ink": "muted",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "rx",
+            "seg": [
+              "O",
+              "Rx"
+            ],
+            "ink": "violet",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "ry",
+            "seg": [
+              "Rx",
+              "R"
+            ],
+            "ink": "violet",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "rmark",
+            "angle": [
+              "O",
+              "Rx",
+              "R"
+            ],
+            "right": true,
+            "r": 26,
+            "ink": "violet"
+          },
+          {
+            "id": "ux",
+            "seg": [
+              "O",
+              "Ux"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "uy",
+            "seg": [
+              "Ux",
+              "U"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "u",
+            "vector": [
+              "O",
+              "U"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "vx",
+            "seg": [
+              "O",
+              "Vx"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true,
+            "group": "gv"
+          },
+          {
+            "id": "vy",
+            "seg": [
+              "Vx",
+              "V"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true,
+            "group": "gv"
+          },
+          {
+            "id": "v",
+            "vector": [
+              "O",
+              "V"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "gv"
+          },
+          {
+            "id": "res",
+            "vector": [
+              "O",
+              "R"
+            ],
+            "ink": "violet",
+            "w": 9
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "lu",
+            "label": "\\mathbf{u}",
+            "at": "U",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lv",
+            "label": "\\mathbf{v}",
+            "at": "V",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "A4",
+            "dir": "s",
+            "far": 0.5,
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "l1",
+            "label": "1",
+            "at": "uy",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "A5",
+            "dir": "n",
+            "far": 0.5,
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "lm2",
+            "label": "-2",
+            "at": "vy",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "l8",
+            "label": "8",
+            "at": "A8",
+            "dir": "s",
+            "far": 0.5,
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "uy",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "l2u",
+            "label": "2\\mathbf{u}",
+            "at": "A2u",
+            "dir": "se",
+            "far": 0.5,
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "ln5a",
+            "label": "-5",
+            "at": "L1",
+            "dir": "s",
+            "far": 0.5,
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "lp2a",
+            "label": "+2",
+            "at": "L2",
+            "dir": "w",
+            "far": 0.5,
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "lnv0",
+            "label": "-\\mathbf{v}",
+            "at": "L7",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "ln5b",
+            "label": "-5",
+            "at": "L3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "lp2b",
+            "label": "+2",
+            "at": "L4",
+            "dir": "e",
+            "far": 0.6,
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "lnv",
+            "label": "-\\mathbf{v}",
+            "at": "L5",
+            "dir": "ne",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lres",
+            "label": "\\langle 3,4\\rangle",
+            "at": "R",
+            "dir": "nw",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "lslip",
+            "label": "\\langle 3,0\\rangle\\,?",
+            "at": "Rx",
+            "dir": "s",
+            "size": "l",
+            "ink": "muted",
+            "halo": true
+          },
+          {
+            "id": "lr3",
+            "label": "3",
+            "at": "rx",
+            "dir": "s",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "lr4",
+            "label": "4",
+            "at": "ry",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "lr5",
+            "label": "5",
+            "at": "L6",
+            "dir": "nw",
+            "size": "xl",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the problem. *u* is the vector four, one, and *v* is the vector five, negative two. Find two *u* minus *v*.",
+          "do": [
+            {
+              "do": "header",
+              "tex": "\\mathbf{u}=\\langle 4,1\\rangle,\\quad \\mathbf{v}=\\langle 5,-2\\rangle",
+              "label": "Find 2u − v"
+            },
+            {
+              "do": "draw",
+              "target": "u",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "lu",
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "v",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "lv",
+              "at": "five"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A vector is an arrow with a length and a direction. Its two numbers are its components: how far across, then how far up. Four, one means four to the right, then one up.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "u",
+              "at": "arrow",
+              "until": "numbers"
+            },
+            {
+              "do": "term",
+              "word": "Components",
+              "meaning": "how far across, then how far up",
+              "at": "components"
+            },
+            {
+              "do": "write",
+              "tex": "\\langle 4,1\\rangle:\\ 4\\text{ right},\\ 1\\text{ up}",
+              "at": "Four"
+            },
+            {
+              "do": "highlight",
+              "target": "u",
+              "at": "Four",
+              "until": "right"
+            },
+            {
+              "do": "draw",
+              "target": "ux",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "l4",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "uy",
+              "at": "up",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "up",
+              "nth": 2
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five, negative two means five to the right, then two down: a negative number points down.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ux",
+                "uy",
+                "l4",
+                "l1"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "v",
+              "at": "Five",
+              "until": "right"
+            },
+            {
+              "do": "write",
+              "tex": "\\langle 5,-2\\rangle:\\ 5\\text{ right},\\ 2\\text{ down}",
+              "fresh": true,
+              "at": "Five"
+            },
+            {
+              "do": "draw",
+              "target": "vx",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "l5",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "vy",
+              "at": "down"
+            },
+            {
+              "do": "show",
+              "target": "lm2",
+              "at": "down"
+            },
+            {
+              "do": "highlight",
+              "target": "vy",
+              "at": "negative",
+              "ink": "own"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, two *u*. A number that multiplies a vector is called a scalar. Two *u* is the same arrow, twice as long, and both legs stretch with it: four becomes eight, and one becomes two.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "vx",
+                "vy",
+                "l5",
+                "lm2"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "ux",
+                "uy",
+                "l4",
+                "l1"
+              ]
+            },
+            {
+              "do": "clear",
+              "at": "scalar"
+            },
+            {
+              "do": "term",
+              "word": "Scalar",
+              "meaning": "a number that multiplies a vector",
+              "at": "scalar"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l4",
+                "l1",
+                "lu"
+              ],
+              "at": "twice"
+            },
+            {
+              "do": "move",
+              "points": {
+                "U": [
+                  8,
+                  2
+                ],
+                "Ux": [
+                  8,
+                  0
+                ]
+              },
+              "at": "twice",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "l8",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "l2",
+              "at": "becomes",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "l2u",
+              "at": "becomes",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "2\\mathbf{u}=\\langle 8,2\\rangle",
+              "at": "eight"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, minus *v*, which is the scalar negative one times *v*. It turns the whole arrow half a turn: the same length, the opposite direction.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "v",
+              "at": "Next",
+              "until": "turns",
+              "ink": "own"
+            },
+            {
+              "do": "write",
+              "tex": "-\\mathbf{v}=(-1)\\,\\mathbf{v}",
+              "fresh": true,
+              "at": "scalar"
+            },
+            {
+              "do": "hide",
+              "target": "lv",
+              "at": "turns"
+            },
+            {
+              "do": "show",
+              "target": [
+                "vx",
+                "vy"
+              ],
+              "at": "turns"
+            },
+            {
+              "do": "turn",
+              "target": "gv",
+              "about": "O",
+              "deg": 180,
+              "at": "turns",
+              "dur": 2.8
+            },
+            {
+              "do": "show",
+              "target": "lnv0",
+              "at": "opposite"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch the legs. Right became left, and down became up, both at once. So minus *v* is negative five, two.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "vx",
+                "vy"
+              ],
+              "at": "Watch",
+              "until": "Right",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "vx",
+              "at": "Right",
+              "until": "down"
+            },
+            {
+              "do": "show",
+              "target": "ln5a",
+              "at": "left"
+            },
+            {
+              "do": "highlight",
+              "target": "vy",
+              "at": "down",
+              "until": "both"
+            },
+            {
+              "do": "show",
+              "target": "lp2a",
+              "at": "up"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vx",
+                "vy"
+              ],
+              "at": "both"
+            },
+            {
+              "do": "write",
+              "tex": "-\\mathbf{v}=\\langle -5,2\\rangle",
+              "at": "negative"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtracting *v* means adding minus *v*. So slide the turned arrow to start at the tip of two *u*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2\\mathbf{u}-\\mathbf{v}=2\\mathbf{u}+(-\\mathbf{v})",
+              "fresh": true,
+              "at": "Subtracting"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ln5a",
+                "lp2a",
+                "lnv0"
+              ],
+              "at": "slide"
+            },
+            {
+              "do": "slide",
+              "target": "gv",
+              "by": [
+                8,
+                2
+              ],
+              "at": "slide",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "ln5b",
+                "lp2b",
+                "lnv"
+              ],
+              "at": "tip"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now walk it. Eight to the right, then five back: three across. Up two, then up two more: four up. That is the easy way: add matching numbers.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\ca{\\langle 8,2\\rangle}+\\cw{\\langle -5,2\\rangle}",
+              "at": "walk"
+            },
+            {
+              "do": "highlight",
+              "target": "ux",
+              "at": "Eight",
+              "until": "five",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "vx",
+              "at": "five",
+              "until": "Up",
+              "ink": "own"
+            },
+            {
+              "do": "write",
+              "tex": "8-5=3",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "uy",
+              "at": "Up",
+              "until": "more",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "vy",
+              "at": "more",
+              "ink": "own"
+            },
+            {
+              "do": "write",
+              "tex": "2+2=4",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "text",
+              "text": "Add matching numbers.",
+              "at": "easy"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The answer is the single arrow from start to finish: two *u* minus *v* is three, four.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "res",
+              "at": "single",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lres",
+              "at": "three"
+            },
+            {
+              "do": "answer",
+              "tex": "2\\mathbf{u}-\\mathbf{v}=\\langle 3,4\\rangle",
+              "at": "three"
+            }
+          ],
+          "pause": 2.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The common slip forgets the minus on the negative two: two minus two is zero, giving three, zero. But the minus turns the whole arrow, so both numbers change: two minus negative two is four.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "slip",
+              "at": "slip"
+            },
+            {
+              "do": "clear",
+              "at": "minus",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "id": "wrong",
+              "tex": "\\langle 8-5,\\ 2-2\\rangle=\\langle 3,0\\rangle",
+              "at": "minus",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "lslip",
+              "at": "zero",
+              "nth": 2
+            },
+            {
+              "do": "strike",
+              "target": "wrong",
+              "at": "But"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "slip",
+                "lslip"
+              ],
+              "at": "But"
+            },
+            {
+              "do": "highlight",
+              "target": "res",
+              "at": "whole"
+            },
+            {
+              "do": "watch",
+              "text": "The minus flips both numbers.",
+              "at": "both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "uy",
+                "vy"
+              ],
+              "at": "negative",
+              "nth": 2,
+              "ink": "own"
+            },
+            {
+              "do": "write",
+              "tex": "\\langle 8-5,\\ 2-(-2)\\rangle=\\langle 3,4\\rangle",
+              "at": "four"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "How long is this arrow? Its length is called its magnitude. The legs, three and four, make a right triangle, and the arrow is its long side.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "u",
+                "ux",
+                "uy",
+                "l8",
+                "l2",
+                "l2u",
+                "gv",
+                "ln5b",
+                "lp2b",
+                "lnv"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "res",
+              "at": "How",
+              "until": "Its",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "res",
+              "at": "length",
+              "until": "legs"
+            },
+            {
+              "do": "clear",
+              "at": "magnitude"
+            },
+            {
+              "do": "term",
+              "word": "Magnitude",
+              "meaning": "the length of a vector, written $|\\mathbf{v}|$",
+              "at": "magnitude"
+            },
+            {
+              "do": "draw",
+              "target": "rx",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "lr3",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "ry",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "lr4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "rmark",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "res",
+              "at": "long",
+              "ink": "own"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "By the Pythagorean theorem, the length is the square root of three squared plus four squared, which is the square root of twenty-five: five. Not seven: seven is the walk along the legs.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "|\\langle 3,4\\rangle|=\\sqrt{3^2+4^2}",
+              "fresh": true,
+              "at": "square"
+            },
+            {
+              "do": "highlight",
+              "target": "rx",
+              "at": "three",
+              "until": "four",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "ry",
+              "at": "four",
+              "until": "which",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "res",
+              "at": "length",
+              "until": "square",
+              "ink": "own"
+            },
+            {
+              "do": "write",
+              "tex": "=\\sqrt{25}=5",
+              "at": "twenty-five"
+            },
+            {
+              "do": "show",
+              "target": "lr5",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rx",
+                "ry"
+              ],
+              "at": "walk",
+              "ink": "own"
+            },
+            {
+              "do": "text",
+              "text": "Not $3+4=7$.",
+              "at": "Not"
+            }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -3.6,
+          9.6,
+          7.4
+        ],
+        "points": {
+          "G": [
+            0,
+            7
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "V": [
+            4,
+            3
+          ],
+          "W": [
+            4,
+            -3
+          ],
+          "S": [
+            8,
+            0
+          ],
+          "W3": {
+            "on": "cw",
+            "deg": -36.8699
+          },
+          "RD": [
+            0.2,
+            6.3
+          ],
+          "Mv": [
+            2,
+            1.5
+          ],
+          "Mw": [
+            2,
+            -1.5
+          ],
+          "Ms": [
+            4,
+            0
+          ],
+          "Mt": [
+            6,
+            4.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "paper",
+            "grid": [
+              9,
+              10
+            ],
+            "at": "G",
+            "size": 1,
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "cw",
+            "circle": "V",
+            "r": 5
+          },
+          {
+            "id": "sc",
+            "circle": "O",
+            "through": "W3"
+          },
+          {
+            "id": "sum",
+            "vector": [
+              "O",
+              "S"
+            ],
+            "ink": "violet",
+            "w": 9
+          },
+          {
+            "id": "sumL",
+            "vector": [
+              "O",
+              "W3"
+            ],
+            "ink": "violet",
+            "w": 9
+          },
+          {
+            "id": "v",
+            "vector": [
+              "O",
+              "V"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "w",
+            "vector": [
+              "O",
+              "W"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "w2",
+            "vector": [
+              "O",
+              "W"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "w3",
+            "vector": [
+              "V",
+              "W3"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "lread",
+            "label": "|\\mathbf{v}+\\mathbf{w}|=@r",
+            "at": "RD",
+            "of": "sc",
+            "dir": "e",
+            "far": 0,
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "lv",
+            "label": "\\mathbf{v}",
+            "at": "V",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lw",
+            "label": "\\mathbf{w}",
+            "at": "W",
+            "dir": "sw",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "l5v",
+            "label": "5",
+            "at": "Mv",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "l5w",
+            "label": "5",
+            "at": "Mw",
+            "dir": "sw",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "lsum",
+            "label": "\\langle 8,0\\rangle",
+            "at": "Ms",
+            "dir": "n",
+            "far": 0.5,
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "l8",
+            "label": "\\text{length } 8",
+            "at": "Ms",
+            "dir": "s",
+            "far": 0.5,
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Adding works the same way. Here *v* is four, three, and *w* is four, negative three, both from one point. Each is five long: a three, four, five triangle.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\mathbf{v}=\\langle 4,3\\rangle,\\quad \\mathbf{w}=\\langle 4,-3\\rangle",
+              "label": "Find v + w"
+            },
+            {
+              "do": "draw",
+              "target": "v",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "lv",
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "w",
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "lw",
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "l5v",
+                "l5w"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "|\\mathbf{v}|=|\\mathbf{w}|=5",
+              "at": "five"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put them end to end: slide *w* so it starts at the tip of *v*. The sum runs from the start to the finish. Four plus four is eight across; three minus three is zero up.",
+          "do": [
+            {
+              "do": "show",
+              "target": "w2",
+              "at": "end"
+            },
+            {
+              "do": "slide",
+              "target": "w2",
+              "by": [
+                4,
+                3
+              ],
+              "at": "slide",
+              "dur": 1.8
+            },
+            {
+              "do": "draw",
+              "target": "sum",
+              "at": "sum",
+              "dur": 1.4
+            },
+            {
+              "do": "write",
+              "tex": "\\mathbf{v}+\\mathbf{w}=\\langle 4+4,\\ 3-3\\rangle",
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "=\\langle 8,0\\rangle",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "lsum",
+              "at": "zero"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *v* plus *w* is eight long, not ten. Lengths do not simply add: the climb of three and the drop of three cancel.",
+          "do": [
+            {
+              "do": "show",
+              "target": "l8",
+              "at": "eight"
+            },
+            {
+              "do": "clear",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "|\\mathbf{v}+\\mathbf{w}|=8,\\ \\text{not } 5+5",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "v",
+              "at": "climb",
+              "until": "drop",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "w2",
+              "at": "drop",
+              "ink": "own"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "When would it be ten? Swing *w* around the tip of *v*, and watch. Pointing along *v*, the walk is one straight line: ten.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lsum",
+                "l8"
+              ],
+              "at": "When"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sum",
+                "w2"
+              ],
+              "at": "Swing"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sumL",
+                "w3"
+              ],
+              "at": "Swing"
+            },
+            {
+              "do": "show",
+              "target": "lread",
+              "at": "watch"
+            },
+            {
+              "do": "glide",
+              "point": "W3",
+              "deg": 36.8699,
+              "at": "watch",
+              "dur": 2.4
+            },
+            {
+              "do": "text",
+              "text": "Same direction: $5+5=10$.",
+              "at": "ten",
+              "nth": 2
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now swing it to point straight back. The two arrows cancel, and the sum is zero.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "W3",
+              "deg": -143.1301,
+              "at": "swing",
+              "dur": 3
+            },
+            {
+              "do": "highlight",
+              "target": "lread",
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "Opposite: $5-5=0$.",
+              "at": "zero"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -3.5,
+          6.0,
+          7.3
+        ],
+        "points": {
+          "G": [
+            -1,
+            7
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "V": [
+            4,
+            3
+          ],
+          "W": [
+            4,
+            -3
+          ],
+          "Z": [
+            0,
+            6
+          ],
+          "Mw": [
+            2,
+            -1.5
+          ],
+          "Mn": [
+            2,
+            4.5
+          ],
+          "Mt": [
+            4,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "paper",
+            "grid": [
+              6,
+              10
+            ],
+            "at": "G",
+            "size": 1,
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "dvec",
+            "vector": [
+              "O",
+              "Z"
+            ],
+            "ink": "violet",
+            "w": 9
+          },
+          {
+            "id": "tt",
+            "vector": [
+              "W",
+              "V"
+            ],
+            "ink": "violet",
+            "w": 9
+          },
+          {
+            "id": "v",
+            "vector": [
+              "O",
+              "V"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "w",
+            "vector": [
+              "O",
+              "W"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "wn",
+            "vector": [
+              "O",
+              "W"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "lv",
+            "label": "\\mathbf{v}",
+            "at": "V",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lw",
+            "label": "\\mathbf{w}",
+            "at": "W",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "lnw",
+            "label": "-\\mathbf{w}",
+            "at": "Mn",
+            "dir": "ne",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "ld",
+            "label": "\\langle 0,6\\rangle",
+            "at": "Z",
+            "dir": "w",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "ltt",
+            "label": "\\mathbf{v}-\\mathbf{w}",
+            "at": "Mt",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now *v* minus *w*. Turn *w* around: minus *w* is negative four, three. Then add it at the tip of *v*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\mathbf{v}=\\langle 4,3\\rangle,\\quad \\mathbf{w}=\\langle 4,-3\\rangle",
+              "label": "Find v − w"
+            },
+            {
+              "do": "write",
+              "tex": "\\mathbf{v}-\\mathbf{w}=\\mathbf{v}+(-\\mathbf{w})"
+            },
+            {
+              "do": "show",
+              "target": "wn",
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": "wn",
+              "about": "Mw",
+              "deg": 180,
+              "at": "Turn",
+              "dur": 2.2
+            },
+            {
+              "do": "write",
+              "tex": "-\\mathbf{w}=\\langle -4,3\\rangle",
+              "at": "negative"
+            },
+            {
+              "do": "slide",
+              "target": "wn",
+              "by": [
+                0,
+                6
+              ],
+              "at": "add",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "lnw",
+              "at": "tip"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four minus four is zero, and three plus three is six: the difference is zero, six. Now the arrow from the tip of *w* to the tip of *v*: it is also zero across, six up.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "dvec",
+              "at": "difference",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "ld",
+              "at": "zero",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "=\\langle 4-4,\\ 3+3\\rangle",
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "=\\langle 0,6\\rangle",
+              "at": "zero",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "tt",
+              "at": "arrow",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "ltt",
+              "at": "also"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dvec",
+                "tt"
+              ],
+              "at": "also",
+              "ink": "own"
+            },
+            {
+              "do": "text",
+              "text": "$\\mathbf{v}-\\mathbf{w}$ joins the tips.",
+              "at": "also"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: go along *w*, then along *v* minus *w*, and you land on the tip of *v*. So it points from the tip of *w* to the tip of *v*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "w",
+              "at": "along",
+              "until": "then",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "tt",
+              "at": "then",
+              "until": "land",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "v",
+              "at": "land",
+              "ink": "own"
+            },
+            {
+              "do": "clear",
+              "at": "Check"
+            },
+            {
+              "do": "write",
+              "tex": "\\mathbf{w}+(\\mathbf{v}-\\mathbf{w})=\\mathbf{v}",
+              "at": "Check"
+            },
+            {
+              "do": "write",
+              "tex": "\\langle 4,-3\\rangle+\\langle 0,6\\rangle=\\langle 4,3\\rangle",
+              "at": "land"
+            },
+            {
+              "do": "answer",
+              "tex": "\\mathbf{v}-\\mathbf{w}=\\langle 0,6\\rangle",
+              "at": "points"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.5,
+          -2.5,
+          3.5,
+          2.9
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XR": [
+            3.2,
+            0
+          ],
+          "P": [
+            -1.60697,
+            1.91511
+          ],
+          "H": [
+            -0.80348,
+            0.95756
+          ],
+          "Hn": [
+            0.80348,
+            -0.95756
+          ],
+          "D": {
+            "on": "c0",
+            "deg": 130
+          },
+          "TH": [
+            1.9,
+            1.5
+          ],
+          "TH2": [
+            1.35,
+            -1.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "c0",
+            "circle": "O",
+            "r": 0.42
+          },
+          {
+            "id": "axis",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "lx",
+            "label": "+x",
+            "at": "XR",
+            "dir": "n",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "sw",
+            "circle": "O",
+            "r": 0.42,
+            "arc": [
+              0,
+              "D"
+            ],
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "v",
+            "vector": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "h",
+            "vector": [
+              "O",
+              "H"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "lv",
+            "label": "\\mathbf{v}:\\ 25",
+            "at": "P",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "lh",
+            "label": "-\\tfrac12\\mathbf{v}:\\ 12.5",
+            "at": "Hn",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "th",
+            "label": "\\theta=@deg^\\circ",
+            "at": "TH",
+            "of": "D",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "halo": true,
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, a vector given by its length and direction: *v* is twenty-five long, at one hundred thirty degrees counterclockwise from the positive *x* direction. Find the length and direction of negative one half *v*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "|\\mathbf{v}|=25,\\quad \\theta=130^\\circ",
+              "label": "Find the length and direction of −½v"
+            },
+            {
+              "do": "draw",
+              "target": "v",
+              "at": "long"
+            },
+            {
+              "do": "show",
+              "target": "lv",
+              "at": "long"
+            },
+            {
+              "do": "highlight",
+              "target": "axis",
+              "at": "positive",
+              "until": "Find"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sw",
+                "th"
+              ],
+              "at": "counterclockwise"
+            },
+            {
+              "do": "write",
+              "tex": "-\\tfrac12\\mathbf{v}:\\ \\text{length? direction?}",
+              "at": "Find"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "The one half halves the length: twelve point five.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "h",
+              "at": "halves",
+              "dur": 1
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac12\\cdot 25=12.5",
+              "at": "twelve"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The minus sign turns it around, a half turn. One hundred thirty plus one hundred eighty is three hundred ten degrees.",
+          "do": [
+            {
+              "do": "turn",
+              "target": "h",
+              "about": "O",
+              "deg": 180,
+              "at": "turns",
+              "dur": 2.6
+            },
+            {
+              "do": "dim",
+              "target": [
+                "v",
+                "lv"
+              ],
+              "at": "turns"
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "deg": 310,
+              "at": "turns",
+              "dur": 2.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "TH": "TH2"
+              },
+              "at": "turns",
+              "dur": 2.6
+            },
+            {
+              "do": "write",
+              "tex": "130^\\circ+180^\\circ=310^\\circ",
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": "lh",
+              "at": "degrees"
+            },
+            {
+              "do": "answer",
+              "tex": "12.5\\ \\text{long, at } 310^\\circ",
+              "at": "degrees"
+            }
+          ],
+          "pause": 2.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.7,
+          -6.0,
+          4.9,
+          4.7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XR": [
+            4.3,
+            0
+          ],
+          "Q": [
+            -3.21394,
+            3.83022
+          ],
+          "D": {
+            "on": "c0",
+            "deg": 130
+          },
+          "TH": [
+            1.5,
+            1.15
+          ],
+          "S1": [
+            -2,
+            -5.1
+          ],
+          "S0": [
+            0,
+            -5.1
+          ],
+          "S2": [
+            2,
+            -5.1
+          ],
+          "C": [
+            2,
+            -5.1
+          ],
+          "CL": [
+            0,
+            -4.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "c0",
+            "circle": "O",
+            "r": 0.55
+          },
+          {
+            "id": "axis",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "lx",
+            "label": "+x",
+            "at": "XR",
+            "dir": "n",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "sw",
+            "circle": "O",
+            "r": 0.55,
+            "arc": [
+              0,
+              "D"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "cv",
+            "vector": [
+              "O",
+              "Q"
+            ],
+            "ink": "violet",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "lcv",
+            "label": "c\\mathbf{v}",
+            "at": "Q",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "th",
+            "label": "\\theta=@deg^\\circ",
+            "at": "TH",
+            "of": "D",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "track",
+            "seg": [
+              "S1",
+              "S2"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "t0",
+            "dot": "S0",
+            "ink": "muted",
+            "r": 6,
+            "start": true
+          },
+          {
+            "id": "knob",
+            "dot": "C",
+            "ink": "violet",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "ts1",
+            "label": "-2",
+            "at": "S1",
+            "dir": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ts0",
+            "label": "0",
+            "at": "S0",
+            "dir": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ts2",
+            "label": "2",
+            "at": "S2",
+            "dir": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "cread",
+            "label": "c=@x",
+            "at": "CL",
+            "of": "C",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "halo": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Take that *v* again. Let the scalar *c* slide from two down to zero, and *c* *v* shrinks to nothing.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "|\\mathbf{v}|=25,\\quad \\theta=130^\\circ",
+              "label": "The scalar multiple cv"
+            },
+            {
+              "do": "write",
+              "tex": "|2\\mathbf{v}|=2\\cdot 25=50",
+              "fresh": true,
+              "at": "again"
+            },
+            {
+              "do": "highlight",
+              "target": "knob",
+              "at": "scalar",
+              "until": "slide"
+            },
+            {
+              "do": "hide",
+              "target": "lcv",
+              "at": "slide"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  0,
+                  -5.1
+                ],
+                "Q": [
+                  -0.01607,
+                  0.01915
+                ]
+              },
+              "at": "slide",
+              "dur": 3.2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Past zero, it grows again, pointing the other way. The length is never negative: it is the absolute value of *c* times the length of *v*. At negative two, that is fifty. A negative *c* only flips the direction.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  -2,
+                  -5.1
+                ],
+                "Q": [
+                  3.21394,
+                  -3.83022
+                ]
+              },
+              "at": "Past",
+              "dur": 3.2
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "deg": 310,
+              "at": "Past",
+              "dur": 0.5
+            },
+            {
+              "do": "highlight",
+              "target": "cv",
+              "at": "never",
+              "until": "absolute",
+              "ink": "own"
+            },
+            {
+              "do": "write",
+              "tex": "|c\\mathbf{v}|=|c|\\,|\\mathbf{v}|",
+              "at": "never"
+            },
+            {
+              "do": "show",
+              "target": "lcv",
+              "at": "absolute"
+            },
+            {
+              "do": "highlight",
+              "target": "knob",
+              "at": "absolute",
+              "until": "At"
+            },
+            {
+              "do": "write",
+              "tex": "\\lvert -2\\mathbf{v}\\rvert=2\\cdot 25=50",
+              "fresh": true,
+              "at": "At"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sw",
+                "th"
+              ],
+              "at": "flips"
+            },
+            {
+              "do": "text",
+              "text": "$c<0$: the opposite direction.",
+              "at": "flips"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.2,
+          10.4,
+          5.4
+        ],
+        "points": {
+          "G": [
+            -1,
+            5
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "U": [
+            8,
+            2
+          ],
+          "Ux": [
+            8,
+            0
+          ],
+          "Nx": [
+            3,
+            2
+          ],
+          "R": [
+            3,
+            4
+          ],
+          "L3": [
+            3.7,
+            1.5
+          ],
+          "L4": [
+            3,
+            2.75
+          ],
+          "L5": [
+            5.6,
+            3.05
+          ],
+          "A2u": [
+            6.4,
+            1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "paper",
+            "grid": [
+              11,
+              6
+            ],
+            "at": "G",
+            "size": 1,
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "ux",
+            "seg": [
+              "O",
+              "Ux"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "uy",
+            "seg": [
+              "Ux",
+              "U"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "u",
+            "vector": [
+              "O",
+              "U"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "nx",
+            "seg": [
+              "U",
+              "Nx"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true,
+            "start": true,
+            "group": "neg"
+          },
+          {
+            "id": "ny",
+            "seg": [
+              "Nx",
+              "R"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true,
+            "start": true,
+            "group": "neg"
+          },
+          {
+            "id": "nv",
+            "vector": [
+              "U",
+              "R"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true,
+            "group": "neg"
+          },
+          {
+            "id": "res",
+            "vector": [
+              "O",
+              "R"
+            ],
+            "ink": "violet",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "l8",
+            "label": "8",
+            "at": "ux",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "uy",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l2u",
+            "label": "2\\mathbf{u}",
+            "at": "A2u",
+            "dir": "se",
+            "far": 0.5,
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "ln5",
+            "label": "-5",
+            "at": "L3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lp2",
+            "label": "+2",
+            "at": "L4",
+            "dir": "e",
+            "far": 0.6,
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lnv",
+            "label": "-\\mathbf{v}",
+            "at": "L5",
+            "dir": "ne",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "lres",
+            "label": "\\langle 3,4\\rangle",
+            "at": "R",
+            "dir": "nw",
+            "size": "l",
+            "ink": "violet",
+            "halo": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So a vector is a walk: so far across, so far up. A scalar stretches both legs. A minus sign turns the whole arrow around, so both numbers change. And lengths do not simply add; components do.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2\\mathbf{u}-\\mathbf{v}=\\langle 3,4\\rangle",
+              "label": "Find 2u − v"
+            },
+            {
+              "do": "text",
+              "text": "A vector is a walk: so far across, so far up.",
+              "at": "walk"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ux",
+                "uy"
+              ],
+              "at": "walk",
+              "until": "scalar",
+              "ink": "own"
+            },
+            {
+              "do": "text",
+              "text": "A scalar stretches both legs.",
+              "at": "scalar"
+            },
+            {
+              "do": "highlight",
+              "target": "neg",
+              "at": "minus",
+              "ink": "own"
+            },
+            {
+              "do": "text",
+              "text": "A minus sign turns the whole arrow: both numbers change.",
+              "at": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": "res",
+              "at": "lengths",
+              "ink": "own"
+            },
+            {
+              "do": "text",
+              "text": "Lengths do not add; components do.",
+              "at": "lengths"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    }
+  ]
+}

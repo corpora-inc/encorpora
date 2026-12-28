@@ -1,0 +1,3265 @@
+{
+  "id": "story-sentence-match-20--micro",
+  "title": "Where does the box go in a comparing story?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1.0,
+          14.2,
+          8.7
+        ],
+        "points": {
+          "SA": [
+            0,
+            7
+          ],
+          "SB": [
+            8,
+            7
+          ],
+          "SE": [
+            12,
+            7
+          ],
+          "B0": [
+            0,
+            4.6
+          ],
+          "B8": [
+            8,
+            4.6
+          ],
+          "B12": [
+            12,
+            4.6
+          ],
+          "MA": [
+            0,
+            2.8
+          ],
+          "U8": [
+            8,
+            2.8
+          ],
+          "V0": [
+            0,
+            0.4
+          ],
+          "V8": [
+            8,
+            0.4
+          ],
+          "T1": [
+            1,
+            7
+          ],
+          "T2": [
+            2,
+            7
+          ],
+          "T3": [
+            3,
+            7
+          ],
+          "T4": [
+            4,
+            7
+          ],
+          "T5": [
+            5,
+            7
+          ],
+          "T6": [
+            6,
+            7
+          ],
+          "T7": [
+            7,
+            7
+          ],
+          "T9": [
+            9,
+            7
+          ],
+          "T10": [
+            10,
+            7
+          ],
+          "T11": [
+            11,
+            7
+          ],
+          "B1": [
+            1,
+            4.6
+          ],
+          "B2": [
+            2,
+            4.6
+          ],
+          "B3": [
+            3,
+            4.6
+          ],
+          "B4": [
+            4,
+            4.6
+          ],
+          "B5": [
+            5,
+            4.6
+          ],
+          "B6": [
+            6,
+            4.6
+          ],
+          "B7": [
+            7,
+            4.6
+          ],
+          "B9": [
+            9,
+            4.6
+          ],
+          "B10": [
+            10,
+            4.6
+          ],
+          "B11": [
+            11,
+            4.6
+          ],
+          "U1": [
+            1,
+            2.8
+          ],
+          "U2": [
+            2,
+            2.8
+          ],
+          "U3": [
+            3,
+            2.8
+          ],
+          "U4": [
+            4,
+            2.8
+          ],
+          "U5": [
+            5,
+            2.8
+          ],
+          "U6": [
+            6,
+            2.8
+          ],
+          "U7": [
+            7,
+            2.8
+          ],
+          "V1": [
+            1,
+            0.4
+          ],
+          "V2": [
+            2,
+            0.4
+          ],
+          "V3": [
+            3,
+            0.4
+          ],
+          "V4": [
+            4,
+            0.4
+          ],
+          "V5": [
+            5,
+            0.4
+          ],
+          "V6": [
+            6,
+            0.4
+          ],
+          "V7": [
+            7,
+            0.4
+          ],
+          "a0": [
+            0.5,
+            4.6
+          ],
+          "b0": [
+            0.5,
+            2.8
+          ],
+          "a1": [
+            1.5,
+            4.6
+          ],
+          "b1": [
+            1.5,
+            2.8
+          ],
+          "a2": [
+            2.5,
+            4.6
+          ],
+          "b2": [
+            2.5,
+            2.8
+          ],
+          "a3": [
+            3.5,
+            4.6
+          ],
+          "b3": [
+            3.5,
+            2.8
+          ],
+          "a4": [
+            4.5,
+            4.6
+          ],
+          "b4": [
+            4.5,
+            2.8
+          ],
+          "a5": [
+            5.5,
+            4.6
+          ],
+          "b5": [
+            5.5,
+            2.8
+          ],
+          "a6": [
+            6.5,
+            4.6
+          ],
+          "b6": [
+            6.5,
+            2.8
+          ],
+          "a7": [
+            7.5,
+            4.6
+          ],
+          "b7": [
+            7.5,
+            2.8
+          ],
+          "LS": [
+            -0.1,
+            7.6
+          ],
+          "LM": [
+            -0.1,
+            -0.2
+          ],
+          "RS": [
+            12.45,
+            5.8
+          ],
+          "RM": [
+            12.45,
+            1.6
+          ],
+          "DF": [
+            10,
+            3.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "samA",
+            "poly": [
+              "SA",
+              "SB",
+              "B8",
+              "B0"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "samB",
+            "poly": [
+              "SB",
+              "SE",
+              "B12",
+              "B8"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "mia",
+            "poly": [
+              "MA",
+              "U8",
+              "V8",
+              "V0"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "dA1",
+            "group": "dA",
+            "seg": [
+              "T1",
+              "B1"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA2",
+            "group": "dA",
+            "seg": [
+              "T2",
+              "B2"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA3",
+            "group": "dA",
+            "seg": [
+              "T3",
+              "B3"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA4",
+            "group": "dA",
+            "seg": [
+              "T4",
+              "B4"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA5",
+            "group": "dA",
+            "seg": [
+              "T5",
+              "B5"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA6",
+            "group": "dA",
+            "seg": [
+              "T6",
+              "B6"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA7",
+            "group": "dA",
+            "seg": [
+              "T7",
+              "B7"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dB9",
+            "group": "dB",
+            "seg": [
+              "T9",
+              "B9"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dB10",
+            "group": "dB",
+            "seg": [
+              "T10",
+              "B10"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dB11",
+            "group": "dB",
+            "seg": [
+              "T11",
+              "B11"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM1",
+            "group": "dM",
+            "seg": [
+              "U1",
+              "V1"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM2",
+            "group": "dM",
+            "seg": [
+              "U2",
+              "V2"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM3",
+            "group": "dM",
+            "seg": [
+              "U3",
+              "V3"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM4",
+            "group": "dM",
+            "seg": [
+              "U4",
+              "V4"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM5",
+            "group": "dM",
+            "seg": [
+              "U5",
+              "V5"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM6",
+            "group": "dM",
+            "seg": [
+              "U6",
+              "V6"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM7",
+            "group": "dM",
+            "seg": [
+              "U7",
+              "V7"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "nameSam",
+            "label": "\\text{Sam}",
+            "at": "LS",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "nameMia",
+            "label": "\\text{Mia}",
+            "at": "LM",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "cSam",
+            "label": "12",
+            "at": "RS",
+            "dir": "e",
+            "size": "xl"
+          },
+          {
+            "id": "cMia",
+            "label": "8",
+            "at": "RM",
+            "dir": "e",
+            "size": "xl"
+          },
+          {
+            "id": "p0",
+            "group": "pairs",
+            "seg": [
+              "a0",
+              "b0"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p1",
+            "group": "pairs",
+            "seg": [
+              "a1",
+              "b1"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p2",
+            "group": "pairs",
+            "seg": [
+              "a2",
+              "b2"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p3",
+            "group": "pairs",
+            "seg": [
+              "a3",
+              "b3"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p4",
+            "group": "pairs",
+            "seg": [
+              "a4",
+              "b4"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p5",
+            "group": "pairs",
+            "seg": [
+              "a5",
+              "b5"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p6",
+            "group": "pairs",
+            "seg": [
+              "a6",
+              "b6"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p7",
+            "group": "pairs",
+            "seg": [
+              "a7",
+              "b7"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "diff",
+            "label": "\\text{difference}",
+            "at": "DF",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "gapBox",
+            "dim": [
+              "SB",
+              "SE"
+            ],
+            "side": "n",
+            "tex": "\\square",
+            "ink": "warm"
+          },
+          {
+            "id": "gapN",
+            "dim": [
+              "SB",
+              "SE"
+            ],
+            "side": "n",
+            "tex": "4",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sam has twelve shells. Mia has eight. How many more shells does Sam have than Mia? Which number sentence matches?",
+          "do": [
+            {
+              "do": "problem",
+              "text": "Sam has 12 shells. Mia has 8. How many more shells does Sam have than Mia? Which number sentence matches?",
+              "choices": [
+                "$8 + 12 = \\square$",
+                "$12 - 8 = \\square$",
+                "$\\square - 12 = 8$",
+                "$12 - 4 = \\square$"
+              ],
+              "at": "Sam"
+            },
+            {
+              "do": "show",
+              "target": "cSam",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "cMia",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "nameSam",
+              "at": "does"
+            },
+            {
+              "do": "highlight",
+              "target": "nameMia",
+              "at": "than"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This picture is a bar model: one square for each shell, Sam's row on top and Mia's below. A comparing story asks how many more one has than the other.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "samA",
+              "at": "square"
+            },
+            {
+              "do": "highlight",
+              "target": "nameSam",
+              "at": "Sam's"
+            },
+            {
+              "do": "highlight",
+              "target": "nameMia",
+              "at": "Mia's"
+            },
+            {
+              "do": "highlight",
+              "target": "cSam",
+              "at": "more"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A number sentence tells the story with numbers and signs.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cSam",
+              "at": "numbers"
+            },
+            {
+              "do": "highlight",
+              "target": "cMia",
+              "at": "signs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To compare, pair the shells up: one, two, three, four, five, six, seven, eight.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "p0",
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": "p1",
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "p2",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "p3",
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "p4",
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": "p5",
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": "p6",
+              "at": "seven"
+            },
+            {
+              "do": "draw",
+              "target": "p7",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Mia has run out. The rest of Sam's shells have no partner. That extra part is the difference: how many more one has than the other.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "mia",
+              "at": "out"
+            },
+            {
+              "do": "tint",
+              "target": "samB",
+              "fill": "warm-fill",
+              "at": "rest"
+            },
+            {
+              "do": "show",
+              "target": "diff",
+              "at": "difference"
+            },
+            {
+              "do": "highlight",
+              "target": "samB",
+              "at": "other"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A number sentence has a box for the number we do not know yet. Here the question asks how many more Sam has. That is the difference, so the box goes on the difference.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cSam",
+              "at": "question"
+            },
+            {
+              "do": "highlight",
+              "target": "diff",
+              "at": "difference"
+            },
+            {
+              "do": "show",
+              "target": "gapBox",
+              "at": "box",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The word more can trick us into adding. But eight plus twelve is twenty, and Sam has only twelve shells.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "$8 + 12 = 20$, more than Sam has",
+              "tone": "muted",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "samA",
+                "samB"
+              ],
+              "at": "only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Box minus twelve equals eight makes the box bigger than twelve. Twelve minus four uses a four the story never told us.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "gapBox",
+              "at": "Box"
+            },
+            {
+              "do": "highlight",
+              "target": "cSam",
+              "at": "bigger"
+            },
+            {
+              "do": "highlight",
+              "target": "gapBox",
+              "at": "never"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve minus eight equals box: Sam's twelve, take away the eight with partners, leaves the difference.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "12 - 8 = \\square",
+              "id": "s1",
+              "at": "Twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "cMia",
+              "at": "partners"
+            },
+            {
+              "do": "highlight",
+              "target": "diff",
+              "at": "leaves"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read the same picture the other way: eight plus box equals twelve. Mia's eight, plus the difference, makes Sam's twelve.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "8 + \\square = 12",
+              "fresh": true,
+              "at": "Read"
+            },
+            {
+              "do": "highlight",
+              "target": "cMia",
+              "at": "Mia's"
+            },
+            {
+              "do": "highlight",
+              "target": "diff",
+              "at": "plus",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "cSam",
+              "at": "makes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight plus box equals twelve is not a choice. So the match is twelve minus eight equals box.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "12 - 8 = \\square",
+              "at": "match"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count the squares with no partner: four. Twelve minus eight is four, so Sam has four more shells than Mia.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "gapBox",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "gapN",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "12 - 8 = 4",
+              "fresh": true,
+              "at": "Twelve"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1.0,
+          14.2,
+          8.7
+        ],
+        "points": {
+          "SA": [
+            0,
+            7
+          ],
+          "SB": [
+            8,
+            7
+          ],
+          "SE": [
+            12,
+            7
+          ],
+          "B0": [
+            0,
+            4.6
+          ],
+          "B8": [
+            8,
+            4.6
+          ],
+          "B12": [
+            12,
+            4.6
+          ],
+          "MA": [
+            0,
+            2.8
+          ],
+          "U8": [
+            8,
+            2.8
+          ],
+          "V0": [
+            0,
+            0.4
+          ],
+          "V8": [
+            8,
+            0.4
+          ],
+          "T1": [
+            1,
+            7
+          ],
+          "T2": [
+            2,
+            7
+          ],
+          "T3": [
+            3,
+            7
+          ],
+          "T4": [
+            4,
+            7
+          ],
+          "T5": [
+            5,
+            7
+          ],
+          "T6": [
+            6,
+            7
+          ],
+          "T7": [
+            7,
+            7
+          ],
+          "T9": [
+            9,
+            7
+          ],
+          "T10": [
+            10,
+            7
+          ],
+          "T11": [
+            11,
+            7
+          ],
+          "B1": [
+            1,
+            4.6
+          ],
+          "B2": [
+            2,
+            4.6
+          ],
+          "B3": [
+            3,
+            4.6
+          ],
+          "B4": [
+            4,
+            4.6
+          ],
+          "B5": [
+            5,
+            4.6
+          ],
+          "B6": [
+            6,
+            4.6
+          ],
+          "B7": [
+            7,
+            4.6
+          ],
+          "B9": [
+            9,
+            4.6
+          ],
+          "B10": [
+            10,
+            4.6
+          ],
+          "B11": [
+            11,
+            4.6
+          ],
+          "U1": [
+            1,
+            2.8
+          ],
+          "U2": [
+            2,
+            2.8
+          ],
+          "U3": [
+            3,
+            2.8
+          ],
+          "U4": [
+            4,
+            2.8
+          ],
+          "U5": [
+            5,
+            2.8
+          ],
+          "U6": [
+            6,
+            2.8
+          ],
+          "U7": [
+            7,
+            2.8
+          ],
+          "V1": [
+            1,
+            0.4
+          ],
+          "V2": [
+            2,
+            0.4
+          ],
+          "V3": [
+            3,
+            0.4
+          ],
+          "V4": [
+            4,
+            0.4
+          ],
+          "V5": [
+            5,
+            0.4
+          ],
+          "V6": [
+            6,
+            0.4
+          ],
+          "V7": [
+            7,
+            0.4
+          ],
+          "a0": [
+            0.5,
+            4.6
+          ],
+          "b0": [
+            0.5,
+            2.8
+          ],
+          "a1": [
+            1.5,
+            4.6
+          ],
+          "b1": [
+            1.5,
+            2.8
+          ],
+          "a2": [
+            2.5,
+            4.6
+          ],
+          "b2": [
+            2.5,
+            2.8
+          ],
+          "a3": [
+            3.5,
+            4.6
+          ],
+          "b3": [
+            3.5,
+            2.8
+          ],
+          "a4": [
+            4.5,
+            4.6
+          ],
+          "b4": [
+            4.5,
+            2.8
+          ],
+          "a5": [
+            5.5,
+            4.6
+          ],
+          "b5": [
+            5.5,
+            2.8
+          ],
+          "a6": [
+            6.5,
+            4.6
+          ],
+          "b6": [
+            6.5,
+            2.8
+          ],
+          "a7": [
+            7.5,
+            4.6
+          ],
+          "b7": [
+            7.5,
+            2.8
+          ],
+          "LS": [
+            -0.1,
+            7.6
+          ],
+          "LM": [
+            -0.1,
+            -0.2
+          ],
+          "RS": [
+            12.45,
+            5.8
+          ],
+          "RM": [
+            12.45,
+            1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "samA",
+            "poly": [
+              "SA",
+              "SB",
+              "B8",
+              "B0"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "samB",
+            "poly": [
+              "SB",
+              "SE",
+              "B12",
+              "B8"
+            ],
+            "fill": "warm-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "mia",
+            "poly": [
+              "MA",
+              "U8",
+              "V8",
+              "V0"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "dA1",
+            "group": "dA",
+            "seg": [
+              "T1",
+              "B1"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dA2",
+            "group": "dA",
+            "seg": [
+              "T2",
+              "B2"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dA3",
+            "group": "dA",
+            "seg": [
+              "T3",
+              "B3"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dA4",
+            "group": "dA",
+            "seg": [
+              "T4",
+              "B4"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dA5",
+            "group": "dA",
+            "seg": [
+              "T5",
+              "B5"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dA6",
+            "group": "dA",
+            "seg": [
+              "T6",
+              "B6"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dA7",
+            "group": "dA",
+            "seg": [
+              "T7",
+              "B7"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dB9",
+            "group": "dB",
+            "seg": [
+              "T9",
+              "B9"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dB10",
+            "group": "dB",
+            "seg": [
+              "T10",
+              "B10"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dB11",
+            "group": "dB",
+            "seg": [
+              "T11",
+              "B11"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dM1",
+            "group": "dM",
+            "seg": [
+              "U1",
+              "V1"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM2",
+            "group": "dM",
+            "seg": [
+              "U2",
+              "V2"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM3",
+            "group": "dM",
+            "seg": [
+              "U3",
+              "V3"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM4",
+            "group": "dM",
+            "seg": [
+              "U4",
+              "V4"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM5",
+            "group": "dM",
+            "seg": [
+              "U5",
+              "V5"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM6",
+            "group": "dM",
+            "seg": [
+              "U6",
+              "V6"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM7",
+            "group": "dM",
+            "seg": [
+              "U7",
+              "V7"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "nameSam",
+            "label": "\\text{Sam}",
+            "at": "LS",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "nameMia",
+            "label": "\\text{Mia}",
+            "at": "LM",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "cSamQ",
+            "label": "?",
+            "at": "RS",
+            "dir": "e",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "cSamBox",
+            "label": "\\square",
+            "at": "RS",
+            "dir": "e",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "cSam",
+            "label": "12",
+            "at": "RS",
+            "dir": "e",
+            "size": "xl"
+          },
+          {
+            "id": "cMia",
+            "label": "8",
+            "at": "RM",
+            "dir": "e",
+            "size": "xl"
+          },
+          {
+            "id": "p0",
+            "group": "pairs",
+            "seg": [
+              "a0",
+              "b0"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p1",
+            "group": "pairs",
+            "seg": [
+              "a1",
+              "b1"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p2",
+            "group": "pairs",
+            "seg": [
+              "a2",
+              "b2"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p3",
+            "group": "pairs",
+            "seg": [
+              "a3",
+              "b3"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p4",
+            "group": "pairs",
+            "seg": [
+              "a4",
+              "b4"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p5",
+            "group": "pairs",
+            "seg": [
+              "a5",
+              "b5"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p6",
+            "group": "pairs",
+            "seg": [
+              "a6",
+              "b6"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p7",
+            "group": "pairs",
+            "seg": [
+              "a7",
+              "b7"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "gapN",
+            "dim": [
+              "SB",
+              "SE"
+            ],
+            "side": "n",
+            "tex": "4",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Same two friends, a new question. Mia has eight shells. Sam has four more than Mia. How many shells does Sam have?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Same"
+            },
+            {
+              "do": "problem",
+              "text": "Mia has 8 shells. Sam has 4 more than Mia. How many shells does Sam have?",
+              "at": "Same"
+            },
+            {
+              "do": "show",
+              "target": "cMia",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "cSamQ",
+              "at": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four more than Mia means Sam has a partner for each of Mia's eight, and then four extra.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "samA",
+                "dA",
+                "pairs"
+              ],
+              "at": "partner"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "samB",
+                "dB"
+              ],
+              "at": "extra"
+            },
+            {
+              "do": "show",
+              "target": "gapN",
+              "at": "extra"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This time we know the difference. The unknown is Sam's whole row, so the box goes on his total: eight plus four equals box.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "gapN",
+              "at": "difference"
+            },
+            {
+              "do": "hide",
+              "target": "cSamQ",
+              "at": "box"
+            },
+            {
+              "do": "show",
+              "target": "cSamBox",
+              "at": "box"
+            },
+            {
+              "do": "write",
+              "tex": "8 + 4 = \\square",
+              "id": "s2",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight and four make twelve. Sam has twelve shells.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cSamBox",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "cSam",
+              "at": "twelve"
+            },
+            {
+              "do": "answer",
+              "tex": "\\square = 12",
+              "at": "twelve"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1.0,
+          14.2,
+          8.7
+        ],
+        "points": {
+          "SA": [
+            0,
+            7
+          ],
+          "SB": [
+            8,
+            7
+          ],
+          "SE": [
+            12,
+            7
+          ],
+          "B0": [
+            0,
+            4.6
+          ],
+          "B8": [
+            8,
+            4.6
+          ],
+          "B12": [
+            12,
+            4.6
+          ],
+          "MA": [
+            0,
+            2.8
+          ],
+          "U8": [
+            8,
+            2.8
+          ],
+          "V0": [
+            0,
+            0.4
+          ],
+          "V8": [
+            8,
+            0.4
+          ],
+          "T1": [
+            1,
+            7
+          ],
+          "T2": [
+            2,
+            7
+          ],
+          "T3": [
+            3,
+            7
+          ],
+          "T4": [
+            4,
+            7
+          ],
+          "T5": [
+            5,
+            7
+          ],
+          "T6": [
+            6,
+            7
+          ],
+          "T7": [
+            7,
+            7
+          ],
+          "T9": [
+            9,
+            7
+          ],
+          "T10": [
+            10,
+            7
+          ],
+          "T11": [
+            11,
+            7
+          ],
+          "B1": [
+            1,
+            4.6
+          ],
+          "B2": [
+            2,
+            4.6
+          ],
+          "B3": [
+            3,
+            4.6
+          ],
+          "B4": [
+            4,
+            4.6
+          ],
+          "B5": [
+            5,
+            4.6
+          ],
+          "B6": [
+            6,
+            4.6
+          ],
+          "B7": [
+            7,
+            4.6
+          ],
+          "B9": [
+            9,
+            4.6
+          ],
+          "B10": [
+            10,
+            4.6
+          ],
+          "B11": [
+            11,
+            4.6
+          ],
+          "U1": [
+            1,
+            2.8
+          ],
+          "U2": [
+            2,
+            2.8
+          ],
+          "U3": [
+            3,
+            2.8
+          ],
+          "U4": [
+            4,
+            2.8
+          ],
+          "U5": [
+            5,
+            2.8
+          ],
+          "U6": [
+            6,
+            2.8
+          ],
+          "U7": [
+            7,
+            2.8
+          ],
+          "V1": [
+            1,
+            0.4
+          ],
+          "V2": [
+            2,
+            0.4
+          ],
+          "V3": [
+            3,
+            0.4
+          ],
+          "V4": [
+            4,
+            0.4
+          ],
+          "V5": [
+            5,
+            0.4
+          ],
+          "V6": [
+            6,
+            0.4
+          ],
+          "V7": [
+            7,
+            0.4
+          ],
+          "a0": [
+            0.5,
+            4.6
+          ],
+          "b0": [
+            0.5,
+            2.8
+          ],
+          "a1": [
+            1.5,
+            4.6
+          ],
+          "b1": [
+            1.5,
+            2.8
+          ],
+          "a2": [
+            2.5,
+            4.6
+          ],
+          "b2": [
+            2.5,
+            2.8
+          ],
+          "a3": [
+            3.5,
+            4.6
+          ],
+          "b3": [
+            3.5,
+            2.8
+          ],
+          "a4": [
+            4.5,
+            4.6
+          ],
+          "b4": [
+            4.5,
+            2.8
+          ],
+          "a5": [
+            5.5,
+            4.6
+          ],
+          "b5": [
+            5.5,
+            2.8
+          ],
+          "a6": [
+            6.5,
+            4.6
+          ],
+          "b6": [
+            6.5,
+            2.8
+          ],
+          "a7": [
+            7.5,
+            4.6
+          ],
+          "b7": [
+            7.5,
+            2.8
+          ],
+          "LS": [
+            -0.1,
+            7.6
+          ],
+          "LM": [
+            -0.1,
+            -0.2
+          ],
+          "RS": [
+            12.45,
+            5.8
+          ],
+          "RM": [
+            12.45,
+            1.6
+          ],
+          "QM": [
+            0.4,
+            1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "samA",
+            "poly": [
+              "SA",
+              "SB",
+              "B8",
+              "B0"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "samB",
+            "poly": [
+              "SB",
+              "SE",
+              "B12",
+              "B8"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "mia",
+            "poly": [
+              "MA",
+              "U8",
+              "V8",
+              "V0"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "dA1",
+            "group": "dA",
+            "seg": [
+              "T1",
+              "B1"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA2",
+            "group": "dA",
+            "seg": [
+              "T2",
+              "B2"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA3",
+            "group": "dA",
+            "seg": [
+              "T3",
+              "B3"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA4",
+            "group": "dA",
+            "seg": [
+              "T4",
+              "B4"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA5",
+            "group": "dA",
+            "seg": [
+              "T5",
+              "B5"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA6",
+            "group": "dA",
+            "seg": [
+              "T6",
+              "B6"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA7",
+            "group": "dA",
+            "seg": [
+              "T7",
+              "B7"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dB9",
+            "group": "dB",
+            "seg": [
+              "T9",
+              "B9"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dB10",
+            "group": "dB",
+            "seg": [
+              "T10",
+              "B10"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dB11",
+            "group": "dB",
+            "seg": [
+              "T11",
+              "B11"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM1",
+            "group": "dM",
+            "seg": [
+              "U1",
+              "V1"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dM2",
+            "group": "dM",
+            "seg": [
+              "U2",
+              "V2"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dM3",
+            "group": "dM",
+            "seg": [
+              "U3",
+              "V3"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dM4",
+            "group": "dM",
+            "seg": [
+              "U4",
+              "V4"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dM5",
+            "group": "dM",
+            "seg": [
+              "U5",
+              "V5"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dM6",
+            "group": "dM",
+            "seg": [
+              "U6",
+              "V6"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "dM7",
+            "group": "dM",
+            "seg": [
+              "U7",
+              "V7"
+            ],
+            "w": 1.5
+          },
+          {
+            "id": "nameSam",
+            "label": "\\text{Sam}",
+            "at": "LS",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "nameMia",
+            "label": "\\text{Mia}",
+            "at": "LM",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "cSam",
+            "label": "12",
+            "at": "RS",
+            "dir": "e",
+            "size": "xl"
+          },
+          {
+            "id": "cMiaQ",
+            "label": "?",
+            "at": "QM",
+            "dir": "e",
+            "size": "xl",
+            "ink": "violet"
+          },
+          {
+            "id": "cMiaBox",
+            "label": "\\square",
+            "at": "RM",
+            "dir": "e",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "cMia",
+            "label": "8",
+            "at": "RM",
+            "dir": "e",
+            "size": "xl"
+          },
+          {
+            "id": "p0",
+            "group": "pairs",
+            "seg": [
+              "a0",
+              "b0"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p1",
+            "group": "pairs",
+            "seg": [
+              "a1",
+              "b1"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p2",
+            "group": "pairs",
+            "seg": [
+              "a2",
+              "b2"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p3",
+            "group": "pairs",
+            "seg": [
+              "a3",
+              "b3"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p4",
+            "group": "pairs",
+            "seg": [
+              "a4",
+              "b4"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p5",
+            "group": "pairs",
+            "seg": [
+              "a5",
+              "b5"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p6",
+            "group": "pairs",
+            "seg": [
+              "a6",
+              "b6"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "p7",
+            "group": "pairs",
+            "seg": [
+              "a7",
+              "b7"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "gapN",
+            "dim": [
+              "SB",
+              "SE"
+            ],
+            "side": "n",
+            "tex": "4",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This one says more, too. Sam has twelve shells. That is four more than Mia has. How many shells does Mia have?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "This"
+            },
+            {
+              "do": "problem",
+              "text": "Sam has 12 shells. That is 4 more than Mia has. How many shells does Mia have?",
+              "at": "This"
+            },
+            {
+              "do": "show",
+              "target": "cSam",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "nameMia",
+                "cMiaQ"
+              ],
+              "at": "Mia"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four more than Mia means the last four of Sam's shells have no partner.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "tint",
+              "target": "samB",
+              "fill": "warm-fill",
+              "at": "last"
+            },
+            {
+              "do": "show",
+              "target": "gapN",
+              "at": "partner"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So Mia's row is exactly as long as the part that does have partners. Her amount is the unknown, so the box goes there.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cMiaQ",
+              "at": "row"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "mia",
+                "dM"
+              ],
+              "at": "row"
+            },
+            {
+              "do": "draw",
+              "target": "pairs",
+              "at": "partners"
+            },
+            {
+              "do": "show",
+              "target": "cMiaBox",
+              "at": "box"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve minus four equals box: Sam's twelve, take away the four extra, leaves Mia's amount.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "12 - 4 = \\square",
+              "id": "s3",
+              "at": "Twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "gapN",
+              "at": "extra"
+            },
+            {
+              "do": "highlight",
+              "target": "cMiaBox",
+              "at": "leaves"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve take away four is eight. Mia has eight shells.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cMiaBox",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "cMia",
+              "at": "eight"
+            },
+            {
+              "do": "answer",
+              "tex": "\\square = 8",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The story said more, but the sentence subtracts. Check it: is twelve four more than eight? Yes, it is.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "8 + 4 = 12",
+              "note": "\\text{check}",
+              "fresh": true,
+              "at": "Check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1.0,
+          14.2,
+          8.7
+        ],
+        "points": {
+          "SA": [
+            0,
+            7
+          ],
+          "SB": [
+            8,
+            7
+          ],
+          "SE": [
+            12,
+            7
+          ],
+          "B0": [
+            0,
+            4.6
+          ],
+          "B8": [
+            8,
+            4.6
+          ],
+          "B12": [
+            12,
+            4.6
+          ],
+          "MA": [
+            0,
+            2.8
+          ],
+          "U8": [
+            8,
+            2.8
+          ],
+          "V0": [
+            0,
+            0.4
+          ],
+          "V8": [
+            8,
+            0.4
+          ],
+          "T1": [
+            1,
+            7
+          ],
+          "T2": [
+            2,
+            7
+          ],
+          "T3": [
+            3,
+            7
+          ],
+          "T4": [
+            4,
+            7
+          ],
+          "T5": [
+            5,
+            7
+          ],
+          "T6": [
+            6,
+            7
+          ],
+          "T7": [
+            7,
+            7
+          ],
+          "T9": [
+            9,
+            7
+          ],
+          "T10": [
+            10,
+            7
+          ],
+          "T11": [
+            11,
+            7
+          ],
+          "B1": [
+            1,
+            4.6
+          ],
+          "B2": [
+            2,
+            4.6
+          ],
+          "B3": [
+            3,
+            4.6
+          ],
+          "B4": [
+            4,
+            4.6
+          ],
+          "B5": [
+            5,
+            4.6
+          ],
+          "B6": [
+            6,
+            4.6
+          ],
+          "B7": [
+            7,
+            4.6
+          ],
+          "B9": [
+            9,
+            4.6
+          ],
+          "B10": [
+            10,
+            4.6
+          ],
+          "B11": [
+            11,
+            4.6
+          ],
+          "U1": [
+            1,
+            2.8
+          ],
+          "U2": [
+            2,
+            2.8
+          ],
+          "U3": [
+            3,
+            2.8
+          ],
+          "U4": [
+            4,
+            2.8
+          ],
+          "U5": [
+            5,
+            2.8
+          ],
+          "U6": [
+            6,
+            2.8
+          ],
+          "U7": [
+            7,
+            2.8
+          ],
+          "V1": [
+            1,
+            0.4
+          ],
+          "V2": [
+            2,
+            0.4
+          ],
+          "V3": [
+            3,
+            0.4
+          ],
+          "V4": [
+            4,
+            0.4
+          ],
+          "V5": [
+            5,
+            0.4
+          ],
+          "V6": [
+            6,
+            0.4
+          ],
+          "V7": [
+            7,
+            0.4
+          ],
+          "a0": [
+            0.5,
+            4.6
+          ],
+          "b0": [
+            0.5,
+            2.8
+          ],
+          "a1": [
+            1.5,
+            4.6
+          ],
+          "b1": [
+            1.5,
+            2.8
+          ],
+          "a2": [
+            2.5,
+            4.6
+          ],
+          "b2": [
+            2.5,
+            2.8
+          ],
+          "a3": [
+            3.5,
+            4.6
+          ],
+          "b3": [
+            3.5,
+            2.8
+          ],
+          "a4": [
+            4.5,
+            4.6
+          ],
+          "b4": [
+            4.5,
+            2.8
+          ],
+          "a5": [
+            5.5,
+            4.6
+          ],
+          "b5": [
+            5.5,
+            2.8
+          ],
+          "a6": [
+            6.5,
+            4.6
+          ],
+          "b6": [
+            6.5,
+            2.8
+          ],
+          "a7": [
+            7.5,
+            4.6
+          ],
+          "b7": [
+            7.5,
+            2.8
+          ],
+          "LS": [
+            -0.1,
+            7.6
+          ],
+          "LM": [
+            -0.1,
+            -0.2
+          ],
+          "RS": [
+            12.45,
+            5.8
+          ],
+          "RM": [
+            12.45,
+            1.6
+          ],
+          "DF": [
+            10,
+            3.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "samA",
+            "poly": [
+              "SA",
+              "SB",
+              "B8",
+              "B0"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "samB",
+            "poly": [
+              "SB",
+              "SE",
+              "B12",
+              "B8"
+            ],
+            "fill": "warm-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "mia",
+            "poly": [
+              "MA",
+              "U8",
+              "V8",
+              "V0"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "dA1",
+            "group": "dA",
+            "seg": [
+              "T1",
+              "B1"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA2",
+            "group": "dA",
+            "seg": [
+              "T2",
+              "B2"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA3",
+            "group": "dA",
+            "seg": [
+              "T3",
+              "B3"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA4",
+            "group": "dA",
+            "seg": [
+              "T4",
+              "B4"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA5",
+            "group": "dA",
+            "seg": [
+              "T5",
+              "B5"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA6",
+            "group": "dA",
+            "seg": [
+              "T6",
+              "B6"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dA7",
+            "group": "dA",
+            "seg": [
+              "T7",
+              "B7"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dB9",
+            "group": "dB",
+            "seg": [
+              "T9",
+              "B9"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dB10",
+            "group": "dB",
+            "seg": [
+              "T10",
+              "B10"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dB11",
+            "group": "dB",
+            "seg": [
+              "T11",
+              "B11"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM1",
+            "group": "dM",
+            "seg": [
+              "U1",
+              "V1"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM2",
+            "group": "dM",
+            "seg": [
+              "U2",
+              "V2"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM3",
+            "group": "dM",
+            "seg": [
+              "U3",
+              "V3"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM4",
+            "group": "dM",
+            "seg": [
+              "U4",
+              "V4"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM5",
+            "group": "dM",
+            "seg": [
+              "U5",
+              "V5"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM6",
+            "group": "dM",
+            "seg": [
+              "U6",
+              "V6"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "dM7",
+            "group": "dM",
+            "seg": [
+              "U7",
+              "V7"
+            ],
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "nameSam",
+            "label": "\\text{Sam}",
+            "at": "LS",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "nameMia",
+            "label": "\\text{Mia}",
+            "at": "LM",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "cSam",
+            "label": "12",
+            "at": "RS",
+            "dir": "e",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "cMia",
+            "label": "8",
+            "at": "RM",
+            "dir": "e",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "p0",
+            "group": "pairs",
+            "seg": [
+              "a0",
+              "b0"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "p1",
+            "group": "pairs",
+            "seg": [
+              "a1",
+              "b1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "p2",
+            "group": "pairs",
+            "seg": [
+              "a2",
+              "b2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "p3",
+            "group": "pairs",
+            "seg": [
+              "a3",
+              "b3"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "p4",
+            "group": "pairs",
+            "seg": [
+              "a4",
+              "b4"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "p5",
+            "group": "pairs",
+            "seg": [
+              "a5",
+              "b5"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "p6",
+            "group": "pairs",
+            "seg": [
+              "a6",
+              "b6"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "p7",
+            "group": "pairs",
+            "seg": [
+              "a7",
+              "b7"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "diff",
+            "label": "\\text{difference}",
+            "at": "DF",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "gapN",
+            "dim": [
+              "SB",
+              "SE"
+            ],
+            "side": "n",
+            "tex": "4",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "gapBox",
+            "dim": [
+              "SB",
+              "SE"
+            ],
+            "side": "n",
+            "tex": "\\square",
+            "ink": "warm"
+          },
+          {
+            "id": "cSamBox",
+            "label": "\\square",
+            "at": "RS",
+            "dir": "e",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "cMiaBox",
+            "label": "\\square",
+            "at": "RM",
+            "dir": "e",
+            "size": "xl",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Three stories, one picture: Sam's twelve, Mia's eight, and the difference, four. Only the box moved.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cSam",
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "cMia",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "gapN",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, the box sat on the difference, how many more one has than the other.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "gapN",
+              "at": "box"
+            },
+            {
+              "do": "show",
+              "target": "gapBox",
+              "at": "box"
+            },
+            {
+              "do": "clear",
+              "at": "difference"
+            },
+            {
+              "do": "write",
+              "tex": "12 - 8 = \\square",
+              "fresh": true,
+              "at": "difference"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, it hopped to Sam's total.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "gapBox",
+              "at": "hopped"
+            },
+            {
+              "do": "show",
+              "target": "gapN",
+              "at": "hopped"
+            },
+            {
+              "do": "hide",
+              "target": "cSam",
+              "at": "hopped"
+            },
+            {
+              "do": "show",
+              "target": "cSamBox",
+              "at": "hopped"
+            },
+            {
+              "do": "write",
+              "tex": "8 + 4 = \\square",
+              "fresh": true,
+              "at": "total"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then it hopped to Mia's amount.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cSamBox",
+              "at": "hopped"
+            },
+            {
+              "do": "show",
+              "target": "cSam",
+              "at": "hopped"
+            },
+            {
+              "do": "hide",
+              "target": "cMia",
+              "at": "hopped"
+            },
+            {
+              "do": "show",
+              "target": "cMiaBox",
+              "at": "hopped"
+            },
+            {
+              "do": "write",
+              "tex": "12 - 4 = \\square",
+              "fresh": true,
+              "at": "amount"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every comparing story has a bigger amount, a smaller amount, and the difference between them.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cMiaBox",
+              "at": "Every"
+            },
+            {
+              "do": "show",
+              "target": "cMia",
+              "at": "Every"
+            },
+            {
+              "do": "highlight",
+              "target": "cSam",
+              "at": "bigger"
+            },
+            {
+              "do": "highlight",
+              "target": "cMia",
+              "at": "smaller"
+            },
+            {
+              "do": "highlight",
+              "target": "diff",
+              "at": "difference"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Smaller plus difference makes bigger.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Smaller"
+            },
+            {
+              "do": "text",
+              "text": "smaller + difference = bigger: $8 + 4 = 12$",
+              "at": "Smaller"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bigger minus smaller leaves the difference.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "bigger − smaller = difference: $12 - 8 = 4$",
+              "at": "Bigger"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The word more does not tell you whether to add or subtract. The picture does.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "picture"
+            },
+            {
+              "do": "text",
+              "text": "More does not mean add. The picture tells you.",
+              "at": "picture"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So draw both bars and pair them up. Then put the box on the one number the story does not tell you.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "text",
+              "text": "Draw both bars, pair them up, and put the box on the number the story does not tell.",
+              "at": "draw"
+            },
+            {
+              "do": "highlight",
+              "target": "gapN",
+              "at": "box"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
