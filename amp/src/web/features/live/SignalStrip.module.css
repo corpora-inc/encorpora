@@ -28,6 +28,9 @@
 .strip[data-empty] .label {
   display: flex;
 }
+.strip[data-resting][data-empty] > * {
+  visibility: hidden;
+}
 .count {
   display: inline-grid;
   place-items: center;

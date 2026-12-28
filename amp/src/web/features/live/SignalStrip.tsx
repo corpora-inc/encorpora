@@ -134,12 +134,16 @@ export function SignalStrip({
   signals,
   now,
   label = "Needs you",
+  resting = false,
   ...actions
 }: {
   /** Open requests, any order (shown oldest first). */
   signals: readonly LiveSignal[];
   now: number;
   label?: string;
+  /** No session runs: with nothing open the line is kept, and says
+   * nothing. */
+  resting?: boolean;
 } & SignalActions) {
   const root = useRef<HTMLElement>(null);
   const [width, setWidth] = useState(() =>
@@ -170,6 +174,7 @@ export function SignalStrip({
       data-live-strip=""
       data-roomy={roomy || undefined}
       data-empty={count === 0 || undefined}
+      data-resting={resting || undefined}
     >
       <h2 className={styles.label}>
         {label}

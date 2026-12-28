@@ -18,14 +18,10 @@
   flex: none;
   min-height: 48px;
 }
-.lengthWide {
-  display: none;
-  flex: 0 1 440px;
-  min-width: 0;
-}
-.lengthNarrow {
-  display: flex;
-  flex: none;
+.bar .lengthSelect {
+  flex: 0 1 9rem;
+  min-width: 7.5rem;
+  min-height: 48px;
 }
 .startShort {
   display: none;
@@ -37,14 +33,6 @@
   }
   .startShort {
     display: inline;
-  }
-}
-@container live-control (min-width: 600px) {
-  .lengthWide {
-    display: block;
-  }
-  .lengthNarrow {
-    display: none;
   }
 }
 
