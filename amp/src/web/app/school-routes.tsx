@@ -285,7 +285,13 @@ export function schoolRoutes(root: AnyRoute) {
       "/calendar",
       screens.calendar,
       (session, orgId) => [
-        api().then((m) => preload(m.calendarOptions(session, orgId))),
+        api().then((m) =>
+          Promise.all([
+            preload(m.calendarOptions(session, orgId)),
+            // How the school grades stands over its terms.
+            preload(m.schoolGradingOptions(session, orgId)),
+          ]),
+        ),
       ],
       "settings",
       // A one-class school's year is its class's Settings.
