@@ -620,7 +620,7 @@ export function SignInScreen() {
     if (result.error.code === "INVALID_EMAIL_OR_PASSWORD")
       throw new FieldError(
         "password",
-        "That email and password don’t match. Try again.",
+        "Wrong email or password.",
       );
     throw new Error(
       result.error.status === 429
