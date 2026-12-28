@@ -1599,27 +1599,25 @@
     "skill": "equality"
   },
   "bar-chart-difference": {
-    "id": "frequency-table-build--pr",
-    "version": "f775915089f6cf40755f4c8b4164a5265357b5488035c0e2e7172fa1032b9537",
-    "title": "Build a frequency table",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/frequency-table-build--pr/f775915089f6cf40755f4c8b4164a5265357b5488035c0e2e7172fa1032b9537/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/frequency-table-build--pr/f775915089f6cf40755f4c8b4164a5265357b5488035c0e2e7172fa1032b9537/audio.m4a",
-    "duration": 598.06,
+    "id": "bar-chart-difference--micro",
+    "version": "5aed97c99d17f41836a407ed2d42c83ec7f6ad1c54a187a1e8a60ae892807708",
+    "title": "How many more chose dog than cat?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/bar-chart-difference--micro/5aed97c99d17f41836a407ed2d42c83ec7f6ad1c54a187a1e8a60ae892807708/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/bar-chart-difference--micro/5aed97c99d17f41836a407ed2d42c83ec7f6ad1c54a187a1e8a60ae892807708/audio.m4a",
+    "duration": 156.34002267573698,
     "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v2",
+    "capability": "lesson-film-v6",
     "editions": [
       {
         "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3",
-          "learner": "SYXbTJsLE7zmSjr1DchT"
+          "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/frequency-table-build--pr/f775915089f6cf40755f4c8b4164a5265357b5488035c0e2e7172fa1032b9537/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/frequency-table-build--pr/f775915089f6cf40755f4c8b4164a5265357b5488035c0e2e7172fa1032b9537/audio.m4a",
-        "version": "f775915089f6cf40755f4c8b4164a5265357b5488035c0e2e7172fa1032b9537",
-        "duration": 598.06
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/bar-chart-difference--micro/5aed97c99d17f41836a407ed2d42c83ec7f6ad1c54a187a1e8a60ae892807708/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/bar-chart-difference--micro/5aed97c99d17f41836a407ed2d42c83ec7f6ad1c54a187a1e8a60ae892807708/audio.m4a",
+        "version": "5aed97c99d17f41836a407ed2d42c83ec7f6ad1c54a187a1e8a60ae892807708",
+        "duration": 156.34002267573698
       }
-    ],
-    "skill": "picture-bar-graphs"
+    ]
   },
   "bar-chart-total": {
     "id": "bar-chart-total--hf",
@@ -18348,26 +18346,25 @@
     "skill": "parallelogram-proofs"
   },
   "parallelogram-proof-fill": {
-    "id": "fl-trapezoid-consequences",
-    "version": "b1596728a84e3823ac0c13de627c1249a72db3447926ec0468ef3d1e51b7224b",
-    "title": "Trapezoid midsegment, base angles and diagonals",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-trapezoid-consequences/b1596728a84e3823ac0c13de627c1249a72db3447926ec0468ef3d1e51b7224b/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-trapezoid-consequences/b1596728a84e3823ac0c13de627c1249a72db3447926ec0468ef3d1e51b7224b/audio.m4a",
-    "duration": 277.99,
+    "id": "parallelogram-proof-fill--micro",
+    "version": "35c68dbdc8574c890aaa70c1e2a3424c7a24256e6d4e738d04f23ed94f5da071",
+    "title": "Proofs about parallelograms",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/parallelogram-proof-fill--micro/35c68dbdc8574c890aaa70c1e2a3424c7a24256e6d4e738d04f23ed94f5da071/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/parallelogram-proof-fill--micro/35c68dbdc8574c890aaa70c1e2a3424c7a24256e6d4e738d04f23ed94f5da071/audio.m4a",
+    "duration": 292.330022675737,
     "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v2",
+    "capability": "lesson-film-v4",
     "editions": [
       {
         "voices": {
-          "narrator": "XescS24CsOySAkKrLAO3"
+          "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-trapezoid-consequences/b1596728a84e3823ac0c13de627c1249a72db3447926ec0468ef3d1e51b7224b/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-trapezoid-consequences/b1596728a84e3823ac0c13de627c1249a72db3447926ec0468ef3d1e51b7224b/audio.m4a",
-        "version": "b1596728a84e3823ac0c13de627c1249a72db3447926ec0468ef3d1e51b7224b",
-        "duration": 277.99
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/parallelogram-proof-fill--micro/35c68dbdc8574c890aaa70c1e2a3424c7a24256e6d4e738d04f23ed94f5da071/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/parallelogram-proof-fill--micro/35c68dbdc8574c890aaa70c1e2a3424c7a24256e6d4e738d04f23ed94f5da071/audio.m4a",
+        "version": "35c68dbdc8574c890aaa70c1e2a3424c7a24256e6d4e738d04f23ed94f5da071",
+        "duration": 292.330022675737
       }
-    ],
-    "skill": "parallelogram-proofs"
+    ]
   },
   "parallelogram-proof-order": {
     "id": "fl-trapezoid-consequences",
@@ -24491,26 +24488,25 @@
     "skill": "scientific-notation"
   },
   "scientific-operations": {
-    "id": "scientific-to-standard--ss",
-    "version": "71a50f321dea38e8f0a21b773887b9b5ac04b918b7b8390176d6b45f7fcdcc0f",
-    "title": "Scientific notation",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scientific-to-standard--ss/71a50f321dea38e8f0a21b773887b9b5ac04b918b7b8390176d6b45f7fcdcc0f/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scientific-to-standard--ss/71a50f321dea38e8f0a21b773887b9b5ac04b918b7b8390176d6b45f7fcdcc0f/audio.m4a",
-    "duration": 165.83,
+    "id": "scientific-operations--micro",
+    "version": "5806cbeff5b49fa94b7686fd782aa2da4b5becd1041814dee441a54433c608f6",
+    "title": "Calculating in scientific notation",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scientific-operations--micro/5806cbeff5b49fa94b7686fd782aa2da4b5becd1041814dee441a54433c608f6/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scientific-operations--micro/5806cbeff5b49fa94b7686fd782aa2da4b5becd1041814dee441a54433c608f6/audio.m4a",
+    "duration": 279.68,
     "teacher": "Paul",
-    "capability": "lesson-film-v4",
+    "capability": "lesson-film-v6",
     "editions": [
       {
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scientific-to-standard--ss/71a50f321dea38e8f0a21b773887b9b5ac04b918b7b8390176d6b45f7fcdcc0f/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scientific-to-standard--ss/71a50f321dea38e8f0a21b773887b9b5ac04b918b7b8390176d6b45f7fcdcc0f/audio.m4a",
-        "version": "71a50f321dea38e8f0a21b773887b9b5ac04b918b7b8390176d6b45f7fcdcc0f",
-        "duration": 165.83
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scientific-operations--micro/5806cbeff5b49fa94b7686fd782aa2da4b5becd1041814dee441a54433c608f6/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scientific-operations--micro/5806cbeff5b49fa94b7686fd782aa2da4b5becd1041814dee441a54433c608f6/audio.m4a",
+        "version": "5806cbeff5b49fa94b7686fd782aa2da4b5becd1041814dee441a54433c608f6",
+        "duration": 279.68
       }
-    ],
-    "skill": "scientific-notation"
+    ]
   },
   "scientific-times-larger": {
     "id": "scientific-to-standard--ss",
@@ -25067,26 +25063,25 @@
     "skill": "absolute-value"
   },
   "signed-fraction-product": {
-    "id": "fl-integer-multiply-divide--sf",
-    "version": "fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f",
-    "title": "A negative multiplier reverses direction",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/audio.m4a",
-    "duration": 672.9299773242631,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v2",
+    "id": "signed-fraction-product--micro",
+    "version": "e01bc7eadee18cfb5aa62aa4ad8e6ad0240263ed5730012a05f7e297562f3548",
+    "title": "Regroup signed factors: find the pair that makes 1",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-fraction-product--micro/e01bc7eadee18cfb5aa62aa4ad8e6ad0240263ed5730012a05f7e297562f3548/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-fraction-product--micro/e01bc7eadee18cfb5aa62aa4ad8e6ad0240263ed5730012a05f7e297562f3548/audio.m4a",
+    "duration": 166.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v6",
     "editions": [
       {
         "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3"
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/audio.m4a",
-        "version": "fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f",
-        "duration": 672.9299773242631
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-fraction-product--micro/e01bc7eadee18cfb5aa62aa4ad8e6ad0240263ed5730012a05f7e297562f3548/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-fraction-product--micro/e01bc7eadee18cfb5aa62aa4ad8e6ad0240263ed5730012a05f7e297562f3548/audio.m4a",
+        "version": "e01bc7eadee18cfb5aa62aa4ad8e6ad0240263ed5730012a05f7e297562f3548",
+        "duration": 166.45
       }
-    ],
-    "skill": "signed-multiplication"
+    ]
   },
   "signed-fraction-sum": {
     "id": "integer-addition--si",
@@ -27045,27 +27040,26 @@
     "skill": "multiplicative-stories"
   },
   "story-sentence-match-1000": {
-    "id": "two-step-change--st",
-    "version": "5f58159055db755d881bdeba681cc57234e695169f2a6af18c2e5146f3c7aea5",
-    "title": "A story with two changes",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-step-change--st/5f58159055db755d881bdeba681cc57234e695169f2a6af18c2e5146f3c7aea5/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-step-change--st/5f58159055db755d881bdeba681cc57234e695169f2a6af18c2e5146f3c7aea5/audio.m4a",
-    "duration": 119.03,
+    "id": "story-sentence-match-1000--micro",
+    "version": "2cd2e17e9668a3a5d17a56a14cf20b7d2f544628b7e6242cc500e39747da8c68",
+    "title": "Comparing stories: smaller + how many more = bigger",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/story-sentence-match-1000--micro/2cd2e17e9668a3a5d17a56a14cf20b7d2f544628b7e6242cc500e39747da8c68/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/story-sentence-match-1000--micro/2cd2e17e9668a3a5d17a56a14cf20b7d2f544628b7e6242cc500e39747da8c68/audio.m4a",
+    "duration": 251.01997732426304,
     "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v4",
+    "capability": "lesson-film-v6",
     "editions": [
       {
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-step-change--st/5f58159055db755d881bdeba681cc57234e695169f2a6af18c2e5146f3c7aea5/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-step-change--st/5f58159055db755d881bdeba681cc57234e695169f2a6af18c2e5146f3c7aea5/audio.m4a",
-        "version": "5f58159055db755d881bdeba681cc57234e695169f2a6af18c2e5146f3c7aea5",
-        "duration": 119.03
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/story-sentence-match-1000--micro/2cd2e17e9668a3a5d17a56a14cf20b7d2f544628b7e6242cc500e39747da8c68/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/story-sentence-match-1000--micro/2cd2e17e9668a3a5d17a56a14cf20b7d2f544628b7e6242cc500e39747da8c68/audio.m4a",
+        "version": "2cd2e17e9668a3a5d17a56a14cf20b7d2f544628b7e6242cc500e39747da8c68",
+        "duration": 251.01997732426304
       }
-    ],
-    "skill": "two-step-stories"
+    ]
   },
   "story-sentence-match-20": {
     "id": "missing-start-story--ss",

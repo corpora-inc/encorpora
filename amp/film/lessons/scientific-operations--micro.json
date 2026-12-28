@@ -1,0 +1,1791 @@
+{
+  "id": "scientific-operations--micro",
+  "title": "Calculating in scientific notation",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1,
+          0,
+          12.6,
+          13.2
+        ],
+        "points": {
+          "GA": [
+            0,
+            9.8
+          ],
+          "f0": [
+            0,
+            4.2
+          ],
+          "f1": [
+            3,
+            4.2
+          ],
+          "f2": [
+            3,
+            2
+          ],
+          "f3": [
+            0,
+            2
+          ],
+          "e5t": [
+            1.5,
+            4.2
+          ],
+          "e5b": [
+            1.5,
+            2
+          ],
+          "e6t": [
+            1.8,
+            4.2
+          ],
+          "e6b": [
+            1.8,
+            2
+          ],
+          "e7t": [
+            2.1,
+            4.2
+          ],
+          "e7b": [
+            2.1,
+            2
+          ],
+          "e8t": [
+            2.4,
+            4.2
+          ],
+          "e8b": [
+            2.4,
+            2
+          ],
+          "e9t": [
+            2.7,
+            4.2
+          ],
+          "e9b": [
+            2.7,
+            2
+          ],
+          "h0": [
+            9,
+            9.8
+          ],
+          "h1": [
+            12,
+            9.8
+          ],
+          "h2": [
+            12,
+            7.6
+          ],
+          "h3": [
+            9,
+            7.6
+          ],
+          "k5t": [
+            10.5,
+            9.8
+          ],
+          "k5b": [
+            10.5,
+            7.6
+          ],
+          "k6t": [
+            10.8,
+            9.8
+          ],
+          "k6b": [
+            10.8,
+            7.6
+          ],
+          "k7t": [
+            11.1,
+            9.8
+          ],
+          "k7b": [
+            11.1,
+            7.6
+          ],
+          "k8t": [
+            11.4,
+            9.8
+          ],
+          "k8b": [
+            11.4,
+            7.6
+          ],
+          "k9t": [
+            11.7,
+            9.8
+          ],
+          "k9b": [
+            11.7,
+            7.6
+          ],
+          "t0": [
+            0,
+            4.2
+          ],
+          "t1": [
+            0.3,
+            4.2
+          ],
+          "t2": [
+            0.6,
+            4.2
+          ],
+          "t3": [
+            0.9,
+            4.2
+          ],
+          "t4": [
+            1.2,
+            4.2
+          ],
+          "b0": [
+            0,
+            2
+          ],
+          "b1": [
+            0.3,
+            2
+          ],
+          "b2": [
+            0.6,
+            2
+          ],
+          "b3": [
+            0.9,
+            2
+          ],
+          "b4": [
+            1.2,
+            2
+          ],
+          "LA": [
+            4.5,
+            10.1
+          ],
+          "LB": [
+            1.4,
+            4.5
+          ],
+          "LE": [
+            3.3,
+            3.1
+          ],
+          "LU": [
+            10.6,
+            10.1
+          ],
+          "LR": [
+            5.8,
+            3.4
+          ],
+          "D0": [
+            0,
+            7.6
+          ],
+          "D1": [
+            10.2,
+            7.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "rule",
+            "label": "\\text{Same block: add or subtract the coefficients.}",
+            "at": "LR",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "big",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "GA",
+            "size": [
+              3,
+              2.2
+            ],
+            "cells": [
+              "$10^5$",
+              "$10^5$",
+              "$10^5$"
+            ],
+            "text": "l",
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "s1",
+            "group": "small",
+            "poly": [
+              "t0",
+              "t1",
+              "b1",
+              "b0"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "s2",
+            "group": "small",
+            "poly": [
+              "t1",
+              "t2",
+              "b2",
+              "b1"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "s3",
+            "group": "small",
+            "poly": [
+              "t2",
+              "t3",
+              "b3",
+              "b2"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "s4",
+            "group": "small",
+            "poly": [
+              "t3",
+              "t4",
+              "b4",
+              "b3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "tenF",
+            "group": "ten",
+            "poly": [
+              "f0",
+              "f1",
+              "f2",
+              "f3"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "tenD5",
+            "group": "ten",
+            "seg": [
+              "e5t",
+              "e5b"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "tenD6",
+            "group": "ten",
+            "seg": [
+              "e6t",
+              "e6b"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "tenD7",
+            "group": "ten",
+            "seg": [
+              "e7t",
+              "e7b"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "tenD8",
+            "group": "ten",
+            "seg": [
+              "e8t",
+              "e8b"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "tenD9",
+            "group": "ten",
+            "seg": [
+              "e9t",
+              "e9b"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "nextF",
+            "group": "next",
+            "poly": [
+              "h0",
+              "h1",
+              "h2",
+              "h3"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "nextD5",
+            "group": "next",
+            "seg": [
+              "k5t",
+              "k5b"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "nextD6",
+            "group": "next",
+            "seg": [
+              "k6t",
+              "k6b"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "nextD7",
+            "group": "next",
+            "seg": [
+              "k7t",
+              "k7b"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "nextD8",
+            "group": "next",
+            "seg": [
+              "k8t",
+              "k8b"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "nextD9",
+            "group": "next",
+            "seg": [
+              "k9t",
+              "k9b"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "nameA",
+            "label": "3\\times10^{5}",
+            "at": "LA",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "nameB",
+            "label": "4\\times10^{4}",
+            "at": "LB",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lbE",
+            "label": "=0.4\\times10^{5}",
+            "at": "LE",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lbU",
+            "label": "0.4\\times10^{5}",
+            "at": "LU",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "total",
+            "dim": [
+              "D0",
+              "D1"
+            ],
+            "side": "s",
+            "tex": "3.4\\times10^{5}"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Scientific notation writes a number as a coefficient, at least one and less than ten, times a power of ten. Here is one: three times ten to the fifth. Three is the coefficient. Ten to the fifth is the power of ten: one hundred thousand.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "header",
+              "tex": "(3\\times10^{5})+(4\\times10^{4})",
+              "label": "Add"
+            },
+            {
+              "do": "term",
+              "word": "scientific notation",
+              "meaning": "a coefficient, at least 1 and less than 10, times a power of 10",
+              "at": "Scientific"
+            },
+            {
+              "do": "show",
+              "target": "nameA",
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "nameA",
+              "ink": "own",
+              "at": "Here",
+              "until": "coefficient",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "Coefficient: $3$",
+              "at": "coefficient",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Power of 10: $10^5=100{,}000$",
+              "at": "power",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Picture it as blocks. The power of ten is the size of one block: one hundred thousand. The coefficient counts the blocks: three of them. The problem adds four times ten to the fourth: four blocks of ten thousand.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "big",
+              "at": "blocks"
+            },
+            {
+              "do": "highlight",
+              "target": "big.1",
+              "at": "size",
+              "until": "coefficient"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "counts",
+              "until": "problem"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s1",
+                "s2",
+                "s3",
+                "s4",
+                "nameB"
+              ],
+              "at": "adds"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2",
+                "s3",
+                "s4"
+              ],
+              "ink": "own",
+              "at": "thousand",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three plus four is seven. But seven of what? The blocks are different sizes, so we cannot add the coefficients yet.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "Three",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2",
+                "s3",
+                "s4"
+              ],
+              "at": "four",
+              "until": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "3+4=7\\ ?",
+              "id": "wrong",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "big",
+                "s1",
+                "s2",
+                "s3",
+                "s4"
+              ],
+              "ink": "own",
+              "at": "different",
+              "until": "cannot"
+            },
+            {
+              "do": "strike",
+              "target": "wrong",
+              "at": "cannot"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look closely. Ten small blocks fill one large block. So each small block is one tenth of a large block, and four of them are four tenths. Four times ten to the fourth equals zero point four times ten to the fifth.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "ten",
+              "at": "Ten"
+            },
+            {
+              "do": "highlight",
+              "target": "big.1",
+              "at": "large",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "s1",
+              "ink": "own",
+              "at": "each",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2",
+                "s3",
+                "s4"
+              ],
+              "ink": "own",
+              "at": "four",
+              "until": "times"
+            },
+            {
+              "do": "show",
+              "target": "lbE",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "4\\times10^{4}=0.4\\times10^{5}",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now both numbers count the same block, so the coefficients add. Three plus zero point four is three point four, times ten to the fifth.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "nameB",
+                "lbE",
+                "ten"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "show",
+              "target": "next",
+              "at": "same"
+            },
+            {
+              "do": "move",
+              "points": {
+                "t0": [
+                  9,
+                  9.8
+                ],
+                "t1": [
+                  9.3,
+                  9.8
+                ],
+                "t2": [
+                  9.6,
+                  9.8
+                ],
+                "t3": [
+                  9.9,
+                  9.8
+                ],
+                "t4": [
+                  10.2,
+                  9.8
+                ],
+                "b0": [
+                  9,
+                  7.6
+                ],
+                "b1": [
+                  9.3,
+                  7.6
+                ],
+                "b2": [
+                  9.6,
+                  7.6
+                ],
+                "b3": [
+                  9.9,
+                  7.6
+                ],
+                "b4": [
+                  10.2,
+                  7.6
+                ]
+              },
+              "at": "add",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "lbU",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "total",
+              "at": "point",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "3.4\\times10^{5}",
+              "at": "point",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is how to add or subtract: first make the powers of ten match, then add or subtract the coefficients.",
+          "pause": 2.31,
+          "do": [
+            {
+              "do": "show",
+              "target": "rule",
+              "at": "first"
+            },
+            {
+              "do": "text",
+              "text": "Add or subtract: make the powers of 10 match, then add or subtract the coefficients.",
+              "at": "match"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2",
+                "s3",
+                "s4"
+              ],
+              "at": "match",
+              "until": "then"
+            },
+            {
+              "do": "highlight",
+              "target": "total",
+              "at": "coefficients"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -3.4,
+          10.6,
+          5.2
+        ],
+        "points": {
+          "G": [
+            0,
+            1.4
+          ],
+          "P1": [
+            1.3,
+            3.6
+          ],
+          "P2": [
+            3.5,
+            3.6
+          ],
+          "P3": [
+            6.0,
+            3.6
+          ],
+          "P4": [
+            8.0,
+            3.6
+          ],
+          "N1": [
+            4.8,
+            -0.2
+          ],
+          "N2": [
+            4.8,
+            -1.4
+          ],
+          "N3": [
+            8.4,
+            -0.2
+          ],
+          "PT": [
+            4.8,
+            3.2
+          ],
+          "W0": [
+            7.2,
+            1.4
+          ],
+          "W1": [
+            9.6,
+            1.4
+          ],
+          "W2": [
+            9.6,
+            0
+          ],
+          "W3": [
+            7.2,
+            0
+          ],
+          "WC": [
+            8.4,
+            0.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "g",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "G",
+            "size": [
+              2.4,
+              1.4
+            ],
+            "cells": [
+              "$\\times10$",
+              "$\\times10$",
+              "$\\times10$",
+              "$\\times10$"
+            ],
+            "text": "l",
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "fa",
+            "label": "6",
+            "at": "P1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "fb",
+            "label": "\\times10^{-1}",
+            "at": "P2",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "fc",
+            "label": "\\times5",
+            "at": "P3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "fd",
+            "label": "\\times10^{4}",
+            "at": "P4",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lars",
+            "label": "\\text{LARS: Left, Add. Right, Subtract.}",
+            "at": "N2",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "neg",
+            "label": "10^{-1}\\text{ divides by 10 once}",
+            "at": "N1",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "left",
+            "label": "\\text{three tens left: }10^{3}",
+            "at": "N2",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "tr",
+            "label": "30\\times10^{3}",
+            "at": "PT",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "wblk",
+            "poly": [
+              "W0",
+              "W1",
+              "W2",
+              "W3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "wlbl",
+            "label": "\\times10",
+            "at": "WC",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "back",
+            "label": "\\text{the ten in }30",
+            "at": "N3",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Multiplying is easier, because the powers of ten do not have to match. Six times ten to the negative one, times five times ten to the fourth. Multiplication works in any order, so put the coefficients together, and the powers of ten together.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(6\\times10^{-1})\\times(5\\times10^{4})",
+              "label": "Multiply"
+            },
+            {
+              "do": "show",
+              "target": "fa",
+              "at": "Six"
+            },
+            {
+              "do": "show",
+              "target": "fb",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "fc",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "fd",
+              "at": "fourth"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P2": [
+                  5.5,
+                  3.6
+                ],
+                "P3": [
+                  2.7,
+                  3.6
+                ]
+              },
+              "at": "put",
+              "dur": 1.8
+            },
+            {
+              "do": "write",
+              "tex": "(6\\times5)\\times(10^{-1}\\times10^{4})",
+              "fresh": true,
+              "at": "powers",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six times five is thirty. Ten to the fourth is four tens multiplied together. Ten to the negative one means divide by ten once, so it cancels one of them. Three tens are left: negative one plus four is three. So to multiply, multiply the coefficients and add the exponents.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "6\\times5=30",
+              "fresh": true,
+              "at": "thirty"
+            },
+            {
+              "do": "show",
+              "target": "g",
+              "at": "fourth"
+            },
+            {
+              "do": "highlight",
+              "target": "g",
+              "at": "four",
+              "until": "negative"
+            },
+            {
+              "do": "show",
+              "target": "neg",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "neg",
+              "at": "divide",
+              "until": "so"
+            },
+            {
+              "do": "dim",
+              "target": "g.4",
+              "at": "cancels"
+            },
+            {
+              "do": "show",
+              "target": "left",
+              "at": "left"
+            },
+            {
+              "do": "write",
+              "tex": "30\\times10^{-1+4}=30\\times10^{3}",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Multiply the coefficients. Add the exponents.",
+              "at": "coefficients"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty times ten to the third is correct, but it is not scientific notation, because thirty is not less than ten. Thirty is three times ten. That ten joins the three tens left: ten times ten to the third is ten to the fourth. The answer is three times ten to the fourth.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "fa",
+                "fb",
+                "fc",
+                "fd",
+                "neg"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "tr"
+            },
+            {
+              "do": "write",
+              "tex": "30\\times10^{3}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "left",
+              "at": "third",
+              "until": "correct"
+            },
+            {
+              "do": "text",
+              "text": "$30$ is not less than $10$.",
+              "at": "because"
+            },
+            {
+              "do": "write",
+              "tex": "3\\times10\\times10^{3}",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "g.4",
+                "left"
+              ],
+              "at": "joins"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wblk",
+                "wlbl",
+                "back"
+              ],
+              "at": "joins"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g.1-3",
+                "wblk"
+              ],
+              "ink": "own",
+              "at": "fourth",
+              "until": "answer"
+            },
+            {
+              "do": "answer",
+              "tex": "3\\times10^{4}",
+              "at": "fourth",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There is a quicker way to see this step. From thirty to three, the decimal point moves one place left, so add one to the exponent.",
+          "do": [
+            {
+              "do": "text",
+              "text": "$30\\to3.0$: the point moves one place left, so add 1.",
+              "at": "decimal"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wblk",
+                "wlbl"
+              ],
+              "ink": "own",
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A way to remember it is LARS: left, add; right, subtract.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "lars",
+              "at": "LARS"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check it the ordinary way. Six times ten to the negative one is zero point six, and five times ten to the fourth is fifty thousand. Zero point six times fifty thousand is thirty thousand: three times ten to the fourth.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "$6\\times10^{-1}=0.6$",
+              "at": "Six"
+            },
+            {
+              "do": "text",
+              "text": "$5\\times10^{4}=50{,}000$",
+              "at": "fifty"
+            },
+            {
+              "do": "text",
+              "text": "$0.6\\times50{,}000=30{,}000$",
+              "at": "Zero",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g.1-3",
+                "wblk"
+              ],
+              "ink": "own",
+              "at": "thirty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -2.8,
+          10.2,
+          4
+        ],
+        "points": {
+          "G": [
+            0,
+            1.4
+          ],
+          "T": [
+            4.8,
+            1.7
+          ],
+          "N1": [
+            4.8,
+            -0.2
+          ],
+          "N2": [
+            4.8,
+            -1.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "g",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "G",
+            "size": [
+              1.6,
+              1.4
+            ],
+            "cells": [
+              "$\\times10$",
+              "$\\times10$",
+              "$\\times10$",
+              "$\\times10$",
+              "$\\times10$",
+              "$\\times10$"
+            ],
+            "text": "l",
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "top",
+            "label": "10^{6}",
+            "at": "T",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "two",
+            "label": "\\div10^{2}\\text{ cancels two tens}",
+            "at": "N1",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "one",
+            "label": "0.25\\times10=2.5\\text{ uses one ten}",
+            "at": "N2",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now divide: two times ten to the sixth, divided by eight times ten to the second. Again, put the coefficients together and the powers of ten together. Two divided by eight is zero point two five.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(2\\times10^{6})\\div(8\\times10^{2})",
+              "label": "Divide"
+            },
+            {
+              "do": "highlight",
+              "target": "g",
+              "at": "sixth",
+              "until": "divided"
+            },
+            {
+              "do": "write",
+              "tex": "(2\\div8)\\times(10^{6}\\div10^{2})",
+              "fresh": true,
+              "at": "together"
+            },
+            {
+              "do": "write",
+              "tex": "2\\div8=0.25",
+              "fresh": true,
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten to the sixth is six tens. Dividing by ten to the second cancels two of them, and four are left: six minus two is four. So to divide, divide the coefficients and subtract the exponents.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "g.1-6",
+              "at": "six",
+              "until": "Dividing"
+            },
+            {
+              "do": "highlight",
+              "target": "g.5-6",
+              "at": "second",
+              "until": "cancels"
+            },
+            {
+              "do": "show",
+              "target": "two",
+              "at": "cancels"
+            },
+            {
+              "do": "dim",
+              "target": "g.5-6",
+              "at": "cancels"
+            },
+            {
+              "do": "highlight",
+              "target": "g.1-4",
+              "ink": "own",
+              "at": "four",
+              "until": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "0.25\\times10^{6-2}=0.25\\times10^{4}",
+              "at": "minus"
+            },
+            {
+              "do": "text",
+              "text": "Divide the coefficients. Subtract the exponents.",
+              "at": "coefficients"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero point two five is less than one, so rename it. Two point five is ten times zero point two five, so it uses up one of the four tens, and three tens are left. The point moved one place right, so subtract one: two point five times ten to the third.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "0.25\\times10^{4}",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "one",
+              "at": "ten"
+            },
+            {
+              "do": "tint",
+              "target": "g.4",
+              "fill": "warm-fill",
+              "at": "uses"
+            },
+            {
+              "do": "highlight",
+              "target": "g.1-3",
+              "ink": "own",
+              "at": "three",
+              "until": "moved"
+            },
+            {
+              "do": "text",
+              "text": "Right one place: subtract 1.",
+              "at": "right"
+            },
+            {
+              "do": "answer",
+              "tex": "2.5\\times10^{3}",
+              "at": "third"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check it the ordinary way: two million divided by eight hundred is two thousand five hundred.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "$2{,}000{,}000\\div800=2{,}500$",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g.1-3",
+                "g.4"
+              ],
+              "ink": "own",
+              "at": "thousand"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          0,
+          12.6,
+          13.2
+        ],
+        "points": {
+          "GA": [
+            0,
+            9.8
+          ],
+          "F": [
+            0,
+            4.2
+          ],
+          "H": [
+            9,
+            9.8
+          ],
+          "q0": [
+            0,
+            4.2
+          ],
+          "q1": [
+            0.75,
+            4.2
+          ],
+          "q2": [
+            0.75,
+            2
+          ],
+          "q3": [
+            0,
+            2
+          ],
+          "LA": [
+            4.5,
+            10.1
+          ],
+          "LQ": [
+            1.4,
+            4.5
+          ],
+          "LE": [
+            3.3,
+            3.1
+          ],
+          "LU": [
+            10.4,
+            10.1
+          ],
+          "D0": [
+            0,
+            7.6
+          ],
+          "D1": [
+            9.75,
+            7.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "big",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "GA",
+            "size": [
+              3,
+              2.2
+            ],
+            "cells": [
+              "$10^5$",
+              "$10^5$",
+              "$10^5$"
+            ],
+            "text": "l",
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "q",
+            "poly": [
+              "q0",
+              "q1",
+              "q2",
+              "q3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "four",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "F",
+            "size": [
+              0.75,
+              2.2
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "next",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "H",
+            "size": [
+              0.75,
+              2.2
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "nameA",
+            "label": "3\\times10^{5}",
+            "at": "LA",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "nameQ",
+            "label": "25{,}000",
+            "at": "LQ",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "lbE",
+            "label": "=0.25\\times10^{5}",
+            "at": "LE",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lbU",
+            "label": "0.25\\times10^{5}",
+            "at": "LU",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "total",
+            "dim": [
+              "D0",
+              "D1"
+            ],
+            "side": "s",
+            "tex": "3.25\\times10^{5}"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, one number in ordinary form and one in scientific notation: twenty-five thousand plus three times ten to the fifth. In scientific notation, twenty-five thousand is two point five times ten to the fourth.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "25{,}000+(3\\times10^{5})",
+              "label": "Add"
+            },
+            {
+              "do": "text",
+              "text": "One number in ordinary form, one in scientific notation.",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "nameQ",
+              "at": "twenty-five",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "three",
+              "until": "fifth"
+            },
+            {
+              "do": "write",
+              "tex": "25{,}000=2.5\\times10^{4}",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To add, rename it to match the block. One block is one hundred thousand, so twenty-five thousand is a quarter of a block: zero point two five times ten to the fifth.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "big.1",
+              "at": "block",
+              "nth": 2,
+              "until": "so"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q",
+                "four"
+              ],
+              "at": "quarter"
+            },
+            {
+              "do": "show",
+              "target": "lbE",
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "To add, rename it to match the block: $10^{5}$.",
+              "at": "rename"
+            },
+            {
+              "do": "write",
+              "tex": "25{,}000=0.25\\times10^{5}",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same block, so add the coefficients: three point two five times ten to the fifth. Check it the ordinary way: three hundred thousand plus twenty-five thousand is three hundred twenty-five thousand.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3\\times10^{5}+0.25\\times10^{5}",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "nameQ",
+                "lbE",
+                "four"
+              ],
+              "at": "Same"
+            },
+            {
+              "do": "show",
+              "target": "next",
+              "at": "Same"
+            },
+            {
+              "do": "move",
+              "points": {
+                "q0": [
+                  9,
+                  9.8
+                ],
+                "q1": [
+                  9.75,
+                  9.8
+                ],
+                "q2": [
+                  9.75,
+                  7.6
+                ],
+                "q3": [
+                  9,
+                  7.6
+                ]
+              },
+              "at": "add",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "lbU",
+                "total"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "answer",
+              "tex": "3.25\\times10^{5}",
+              "at": "point"
+            },
+            {
+              "do": "text",
+              "text": "$300{,}000+25{,}000=325{,}000$",
+              "at": "Check"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "ink": "own",
+              "at": "hundred",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "q",
+              "ink": "own",
+              "at": "twenty-five",
+              "until": "is"
+            },
+            {
+              "do": "highlight",
+              "target": "total",
+              "at": "is"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To add or subtract, make the powers of ten match, then add or subtract the coefficients. To multiply, multiply the coefficients and add the exponents. To divide, divide the coefficients and subtract the exponents. Always finish with a coefficient that is at least one and less than ten.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Calculating in scientific notation"
+            },
+            {
+              "do": "text",
+              "text": "Add or subtract: make the powers of 10 match, then add or subtract the coefficients.",
+              "at": "add"
+            },
+            {
+              "do": "text",
+              "text": "Multiply: multiply the coefficients, add the exponents.",
+              "at": "multiply"
+            },
+            {
+              "do": "text",
+              "text": "Divide: divide the coefficients, subtract the exponents.",
+              "at": "divide"
+            },
+            {
+              "do": "text",
+              "text": "Finish with a coefficient at least 1 and less than 10.",
+              "at": "finish"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
