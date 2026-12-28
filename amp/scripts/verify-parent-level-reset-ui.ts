@@ -265,7 +265,7 @@ async function journey(
   // here on: what Pathways read stays in the store.
   await page.goto(`${familyUrl}/kids/${maya}`);
   await page.getByRole("heading", { name: "Maya", level: 1 }).waitFor();
-  await page.getByRole("heading", { name: "Current estimates" }).waitFor();
+  await page.getByRole("heading", { name: "Where Maya is" }).waitFor();
   const pathways = page
     .getByRole("link", { name: "Pathways", exact: true })
     .filter({ visible: true })
@@ -274,7 +274,7 @@ async function journey(
   await page.waitForURL(/\/pathways$/);
   await page.locator("[data-here]").first().waitFor();
   await page.goBack();
-  await page.getByRole("heading", { name: "Current estimates" }).waitFor();
+  await page.getByRole("heading", { name: "Where Maya is" }).waitFor();
   const before = await page.locator("[data-child-page]").innerText();
   check(
     `${label} the page shows a measured level`,
