@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   describeEvent,
+  describeLines,
   describeRun,
   RUN,
   runsOf,
@@ -62,6 +63,52 @@ describe("the activity log says who changed games", () => {
       }),
       "Robin Vale let Ana Ruiz back into Skyline in Grade 4 Math",
     );
+  });
+});
+
+describe("a school's games setting is said as it was stored", () => {
+  const lines = (
+    before: [string | null, string[]],
+    after: [string | null, string[]],
+  ) => {
+    const side = ([games, locked]: [string | null, string[]]) => ({
+      values: { games },
+      locked,
+    });
+    return describeLines({
+      action: "settings.changed",
+      actor: "Robin Vale",
+      person: null,
+      className: null,
+      orgName: "Alder Creek School",
+      sessionName: null,
+      detail: { before: side(before), after: side(after) },
+      names: new Map(),
+    });
+  };
+  it("unlocked, a class can still choose", () => {
+    assert.deepEqual(lines([null, []], ["off", []]), [
+      "Robin Vale set games to off; a class can still choose",
+    ]);
+    assert.deepEqual(lines(["off", []], [null, []]), [
+      "Robin Vale stopped setting games",
+    ]);
+  });
+  it("locking is its own line, the newest first", () => {
+    assert.deepEqual(lines([null, []], ["off", ["games"]]), [
+      "Robin Vale locked games",
+      "Robin Vale set games to off for every class",
+    ]);
+    assert.deepEqual(lines(["off", []], ["off", ["games"]]), [
+      "Robin Vale locked games",
+    ]);
+    assert.deepEqual(lines(["off", ["games"]], ["on", []]), [
+      "Robin Vale unlocked games",
+      "Robin Vale set games to on; a class can still choose",
+    ]);
+    assert.deepEqual(lines(["off", ["games"]], ["on", ["games"]]), [
+      "Robin Vale set games to on for every class",
+    ]);
   });
 });
 

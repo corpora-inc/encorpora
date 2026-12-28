@@ -499,7 +499,8 @@ export type ActivityQuery = z.infer<typeof activityQuerySchema>;
 export const activityResponse = z.object({
   events: z.array(
     z.object({
-      id: z.uuid(),
+      /** Of the line: an event said in two lines has two. */
+      id: z.string(),
       at: z.string(),
       /** The day and time at the school, already in its timezone. */
       day: z.string(),

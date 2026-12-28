@@ -112,9 +112,11 @@ function settingWords(
         ...((was.games ?? null) === (now.games ?? null)
           ? []
           : [
-              has(now.games)
-                ? `turned games ${now.games} for every class`
-                : "stopped setting games for every class",
+              !has(now.games)
+                ? "stopped setting games"
+                : holds.includes("games")
+                  ? `set games to ${now.games} for every class`
+                  : `set games to ${now.games}; a class can still choose`,
             ]),
         ...(locked ? ["locked games"] : freed ? ["unlocked games"] : []),
       ];
@@ -302,6 +304,32 @@ export function describeEvent({
   }
 }
 
+/** An event's lines, the newest first. Setting a school's games and locking
+ * them are two things to know, so one press that did both is two lines. */
+export function describeLines(event: EventWords): string[] {
+  const { before, after } = event.detail;
+  if (event.action === "settings.changed" && before && after) {
+    const locks = (side: Record<string, unknown>) =>
+      Array.isArray(side.locked) ? (side.locked as string[]) : [];
+    const [held, holds] = [locks(before), locks(after)];
+    const value = (side: Record<string, unknown>) =>
+      (side.values as { games?: unknown } | null | undefined)?.games ?? null;
+    if (
+      held.includes("games") !== holds.includes("games") &&
+      value(before) !== value(after)
+    )
+      return [
+        // The lock alone, then everything else under the lock as it now is.
+        { before: { locked: held }, after: { locked: holds } },
+        {
+          before: { ...before, locked: holds },
+          after: { ...after, locked: holds },
+        },
+      ].map((detail) => describeEvent({ ...event, detail }));
+  }
+  return [describeEvent(event)];
+}
+
 /** One press that changed many people or classes (a print of every card, games
  * on in every class) is one line, once there are this many. Fewer keep their
  * names. */
@@ -444,20 +472,17 @@ export async function readActivity(
   );
   const last = page.at(-1);
   return {
-    events: runsOf(page).map((run) => {
+    events: runsOf(page).flatMap((run) => {
       const row = run[0]!;
       const actor = row.actor_person_id
         ? (personName.get(row.actor_person_id) ?? null)
         : null;
-      return {
-        id: row.id,
-        at: row.cursor,
-        day: row.day,
-        time: row.time,
-        sentence:
-          (run.length > 1 &&
-            describeRun(row.action, actor, run.length, row.detail ?? {})) ||
-          describeEvent({
+      const together =
+        run.length > 1 &&
+        describeRun(row.action, actor, run.length, row.detail ?? {});
+      const lines = together
+        ? [together]
+        : describeLines({
             action: row.action,
             actor,
             person:
@@ -475,8 +500,14 @@ export async function readActivity(
                 : null,
             detail: row.detail ?? {},
             names,
-          }),
-      };
+          });
+      return lines.map((sentence, index) => ({
+        id: index ? `${row.id}:${index}` : (row.id as string),
+        at: row.cursor as string,
+        day: row.day as string,
+        time: row.time as string,
+        sentence,
+      }));
     }),
     next:
       rows.length > ACTIVITY_PAGE && last ? `${last.cursor}_${last.id}` : null,

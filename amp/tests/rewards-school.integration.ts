@@ -383,11 +383,10 @@ test(
         assert.equal(await on(klass), true, "the teacher's on was kept");
         const log = await events(school.id);
         assert.ok(
-          log.some((line) =>
-            line.endsWith("turned games off for every class, locked games"),
-          ),
+          log.some((line) => line.endsWith("set games to off for every class")),
           log.join("\n"),
         );
+        assert.ok(log.some((line) => line.endsWith(" locked games")));
         assert.ok(log.some((line) => line.endsWith("unlocked games")));
       },
     );
