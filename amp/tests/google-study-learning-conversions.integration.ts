@@ -682,6 +682,7 @@ test(
       } finally {
         console.warn = warn;
       }
+      assert.ok(!joined.full);
       assert.equal(joined.joined, true);
       assert.equal(joined.state.sharing, true);
       // The binding was tried, failed, and said so.

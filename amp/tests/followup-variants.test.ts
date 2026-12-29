@@ -60,8 +60,13 @@ test("a variant is a name of its own, off unless listed, and never replaces a li
       /leaves out: welcome, nudge, first_result/,
     );
   }
-  for (const version of ["welcome-study-v1", "next-day-v1"])
+  for (const version of ["welcome-study-v2", "next-day-v1"])
     assert.ok(templateVersions.includes(version as never), version);
+  // The study welcome's first words are no longer a template: a row still
+  // queued under them is moved on or stops, and they can't be approved.
+  assert.ok(!templateVersions.includes("welcome-study-v1" as never));
+  assert.equal(rowSwitch("welcome", "welcome-study-v2"), "welcome_study");
+  assert.equal(rowSwitch("welcome", "welcome-study-v1"), null);
   assert.equal(rowSwitch("nudge", "next-day-v1"), "next_day");
   assert.equal(rowSwitch("nudge", "nudge-v2"), "nudge");
   assert.equal(rowSwitch("welcome", "next-day-v1"), null);
@@ -97,7 +102,7 @@ test("with the variants off, planning sends the database nothing of theirs", asy
   // The same check sees them switched on.
   const on = (await statements(every)).join("\n");
   assert.match(on, /next-day-v1/);
-  assert.match(on, /welcome-study-v1/);
+  assert.match(on, /welcome-study-v2/);
   assert.match(on, /source='research'/);
 });
 
@@ -224,6 +229,21 @@ test("the variants' words: short, no sales line, nothing assumed about the reade
     assert.match(all, /100 Example Street/);
     assert.match(all, /parent-followup\/unsubscribe\/SYNTHETIC/);
     assert.match(all, /https:\/\/amp\.corpora\.inc\/\n/);
+  }
+  // The study member's welcome says what taking part gives, then how the
+  // place is kept (docs/research-join.md, "Keeping a place"), in that order
+  // and once.
+  for (const id of [
+    "followup-study-member-named",
+    "followup-study-member-unnamed",
+  ]) {
+    const { text } = previews.get(id)!;
+    const gives = "Thanks for joining. AMP is free while you take part.";
+    const kept =
+      "To keep your place, someone on your account practices at least once every 30 days. We’ll write before a place lapses.";
+    assert.equal(text.split(kept).length - 1, 1, id);
+    assert.ok(text.indexOf(gives) >= 0, id);
+    assert.ok(text.indexOf(gives) < text.indexOf(kept), id);
   }
   for (const id of [
     "followup-come-back-parent-study",
