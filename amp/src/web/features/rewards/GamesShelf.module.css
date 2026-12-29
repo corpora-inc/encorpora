@@ -59,12 +59,12 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgb(0 0 0 / 62%);
+  background: var(--color-scrim);
 }
 .play svg {
   width: 14px;
   height: 14px;
-  fill: #fff;
+  fill: var(--film-paper);
 }
 @container (max-width: 479px) {
   .pictures {
