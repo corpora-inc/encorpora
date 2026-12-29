@@ -268,6 +268,27 @@ test("work marked from paper is never said to be done with help", () => {
     weekInWords([pip]),
     "Pip: 6 problems on 2 days this week, 6 minutes in all. 5 of 6 right, 0 without help, 5 marked from paper.",
   );
+  // Paper has no clock: no minutes stand beside its problems, and a week of
+  // nothing else is not "0 minutes".
+  const onPaper = { ...week, activeMinutes: 0 };
+  const paperOnly = child("Pip", {
+    week: onPaper,
+    month: onPaper,
+    daily: [{ day: "2026-12-14", problems: 6, minutes: 0 }],
+  });
+  const said = familySheet("2026-12-15", [paperOnly], none).sheet.facts;
+  assert.equal(
+    said.find((f) => f.what === "time this week")?.value,
+    "not timed, work on paper",
+  );
+  assert.equal(
+    said.find((f) => f.what === "practice on Monday")?.value,
+    "6 problems",
+  );
+  assert.equal(
+    weekInWords([paperOnly]),
+    "Pip: 6 problems on 2 days this week, not timed, work on paper. 5 of 6 right, 0 without help, 5 marked from paper.",
+  );
   // With no paper there is no line about it.
   assert.ok(
     !familySheet("2026-12-15", [child("Ava")], none).sheet.facts.some((f) =>

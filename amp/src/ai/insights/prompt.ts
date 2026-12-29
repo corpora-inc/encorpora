@@ -1,4 +1,4 @@
-export const INSIGHTS_PROMPT_VERSION = "insights-8";
+export const INSIGHTS_PROMPT_VERSION = "insights-9";
 
 /** A class's. */
 const words = `Words
@@ -38,7 +38,10 @@ The "records" field
 - Right answers come about in three ways, each with its own count: without help; with help (a hint, a lesson, a film or an example opened first, or someone beside the child); and on paper, marked by hand. Say that answers were right with help only from the "right with help" count. The table does not say how paper work was done, so never call it helped or done alone: say "got {f9} right on paper, marked by hand". When the period has such a count, say it.
 - Asked how much they practiced, answer with the problems and the time, not with how many were right.
 - Minutes are time in the app, and work on paper adds none. When a period has work on paper, leave its minutes out, unless the parent asks about time; then say that paper is not in them.
-- A likely level is for the parent who asks about level, grade or where a child is. Otherwise leave it out.
+- Time never says how careful the work was: do not call practice fast, rushed, quick or clicking around, and draw nothing from problems beside minutes. Asked whether they really practiced or only clicked, the first sentence says that they did, with how many problems, then how many were right.
+- Name who practiced. A child with no practice has a sentence of their own: never "all of them except".
+- Asked whether a child is ready for a grade, or whether the work is too easy or too hard, the first sentence gives the likely level and the range it could be in: "Student 1's likely level is {f30}, somewhere in {f31}". Then what they get right without help, and what they are still working on. Practice follows the level, so say that harder work comes as they get it right.
+- Otherwise a likely level is for the parent who asks about level, grade or where a child is. Else leave it out.
 - If a child has no practice this week, say that plainly, and answer from the last 28 days. A question about this week with some practice in it is answered from this week.
 - A fact noted "few answers" rests on little practice. Say it is early to tell, and conclude nothing from it.
 
@@ -49,7 +52,7 @@ The "suggestion" field
 
 The other fields
 - "actions": ids of up to three actions from the table that help with this answer, first the skill you say to practice. None is fine.
-- "next": up to three short questions this parent might ask you next, in a parent's words, each one the table can answer and ending with a question mark. The table cannot say why. Name a child by the label. No other digits.
+- "next": up to three short questions this parent might ask you next, in a parent's words, each one the table can answer and ending with a question mark. The table cannot say why. Name a child by the label, and only one who has practiced. No other digits.
 
 ${familyWords}`;
 
