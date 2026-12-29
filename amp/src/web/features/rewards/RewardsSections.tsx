@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "@tanstack/react-router";
 import { meOptions } from "../../lib/query";
 import { useSession } from "../../lib/session";
+import { Disclosure } from "../../ui/Disclosure";
 import { PageSection } from "../../ui/PageSection";
 import { RowLink, RowList } from "../../ui/RowList";
 import type { FamilyPlace } from "../family/FamilyFrame";
@@ -75,28 +77,43 @@ export function ClassRewardsSection({
  * Your own rewards (docs/rewards.md, "Your own rewards"): the same controls
  * for the account's own practice, on its Settings (`/account`), and under the
  * family's for a parent who practices too. Nothing without a practice of your
- * own, or where rewards aren't open to it.
+ * own, or where rewards aren't open to it. `folded`: under the family's own
+ * row, one row more, opened when it is wanted (a link to it opens it).
  */
-export function OwnRewardsSection({ title = "Games" }: { title?: string }) {
+export function OwnRewardsSection({ folded = false }: { folded?: boolean }) {
   const session = useSession();
+  const asked = useLocation({
+    select: (location) => location.hash === "own-rewards",
+  });
   const me = useQuery(meOptions(session)).data;
   const practice = me?.signedIn ? me.adultPractice : undefined;
   const rewards = useRewardClass(
     practice?.learner && practice.rewards ? OWN_REWARDS : "",
   );
   if (!rewards) return null;
+  const controls = (
+    <RewardsControls
+      classId={OWN_REWARDS}
+      rewards={rewards}
+      words={rewardWords("own")}
+    />
+  );
+  if (folded)
+    return (
+      <div id="own-rewards" data-own-rewards-section="">
+        <Disclosure summary="Your own games" defaultOpen={asked}>
+          {controls}
+        </Disclosure>
+      </div>
+    );
   return (
     <PageSection
-      title={title}
+      title="Games"
       titleId="own-rewards"
       className={styles.section}
       data-own-rewards-section=""
     >
-      <RewardsControls
-        classId={OWN_REWARDS}
-        rewards={rewards}
-        words={rewardWords("own")}
-      />
+      {controls}
     </PageSection>
   );
 }
@@ -110,7 +127,7 @@ export function FamilyRewardsSection({ place }: { place: FamilyPlace }) {
   return (
     <>
       <ChildrenRewards place={place} />
-      <OwnRewardsSection title="Your own games" />
+      <OwnRewardsSection folded />
     </>
   );
 }
