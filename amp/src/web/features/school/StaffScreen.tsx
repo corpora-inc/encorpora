@@ -81,6 +81,11 @@ function InviteForm({
   const [emailError, setEmailError] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  // Whose email didn't go out: their link is copied from here instead.
+  const [unsent, setUnsent] = useState("");
+  const link = (useQuery(staffOptions(session, orgId)).data ?? []).find(
+    (person) => person.id === unsent,
+  )?.inviteUrl;
   useLoggedError(error);
   const teaches = role === "teacher" || role === "aide";
   const submit = async () => {
@@ -92,6 +97,7 @@ function InviteForm({
     setBusy(true);
     setError("");
     setStatus("");
+    setUnsent("");
     try {
       const sent = await school.invite(session, orgId, {
         email: address,
@@ -99,13 +105,17 @@ function InviteForm({
         ...(teaches && classIds.length ? { classIds } : {}),
       });
       await refreshSchool(session);
+      const said = sent.linked
+        ? `${address} already has an account here, so the role applies now.`
+        : sent.mailed
+          ? `Invitation sent to ${address}.`
+          : `Invitation ready for ${address}. The email didn’t send, so copy the link and send it yourself.`;
       setStatus(
-        sent.linked
-          ? `${address} already has an account here, so the role applies now.`
-          : sent.mailed
-            ? `Invitation sent to ${address}.`
-            : `Invitation ready. The email didn’t send, so copy the link below and send it yourself.`,
+        teaches && classes.length > 0 && !classIds.length && !sent.linked
+          ? `${said} They have no class yet: open their row to choose one.`
+          : said,
       );
+      if (!sent.linked && !sent.mailed) setUnsent(sent.personId);
       setEmail("");
       setClassIds([]);
     } catch (failure) {
@@ -187,6 +197,9 @@ function InviteForm({
         Send invitation
       </Button>
       <FormNote error={error} status={status} />
+      {link && (
+        <CopyButton text={link} label="Copy invite link" copied="Link copied" />
+      )}
     </Form>
   );
 }
