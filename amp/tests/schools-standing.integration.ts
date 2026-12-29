@@ -116,6 +116,18 @@ test(
       assert.equal(first.groups.length, 1);
       assert.equal(first.groups[0]!.curve.n, 12);
 
+      // Two have a level: they alone are counted, the rest never at a guess.
+      for (const student of students.slice(0, 2))
+        await level(student.learnerId, -16, 8, 0.2, 25);
+      const two = await readOrgStanding(db, org.id);
+      assert.deepEqual([two.all.n, two.all.settling], [12, 10]);
+      assert.ok(Math.abs(two.all.ahead - 2) < 0.02, `ahead ${two.all.ahead}`);
+      assert.ok(two.all.behind + two.all.within < 0.02);
+      await db.query(
+        "DELETE FROM amp_level_days WHERE learner_id=ANY($1::text[]) AND day=$2",
+        [students.slice(0, 2).map((s) => s.learnerId), day(-16)],
+      );
+
       // Weeks later, every student has a placed estimate.
       for (const [index, student] of students.entries()) {
         await level(student.learnerId, -15, 4.5 + index / 10, 0.45, 25);

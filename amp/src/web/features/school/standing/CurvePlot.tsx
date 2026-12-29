@@ -13,7 +13,7 @@ import type {
   StandingGrid,
 } from "../../../../schools/standing-contracts";
 import { usePopover } from "../../../ui/popover-owner";
-import { gradeName, signed } from "./format";
+import { signed } from "./format";
 import styles from "./Standing.module.css";
 
 const WIDTH = 1000;
@@ -265,15 +265,8 @@ export function CurvePlot({
 }
 
 /** Whole-grade ticks under a plot: every grade on a narrow axis, every other
- * on a wide one. One rostered grade adds the grade itself underneath. */
-export function GradeAxis({
-  grid,
-  grade,
-}: {
-  grid: StandingGrid;
-  /** The one rostered grade, when there is one. */
-  grade?: number | null;
-}) {
+ * on a wide one. */
+export function GradeAxis({ grid }: { grid: StandingGrid }) {
   const span = grid.to - grid.from;
   const every = span > 16 ? 4 : span > 8 ? 2 : 1;
   const ticks: number[] = [];
@@ -297,18 +290,6 @@ export function GradeAxis({
           }
         >
           <b>{x === 0 ? "0" : signed(x, 0)}</b>
-          {grade !== null && grade !== undefined && (
-            <i>
-              {x + grade > 13 ? (
-                ""
-              ) : (
-                <>
-                  <small>Gr </small>
-                  {gradeName(x + grade)}
-                </>
-              )}
-            </i>
-          )}
         </span>
       ))}
     </div>
@@ -317,12 +298,12 @@ export function GradeAxis({
 
 /** What the one unlabelled mark is, under the chart: each curve carries
  * its own name where it is drawn (CurvePlot), so only the median needs a key. */
-export function CurveLegend(_props: { typical?: boolean } = {}) {
+export function CurveLegend() {
   return (
     <p className={styles.legend}>
       <span>
         <i data-key="median" aria-hidden="true" />
-        Median, 95% range
+        The middle student, likely range
       </span>
     </p>
   );

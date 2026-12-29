@@ -24,12 +24,10 @@ import { levelSdSql } from "./student-sd.js";
 import { PERSON_NAME } from "./term-grades.js";
 
 /**
- * Where students stand against their own grade, as curves. Every rostered
- * student is on them: a student with answers at their estimate N(μ, σ²); one
- * whose practice has opened but who hasn't answered yet at the stored starting
- * guess and its wide sd; one who has never opened practice at the age-expected
- * grade with the typical national spread for their grade. A new school is a
- * flat, wide curve that narrows as answers come in.
+ * Where students stand against their own grade, as curves: each student with
+ * enough answers for a level at their estimate N(μ, σ²). The rest are counted
+ * as not known yet, never at a guess. Before anyone has a level the curve is
+ * everyone's starting guess: a new school is flat and wide.
  */
 type Database = Pick<PoolClient, "query">;
 
@@ -127,7 +125,7 @@ export async function readOrgStanding(
     curveOf(
       members.map((entry) => entry.normal),
       members.map((entry) => entry.row.grade),
-      members.filter((entry) => entry.row.answered < PLACEMENT_ATTEMPTS).length,
+      members.map((entry) => entry.row.answered >= PLACEMENT_ATTEMPTS),
       grid,
       seed,
       members.filter((entry) => neverWorked(entry.row)).length,
@@ -243,8 +241,7 @@ export async function readClassStanding(
     curve: curveOf(
       students.map((entry) => entry.normal),
       students.map((entry) => entry.row.grade),
-      students.filter((entry) => entry.row.answered < PLACEMENT_ATTEMPTS)
-        .length,
+      students.map((entry) => entry.row.answered >= PLACEMENT_ATTEMPTS),
       grid,
       classId,
       students.filter((entry) => neverWorked(entry.row)).length,

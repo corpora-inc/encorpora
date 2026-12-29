@@ -18,9 +18,11 @@ export const interval = z.object({
   high: z.number(),
 });
 
-/** A group's curve: the even mixture of its students' N(μ, σ²), in grades from
- * their own, with the numbers it's read by. */
+/** A group's curve: the even mixture of N(μ, σ²) of its students whose level is
+ * found, in grades from their own, with the numbers it's read by (everyone's
+ * starting guess while nobody's is). */
 export const standingCurve = z.object({
+  /** Every student in the group, a level found or not. */
   n: count,
   /** The median of the students' estimates; the curve's mean, and its sd:
    * spread between students plus each one's uncertainty. Null when empty. */
@@ -30,12 +32,14 @@ export const standingCurve = z.object({
   /** That median with where it sits (95%), from resampling the students and
    * drawing each from their own curve. */
   middle: interval.nullable(),
-  /** Students whose curve stands on fewer than `settleAt` answers. */
+  /** Students with fewer than `settleAt` answers: no level yet, so none of
+   * them is in the counts or the curve. */
   settling: count,
   /** Of those, the ones who have never worked at all. */
   notStarted: count.optional(),
   /** Expected students behind (below −½), within (−½ to +½) and ahead of
-   * their own grade: each student's curve counted where its mass falls. */
+   * their own grade: each student's curve counted where its mass falls.
+   * Together, the students whose level is found (`n` − `settling`). */
   behind: z.number(),
   within: z.number(),
   ahead: z.number(),

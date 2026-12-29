@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import { Button } from "../../../ui/Button";
 import { Disclosure } from "../../../ui/Disclosure";
 import { EmptyState } from "../../../ui/EmptyState";
-import { InfoPopover } from "../../../ui/InfoPopover";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { currentSession } from "../api";
 import { OrgFrame } from "../OrgFrame";
@@ -12,15 +11,7 @@ import { orgPath } from "../paths";
 import { compareClassNames } from "../sort";
 import { CurveLegend, CurvePlot, GradeAxis, peakOf } from "./CurvePlot";
 import { gradesWords, students } from "./format";
-import {
-  AxisEnds,
-  CurveFacts,
-  curveSentence,
-  SettlingNote,
-  SplitBar,
-  SplitKey,
-  splitOf,
-} from "./parts";
+import { AxisEnds, SplitBar, splitWords, StandingSplit } from "./parts";
 import { early } from "./split";
 import { orgStandingOptions } from "./standing-api";
 import styles from "./Standing.module.css";
@@ -42,7 +33,6 @@ export function StandingScreen() {
       ),
     [data],
   );
-  const split = data ? splitOf(data.all) : { behind: 0, within: 0, ahead: 0 };
   const district = data ? data.org.kind !== "school" : false;
   return (
     <OrgFrame orgId={orgId} nav="standing" title="Where students stand">
@@ -61,38 +51,7 @@ export function StandingScreen() {
         </EmptyState>
       ) : (
         <div className={styles.screen}>
-          <header className={styles.title}>
-            <h1>
-              {data.all.n === 0
-                ? "No students yet"
-                : early(data.all)
-                  ? "Too early to say where students work"
-                  : `About ${(split.within + split.ahead).toLocaleString("en-US")} of ${students(data.all.n)} ${data.all.n === 1 ? "works" : "work"} at grade level or ahead`}
-            </h1>
-          </header>
-          {data.all.n > 0 && !early(data.all) && (
-            <div className={styles.split}>
-              <SplitBar curve={data.all} large />
-              <InfoPopover
-                title="How the counts are made"
-                details={
-                  <div className={styles.splitDetails}>
-                    <p>
-                      At grade level is within half a grade of the student’s
-                      own. Behind and Ahead are more than half a grade from it.
-                    </p>
-                    <p>
-                      A level is an estimate, so each student counts toward a
-                      part by how likely they are to be in it.
-                    </p>
-                  </div>
-                }
-              >
-                <SplitKey />
-              </InfoPopover>
-            </div>
-          )}
-          <SettlingNote curve={data.all} settleAt={data.settleAt} />
+          <StandingSplit curve={data.all} settleAt={data.settleAt} />
           {groups.length > 0 && (
             <section aria-labelledby="standing-groups">
               <h2 id="standing-groups" className={styles.sectionTitle}>
@@ -128,7 +87,7 @@ export function StandingScreen() {
                       {group.curve.n > 0 &&
                         (early(group.curve) ? (
                           <span className={styles.settling}>
-                            Too early to say
+                            Too early to know
                           </span>
                         ) : (
                           <SplitBar curve={group.curve} />
@@ -141,25 +100,20 @@ export function StandingScreen() {
           )}
           {data.all.n > 1 && !early(data.all) && (
             <Disclosure summary="The whole spread, as a curve">
-              <div className={styles.lead}>
-                <figure className={styles.figure}>
-                  <CurvePlot
-                    grid={data.grid}
-                    curve={data.all}
-                    top={peakOf([data.all])}
-                    bandLabel="Their grade"
-                    label={curveSentence(data.all)}
-                    name={data.org.name}
-                    hover
-                  />
-                  <GradeAxis grid={data.grid} />
-                  <AxisEnds />
-                  <CurveLegend />
-                </figure>
-                <div className={styles.leadFacts}>
-                  <CurveFacts curve={data.all} label={data.org.name} />
-                </div>
-              </div>
+              <figure className={styles.figure}>
+                <CurvePlot
+                  grid={data.grid}
+                  curve={data.all}
+                  top={peakOf([data.all])}
+                  bandLabel="Their grade"
+                  label={splitWords(data.all)}
+                  name={data.org.name}
+                  hover
+                />
+                <GradeAxis grid={data.grid} />
+                <AxisEnds />
+                <CurveLegend />
+              </figure>
             </Disclosure>
           )}
         </div>

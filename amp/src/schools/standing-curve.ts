@@ -45,15 +45,21 @@ export const round = (value: number, places = 3) => {
 const compact = (values: Float64Array) =>
   Array.from(values, (value) => (value ? Number(value.toPrecision(4)) : 0));
 
-/** A group's curve and the numbers it is read by. */
+/** A group's curve and the numbers it is read by. `found` says whose level
+ * answers stand behind: only they are counted and drawn, since a starting
+ * guess sits at the student's own grade and would say something nobody has
+ * shown. Before anyone has a level, everyone's guess: a flat, wide curve. */
 export function curveOf(
-  students: readonly Normal[],
-  grades: readonly (number | null)[],
-  settling: number,
+  everyone: readonly Normal[],
+  everyGrade: readonly (number | null)[],
+  found: readonly boolean[],
   grid: Grid,
   seed: string,
   notStarted = 0,
 ): StandingCurve {
+  const some = found.includes(true);
+  const students = some ? everyone.filter((_, at) => found[at]) : everyone;
+  const grades = some ? everyGrade.filter((_, at) => found[at]) : everyGrade;
   const stats = mixtureStats(students);
   const middle = medianInterval(students, { seed: seedOf(seed) });
   const known = grades.filter((grade): grade is number => grade !== null);
@@ -65,7 +71,7 @@ export function curveOf(
     weight: count / known.length,
   }));
   return {
-    n: stats.n,
+    n: everyone.length,
     median: middle && round(middle.median),
     mean: stats.mean === null ? null : round(stats.mean),
     sd: stats.sd === null ? null : round(stats.sd),
@@ -74,7 +80,7 @@ export function curveOf(
       low: round(middle.low),
       high: round(middle.high),
     },
-    settling,
+    settling: found.filter((level) => !level).length,
     notStarted,
     behind: round(expectedBetween(students, -Infinity, -0.5), 2),
     within: round(expectedBetween(students, -0.5, 0.5), 2),
