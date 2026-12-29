@@ -65,7 +65,26 @@ export async function todayLoader(session: AuthSession, id: string) {
     board,
     familySessions(session, id),
     familyGames(session, id, board),
+    firstWorkbook(session, id),
   ]);
+}
+
+/** Whether an only child has a workbook yet: until they do, Today offers
+ * their first one in their block, over the links and the games. Read with the
+ * page, so the offer never arrives late and pushes them down. */
+async function firstWorkbook(session: AuthSession, id: string) {
+  const data = await queryClient
+    .ensureQueryData(familyOptions(session, id))
+    .catch(orNull("The family"));
+  const only = data?.children.length === 1 ? data.children[0] : undefined;
+  if (
+    !only?.week.lastPracticed ||
+    !only.capabilities.createWorkbook ||
+    !only.capabilities.readWorkbooks
+  )
+    return;
+  const { workbookHistoryOptions } = await import("../features/workbooks/api");
+  await preload(workbookHistoryOptions(session, only.id));
 }
 
 /** A child's page: its record (levels, and whether there is anything to
