@@ -281,7 +281,11 @@ function Badge({
           {body}
         </button>
       ) : (
-        <span {...common} role="img" aria-label={label || "Your time for games"}>
+        <span
+          {...common}
+          role="img"
+          aria-label={label || "Your time for games"}
+        >
           {body}
         </span>
       )}

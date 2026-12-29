@@ -6,7 +6,7 @@ Code: `src/rewards/`. Migrations: `0188-rewards.sql`, then `0189-reward-time-ban
 
 ## One unit: the second
 
-Every amount is whole seconds of banked time. A right answer adds 60 by default. Prices are seconds. The ledger, the sessions and the report count seconds. A learner sees the bank in a display unit (`display.unit`): points (one a second by default), minutes or coins. Rounding always goes the child's way: what a session spends is kept to the fraction and charged rounded down.
+Every amount is whole seconds of banked time. A right answer adds 60 by default. Prices are seconds. The ledger, the sessions and the report count seconds. A learner sees the bank in a display unit (`display.unit`): points (one a second by default), minutes or coins. Practice's badge says it in minutes whatever the unit, in the words a parent reads on Today (`savedWords`, `features/market/units.ts`): "3 of 10 min" for games while saving, "14 min" to play once the market may open; an answer flashes "+1 min". Rounding always goes the child's way: what a session spends is kept to the fraction and charged rounded down.
 
 ## Every number
 

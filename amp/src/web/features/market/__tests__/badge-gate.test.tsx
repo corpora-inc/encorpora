@@ -155,7 +155,9 @@ test("a stale tap refused as market-locked corrects the badge quietly: no toast 
   badge();
   await act(async () => {
     fireEvent.click(
-      screen.getByRole("button", { name: "Open the market. 9 minutes to play" }),
+      screen.getByRole("button", {
+        name: "Open the market. 9 minutes to play",
+      }),
     );
   });
   await vi.waitFor(() =>
