@@ -3,12 +3,12 @@ import { Resvg } from "@resvg/resvg-js";
 import type { SiteConfig } from "./config.js";
 
 /** Browser bar colors, matching the page in each theme. */
-export const lightSurface = "#ffffff";
-export const darkSurface = "#0e1014";
+export const lightSurface = "#f6f8fb";
+export const darkSurface = "#0c2340";
 
 // Corpora's "c." mark, white on the site's ink.
 const defs =
-  '<defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e1014"/><stop offset="1" stop-color="#0e1014"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>';
+  '<defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c2340"/><stop offset="1" stop-color="#0c2340"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>';
 const mark =
   '<path d="M42 21.5a16.5 16.5 0 1 0 0 21" fill="none" stroke="url(#w)" stroke-width="7" stroke-linecap="round"/><circle cx="48.5" cy="47" r="4.2" fill="#ffffff"/>';
 const svg = (tile: string, content: string) =>
