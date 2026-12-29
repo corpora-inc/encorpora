@@ -12,6 +12,8 @@ import { z } from "zod";
 const learner = z.string().min(1).max(200);
 export const readySchema = z.discriminatedUnion("ready", [
   z.strictObject({ ready: z.literal("everyone") }),
+  /** A family's week ahead, a child at a time. */
+  z.strictObject({ ready: z.literal("plan") }),
   /** A class's: who to sit down with. */
   z.strictObject({ ready: z.literal("pull-aside") }),
   z.strictObject({
@@ -37,6 +39,8 @@ export function readyWords(
   switch (question.ready) {
     case "everyone":
       return "How is everyone doing?";
+    case "plan":
+      return "What should we do this week?";
     case "pull-aside":
       return "Which three students should I pull aside, and why?";
     case "next":

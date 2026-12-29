@@ -61,8 +61,9 @@ export function firstQuestions(
   if (!first) return [];
   return children.length > 1
     ? [
+        about("plan"),
         about("everyone"),
-        ...children.slice(0, 3).map((child) => about("next", child)),
+        ...children.slice(0, 2).map((child) => about("next", child)),
       ]
     : [about("this-week", first), about("how", first), about("strong", first)];
 }

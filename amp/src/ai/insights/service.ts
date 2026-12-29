@@ -64,8 +64,7 @@ export function questionInWords(
   if (typeof question === "string") return question;
   if ("follow" in question)
     return earlier.at(-1)?.reply.next[question.follow] ?? null;
-  if (question.ready === "everyone" || question.ready === "pull-aside")
-    return readyWords(question, "");
+  if (!("learner" in question)) return readyWords(question, "");
   const at = learners.indexOf(question.learner);
   if (at < 0 || (question.ready === "help" && !order.has(question.skill)))
     throw new FamilyError(404, "not_found");

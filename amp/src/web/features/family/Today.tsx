@@ -951,6 +951,7 @@ export function FamilyTodayScreen() {
                           : readyQuestions(
                               board?.children ?? [],
                               data.today.tasks,
+                              data.today.date,
                             )
                       }
                     />

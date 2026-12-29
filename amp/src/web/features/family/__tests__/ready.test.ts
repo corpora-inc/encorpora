@@ -51,3 +51,15 @@ test("what is sent is which question and whose, never a name or a sentence", () 
     { ready: "lately", learner: "theo" },
   ]);
 });
+
+test("on a Sunday the week ahead comes first, for several children", () => {
+  const kids = [child("Pip", 27, 22), child("Wren", 30, 7)];
+  expect(readyQuestions(kids, [missing], "2026-12-27")[0]).toBe(
+    "What should we do this week?",
+  );
+  expect(ready(kids, [], "2026-12-27")[0]!.ask).toEqual({ ready: "plan" });
+  expect(readyQuestions(kids, [missing], "2026-12-28")[0]).toMatch(/^How can/);
+  expect(readyQuestions(kids.slice(0, 1), [], "2026-12-27")).toEqual([
+    "What should Pip work on next?",
+  ]);
+});

@@ -6,9 +6,9 @@ import type { Prepared } from "./api";
 type Person = { id: string; name: string };
 /** A question AMP wrote: its words for the screen, and what is sent for it
  * (its kind and the child's id, never the name). */
-export function about(kind: "everyone"): Prepared;
+export function about(kind: "everyone" | "plan"): Prepared;
 export function about(
-  kind: Exclude<ReadyQuestion["ready"], "everyone" | "help">,
+  kind: Exclude<ReadyQuestion["ready"], "everyone" | "plan" | "help">,
   child: Person,
 ): Prepared;
 export function about(
@@ -16,8 +16,8 @@ export function about(
   child?: Person,
 ): Prepared {
   const ask: ReadyQuestion =
-    kind === "everyone" || !child
-      ? { ready: "everyone" }
+    kind === "everyone" || kind === "plan" || !child
+      ? { ready: kind === "plan" ? kind : "everyone" }
       : { ready: kind, learner: child.id };
   return { words: readyWords(ask, child?.name ?? ""), ask };
 }
@@ -36,13 +36,15 @@ const ENOUGH = 10;
  * The questions Today and a child's page keep ready, the most useful first,
  * in words a parent would say: help with what a child keeps missing, then
  * what comes next for whoever got the fewest right this week, then how
- * things have gone for a child with no practice this week. Each is one the
+ * things have gone for a child with no practice this week. On a Sunday
+ * (`today`), with several children, the week ahead comes first. Each is one the
  * records can answer (docs/ai-help.md); none from the first few answers, which
  * settle nothing and would spend one of a new family's free questions.
  */
 export function readyQuestions(
   children: readonly Pick<DashboardChild, "id" | "name" | "week" | "level">[],
   tasks: readonly TodayTodo[] = [],
+  today = "",
 ): Prepared[] {
   const known = children.filter(
     (child) => (child.level?.answered ?? 0) >= ENOUGH,
@@ -65,7 +67,9 @@ export function readyQuestions(
     .filter((child) => child.week.problems > 0)
     .sort((a, b) => share(a) - share(b));
   const quiet = known.filter((child) => !child.week.problems);
+  const sunday = new Date(`${today}T00:00:00Z`).getUTCDay() === 0;
   return [
+    ...(sunday && known.length > 1 ? [about("plan")] : []),
     ...missed,
     ...active.map((child) => about("next", child)),
     ...quiet.map((child) => about("lately", child)),
