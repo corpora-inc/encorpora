@@ -4,7 +4,8 @@ import { useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { resolveOutfit } from "../../../rewards/outfit";
-import { useSession, useSessionOrNull } from "../../lib/session";
+import type { AuthSession } from "../../auth";
+import { useShownSession } from "../../lib/session";
 import { useShellTools } from "../../lib/shell-tools";
 import { useErrorToast } from "../../ui/useErrorToast";
 import { AvatarFigure } from "../avatar/AvatarFigure";
@@ -68,26 +69,35 @@ export function PracticePoints({
   /** False: a picture, never the way to the market (over a paused game). */
   way?: boolean;
 }) {
-  const session = useSessionOrNull();
+  // The session of the screen on view: while a parent's screen loads over a
+  // child's practice, the badge is still the child's (lib/session.ts).
+  const session = useShownSession();
   const tools = useShellTools();
   if (!session || !tools) return null;
   return createPortal(
-    <Badge learnerId={learnerId} outcome={outcome} way={way} />,
+    <Badge
+      session={session}
+      learnerId={learnerId}
+      outcome={outcome}
+      way={way}
+    />,
     tools,
   );
 }
 
 /** Rendered only once a session is on hand (PracticePoints). */
 function Badge({
+  session,
   learnerId,
   outcome,
   way,
 }: {
+  /** The screen on view's (`useShownSession`), never read again here. */
+  session: AuthSession;
   learnerId: string;
   outcome: { id: string; reward?: unknown } | null;
   way: boolean;
 }) {
-  const session = useSession();
   const router = useRouter();
   const queryClient = useQueryClient();
   const errors = useErrorToast();

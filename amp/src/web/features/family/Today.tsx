@@ -10,7 +10,7 @@ import { Button, buttonClass } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
 import { Toast } from "../../ui/Toast";
 import { rememberContinuation } from "../continue/memory";
-import { lastPracticed, lastPracticedOn } from "../learners/week-words";
+import { lastPracticed, quietWeekWords } from "../learners/week-words";
 import { AskCard, useCheckpointAskDecision } from "../ask/AskCard";
 import { DataUseAsk } from "../research/DataUseAsk";
 import { LearnerRow } from "../learners/LearnerRow";
@@ -181,8 +181,7 @@ export function WeekFactsOf({
     return (
       <span className={`${styles.fact} ${styles.factWide}`} data-week-quiet="">
         <span className={styles.factLabel}>
-          No practice yet this week. Last practiced{" "}
-          {lastPracticedOn(child.week.lastPracticed, today)}.
+          {quietWeekWords(child.week.lastPracticed, today)}
         </span>
       </span>
     );
@@ -624,6 +623,10 @@ export function FamilyTodayScreen() {
         // Beside the skills it is one step past; a new family's first look
         // is where the child starts, and nothing else yet.
         recent={isNew && only ? 0 : boards.get(child.id)?.focus.answered}
+        // Every skill and which they have earned, one tap from Today for
+        // each child (founder, 2026-12-29: "a parent specifically wanted to
+        // be able to get here easily").
+        pathways={!!level}
         // An only child's block is their whole page; in a list these two are
         // on the child's own page, and another device is once, for them all.
         skills={only && !!level}

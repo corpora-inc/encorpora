@@ -1,5 +1,6 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
-import { use } from "react";
+import { useRouterState } from "@tanstack/react-router";
+import { use, useState } from "react";
 import type { SignedInMe } from "../../account/contracts";
 import type { AuthSession } from "../auth";
 import { AppError } from "./AppError";
@@ -28,6 +29,29 @@ export function useSession(): AuthSession {
 /** The session on a screen anyone may open: null when signed out. */
 export function useSessionOrNull(): AuthSession | null {
   return useQuery(sessionOptions).data ?? null;
+}
+
+/**
+ * The session of the screen on view, for what is that screen's own (whose
+ * practice it is, its badge). A parent's device handed to their child goes
+ * back to the parent as the parent's screen loads
+ * (lib/family-practice-history.ts): until that screen shows, the child's
+ * practice is still up, and the session in the cache is already the
+ * parent's. Read live, practice's badge asked again under the parent and
+ * drew nobody's avatar for as long as the load took. So while another
+ * screen loads, another account's session waits: the screen on view keeps
+ * the one it had, as it keeps its account (app/LegacyApp.tsx) and its
+ * address (features/spaces/useAddressed.ts). The same account's renewal is
+ * taken at once. This is the one place a session is held in state.
+ */
+export function useShownSession(): AuthSession | null {
+  const live = useSessionOrNull();
+  const idle = useRouterState({ select: (state) => state.status === "idle" });
+  const [shown, setShown] = useState(live);
+  const theirs =
+    idle || (live?.accountId ?? null) === (shown?.accountId ?? null);
+  if (theirs && shown !== live) setShown(live);
+  return theirs ? live : shown;
 }
 
 /** This session's signed-in `/me` as the cache has it, for a mark that

@@ -239,6 +239,13 @@ button.accessLink {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+/* A child's actions and, close under them, the way to their Pathways and
+   Inventory: one block, so the links read as theirs. */
+.childTop {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
 /* A child's name and birth year on their own line, their actions under
    them (ui/ActionRow): however many actions there are, at any width, they
    wrap below and never over the name. */

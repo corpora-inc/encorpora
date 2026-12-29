@@ -12,6 +12,8 @@ vi.mock("../Colorful", () => {
 vi.mock("../../../../lib/session", async (actual) => ({
   ...(await actual<typeof import("../../../../lib/session")>()),
   useSessionOrNull: () => ({ accountId: "account-1", token: "t" }),
+  // Practice's scope reads the screen on view's session (no router here).
+  useShownSession: () => ({ accountId: "account-1", token: "t" }),
 }));
 vi.mock("../../../spaces/useAddressed", () => ({
   useAddressedIdentity: () => ({ kind: "learner", id: "kid-1" }),

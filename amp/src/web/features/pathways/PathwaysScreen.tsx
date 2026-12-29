@@ -916,6 +916,7 @@ export function MapView({
                 levelLoading={frontierLoading}
                 area={area}
                 record={!guestMode}
+                whose={readOnly ? learnerName : undefined}
               />
             )}
           </div>

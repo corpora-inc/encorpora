@@ -236,8 +236,9 @@
   margin: 0;
   text-decoration: none;
 }
-/* The narrowest phones: the words alone, so the three stay on one line. */
-@media (max-width: 359.98px) {
+/* A phone: the words alone, so the four (Pathways, Workbooks, Reports,
+   Recent skills) stay on one line. */
+@media (max-width: 479.98px) {
   .links .more svg {
     display: none;
   }
