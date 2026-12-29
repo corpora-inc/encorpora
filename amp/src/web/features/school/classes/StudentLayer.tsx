@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { reportable } from "../../../../learning/level-check";
 import { Button } from "../../../ui/Button";
 import { PrintButton } from "../../../ui/PrintButton";
+import { nativeRuntime } from "../../../native-runtime";
 import { downloadPdf, paperFormat } from "../../../lib/pdf-download";
 import { LayerWait } from "../../../nav/LayerWait";
 import { Sheet } from "../../../ui/Sheet";
@@ -15,8 +16,10 @@ import { ShareWithFamily } from "../../schools/ShareWithFamily";
 import { shareOptions } from "../../schools/share-api";
 import { TryAsStudent } from "../../profiles/TryAsStudent";
 import { useStaffSession } from "./api";
+import { familyNote } from "./family-note";
 import { RecordNow, StudentSections } from "./StudentSections";
-import { studentRecordOptions } from "./teacher-api";
+import { studentRecordOptions, todayOptions } from "./teacher-api";
+import { ClassInsights } from "./today/ClassInsights";
 import { LoadFailed } from "./teacher-shared";
 import styles from "./Teacher.module.css";
 
@@ -60,6 +63,18 @@ export function StudentLayer({
   // nothing below it moves (the same query ShareWithFamily reads from cache).
   const share = useQuery(shareOptions(currentSession(), student));
   const sharePending = share.isPending && share.fetchStatus !== "idle";
+  // On a class's own screens, its teacher can ask AMP about this student: the
+  // class's Today says who may. The row waits for it as for the share above.
+  const { class: classId } = useParams({ strict: false }) as {
+    class?: string;
+  };
+  const today = useQuery({
+    ...todayOptions(session, { org, class: classId ?? "" }),
+    enabled: !school && !!classId && !nativeRuntime,
+    refetchOnMount: false,
+  });
+  const askPending = today.isPending && today.fetchStatus !== "idle";
+  const asks = today.data?.canAskRecords ? today.data : null;
   const [moving, setMoving] = useState(false);
   const navigate = useNavigate();
   return (
@@ -80,7 +95,7 @@ export function StudentLayer({
         )
       }
     >
-      {!data || sharePending ? (
+      {!data || sharePending || askPending ? (
         !data && record.isError ? (
           <LoadFailed
             what="This record"
@@ -97,7 +112,9 @@ export function StudentLayer({
             <ShareWithFamily
               student={data.student.id}
               first={data.student.first}
+              note={(link) => familyNote(data, link)}
             />
+            {asks && <ClassInsights today={asks} student={data.student} />}
             {canMove && (
               <Button variant="quiet" onClick={() => setMoving(true)}>
                 Move to another school

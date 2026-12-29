@@ -23,7 +23,9 @@ import { CloseControl } from "../../../../ui/LayerControls";
 import { AskMark } from "../../../family/insights/AskMark";
 import mark from "../../../family/insights/AskMark.module.css";
 import {
+  askInsight,
   insightStatusOptions,
+  useInsightThreads,
   type InsightPlace,
 } from "../../../family/insights/api";
 import {
@@ -266,12 +268,17 @@ const classQuestions = (
   status: classKey(session, { org: orgId, class: id }, "questions"),
 });
 
+const howIs = (name: string) => `How is ${name} doing?`;
+
 /** What a teacher asks that the ready-made tasks don't: about one student,
  * by name, and about the class. */
 function firstQuestions({ todos, students }: TodayResponse): string[] {
   const one = todos.find((todo) => todo.kind === "stuck") ?? { students };
   return [
-    ...one.students.slice(0, 1).map(({ name }) => `How is ${name} doing?`),
+    ...(students.length > 3
+      ? ["Which three students should I pull aside, and why?"]
+      : []),
+    ...one.students.slice(0, 1).map(({ name }) => howIs(name)),
     "Who is ready for more?",
     "Whose level went up this month?",
   ];
@@ -334,9 +341,19 @@ function Ask({ today }: { today: TodayResponse }) {
 }
 
 /** Ask AMP over a class's Today: the whole window, as a family's is, with
- * the cross back to where the teacher was. */
-export function ClassInsights({ today }: { today: TodayResponse }) {
-  const sheet = useSheet("class-insights");
+ * the cross back to where the teacher was. `student`: over that student's
+ * page, where the tap itself asks how they are doing, in the class's one
+ * thread; the teacher goes on from the answer. */
+export function ClassInsights({
+  today,
+  student,
+}: {
+  today: TodayResponse;
+  student?: { id: string; name: string; first: string };
+}) {
+  const sheet = useSheet(
+    student ? `class-insights:${student.id}` : "class-insights",
+  );
   // Anyone can type a real student's details into the demo's box.
   const demo = useDemoOrg(today.class.orgId);
   const session = useSession();
@@ -347,22 +364,33 @@ export function ClassInsights({ today }: { today: TodayResponse }) {
     ...insightStatusOptions(session, classQuestions(session, today.class)),
     enabled: !!today.canAskRecords,
   });
+  const label = student ? `Ask AMP about ${student.first}` : "Ask AMP";
+  const show = () => {
+    sheet.show();
+    if (!student) return;
+    const place = classQuestions(session, today.class);
+    const question = howIs(student.name);
+    const last = useInsightThreads.getState().threads[place.id]?.at(-1);
+    // Opened again with the answer still there: it is read again, not asked.
+    if (last?.state !== "waiting" && last?.question !== question)
+      void askInsight(session, place, question);
+  };
   return (
     <Dialog.Root open={sheet.open} onOpenChange={sheet.onOpenChange}>
       <span ref={opener}>
         <Button
           className={styles.entry}
           variant="quiet"
-          onClick={sheet.show}
+          onClick={show}
           aria-haspopup="dialog"
-          aria-label="Ask AMP"
-          title="Ask AMP"
+          aria-label={label}
+          title={label}
         >
           <span className={mark.orb}>
             <AskMark />
           </span>
           <span className={styles.label} data-ask-label="">
-            Ask AMP
+            {label}
           </span>
         </Button>
       </span>
