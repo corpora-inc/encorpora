@@ -955,7 +955,9 @@ export function SignInScreen() {
             <p>
               {carry.return === "school-invite"
                 ? "Your invitation continues right after this."
-                : "Setting up your school continues right after this."}
+                : carry.next?.startsWith("/school/start/school")
+                  ? "Setting up your school continues right after this."
+                  : "Setting up your class continues right after this."}
             </p>
           </div>
         )}
