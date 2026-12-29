@@ -892,7 +892,7 @@ export function generatePlaceClause(c: Context): GeneratedProblem {
     const others = new Map([
       [
         tex(`1+${k}=${k + 1}`),
-        "The full frame is one ten. That is 10 counters, not 1.",
+        `${tex(`1+${k}`)} counts the full frame as 1 counter.`,
       ],
       [
         tex(`10+${k}=10${k}`),
