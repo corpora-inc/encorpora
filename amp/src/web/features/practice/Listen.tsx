@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-import type { PublicProblem } from "../../../math/contracts";
-import { problemAloud } from "./aloud";
 
 /**
- * Listen: the problem read out loud by the device's own voice, for a child
- * who does math before they read. Kindergarten to grade 2, where the browser
+ * Listen: the problem, and after an answer its explanation, read out loud by
+ * the device's own voice, for a child who does math before they read. Kindergarten to grade 2, where the browser
  * can speak. A voice that is on the device is chosen before one a browser
  * fetches.
  */
@@ -26,17 +24,25 @@ function voiceHere() {
   return voices.find((voice) => voice.default) ?? voices[0] ?? null;
 }
 
-export function ListenButton({ problem }: { problem: PublicProblem }) {
+/** `lines`: what it reads, one utterance each (aloud.ts). Its caller keys it
+ * by what is on screen, so the voice stops as the child moves on. */
+export function ListenButton({
+  lines: text,
+  title,
+}: {
+  lines: () => string[];
+  title: string;
+}) {
   const [reading, setReading] = useState(false);
-  // The voice is the browser's, not the screen's: it stops with the problem.
-  useEffect(() => () => window.speechSynthesis.cancel(), [problem.id]);
+  // The voice is the browser's, not the screen's: it stops with this button.
+  useEffect(() => () => window.speechSynthesis.cancel(), []);
   const read = () => {
     const speech = window.speechSynthesis;
     speech.cancel();
     if (reading) return setReading(false);
     const voice = voiceHere();
     // Each line is its own utterance: a breath between the choices.
-    const lines = problemAloud(problem).map((line) => {
+    const lines = text().map((line) => {
       const said = new SpeechSynthesisUtterance(line);
       said.lang = voice?.lang ?? "en-US";
       if (voice) said.voice = voice;
@@ -59,7 +65,7 @@ export function ListenButton({ problem }: { problem: PublicProblem }) {
     <button
       type="button"
       className="text-button"
-      title={reading ? "Stop reading" : "Hear this problem read out loud"}
+      title={reading ? "Stop reading" : title}
       data-listen=""
       onClick={read}
     >

@@ -9,6 +9,7 @@ import { EmptyState } from "../../ui/EmptyState";
 import { Meter } from "../../ui/Meter";
 import { Segmented } from "../../ui/Segmented";
 import { StatRow, StatTile } from "../../ui/StatTile";
+import { savedWords } from "../market/units";
 import { useScreenView } from "../school/view-store";
 import { rewardReportOptions } from "./api";
 import { periodOf, rewardRange, type RewardPeriod } from "./period";
@@ -328,16 +329,19 @@ export function FamilyGamesReport({
                 ? "Off"
                 : row.balanceSeconds > 0 && row.balanceSeconds >= entry
                   ? `${Math.floor(row.balanceSeconds / 60)} min to play`
-                  : `${Math.floor(row.balanceSeconds / 60)} of ${Math.round(entry / 60)} min earned`}
+                  : `${savedWords(row.balanceSeconds, entry)} earned`}
             </span>
             <span className={styles.cardLine}>
               {[
                 row.practiceMinutes > 0
                   ? `Practiced ${minutes(row.practiceMinutes)}`
-                  : // A few quick answers earn before they make a minute.
-                    row.earnedSeconds > 0
-                    ? "Practiced under a minute"
-                    : "No practice time",
+                  : // No minutes, but something earned or played: a server
+                    // from before any answer counted as practice sends none
+                    // for a few quick answers, and time is also earned in a
+                    // game. Nothing is said about practice either way.
+                    row.earnedSeconds <= 0 &&
+                    row.gameMinutes <= 0 &&
+                    "No practice",
                 row.earnedSeconds > 0 && `earned ${banked(row.earnedSeconds)}`,
                 row.gameMinutes > 0 && `played ${minutes(row.gameMinutes)}`,
               ]

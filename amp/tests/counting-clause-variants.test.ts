@@ -297,6 +297,33 @@ test("equal counts can be spread farther than they are bunched", () => {
   assert.ok(longerCorrect / longer <= 0.6, `longer ${longerCorrect}/${longer}`);
 });
 
+test("count-objects: the words name what the picture draws, from version 4", () => {
+  const drawnAs = (problem: ReturnType<typeof generateProblem>) => {
+    const figure = JSON.stringify(problem.public.figure ?? "");
+    return figure.includes('"tenFrame"')
+      ? "counter"
+      : figure.includes('"square"')
+        ? "square"
+        : "dot";
+  };
+  const seen = new Set<string>();
+  for (let i = 0; i < 300; i++) {
+    const seed = `named-${i}`;
+    const now = generateProblem("count-objects", seed);
+    assert.equal(now.public.templateVersion, 4);
+    const said = [now.public.prompt, now.hint, ...now.explanation].join(" ");
+    assert.doesNotMatch(said, /\b(cup|dog|apple|star|block|button)s?\b/, said);
+    assert.match(now.public.prompt, new RegExp(drawnAs(now)), said);
+    seen.add(now.variant?.id ?? "legacy");
+  }
+  assert.ok(seen.size >= 8, [...seen].join());
+  // A stored problem keeps its own words.
+  const olds = Array.from({ length: 40 }, (_, i) =>
+    generateProblem("count-objects", `named-${i}`, 3),
+  );
+  assert.ok(olds.some((old) => /apples|cups|stars/.test(old.public.prompt)));
+});
+
 test("count-objects families keep a typed count and a legacy reprint", () => {
   for (let i = 0; i < 20; i++) {
     const old = generateProblem("count-objects", `gate-${i}`, 1);

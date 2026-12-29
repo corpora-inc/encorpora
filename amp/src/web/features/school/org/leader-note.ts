@@ -8,6 +8,7 @@ import { gradeSize } from "../../../../learning/level-check";
 import { number } from "../classes/teacher-shared";
 import { early, splitOf } from "../standing/split";
 import { growthWords, TOO_EARLY } from "./growth-words";
+import { practiceLink, quartersNow } from "./practice-growth";
 import { halfHaveGrown } from "./quiet";
 
 /** The fewest students a note for people outside the school counts: under
@@ -124,48 +125,28 @@ export function growthLine(
 }
 
 /** Students at grade level or ahead, of those with enough answers for a
- * level. The curve also holds a starting guess for everyone without one, most
- * of them at their own grade; each could add at most one to the count, so
- * that many are taken away and the rest is "at least". */
+ * level: the Levels view's own count (standing/split.ts). */
 function levelsLine(curve: StandingCurve) {
-  const found = curve.n - curve.settling;
-  if (early(curve) || found < NOTE_STUDENTS) return "";
-  // With no guesses, the whole students the Levels view counts.
-  const whole = splitOf(curve);
-  const there = curve.settling
-    ? Math.floor(curve.within + curve.ahead + 1e-6 - curve.settling)
-    : whole.within + whole.ahead;
-  if (there <= 0) return "";
+  const { found, unknown, within, ahead } = splitOf(curve);
+  // Null: an older server's counts, starting guesses in them.
+  if (found === null || early(curve) || found < NOTE_STUDENTS) return "";
+  const there = within + ahead;
   // Never a count that could be one child, in either group: "1 of 10 work at
   // grade level" tells whoever knows the other nine about the tenth.
   const rest = found - there;
   if (there < NOTE_STUDENTS || (rest > 0 && rest < NOTE_STUDENTS)) return "";
-  return `By AMP’s estimate, ${curve.settling ? "at least " : ""}about ${number(there)} of ${curve.settling ? `the ${number(found)} students with enough answers for a level` : `${number(found)} students`} work at grade level (within half a grade) or ahead.`;
+  return `By AMP’s estimate, about ${number(there)} of ${unknown ? `the ${number(found)} students with enough answers for a level` : `${number(found)} students`} work at grade level (within half a grade) or ahead.`;
 }
 
 /** The quarter who practiced most beside the quarter who practiced least,
- * among students with a growth estimate: only where these two groups, read
- * this week, themselves show more growth with more practice, by more than
- * their own scatter. A link over all students can hold while they do not. */
-function moreGrewMore({ dose, weeks, current }: PracticeResponse) {
-  const [least, most] = [dose.quartiles?.[0], dose.quartiles?.at(-1)];
-  if (!least || !most || least === most) return "";
-  if (!dose.studentFit || dose.studentFit.rLow <= 0) return "";
-  // This week's reading of both groups, covering at least half of each, or
-  // nothing: last week's few are not the students the sentence would be read
-  // as describing today.
-  const at = weeks.indexOf(current);
-  const [low, high] = [least.weeks[at], most.weeks[at]];
-  if (!low || !high) return "";
-  if (low.n < NOTE_STUDENTS || high.n < NOTE_STUDENTS) return "";
-  if (low.n * 2 < least.n || high.n * 2 < most.n) return "";
-  const error = Math.hypot(
-    low.sd / Math.sqrt(low.n),
-    high.sd / Math.sqrt(high.n),
-  );
-  if (low.mean < 0 || high.mean - low.mean <= 2 * error) return "";
-  const [lowSize, highSize] = [gradeSize(low.mean), gradeSize(high.mean)];
-  if (!highSize || lowSize === highSize) return "";
+ * among students with a growth estimate, where the Practice view says the two
+ * went together (practice-growth.ts): read this week, never last week's few. */
+function moreGrewMore(practice: PracticeResponse) {
+  if (practiceLink(practice) !== "more") return "";
+  const { quarters } = quartersNow(practice)!;
+  const [least, most] = [quarters[0]!, quarters.at(-1)!];
+  if (least.mean < 0) return "";
+  const [lowSize, highSize] = [gradeSize(least.mean), gradeSize(most.mean)];
   const range = (group: { from: number; to: number }) =>
     `${number(Math.round(group.from))} to ${number(Math.round(group.to))} minutes a week`;
   return `Among students with a growth estimate, those who practiced most (${range(most)}) have grown about ${highSize} on average, and those who practiced least (${range(least)}) ${lowSize ? `about ${lowSize}` : "under half a grade"}.`;

@@ -28,7 +28,7 @@ import { qk } from "../../../lib/keys";
 import { queryClient, sessionOptions } from "../../../lib/query";
 import { useViewStore } from "../../school/view-store";
 import { rewardRange, periodOf } from "../period";
-import { RewardsReport } from "../RewardsReport";
+import { FamilyGamesReport, RewardsReport } from "../RewardsReport";
 import { rewardWords } from "../RewardsControls";
 import { ClassRewardsSection, OwnRewardsSection } from "../RewardsSections";
 
@@ -633,6 +633,44 @@ test("the report never reads games as a third part beside the market: games are 
   );
   const card = (await screen.findByText(/Practiced 30 min/)).textContent;
   expect(card).toBe("Practiced 30 min · played 10 min (6 min in games)");
+});
+
+test("a family's row with no practice minutes says nothing about practice where something was earned, and no practice where nothing was", async () => {
+  // While a release rolls out a new page can read an older server, which
+  // sends no minutes for a few quick answers; and time is also earned in a
+  // game. Earned time is not proof of practice, and not proof of none.
+  const row = {
+    ...report.students[0]!,
+    practiceMinutes: 0,
+    spentSeconds: 0,
+    marketMinutes: 0,
+    gameMinutes: 0,
+    rewardShare: null,
+  };
+  const rows = {
+    ...report,
+    students: [
+      { ...row, earnedSeconds: 60, balanceSeconds: 60 },
+      {
+        ...row,
+        personId: BEN,
+        name: "Ben T.",
+        earnedSeconds: 0,
+        balanceSeconds: 0,
+      },
+    ],
+  };
+  await mount(
+    open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
+    <FamilyGamesReport classId={C} on entry={600} order={[ANA, BEN]} />,
+    undefined,
+    [],
+    (url) => (url.includes("/rewards/students") ? json(rows) : undefined),
+  );
+  const earned = await screen.findByText("earned 1 min");
+  expect(earned.textContent).toBe("earned 1 min");
+  expect(screen.getByText("No practice").textContent).toBe("No practice");
+  expect(document.body.textContent).not.toMatch(/Practiced/);
 });
 
 test("the period is a remembered choice, and a nonsense one recovers", () => {

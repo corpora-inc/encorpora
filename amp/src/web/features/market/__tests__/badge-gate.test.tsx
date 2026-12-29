@@ -119,7 +119,7 @@ test("Earn more below the minimum: the answer's gate is the badge's at once", ()
   badge();
   expect(
     screen.getByRole("img", {
-      name: "598 points. 2 points more open the market",
+      name: "9 of 10 min for games. 1 minute more opens the market",
     }),
   ).toBeTruthy();
   expect(screen.queryByRole("button")).toBeNull();
@@ -155,13 +155,15 @@ test("a stale tap refused as market-locked corrects the badge quietly: no toast 
   badge();
   await act(async () => {
     fireEvent.click(
-      screen.getByRole("button", { name: "Open the market. 598 points" }),
+      screen.getByRole("button", {
+        name: "Open the market. 9 minutes to play",
+      }),
     );
   });
   await vi.waitFor(() =>
     expect(
       screen.getByRole("img", {
-        name: "598 points. 2 points more open the market",
+        name: "9 of 10 min for games. 1 minute more opens the market",
       }),
     ).toBeTruthy(),
   );

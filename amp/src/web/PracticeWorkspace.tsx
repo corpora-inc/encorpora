@@ -122,6 +122,7 @@ import { AnswerInput } from "./ui/AnswerInput";
 import { Form } from "./ui/Form";
 import { watchVisualFrame } from "./lib/visual-frame";
 import { FocusDialog } from "./FocusDialog";
+import { explanationAloud, problemAloud } from "./features/practice/aloud";
 import { ListenButton } from "./features/practice/Listen";
 type ReportSheet = typeof import("./ReportProblemSheet");
 /** The report sheet's module, once in hand: each later problem's workspace
@@ -1713,7 +1714,30 @@ export function PracticeWorkspace(props: Props) {
   function tools(feedback = false) {
     return (
       <div className="practice-tools">
-        {!outcome && props.listen && <ListenButton problem={problem} />}
+        {props.listen &&
+          (!outcome ? (
+            <ListenButton
+              key={problem.id}
+              title="Hear this problem read out loud"
+              lines={() => problemAloud(problem)}
+            />
+          ) : (
+            // Wherever the reason is on screen, or one tap from it.
+            (stepsInline || !outcome.correct) && (
+              <ListenButton
+                key={outcome.id}
+                title="Hear why read out loud"
+                lines={() =>
+                  explanationAloud(
+                    outcome,
+                    answerShownInProblem || figures
+                      ? null
+                      : displayResponse(outcome.answer),
+                  )
+                }
+              />
+            )
+          ))}
         {outcome ? (
           !stepsInline && (
             <button

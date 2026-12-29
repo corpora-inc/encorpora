@@ -13,8 +13,24 @@
   gap: var(--space-6);
   min-width: 0;
 }
-.title p {
-  margin-top: var(--space-1);
+/* One class, in its dialog: closer together than a page. */
+.one {
+  gap: var(--space-4);
+}
+.one .title {
+  margin: 0;
+  padding: 0;
+}
+.one .title h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-heading-2);
+  font-weight: 400;
+  text-wrap: balance;
+}
+.one section {
+  margin-top: var(--space-4);
+}
+.facts {
   color: var(--color-muted-text);
   font-variant-numeric: var(--numeric);
 }
@@ -30,51 +46,8 @@
   gap: var(--space-2) var(--space-4);
   margin-bottom: var(--space-4);
 }
-.head h2 {
+.head > .sectionTitle {
   margin-bottom: 0;
-}
-.drill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-block: -12px;
-  color: var(--color-primary);
-  font-size: var(--text-table);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.drill:hover {
-  text-decoration: underline;
-}
-
-/* The lead: a large curve, its numbers beside it when there's room. */
-.lead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
-  min-width: 0;
-}
-.leadFacts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: var(--space-4);
-}
-@media (min-width: 1024px) {
-  .lead {
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 280px);
-    column-gap: var(--space-7);
-  }
-  .leadFacts > dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5);
-  }
-  /* Growth, the fifth, reads across both columns with its range. */
-  .leadFacts > dl > :nth-child(5) {
-    grid-column: 1 / -1;
-  }
 }
 .figure {
   position: relative;
@@ -206,19 +179,8 @@
 .readout[data-edge="end"] {
   transform: translateX(calc(-100% - 8px));
 }
-.failed {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  color: var(--color-muted-text);
-}
 
-/* The axis: grades from their own, and the grade itself under it when the
-   group is one grade. Fixed height either way. */
+/* The axis: grades from their own. */
 .axis {
   position: relative;
   container-type: inline-size;
@@ -228,9 +190,6 @@
   font-size: var(--text-table-small);
   font-variant-numeric: var(--numeric);
   line-height: 1.25;
-}
-.axis:has(i) {
-  height: 2.75em;
 }
 .axis span {
   position: absolute;
@@ -254,21 +213,8 @@
     display: none;
   }
 }
-@container (max-width: 520px) {
-  .axis i small {
-    display: none;
-  }
-}
-.axis i small {
-  font-size: inherit;
-}
 .axis b {
   font-weight: 500;
-}
-.axis i {
-  color: var(--color-muted-text);
-  font-style: normal;
-  opacity: 0.8;
 }
 .ends {
   display: flex;
@@ -299,10 +245,6 @@
   height: 10px;
   border-radius: 2px;
 }
-.legend i[data-key="curve"] {
-  border-top: 2px solid var(--color-figure-accent);
-  background: color-mix(in srgb, var(--color-figure-accent) 22%, transparent);
-}
 .legend i[data-key="median"] {
   background:
     linear-gradient(var(--color-figure-ink), var(--color-figure-ink)) center /
@@ -312,28 +254,6 @@
       color-mix(in srgb, var(--color-figure-ink) 22%, transparent) 0 1px,
       transparent 1px 4px
     );
-}
-.legend i[data-key="typical"] {
-  height: 0;
-  border-top: 1.5px dashed var(--color-border-strong);
-  border-radius: 0;
-}
-.legend i[data-key="band"] {
-  height: 8px;
-  border-radius: 4px;
-  background: var(--color-figure-accent-fill-strong);
-}
-.legend i[data-key="dot"] {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--color-figure-accent);
-}
-.legend i[data-key="settling"] {
-  height: 8px;
-  border: 1px dashed var(--color-figure-accent);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--color-figure-accent) 8%, transparent);
 }
 
 .settling {
@@ -445,6 +365,14 @@
 .splitBar > [data-part="ahead"] {
   color: var(--color-surface);
 }
+.splitBar > [data-part="unknown"] {
+  color: var(--color-muted-text);
+}
+.splitBar > [data-part="unknown"],
+.splitKey [data-part="unknown"] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
 .splitKey {
   display: flex;
   flex-wrap: wrap;
@@ -467,155 +395,6 @@
   gap: var(--space-3);
 }
 
-/* Each student: a band of where they likely are, a dot at the estimate. */
-/* On a phone each row is the name over a full-width band; from 720px the
-   name sits beside it. */
-.bands {
-  --name: 0px;
-  --gutter: 0px;
-  display: grid;
-  min-width: 0;
-}
-@media (min-width: 720px) {
-  .bands {
-    --name: 200px;
-    --gutter: var(--space-3);
-  }
-}
-.bandAxis,
-.bandRow {
-  display: grid;
-  grid-template-columns: var(--name) minmax(0, 1fr);
-  column-gap: var(--gutter);
-  padding-inline: var(--space-2);
-}
-.bandList {
-  position: relative;
-  border-top: 1px solid var(--color-border);
-}
-.bandList ul {
-  position: relative;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.bandColumnFrame {
-  position: absolute;
-  top: 0;
-  right: var(--space-2);
-  bottom: 0;
-  left: calc(var(--space-2) + var(--name) + var(--gutter));
-}
-.bandColumn {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: var(--color-course-band);
-}
-@media (max-width: 719px) {
-  .bandAxis,
-  .bandRow {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .bandAxis > span:first-child {
-    display: none;
-  }
-  .bandRow {
-    padding-top: var(--space-2);
-  }
-  .bandRow .bandTrack {
-    height: 28px;
-  }
-}
-.bandRow {
-  align-items: center;
-  min-height: 44px;
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--color-border) 70%, transparent);
-  color: inherit;
-  text-decoration: none;
-}
-.bandRow:hover {
-  background: color-mix(in srgb, var(--color-surface-sunken) 80%, transparent);
-}
-.bandRow:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: -2px;
-}
-.bandName {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  min-width: 0;
-  font-size: var(--text-table);
-}
-.bandName > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.bandName small {
-  flex: 0 0 auto;
-  color: var(--color-subtle-text);
-  font-size: var(--text-table-small);
-}
-.bandTrack {
-  position: relative;
-  height: 44px;
-}
-.bandTrack::before {
-  position: absolute;
-  top: 50%;
-  right: 0;
-  left: 0;
-  height: 1px;
-  background: color-mix(in srgb, var(--color-border) 60%, transparent);
-  content: "";
-}
-.band {
-  position: absolute;
-  top: calc(50% - 6px);
-  height: 12px;
-  border-radius: 6px;
-  background: var(--color-figure-accent-fill-strong);
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--color-figure-accent) 30%, transparent);
-}
-.band[data-settling] {
-  background: color-mix(in srgb, var(--color-figure-accent) 8%, transparent);
-  box-shadow: none;
-  outline: 1px dashed
-    color-mix(in srgb, var(--color-figure-accent) 70%, transparent);
-  outline-offset: -1px;
-}
-/* The axis reaches every student's range (standing-math gridFor); it stops
-   short only at the curriculum's own ends, where no level lies beyond, so a
-   range that meets one ends there, rounded, like any other. */
-.dot {
-  position: absolute;
-  top: calc(50% - 5px);
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  border-radius: 50%;
-  background: var(--color-figure-accent);
-  box-shadow: 0 0 0 2px var(--color-surface);
-}
-.dot[data-settling] {
-  background: var(--color-surface);
-  box-shadow:
-    inset 0 0 0 2px var(--color-figure-accent),
-    0 0 0 2px var(--color-surface);
-}
-.bandAxis {
-  padding-top: var(--space-1);
-}
-.bandAxis:first-child {
-  padding-bottom: var(--space-1);
-}
-.bandAxis:first-child .axis {
-  margin-top: 0;
-}
 /* A curve's own name, written on its flank (CurvePlot): the group's in the
    curve's colour, to the right of the point; the national spread's quieter,
    to its left. --y is the point's height in the plot's 0–100 units. */
@@ -641,53 +420,4 @@
 }
 .curveName[data-side="end"] {
   transform: translate(calc(var(--space-2) + var(--shift, 0px)), -100%);
-}
-
-/* Each student's numbers: a table where it fits, two lines a student on a
-   phone (DataGrid's list), the estimate leading. */
-.numbersName {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--target-min);
-  color: inherit;
-  font-weight: 600;
-  text-decoration: none;
-}
-.numbersName:hover {
-  text-decoration: underline;
-}
-.numbersRange {
-  color: var(--color-muted-text);
-}
-.numbersCard {
-  display: grid;
-  gap: var(--space-1);
-  font-variant-numeric: var(--numeric);
-}
-.numbersTop {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.numbersWho {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.numbersWho small {
-  color: var(--color-subtle-text);
-  font-size: var(--text-table-small);
-}
-.numbersEstimate {
-  flex: none;
-  font-weight: 600;
-}
-.numbersEstimate .numbersRange {
-  font-weight: 400;
-}
-.numbersMeta {
-  color: var(--color-muted-text);
-  font-size: var(--text-table-small);
 }

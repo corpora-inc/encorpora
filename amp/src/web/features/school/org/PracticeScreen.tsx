@@ -5,8 +5,9 @@ import { Disclosure } from "../../../ui/Disclosure";
 import { EmptyState } from "../../../ui/EmptyState";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { Segmented } from "../../../ui/Segmented";
-import { summarize, type Fit } from "../../../../schools/practice-stats";
+import { summarize } from "../../../../schools/practice-stats";
 import { currentSession } from "../api";
+import { shortDay } from "../classes/teacher-shared";
 import { OrgFrame } from "../OrgFrame";
 import { measureOf, MEASURES } from "../practice/heat";
 import { useScreenView } from "../view-store";
@@ -19,18 +20,8 @@ import {
 } from "./DoseResponse";
 import { overviewOptions, practiceOptions } from "./org-api";
 import { PracticeMap } from "./PracticeMap";
+import { practiceFinding, quartersNow } from "./practice-growth";
 import styles from "./Org.module.css";
-
-/** What the term says so far about practice and growth, as a title: only as
- * far as the interval allows, and never as a cause. */
-const finding = (fit: Fit | null) =>
-  !fit
-    ? "Practice and growth"
-    : fit.rLow > 0
-      ? "Students who practiced more grew more"
-      : fit.rHigh < 0
-        ? "Students who practiced more grew less"
-        : "Practice time and growth, no clear link yet";
 
 /** `/school/$org/practice`, the Overview's second view: the term's practice
  * week by week, class by class, then whether more practice went with more
@@ -53,6 +44,9 @@ export function PracticeScreen() {
   const data = practice.data;
   const target =
     summarize(data?.rows.map((row) => row.target) ?? [])?.median ?? 60;
+  // Early in a week the bars are still last week's, and say so.
+  const read = data && quartersNow(data);
+  const growthWeek = read && !read.current ? shortDay(read.week) : "";
   return (
     <OrgFrame orgId={orgId} nav="practice" title="Practice">
       {overview.isPending || practice.isPending ? (
@@ -74,7 +68,7 @@ export function PracticeScreen() {
         >
           Check your connection, then try again.
         </EmptyState>
-      ) : view.week.students === 0 ? (
+      ) : view.trend.every((week) => !week.minutes && !week.problems) ? (
         <EmptyState title="No practice yet">
           Each week shows here once students practice.
         </EmptyState>
@@ -128,12 +122,14 @@ export function PracticeScreen() {
               {data.dose.students.length > 0 && (
                 <section aria-labelledby="overview-dose">
                   <h2 id="overview-dose" className={styles.sectionTitle}>
-                    {finding(data.dose.studentFit)}
+                    {practiceFinding(data)}
                   </h2>
                   {growthKnown(data) && (
                     <>
                       <p className={styles.growthLead}>
-                        Growth this term, by how much a student practices.
+                        Growth this term
+                        {growthWeek && ` through the week of ${growthWeek}`}, by
+                        how much a student practices.
                       </p>
                       <GrowthByPractice data={data} />
                     </>

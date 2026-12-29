@@ -31,7 +31,7 @@ import {
   PRACTICE_FROM,
   practiceReturn,
 } from "./paths";
-import { shownWords, wordsToOpen } from "./units";
+import { toPlayWords, wordsToOpen } from "./units";
 import { Countdown } from "./Countdown";
 import styles from "./Visit.module.css";
 
@@ -683,7 +683,7 @@ function GateLine({
     return (
       <div className={styles.statusRow}>
         <p className={styles.statusText}>
-          {shownWords(state.balance, state.display)} in your bank.
+          You have {toPlayWords(state.balance)}.
         </p>
         <Button
           variant="primary"
@@ -699,7 +699,7 @@ function GateLine({
     return (
       <div className={styles.statusRow}>
         <div className={styles.statusText}>
-          <p>{wordsToOpen(short, state.display)}.</p>
+          <p>{wordsToOpen(short)}.</p>
           <Meter
             value={Math.min(state.balance, state.entrySeconds)}
             max={Math.max(1, state.entrySeconds)}

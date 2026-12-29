@@ -602,7 +602,7 @@ async function sweep(
     // The charts behind the overview are views beside it.
     for (const [name, leaf, ready] of [
       ["school-practice", "practice", /^Practice, /],
-      ["school-levels", "standing", /students work at grade level or ahead$/],
+      ["school-levels", "standing", /work at grade level or ahead$/],
     ] as const)
       await viewScreen(
         page,

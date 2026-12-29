@@ -435,6 +435,27 @@ testBothStarts(
       return made;
     };
 
+    await t.test(
+      "any answer is practice in the report: a wrong one, too quick to make a minute",
+      async () => {
+        const { parent, learnerId, classId } = await onFamily(
+          "Quick Fixture",
+          "Quinn",
+        );
+        const read = async () =>
+          (await get(`${settings(classId)}/students?${recent}`, parent)).json()
+            .students[0];
+        assert.equal((await read()).practiceMinutes, 0);
+        await answer(parent, learnerId, { correct: false });
+        const row = await read();
+        assert.equal(row.earnedSeconds, 0);
+        assert.equal(row.practiceMinutes, 0.1);
+        // The share of time playing is of measured time, as it always was:
+        // the least practice said above is in no share. None measured yet.
+        assert.equal(row.rewardShare, null);
+      },
+    );
+
     const maya = await family("Marisol Fixture", "Maya");
     const kai = await family("Kofi Fixture", "Kai");
 
@@ -1172,13 +1193,15 @@ testBothStarts(
           assert.equal(begun.statusCode, 200, begun.body);
           // The page that opens counts from its first frame, as before.
           assert.equal(begun.json().session.active, true);
+          assert.equal(begun.json().session.activity, activity);
           await ago(una.learnerId, 600);
           assert.equal(await balance(), 1000, activity);
           assert.deepEqual((await sessions(una.learnerId)).at(-1), {
             end_reason: "lapsed",
             charged: 0,
             day: (await sessions(una.learnerId)).at(-1)!.day,
-            activity,
+            // Nobody was ever in the game.
+            activity: "hub",
             ledger: null,
           });
         }
@@ -1204,6 +1227,64 @@ testBothStarts(
         await checkIn(una.learnerId, una.parent, "hub", false);
         await ago(una.learnerId, 600);
         assert.equal(await balance(), 980);
+      },
+    );
+
+    await t.test(
+      "a game opened and never on screen takes neither the bank nor the day's away time, however much of that is left",
+      async () => {
+        const ida = await onFamily("Igor Fixture", "Ida");
+        await seed(ida.learnerId, 1500);
+        const game = "game:test-sums";
+        const balance = async () =>
+          (await state(ida.learnerId, ida.parent)).balance as number;
+        const away = async () =>
+          (
+            await db.query(
+              "SELECT COALESCE(sum(away_seconds),0)::int AS away FROM amp_reward_sessions WHERE learner_id=$1",
+              [ida.learnerId],
+            )
+          ).rows[0].away as number;
+        const begin = () => open(ida.learnerId, ida.parent, game);
+        const never = async (what: string) => {
+          const [bank, used] = [await balance(), await away()];
+          assert.equal((await begin()).statusCode, 200);
+          await ago(ida.learnerId, 600);
+          assert.equal(await balance(), bank, `${what}: the bank`);
+          assert.equal(await away(), used, `${what}: the away time`);
+        };
+        await never("a fresh day");
+        // Ordinary pauses, each past a word that the child is there, until
+        // the day's free away time (600 s) is gone.
+        assert.equal(
+          (await start(ida.learnerId, ida.parent, game)).statusCode,
+          200,
+        );
+        for (let pause = 0; pause < 7; pause++) {
+          await checkIn(ida.learnerId, ida.parent, game, false);
+          await ago(ida.learnerId, 100);
+          await checkIn(ida.learnerId, ida.parent, game);
+        }
+        assert.equal(await away(), 600);
+        // The game's screen goes; its visit lapses. Then "Open the market",
+        // and gone before the answer.
+        await checkIn(ida.learnerId, ida.parent, "hub", false);
+        await ago(ida.learnerId, 600);
+        await never("no away time left");
+        // Gone on with, while the visit is still open: the same.
+        assert.equal(
+          (await start(ida.learnerId, ida.parent, game)).statusCode,
+          200,
+        );
+        await checkIn(ida.learnerId, ida.parent, "hub", false);
+        await never("gone on with");
+        // On screen, and paused past the free time: play, as before.
+        const bank = await balance();
+        await begin();
+        await checkIn(ida.learnerId, ida.parent, game, false);
+        await ago(ida.learnerId, 40);
+        await checkIn(ida.learnerId, ida.parent, "hub", false);
+        assert.ok((await balance()) < bank, "a paused game past its free time");
       },
     );
 

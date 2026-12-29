@@ -30,6 +30,8 @@ import { PERSON_NAME } from "./term-grades.js";
  * guess and its wide sd; one who has never opened practice at the age-expected
  * grade with the typical national spread for their grade. A new school is a
  * flat, wide curve that narrows as answers come in.
+ * What the screens say is `known`, the same over only the students whose
+ * level is found.
  */
 type Database = Pick<PoolClient, "query">;
 
@@ -123,34 +125,39 @@ export async function readOrgStanding(
   const curveFor = (
     members: readonly { row: StandingRow; normal: Normal }[],
     seed: string,
-  ) =>
-    curveOf(
+    everyone: readonly StandingRow[],
+  ) => ({
+    ...curveOf(
       members.map((entry) => entry.normal),
       members.map((entry) => entry.row.grade),
-      members.filter((entry) => entry.row.answered < PLACEMENT_ATTEMPTS).length,
+      members.map((entry) => entry.row.answered >= PLACEMENT_ATTEMPTS),
       grid,
       seed,
       members.filter((entry) => neverWorked(entry.row)).length,
-    );
+    ),
+    ungraded: everyone.length - members.length,
+  });
+  const all = groups.map((group) => {
+    const members = onAxis.filter((entry) => group.has(entry.row));
+    return {
+      id: group.id,
+      name: group.name,
+      kind: group.kind,
+      grades: gradesOf(members.map((entry) => entry.row)),
+      curve: curveFor(members, group.id, rows.filter(group.has)),
+    };
+  });
   return {
     org: { id: org.id, name: org.name, kind: org.kind },
     settleAt: PLACEMENT_ATTEMPTS,
     grid,
-    all: curveFor(onAxis, org.id),
+    all: curveFor(onAxis, org.id, rows),
     grades: gradesOf(rows),
-    groups: groups
-      .map((group) => {
-        const members = onAxis.filter((entry) => group.has(entry.row));
-        return {
-          id: group.id,
-          name: group.name,
-          kind: group.kind,
-          grades: gradesOf(members.map((entry) => entry.row)),
-          curve: curveFor(members, group.id),
-        };
-      })
-      // An empty group has no curve to show.
-      .filter((group) => group.curve.n > 0),
+    // An empty group has no curve to show.
+    groups: all.filter((group) => group.curve.n > 0),
+    ungradedGroups: all.filter(
+      (group) => group.curve.n === 0 && group.curve.ungraded > 0,
+    ),
   };
 }
 
@@ -240,15 +247,17 @@ export async function readClassStanding(
     settleAt: PLACEMENT_ATTEMPTS,
     grid,
     grades,
-    curve: curveOf(
-      students.map((entry) => entry.normal),
-      students.map((entry) => entry.row.grade),
-      students.filter((entry) => entry.row.answered < PLACEMENT_ATTEMPTS)
-        .length,
-      grid,
-      classId,
-      students.filter((entry) => neverWorked(entry.row)).length,
-    ),
+    curve: {
+      ...curveOf(
+        students.map((entry) => entry.normal),
+        students.map((entry) => entry.row.grade),
+        students.map((entry) => entry.row.answered >= PLACEMENT_ATTEMPTS),
+        grid,
+        classId,
+        students.filter((entry) => neverWorked(entry.row)).length,
+      ),
+      ungraded: rows.length - students.length,
+    },
     growth: growth && {
       median: round(growth.median, 2),
       low: round(growth.low, 2),

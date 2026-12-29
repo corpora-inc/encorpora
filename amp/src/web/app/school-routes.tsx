@@ -236,6 +236,9 @@ export function schoolRoutes(root: AnyRoute) {
           standingApi().then((m) =>
             preload(m.classStandingOptions(session, classId)),
           ),
+          import("../features/school/classes/teacher-api").then((m) =>
+            preload(m.mapOptions(session, { org: orgId, class: classId })),
+          ),
         ]);
       },
       component: screens.classStanding,

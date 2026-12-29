@@ -24,13 +24,19 @@ import { Loading } from "../../../ui/Loading";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { Segmented } from "../../../ui/Segmented";
 import { Select } from "../../../ui/Select";
-import { currentSession, orgOptions, refreshSchool } from "../api";
+import {
+  calendarOptions,
+  currentSession,
+  orgOptions,
+  refreshSchool,
+} from "../api";
 import { useInvitedTeachers, type InvitedTeachers } from "../invited-teachers";
 import { number } from "../classes/teacher-shared";
 import { FlowSteps } from "../../../ui/FlowSteps";
 import { OrgFrame } from "../OrgFrame";
 import { FormNote, gradeLabel, PageHead } from "../parts";
 import { orgPath } from "../paths";
+import { todayIn, yearAfter, yearOf } from "../../school-year/model";
 import { YearRibbon } from "../YearRibbon";
 import { applyRollover, rolloverOptions, rolloverPlanOptions } from "./org-api";
 import styles from "./Org.module.css";
@@ -486,6 +492,7 @@ export function RolloverScreen() {
     ...rolloverOptions(session, orgId),
     enabled: offered && !!org,
   });
+  const sessions = useQuery(calendarOptions(session, orgId)).data ?? [];
   const invited = useInvitedTeachers(orgId, can);
   const [draft, setDraft] = useState<Draft | null>(() => readDraft(orgId));
   const [busy, setBusy] = useState(false);
@@ -536,6 +543,7 @@ export function RolloverScreen() {
       setBusy(false);
     }
   };
+  const next = yearAfter(sessions, yearOf(sessions, todayIn(org?.timezone)));
   const named = current ? yearName(current.startsOn, current.endsOn) : "";
   return (
     <OrgFrame
@@ -550,14 +558,18 @@ export function RolloverScreen() {
       <PageHead
         own
         title={
-          result ? `${result.year.name} is ready` : "Start the new school year"
+          result
+            ? `${result.year.name} is ready`
+            : next
+              ? "New school year"
+              : "Start the new school year"
         }
         detail={
           result
             ? result.alreadyDone
               ? "This year was already set up, so nothing changed."
               : "Last year’s classes, grades and report cards stay under Classes."
-            : data?.current
+            : data?.current && !next
               ? `Carrying over from ${data.current.name}`
               : " "
         }
@@ -595,6 +607,23 @@ export function RolloverScreen() {
           }
         >
           Check your connection, then try again.
+        </EmptyState>
+      ) : next && !result ? (
+        // Done already: starting it again would change nothing.
+        <EmptyState
+          title={`${next.name} is set up`}
+          action={
+            <ViewLink
+              to={orgPath(orgId, "classes")}
+              view={{ year: next.id }}
+              className={buttonClass("primary")}
+            >
+              See {next.name} classes
+            </ViewLink>
+          }
+        >
+          It runs {formatDay(next.startsOn)} to {formatDay(next.endsOn)}. Its
+          classes are ready, and this year goes on until then.
         </EmptyState>
       ) : result ? (
         <div className={styles.wizard}>

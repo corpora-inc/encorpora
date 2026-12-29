@@ -167,7 +167,7 @@ export function IntegrationsScreen() {
             <ul className={styles.integrationList}>
               <Row
                 title="Spreadsheet or OneRoster file"
-                detail={`${number(data.rostered)} ${data.rostered === 1 ? "student" : "students"} on the roster. Bring in a file any time: it adds and updates, and never removes anyone.`}
+                detail={`${number(data.rostered)} ${data.rostered === 1 ? "student" : "students"} on the roster. ${overSchools(org) ? "Each school brings in its own file, under its Classes." : "Bring in a file any time: it adds and updates, and never removes anyone."}`}
               >
                 {canImport && (
                   <Link
@@ -176,6 +176,15 @@ export function IntegrationsScreen() {
                     className={buttonClass("secondary")}
                   >
                     Import a roster
+                  </Link>
+                )}
+                {overSchools(org) && (
+                  <Link
+                    to="/$"
+                    params={{ _splat: orgPath(orgId) }}
+                    className={buttonClass("secondary")}
+                  >
+                    Choose a school
                   </Link>
                 )}
               </Row>

@@ -44,15 +44,21 @@ const practice = (rLow = 0.2) =>
       ],
     },
   }) as unknown as PracticeResponse;
-const levels = (over: object = {}) =>
-  ({
+const levels = (over: object = {}) => {
+  const curve = {
     n: 139,
     settling: 3,
     behind: 39,
     within: 45,
     ahead: 55,
     ...over,
-  }) as unknown as StandingCurve;
+  };
+  const { settling, behind, within, ahead } = curve;
+  return {
+    ...curve,
+    known: { n: curve.n - settling, behind, within, ahead },
+  } as unknown as StandingCurve;
+};
 
 const growths = (points: [number, number][], over: object = {}) => {
   const at = practice();
@@ -200,20 +206,24 @@ test("weeks with no practice count: two of five is not a usual week", () => {
 });
 
 test("levels count only students whose level is found, never a starting guess", () => {
-  // 40 of 100 have no level: their guesses sit in the curve, at their grade.
+  // 40 of 100 have no level: the curve counts the other 60 alone.
   const curve = levels({
     n: 100,
     settling: 40,
     behind: 20,
-    within: 60,
-    ahead: 20,
+    within: 22,
+    ahead: 18,
   });
   expect(leaderNote(view(), undefined, curve)).toContain(
-    "By AMP’s estimate, at least about 40 of the 60 students with enough answers for a level work at grade level (within half a grade) or ahead.",
+    "By AMP’s estimate, about 40 of the 60 students with enough answers for a level work at grade level (within half a grade) or ahead.",
   );
   expect(leaderNote(view(), undefined, levels({ settling: 100 }))).not.toMatch(
     /grade level/,
   );
+  // An older server's counts have the guesses in them: nothing is said.
+  expect(
+    leaderNote(view(), undefined, { ...curve, known: undefined }),
+  ).not.toMatch(/grade level/);
 });
 
 test("a demo is said to be one", () => {
@@ -296,5 +306,7 @@ test("last week's few are never today's groups: practice and growth are set side
       quarters([null, mean(0.2, 80, 0.1)], [null, mean(1, 80, 0.1)]),
       undefined,
     ),
-  ).toMatch(/practiced most \(99 to 100 minutes a week\) have grown about a grade/);
+  ).toMatch(
+    /practiced most \(99 to 100 minutes a week\) have grown about a grade/,
+  );
 });

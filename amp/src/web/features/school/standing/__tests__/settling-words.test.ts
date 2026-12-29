@@ -14,6 +14,12 @@ test("a school's levels tell who has not started from who has no level yet", () 
     "1 of 24 students has started, with too few answers to be sure of a level yet (under 8).",
   );
   expect(settlingWords(curve(24, 24, 24), 8)).toBe("No one has started yet.");
+  // One with a grade who never practiced, one without a grade who may have.
+  expect(
+    settlingWords({ n: 1, settling: 1, notStarted: 1, ungraded: 1 } as StandingCurve, 8),
+  ).toBe(
+    "No student with a grade on file has started yet. 1 more student has no grade on file, so AMP can’t say where they stand against it.",
+  );
   expect(settlingWords(curve(14, 14, 0), 20)).toBe(
     "All 14 students have started, with too few answers to be sure of a level yet (under 20).",
   );

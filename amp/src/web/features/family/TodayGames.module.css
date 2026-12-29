@@ -30,6 +30,28 @@
   stroke: var(--color-muted-text);
   stroke-width: 2;
 }
+/* Said the first time: the most play in a day, on a line of its own. The row
+   keeps its height if they turn games off meanwhile. */
+.line[data-games-told] {
+  min-height: 60px;
+}
+.limit {
+  display: block;
+  color: var(--color-muted-text);
+}
+.limit u {
+  color: var(--color-primary);
+  text-underline-offset: 3px;
+}
+/* Beside the children the family's own notice is at the top, and says it. */
+@container (min-width: 880px) {
+  .line[data-games-told] {
+    min-height: 44px;
+  }
+  .limit {
+    display: none;
+  }
+}
 .label {
   color: var(--color-muted-text);
 }

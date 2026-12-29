@@ -340,6 +340,13 @@ export type CheckInWord = {
 };
 
 /**
+ * A visit opened that no page on screen has checked in to yet: outside the
+ * hub, not there. That costs nothing. Never "away in a game", which spends
+ * the day's free away time and, past it, the bank (meter.ts `charge`).
+ */
+const DOOR = { activity: "hub", active: false } as const;
+
+/**
  * One learner's bank, its sessions and their items. Every method runs
  * inside a transaction that holds the learner's row lock
  * (`PostgresRepository.transaction`, `OfflineRepository`), so two requests
@@ -1380,8 +1387,9 @@ export class RewardStore {
    * Opening it is not being there: the page that asked may never show it (the
    * person goes elsewhere first), and then no word would ever stop the meter.
    * So nothing is charged until a page on screen checks in that the learner
-   * is here, which it does as it mounts. The answer still says the learner
-   * is here: that page counts from its first frame.
+   * is here, which it does as it mounts. Until then the visit waits at the
+   * door (`DOOR`). The answer still says the learner is here, in the place
+   * they asked for: that page counts from its first frame.
    */
   async startSession(word: Omit<CheckInWord, "active">) {
     const context = await this.onOrOff();
@@ -1407,10 +1415,13 @@ export class RewardStore {
       ...word,
       day: clock.day,
       at: clock.now,
-      activity: where,
-      active: false,
+      ...DOOR,
     });
-    return this.view({ ...session, active: true }, "running", clock.now);
+    return this.view(
+      { ...session, activity: where, active: true },
+      "running",
+      clock.now,
+    );
   }
   /** The page's check-in: what it is doing, and whether the learner is
    * there. Charges the time since the last one at what the page said then. */
@@ -1522,13 +1533,18 @@ export class RewardStore {
       (word.active || word.activity !== session.activity)
     )
       session = await this.endProblem(session);
+    // Opened again: the page that is there goes on being where it is, and any
+    // other waits at the door. Out of time, a round's grace is its game's.
+    const there = session.active && word.tab === session.tabId;
+    const place =
+      !opening || session.ranOutAt !== null
+        ? { activity: word.activity, active: opening ? there : word.active }
+        : there
+          ? { activity: session.activity, active: true }
+          : DOOR;
     const next: OpenSession = {
       ...session,
-      activity: word.activity,
-      // Opened again by the page that is there, it goes on being there.
-      active: opening
-        ? session.active && word.tab === session.tabId
-        : word.active,
+      ...place,
       tabId: word.tab,
       tabSeq: word.seq,
       // A takeover: from now, a word from a page that has not seen it is
@@ -1548,7 +1564,7 @@ export class RewardStore {
     };
     await this.persist(next);
     return this.view(
-      { ...next, active: word.active },
+      { ...next, activity: word.activity, active: word.active },
       standingOf(next, clock.now, next.values),
       clock.now,
     );

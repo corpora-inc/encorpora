@@ -149,6 +149,14 @@ const mostMissed = ({ evidence }: PersonRecords) =>
 
 /** A count to say, or "none": a parent is never told "0 of the last 5". */
 const some = (right: number, all: string) => (right ? all : "none");
+/** Time practiced, as Today says it: any answer is practice, however quick,
+ * and work done on paper has no clock. */
+const timeOf = ({ activeMinutes, problems, paper }: ChildRecords["week"]) =>
+  !problems || activeMinutes >= 0.5
+    ? minutes(activeMinutes)
+    : paper.marked
+      ? "not timed, work on paper"
+      : "under 1 minute";
 /** All of one child's records. `about` are the skills the conversation is
  * about: each has a line even when it was never asked, so that can be said.
  * A row keeps its number for good: an open tab's earlier replies cite it. */
@@ -167,7 +175,7 @@ function childRows(
   ] as const) {
     const { problems, correct, independent, helped, paper } = activity;
     add(start, `days practiced ${period}`, count(activity.daysActive, "day"));
-    add(start + 1, `time ${period}`, minutes(activity.activeMinutes));
+    add(start + 1, `time ${period}`, timeOf(activity));
     add(start + 2, `problems ${period}`, count(problems, "problem"));
     if (problems) {
       const few = problems < FEW;
@@ -203,7 +211,13 @@ function childRows(
       20 + at,
       `practice on ${dayName(day.day, "long")}`,
       day.problems || day.minutes
-        ? `${count(day.problems, "problem")} in ${minutes(day.minutes)}`
+        ? [
+            count(day.problems, "problem"),
+            // Beside work on paper, the minutes are not those problems'.
+            ...(records.week.paper.marked && day.problems
+              ? []
+              : [minutes(day.minutes)]),
+          ].join(", ")
         : "none",
     ),
   );
@@ -273,7 +287,7 @@ export const weekInWords = (children: readonly ChildRecords[]) =>
   children
     .map(({ name, week }) =>
       week.problems
-        ? `${name}: ${count(week.problems, "problem")} on ${count(week.daysActive, "day")} this week, ${minutes(week.activeMinutes)} in all. ${week.correct} of ${week.problems} right, ${week.independent} without help${week.paper.right ? `, ${week.paper.right} marked from paper` : ""}.`
+        ? `${name}: ${count(week.problems, "problem")} on ${count(week.daysActive, "day")} this week, ${timeOf(week)}${week.activeMinutes >= 0.5 ? " in all" : ""}. ${week.correct} of ${week.problems} right, ${week.independent} without help${week.paper.right ? `, ${week.paper.right} marked from paper` : ""}.`
         : `${name}: no practice yet this week.`,
     )
     .join("\n");

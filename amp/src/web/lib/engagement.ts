@@ -24,13 +24,16 @@ export function startEngagement({ awaitRoute = false } = {}) {
   let screen: ReturnType<typeof screenOf> = "other";
   let day = "";
   let stopped = false;
+  // The page began where nothing is measured (a child's device): it stays
+  // unmeasured when the grown-up is back, or its time would be theirs.
+  let measured = false;
   let sentVisible = -1,
     sentActive = -1;
   let clock: EngagementClock;
   const visible = () =>
     document.visibilityState === "visible" && document.hasFocus();
   function snapshot() {
-    if (!pageId || stopped) return;
+    if (!pageId || stopped || !measured) return;
     clock.sample(performance.now(), visible());
     const activeMs = Math.floor(clock.activeMs),
       visibleMs = Math.floor(clock.visibleMs);
@@ -52,11 +55,15 @@ export function startEngagement({ awaitRoute = false } = {}) {
     // The same path can show another screen (`/`: the pitch, then the app).
     if (
       stopped ||
-      (path === clean && today === day && screenOf(clean) === screen)
+      (path === clean &&
+        today === day &&
+        screenOf(clean) === screen &&
+        measured === analyticsAllowed())
     )
       return;
     snapshot();
     path = clean;
+    measured = analyticsAllowed();
     screen = screenOf(clean);
     trackPageView(clean);
     day = today;

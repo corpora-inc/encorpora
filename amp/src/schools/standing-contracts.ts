@@ -18,6 +18,17 @@ export const interval = z.object({
   high: z.number(),
 });
 
+/** The same numbers over only the students whose level is found. */
+const knownCurve = z.object({
+  n: count,
+  behind: z.number(),
+  within: z.number(),
+  ahead: z.number(),
+  middle: interval.nullable(),
+  density: z.array(z.number()),
+  typical: z.array(z.number()),
+});
+
 /** A group's curve: the even mixture of its students' N(μ, σ²), in grades from
  * their own, with the numbers it's read by. */
 export const standingCurve = z.object({
@@ -44,6 +55,13 @@ export const standingCurve = z.object({
   /** The same students' grades drawn at the typical national within-grade
    * spread (`norms-prior.ts`), centred on their own grade: a reference. */
   typical: z.array(z.number()),
+  /** Over the students whose level is found, never a starting guess: what the
+   * screens say. Every field above counts everyone, as pages of an older
+   * release read it. Absent from an older server, whose counts must then
+   * never be read as known ones. */
+  known: knownCurve.optional(),
+  /** Students beside `n` with no grade on file: nothing to stand against. */
+  ungraded: count.optional(),
 });
 
 export const standingGroup = z.object({
@@ -64,6 +82,9 @@ export const orgStandingResponse = z.object({
   all: standingCurve,
   grades: z.array(z.number().int()),
   groups: z.array(standingGroup),
+  /** Groups where nobody has a grade on file. Apart from `groups`, which an
+   * older page draws a row and a count for. */
+  ungradedGroups: z.array(standingGroup).optional(),
 });
 export type OrgStandingResponse = z.infer<typeof orgStandingResponse>;
 export type StandingCurve = z.infer<typeof standingCurve>;

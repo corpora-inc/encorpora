@@ -202,7 +202,7 @@ test("with no visit open, an overlay says so with the step that works", async ()
   startSession.mockReturnValue(new Promise(() => {}));
   show(state({ session: null }));
   const note = await screen.findByRole("dialog", { name: "Market" });
-  expect(within(note).getByText("600 points in your bank.")).toBeTruthy();
+  expect(within(note).getByText("You have 10 minutes to play.")).toBeTruthy();
   fireEvent.click(
     within(note).getByRole("button", { name: "Open the market" }),
   );
@@ -232,7 +232,7 @@ test("below the minimum, the way back to practice has the bar's own words", asyn
     );
     const note = await screen.findByRole("dialog", { name: "Market" });
     expect(
-      within(note).getByText("161 points more open the market."),
+      within(note).getByText("3 minutes more open the market."),
     ).toBeTruthy();
     expect(within(note).getByText(words)).toBeTruthy();
     expect(within(note).queryByText("Practice")).toBeNull();

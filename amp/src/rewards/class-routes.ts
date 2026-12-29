@@ -596,7 +596,7 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
              GREATEST(COALESCE(b.ledger,0)-COALESCE(o.charged,0),0)::int AS balance,
              COALESCE(v.seconds,0)::float8 AS market_seconds,
              COALESCE(v.game_seconds,0)::float8 AS game_seconds,
-             COALESCE(a.ms,0)::float8 AS practice_ms
+             COALESCE(a.ms,0)::float8 AS practice_ms,p.answered
            FROM unnest($1::uuid[],$2::text[]) AS r(person_id,learner_id)
            -- Earned, and bought, on the learner's day the ledger row was
            -- written (its stored day, read from its index).
@@ -616,6 +616,9 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
            LEFT JOIN LATERAL (SELECT sum(active_ms) AS ms FROM amp_active_days
              WHERE learner_id=r.learner_id AND ${practiceSurfaceSql("surface")}
                AND day BETWEEN $3::date AND $4::date) a ON true
+           LEFT JOIN LATERAL (SELECT EXISTS(SELECT 1 FROM amp_attempts WHERE learner_id=r.learner_id
+               AND created_at>=($3::date::timestamp AT TIME ZONE amp_learner_zone(r.learner_id))
+               AND created_at<(($4::date+1)::timestamp AT TIME ZONE amp_learner_zone(r.learner_id))) AS answered) p ON true
            ORDER BY r.person_id`,
           [
             roster.map((m) => m.id),
@@ -637,7 +640,10 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
         students: roster.map((member) => {
           const row = byPerson.get(member.id)!;
           const market = minutes(row.market_seconds);
-          const practice = minutes(row.practice_ms / MS_PER_SECOND);
+          // Any answer is practice: too little to measure reads as the
+          // least there is ("under 1 min"), never as none.
+          const measured = minutes(row.practice_ms / MS_PER_SECOND);
+          const practice = measured || (row.answered ? 1 / tenths : 0);
           return {
             personId: row.person_id,
             name: member.name,
@@ -649,11 +655,13 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
             gameMinutes: minutes(row.game_seconds),
             practiceMinutes: practice,
             /** The market's share of the time: market over market plus
-             * practice, to a thousandth. Null before either. */
+             * practice, both as measured, to a thousandth. Null before
+             * either. The least practice said above is not in it: a share
+             * is of time that was measured, as it always was. */
             rewardShare:
-              market + practice > 0
+              market + measured > 0
                 ? Math.round(
-                    (market / (market + practice)) * REPORT_SHARE_STEPS,
+                    (market / (market + measured)) * REPORT_SHARE_STEPS,
                   ) / REPORT_SHARE_STEPS
                 : null,
           };
