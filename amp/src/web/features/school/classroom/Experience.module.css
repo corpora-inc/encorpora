@@ -84,11 +84,17 @@ button.preset[aria-pressed="true"]:disabled {
 .rows > .row:last-child {
   border-bottom: 1px solid var(--color-border);
 }
+/* A tablet has the laptop's two columns, the control's a little narrower. */
+@media (min-width: 720px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    gap: var(--space-6);
+    align-items: start;
+  }
+}
 @media (min-width: 880px) {
   .row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
-    gap: var(--space-6);
-    align-items: start;
   }
 }
 /* A setting that is one switch ("Allow Colorful"): the designed switch is
@@ -141,7 +147,7 @@ button.preset[aria-pressed="true"]:disabled {
 }
 /* Wide: every control takes the same column (the widest, three choices),
    so each row's action starts at the same place and fits on one line. */
-@media (min-width: 880px) {
+@media (min-width: 720px) {
   .rowControl {
     grid-template-columns: 262px minmax(0, 1fr);
   }
