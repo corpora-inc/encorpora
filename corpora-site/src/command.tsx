@@ -368,8 +368,7 @@ export function CommandPage({ config }: { config: SiteConfig }) {
             and special installs, is quoted for that contract.
           </p>
           <p>
-            Early access. First deliveries are planned for{" "}
-            {prices.firstDeliveries}.
+            Early access.
           </p>
         </div>
         <table className="price-list">
