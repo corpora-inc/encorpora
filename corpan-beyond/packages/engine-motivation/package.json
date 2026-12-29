@@ -1,0 +1,17 @@
+{
+  "name": "@corpan-beyond/engine-motivation",
+  "private": true,
+  "version": "0.1.0",
+  "description": "E13 motivation: streaks with visible grace (never silent repair), anxiety-aware defaults, and honest difficulty messaging",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "tsc": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}
