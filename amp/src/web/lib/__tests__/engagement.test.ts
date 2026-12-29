@@ -134,8 +134,8 @@ test("account changes reset the page clock before recording the next account", a
 test("a device back from a child: the child's screen is never the parent's time", async () => {
   const parent = { accountId: "amp|parent", token: "parent-token" };
   const child = { accountId: "school:child", token: "st_child" };
-  setAnalyticsSession(parent);
   window.history.replaceState({}, "", "/family/one");
+  setAnalyticsSession(parent);
   const tracker = startEngagement();
   await vi.advanceTimersByTimeAsync(3000);
   sessionStorage.setItem("amp.student", JSON.stringify(child));
