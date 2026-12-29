@@ -33,6 +33,7 @@ import {
   stopSharingUnder18,
 } from "../src/research/join.js";
 import { registerResearchJoinRoutes } from "../src/research/join-routes.js";
+import { barDataUse } from "../src/research/data-use.js";
 import {
   researchConsent,
   type JoinApplication,
@@ -56,6 +57,8 @@ const ids = {
   second_day: "9000000001",
   learners_5: "9000000002",
   class_made: "9000000003",
+  learner_added: "9000000004",
+  invoice_started: "9000000005",
 };
 const destination = (milestone: keyof typeof ids) => ({
   conversionCustomerId: "2275567942",
@@ -164,9 +167,10 @@ async function milestoneAt(pool: Pool, id: string, step: string, at: string) {
 }
 
 /** A verified signup `verifiedDays` ago in a browser that followed a Google
- * ad half a day before. */
+ * ad half a day before. Returns that browser's acquisition token. */
 async function signupFromAd(pool: Pool, id: string, verifiedDays: number) {
-  await signup(pool, id, { token: await click(pool, `click-${id}`, "/") });
+  const token = await click(pool, `click-${id}`, "/");
+  await signup(pool, id, { token });
   await pool.query(
     `UPDATE amp_ad_click_evidence SET first_observed_at=now()-$2*interval '1 day',observed_at=now()-$2*interval '1 day'
      WHERE journey_id=(SELECT acquisition_journey_id FROM amp_parent_followups WHERE user_id=$1)`,
@@ -176,6 +180,7 @@ async function signupFromAd(pool: Pool, id: string, verifiedDays: number) {
     "UPDATE amp_parent_followups SET verified_at=now()-$2*interval '1 day' WHERE user_id=$1",
     [id, verifiedDays],
   );
+  return token;
 }
 
 /** Deliver everything due for `milestone`, recording what would be sent. */
@@ -296,16 +301,18 @@ test(
 );
 
 test(
-  "a second day, five learners and a class made: within 30 days of a verified ad signup, never from before the notice named them, and only the steps the configuration names",
+  "a second day, five learners and a class made: within 30 days of a verified ad signup, only for a signup under the notice that named them, never from before it, and only the steps the configuration names",
   enabled,
   () =>
     inSchema(async (pool) => {
       const ago = (days: number) =>
         new Date(Date.now() - days * 86400_000).toISOString();
+      const whole = (at: string) => at.replace(/\.\d{3}Z$/, "Z");
+      // The notice named these steps 40 days ago.
+      const noticed = whole(ago(40));
       // The configuration before the last step has an entry: two of three.
-      const named = (notBefore = start) =>
+      const named = (notBefore = noticed) =>
         milestoneMeasurementConfig.parse({
-          notBefore: "2026-12-06T22:45:00Z",
           second_day: { ...destination("second_day"), notBefore },
           learners_5: { ...destination("learners_5"), notBefore },
         });
@@ -317,9 +324,19 @@ test(
       // A class made 3 hours ago, 2 days after signing up.
       await signupFromAd(pool, "teacher", 2);
       await milestoneAt(pool, "teacher", "class_made", ago(0.125));
-      // A second day two days ago: before the notice named it.
-      await signupFromAd(pool, "early", 10);
-      await milestoneAt(pool, "early", "second_day", ago(2));
+      // A second day before the notice named it, by an account verified
+      // just after.
+      await signupFromAd(pool, "early", 39.8);
+      await milestoneAt(pool, "early", "second_day", ago(40.1));
+      // Either side of the notice. Signed up a day before it: they were told
+      // which steps AMP may report, and these were not among them, so a
+      // second day, a class made and 20 answers, all 20 days ago, send only
+      // the 20 answers. Signed up a few hours after it: the second day too.
+      await signupFromAd(pool, "before", 41);
+      for (const step of ["second_day", "class_made", "answers_20"])
+        await milestoneAt(pool, "before", step, ago(20));
+      await signupFromAd(pool, "after", 39.9);
+      await milestoneAt(pool, "after", "second_day", ago(20));
       // Every step an hour ago, 32 days after signing up.
       await signupFromAd(pool, "late", 32);
       for (const step of ["second_day", "learners_5", "class_made"])
@@ -335,20 +352,32 @@ test(
       await milestoneAt(pool, "walkin", "class_made", ago(0.5));
 
       assert.deepEqual(await milestoneDryRun(pool, named()), {
-        second_day: { reached: 3, eligible: 1 },
+        second_day: { reached: 5, eligible: 2 },
         learners_5: { reached: 3, eligible: 2 },
       });
+      // A step the earlier notice named keeps its own rule: the signup from
+      // before this notice still counts for it.
+      assert.deepEqual(
+        await milestoneDryRun(
+          pool,
+          milestoneMeasurementConfig.parse({
+            answers_20: { ...destination("answers_20"), notBefore: noticed },
+          }),
+        ),
+        { answers_20: { reached: 1, eligible: 1 } },
+      );
       // The step with no entry is passed over: not counted, queued or sent.
       assert.deepEqual(await collectMilestoneConversions(pool, named()), {
-        second_day: 1,
+        second_day: 2,
         learners_5: 2,
       });
       assert.deepEqual(await rows(pool, "class_made"), []);
-      assert.deepEqual(await rows(pool, "second_day"), [
-        { user_id: "returning", occurrence: "", stopped_reason: null },
-      ]);
       assert.deepEqual(
-        (await rows(pool, "learners_5")).map((row) => row.user_id).sort(),
+        (await rows(pool, "second_day")).map((row) => row.user_id),
+        ["after", "returning"],
+      );
+      assert.deepEqual(
+        (await rows(pool, "learners_5")).map((row) => row.user_id),
         ["coop", "returning"],
       );
       assert.deepEqual(
@@ -357,16 +386,19 @@ test(
         "one per account",
       );
 
-      for (const [milestone, notBefore] of [
-        ["second_day", start],
+      for (const [milestone, notBefore, count] of [
+        ["second_day", noticed, 2],
         // A start set later than the co-op's fifth learner, after it was
         // queued: that one is stopped, never sent.
-        ["learners_5", ago(0.375).replace(/\.\d{3}Z$/, "Z")],
+        ["learners_5", whole(ago(0.375)), 1],
       ] as const) {
         const { sent, bodies } = await deliverAll(pool, milestone, notBefore);
-        assert.equal(sent.length, 1);
+        assert.equal(sent.length, count);
+        const i = sent.findIndex(
+          (event) => event.adIdentifiers.gclid === "click-returning",
+        );
         assert.equal(
-          sent[0]!.occurredAt,
+          sent[i]!.occurredAt,
           (
             await pool.query(
               "SELECT first_at FROM amp_activation_milestones WHERE account_id='amp|returning' AND step=$1",
@@ -375,14 +407,13 @@ test(
           ).rows[0].first_at.toISOString(),
         );
         assert.match(
-          sent[0]!.transactionId,
+          sent[i]!.transactionId,
           new RegExp(`^amp_${milestone}_[a-f0-9]{32}$`),
         );
-        assert.deepEqual(sent[0]!.adIdentifiers, { gclid: "click-returning" });
         // The click, a reference that names the step, and the time. No value
         // and nothing else: the reference aside, no word about a learner.
         assert.deepEqual(
-          (bodies[0] as { events: object[] }).events.map(Object.keys),
+          (bodies[i] as { events: object[] }).events.map(Object.keys),
           [
             [
               "transactionId",
@@ -394,7 +425,7 @@ test(
           ],
         );
         assert.doesNotMatch(
-          JSON.stringify(bodies).replaceAll(sent[0]!.transactionId, ""),
+          JSON.stringify(bodies[i]).replaceAll(sent[i]!.transactionId, ""),
           /example\.com|amp\||Person Name|"returning"|learner|student|class|answer|value|grade|birth/i,
         );
       }
@@ -405,14 +436,14 @@ test(
 
       // The scheduled run, once the last step has its entry: only that step
       // is new, and the configuration without it ran without error above.
-      // The teacher from an ad is sent; the one past 30 days and the one
-      // with no click are not.
+      // The teacher from an ad is sent; the one who signed up before the
+      // notice, the one past 30 days and the one with no click are not.
       const sentByRun: GoogleMilestoneEvent[] = [];
       const summary = await runMilestoneMeasurement(
         pool,
         milestoneMeasurementConfig.parse({
           ...named(),
-          class_made: { ...destination("class_made"), notBefore: start },
+          class_made: { ...destination("class_made"), notBefore: noticed },
         }),
         () => ({
           milestone: async (input: GoogleMilestoneEvent) => {
@@ -444,6 +475,133 @@ test(
       assert.deepEqual(await rows(pool, "class_made"), [
         { user_id: "teacher", occurrence: "", stopped_reason: null },
       ]);
+    }),
+);
+
+/* Where AMP knows an account holder is under 18, it reports none of their
+   steps to an advertising platform. It knows from the moment a holder gives
+   their own birth year for their own practice, or applies to the study as a
+   learner under 18; it keeps that, and no age. */
+test(
+  "an account whose holder AMP knows to be under 18 is no candidate for any step, and a step already queued stops unsent; any other account is unchanged",
+  enabled,
+  () =>
+    inSchema(async (pool) => {
+      const families = new FamilyRepository(pool, false);
+      const year = new Date().getUTCFullYear();
+      const ago = (days: number) =>
+        new Date(Date.now() - days * 86400_000).toISOString();
+      const noticed = ago(10).replace(/\.\d{3}Z$/, "Z");
+      const steps = [
+        "learner_added",
+        "first_answer",
+        "answers_20",
+        "second_day",
+        "learners_5",
+        "class_made",
+      ];
+      const every = milestoneMeasurementConfig.parse(
+        Object.fromEntries(
+          (Object.keys(ids) as (keyof typeof ids)[]).map((milestone) => [
+            milestone,
+            { ...destination(milestone), notBefore: noticed },
+          ]),
+        ),
+      );
+      assert.equal(Object.keys(every).length, 8, "every step Google is told");
+      /** A signup from an ad five days ago that has since reached every
+       * step: the six milestones, an invoice and a study join. */
+      const everything = async (id: string) => {
+        const browser = await signupFromAd(pool, id, 5);
+        for (const step of steps) await milestoneAt(pool, id, step, ago(0.5));
+        await pool.query(
+          "INSERT INTO amp_learners(id,account_id,name) VALUES ($1,$2,'Child Name')",
+          [`learner-of-${id}`, `amp|${id}`],
+        );
+        await pool.query(
+          `INSERT INTO amp_funding_requests(id,account_id,learner_id,idempotency_key,offer_id,offer_revision,offer_snapshot,status,created_at,expires_at)
+           VALUES ($1,$2,$3,$4,'fixture-offer','1','{"programId":"ar-efa","jurisdiction":"AR"}','prepared',
+             date_trunc('milliseconds',now()-interval '12 hours'),now()+interval '1 day')`,
+          [randomUUID(), `amp|${id}`, `learner-of-${id}`, randomUUID()],
+        );
+        await joinStudy(families, `amp|${id}`, join, browser);
+      };
+      for (const id of ["grown", "minor", "applicant"]) await everything(id);
+      const each = (n: number) =>
+        Object.fromEntries(Object.keys(every).map((milestone) => [milestone, n]));
+      const eligible = async () =>
+        Object.fromEntries(
+          Object.entries(await milestoneDryRun(pool, every)).map(
+            ([milestone, counts]) => [milestone, counts.eligible],
+          ),
+        );
+      assert.deepEqual(await eligible(), each(3));
+
+      // A birth year for their own practice that is an adult's: unchanged.
+      assert.equal(
+        await stopSharingUnder18(families, "amp|grown", year - 30),
+        false,
+      );
+      assert.deepEqual(await eligible(), each(3));
+      // One that may be under 18: no step of that account, old or new. (It
+      // also ends the study join, as it did.)
+      await stopSharingUnder18(families, "amp|minor", year - 15);
+      assert.deepEqual(await eligible(), each(2));
+      // The mark alone is enough: here the join itself is still in force.
+      await barDataUse(families, "amp|applicant");
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT count(*)::int AS n FROM amp_research_consents WHERE account_id='amp|applicant' AND study='rr3' AND withdrawn_at IS NULL",
+          )
+        ).rows[0].n,
+        1,
+      );
+      assert.deepEqual(await eligible(), each(1));
+      // What is kept is the mark, never an age: the row has no place for one.
+      assert.deepEqual(
+        (
+          await pool.query(
+            "SELECT * FROM amp_research_consents WHERE account_id IN ('amp|minor','amp|applicant') AND basis='barred'",
+          )
+        ).fields
+          .map((field) => field.name)
+          .filter((name) => /birth|year|age/.test(name)),
+        [],
+      );
+
+      assert.deepEqual(await collectMilestoneConversions(pool, every), each(1));
+      for (const milestone of Object.keys(every))
+        assert.deepEqual(
+          (await rows(pool, milestone)).map((row) => row.user_id),
+          ["grown"],
+          milestone,
+        );
+
+      // Queued while nothing was known, then the holder gives their year:
+      // the row stops, and nothing is sent.
+      await everything("later");
+      assert.deepEqual(await collectMilestoneConversions(pool, every), each(1));
+      await stopSharingUnder18(families, "amp|later", year - 16);
+      for (const milestone of Object.keys(every) as (keyof typeof ids)[]) {
+        const { sent } = await deliverAll(pool, milestone, noticed);
+        assert.deepEqual(
+          sent.map((event) => event.adIdentifiers.gclid),
+          ["click-grown"],
+          milestone,
+        );
+        assert.deepEqual(
+          (await rows(pool, milestone)).map((row) => [
+            row.user_id,
+            row.stopped_reason,
+          ]),
+          [
+            ["grown", null],
+            ["later", "attribution-withdrawn"],
+          ],
+          milestone,
+        );
+      }
     }),
 );
 

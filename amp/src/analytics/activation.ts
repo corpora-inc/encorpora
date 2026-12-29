@@ -84,8 +84,6 @@ export const PERSONA_STEPS = {
 export const ACTIVATION_ANSWERS = 20;
 /** Learners with an answer that make `learners_5`. */
 export const ACTIVATION_LEARNERS = 5;
-/** The steps past the first run (`LATER_MILESTONES`). */
-const LATER_STEPS: readonly ActivationStep[] = ["second_day", "learners_5"];
 
 type Db = Pick<Pool | PoolClient, "query">;
 
@@ -262,8 +260,16 @@ ON CONFLICT (account_id,step) DO NOTHING`;
  * `learners_5` (`LATER_MILESTONES`), once for each of the accounts it counts
  * for the family way: never for the teacher of a school's class. They are
  * counted in a statement of their own, so a failure there never costs the
- * steps above, and only for an account that can still reach one: for any
- * other, an answer costs one index probe more than it did.
+ * steps above, and only for an account that can still reach one
+ * (`ANSWER_MILESTONES` says which). What an answer costs beyond the one
+ * statement it always ran:
+ * - an account past its 90 days, or with both steps: nothing but index
+ *   probes in that statement;
+ * - an account with its second day and fewer than five learners (nearly
+ *   every family, from its second day of practice): the same, and a count
+ *   of at most five learners;
+ * - an account still on its first day of practice, or with five learners or
+ *   more of whom fewer than five have answered: the second statement.
  */
 export async function recordLearnerActivation(
   db: Db,
@@ -277,7 +283,7 @@ export async function recordLearnerActivation(
       learnerId,
       ACTIVATION_ANSWERS,
       RETENTION.funnelEventDays,
-      LATER_STEPS,
+      ACTIVATION_LEARNERS,
     ]);
     open = rows.map((row) => row.account_id);
   });
@@ -287,20 +293,61 @@ export async function recordLearnerActivation(
     );
 }
 
+/* NO SCHOOL CLASS, EVER, in a step Google may be told
+   (docs/signup-conversions.md#google-milestone-conversions): `first_answer`,
+   `answers_20`, `second_day` and `learners_5`. The Student data agreement a
+   school accepts (src/schools/agreement.ts, section 2) says "Corpora does
+   not use student data for targeted or behavioral advertising, or for any
+   other advertising." A school student's answers are student data, in a
+   teacher's solo school as in a district's. So those steps count a class
+   only where its root org is a family's (`kind='family'`), and leave out any
+   learner on a roster anywhere else (`ELSEWHERE`), even one a family's
+   account owns. Do not widen either: a teacher's steps are `class_made`,
+   which reads no student, and `class_first_answer` and `class_answers_20`,
+   which Google is never told. */
+
+/** Whether learner `learner` is on a roster that is not a family's: a demo's
+ * or a school's. */
+const ELSEWHERE = (learner: string) =>
+  `EXISTS(SELECT 1 FROM amp_people rp
+     JOIN amp_orgs rg ON rg.id=rp.tenant_id JOIN amp_orgs rr ON rr.id=rg.path[1]
+     WHERE rp.learner_id=${learner} AND (rr.demo OR rr.kind<>'family'))`;
+
+/* The learners who count for a family account's later steps, for each
+   account of `holders(account_id,made)`, a relation the statement around it
+   names: the account's own learners, and the students of a family org's live
+   class it teaches (a tutor's or a co-op's), each with when their answers
+   start to count (`made` is when the account was made). A learner both ways
+   is two rows. */
+const FAMILY_LEARNERS = `
+  SELECT h.account_id,fx.id AS learner_id,h.made AS since
+  FROM holders h
+  JOIN amp_learners fx ON fx.account_id=h.account_id AND fx.deleted_at IS NULL AND NOT fx.simulation
+  WHERE NOT ${ELSEWHERE("fx.id")}
+  UNION ALL
+  SELECT h.account_id,fx.id,GREATEST(fe.created_at,h.made)
+  FROM holders h
+  JOIN amp_people ft ON ft.account_id=h.account_id AND ft.deleted_at IS NULL
+  JOIN amp_enrollments fte ON fte.person_id=ft.id AND fte.role='teacher' AND fte.end_on IS NULL
+  JOIN amp_classes fc ON fc.id=fte.class_id
+  JOIN amp_orgs fg ON fg.id=fc.org_id
+  JOIN amp_orgs fr ON fr.id=fg.path[1] AND NOT fr.demo AND fr.kind='family'
+  JOIN amp_enrollments fe ON fe.class_id=fc.id AND fe.role='student' AND fe.end_on IS NULL
+  JOIN amp_people fp ON fp.id=fe.person_id AND fp.deleted_at IS NULL
+  JOIN amp_learners fx ON fx.id=fp.learner_id AND fx.deleted_at IS NULL AND NOT fx.simulation`;
+
 /* Who a learner's work counts for: its own account, and each teacher of a
    live class it is in, with the class whose answers count (none: every
-   learner the account owns) and whether that class is a family org's. */
+   learner the account owns) and whether that class is a family org's. A
+   learner on a demo's or a school's roster counts for no account of its own
+   (`ELSEWHERE`), only for the teachers of its class. */
 const TARGETS = `
 learner AS (
   SELECT l.id,l.account_id FROM amp_learners l
   WHERE l.id=$1::text AND l.deleted_at IS NULL AND NOT l.simulation
-), in_demo AS (
-  SELECT EXISTS(SELECT 1 FROM learner l JOIN amp_people p ON p.learner_id=l.id
-    JOIN amp_orgs o ON o.id=p.tenant_id JOIN amp_orgs r ON r.id=o.path[1]
-    WHERE r.demo) AS demo
 ), targets AS (
   SELECT l.account_id,true AS family,NULL::uuid AS class_id
-  FROM learner l, in_demo WHERE l.account_id LIKE 'amp|%' AND NOT in_demo.demo
+  FROM learner l WHERE l.account_id LIKE 'amp|%' AND NOT ${ELSEWHERE("l.id")}
   UNION
   SELECT t.account_id,r.kind='family',c.id
   FROM learner l
@@ -326,7 +373,8 @@ WITH ${TARGETS}, steps AS (
 ), counted AS (
   SELECT o.*, CASE WHEN o.has_twenty THEN 0 WHEN o.class_id IS NULL THEN (
       SELECT count(*) FROM (SELECT 1 FROM amp_learners x JOIN amp_attempts a ON a.learner_id=x.id
-        WHERE x.account_id=o.account_id AND x.deleted_at IS NULL AND NOT x.simulation LIMIT $2) n)
+        WHERE x.account_id=o.account_id AND x.deleted_at IS NULL AND NOT x.simulation
+          AND NOT ${ELSEWHERE("x.id")} LIMIT $2) n)
     ELSE (
       -- Answers in the class: each student's from when they joined it.
       SELECT count(*) FROM (SELECT 1 FROM amp_enrollments e JOIN amp_people p ON p.id=e.person_id
@@ -341,39 +389,42 @@ WITH ${TARGETS}, steps AS (
   INSERT INTO amp_activation_milestones(account_id,step,persona)
   SELECT d.account_id,d.step,${CHOSEN("d.account_id")} FROM due d
   ON CONFLICT (account_id,step) DO NOTHING
-)
--- The accounts that can still reach a later step: made in the last $3 days,
--- the days a milestone row lives, and without one of the steps $4. Only an
--- account the learner counts for the family way: an answer in a school's
--- class opens nothing (LATER_MILESTONES says why).
-SELECT DISTINCT t.account_id FROM targets t
-JOIN amp_auth_users u ON u.id=substr(t.account_id,5) AND u."createdAt">now()-$3::int*interval '1 day'
-WHERE t.family AND (SELECT count(*) FROM amp_activation_milestones m
-  WHERE m.account_id=t.account_id AND m.step=ANY($4::text[]))<cardinality($4::text[])`;
+), holders AS (
+  -- The accounts the learner counts for the family way, made in the last $3
+  -- days: the days a milestone row lives.
+  SELECT DISTINCT t.account_id,u."createdAt" AS made FROM targets t
+  JOIN amp_auth_users u ON u.id=substr(t.account_id,5) AND u."createdAt">now()-$3::int*interval '1 day'
+  WHERE t.family
+), family_learners AS (${FAMILY_LEARNERS})
+-- Those of them that can still reach a later step, so that an answer for any
+-- other runs no statement more: without its second day; or without its five
+-- learners while it has five ($4) who could count. A family of fewer never
+-- reaches that step, so it is not looked for, and the learners are counted
+-- only where both other questions leave it open.
+SELECT h.account_id FROM holders h
+WHERE CASE
+  WHEN NOT EXISTS(SELECT 1 FROM amp_activation_milestones m
+    WHERE m.account_id=h.account_id AND m.step='second_day') THEN true
+  WHEN EXISTS(SELECT 1 FROM amp_activation_milestones m
+    WHERE m.account_id=h.account_id AND m.step='learners_5') THEN false
+  ELSE (SELECT count(DISTINCT f.learner_id) FROM family_learners f
+    WHERE f.account_id=h.account_id)>=$4
+END`;
 
 /* The steps past the first run, for the accounts an answer counts for that
    can still reach one (`$1`, from `ANSWER_MILESTONES`): each once, in the
    days a milestone row lives after the account was made (later nothing is
    counted, so nothing a purge removed is written again).
 
-   Who counts (`who`): the account's own learners, and the students of a
-   family org's live class it teaches (a tutor's or a co-op's), each learner
-   once however many ways they count. A student who moved to their parent's
-   account still counts for the tutor while enrolled. An answer is a row of
-   `amp_attempts`, as for `answers_20`: a result entered from a printed
-   workbook is one, a skip writes none. It counts from when the account was
-   made, and a class student's from when they joined the class.
-
-   NO SCHOOL CLASS, EVER. Google may be told both steps
-   (docs/signup-conversions.md#google-milestone-conversions), and the Student
-   data agreement a school accepts (src/schools/agreement.ts, section 2) says
-   "Corpora does not use student data for targeted or behavioral advertising,
-   or for any other advertising." A school student's answers are student
-   data, in a teacher's solo school as in a district's. So `who` reads a
-   class only where its root org is a family's (`r.kind='family'`), and
-   leaves out any learner who is on a roster anywhere else. Do not widen it:
-   a teacher's steps are `class_made`, which reads no student, and
-   `class_first_answer` and `class_answers_20`, which Google is never told.
+   Who counts (`FAMILY_LEARNERS`): the account's own learners, and the
+   students of a family org's live class it teaches, each learner once
+   however many ways they count. Never a school's class (the note above
+   `ELSEWHERE`).
+   A student who moved to their parent's account still counts for the tutor
+   while enrolled. An answer is a row of `amp_attempts`, as for `answers_20`:
+   a result entered from a printed workbook is one, a skip writes none. It
+   counts from when the account was made, and a class student's from when
+   they joined the class.
 
    - `second_day`: those learners, taken together, answered on two different
      calendar dates. The dates are those where the learner who answered first
@@ -396,25 +447,9 @@ WITH open AS (
     NOT EXISTS(SELECT 1 FROM amp_activation_milestones m WHERE m.account_id=a.account_id AND m.step='learners_5') AS learners
   FROM unnest($1::text[]) a(account_id)
   JOIN amp_auth_users u ON u.id=substr(a.account_id,5)
-), who AS (
-  -- Student data agreement, section 2 (above): family learners only.
-  SELECT o.account_id,x.id AS learner_id,o.made AS since
-  FROM open o JOIN amp_learners x ON x.account_id=o.account_id AND x.deleted_at IS NULL AND NOT x.simulation
-  WHERE NOT EXISTS(SELECT 1 FROM amp_people p
-    JOIN amp_orgs g ON g.id=p.tenant_id JOIN amp_orgs r ON r.id=g.path[1]
-    WHERE p.learner_id=x.id AND (r.demo OR r.kind<>'family'))
-  UNION ALL
-  SELECT k.account_id,x.id,GREATEST(e.created_at,k.made)
-  FROM (
-    SELECT o.account_id,o.made,c.id FROM open o
-    JOIN amp_people t ON t.account_id=o.account_id AND t.deleted_at IS NULL
-    JOIN amp_enrollments te ON te.person_id=t.id AND te.role='teacher' AND te.end_on IS NULL
-    JOIN amp_classes c ON c.id=te.class_id
-    JOIN amp_orgs g ON g.id=c.org_id JOIN amp_orgs r ON r.id=g.path[1] AND NOT r.demo AND r.kind='family'
-  ) k
-  JOIN amp_enrollments e ON e.class_id=k.id AND e.role='student' AND e.end_on IS NULL
-  JOIN amp_people p ON p.id=e.person_id AND p.deleted_at IS NULL
-  JOIN amp_learners x ON x.id=p.learner_id AND x.deleted_at IS NULL AND NOT x.simulation
+), holders AS (
+  SELECT o.account_id,o.made FROM open o
+), who AS (${FAMILY_LEARNERS}
 ), firsts AS (
   -- Each learner once, with their first answer that counts.
   SELECT w.account_id,w.learner_id,w.since,f.at

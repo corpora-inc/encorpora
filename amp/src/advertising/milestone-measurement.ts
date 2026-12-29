@@ -16,6 +16,7 @@ import {
   diagnoseAccountConversions,
   type AccountConversionQueue,
 } from "./google-account-conversions.js";
+import { barredSql } from "../research/data-use.js";
 
 /*
  * Google milestone conversions (docs/signup-conversions.md#google-milestone-conversions).
@@ -35,6 +36,12 @@ import {
  * No step reads a student of a school's class: the Student data agreement
  * (src/schools/agreement.ts, section 2) keeps student data out of any
  * advertising. A step added here must not either.
+ *
+ * Where AMP knows an account holder is under 18, it reports none of their
+ * steps to an advertising platform (compare Cal. Civ. Code 1798.120(c), which
+ * bars sharing a known under-16 consumer's personal information for
+ * cross-context advertising without opt-in). `KNOWN_UNDER_18` is how it
+ * knows.
  */
 export { GOOGLE_MILESTONES, type GoogleMilestone };
 
@@ -201,6 +208,30 @@ const SOURCES: Record<GoogleMilestone, { reached: string; exists: string }> = {
   class_made: activation("class_made"),
 };
 
+/** Where AMP knows an account holder is under 18, it reports none of their
+ * steps to an advertising platform (compare Cal. Civ. Code 1798.120(c), which
+ * bars sharing a known under-16 consumer's personal information for
+ * cross-context advertising without opt-in).
+ *
+ * What AMP knows: the mark it keeps when a holder gives their own birth year
+ * for their own practice and it shows they may be under 18, or applies to the
+ * study as a learner under 18 (`barDataUse`, docs/data-use.md: a `barred`
+ * row, with no age in it, kept for as long as the account). An account so
+ * marked is no candidate for any milestone, and a row already queued for it
+ * stops unsent. `account` is an SQL expression for the account id. */
+const KNOWN_UNDER_18 = (account: string) => barredSql(account);
+
+/** The steps a notice first named after people had signed up under one that
+ * said which steps AMP may tell Google. Someone who signed up under the
+ * earlier words keeps them: each of these is reported only for an account
+ * whose signup was verified on or after the step's own start, the time the
+ * notice naming it went public. */
+const NAMED_AFTER_SIGNUPS: ReadonlySet<GoogleMilestone> = new Set([
+  "second_day",
+  "learners_5",
+  "class_made",
+]);
+
 /** Engaged: the account's learners reach 20 answers within 30 days of the
  * verified signup. The steps after it keep the same window. */
 const ENGAGED_DAYS = 30;
@@ -219,7 +250,8 @@ const recent = (notBefore: string | undefined, n: number) =>
 /** The rows each run may queue: `user_id`, `occurred_at`, `identifiers`,
  * `evidence_id` and `occurrence`. `$1` destination key, `$2` the milestone,
  * `$3` notBefore when set. Every event comes after its click and within 90
- * days of it, and never from an account that withdrew Google collection. */
+ * days of it, and never from an account that withdrew Google collection or
+ * whose holder AMP knows to be under 18. */
 function candidates(
   milestone: GoogleMilestone,
   limit: number | null,
@@ -239,6 +271,7 @@ function candidates(
     WHERE ${recent(notBefore, 3)}
       AND m.occurred_at>=c.first_observed_at AND m.occurred_at<c.first_observed_at+interval '90 days'
       AND NOT EXISTS(SELECT 1 FROM amp_ad_collection_withdrawals w WHERE w.account_id=m.account_id AND w.provider='google')
+      AND NOT ${KNOWN_UNDER_18("m.account_id")}
       AND NOT EXISTS(SELECT 1 FROM amp_google_milestone_exports e WHERE e.user_id=substr(m.account_id,5) AND e.milestone=$2 AND e.destination_key=$1 AND e.occurrence=m.id::text)
     ORDER BY m.occurred_at${tail}`;
   // The signup export's eligibility, plus the milestone. One per account.
@@ -253,8 +286,18 @@ function candidates(
           ? `
       AND m.occurred_at<=p.verified_at+interval '${ENGAGED_DAYS} days'`
           : ""
+      }${
+        NAMED_AFTER_SIGNUPS.has(milestone)
+          ? // Without a start there is no notice to have signed up under.
+            notBefore === undefined
+            ? `
+      AND false`
+            : `
+      AND p.verified_at>=$3::timestamptz`
+          : ""
       }
       AND NOT EXISTS(SELECT 1 FROM amp_ad_collection_withdrawals w WHERE w.account_id='amp|'||p.user_id AND w.provider='google')
+      AND NOT ${KNOWN_UNDER_18("m.account_id")}
       AND NOT EXISTS(SELECT 1 FROM amp_google_milestone_exports e WHERE e.user_id=p.user_id AND e.milestone=$2 AND e.destination_key=$1)
     ORDER BY m.occurred_at${tail}`;
 }
@@ -271,7 +314,12 @@ const CURRENT_STUDY_JOIN = `SELECT 1 FROM amp_auth_users u
     JOIN amp_ad_click_evidence c ON c.id=b.click_id
     JOIN amp_ad_click_journeys j ON j.id=c.journey_id AND j.account_id=b.account_id AND j.expires_at>now()
     WHERE u.id=$1 AND u."emailVerified"
-      AND NOT EXISTS(SELECT 1 FROM amp_ad_collection_withdrawals w WHERE w.account_id='amp|'||u.id AND w.provider='google')`;
+      AND NOT EXISTS(SELECT 1 FROM amp_ad_collection_withdrawals w WHERE w.account_id='amp|'||u.id AND w.provider='google')
+      AND NOT ${KNOWN_UNDER_18("'amp|'||u.id")}`;
+/** The signup export's holder, rechecked before each send, who is not known
+ * to be under 18. `$1` is user_id. */
+const CURRENT_HOLDER = `${CURRENT_ACCOUNT_HOLDER}
+      AND NOT ${KNOWN_UNDER_18("'amp|'||p.user_id")}`;
 
 const queue = (
   milestone: GoogleMilestone,
@@ -282,8 +330,7 @@ const queue = (
   prefix: `amp_${milestone}_`,
   candidates: candidates(milestone, 100, notBefore),
   notBefore,
-  current:
-    milestone === "study_joined" ? CURRENT_STUDY_JOIN : CURRENT_ACCOUNT_HOLDER,
+  current: milestone === "study_joined" ? CURRENT_STUDY_JOIN : CURRENT_HOLDER,
   currentByOccurrence: milestone === "study_joined",
   source: SOURCES[milestone].exists,
 });

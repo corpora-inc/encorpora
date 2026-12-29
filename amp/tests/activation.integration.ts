@@ -14,6 +14,7 @@ import {
   startTeacherPilots,
 } from "../src/schools/pilots.js";
 import { AGREEMENT_VERSION } from "../src/schools/agreement.js";
+import { finishSetup } from "../src/schools/setup.js";
 import { schoolAccountId } from "../src/schools/principal.js";
 import { buildApp } from "../src/server/app.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
@@ -562,6 +563,92 @@ test(
   },
 );
 
+test(
+  "an answer runs the later-steps statement only for an account that can still reach one",
+  database,
+  async (t) => {
+    const { db, user, post, answer } = await fixture(t);
+    /** Whether saving an answer of `learner` runs the second statement. */
+    const runsLater = async (learner: string) => {
+      const statements: string[] = [];
+      await recordLearnerActivation(
+        {
+          query: ((text: string, values?: unknown[]) => {
+            statements.push(text);
+            return db.query(text, values);
+          }) as Pool["query"],
+        },
+        learner,
+        "answer",
+      );
+      return statements.some((text) => text.includes("day_one"));
+    };
+    const family = async (ages: number[]) => {
+      const account = await user();
+      await madeAgo(db, account, 10);
+      await post(account, "/api/v1/start", {
+        as: "parent",
+        children: ages.map((age) => ({ birthYear: year - age })),
+      });
+      const children = (
+        await db.query<{ id: string }>(
+          "SELECT id FROM amp_learners WHERE account_id=$1 ORDER BY id",
+          [account],
+        )
+      ).rows.map((row) => row.id);
+      return { account, children };
+    };
+    const yesterday = async (learner: string) => {
+      const [first] = (await attemptsOf(db, learner)) as [string];
+      await moveAttempt(
+        db,
+        first,
+        await localTime(db, "America/New_York", 2, "12:00"),
+      );
+    };
+
+    // A family of two on its first day of practice: it can still reach its
+    // second day, so the statement runs.
+    const two = await family([8, 10]);
+    await answer(two.account, two.children[0]!, 1);
+    assert.equal(await runsLater(two.children[0]!), true, "first day");
+    // From its second day on, with fewer than five learners, nothing more
+    // can be reached: no statement, however many answers follow.
+    await yesterday(two.children[0]!);
+    await answer(two.account, two.children[1]!, 1);
+    assert.ok(await stepAt(db, two.account, "second_day"));
+    assert.equal(await runsLater(two.children[0]!), false, "two learners");
+    assert.equal(await runsLater(two.children[1]!), false, "two learners");
+
+    // Five learners, two of whom have answered: the fifth is still to come.
+    const five = await family([7, 8, 9, 10, 11]);
+    await answer(five.account, five.children[0]!, 1);
+    await yesterday(five.children[0]!);
+    await answer(five.account, five.children[1]!, 1);
+    assert.ok(await stepAt(db, five.account, "second_day"));
+    assert.equal(await runsLater(five.children[0]!), true, "five learners");
+    // Four, with their second day: nothing to look for.
+    const four = await family([7, 8, 9, 10]);
+    await answer(four.account, four.children[0]!, 1);
+    await yesterday(four.children[0]!);
+    await answer(four.account, four.children[1]!, 1);
+    assert.ok(await stepAt(db, four.account, "second_day"));
+    assert.equal(await runsLater(four.children[0]!), false, "four learners");
+    // With both steps, nothing.
+    for (const child of five.children.slice(2))
+      await answer(five.account, child, 1);
+    assert.ok(await stepAt(db, five.account, "learners_5"));
+    assert.equal(await runsLater(five.children[0]!), false, "both steps");
+
+    // Past the days a milestone row lives, nothing, whatever is missing.
+    const old = await family([8]);
+    await answer(old.account, old.children[0]!, 1);
+    assert.equal(await runsLater(old.children[0]!), true);
+    await madeAgo(db, old.account, 91);
+    assert.equal(await runsLater(old.children[0]!), false, "past 90 days");
+  },
+);
+
 /* The Student data agreement (src/schools/agreement.ts, section 2): "Corpora
    does not use student data for targeted or behavioral advertising, or for
    any other advertising." So no step Google may be told reads a student of a
@@ -684,13 +771,24 @@ test(
       )
     ).rows[0]!;
     await place(created.orgId, created.classId);
-    for (const child of children) await answer(parent, child, 1);
-    assert.equal(await stepAt(db, parent, "learners_5"), undefined);
+    // Only that child answers, 20 times: nothing of it reaches the parent's
+    // account, the steps sent before this one included.
+    await answer(parent, pupil, 20);
+    assert.deepEqual(await told(parent), ["learner_added"]);
+    // The other four answer once each: a first answer, and 4 answers, not 24.
+    for (const child of children.slice(0, 4)) await answer(parent, child, 1);
+    assert.deepEqual(await told(parent), ["first_answer", "learner_added"]);
     assert.equal(await stepAt(db, teacher, "learners_5"), undefined);
-    // Back in the family's own class, the same answers make five.
+    // Back in the family's own class, the same answers make five learners
+    // and 20 answers.
     await place(home.org_id, home.class_id);
     await answer(parent, children[0]!, 1);
-    assert.ok(await stepAt(db, parent, "learners_5"));
+    assert.deepEqual(await told(parent), [
+      "answers_20",
+      "first_answer",
+      "learner_added",
+      "learners_5",
+    ]);
   },
 );
 
@@ -774,6 +872,47 @@ test(
     ]);
     await room(synced, "Room 5");
     assert.equal(await stepAt(db, synced, "class_made"), undefined);
+
+    // A lone teacher who finishes a school's setup ends with a class they
+    // teach: made by them, at its creation. Someone who runs a school with
+    // other teachers gets a class there and teaches none: no step.
+    const setUp = async (solo: boolean) => {
+      const account = await user();
+      const { orgId } = await startSchool(schools, account, {
+        requestId: randomUUID(),
+        schoolName: "Fixture school",
+        timezone: "America/New_York",
+        signerName: "Fixture Adult",
+        agreementVersion: AGREEMENT_VERSION,
+        authorized: true,
+      });
+      await db.query(
+        "UPDATE amp_orgs SET solo=$2,setup_pending=true WHERE id=$1",
+        [orgId, solo],
+      );
+      const person = (
+        await db.query<{ id: string }>(
+          "SELECT id FROM amp_people WHERE account_id=$1",
+          [account],
+        )
+      ).rows[0]!.id;
+      const { classId } = await finishSetup(
+        schools,
+        orgId,
+        { className: "Room 7" },
+        person,
+      );
+      assert.ok(classId);
+      return { account, classId: classId as string };
+    };
+    const lone = await setUp(true);
+    assert.equal(
+      await stepAt(db, lone.account, "class_made"),
+      await classMade(lone.classId),
+    );
+    const head = await setUp(false);
+    assert.equal(await stepAt(db, head.account, "class_made"), undefined);
+    assert.equal(await stepAt(db, head.account, "class_created"), undefined);
 
     // A family's class is not a teacher's class.
     const parent = await user();

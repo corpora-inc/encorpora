@@ -201,7 +201,8 @@ conversions, each to its own configured action
 ([Google milestone conversions](signup-conversions.md#google-milestone-conversions)).
 `workbook_opened` and the steps that read a school class (`class_created`,
 `student_joined`, `class_first_answer`, `class_answers_20`) never do: a
-school's student data is used for no advertising.
+school's student data is used for no advertising. Nor does any step of
+an account whose holder AMP knows to be under 18.
 
 The weekly funnel by persona, with step-to-step conversion, is one read-only
 `SELECT` that needs no application code (internal staff accounts excluded):

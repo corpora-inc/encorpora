@@ -181,14 +181,18 @@ export function Legal({
             signup-page address and the browser’s user agent, which AMP retains
             for up to seven days. For the same accounts, AMP may also tell
             Google when the account holder adds a learner or creates an
-            education-funds invoice, when the account’s learners answer their
-            first problem, and when they reach 20 answers within 30 days of
-            signup, with the same ad identifier, the time and a random
-            reference. In those 30 days AMP may also tell Google, in the same
-            way, that someone on the account practiced on a second day, that
-            five learners on a family’s account have practiced, and that a
-            teacher’s account made a class. Nothing about a student in a
-            school’s class is ever part of these events. When someone who followed a Google ad to AMP joins the
+            education-funds invoice, when someone on the account, or a student
+            a tutor or co-op teaches through it, answers a first problem, and
+            when they reach 20 answers within 30 days of signup, with the same
+            ad identifier, the time and a random reference. In those 30 days
+            AMP may also tell Google, in the same way, that someone on the
+            account, or a student a tutor or co-op teaches through it,
+            practiced on a second day, that five learners on the account,
+            counting students a tutor or co-op teaches through it, have
+            practiced, and that a teacher’s account made a class. Nothing
+            about a student in a school’s class is ever part of these events.
+            When an account holder tells AMP they are under 18, AMP reports
+            none of these steps for that account. When someone who followed a Google ad to AMP joins the
             AMP study, AMP may tell Google that a study join happened, with
             that ad identifier, the time and a random reference. Each of these
             events says only that the step happened and when. All these events
@@ -314,12 +318,12 @@ export function Legal({
             improve how well it teaches, not to contact the child or target
             advertising. For an
             account that came from a Google ad, AMP may tell Google only
-            when the account’s learners first answered, when they reached 20
-            answers, that someone on the account practiced on a second day and
-            that five learners on a family’s account have practiced (see Ad
-            clicks, signups and purchases), never answers, skills or other
-            practice records, and nothing about a student in a school’s class.
-            Student sessions do not load
+            when its learners first answered, when they reached 20 answers,
+            that they practiced on a second day and that five of them have
+            practiced (see Ad clicks, signups and purchases), never answers,
+            skills or other practice records. Its learners here include
+            students a tutor or co-op teaches through the account, and never a
+            student in a school’s class. Student sessions do not load
             analytics or advertising scripts. Unnamed
             learners can report a problem using fixed choices, without free
             text.
