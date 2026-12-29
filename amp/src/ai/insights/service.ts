@@ -10,6 +10,7 @@ import type { AiClient } from "../client";
 import type { AiConfiguration } from "../config";
 import { soFar } from "../so-far";
 import { budgetSpent, settleCall, takeCall, type AiSurface } from "../usage";
+import { inSentence } from "../../schools/today";
 import { closed, fillIn, insightMessages, insightReplySchema } from "./answer";
 import {
   FAMILY_QUESTIONS_A_DAY,
@@ -18,13 +19,17 @@ import {
   type InsightAnswer,
   type InsightAsk,
   type InsightPart,
+  type InsightQuestion,
   type InsightStatus,
 } from "./contracts";
 import { classRecords } from "./class-records";
 import { classInWords, classSheet } from "./class-sheet";
 import { familyRecords, familySheet, weekInWords } from "./family";
 import { insightsSystemFor } from "./prompt";
+import { readyWords } from "./ready";
+import { order, skillTitle } from "./records";
 import type { Conversation, RecordsSheet } from "./records";
+import { hideNames } from "./sheet";
 
 /** Thinking counts toward the first. */
 const MAX_TOKENS = 4000;
@@ -45,6 +50,28 @@ type Records = Asked & {
   /** AMP's own words, when there is no AI answer. */
   inWords: () => string;
 };
+
+/** The question in words, written here unless someone typed it. Who it is
+ * about must be among `learners`, the ones this adult may read, and is said
+ * by label. Null: it follows an answer that is no longer whole. */
+export function questionInWords(
+  question: InsightQuestion,
+  earlier: InsightAsk["earlier"],
+  learners: readonly string[],
+): string | null {
+  if (typeof question === "string") return question;
+  if ("follow" in question)
+    return earlier.at(-1)?.reply.next[question.follow] ?? null;
+  if (question.ready === "everyone") return readyWords(question, "");
+  const at = learners.indexOf(question.learner);
+  if (at < 0 || (question.ready === "help" && !order.has(question.skill)))
+    throw new FamilyError(404, "not_found");
+  return readyWords(
+    question,
+    `Student ${at + 1}`,
+    question.ready === "help" ? inSentence(skillTitle(question.skill)) : "",
+  );
+}
 
 /** The people an answer numbered, in order: how many, and a hash of their
  * ids. A child added later comes last, so the numbers still hold. */
@@ -156,7 +183,6 @@ export function insightService(options: {
     input: InsightAsk,
     show?: (part: InsightPart) => void,
   ): Promise<InsightAnswer> {
-    const { question } = input;
     const { daily, total } = await limits(account, records);
     const ids = records.learners;
     /** What to show, with what is left once this question is counted. */
@@ -166,6 +192,7 @@ export function insightService(options: {
       const { left, none } = await limits(account, records);
       return {
         reply: null,
+        asked: null,
         records: records.inWords(),
         suggestion: null,
         actions: [],
@@ -181,8 +208,20 @@ export function insightService(options: {
     const earlier = input.earlier.filter((turn) =>
       samePeople(turn.people, ids),
     );
-    if (!ids.length) return answer();
-    const { sheet, targets } = records.sheet({ question, earlier });
+    const dropped = input.earlier.at(-1) !== earlier.at(-1);
+    const words = questionInWords(input.question, dropped ? [] : earlier, ids);
+    if (!ids.length || words === null) return answer();
+    const { sheet, targets } = records.sheet({ question: words, earlier });
+    // One of an answer's own questions names a skill by its id.
+    const question =
+      typeof input.question === "string"
+        ? words
+        : words.replace(
+            /\{(s\d+)\}/gi,
+            (_, id: string) =>
+              sheet.skills.find((skill) => skill.id === id.toLowerCase())
+                ?.title ?? "",
+          );
     const owner = { surface: records.surface, owner: account } as const;
     const taken = await takeCall(pool, {
       ...owner,
@@ -224,8 +263,10 @@ export function insightService(options: {
     else console.error(log);
     if (!result.ok) return answer();
     const reply = result.value;
+    const read = hideNames(question, sheet.people);
     return answer({
       reply,
+      asked: read === input.question ? null : read,
       records: closed(fill(reply.records)),
       suggestion: reply.suggestion && closed(fill(reply.suggestion)),
       actions: reply.actions.flatMap((id) => targets.get(id) ?? []).slice(0, 3),

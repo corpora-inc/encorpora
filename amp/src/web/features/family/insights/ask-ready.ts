@@ -7,6 +7,7 @@ import {
   insightStatusOptions,
   loadInsights,
   useInsightThreads,
+  type Prepared,
 } from "./api";
 
 /** Sends a ready question, where one can be asked now. Where none can (none
@@ -14,7 +15,7 @@ import {
 export async function askReady(
   session: AuthSession,
   family: string,
-  question: string,
+  question: Prepared,
 ) {
   await loadInsights(session, family);
   const place = familyInsights(session, family);

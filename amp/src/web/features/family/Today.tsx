@@ -25,7 +25,7 @@ import { type FamilyChild } from "./api";
 import { familyDashboardOptions } from "./dashboard-api";
 import { FamilyLive, FamilyLiveStart } from "./FamilyLive";
 import { AskLine } from "./insights/Entry";
-import { readyQuestions } from "./insights/ready";
+import { readyQuestions, skillOf } from "./insights/ready";
 import { ChildGames, FamilyGames, useFamilyGames } from "./TodayGames";
 import { NameChildSheet } from "./NameChild";
 import { PastSessions } from "./PastSessions";
@@ -314,13 +314,6 @@ function tabTarget(
     };
   if (tab === "time") return { leaf: "", hash: FAMILY_WEEK };
   return tab === "settings" ? { leaf: "settings" } : null;
-}
-
-/** The one skill a to-do is about, when it is about one. */
-function skillOf(todo: TodayTodo): string | undefined {
-  if (todo.action.kind === "skill") return todo.action.skillId;
-  const missed = new Set(todo.misses?.map((miss) => miss.skillId));
-  return missed.size === 1 ? [...missed][0] : undefined;
 }
 
 /** The server's to-dos for the family's own children, in a parent's words:

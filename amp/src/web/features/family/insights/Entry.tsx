@@ -4,6 +4,7 @@ import { useSession } from "../../../lib/session";
 import { familyHref } from "../redirects";
 import { useAskAbout } from "./about";
 import { AskMark } from "./AskMark";
+import type { Prepared } from "./api";
 import styles from "./AskMark.module.css";
 
 /** The way in to Ask AMP (BarEntry.tsx) in words, where a parent reads about their kids: a line
@@ -20,7 +21,7 @@ export const AskLine = ({
   /** On a child's page: the questions start with them. */
   child?: { id: string; name: string };
   /** Questions to have ready, the most useful first (ready.ts). */
-  ready?: readonly string[];
+  ready?: readonly Prepared[];
 }) => (
   <div className={styles.ask}>
     <Link
@@ -43,7 +44,8 @@ export const AskLine = ({
   </div>
 );
 
-/** One question, sent with one tap; its answer opens in Ask AMP. What is sent
+/** One question, sent with one tap (which question it is and whose, never
+ * its words: ai/insights/ready.ts); its answer opens in Ask AMP. What is sent
  * is said right under it, in the words Ask AMP itself says it, because the
  * tap passes by the screen that does. */
 function AskReady({
@@ -53,7 +55,7 @@ function AskReady({
 }: {
   family: string;
   child: string | undefined;
-  questions: readonly string[];
+  questions: readonly Prepared[];
 }) {
   const session = useSession();
   const navigate = useNavigate();
@@ -62,7 +64,7 @@ function AskReady({
   // under the parent's finger.
   const [question] = useState(() => {
     const { sent } = useAskAbout.getState();
-    return questions.find((entry) => !sent.includes(entry));
+    return questions.find((entry) => !sent.includes(entry.words));
   });
   if (!question) return null;
   const send = async () => {
@@ -73,7 +75,7 @@ function AskReady({
     try {
       const { askReady } = await import("./ask-ready");
       await askReady(session, family, question);
-      about.send(question);
+      about.send(question.words);
     } catch (error) {
       // Ask AMP opens all the same, with its own questions to tap.
       console.error("The ready question wasn’t sent", error);
@@ -92,7 +94,7 @@ function AskReady({
         data-ask-ready=""
         onClick={() => void send()}
       >
-        <span>{question}</span>
+        <span>{question.words}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 19V5M6 11l6-6 6 6" />
         </svg>

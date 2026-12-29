@@ -139,6 +139,7 @@ A parent opens it from the question mark at the end of the family's bar (`/famil
 - When none are left, or the daily budget is spent, the question box gives way to the next step.
 - With no AI answer, the week's records show in AMP's own words and the question is given back.
 - 20 questions a day with a plan for any child, 3 in all without one.
+- A question AMP wrote (the ready one, the ones an empty conversation starts from, an answer's own next questions) is sent as which one it is, with the child's id, never as its sentence. The server checks the child is this adult's and writes the sentence with the label (`src/ai/insights/ready.ts`, `questionInWords` in `service.ts`). An answer brings back its question with labels (`asked`), and that is what the tab sends as an earlier question. So a name changed since the page opened never reaches the model. Only words a parent types travel as words, with the children's current names replaced; a former name typed by hand is not known to AMP.
 - The conversation is in the tab's memory. AMP stores no question or answer and logs neither.
 - Only the family's own parents can ask. A co-teacher of its class can't.
 

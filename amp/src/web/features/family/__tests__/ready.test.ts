@@ -1,6 +1,9 @@
 import { expect, test } from "vitest";
 import type { DashboardChild } from "../api";
-import { readyQuestions } from "../insights/ready";
+import { readyQuestions as ready } from "../insights/ready";
+
+const readyQuestions = (...given: Parameters<typeof ready>) =>
+  ready(...given).map(({ words }) => words);
 
 const child = (id: string, problems: number, correct: number, answered = 40) =>
   ({
@@ -12,6 +15,7 @@ const child = (id: string, problems: number, correct: number, answered = 40) =>
 const missing = {
   title: "Wren keeps missing powers of 10 and place value",
   students: [{ id: "wren", name: "Wren" }],
+  action: { kind: "skill", skillId: "powers", label: "" },
 } as never;
 
 test("what a child keeps missing first, then whoever got the fewest right", () => {
@@ -34,4 +38,16 @@ test("a child's own page asks about that child only, and nothing from a few answ
   ]);
   expect(readyQuestions([child("Sol", 0, 0, 0)], [missing])).toEqual([]);
   expect(readyQuestions([child("Sol", 3, 2, 3)]), "a few answers").toEqual([]);
+});
+
+test("what is sent is which question and whose, never a name or a sentence", () => {
+  const sent = ready(
+    [child("Wren", 30, 7), child("Theo", 0, 0)],
+    [missing],
+  ).map(({ ask }) => ask);
+  expect(sent).toEqual([
+    { ready: "help", learner: "wren", skill: "powers" },
+    { ready: "next", learner: "wren" },
+    { ready: "lately", learner: "theo" },
+  ]);
 });
