@@ -360,6 +360,24 @@ nav button {
 .practice-tools button {
   min-height: 44px;
 }
+/* Listen (features/practice/Listen.tsx): a child who can't read finds the
+   speaker. */
+[data-listen] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+[data-listen] svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .math-keypad {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
