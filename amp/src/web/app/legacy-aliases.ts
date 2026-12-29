@@ -7,15 +7,14 @@ import {
 import { isFamilyId } from "../features/family/api";
 import { fundedPrograms, gateContinuation } from "../lib/funded-entry";
 import { keepSignUpIntent, signUpIntent } from "../lib/program-choice";
-import { meOptions, queryClient, sessionOptions } from "../lib/query";
+import { queryClient, sessionOptions } from "../lib/query";
 import { requestFetch } from "../lib/request-transport";
 import { nativeRuntime } from "../native-runtime";
-import { currentLearner } from "../learner-store";
 import { MAX_LAYERS, OPEN_KEY, work } from "../nav/entities";
 import { layerScope, pushed, seedLayers, type Layer } from "../nav/layer-store";
 import { withoutLayerKeys } from "../nav/legacy-layers";
 import { legacyLayers } from "../nav/links";
-import { mapArrivalPending, onOwnMap, skillOnMap } from "../nav/map-sheet";
+import { mapArrivalPending } from "../nav/map-sheet";
 import {
   LEARNING_PATHS,
   olderLearningHref,
@@ -87,19 +86,19 @@ export type LegacyAlias = {
 
 /** The keys a map's address carried its layers and view in (layers: the
  * layer store; view: features/pathways/map-view.ts). */
-const MAP_VIEW_KEYS = ["topic", "filter", "area", "view"];
-const MAP_KEYS = ["open", "skill", "lesson", ...MAP_VIEW_KEYS];
+export const MAP_VIEW_KEYS = ["topic", "filter", "area", "view"];
+export const MAP_KEYS = ["open", "skill", "lesson", ...MAP_VIEW_KEYS];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The session, if any, without asking anyone to sign in: a row that is
  * old only for some accounts. */
-const sessionIfAny = (): Promise<AuthSession | null> =>
+export const sessionIfAny = (): Promise<AuthSession | null> =>
   queryClient.ensureQueryData(sessionOptions);
 
 /** The screen at `path` (an old address's layer keys dropped from its
  * query), with `layers` for its store. */
-const withLayers = (
+export const withLayers = (
   path: string,
   { search }: OldAddress,
   layers: Layer[],
@@ -108,120 +107,22 @@ const withLayers = (
   layers: layers.slice(0, MAX_LAYERS),
 });
 
-/**
- * Pathways with layers in its query: a skill (`?skill=<skill>`), a lesson
- * (`?lesson=`) and an old shared stack (`?open=`), and a skill's address
- * for a parent whose map is their child's. Each lands on the map whose
- * learner the address names (a parent's goes to their child's address,
- * olderLearningHref): the skill under any layers the address held, then a
- * lesson it names over them. Your own map opens its newest skill as the
- * entry's sheet (nav/map-sheet.ts) and keeps that skill, with what is over
- * it, in its store; a child's map keeps the whole stack in its store.
- */
-async function pathwaysTarget(
-  search: Record<string, unknown>,
-  skill?: string,
-  screen = "/pathways",
-): Promise<Target> {
-  const named =
-    skill ?? (typeof search.skill === "string" ? search.skill : undefined);
-  let stack: Layer[] = legacyLayers(search);
-  if (named) stack = [{ kind: "skill", id: named }, ...stack];
-  if (typeof search.lesson === "string")
-    stack = pushed(stack, { kind: "lesson", id: search.lesson });
-  // The map's view (its search, grade and area) leaves the address too,
-  // for the map's own view store (features/pathways/map-view.ts).
-  const map = withoutLayerKeys(screen, search, MAP_KEYS);
-  const [path, query = ""] = map.split("?");
-  let href =
-    (await olderLearningHref({
-      pathname: path!,
-      searchStr: query ? `?${query}` : "",
-    })) ?? map;
-  if (MAP_VIEW_KEYS.some((key) => key in search))
-    await (
-      await import("../features/pathways/legacy-addresses")
-    ).carryMapView(href, search);
-  const [landed] = href.split("?");
-  const top = stack.map((layer) => layer.kind).lastIndexOf("skill");
-  if (onOwnMap(landed!) && top >= 0) {
-    // The store keeps the skill at the foot of what is over it.
-    const skill = stack[top]!.id;
-    return {
-      href,
-      state: skillOnMap(skill).state,
-      layers: stack.slice(top).slice(0, MAX_LAYERS),
-    };
-  }
-  return { href, layers: stack.slice(0, MAX_LAYERS) };
-}
-
-/** An older gallery address: its width and theme kept as this viewer's
- * (features/design/view.ts), then its document's own path, its section kept. */
-async function toDesign(old: OldAddress) {
-  const [{ useDesignView }, { designWidths }] = await Promise.all([
-    import("../features/design/view"),
-    import("../features/design/search"),
-  ]);
-  const { frame, specimen, width, theme } = old.search;
-  const widthOf = Number(width);
-  useDesignView.getState().set({
-    ...(width === "fill"
-      ? { width: "fill" as const }
-      : designWidths.includes(widthOf as (typeof designWidths)[number])
-        ? { width: widthOf as (typeof designWidths)[number] }
-        : {}),
-    ...(theme === "light" || theme === "dark" ? { theme } : {}),
-  });
-  const section = old.hash ? `#${old.hash}` : "";
-  if (frame === "canvas") return `/design/canvas${section}`;
-  if (
-    frame === "specimen" &&
-    typeof specimen === "string" &&
-    /^[a-z0-9-]{1,60}$/.test(specimen)
-  )
-    return `/design/specimen/${specimen}`;
-  return `/design${section}`;
-}
-
-/** Privacy's older addresses (IA v2 §2.3): the Privacy overlay over the
- * account's settings hub, the panel the last part named open
- * (features/account/panels.ts). `/account/privacy` itself is the overlay
- * over `/account` (app/account-overlays.tsx). */
-async function toPrivacy(old: OldAddress) {
-  const session = await requireSignedIn(old, {
-    web: true,
-    adults: true,
-    back: "here",
-  });
-  const [{ privacyPanel, setPanel }, { loadSettingsHub }] = await Promise.all([
-    import("../features/account/panels"),
-    import("../features/spaces/settings-hub"),
-  ]);
-  const panel = privacyPanel(old.params.panel);
-  if (panel) setPanel(session.accountId, "privacy", panel);
-  return loadSettingsHub(session, "privacy");
-}
-
-/** The account's older addresses (features/account/legacy.ts): an overlay
- * over the account's settings hub, a panel written on the way. */
-async function toAccount(old: OldAddress) {
-  const session = await requireSignedIn(old);
-  const [{ accountHop }, { setPanel }, { loadSettingsHub }] = await Promise.all(
-    [
-      import("../features/account/legacy"),
-      import("../features/account/panels"),
-      import("../features/spaces/settings-hub"),
-    ],
-  );
-  const hop = accountHop(
-    old.pathname,
-    await loadSettingsHub(session),
-    old.search,
-  );
-  if (hop?.panel) setPanel(session.accountId, hop.panel.overlay, hop.panel.id);
-  return hop?.href ?? "/account";
-}
+type Hops = typeof import("./legacy-alias-hops");
+type HopName = {
+  [K in keyof Hops]: Hops[K] extends (
+    old: OldAddress,
+  ) => Promise<Target | undefined>
+    ? K
+    : never;
+}[keyof Hops];
+/** A row whose address nothing in the app or on its public pages names any
+ * more: what builds its new one loads when it is hit (legacy-alias-hops.ts). A
+ * row that also matches a live address keeps its code here, so no screen
+ * waits for it. */
+const hop =
+  (name: HopName): LegacyAlias["to"] =>
+  async (old) =>
+    (await import("./legacy-alias-hops"))[name](old);
 
 /** The older pay addresses (features/pay/legacy.ts): a pay overlay, what
  * the address carried written into the pay store on the way. */
@@ -369,37 +270,6 @@ const FAMILY_SCREENS = new Set([
   "access",
 ]);
 
-/** The account's learners, from before families had a place: the family's
- * Settings (its children), with a sheet open (`sheet`). */
-const familyLearners = (sheet?: string) => async (old: OldAddress) => {
-  const session = await requireSignedIn(old, {
-    web: true,
-    adults: true,
-    back: "here",
-  });
-  const [
-    { familyPlacesOptions },
-    { familyPath, landingFamily },
-    { sheetState },
-  ] = await Promise.all([
-    import("../features/family/api"),
-    import("../features/family/redirects"),
-    import("../nav/sheet"),
-  ]);
-  const places = await queryClient.fetchQuery(familyPlacesOptions(session));
-  const family = landingFamily(places);
-  return family
-    ? {
-        to: familyPath(family, "settings"),
-        ...(sheet ? { state: sheetState(sheet) } : {}),
-      }
-    : // No family of their own yet: the starter makes one, in this one hop
-      // (as `/family` itself would send them, app/family-routes.tsx).
-      places.families.some((entry) => entry.role !== "co-teacher")
-      ? "/family"
-      : "/start/parent";
-};
-
 /** An older family leaf that is part of Settings now, its sheet (`sheet`)
  * opened from history state. */
 const familySettings =
@@ -410,39 +280,6 @@ const familySettings =
       to: `/family/${params.family}/settings`,
       ...(sheet ? { state: sheetState(sheet) } : {}),
     };
-  };
-
-/**
- * The family's old record pages (Progress, practice time, report cards,
- * workbooks), now parts of each child's page and of Today: for a one-child
- * family, that child's page at the part (`anchor`); for several, or with no
- * part (Progress), Today, where each child's card opens their page.
- * Progress's linked curriculum layers go with it.
- */
-const familyRecord =
-  (anchor: string | null) =>
-  async (old: OldAddress): Promise<Target> => {
-    const id = old.params.family!;
-    let only: string | null = null;
-    if (anchor) {
-      const session = await requireSignedIn(old, {
-        web: true,
-        adults: true,
-        back: "here",
-      });
-      const { familyOptions } = await import("../features/family/api");
-      const data = await queryClient.ensureQueryData(
-        familyOptions(session, id),
-      );
-      only = data.children.length === 1 ? data.children[0]!.id : null;
-    }
-    return only
-      ? { to: `/family/${id}/kids/${only}`, hash: anchor! }
-      : {
-          to: `/family/${id}`,
-          search: old.search,
-          ...(old.hash ? { hash: old.hash } : {}),
-        };
   };
 
 /**
@@ -481,45 +318,6 @@ async function familyWorkbooks(old: OldAddress): Promise<Target | undefined> {
   };
 }
 
-/** A family address that opened one of its own children by their roster
- * person (`?open=student:<person>`, a link from before each child had a
- * page): that child's page, their answers over it. Another family's child
- * (a tutoring group's) stays a layer. */
-async function familyChildLayer(old: OldAddress): Promise<Target | undefined> {
-  const id = old.params.family!;
-  const session = await requireSignedIn(old, {
-    web: true,
-    adults: true,
-    back: "here",
-  });
-  const [{ familyOptions }, { familyOrgTarget, peopleOf }, { ownClassOf }] =
-    await Promise.all([
-      import("../features/family/api"),
-      import("../features/family/redirects"),
-      import("../features/spaces/resolve"),
-    ]);
-  const data = await queryClient.ensureQueryData(familyOptions(session, id));
-  // The class the family hosts, else the one this parent teaches in (/me).
-  const own =
-    ownClassOf(null, id, data) ??
-    (await queryClient
-      .ensureQueryData(meOptions(session))
-      .then((me) => ownClassOf(me.signedIn ? me : null, id, data)));
-  if (!own) return undefined;
-  const target = familyOrgTarget({
-    family: id,
-    page: "today",
-    search: {
-      [OPEN_KEY]: old.search[OPEN_KEY],
-      ...(typeof old.search.skill === "string"
-        ? { skill: old.search.skill }
-        : {}),
-    },
-    people: peopleOf(data.children, own.id),
-  });
-  return target.href.includes("/kids/") ? target.href : undefined;
-}
-
 /** A class code as its address says it (schools/contracts.ts
  * `formatJoinCode`): `abc-def` or `ABCDEF` reads `ABC-DEF`. */
 const JOIN_CODE = /^[A-Z0-9]{3}-[A-Z0-9]{3}$/;
@@ -546,33 +344,7 @@ async function toMarking(old: OldAddress) {
 }
 
 /** An inventory's view keys, from before its view store. */
-const INVENTORY_KEYS = ["topic", "collection", "area"] as const;
-
-/** An older inventory link: its view seeded for the screen it lands on
- * (the account's scope, as nav/layer-store.ts keys a screen), the address
- * without it. */
-async function inventoryTarget(old: OldAddress): Promise<string> {
-  const rest = new URLSearchParams(old.searchStr);
-  const view: Record<string, string> = {};
-  for (const key of INVENTORY_KEYS) {
-    const value = rest.get(key);
-    if (value) view[key] = value;
-    rest.delete(key);
-  }
-  const clean = `${old.pathname}${rest.size ? `?${rest}` : ""}`;
-  const href =
-    (await olderLearningHref({
-      pathname: old.pathname,
-      searchStr: rest.size ? `?${rest}` : "",
-    })) ?? clean;
-  const session = await sessionIfAny();
-  const { useInventoryViewStore } =
-    await import("../features/inventory/inventory-view");
-  useInventoryViewStore
-    .getState()
-    .set(layerScope(href.split(/[?#]/)[0]!, session?.accountId), view);
-  return href;
-}
+export const INVENTORY_KEYS = ["topic", "collection", "area"] as const;
 
 /** Every old address, each one hop to where it opens now. */
 export const LEGACY_ALIASES: readonly LegacyAlias[] = [
@@ -621,7 +393,7 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
     about: "the gallery's frame, width or theme, by its query",
     when: ({ search }) =>
       ["frame", "specimen", "width", "theme"].some((key) => key in search),
-    to: toDesign,
+    to: hop("toDesign"),
   },
   // The plan's address from when it held the chosen interval.
   {
@@ -640,12 +412,20 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
   { from: "/try/$", about: "the retired free trial's steps", to: retiredTrial },
 
   // The account's and privacy's older addresses (IA v2 §2.3).
-  { from: "/account/privacy/$panel", about: "a privacy panel", to: toPrivacy },
-  { from: "/family/privacy", about: "a family's privacy", to: toPrivacy },
+  {
+    from: "/account/privacy/$panel",
+    about: "a privacy panel",
+    to: hop("toPrivacy"),
+  },
+  {
+    from: "/family/privacy",
+    about: "a family's privacy",
+    to: hop("toPrivacy"),
+  },
   {
     from: "/family/privacy/$panel",
     about: "a family's privacy panel",
-    to: toPrivacy,
+    to: hop("toPrivacy"),
   },
   ...[
     "/account/security/delete",
@@ -654,7 +434,7 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
     "/family/security",
     "/family/access",
     "/family/access/$",
-  ].map((from) => ({ from, about: "an account page", to: toAccount })),
+  ].map((from) => ({ from, about: "an account page", to: hop("toAccount") })),
 
   // Paying, from before it was an overlay (features/pay/legacy.ts).
   {
@@ -694,21 +474,7 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
   {
     from: "/lessons",
     about: "the lessons library",
-    to: ({ searchStr }): Target | Promise<Target> => {
-      const params = new URLSearchParams(searchStr);
-      const query = params.get("q")?.trim();
-      // `?topic=` named a problem type's short lesson: Pathways opens it.
-      const lesson = params.get("topic")?.trim();
-      // Its search and area go into the map's view
-      // (features/pathways/map-view.ts; an area the map doesn't have is
-      // dropped there).
-      const strand = params.get("strand")?.trim();
-      const search = {
-        ...(query ? { topic: query } : {}),
-        ...(strand ? { area: strand } : {}),
-      };
-      return pathwaysTarget(lesson ? { ...search, lesson } : search);
-    },
+    to: hop("lessonsLibrary"),
   },
   {
     from: "/lessons/$lesson",
@@ -727,7 +493,7 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
       if (!catalog?.lessons?.length) return undefined;
       if (catalog.lessons.some((lesson) => lesson.id === params.lesson))
         return undefined;
-      return pathwaysTarget({});
+      return (await import("./legacy-alias-hops")).pathwaysTarget({});
     },
   },
   {
@@ -746,13 +512,13 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
     from: "/pathways",
     about: "a skill, lesson, shared stack or the map's view in the query",
     when: ({ search }) => MAP_KEYS.some((key) => search[key] !== undefined),
-    to: ({ search }) => pathwaysTarget(search),
+    to: hop("mapInQuery"),
   },
   {
     from: "/family/$family/kids/$learner/pathways",
     about: "a child's map with its layers or view in the query",
     when: ({ search }) => MAP_KEYS.some((key) => search[key] !== undefined),
-    to: (old) => pathwaysTarget(old.search, undefined, old.pathname),
+    to: hop("childMapInQuery"),
   },
   {
     from: "/pathways/$skill",
@@ -764,7 +530,7 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
     // where no library is served (the development server, the native app)
     // and in a tab's history from before: there it is the map with that
     // skill's sheet, its query's layers and view kept.
-    to: ({ search, params }) => pathwaysTarget(search, params.skill),
+    to: hop("skillInApp"),
   },
 
   // A film opened as help for a problem, from before that had its path
@@ -803,7 +569,7 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
     about: "an inventory's view in the query",
     when: ({ search }: OldAddress) =>
       INVENTORY_KEYS.some((key) => key in search),
-    to: inventoryTarget,
+    to: hop("inventoryTarget"),
   })),
   // Learning screens from before the address named whose they are: bare
   // `/practice` (nobody), an older `?learner=`, and `?profile=&from=`
@@ -911,59 +677,14 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
     about: from.endsWith("$work")
       ? "a student's answer in a school"
       : "a student in a school",
-    to: async (old: OldAddress): Promise<Target> => {
-      const {
-        org,
-        student,
-        work: attempt,
-      } = old.params as Record<string, string>;
-      const session = await requireSignedIn(old, {
-        web: true,
-        adults: true,
-        back: "here",
-      });
-      const { toFamilyChild } = await import("./family-redirect");
-      const family = await toFamilyChild(
-        session,
-        org!,
-        student!,
-        attempt ?? null,
-        old,
-      );
-      if (family) return family;
-      return withLayers(`/school/${org}/students`, old, [
-        { kind: "student", id: student! },
-        ...(attempt ? [work(student!, attempt)] : []),
-      ]);
-    },
+    to: hop("schoolStudent"),
   })),
   // An older setup address (`/school/new?org=…&step=…`): the step's own
   // address. Signed out without a school named: the schools page.
   {
     from: "/school/new",
     about: "guided setup, from before each step had its address",
-    to: async (old) => {
-      const org = typeof old.search.org === "string" ? old.search.org : null;
-      if (!org && !(await sessionIfAny())) return "/schools";
-      const session = await requireSignedIn(old, {
-        web: true,
-        adults: true,
-        back: "here",
-      });
-      const [{ orgsOptions }, { setupPath, setupSteps }] = await Promise.all([
-        import("../features/school/core-api"),
-        import("../features/school/paths"),
-      ]);
-      const orgId =
-        org ??
-        (await queryClient.fetchQuery(orgsOptions(session))).find(
-          (entry) => entry.setupPending && entry.roles.includes("admin"),
-        )?.id;
-      // Signed in with nothing to set up: the school first run.
-      if (!orgId) return "/start/school";
-      const step = setupSteps.find((entry) => entry === old.search.step);
-      return `/${setupPath(orgId, step)}`;
-    },
+    to: hop("guidedSetup"),
   },
   // A district's adoption links from before the district had its path
   // (`?district=<id>`, `&manage=1`). A school's approval in the fragment is
@@ -1049,12 +770,12 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
   {
     from: "/family/learners",
     about: "the account's learners",
-    to: familyLearners(),
+    to: hop("learners"),
   },
   {
     from: "/family/learners/new",
     about: "adding a learner",
-    to: familyLearners("add-children"),
+    to: hop("addLearner"),
   },
   { from: "/family/$family/people", about: "People", to: familySettings() },
   {
@@ -1062,7 +783,7 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
     about: "sign-in cards",
     to: familySettings("devices"),
   },
-  { from: "/family/$family/map", about: "the map", to: familyRecord(null) },
+  { from: "/family/$family/map", about: "the map", to: hop("familyMap") },
   {
     from: "/family/$family/workbooks",
     about: "workbooks",
@@ -1071,12 +792,12 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
   {
     from: "/family/$family/time",
     about: "practice time",
-    to: familyRecord("child-time"),
+    to: hop("familyTime"),
   },
   {
     from: "/family/$family/reports",
     about: "report cards",
-    to: familyRecord("child-reports"),
+    to: hop("familyReports"),
   },
   // A family's address with what isn't a family's id (the account's own
   // `/family/<section>` addresses are their rows above, and `/family/approve`
@@ -1100,7 +821,7 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
         open.includes("student:")
       );
     },
-    to: familyChildLayer,
+    to: hop("familyChildLayer"),
   })),
   // An older address that opened a sheet with a key (`?devices=1`,
   // `?add=1`): the same screen, the sheet from history state.
@@ -1142,42 +863,7 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
     about: "Progress's view in its query",
     when: ({ search }) =>
       ["filter", "page", "strand", "skill"].some((key) => key in search),
-    to: async ({ search }) => {
-      const text = (key: string) =>
-        typeof search[key] === "string" || typeof search[key] === "number"
-          ? String(search[key])
-          : "";
-      const view = await import("./progress-view");
-      const session = await sessionIfAny();
-      const me = session
-        ? await queryClient.ensureQueryData(meOptions(session))
-        : null;
-      // Whose Progress `/progress` shows: the adult's own, else the
-      // account's current child, else its first (LegacyApp).
-      const learner =
-        me?.signedIn && session
-          ? (me.adultPractice?.learner?.id ??
-            currentLearner(session.accountId) ??
-            me.learners[0]?.id)
-          : undefined;
-      const filter = text("filter");
-      if (session && learner)
-        view.useProgressViews
-          .getState()
-          .set(view.progressKey(session.accountId, learner), {
-            filter:
-              filter === "review" || filter === "explore"
-                ? filter
-                : "practiced",
-            page: Math.max(0, Number(text("page")) || 0),
-            strand: text("strand"),
-            skillId: null,
-          });
-      return view.progressPath({
-        strand: text("strand"),
-        skillId: text("skill") || null,
-      });
-    },
+    to: hop("progressView"),
   },
 ];
 

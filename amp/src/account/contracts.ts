@@ -1,6 +1,6 @@
 import { STARTER_ANSWERS } from "../analytics/events.js";
 import { availableGiftSchema } from "../access-grants/contracts.js";
-import { purchaseMeasurementSchema } from "../advertising/permission-contracts.js";
+import { purchaseMeasurementSchema } from "../advertising/measurement-view.js";
 import { z } from "zod";
 import { freeAllowanceSchema } from "../learning/free-allowance.js";
 import { practiceProfileSchema } from "../learning/practice-profiles.js";

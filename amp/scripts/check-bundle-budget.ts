@@ -155,8 +155,13 @@ const budget = {
    * screen (lib/family-practice-history.ts); a class's or a school's start
    * opens sign-up, not sign-in (app/sign-in-gate.ts); a school's new year is
    * read ahead only by who may start it (app/school-routes.tsx); and a page
-   * asks for the math fonts once (app/preload-math-fonts.ts). 18 B are for names. */
-  entryJs: 302.5 * KB + 836 + 12 + 388 + 46 + 32 + 32 + 96 + 162,
+   * asks for the math fonts once (app/preload-math-fonts.ts). 18 B are for names.
+   * 2026-12-28: down to 308,690 B, 2.6 KB under the limit: what builds the new
+   * address of a link nothing names any more loads when one is opened
+   * (app/legacy-alias-hops.ts), and the ad-measurement notices load with
+   * Privacy, not with `/me`'s contract (advertising/measurement-view.ts). The
+   * limit comes down with it. */
+  entryJs: 302 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:
