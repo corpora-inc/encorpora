@@ -1,4 +1,4 @@
-import { recordActivation } from "../analytics/activation.js";
+import { recordActivation, recordClassMade } from "../analytics/activation.js";
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { AGREEMENT_VERSION } from "./agreement.js";
@@ -414,6 +414,7 @@ export async function finishSetup(
           (await repo.org(client, orgId)).timezone,
         );
         await repo.enroll(client, created.id, actorPersonId, "teacher", today);
+        await recordClassMade(client, created.id, actorPersonId);
       }
     }
     // With the rest of this step, so trying again can't add anyone twice.

@@ -14,6 +14,7 @@ import { recordEvent } from "./events.js";
 import {
   recordActivation,
   recordClassActivation,
+  recordClassMade,
 } from "../analytics/activation.js";
 import { SchoolRepository, generateHandle } from "./repository.js";
 
@@ -175,6 +176,7 @@ export async function startSchoolClass(
       "teacher",
       await repo.today(client, org.timezone),
     );
+    await recordClassMade(client, klass.id, personId);
     if (accepted)
       await authorizeClass(
         client,
