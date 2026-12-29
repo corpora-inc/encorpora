@@ -11,7 +11,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { StudentSignal } from "../../../../schools/live/contracts";
 import type { StudentLive } from "../../../../schools/live/stream-contracts";
 import type { AuthSession } from "../../../auth";
-import { sessionOptions } from "../../../lib/query";
+import { meOptions, sessionOptions } from "../../../lib/query";
 import { useShellSlots } from "../../../lib/shell-slots";
 import { studentLiveKey } from "../api";
 
@@ -304,16 +304,24 @@ test('no session, the menu still open: the answer shows in the menu, where "Your
   expect(screen.queryByRole("status")).toBeNull();
 }, 10_000);
 
-test("no session, the menu open, in a family: the menu's answer names the parent", () => {
+test("no session, in a family: no hand in the menu, and an answer names the parent from the bar's place", () => {
   const acked = signal({
     resolvedAt: new Date(NOW - 500).toISOString(),
     resolution: "acknowledged",
   });
   resting = true;
   answer = [acked];
+  client.setQueryData(
+    meOptions({ accountId: "acct", token: "st_abc" }).queryKey,
+    {
+      signedIn: true,
+      school: { orgName: "Fox’s family", family: true, levels: "shown" },
+    } as never,
+  );
   mount("st_abc", { ...live([acked], true), familyClasses: [CLASS] });
   openMenu();
-  expect(inMenu()!.textContent).toBe("Raise handYour parent saw it.");
+  expect(inMenu()).toBeNull();
+  expect(screen.getByRole("status").textContent).toBe("Your parent saw it.");
 });
 
 test("no session: a hand the teacher saw says so from the bar's place", () => {
