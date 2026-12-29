@@ -97,10 +97,10 @@
   padding: var(--space-3);
   border: 1px solid var(--color-answer-border);
   border-radius: var(--radius-control);
-  background: var(--color-answer);
-  color: var(--color-on-answer);
+  background: var(--field-surface);
+  color: var(--field-on);
   font: inherit;
-  font-size: var(--text-table);
+  font-size: var(--field-text);
   line-height: 1.5;
   resize: vertical;
 }
