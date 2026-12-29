@@ -46,6 +46,7 @@ import {
 } from "./repository";
 import { answerHelpKinds, type AnswerHelp } from "../schools/help-events.js";
 import { problemGuessChance } from "../math/guess-chance";
+import { stepsAfter } from "../math/worked-steps";
 import { mixedCurriculumGoals, planMixedPractice } from "./mixed-practice";
 import {
   hasProblemLesson,
@@ -682,9 +683,9 @@ export async function recordAttempt(
             ...problem.explanation,
           ].slice(0, 20)
         : problem.choiceFeedback?.[response]
-          ? [problem.choiceFeedback[response]!, ...problem.explanation]
+          ? stepsAfter(problem.choiceFeedback[response]!, problem.explanation)
           : partFeedback
-            ? [partFeedback, ...problem.explanation]
+            ? stepsAfter(partFeedback, problem.explanation)
             : workFeedback.length
               ? [...workFeedback, ...problem.explanation].slice(0, 20)
               : [
