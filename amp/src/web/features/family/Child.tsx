@@ -67,6 +67,7 @@ import {
 } from "./FamilyFrame";
 import { AccessFact, ChildAction, WeekFactsOf } from "./Today";
 import { AskLine } from "./insights/Entry";
+import { readyQuestions } from "./insights/ready";
 import { ChildGames, useFamilyGames } from "./TodayGames";
 import styles from "./Family.module.css";
 import { ChildActivity } from "./ChildActivity";
@@ -189,7 +190,16 @@ export function ChildScreen() {
             offered={!!checkpoint}
           />
           {data.capabilities.askInsights && (
-            <AskLine family={family} child={child} />
+            <AskLine
+              key={child.id}
+              family={family}
+              child={child}
+              ready={
+                starts || !board
+                  ? undefined
+                  : readyQuestions([board], data.today.tasks)
+              }
+            />
           )}
           {/* The record, and beside it what a parent does with it: time,
               workbooks and reports. One column on a phone and a tablet held

@@ -25,6 +25,7 @@ import { type FamilyChild } from "./api";
 import { familyDashboardOptions } from "./dashboard-api";
 import { FamilyLive, FamilyLiveStart } from "./FamilyLive";
 import { AskLine } from "./insights/Entry";
+import { readyQuestions } from "./insights/ready";
 import { ChildGames, FamilyGames, useFamilyGames } from "./TodayGames";
 import { NameChildSheet } from "./NameChild";
 import { PastSessions } from "./PastSessions";
@@ -947,7 +948,18 @@ export function FamilyTodayScreen() {
                 <div className={dash.first}>
                   {live}
                   {data.capabilities.askInsights && (
-                    <AskLine family={family} only={only} />
+                    <AskLine
+                      family={family}
+                      only={only}
+                      ready={
+                        isNew
+                          ? undefined
+                          : readyQuestions(
+                              board?.children ?? [],
+                              data.today.tasks,
+                            )
+                      }
+                    />
                   )}
                 </div>
                 {!isNew && feed}

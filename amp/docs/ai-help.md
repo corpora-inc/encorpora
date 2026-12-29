@@ -129,6 +129,7 @@ Read the answers too. When one is wrong, change the table or the instructions: n
 
 A parent opens it from the question mark at the end of the family's bar (`/family/<family>/ask`). It has the whole window: its own bar with a cross back, the thread, which alone scrolls, and the question box at the foot. One call answers each question; there is no tool loop.
 
+- Under the question box on Today and on a child's page, one question is ready (`features/family/insights/ready.ts`): help with a skill a child keeps missing, else what comes next for whoever got the fewest right this week. One tap sends it, so what is sent and who answers is said right under it, in the words the empty conversation uses.
 - `src/ai/insights/family.ts` writes the records as one table from what the dashboard already reads: each child's week, last 28 days, level and its change, and the skills that matter to the question (their latest, those a question names by title or standard, those an earlier reply cited). Record IDs stay the same from question to question, so an earlier reply still reads right.
 - A right answer is counted by how it came about: without help, with help (the answer's own `assisted`) or on paper, marked by hand. What is not "without help" is not all help: a workbook's marks are neither, and are said as what they are.
 - Every count is said with what it counts: a week's or 28 days' "across everything", a skill's "on" that skill. A question about a skill or an area is answered from its skills' own counts, so a week's total never reads as the score on it.

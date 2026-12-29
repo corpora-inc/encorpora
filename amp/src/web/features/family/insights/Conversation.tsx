@@ -67,7 +67,8 @@ export function Conversation({
   const last = thread.at(-1);
   const waiting = last?.state === "waiting";
   const latest = useRef<HTMLElement>(null);
-  const asked = useRef(thread.length);
+  // Arriving with a question just sent (Entry.tsx), it takes the top too.
+  const asked = useRef(waiting ? thread.length - 1 : thread.length);
   useEffect(() => {
     if (thread.length <= asked.current) return;
     asked.current = thread.length;
