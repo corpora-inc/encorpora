@@ -178,6 +178,39 @@ test("a value reads as part of its sentence", () => {
     assert.equal(fillIn(table, written), shown, written);
 });
 
+test("an answer about one student says the whole name once, and each area's level once", () => {
+  const levels = {
+    ...table,
+    facts: ["Grade 4 in Data", "Grade 3 in Ratios", "K in Operations"].map(
+      (level, i) => ({
+        id: `f${i + 1}`,
+        who: "Student 3",
+        what: "",
+        value: `has a likely level of ${level}`,
+      }),
+    ),
+  };
+  assert.equal(
+    fillIn(
+      levels,
+      "Student 3 {f1}, {f2} and {f3}. Student 3's best is Data; Student 5 is ahead of Student 3.",
+    ),
+    "Diego Salas has a likely level of Grade 4 in Data, Grade 3 in Ratios and Kindergarten in Operations. Diego's best is Data; Elias Frost is ahead of Diego.",
+  );
+  // A first name two people share is never used alone.
+  const twins = {
+    ...table,
+    people: [
+      { label: "Student 3", name: "Maya Chen" },
+      { label: "Student 5", name: "Maya Ruiz" },
+    ],
+  };
+  assert.equal(
+    fillIn(twins, "Student 3 practiced. Student 3 is ready."),
+    "Maya Chen practiced. Maya Chen is ready.",
+  );
+});
+
 test("a label spelled in words is still the child's name", () => {
   const [first] = familySheet.people;
   assert.equal(
