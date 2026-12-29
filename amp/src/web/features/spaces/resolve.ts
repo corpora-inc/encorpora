@@ -261,7 +261,7 @@ type Frame = {
 export type PlaceAbove = {
   id: string;
   name: string;
-  kind: "district" | "school";
+  kind: "district" | "school" | "family";
   path: string;
 };
 
@@ -1317,6 +1317,19 @@ function familyPlaceSpace(
   const onRecord = !!record && record.screen !== "overview";
   const shown: Resolution =
     onRecord && status === "ready" && !learner ? "unavailable" : status;
+  // A child's three screens share one bar: their name over Overview (their
+  // page), Pathways and Inventory, whichever of them is open. Their page
+  // had the family's bar with Today marked, so the row changed under a
+  // parent going from Pathways back to Overview, and a page that is not
+  // Today said it was (the founder, 2026-12-29: "do we have the absolute
+  // best information architecture we could have here?"). The name leads up
+  // to the family and across to the other children (`above`,
+  // navigation/PlaceMenu.tsx). Their page keeps the family's bar only for
+  // a reader who may not read their progress: the other two would be shut.
+  const readable = !!children.find((child) => child.id === kid)?.capabilities
+    .readProgress;
+  const theirs =
+    shown === "ready" && !!learner && (onRecord || readable) ? learner : null;
   const own = ownClassOf(me, frame.family, data);
   const home = `family/${frame.family}`;
   return {
@@ -1349,11 +1362,12 @@ function familyPlaceSpace(
     tabs:
       shown !== "ready"
         ? []
-        : onRecord && learner
-          ? childTabs(frame.family, learner.id)
+        : theirs
+          ? childTabs(frame.family, theirs.id)
           : familyPlaceTabs(frame.family),
     bar: frame.immersive ? null : "tabs",
-    active: onRecord ? record.screen : frame.active,
+    // A sheet over their page (a workbook's day) is their Overview's.
+    active: onRecord ? record.screen : theirs ? "overview" : frame.active,
     // Questions about the kids (features/family/insights), once there are any.
     actions:
       shown === "ready" && children.length && data?.capabilities.askInsights
@@ -1384,12 +1398,22 @@ function familyPlaceSpace(
         : data?.role === "holder"
           ? "home"
           : `family:${frame.family}`,
-    label:
-      onRecord && learner
-        ? learner.name
-        : data && shown !== "unavailable"
-          ? familyDisplayName(data)
-          : null,
+    label: theirs
+      ? theirs.name
+      : data && shown !== "unavailable"
+        ? familyDisplayName(data)
+        : null,
+    above:
+      theirs && data
+        ? [
+            {
+              id: frame.family,
+              name: familyDisplayName(data),
+              kind: "family",
+              path: home,
+            },
+          ]
+        : [],
   };
 }
 

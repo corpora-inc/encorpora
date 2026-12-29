@@ -119,13 +119,13 @@ const screens: Screen[] = [
     group: "family",
     ready: tab ? familyReady : (p) => p.locator("[data-today-title]").waitFor(),
   })),
-  // A child's page keeps the family's tabs; their map and inventory carry
-  // the record's own (Overview, Pathways, Inventory).
+  // A child's page, their map and their inventory share the record's own
+  // bar (Overview, Pathways, Inventory) under the child's name.
   {
     id: "child",
     path: "",
     state: "paid",
-    group: "family",
+    group: "record",
     ready: (p) => p.locator("[data-child-page]").waitFor(),
   },
   {
@@ -481,7 +481,11 @@ for (const engine of engines) {
       // its tabs never moved.
       for (const [group, path, order] of [
         ["family", familyPath, ["settings", "today"]],
-        ["record", `${jordan()}/pathways`, ["inventory", "pathways"]],
+        [
+          "record",
+          `${jordan()}/pathways`,
+          ["inventory", "overview", "pathways"],
+        ],
       ] as const) {
         const screen = screens.find((s) => s.path === path)!;
         const { context, page, errors, requests } = await open(
@@ -501,16 +505,12 @@ for (const engine of engines) {
         });
         const before = await tabBoxes(page);
         // Every tab of the frame is walked: a new one is added to its row.
-        // (A record's Overview is the child's page, on the family's tabs.)
         const offered = await page
           .locator("[data-app-bar] [data-tab]")
           .evaluateAll((tabs) =>
             tabs.map((tab) => tab.getAttribute("data-tab")),
           );
-        assert.deepEqual(
-          offered.filter((id) => id !== "overview").sort(),
-          [...order].sort(),
-        );
+        assert.deepEqual([...offered].sort(), [...order].sort());
         const logoBefore = await page
           .locator("[data-app-logo]")
           .first()
