@@ -21,7 +21,7 @@ import { AccessStep } from "../pilots/ClassAccess";
 import { dateLabel, defaultPaper } from "../../workbooks/model";
 import { currentSession, orgOptions } from "../api";
 import { useStaffSession } from "../classes/api";
-import { useClassHost, type ClassHost } from "../classes/host";
+import { peopleShown, useClassHost, type ClassHost } from "../classes/host";
 import { useScreenView } from "../view-store";
 import { ViewLink } from "../ViewLink";
 import { stackSearchSchema } from "./search";
@@ -185,9 +185,7 @@ export function WorkbookStackScreen({
       query.data && host.keep
         ? {
             ...query.data,
-            students: query.data.students.filter((student) =>
-              host.keep!(student.id),
-            ),
+            students: peopleShown(host, query.data.students),
           }
         : query.data,
     // The host is the screen's for its life.

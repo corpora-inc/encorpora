@@ -86,6 +86,7 @@ function useFamilyHost(place: FamilyPlace): ClassHost | null {
       );
     },
     keep: (person) => people.has(person),
+    order: [...people.keys()],
     words: WORDS,
     decider: "the parent",
     // Other families' children in the same class: whatever acts on the
