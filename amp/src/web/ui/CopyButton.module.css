@@ -44,12 +44,12 @@ button.primary {
 .sizer {
   visibility: hidden;
 }
-/* The text to copy by hand: over the page, as a figure's Details are
-   (InfoPopover). In the button's row it was as tall as its label and field,
-   and the row stretched the button to match and pushed its neighbours on. */
+/* The text to copy by hand: over the page, anchored under the button (a
+   Radix Popover, as ui/Select's list). In the button's row it was as tall
+   as its label and field, and the row stretched the button to match and
+   pushed its neighbours on. Above a dialog's own layer, as the list is. */
 .byHand {
-  position: fixed;
-  z-index: 50;
+  z-index: 1300;
   box-sizing: border-box;
   width: min(360px, calc(100vw - 16px));
   /* No padding under: a field keeps a line under it for a message, and that
@@ -62,4 +62,7 @@ button.primary {
   box-shadow: 0 8px 30px var(--color-shadow);
   text-align: start;
   white-space: normal;
+}
+.byHand:focus {
+  outline: none;
 }
