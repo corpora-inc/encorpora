@@ -161,6 +161,24 @@ test("never a voice made for fun: the best English one the device has", () => {
   expect(bestVoice([voice("English United States", "en_US")])?.lang).toBe(
     "en_US",
   );
+  // Safari may mark every voice as the device's own: that says nothing, and
+  // a machine voice from the screen reader's set is not the choice.
+  const all = { default: true };
+  expect(
+    bestVoice([
+      voice("Eddy (English (US))", "en-US", all),
+      voice("Samantha", "en-US", all),
+    ])?.name,
+  ).toBe("Samantha");
+  // A Chromebook: Google's voice on the device, before the old numbered ones.
+  expect(
+    bestVoice([
+      voice("Chrome OS US English 8"),
+      voice(
+        "Android Speech Recognition and Synthesis from Google en-us-x-tpc-local",
+      ),
+    ])?.name,
+  ).toMatch(/Google/);
   // Only voices made for fun, or none in English: no voice.
   expect(bestVoice([voice("Albert"), voice("Bahh")])).toBeNull();
   expect(bestVoice([voice("Milena", "ru-RU", { default: true })])).toBeNull();
@@ -193,4 +211,26 @@ test("a browser that lists no voices still reads, in English", () => {
   render(<ListenButton title="Hear it" lines={() => ["How many?"]} />);
   fireEvent.click(screen.getByRole("button", { name: "Listen" }));
   expect(said[0]).toMatchObject({ text: "How many?", lang: "en-US" });
+});
+
+test("voices that arrive with none fit stop the reading with the button; a browser with no listeners is still heard from", () => {
+  let voices: ReturnType<typeof voice>[] = [];
+  const speech = {
+    cancel,
+    getVoices: () => voices,
+    onvoiceschanged: null as null | (() => void),
+    speak: (line: (typeof said)[number]) => said.push(line),
+  };
+  vi.stubGlobal("speechSynthesis", speech);
+  render(<ListenButton title="Hear it" lines={() => ["How many?"]} />);
+  fireEvent.click(screen.getByRole("button", { name: "Listen" }));
+  expect(screen.getByRole("button", { name: "Stop" })).toBeTruthy();
+  cancel.mockReset();
+  voices = [voice("Milena", "ru-RU"), voice("Bells")];
+  act(() => speech.onvoiceschanged?.());
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(cancel).toHaveBeenCalled();
+  voices = [...voices, voice("Samantha")];
+  act(() => speech.onvoiceschanged?.());
+  expect(screen.getByRole("button", { name: "Listen" })).toBeTruthy();
 });

@@ -18,23 +18,33 @@ export const canListen = (grade: string | undefined) =>
 const RATE = 0.9;
 
 /**
- * The voice to read with. A browser may list its voices a moment after the
- * page opens (Chrome does), so the list is read again when it changes.
- * `undefined`: the browser lists none and chooses by the language itself.
- * `null`: it has voices, and none in English fit to read to a child.
+ * The device's voices. A browser may list them a moment after the page opens
+ * (Chrome says when; an older Safari says nothing), so the list is read again
+ * when it changes and a few times besides.
  */
-function useVoice() {
+function useVoices() {
   const [voices, setVoices] = useState(() =>
     window.speechSynthesis.getVoices(),
   );
   useEffect(() => {
     const speech = window.speechSynthesis;
-    const read = () => setVoices(speech.getVoices());
+    const read = () => {
+      const now = speech.getVoices();
+      setVoices((before) => (before.length === now.length ? before : now));
+    };
     read();
-    speech.addEventListener?.("voiceschanged", read);
-    return () => speech.removeEventListener?.("voiceschanged", read);
+    const again = [250, 1000, 3000].map((ms) => window.setTimeout(read, ms));
+    // An older Safari's speechSynthesis takes no listeners, only this.
+    if (speech.addEventListener) speech.addEventListener("voiceschanged", read);
+    else speech.onvoiceschanged = read;
+    return () => {
+      for (const timer of again) window.clearTimeout(timer);
+      if (speech.removeEventListener)
+        speech.removeEventListener("voiceschanged", read);
+      else speech.onvoiceschanged = null;
+    };
   }, []);
-  return voices.length ? bestVoice(voices) : undefined;
+  return voices;
 }
 
 /** `lines`: what it reads, one utterance each (aloud.ts). Its caller keys it
@@ -47,9 +57,18 @@ export function ListenButton({
   title: string;
 }) {
   const [reading, setReading] = useState(false);
-  const voice = useVoice();
-  // The voice is the browser's, not the screen's: it stops with this button.
+  const voices = useVoices();
+  // `undefined`: the browser lists no voices and chooses by the language
+  // itself. `null`: it has voices, and none in English fit to read to a child.
+  const voice = voices.length ? bestVoice(voices) : undefined;
+  // The voice is the browser's, not the screen's: it stops with this button,
+  // also when the button goes because the voices that arrived hold none fit.
   useEffect(() => () => window.speechSynthesis.cancel(), []);
+  useEffect(() => {
+    if (voice !== null) return;
+    window.speechSynthesis.cancel();
+    setReading(false);
+  }, [voice]);
   if (voice === null) return null;
   const read = () => {
     const speech = window.speechSynthesis;

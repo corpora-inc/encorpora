@@ -25,21 +25,23 @@ const OLD =
 
 /** The voices a device ships for reading aloud. */
 const READER =
-  /^(?:Samantha|Ava|Allison|Susan|Zoe|Evan|Nathan|Tom|Joelle|Noelle|Nicky|Karen|Daniel|Moira|Tessa|Rishi|Microsoft (?:Aria|Jenny|Zira|David|Mark)|Google|Chrome ?OS|English)\b/i;
+  /^(?:Samantha|Ava|Allison|Susan|Zoe|Evan|Nathan|Tom|Joelle|Noelle|Nicky|Karen|Daniel|Moira|Tessa|Rishi|Microsoft (?:Aria|Jenny|Zira|David|Mark)|English)\b|Google/i;
 
 /** Lower reads better: one a person downloaded for its quality, then the
- * device's own choice, then its usual readers. */
-const quality = (voice: Voice) =>
-  /\(premium\)/i.test(voice.name)
-    ? 0
-    : /\(enhanced\)|natural/i.test(voice.name)
-      ? 1
-      : voice.default
-        ? 2
-        : READER.test(voice.name)
-          ? 3
-          : OLD.test(voice.name)
-            ? 5
+ * device's own choice, then its usual readers. `chosen`: the device marks
+ * this voice, and only this one in its language, as its own (Safari may mark
+ * every voice, which says nothing). */
+const quality = (voice: Voice, chosen: boolean) =>
+  OLD.test(voice.name)
+    ? 5
+    : /\(premium\)/i.test(voice.name)
+      ? 0
+      : /\(enhanced\)|natural/i.test(voice.name)
+        ? 1
+        : chosen
+          ? 2
+          : READER.test(voice.name)
+            ? 3
             : 4;
 
 /**
@@ -53,9 +55,11 @@ export function bestVoice<V extends Voice>(voices: readonly V[]): V | null {
     .filter(
       ({ voice }) => ENGLISH.test(voice.lang) && !FOR_FUN.test(voice.name),
     );
+  const marked = (lang: string) =>
+    fit.filter(({ voice }) => voice.default && voice.lang === lang).length;
   const order = ({ voice, at }: (typeof fit)[number]) => [
     voice.localService ? 0 : 1,
-    quality(voice),
+    quality(voice, voice.default && marked(voice.lang) === 1),
     AMERICAN.test(voice.lang) ? 0 : 1,
     at,
   ];
