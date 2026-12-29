@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { StandingCurve } from "../../../../../schools/standing-contracts";
-import { splitWords } from "../parts";
+import { settlingWords, splitWords } from "../parts";
 import { splitOf } from "../split";
 
 const curve = (over: object) =>
@@ -47,7 +47,12 @@ test("mostly no level yet, everyone, no one and one student each read right", ()
   expect(five(0, 1, 1)).toBe(
     "The one student likely works at grade level or ahead",
   );
-  expect(splitWords(curve({ n: 0, behind: 0, within: 0, ahead: 0 }))).toBe(
-    "No students yet",
+  const none = { n: 0, behind: 0, within: 0, ahead: 0 };
+  expect(splitWords(curve({ ...none, ungraded: 3 }))).toBe(
+    "No grades on file yet",
   );
+  expect(settlingWords(curve({ n: 24, ungraded: 4 }), 20)).toBe(
+    "4 more students have no grade on file, so AMP can’t say where they stand against it.",
+  );
+  expect(splitWords(curve(none))).toBe("No students yet");
 });

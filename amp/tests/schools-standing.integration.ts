@@ -115,6 +115,18 @@ test(
       assert.ok(band.high - band.low > 1, `${band.low} to ${band.high}`);
       assert.equal(first.groups.length, 1);
       assert.equal(first.groups[0]!.curve.n, 12);
+      // A student with no grade on file is counted as that, never dropped.
+      const ungrade = (grade: number | null) =>
+        db.query("UPDATE amp_people SET grade_level=$2 WHERE id=$1", [
+          students[11]!.personId,
+          grade,
+        ]);
+      await ungrade(null);
+      const without = await readOrgStanding(db, org.id);
+      assert.deepEqual([without.all.n, without.all.ungraded], [11, 1]);
+      assert.equal(without.groups[0]!.curve.ungraded, 1);
+      assert.equal((await readClassStanding(db, klass.id)).curve.ungraded, 1);
+      await ungrade(5);
 
       // Two have a level: they alone are counted, the rest never at a guess.
       for (const student of students.slice(0, 2))

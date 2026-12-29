@@ -78,20 +78,25 @@ export function StandingScreen() {
                             group.name.includes(gradesWords(group.grades))
                               ? ""
                               : gradesWords(group.grades),
-                            students(group.curve.n),
+                            students(
+                              group.curve.n + (group.curve.ungraded ?? 0),
+                            ),
                           ]
                             .filter(Boolean)
                             .join(" · ")}
                         </span>
                       </span>
-                      {group.curve.n > 0 &&
-                        (early(group.curve) ? (
-                          <span className={styles.settling}>
-                            Too early to know
-                          </span>
-                        ) : (
-                          <SplitBar curve={group.curve} />
-                        ))}
+                      {group.curve.n === 0 ? (
+                        <span className={styles.settling}>
+                          No grades on file yet
+                        </span>
+                      ) : early(group.curve) ? (
+                        <span className={styles.settling}>
+                          Too early to know
+                        </span>
+                      ) : (
+                        <SplitBar curve={group.curve} />
+                      )}
                     </Link>
                   </li>
                 ))}

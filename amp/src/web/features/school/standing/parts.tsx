@@ -29,8 +29,13 @@ function SettlingNote({
 export function settlingWords(curve: StandingCurve, settleAt: number) {
   const n = (value: number) => value.toLocaleString("en-US");
   const none = curve.notStarted ?? 0;
+  const ungraded = curve.ungraded ?? 0;
+  const missing = ungraded
+    ? `${n(ungraded)} ${curve.n ? "more " : ""}${ungraded === 1 ? "student has" : "students have"} no grade on file, so AMP can’t say where they stand against it`
+    : "";
   const few = curve.settling - none;
-  if (none > 0 && none === curve.n) return "No one has started yet.";
+  if (none > 0 && none === curve.n)
+    return ["No one has started yet", missing].filter(Boolean).join(". ") + ".";
   const of = (count: number) =>
     count === curve.n
       ? count === 1
@@ -44,6 +49,7 @@ export function settlingWords(curve: StandingCurve, settleAt: number) {
           `${none ? n(few) : of(few)} ${few === 1 ? "has" : "have"} started, with too few answers to be sure of a level yet (under ${settleAt})`,
         ]
       : []),
+    ...(missing ? [missing] : []),
   ];
   return lines.length ? `${lines.join(". ")}.` : "";
 }
@@ -51,7 +57,8 @@ export function settlingWords(curve: StandingCurve, settleAt: number) {
 /** Where a group works, as its title and as the curve's words for a screen
  * reader: counted over the students whose level is found, and said to be. */
 export function splitWords(curve: StandingCurve) {
-  if (curve.n === 0) return "No students yet";
+  if (curve.n === 0)
+    return curve.ungraded ? "No grades on file yet" : "No students yet";
   if (early(curve)) return "Too early to know where students work";
   const { found, unknown, within, ahead } = splitOf(curve);
   const there = within + ahead;

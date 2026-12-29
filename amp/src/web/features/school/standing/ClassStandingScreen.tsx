@@ -89,26 +89,20 @@ export function ClassStandingScreen() {
           </EmptyState>
         ) : (
           <div className={`${styles.screen} ${styles.one}`}>
-            {data.curve.n === 0 ? (
-              <p className={styles.settling}>
-                No students in this class have a grade on file yet.
+            <StandingSplit
+              curve={data.curve}
+              settleAt={data.settleAt}
+              heading="h3"
+            />
+            {data.curve.n > 0 && (
+              <p className={styles.facts}>
+                Growth this term:{" "}
+                {growthWords({
+                  growth: data.growth?.median ?? null,
+                  growthLow: data.growth?.low ?? null,
+                  growthHigh: data.growth?.high ?? null,
+                }).toLowerCase()}
               </p>
-            ) : (
-              <>
-                <StandingSplit
-                  curve={data.curve}
-                  settleAt={data.settleAt}
-                  heading="h3"
-                />
-                <p className={styles.facts}>
-                  Growth this term:{" "}
-                  {growthWords({
-                    growth: data.growth?.median ?? null,
-                    growthLow: data.growth?.low ?? null,
-                    growthHigh: data.growth?.high ?? null,
-                  }).toLowerCase()}
-                </p>
-              </>
             )}
             {map.data.students.length > 0 && (
               <section aria-labelledby="standing-students">

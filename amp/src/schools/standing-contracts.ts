@@ -22,8 +22,10 @@ export const interval = z.object({
  * found, in grades from their own, with the numbers it's read by (everyone's
  * starting guess while nobody's is). */
 export const standingCurve = z.object({
-  /** Every student in the group, a level found or not. */
+  /** Every student in the group with a grade on file, a level found or not. */
   n: count,
+  /** The rest of the group: no grade on file, so nothing to stand against. */
+  ungraded: count.optional(),
   /** The median of the students' estimates; the curve's mean, and its sd:
    * spread between students plus each one's uncertainty. Null when empty. */
   median: z.number().nullable(),

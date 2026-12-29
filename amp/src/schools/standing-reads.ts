@@ -121,20 +121,23 @@ export async function readOrgStanding(
   const curveFor = (
     members: readonly { row: StandingRow; normal: Normal }[],
     seed: string,
-  ) =>
-    curveOf(
+    everyone: readonly StandingRow[],
+  ) => ({
+    ...curveOf(
       members.map((entry) => entry.normal),
       members.map((entry) => entry.row.grade),
       members.map((entry) => entry.row.answered >= PLACEMENT_ATTEMPTS),
       grid,
       seed,
       members.filter((entry) => neverWorked(entry.row)).length,
-    );
+    ),
+    ungraded: everyone.length - members.length,
+  });
   return {
     org: { id: org.id, name: org.name, kind: org.kind },
     settleAt: PLACEMENT_ATTEMPTS,
     grid,
-    all: curveFor(onAxis, org.id),
+    all: curveFor(onAxis, org.id, rows),
     grades: gradesOf(rows),
     groups: groups
       .map((group) => {
@@ -144,11 +147,11 @@ export async function readOrgStanding(
           name: group.name,
           kind: group.kind,
           grades: gradesOf(members.map((entry) => entry.row)),
-          curve: curveFor(members, group.id),
+          curve: curveFor(members, group.id, rows.filter(group.has)),
         };
       })
-      // An empty group has no curve to show.
-      .filter((group) => group.curve.n > 0),
+      // An empty group has nothing to show.
+      .filter((group) => group.curve.n + group.curve.ungraded > 0),
   };
 }
 
@@ -238,14 +241,17 @@ export async function readClassStanding(
     settleAt: PLACEMENT_ATTEMPTS,
     grid,
     grades,
-    curve: curveOf(
-      students.map((entry) => entry.normal),
-      students.map((entry) => entry.row.grade),
-      students.map((entry) => entry.row.answered >= PLACEMENT_ATTEMPTS),
-      grid,
-      classId,
-      students.filter((entry) => neverWorked(entry.row)).length,
-    ),
+    curve: {
+      ...curveOf(
+        students.map((entry) => entry.normal),
+        students.map((entry) => entry.row.grade),
+        students.map((entry) => entry.row.answered >= PLACEMENT_ATTEMPTS),
+        grid,
+        classId,
+        students.filter((entry) => neverWorked(entry.row)).length,
+      ),
+      ungraded: rows.length - students.length,
+    },
     growth: growth && {
       median: round(growth.median, 2),
       low: round(growth.low, 2),
