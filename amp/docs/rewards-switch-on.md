@@ -1,5 +1,7 @@
 # Turning games on where they start
 
+Done: `0207-rewards-start-on.sql` and `0208-unchosen-arcade-families.sql` are in `migrations/`. This page stays as the record of the order, and for the way back.
+
 The release that carries migrations 0204 to 0206 serves with `amp_rewards_start.enabled` off. While it is off, a server reads and writes rewards as the release before it did ([rewards](rewards.md#turning-starts-on)), so old and new servers agree during the rollout. The next release turns it on. `tests/rewards-start.integration.ts` runs the two migrations below as they are written here.
 
 ## Before
