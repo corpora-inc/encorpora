@@ -19,7 +19,7 @@ export function Breadcrumbs({
 }) {
   return (
     <nav className="breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href="/">Corpora</a>
       {items.map((item, i) => (
         <React.Fragment key={i}>
           <span aria-hidden="true">/</span>
@@ -80,18 +80,15 @@ export function ResourceLinks({ level }: { level: Level }) {
       <a href={film.to}>
         <span>Watch a video lesson</span>
         <strong>{film.label}</strong>
-        <span aria-hidden="true">↗</span>
       </a>
       <a href={levelGuide(level)}>
         <span>Explore the curriculum</span>
         <strong>{level.label} mathematics</strong>
-        <span aria-hidden="true">↗</span>
       </a>
       {pathwaysFor(level).map((pathway) => (
         <a href={pathway.to} key={pathway.to}>
           <span>Read a lesson</span>
           <strong>{pathway.label}</strong>
-          <span aria-hidden="true">↗</span>
         </a>
       ))}
     </div>
@@ -113,7 +110,7 @@ export function LibraryCTA({
         <p>{text}</p>
       </div>
       <a className="button" href={appEntry(config)}>
-        Start <span aria-hidden="true">↗</span>
+        Start
       </a>
     </section>
   );

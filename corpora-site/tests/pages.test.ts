@@ -8,7 +8,7 @@ import { configSchema } from "../src/config.js";
 import { product } from "../src/product.js";
 import { levelGuide, levels, skillsFor } from "../src/resources/catalog.js";
 import { apps, corpan } from "../src/apps.js";
-import { commandFigures } from "../src/home.js";
+import { exact, figures, under } from "../src/figures.js";
 import { readdirSync } from "node:fs";
 import { commandFixture } from "./command-fixture.js";
 import { guidedFundingFixture } from "./funding-fixture.js";
@@ -36,7 +36,7 @@ test("pages encode configured content and keep scripts first-party", () => {
   assert.ok(html.includes('name="robots" content="noindex, nofollow"'));
   assert.ok(!html.includes("<script"));
 });
-test("the AMP page claims the complete curriculum and proves it with catalog counts", () => {
+test("the AMP page claims the complete curriculum and shows its size from the catalog", () => {
   assert.ok(product.summary.templatesPresent > 0);
   const html = renderToStaticMarkup(
     createElement(Page, { route: "/amp/", config: configSchema.parse({}) }),
@@ -44,9 +44,7 @@ test("the AMP page claims the complete curriculum and proves it with catalog cou
   assert.ok(
     html.includes("A complete math curriculum, from counting to precalculus."),
   );
-  assert.ok(
-    html.includes(product.summary.templatesPresent.toLocaleString("en-US")),
-  );
+  assert.ok(html.includes(`more than</small> ${figures.problemTypes}`));
   // The levels list accounts for every skill that has problems.
   assert.equal(
     levels.reduce((sum, level) => sum + skillsFor(level).length, 0),
@@ -76,16 +74,30 @@ test("the home page and navigation show every product", () => {
     assert.ok(header.includes(`href="${path}"`), path);
 });
 
-test("the home page counts for Corpora Command what its own page counts", () => {
-  const config = configSchema.parse({ supportEmail: "support@example.test", command: commandFixture });
+test("no page states an exact count of anything that grows", () => {
+  const config = configSchema.parse({ supportEmail: "support@example.test", appUrl: "https://amp.example.test/", command: commandFixture });
+  // A floor is under the count and round, so it stays true as the product grows.
+  for (const [name, value] of Object.entries(exact)) {
+    assert.ok(under(value) < value, name);
+    assert.equal(under(value) % (value > 20 ? 10 : 1), 0, name);
+  }
+  for (const [value, floor] of [[423, 400], [450, 400], [470, 450], [1_617, 1_600], [51, 50], [540_000, 500_000]] as const)
+    assert.equal(under(value), floor);
+  const counted = (["skills", "problemTypes", "films", "characters", "atlasArticles", "atlasQuestions", "commandChapters"] as const)
+    .map((name) => exact[name].toLocaleString("en-US"));
+  for (const route of routesFor(config)) {
+    const html = renderToStaticMarkup(createElement(Page, { route, config }));
+    const seen = (html.match(/<main.*<\/main>/s)?.[0] ?? "")
+      .replace(/<(script|style|svg)[^>]*>.*?<\/\1>/gs, " ")
+      .replace(/<[^>]*>/g, " ");
+    for (const figure of counted)
+      assert.ok(!new RegExp(`(?<![\\d,.$])${figure}(?![\\d,])`).test(seen), `${figure} on ${route}`);
+    assert.ok(!/\b(?:\d+|eight|thirteen) games\b/i.test(seen), `a count of games on ${route}`);
+  }
+  // The home page and Corpora Command's own page give the same floors.
   const page = (route: string) => renderToStaticMarkup(createElement(Page, { route, config }));
-  for (const figure of [commandFigures.chapters, commandFigures.items])
-    for (const route of ["/", "/command/"]) {
-      assert.ok(page(route).includes(route === "/" ? figure : `more than ${figure.replace("+", "")}`), `${figure} on ${route}`);
-    }
-  const command = page("/command/");
-  assert.ok(command.includes("more than ten modules"));
-  for (const exact of ["Eleven modules", "151 chapters"]) assert.ok(!command.includes(exact), exact);
+  for (const figure of [figures.commandChapters, figures.commandItems])
+    for (const route of ["/", "/command/"]) assert.ok(page(route).includes(figure), `${figure} on ${route}`);
 });
 
 test("the apps page links each app to the stores it ships in", () => {

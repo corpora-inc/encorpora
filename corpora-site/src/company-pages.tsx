@@ -2,7 +2,7 @@ import React from "./react.js";
 import type { SiteConfig } from "./config.js";
 import { apps, corpan, type App } from "./apps.js";
 import { commandPath } from "./command.js";
-import { homeFigures, spoken } from "./home.js";
+import { figures } from "./figures.js";
 import { pageCopy } from "./page-copy.js";
 
 /** The company's other pages: every product in one list, and Corpán. */
@@ -53,7 +53,7 @@ export function Products({ config }: { config: SiteConfig }) {
           : []),
         {
           name: "Corpán",
-          line: "A language lab: fifty-one languages and ten ways to learn, in one app.",
+          line: `A language lab: more than ${figures.languages} languages, in one app.`,
           links: [{ label: "About Corpán", href: "/corpan/" }, ...store(corpan)],
         },
         {
@@ -70,12 +70,12 @@ export function Products({ config }: { config: SiteConfig }) {
           ? [
               {
                 name: "Games",
-                line: `${spoken(homeFigures.games)} games in a browser. Anyone can play free for ten minutes a day, with no account.`,
+                line: "Games in 2D and 3D, in a browser. Anyone can play free every day, with no account.",
                 links: [{ label: "Play", href: `${amp}/games` }],
               },
               {
                 name: "Lesson films",
-                line: `${homeFigures.films.toLocaleString("en-US")} narrated lesson films, free to watch.`,
+                line: `More than ${figures.films} narrated lesson films, free to watch.`,
                 links: [{ label: "Watch", href: `${amp}/films` }],
               },
             ]
@@ -129,13 +129,13 @@ export function Products({ config }: { config: SiteConfig }) {
 
 /** What a person does in each part of Corpán that is in the stores today. */
 const ways = [
-  ["Phrase Flip", "Flip through 10,000 phrases, hear each one, and read it beside the languages you know."],
+  ["Phrase Flip", "Flip through the phrases, hear each one, and read it beside the languages you know."],
   ["Stargate Reader", "Listen to a book while its words fly past you in 3D, each one arriving as it is spoken."],
   ["Earthgate Reader", "Read the same books on a calm page, with the spoken word lit."],
   ["beatlounge", "Build a beat and scratch a spoken phrase on a turntable."],
   ["Tutomaton", "Talk with a tutor that runs on your own device, by text or by voice."],
   ["Parlometron", "Say a phrase aloud and see which words came through."],
-  ["Hanzipan", "Write 3,344 Chinese characters stroke by stroke, with their origins."],
+  ["Hanzipan", `Write more than ${figures.characters} Chinese characters stroke by stroke, with their origins.`],
   ["Hover Runner", "Steer a hoverboard into the right translation."],
   ["Juice Squeeze", "Rebuild a sentence from its pieces."],
   ["World Radio", "Tune in to live stations by language, from a list or a map."],
@@ -155,9 +155,10 @@ export function Corpan() {
       <div className="company-intro">
         <h1>{pageCopy["/corpan/"].heading}</h1>
         <p className="company-lead">
-          Corpán is our language lab. It starts with 10,000 phrases in each of
-          fifty-one languages, from Catalan to Cantonese. Read, listen, speak,
-          write, play and make music in the one you are learning.
+          Corpán is our language lab. It starts with more than{" "}
+          {figures.phrases} phrases across more than {figures.languages}{" "}
+          languages, from Catalan to Cantonese. Read, listen, speak, write,
+          play and make music in the language you are learning.
         </p>
         <div className="actions store-actions">
           <StoreLinks app={corpan} />
@@ -173,7 +174,7 @@ export function Corpan() {
         ))}
       </ul>
       <section className="catalogue" aria-labelledby="corpan-ways">
-        <h2 id="corpan-ways">The ten ways</h2>
+        <h2 id="corpan-ways">The ways in</h2>
         <ul>
           {ways.map(([name, line]) => (
             <li key={name}>

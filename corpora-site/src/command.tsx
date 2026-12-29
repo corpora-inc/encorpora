@@ -1,5 +1,6 @@
 import React from "./react.js";
 import type { SiteConfig } from "./config.js";
+import { figures } from "./figures.js";
 import {
   CommandScreen,
   screenShown,
@@ -345,8 +346,9 @@ export function CommandPage({ config }: { config: SiteConfig }) {
           <p>
             Corpora has built more than ten modules from public manuals and
             publications of the Navy, the Army, the Air Force, the FAA, NIST,
-            FEMA, OSHA and USCIS: more than 150 chapters and more than 30,000
-            knowledge items. One is the Navy’s
+            FEMA, OSHA and USCIS:
+            more than {figures.commandChapters} chapters and more than{" "}
+            {figures.commandItems} knowledge items. One is the Navy’s
             Hospital Corpsman manual, the public 2000 edition: 16 chapters and
             more than 4,900 knowledge items. No agency has reviewed or endorsed
             these modules.

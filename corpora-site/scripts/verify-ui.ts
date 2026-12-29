@@ -233,14 +233,38 @@ try {
       `Configured accessibility ${path}`,
     );
   }
-  // Command's page wears its own colors, so it is scanned at every width; and
-  // each picture has the shape its place was given, so none moves the page.
+  // One look on every page: the same ground, ink, typeface, measure and
+  // header, whichever product the page is about.
+  for (const width of [320, 375, 390, 430, 768, 1280, 1548]) {
+    await fixturePage.setViewportSize({ width, height: 900 });
+    const shells: Record<string, string> = {};
+    for (const path of ["/", "/amp/", "/command/", "/apps/", "/plans/", "/workbooks/", "/esa/", "/amp/how-it-works/", "/legal/privacy/"]) {
+      await fixturePage.goto(production.url + path);
+      // A string, so the build tool adds nothing the page does not have.
+      shells[path] = (await fixturePage.evaluate(`(() => {
+        const style = (selector) => getComputedStyle(document.querySelector(selector));
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const header = box(".site-header"), brand = box(".site-header .brand"), action = box(".site-header .button");
+        return JSON.stringify({
+          ground: style("body").backgroundColor,
+          ink: style("body").color,
+          face: style("body").fontFamily,
+          headline: [style("h1").fontFamily, style("h1").fontWeight, style("h1").color],
+          button: [style(".site-header .button").backgroundColor, style(".site-header .button").color, Math.round(action.height)],
+          links: [style(".site-header .brand").color, style(".site-header nav a").color],
+          header: [Math.round(header.top), Math.round(header.height), Math.round(brand.left), Math.round(brand.top), Math.round(innerWidth - action.right), Math.round(action.top)],
+        });
+      })()`)) as string;
+    }
+    for (const [path, shell] of Object.entries(shells)) assert.equal(shell, shells["/"], `${path} at ${width} does not wear the home page's shell`);
+  }
+  // Corpora Command's page is scanned at every width; and each picture has
+  // the shape its place was given, so none moves the page.
   for (const width of [320, 390, 768, 1280]) {
     await fixturePage.setViewportSize({ width, height: 900 });
     await fixturePage.goto(production.url + "/command/");
     assert.ok(await fixturePage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Command overflow at ${width}`);
     assert.deepEqual((await new AxeBuilder({ page: fixturePage }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations.map(v => v.id), [], `Command accessibility at ${width}`);
-    assert.equal(await fixturePage.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(246, 248, 251)");
     assert.equal((await fixturePage.locator(".site-header .button").innerText()).includes("Ask about an order"), true);
     const misshapen = await fixturePage.locator(".command-screen img").evaluateAll(async images => {
       const wrong: string[] = [];
