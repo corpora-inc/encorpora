@@ -193,6 +193,7 @@ button.about:focus-visible {
   min-width: 0;
 }
 .periods {
+  margin-top: var(--space-3);
   max-width: 360px;
 }
 .reportBody {

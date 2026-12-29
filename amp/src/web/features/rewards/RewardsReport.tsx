@@ -334,7 +334,10 @@ export function FamilyGamesReport({
               {[
                 row.practiceMinutes > 0
                   ? `Practiced ${minutes(row.practiceMinutes)}`
-                  : "No practice on a screen",
+                  : // A few quick answers earn before they make a minute.
+                    row.earnedSeconds > 0
+                    ? "Practiced under a minute"
+                    : "No practice time",
                 row.earnedSeconds > 0 && `earned ${banked(row.earnedSeconds)}`,
                 row.gameMinutes > 0 && `played ${minutes(row.gameMinutes)}`,
               ]

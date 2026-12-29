@@ -6,6 +6,7 @@ import { Toast } from "../../ui/Toast";
 import { rewardsFailure, useRewardSettingsWrite } from "./api";
 import styles from "./GamesShelf.module.css";
 import { useGamesNews } from "./told";
+import { useGameTry } from "./use-game-try";
 
 /** How many games' pictures it shows. */
 const SHOWN = 4;
@@ -45,6 +46,7 @@ export function GamesShelf({
   const { news, seen, done } = useGamesNews(session, classId);
   const write = useRewardSettingsWrite(session, classId);
   const [error, setError] = useState("");
+  const { opening, tryIt, trying } = useGameTry(classId, setError);
   const turn = (on: boolean) => {
     if (write.isPending) return;
     done();
@@ -74,18 +76,35 @@ export function GamesShelf({
       <h2 id={titleId}>
         {!news ? "Games" : enabled ? "Games are on" : "Games are off"}
       </h2>
-      <ul className={styles.pictures} aria-hidden="true">
+      <ul className={styles.pictures} aria-label="Try a game">
         {games.slice(0, SHOWN).map((game) => (
           <li key={game.id}>
-            <img
-              src={game.image}
-              alt=""
-              width={960}
-              height={540}
-              // Fetched with the screen's reads, and drawn as it lands:
-              // never a grey tile waiting on a decode.
-              decoding="sync"
-            />
+            {/* Play it now, as the kids will: nothing is earned or spent. */}
+            <button
+              type="button"
+              className={styles.picture}
+              aria-label={`Try ${game.title}`}
+              aria-busy={opening === game.id || undefined}
+              data-try-game={game.id}
+              onClick={() => {
+                if (!opening) void tryIt(game.id);
+              }}
+            >
+              <img
+                src={game.image}
+                alt=""
+                width={960}
+                height={540}
+                // Fetched with the screen's reads, and drawn as it lands:
+                // never a grey tile waiting on a decode.
+                decoding="sync"
+              />
+              <span className={styles.play}>
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M4.5 2.8v10.4L13 8 4.5 2.8Z" />
+                </svg>
+              </span>
+            </button>
           </li>
         ))}
       </ul>
@@ -117,6 +136,7 @@ export function GamesShelf({
           </Button>
         )}
       </div>
+      {trying}
       <Toast message={error} onDismiss={() => setError("")} />
     </section>
   );
