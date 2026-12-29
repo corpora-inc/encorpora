@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "description": "E10 grammar capsules: evidence-graded instructional variants switched on per learner by the transfer properties in the merged plan",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser": "./src/browser.ts"
+  },
   "scripts": {
     "tsc": "tsc -p tsconfig.json",
     "test": "vitest run"

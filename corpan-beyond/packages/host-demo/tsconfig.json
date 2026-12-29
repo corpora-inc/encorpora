@@ -1,0 +1,23 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "@corpan-beyond/schema": ["../schema/src/index.ts"],
+      "@corpan-beyond/personalization": ["../personalization/src/index.ts"],
+      "@corpan-beyond/personalization/browser": ["../personalization/src/browser.ts"],
+      "@corpan-beyond/engine-fsrs": ["../engine-fsrs/src/index.ts"],
+      "@corpan-beyond/engine-perception": ["../engine-perception/src/index.ts"],
+      "@corpan-beyond/engine-perception/browser": ["../engine-perception/src/browser.ts"],
+      "@corpan-beyond/engine-contrast": ["../engine-contrast/src/index.ts"],
+      "@corpan-beyond/engine-placement": ["../engine-placement/src/index.ts"],
+      "@corpan-beyond/engine-grammar": ["../engine-grammar/src/index.ts"],
+      "@corpan-beyond/engine-grammar/browser": ["../engine-grammar/src/browser.ts"],
+      "@corpan-beyond/telemetry": ["../telemetry/src/index.ts"]
+    }
+  },
+  "include": ["src", "tests"]
+}
