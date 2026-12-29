@@ -324,8 +324,11 @@ export function SignInScreen() {
   const visitDone = !!visit?.done;
   const keeping = step === "create" && visitDone && !carry.return && !pitchCopy;
   const buying = pitchEntry === "pitch-buy" && !freeEntry;
+  // A school's setup or an invitation says that it goes on after this. Any
+  // other place (a family, a class) just opens.
   const schoolEntry =
-    carry.return === "school" || carry.return === "school-invite";
+    carry.return === "school-invite" ||
+    (carry.return === "school" && !!carry.next?.startsWith("/school/start"));
   // On the way to something made out to an email (an invitation, an
   // invoice's Billing), often before its holder has an account: creating
   // one is offered plainly.
@@ -608,13 +611,14 @@ export function SignInScreen() {
   }) => {
     if (!result.error) return;
     const messages: Record<string, string> = {
-      INVALID_EMAIL_OR_PASSWORD:
-        "Check your email and password, or choose the sign-in method you used before.",
       INVALID_EMAIL:
         "Enter a complete email address, such as name@example.com.",
       USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
         "If you already have an account, choose Sign in and use the method you used before.",
     };
+    // Said under the field, where the next try is typed.
+    if (result.error.code === "INVALID_EMAIL_OR_PASSWORD")
+      throw new FieldError("password", "Wrong email or password.");
     throw new Error(
       result.error.status === 429
         ? "Too many attempts. Wait a minute, then try again."
@@ -875,7 +879,16 @@ export function SignInScreen() {
   const signInWithPasskey = () =>
     void run(async () => {
       await prepareSignup();
-      fail(await (await passkeyAccountClient()).signIn.passkey());
+      const result = await (await passkeyAccountClient()).signIn.passkey();
+      // The prompt was closed, or this device has no passkey for AMP: the
+      // browser does not say which.
+      const code =
+        result.error && "code" in result.error ? result.error.code : "";
+      if (/^(AUTH_CANCELLED|ERROR_)/.test(code ?? ""))
+        throw new Error(
+          "No passkey was used. Try again, or sign in another way.",
+        );
+      fail(result);
       await done();
     });
   const showProviders = step === "sign-in" || step === "create";
@@ -942,7 +955,9 @@ export function SignInScreen() {
             <p>
               {carry.return === "school-invite"
                 ? "Your invitation continues right after this."
-                : "Setting up your school continues right after this."}
+                : carry.next?.startsWith("/school/start/school")
+                  ? "Setting up your school continues right after this."
+                  : "Setting up your class continues right after this."}
             </p>
           </div>
         )}
@@ -981,7 +996,7 @@ export function SignInScreen() {
         )}
         <Toast
           message={stalled?.error || error}
-          title="Unable to continue"
+          title="That didn’t work"
           placement="top"
           takeFocus
           onDismiss={() => {
@@ -1216,7 +1231,15 @@ export function SignInScreen() {
                     step === "sign-in" ? "current-password" : "new-password"
                   }
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  error={
+                    fieldError?.field === "password"
+                      ? fieldError.message
+                      : undefined
+                  }
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setFieldError(null);
+                  }}
                 />
               )}
               {step === "two-factor" && (

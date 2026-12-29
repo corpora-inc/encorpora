@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { SIGNED_IN_KEY } from "../src/web/lib/device-keys";
 
 /** public/entry-guard.js is served as written, to browsers too old to run
  * AMP, so it can tell them so: it must stay ES5. */
@@ -31,4 +32,12 @@ test("every document runs the guard before the app", () => {
     /<script vite-ignore defer src="\/entry-guard\.js"><\/script>/,
   );
   assert.ok(guard < html.indexOf('type="module"'), "before the app's module");
+});
+
+test("only a visitor's page asks for the pitch's prices ahead", () => {
+  const code = readFileSync("public/entry-guard.js", "utf8");
+  assert.ok(code.includes(`localStorage.getItem("${SIGNED_IN_KEY}") !== "1"`));
+  const home = readFileSync("scripts/build-home-document.ts", "utf8");
+  assert.match(home, /<link data-pitch-preload [^>]*billing\/prices/);
+  assert.doesNotMatch(home, /rel="preload"[^>]*billing\/prices/);
 });

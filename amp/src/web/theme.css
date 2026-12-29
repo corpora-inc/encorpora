@@ -1,3 +1,6 @@
+/* The house scale, on every screen and not only once a house part loads: the
+   size of typed text comes from it. AMP's own tokens follow. */
+@import "../house-ui/styles/tokens.css";
 @import "./ui/tokens.css";
 @import "./ui/glossary-term.css";
 @import "./ui/glossary.css";

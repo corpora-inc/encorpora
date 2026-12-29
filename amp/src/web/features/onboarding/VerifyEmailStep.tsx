@@ -14,7 +14,7 @@ import { FrameBrand, frameCard } from "../../ui/PageFrame";
 import styles from "./Start.module.css";
 
 const messages = {
-  initial: "Confirm your address to continue. We sent a link to your email.",
+  initial: "Open the link we sent to this address, then come back here.",
   unconfirmed:
     "Your email is not confirmed yet. Open the link in your email, then try again.",
   sent: "Verification email sent. Check your inbox.",

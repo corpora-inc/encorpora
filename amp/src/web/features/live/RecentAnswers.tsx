@@ -34,7 +34,13 @@ export function RecentAnswers({
     ...shown,
   ];
   return (
-    <span className={styles.strip} role="img" aria-label={recentWords(recent)}>
+    <span
+      className={styles.strip}
+      role="img"
+      aria-label={recentWords(recent)}
+      // Nothing answered yet: the strip's room is held, its dots wait.
+      data-waiting={shown.length === 0 || undefined}
+    >
       {slots.map((outcome, index) => {
         const mark = (
           <svg viewBox="0 0 12 12" className={styles.slot} aria-hidden="true">

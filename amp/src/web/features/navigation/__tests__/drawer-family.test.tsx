@@ -162,9 +162,10 @@ test("Classroom: the class, no family learner, no practice settings", () => {
   render(<DrawerContents close={() => {}} space={space} />);
   expect(screen.queryByText("Pip")).toBeNull();
   expect(screen.queryByRole("link", { name: /practice/i })).toBeNull();
-  // Their one class is the place, named with its school: no School row
-  // that would open the class again (schools/opening.ts).
-  expect(links()).toEqual(["Grade 4 Math, Alder Grove"]);
+  // Their one class is the place, and the switcher names it: no row that
+  // says it again, and no School row that would open the class once more
+  // (schools/opening.ts).
+  expect(links()).toEqual([]);
   expect(screen.getByTestId("switcher").dataset.current).toBe(
     `class:${SCHOOL}:${ROOM}`,
   );
@@ -211,7 +212,7 @@ test("School: the school itself, no learner, the switcher names it", () => {
     },
   );
   render(<DrawerContents close={() => {}} space={space} />);
-  expect(links()).toEqual(["Alder Grove"]);
+  expect(links()).toEqual([]);
   expect(screen.queryByText("Pip")).toBeNull();
   expect(screen.getByTestId("switcher").dataset.current).toBe(
     `school:${SCHOOL}`,

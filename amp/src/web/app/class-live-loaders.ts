@@ -4,6 +4,7 @@ import { approvalsOptions } from "../features/family-approval/api";
 import { secondParentOptions } from "../features/second-parent/api";
 import { classYearOptions, preload } from "../features/school/core-api";
 import { logAhead } from "../lib/ahead";
+import { rewardsAhead } from "./settings-rewards";
 
 type Place = { org: string; class: string };
 const watches = async (session: AuthSession, place: Place) =>
@@ -40,6 +41,15 @@ export async function classToday(session: AuthSession, place: Place) {
       preload(todayOptions(session, place)),
     ),
     classLive(session, place),
+    // Whether the class's games are on: Today offers them while they aren't.
+    // Never a request where they aren't open to the class (rewardsAhead).
+    import("../features/school/classroom/api").then(({ experienceOptions }) =>
+      rewardsAhead(
+        session,
+        place.class,
+        preload(experienceOptions(session, { kind: "class", id: place.class })),
+      ),
+    ),
   ]);
 }
 

@@ -86,10 +86,22 @@ export interface WorkbookSection {
   items: WorkbookItem[];
   /** Lesson sections: the lesson taught before its guided items. */
   lessonId?: string;
+  /** One problem type's own lesson (`type-lesson.ts`), by its template, taught
+   * in place of `lessonId`: the lesson a teacher opened for the group this
+   * sheet is for. Read it through `workbookSections`: a server from before it,
+   * beside this one during a release, reads the same record. Where a lesson in
+   * the publications teaches the type, `lessonId` names it and that server
+   * prints its card. Where none does, the guided problems are stored first in
+   * practice, `guided` of them, and it prints a longer practice section, not
+   * "Read the card" over no card. */
+  lessonTemplateId?: string;
+  guided?: number;
 }
 export interface WorkbookSpec {
   /** A skill this workbook leans on: a teacher's group sheet. */
   focusSkill?: string;
+  /** The problem type of that skill whose own lesson it teaches. */
+  focusTemplate?: string;
   /** 2 since parent choices; stored version 1 specs reprint unchanged. */
   version: 1 | typeof WORKBOOK_VERSION;
   /** Local calendar date the workbook is for, YYYY-MM-DD. */
@@ -176,9 +188,13 @@ export function composeWorkbook(options: {
    * and templates go last, so every roll is new. */
   history?: readonly WorkbookSpec[];
   choices?: Partial<WorkbookChoices>;
-  /** Today's idea teaches this skill when a lesson can, and it takes up to
-   * half of practice. An unknown or unprintable skill changes nothing. */
+  /** Today's idea teaches this skill when a lesson can, the same idea for
+   * everyone given it, and it takes up to half of practice. An unknown or unprintable skill changes nothing. */
   focusSkill?: string;
+  /** Teach this problem type's own lesson, the one the teacher was shown for
+   * the group. One that isn't the focus skill's, or can't print, changes
+   * nothing. */
+  focusTemplate?: string;
   date: string;
   number?: number;
   minutes?: WorkbookMinutes;
@@ -256,7 +272,12 @@ export function composeWorkbook(options: {
         : !areas.size || areas.has(strandOf(t))),
   );
   if (!pool.length) throw new Error("No printable templates");
-  const focusTemplates = pool.filter((t) => t.skillId === focusSkill);
+  const ofFocusSkill = pool.filter((t) => t.skillId === focusSkill);
+  const named = ofFocusSkill.find((t) => t.id === options.focusTemplate);
+  // The type the sheet teaches leads its practice too.
+  const focusTemplates = named
+    ? [named, ...ofFocusSkill.filter((t) => t !== named)]
+    : ofFocusSkill;
   // The newest workbook weighs most: a template it printed goes after one
   // printed longer ago, and a skill it practised after a fresh one.
   const history = (options.history ?? []).slice(0, WORKBOOK_HISTORY);
@@ -266,7 +287,11 @@ export function composeWorkbook(options: {
   history.forEach((spec, index) => {
     const weight = history.length - index;
     for (const section of spec.sections) {
-      if (section.lessonId && !printedLesson.has(section.lessonId))
+      if (
+        section.lessonId &&
+        !section.lessonTemplateId &&
+        !printedLesson.has(section.lessonId)
+      )
         printedLesson.set(section.lessonId, weight);
       for (const i of section.items) {
         if (!printedTemplate.has(i.templateId))
@@ -509,8 +534,17 @@ export function composeWorkbook(options: {
         rank(a.id) - rank(b.id)
       );
     });
+  /** How much of its skill a lesson teaches, in problem types: a skill's
+   * main lesson before one on a single story about it. */
+  const breadth = (t: TemplateMetadata) =>
+    lessonOf
+      .get(t.id)!
+      .templateIds.filter((id) =>
+        pool.some((other) => other.id === id && other.skillId === t.skillId),
+      ).length;
   // Held to skills, today's idea is one of theirs: a skill not yet secure
-  // first, then a lesson no recent workbook taught, in this workbook's order.
+  // first, then a lesson no recent workbook taught, the one that teaches the
+  // most of its skill, in this workbook's order.
   const scopedFocus = () =>
     pool
       .filter((t) => lessonOf.has(t.id))
@@ -519,20 +553,44 @@ export function composeWorkbook(options: {
           Number(strong(a.skillId)) - Number(strong(b.skillId)) ||
           (printedLesson.get(lessonOf.get(a.id)!.id) ?? 0) -
             (printedLesson.get(lessonOf.get(b.id)!.id) ?? 0) ||
+          breadth(b) - breadth(a) ||
           rank(a.id) - rank(b.id),
+      )[0];
+  // A group's sheet: one skill for everyone who gets it, so its idea is the
+  // same on every copy, whatever each student's recent workbooks taught, and
+  // a teacher can teach it once. Lessons that teach as much of the skill as
+  // each other go by grade, the easiest first, then in the catalog's order.
+  const groupFocus = () =>
+    focusTemplates
+      .filter((t) => lessonOf.has(t.id))
+      .sort(
+        (a, b) =>
+          breadth(b) - breadth(a) ||
+          gradeOf.get(a.id)! - gradeOf.get(b.id)! ||
+          options.templates.indexOf(a) - options.templates.indexOf(b),
       )[0];
   const focus = !choices.lesson
     ? undefined
     : scope.length
       ? scopedFocus()
-      : (focusTemplates
-          .filter((t) => lessonOf.has(t.id))
-          .sort((a, b) => rank(a.id) - rank(b.id))[0] ??
+      : (named ??
+        groupFocus() ??
         lessonCandidates(-0.6, 0.4)[0] ??
         lessonCandidates(-1.5, 1)[0] ??
         lessonCandidates(-13, 13)[0]);
   const lessonSection: WorkbookSection | null = focus
     ? (() => {
+        if (focus === named)
+          return {
+            kind: "lesson",
+            ...(lessonOf.has(named.id)
+              ? { lessonId: lessonOf.get(named.id)!.id }
+              : {}),
+            lessonTemplateId: named.id,
+            items: Array.from({ length: budget.guided }, () =>
+              item(named, "lesson"),
+            ),
+          };
         const lesson = lessonOf.get(focus.id)!;
         const siblings = pool.filter(
           (t) =>
@@ -866,8 +924,18 @@ export function composeWorkbook(options: {
       list.pop();
   const sections: WorkbookSection[] = [];
   sections.push(warmUpSection);
-  if (lessonSection) sections.push(lessonSection);
-  sections.push({ kind: "practice", items: practiceItems });
+  if (lessonSection && !lessonSection.lessonId)
+    // No lesson an older server knows (`WorkbookSection.lessonTemplateId`).
+    sections.push({
+      kind: "practice",
+      lessonTemplateId: lessonSection.lessonTemplateId!,
+      guided: lessonSection.items.length,
+      items: [...lessonSection.items, ...practiceItems],
+    });
+  else {
+    if (lessonSection) sections.push(lessonSection);
+    sections.push({ kind: "practice", items: practiceItems });
+  }
   sections.push(reviewSection);
   sections.push(challengeSection);
   return {
@@ -879,12 +947,32 @@ export function composeWorkbook(options: {
     sections: sections.filter((s) => s.items.length),
     choices,
     ...(focusSkill ? { focusSkill } : {}),
+    ...(named ? { focusTemplate: named.id } : {}),
   };
+}
+
+/** A stored workbook's sections as they print: guided problems stored in
+ * practice (`WorkbookSection.guided`) are today's idea again. The problems
+ * keep their order, so each has the same number either way. */
+export function workbookSections(spec: WorkbookSpec): WorkbookSection[] {
+  return spec.sections.flatMap((section) => {
+    const { guided, lessonTemplateId, ...rest } = section;
+    if (!guided || !lessonTemplateId) return [section];
+    const parts: WorkbookSection[] = [
+      {
+        kind: "lesson",
+        lessonTemplateId,
+        items: section.items.slice(0, guided),
+      },
+      { ...rest, items: section.items.slice(guided) },
+    ];
+    return parts.filter((s) => s.items.length);
+  });
 }
 
 /** Estimated minutes for the whole workbook. */
 export function workbookMinutes(spec: WorkbookSpec): number {
-  return spec.sections.reduce(
+  return workbookSections(spec).reduce(
     (sum, s) =>
       sum +
       s.items.reduce((m, i) => m + i.minutes, 0) +

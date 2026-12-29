@@ -106,7 +106,6 @@ export function VisitResult({
           data-visit-study-card=""
         >
           <div className={styles.studyWords}>
-            <p className={styles.eyebrow}>{studyOffer.eyebrow}</p>
             <h2 id="visit-study">{studyOffer.title}</h2>
             <p className={styles.lede}>{studyOffer.lede}</p>
           </div>

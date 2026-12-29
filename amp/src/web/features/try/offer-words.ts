@@ -33,7 +33,6 @@ export const keepOffer = {
 
 /** The AMP study (`/research/pilot`). */
 export const studyOffer = {
-  eyebrow: "Research study",
   title: "Join the AMP study",
   lede: "Full AMP, free, starting today.",
   /** Under its button at the head of the result. */

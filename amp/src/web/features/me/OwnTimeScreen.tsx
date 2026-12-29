@@ -11,6 +11,7 @@ import { currentSession } from "../school/api";
 import "../school/SchoolFrame.module.css";
 import { RecordWeeks, TimeDetail } from "../school/classes/ProgressRecord";
 import teacher from "../school/classes/Teacher.module.css";
+import { practiced } from "../learners/week-words";
 import { ownPracticeOptions } from "./api";
 import styles from "./Own.module.css";
 
@@ -76,7 +77,7 @@ export function OwnTimeScreen() {
         ) : (
           <div className={teacher.evidence}>
             <TimeDetail time={data.time} who="Practice" />
-            {data.record.weeks.some((week) => week.minutes > 0) && (
+            {data.record.weeks.some(practiced) && (
               <section>
                 <h3>By week</h3>
                 <RecordWeeks record={data.record} />

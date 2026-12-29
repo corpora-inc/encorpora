@@ -274,7 +274,7 @@ export function PlanStep() {
             >
               {checkout.isPending || checkout.isSuccess
                 ? "Opening secure checkout…"
-                : "Continue to Stripe"}
+                : "Continue to payment"}
             </Button>
           </div>
           <p className={styles.fine}>

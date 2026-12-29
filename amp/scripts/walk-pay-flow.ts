@@ -10,7 +10,7 @@
  *   step. Program, plan, name (prefilled), Create invoice: the invoice's own
  *   address in the same overlay, "August has full access now", the PDF and
  *   the program's steps; a refresh restores it; ✕ closes to August's page.
- * - Over Today, for Wren (its address): Continue to Stripe reaches Stripe's
+ * - Over Today, for Wren (its address): Continue to payment reaches Stripe's
  *   test Checkout, and Back returns to the overlay; Escape closes to Today.
  * - From Billing, for Wren: the overlay over Billing, ✕ back to Billing;
  *   Billing lists August's invoice.
@@ -225,7 +225,7 @@ async function walk(browser: Browser, width: number, scheme: "light" | "dark") {
   await shot(page, `${tag}-4-today-card`);
   await dialog(page)
     .locator('[data-method="card"]')
-    .getByRole("button", { name: /Continue to Stripe|Resume checkout/ })
+    .getByRole("button", { name: /Continue to payment|Resume checkout/ })
     .click();
   await page.waitForURL(/^https:\/\/checkout\.stripe\.com\//, { timeout: 30_000 });
   await page.goBack();

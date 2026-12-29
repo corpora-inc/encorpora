@@ -76,6 +76,7 @@ export function RowLink({
   meta,
   to,
   tone,
+  onClick,
   ...data
 }: {
   title: string;
@@ -84,6 +85,8 @@ export function RowLink({
   /** `danger`: an irreversible action's row (its title in the danger
    * color, quiet otherwise). */
   tone?: "danger";
+  /** Runs in the click, before it goes (a view to open there with). */
+  onClick?: () => void;
 } & { [key: `data-${string}`]: string | undefined }) {
   return (
     <li className={styles.item}>
@@ -91,6 +94,7 @@ export function RowLink({
         to="/$"
         params={{ _splat: to }}
         search={{}}
+        onClick={onClick}
         className={`${styles.row} ${tone === "danger" ? styles.danger : ""}`}
         {...data}
       >

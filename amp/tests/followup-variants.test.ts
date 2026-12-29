@@ -162,7 +162,7 @@ test("the next-day note keeps every shared stop and adds its own", () => {
 
 test("a study member's quiet reminders pass only with the switch; a plan never does", () => {
   for (const [stage, version] of [
-    ["come_back", "come-back-v1"],
+    ["come_back", "come-back-v2"],
     ["quiet_workbook", "quiet-workbook-v1"],
   ] as const) {
     // Past every free limit: study access has none.

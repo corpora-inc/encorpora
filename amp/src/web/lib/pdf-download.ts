@@ -18,10 +18,10 @@ const words: Record<string, string> = {
     "Your progress report starts with your first problems.",
 };
 
-/** Downloads a PDF the server renders for this request (a report, report
- * cards, sign-in cards). Every failure is logged and thrown as an AppError
- * whose message says what happened and what to do. */
-export async function downloadPdf({
+/** A PDF the server renders for this request (a report, report cards, sign-in
+ * cards), with the name to save it by. Every failure is logged and thrown as
+ * an AppError whose message says what happened and what to do. */
+export async function fetchPdf({
   path,
   token,
   body,
@@ -84,16 +84,24 @@ export async function downloadPdf({
     error.log();
     throw error;
   }
-  const blob = await response.blob();
+  return {
+    blob: await response.blob(),
+    name: attachmentFilename(response.headers.get("content-disposition"), name),
+  };
+}
+
+/** Hands a PDF over as a download. */
+export function savePdf({ blob, name }: { blob: Blob; name: string }) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = attachmentFilename(
-    response.headers.get("content-disposition"),
-    name,
-  );
+  link.download = name;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** Fetches a PDF and downloads it. */
+export const downloadPdf = async (what: Parameters<typeof fetchPdf>[0]) =>
+  savePdf(await fetchPdf(what));

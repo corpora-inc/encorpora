@@ -14,6 +14,7 @@ import { secondParentOptions } from "../../../second-parent/api";
 import { CoTeacherInviteSheet, CoTeacherRows } from "../CoTeachers";
 import family from "../Family.module.css";
 import {
+  byNeed,
   OtherFamilyAccessSheet,
   OtherFamilyAddSheet,
   OtherFamilyRow,
@@ -95,58 +96,56 @@ export function ClassPeople({
   const [error, setError] = useState("");
   useLoggedError(error);
   const close = () => setOpen(null);
-  const rows = others.data ?? [];
+  const rows = byNeed(others.data ?? []);
   const grownUps = !!second.data;
+  const grownUpsList = (
+    <PeopleList
+      id="people-grown-ups"
+      title={secondParent ? "Grown-ups" : "Co-teachers"}
+      lead={
+        !secondParent
+          ? "A co-teacher sees every child in the group."
+          : second.isSuccess && !grownUps
+            ? "They see the class and can let a child practice."
+            : undefined
+      }
+      rows={
+        <>
+          {second.isError && (
+            <ListFailed
+              what="The second parent"
+              onRetry={() => void second.refetch()}
+            />
+          )}
+          {second.data && (
+            <SecondParentRow parent={second.data} onError={setError} />
+          )}
+          <CoTeacherRows orgId={orgId} onError={setError} />
+        </>
+      }
+      actions={
+        <>
+          {/* One second parent per family: once invited, the row is it. */}
+          {secondParent && second.isSuccess && !second.data && (
+            <AddAction onClick={() => setOpen({ kind: "second-parent" })}>
+              Add a second parent
+            </AddAction>
+          )}
+          <AddAction onClick={() => setOpen({ kind: "co-teacher" })}>
+            Invite a co-teacher
+          </AddAction>
+        </>
+      }
+    />
+  );
+  // A tutor's list leads with the students' parents, who are to approve.
   return (
     <div className={styles.people}>
       <div className={styles.lists}>
-        <PeopleList
-          id="people-grown-ups"
-          title={secondParent ? "Grown-ups" : "Co-teachers"}
-          lead={
-            !secondParent
-              ? "A co-teacher sees every child in the group."
-              : second.isSuccess && !grownUps
-                ? "They see the class and can let a child practice."
-                : undefined
-          }
-          rows={
-            <>
-              {second.isError && (
-                <ListFailed
-                  what="The second parent"
-                  onRetry={() => void second.refetch()}
-                />
-              )}
-              {second.data && (
-                <SecondParentRow
-                  parent={second.data}
-                  onError={setError}
-                />
-              )}
-              <CoTeacherRows
-                orgId={orgId}
-                onError={setError}
-              />
-            </>
-          }
-          actions={
-            <>
-              {/* One second parent per family: once invited, the row is it. */}
-              {secondParent && second.isSuccess && !second.data && (
-                <AddAction onClick={() => setOpen({ kind: "second-parent" })}>
-                  Add a second parent
-                </AddAction>
-              )}
-              <AddAction onClick={() => setOpen({ kind: "co-teacher" })}>
-                Invite a co-teacher
-              </AddAction>
-            </>
-          }
-        />
+        {secondParent && grownUpsList}
         <PeopleList
           id="people-other-families"
-          title="From other families"
+          title={secondParent ? "From other families" : "Parents"}
           lead={
             others.isSuccess && !rows.length
               ? "A child from another family joins once their parent approves by email."
@@ -182,16 +181,13 @@ export function ClassPeople({
             </AddAction>
           }
         />
+        {!secondParent && grownUpsList}
       </div>
       {open?.kind === "second-parent" && (
         <SecondParentInviteSheet onClose={close} />
       )}
       {open?.kind === "co-teacher" && (
-        <CoTeacherInviteSheet
-          orgId={orgId}
-          classId={classId}
-          onClose={close}
-        />
+        <CoTeacherInviteSheet orgId={orgId} classId={classId} onClose={close} />
       )}
       {open?.kind === "other-family" && (
         <OtherFamilyAddSheet

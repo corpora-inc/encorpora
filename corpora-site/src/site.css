@@ -1289,33 +1289,6 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
     display: none;
   }
 }
-/* On a phone the brand, the menu and the action fit inside the gutters
-   whatever the action says, so the header sits the same on every page. */
-@media (max-width: 480px) {
-  .site-header,
-  .site-header nav {
-    gap: 10px;
-  }
-  .site-header .button {
-    padding: 8px 12px;
-  }
-}
-@media (max-width: 374px) {
-  :root {
-    --gutter: 16px;
-  }
-  .site-header,
-  .site-header nav {
-    gap: 6px;
-  }
-  .site-header .brand {
-    font-size: var(--ui-text-read);
-  }
-  .site-header .button {
-    padding: 8px 9px;
-    font-size: var(--ui-text-small);
-  }
-}
 @media (max-width: 900px) {
   .command-row {
     grid-template-columns: minmax(0, 1fr);
@@ -1471,8 +1444,15 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 .site-menu summary::-webkit-details-marker {
   display: none;
 }
+/* Drawn, not a character: a character's width changes with the system's fonts. */
 .site-menu summary::after {
-  content: "⌄";
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 2px 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
 }
 .site-menu-links {
   max-height: min(80vh, 760px);
@@ -1634,5 +1614,41 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
   }
   .phone-row li {
     scroll-snap-align: start;
+  }
+}
+
+/* On a phone the brand, the menu and the action fit inside the gutters
+   whatever the action says, so the header sits the same on every page. */
+@media (max-width: 480px) {
+  .site-header,
+  .site-header nav {
+    gap: 10px;
+  }
+  .site-menu summary {
+    gap: 5px;
+  }
+  .site-header .button {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 374px) {
+  :root {
+    --gutter: 16px;
+  }
+}
+@media (max-width: 400px) {
+  .site-header,
+  .site-header nav {
+    gap: 6px;
+  }
+  .site-header .brand {
+    font-size: var(--ui-text-read);
+  }
+  .site-menu summary {
+    font-size: var(--ui-text-small);
+  }
+  .site-header .button {
+    padding: 8px 9px;
+    font-size: var(--ui-text-small);
   }
 }

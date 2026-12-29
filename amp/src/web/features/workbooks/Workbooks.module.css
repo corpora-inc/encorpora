@@ -82,6 +82,7 @@
 }
 /* Rows separated by a hairline, on the page (docs/design/ia.md). */
 .list {
+  container-type: inline-size;
   display: grid;
   margin: 0;
   padding: 0;
@@ -484,7 +485,9 @@ h3.optionsTitle {
 /* Phones: rows put their actions under the text, download first; the
    primary action leads; rolling another keeps its dice beside the download,
    its words for assistive technology. */
-@media (max-width: 599.98px) {
+/* By the list's own width, not the screen's: a phone, and the side column of
+   a child's page on a laptop. */
+@container (max-width: 560px) {
   .row {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
@@ -497,6 +500,8 @@ h3.optionsTitle {
     flex-direction: row-reverse;
     justify-content: flex-end;
   }
+}
+@media (max-width: 599.98px) {
   .contents {
     padding: var(--space-5) var(--space-4);
   }
@@ -630,9 +635,13 @@ h3.optionsTitle {
   color: var(--color-danger-accent);
   font-size: var(--text-small);
 }
+/* At the sheet's very foot, over its padding (ui/Sheet.module.css `.body`):
+   no line of a problem shows under it. */
 .saveBar {
+  --sheet-foot: max(var(--space-6), env(safe-area-inset-bottom));
   position: sticky;
-  bottom: 0;
+  bottom: calc(-1 * var(--sheet-foot));
+  margin-bottom: calc(-1 * var(--sheet-foot));
   z-index: 1;
   display: grid;
   gap: var(--space-2);
@@ -659,4 +668,15 @@ h3.optionsTitle {
   margin: 0;
   font-weight: 700;
   overflow-wrap: break-word;
+}
+/* Results: mark the rest right, and save, side by side at one width, so
+   neither moves as the count in Save changes. */
+.saveBar.saveBoth {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.saveBar.saveBoth > button {
+  width: 100%;
+  padding-inline: var(--space-2);
 }

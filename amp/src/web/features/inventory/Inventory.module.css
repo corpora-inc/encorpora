@@ -681,3 +681,14 @@
   min-width: 14rem;
   margin-top: var(--space-2);
 }
+
+/* The narrowest phones: every count shows whole, up to three figures. */
+@media (max-width: 359.98px) {
+  .filterRow:not(.gradeRow) {
+    gap: 0;
+    padding-inline: 2px;
+  }
+  .filterRow:not(.gradeRow) button {
+    padding-inline: var(--space-1);
+  }
+}

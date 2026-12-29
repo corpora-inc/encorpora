@@ -24,7 +24,7 @@ export function LockMark({ open = false }: { open?: boolean }) {
  *   locked above ("Locked by Brightwater").
  *
  * It sits on the control's row, after it; `children` is any further action
- * (a school's "Lock for everyone below").
+ * (a school's Lock).
  */
 export function SettingMeta({
   scope,

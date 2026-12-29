@@ -235,7 +235,7 @@ try {
   }
   // One look on every page: the same ground, ink, typeface, measure and
   // header, whichever product the page is about.
-  for (const width of [320, 390, 768, 1280, 1548]) {
+  for (const width of [320, 375, 390, 430, 768, 1280, 1548]) {
     await fixturePage.setViewportSize({ width, height: 900 });
     const shells: Record<string, string> = {};
     for (const path of ["/", "/amp/", "/command/", "/apps/", "/plans/", "/workbooks/", "/esa/", "/amp/how-it-works/", "/legal/privacy/"]) {

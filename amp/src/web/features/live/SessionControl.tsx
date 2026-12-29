@@ -2,8 +2,7 @@ import { useState, type ReactNode } from "react";
 import type { LiveSession } from "../../../schools/live/contracts";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
-import { Segmented } from "../../ui/Segmented";
-import { Stepper } from "../../ui/Stepper";
+import { Select } from "../../ui/Select";
 import { TileChoice } from "../../ui/TileChoice";
 import { clockText, sessionLength } from "./format";
 import styles from "./SessionControl.module.css";
@@ -56,6 +55,9 @@ export type SessionControlProps = {
    * the length under it, and starts from there. Without it (a teacher), the
    * length stands beside Start. */
   about?: ReactNode;
+  /** The start button's class, where Start is one quiet link among others
+   * (a family's Today); else it is a button. */
+  quietStart?: string;
   /** What Stop's question tells the adult stays safe, after how long it
    * ran: a class's words by default. */
   keptWords?: string;
@@ -86,11 +88,12 @@ const timeOfDay = (at: number) =>
  * tabular figures) and Stop, which asks first in the app's own dialog.
  */
 export function SessionControl(props: SessionControlProps) {
-  const { live, canManage, ended } = props;
+  const { live, canManage, ended, quietStart } = props;
   return (
     <div
       className={styles.bar}
       data-live-control=""
+      data-quiet={quietStart && !live && !ended ? "" : undefined}
       data-state={live ? "live" : ended ? "ended" : "resting"}
     >
       {live ? (
@@ -133,15 +136,15 @@ function Resting({
   starting = false,
   startLabel,
   about,
+  quietStart,
 }: SessionControlProps) {
   const [asking, setAsking] = useState(false);
-  const index = Math.max(0, SESSION_LENGTHS.indexOf(length));
   if (about)
     return (
       <>
         <Button
-          variant="secondary"
-          className={styles.start}
+          variant={quietStart ? "quiet" : "secondary"}
+          className={quietStart ?? styles.start}
           aria-busy={starting || undefined}
           disabled={starting}
           onClick={() => setAsking(true)}
@@ -202,35 +205,22 @@ function Resting({
           Start
         </span>
       </Button>
-      {/* Wide: every length at once. Narrow: a stepper through them. */}
-      <div className={styles.lengthWide}>
-        <Segmented
-          label="Session length"
-          options={SESSION_LENGTHS.map((minutes) => ({
-            value: String(minutes),
-            label: minutes === null ? "No limit" : `${minutes} min`,
-          }))}
-          value={String(length)}
-          onChange={(value) =>
-            onLengthChange(
-              value === "null" ? null : (Number(value) as SessionLength),
-            )
-          }
-          compact
-          dense
-        />
-      </div>
-      <div className={styles.lengthNarrow}>
-        <Stepper
-          label="Session length"
-          hideLabel
-          value={index}
-          min={0}
-          max={SESSION_LENGTHS.length - 1}
-          format={(at) => lengthWord(SESSION_LENGTHS[at] ?? null)}
-          onChange={(at) => onLengthChange(SESSION_LENGTHS[at] ?? null)}
-        />
-      </div>
+      <Select
+        aria-label="Session length"
+        className={styles.lengthSelect}
+        value={String(length)}
+        onValueChange={(value) =>
+          onLengthChange(
+            value === "null" ? null : (Number(value) as SessionLength),
+          )
+        }
+      >
+        {SESSION_LENGTHS.map((minutes) => (
+          <option key={String(minutes)} value={String(minutes)}>
+            {lengthWord(minutes)}
+          </option>
+        ))}
+      </Select>
     </>
   );
 }

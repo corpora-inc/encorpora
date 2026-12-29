@@ -1,9 +1,12 @@
+import { PlaceMenu } from "../features/navigation/PlaceMenu";
+import { setPlaceMenu } from "../features/navigation/place-menu-slot";
 import type { AuthSession } from "../auth";
 import type { OrgResource } from "../../schools/contracts";
 import {
   classesOptions,
   orgOptions,
   orgsOptions,
+  pilotOptions,
   preload,
 } from "../features/school/core-api";
 import { schoolCalendar, schoolLanding } from "../features/school/landing";
@@ -26,9 +29,10 @@ import {
    Loaded only when a school address is opened (app/school-routes.tsx keeps
    the route table, in the app's entry, to paths and lazy screens). */
 
+setPlaceMenu(PlaceMenu);
+
 const api = () => import("../features/school/api");
 const orgApi = () => import("../features/school/org/org-api");
-const standingApi = () => import("../features/school/standing/standing-api");
 
 type Location = { pathname: string; searchStr: string; search: unknown };
 
@@ -115,6 +119,34 @@ export const calendar = async (context: {
     .catch(logged("The school's classes", []));
   return elsewhere(schoolCalendar(org, classes));
 };
+
+/** What the school may let this person read beside a screen's own reads. */
+export const licenseAhead = (session: AuthSession, orgId: string) =>
+  preload(orgOptions(session, orgId)).then((org) =>
+    (org as { can?: string[] } | undefined)?.can?.includes("license.read")
+      ? api().then((m) => preload(m.licenseOptions(session, orgId)))
+      : undefined,
+  );
+export const yearAhead = (session: AuthSession, orgId: string) =>
+  preload(orgOptions(session, orgId)).then((org) =>
+    (org as { can?: string[] } | undefined)?.can?.includes("year.rollover")
+      ? orgApi().then((m) => preload(m.rolloverOptions(session, orgId)))
+      : undefined,
+  );
+export const staffAhead = (session: AuthSession, orgId: string) =>
+  preload(orgOptions(session, orgId)).then((org) =>
+    (org as { can?: string[] } | undefined)?.can?.includes("staff.read")
+      ? api().then((m) => preload(m.staffOptions(session, orgId)))
+      : undefined,
+  );
+export const schoolsAhead = (session: AuthSession, orgId: string) =>
+  preload(orgOptions(session, orgId)).then((org) =>
+    ["district", "network"].includes(
+      (org as { kind?: string } | undefined)?.kind ?? "",
+    )
+      ? orgApi().then((m) => preload(m.schoolsOptions(session, orgId)))
+      : undefined,
+  );
 
 /** The frame's data, loaded with the screen so its navigation is whole. */
 export async function frameData(session: AuthSession, orgId: string) {
@@ -234,7 +266,26 @@ export const orgIndexData = async ({
   const orgId = (params as unknown as { org: string }).org;
   await Promise.all([
     frameData(session, orgId),
-    orgApi().then((m) => preload(m.overviewOptions(session, orgId))),
-    standingApi().then((m) => preload(m.orgStandingOptions(session, orgId))),
+    // With no license, whether practice has started is read from the
+    // classes: with the page too, never a line that arrives late.
+    orgApi().then(async (m) => {
+      const view = (await preload(m.overviewOptions(session, orgId))) as
+        Parameters<typeof m.unlicensed>[0] | undefined;
+      if (view?.classes && m.unlicensed(view))
+        await Promise.all(
+          view.classes
+            .filter((row) => row.students > 0)
+            .map((row) => preload(pilotOptions(session, row.id))),
+        );
+    }),
+    // Who is only invited to a class shows in its row from the first paint.
+    preload(orgOptions(session, orgId)).then((org) =>
+      (org as { can?: string[] } | undefined)?.can?.includes("staff.read")
+        ? api().then((m) => preload(m.staffOptions(session, orgId)))
+        : undefined,
+    ),
+    // The classes to look at come from the term's weeks: with the page, so
+    // the list never arrives late and pushes the classes down.
+    orgApi().then((m) => preload(m.practiceOptions(session, orgId))),
   ]);
 };

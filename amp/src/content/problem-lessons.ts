@@ -107,6 +107,9 @@ export type ProblemLessonView = {
     /** A multi-part example's sentence and blanks, read-only. */
     parts?: ExampleParts;
     figure?: SemanticFigure;
+    /** The picture a multi-part example asks about, when `figure` is its
+     * walkthrough instead: rulers to read, then the finished plot. */
+    askedFigure?: SemanticFigure;
     /** Structured givens of the worked example (never the learner's own problem), for its animation. */
     givens?: RealNumberGivens;
     steps: string[];
@@ -653,6 +656,9 @@ export function problemLesson(
         : example.public.figure
           ? { figure: example.public.figure }
           : {}),
+      ...(parts && workedScene && example.public.figure
+        ? { askedFigure: example.public.figure }
+        : {}),
       ...(givens ? { givens } : {}),
       // A lesson draws only the correct figure, so a step naming its card
       // ("Graph B is …") has nothing to point at; the answer line describes it.

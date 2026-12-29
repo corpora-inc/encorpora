@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   minutesFigure,
   minutesNoun,
@@ -24,6 +24,7 @@ export function WeekFacts({
   words,
   target = null,
   students,
+  more,
   earned = ["skill shown twice on its own", "skills shown twice on their own"],
 }: {
   /** What a skill earned this week is called, one and several, in the
@@ -36,18 +37,33 @@ export function WeekFacts({
   target?: number | null;
   /** A class's students, for the spread of the week. */
   students?: TodayResponse["students"];
+  /** The way to the whole of it, beside the heading. */
+  more?: ReactNode;
 }) {
   if (week.minutes <= 0 && week.problems <= 0) return null;
+  // The first minutes of a first day: who has answered counts before a whole
+  // active minute does, so figures never read "0" beside a class at work, and
+  // the spread waits for minutes to spread.
+  const timed = week.minutes >= 1;
+  const working = Math.max(
+    week.working,
+    students?.filter((student) => student.weekProblems > 0).length ?? 0,
+  );
   return (
     <section className={styles.week} aria-labelledby="today-week">
-      <h2 id="today-week" className={styles.sectionTitle}>
-        This week
-      </h2>
+      <div className={styles.weekHead}>
+        <h2 id="today-week" className={styles.sectionTitle}>
+          This week
+        </h2>
+        {more}
+      </div>
       <dl className={styles.weekFacts}>
-        <div>
-          <dt>{minutesNoun(week.minutes, "active minute")}</dt>
-          <dd>{minutesFigure(week.minutes)}</dd>
-        </div>
+        {timed && (
+          <div>
+            <dt>{minutesNoun(week.minutes, "active minute")}</dt>
+            <dd>{minutesFigure(week.minutes)}</dd>
+          </div>
+        )}
         {week.problems >= PROBLEMS_WORTH_STATING ? (
           <div>
             <dt>problems</dt>
@@ -70,11 +86,11 @@ export function WeekFacts({
         <div>
           <dt>{words.learners} practiced</dt>
           <dd>
-            {week.working} of {week.students}
+            {working} of {week.students}
           </dd>
         </div>
       </dl>
-      {students && students.length > 1 && target !== null && (
+      {timed && students && students.length > 1 && target !== null && (
         <Spread students={students} target={target} words={words} />
       )}
     </section>

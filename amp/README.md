@@ -9,7 +9,7 @@ AMP (Adaptive Math Pathways) is a complete mathematics curriculum from counting 
 - **Purchases:** card subscriptions through [Stripe](docs/stripe.md), invoices for [education funds](docs/funded-purchases.md), and school licenses.
 - **AI help** explains a problem to a learner and answers a parent's or teacher's questions ([AI help](docs/ai-help.md)). It never generates or grades problems.
 
-The [arcade's](../arcade) games are not offered to learners in general: rewards are off where `AMP_REWARDS` is unset ([rewards](docs/rewards.md)). [`mobile/`](mobile/README.md) is a native preview, not a released app.
+Right answers earn time for avatars and the [arcade's](../arcade) games ([rewards](docs/rewards.md)). Where a deployment offers rewards (`AMP_REWARDS`), a family's own children and an adult learning for themselves start with them on, and turn them off in Settings; a school's class starts with them off. [`mobile/`](mobile/README.md) is a native preview, not a released app.
 
 The public [scope and sequence](https://amp.corpora.inc/schools/scope-and-sequence) computes the numbers of objectives, problem types and lessons from the catalog (`src/schools/scope-and-sequence.ts`). For the current counts:
 

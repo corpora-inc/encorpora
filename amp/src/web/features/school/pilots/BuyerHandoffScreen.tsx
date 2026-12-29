@@ -92,8 +92,14 @@ export function BuyerHandoffScreen() {
         {/* Each number once: the seats asked for, the classes, and who is
             practicing now. */}
         <StatRow label="This request">
-          <StatTile label="Seats" value={data.seats.toLocaleString()} />
-          <StatTile label="Classes" value={data.classCount.toLocaleString()} />
+          <StatTile
+            label={data.seats === 1 ? "Seat" : "Seats"}
+            value={data.seats.toLocaleString()}
+          />
+          <StatTile
+            label={data.classCount === 1 ? "Class" : "Classes"}
+            value={data.classCount.toLocaleString()}
+          />
           {data.participating > 0 && (
             <StatTile
               label="Practicing"

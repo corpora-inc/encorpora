@@ -112,6 +112,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Two teachers of one class: both whole, on a second line where one is too
+   short. A row holds two, so none grows. */
+.teacherText {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.teacherText .you {
+  white-space: nowrap;
+}
 a.cellText {
   display: block;
   line-height: 44px;

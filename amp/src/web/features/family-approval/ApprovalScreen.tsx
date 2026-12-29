@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { CHILD_NAME_MAX, childNameProblem } from "../../../learning/nickname";
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useLoggedError } from "../../feedback";
-import { selectLearner } from "../../learner-store";
 import { AppError } from "../../lib/AppError";
 import { invalidateAccount, meOptions, refreshMe } from "../../lib/query";
 import { useSession } from "../../lib/session";
 import { Button, buttonClass } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
+import { Page } from "../../ui/Page";
 import controls from "../../ui/Controls.module.css";
 import { YearField } from "../../ui/YearField";
 import { TextField } from "../../ui/TextField";
@@ -40,7 +40,6 @@ const failures: Record<string, string> = {
  * through the usual purchase, the approval, and then the child's place. */
 export function ApprovalScreen() {
   const { approvalId } = useParams({ from: "/family/approvals/$approvalId" });
-  const navigate = useNavigate();
   const session = useSession();
   const me = useQuery(meOptions(session)).data;
   const page = useQuery({ ...approvalOptions(session, approvalId), retry: 1 });
@@ -105,14 +104,9 @@ export function ApprovalScreen() {
       setBusy(false);
     }
   };
-  const progress = () => {
-    if (!view?.learnerId) return;
-    selectLearner(view.learnerId);
-    void navigate({ to: "/$", params: { _splat: "progress" } });
-  };
   const teachers = view ? teacherLine(view.teachers) : "";
   return (
-    <main className={school.inviteCard} data-dense>
+    <Page width="narrow" className={school.inviteCard} data-dense>
       <Brand for={null} />
       {page.isError ? (
         <>
@@ -135,9 +129,9 @@ export function ApprovalScreen() {
             {child} is in {view.className}
           </h1>
           <p>
-            {teachers} gives {child} the class code and three pictures to sign
-            in with. {child}’s learning is yours: see it any time, and withdraw
-            consent or delete it in Family.
+            They sign in with the class code, from {teachers}, and three
+            pictures they pick. Their learning is yours: see it any time, and
+            withdraw consent or delete it in Family.
           </p>
           <div className={styles.access} data-access>
             {view.access.active && view.access.endsAt ? (
@@ -164,25 +158,30 @@ export function ApprovalScreen() {
             )}
           </div>
           <div className={styles.actions}>
+            <Link
+              to="/$"
+              params={{ _splat: "family" }}
+              className={buttonClass(
+                view.access.active || view.canPractice
+                  ? "primary"
+                  : "secondary",
+              )}
+            >
+              Open your family
+            </Link>
+            {/* A child who can practice goes on; a license leads only where
+                nothing works without one. */}
             {!view.access.active && (
               <Link
                 to="/$"
                 params={{ _splat: "family" }}
-                className={buttonClass("primary")}
+                className={buttonClass(
+                  view.canPractice ? "secondary" : "primary",
+                )}
               >
                 Buy a license for {child}
               </Link>
             )}
-            <Button variant="secondary" onClick={progress}>
-              See {child}’s progress
-            </Button>
-            <Link
-              to="/$"
-              params={{ _splat: "family" }}
-              className={buttonClass("secondary")}
-            >
-              Consent and privacy
-            </Link>
           </div>
         </>
       ) : view.status === "open" ? (
@@ -191,10 +190,13 @@ export function ApprovalScreen() {
             {view.childName ?? "Your child"} is invited to {view.className}
           </h1>
           <dl className={styles.about}>
-            <div className={styles.fact}>
-              <dt>Who teaches it</dt>
-              <dd>{teachers}</dd>
-            </div>
+            {/* A teacher who gave no name isn't a fact. */}
+            {view.teachers.length > 0 && (
+              <div className={styles.fact}>
+                <dt>Who teaches it</dt>
+                <dd>{teachers}</dd>
+              </div>
+            )}
             <div className={styles.fact}>
               <dt>What it is</dt>
               <dd>
@@ -283,12 +285,13 @@ export function ApprovalScreen() {
                   Approve {child} joining
                 </Button>
               )}
-              {!view.consentActive && (
-                <p className={controls.fieldHint}>
-                  Under 13, buying {child}’s license records your consent, and
-                  you approve right after.
-                </p>
-              )}
+              {!view.consentActive &&
+                !pastCoppaAge(Number(birthYear) || null) && (
+                  <p className={controls.fieldHint}>
+                    Under 13, buying {child}’s license records your consent, and
+                    you approve right after.
+                  </p>
+                )}
             </Form>
           ) : (
             <div className={styles.step}>
@@ -328,6 +331,6 @@ export function ApprovalScreen() {
         </>
       )}
       <Toast message={error} onDismiss={() => setError("")} />
-    </main>
+    </Page>
   );
 }

@@ -76,9 +76,11 @@ export function mathFontsBeforePaint(wait = MATH_FONT_WAIT_MS): Promise<void> {
   ]).finally(() => clearTimeout(timer));
 }
 
-/** Start the files and the faces. */
+/** Start the fonts once: the faces fetch their own files, and a preload link
+ * added beside them fetches the common three a second time. The links are for
+ * a page whose stylesheet is not in yet, so has no faces to load. */
 export function startMathFonts() {
-  preloadMathFonts();
+  if (!mathFaces().length) preloadMathFonts();
   void mathFontsReady();
 }
 

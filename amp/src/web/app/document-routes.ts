@@ -154,6 +154,7 @@ export const documentRoutePatterns: readonly string[] = [
   "^/school/[^/]+/import/[^/]+/?$",
   "^/school/[^/]+/integrations/?$",
   "^/school/[^/]+/license/?$",
+  "^/school/[^/]+/practice/?$",
   "^/school/[^/]+/privacy/?$",
   "^/school/[^/]+/schools/?$",
   "^/school/[^/]+/settings/?$",

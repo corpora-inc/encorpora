@@ -131,6 +131,15 @@ export default function DrawerContents({
       });
     }
   }, [router]);
+  // The class or school on screen is the place switcher's row: said once.
+  const destinations = (space?.destinations ?? []).filter(
+    (destination) =>
+      !(
+        groups.length &&
+        ((space?.space === "classroom" && destination.id === "class") ||
+          (space?.space === "school" && destination.id === "school"))
+      ),
+  );
   const nav = (
     href: string,
     title: string,
@@ -262,7 +271,8 @@ export default function DrawerContents({
               {kind === "student" ? "Signed in as" : "Child"}
             </span>
             <strong>{chosen.name}</strong>
-            {student && account?.school && (
+            {/* A family has no class to name, and is where they are. */}
+            {student && account?.school && !account.school.family && (
               <span className={styles.context}>
                 {account.school.orgName}
                 {account.school.className && ` · ${account.school.className}`}
@@ -276,7 +286,7 @@ export default function DrawerContents({
         aria-label="AMP navigation"
         className={styles.navigation}
       >
-        {space?.destinations.map((destination, index, all) =>
+        {destinations.map((destination, index, all) =>
           view.viewOnly && destination.id === "practice" ? null : (
             <Fragment key={destination.id}>
               {/* A family's children, as rows under their own heading. */}

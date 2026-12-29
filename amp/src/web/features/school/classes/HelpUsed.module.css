@@ -55,6 +55,12 @@
   font-size: var(--text-table-small);
   font-variant-numeric: var(--numeric);
 }
+.why {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+  text-wrap: pretty;
+}
 .answers > span {
   white-space: nowrap;
 }

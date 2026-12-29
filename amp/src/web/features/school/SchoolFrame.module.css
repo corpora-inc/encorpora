@@ -130,7 +130,7 @@
 .links {
   display: flex;
   gap: var(--space-5);
-  margin: calc(-1 * var(--space-2)) 0 var(--space-5);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
   overflow-x: auto;
   scrollbar-width: none;
   box-shadow: inset 0 -1px 0 var(--color-border);
@@ -139,6 +139,9 @@
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
+  justify-content: center;
+  /* A short name ("Time") is as easy to touch as a long one. */
+  min-width: 44px;
   min-height: 44px;
   color: var(--color-muted-text);
   font-size: var(--text-label);
@@ -179,6 +182,13 @@
     padding-top: var(--space-4);
   }
   .links {
-    margin-bottom: var(--space-4);
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+}
+/* The narrowest phone: a class's five views stay whole on one row. */
+@media (max-width: 359px) {
+  .links {
+    gap: calc(var(--space-2) - 1px);
   }
 }

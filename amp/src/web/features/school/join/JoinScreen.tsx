@@ -23,6 +23,7 @@ import { canScan, CardScanner } from "./CardScanner";
 import { DrawnInput } from "../../../ui/DrawnInput";
 import { CodeTiles } from "./CodeTiles";
 import { JoinFrame } from "./JoinFrame";
+import { lastClass } from "./last-class";
 import { readScan } from "./scan";
 import styles from "./Join.module.css";
 
@@ -52,6 +53,7 @@ export function JoinScreen() {
   );
   const [busy, setBusy] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const [last] = useState(lastClass);
   const [shake, setShake] = useState(0);
   // A keyboard already in hand is ready to type; a phone's stays down until
   // it's asked for, so the first thing seen is the whole screen.
@@ -191,6 +193,16 @@ export function JoinScreen() {
             )
           )}
         </div>
+        {last && !scanning && (
+          <Button
+            variant="primary"
+            className={styles.bigButton}
+            disabled={busy}
+            onClick={() => void submit(last.code)}
+          >
+            <span className={styles.lastClass}>{last.name}</span>
+          </Button>
+        )}
         {canScan() && (
           <Button
             variant="secondary"

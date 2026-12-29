@@ -78,7 +78,7 @@ async function signup(pool: Pool, id: string) {
   );
 }
 const approveAll = async (pool: Pool) => {
-  for (const templateVersion of ["welcome-v2", "nudge-v2", "first-result-v2"])
+  for (const templateVersion of ["welcome-v2", "nudge-v2", "first-result-v3"])
     await runPipelineCommand(pool, {
       action: "approve-template",
       templateVersion,
@@ -268,7 +268,7 @@ test(
       // the reason, and one queued after it by any path stops at the worker.
       const queued = randomUUID();
       await pool.query(
-        "INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by) VALUES ($1,'delayed','first_result','first-result-v2',now()+interval '1 hour',now()+interval '1 day')",
+        "INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by) VALUES ($1,'delayed','first_result','first-result-v3',now()+interval '1 hour',now()+interval '1 day')",
         [queued],
       );
       await pool.query(

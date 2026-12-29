@@ -1,6 +1,7 @@
 /**
- * Insights in a real browser (docs/ai-help.md): a parent opens it from the
- * question mark in the bar, asks, follows up and opens what an answer links to.
+ * Ask AMP in a real browser (docs/ai-help.md): a parent opens it from the
+ * question line on Today (elsewhere, from the question mark in the bar: one way
+ * in to a screen, never two), asks, follows up and opens what an answer links to.
  * The model is a stand-in on this machine, as in verify-explain-ui.ts, and
  * answers from the sheet it is sent.
  *
@@ -87,7 +88,7 @@ async function fits(page: Page, tag: string) {
     if (root.scrollWidth > root.clientWidth)
       out.push(`scrolls sideways by ${root.scrollWidth - root.clientWidth}`);
     for (const node of document.querySelectorAll(
-      "[data-insights] :is(button, a, input), [data-insights-entry]",
+      "[data-insights] :is(button, a, input), [data-ask-line]",
     )) {
       const box = node.getBoundingClientRect();
       const name = (node.textContent || node.tagName).trim().slice(0, 40);
@@ -136,7 +137,7 @@ try {
       check(false, `${width}: page error`, error.message),
     );
     await page.goto(`${origin}/`);
-    await page.locator("[data-insights-entry]").waitFor();
+    await page.locator("[data-ask-line]").waitFor();
     await settle(page);
     return { context, page };
   };
@@ -145,8 +146,12 @@ try {
       const tag = `${width} ${scheme}`;
       const { context, page } = await open(width, scheme);
       await fits(page, `${tag}, Today`);
+      check(
+        (await page.locator("[data-insights-entry]").count()) === 0,
+        `${tag}: Today has one way in`,
+      );
       await page.screenshot({ path: `${OUT}/today-${width}-${scheme}.png` });
-      await page.locator("[data-insights-entry]").click();
+      await page.locator("[data-ask-line]").click();
       await page.waitForURL(/\/ask$/);
       await page.locator("[data-insights] form").waitFor();
       await settle(page);
@@ -216,14 +221,25 @@ try {
         check(!(await rest.isVisible()), `${tag}: the rest is shown`);
       }
       await page.getByRole("button", { name: "Close" }).click();
-      await page.locator("[data-insights-entry]").waitFor();
+      await page.locator("[data-ask-line]").waitFor();
       check(
         !page.url().endsWith("/ask") &&
           (await page.locator("[data-app-bar]").count()) === 1,
         `${tag}: the cross leads back to Today`,
       );
       if (width === 390 && scheme === "light") {
+        // Settings has no question line: there the bar's mark is the way in.
+        await page.getByRole("link", { name: "Settings", exact: true }).click();
         await page.locator("[data-insights-entry]").click();
+        await page.locator("[data-insights] form").waitFor();
+        await page.getByRole("button", { name: "Close" }).click();
+        await page.locator("[data-insights-entry]").waitFor();
+        check(
+          page.url().endsWith("/settings"),
+          "from Settings, the cross leads back to Settings",
+        );
+        await page.getByRole("link", { name: "Today", exact: true }).click();
+        await page.locator("[data-ask-line]").click();
         await page.locator("[data-exchange]").first().waitFor();
         check(
           (await page.locator("[data-exchange]").count()) === 2,
@@ -234,7 +250,7 @@ try {
     }
   {
     const { context, page } = await open(390);
-    await page.locator("[data-insights-entry]").click();
+    await page.locator("[data-ask-line]").click();
     await page.locator("[data-insights] form").waitFor();
     const first = page
       .getByRole("group", { name: "Questions to ask" })

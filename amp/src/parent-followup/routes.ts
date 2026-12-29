@@ -43,9 +43,9 @@ export async function registerParentFollowupRoutes(
         const optedOut = advertisingOptOut(request.headers);
         if (optedOut || intent.data.fromGames) {
           delete intent.data.campaign;
-          // The arcade's is no measurement: it is what turns rewards on in
-          // the family it makes (family/family-class.ts). From the games, so
-          // is a plain free start.
+          // The arcade's is no measurement of a person: it counts the
+          // accounts its asks made (public-arcade/report.ts). From the
+          // games, so does a plain free start.
           if (
             intent.data.entry !== "pitch-arcade" &&
             !(intent.data.entry === "pitch-try" && !optedOut)

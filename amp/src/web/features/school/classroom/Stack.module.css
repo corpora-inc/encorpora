@@ -12,12 +12,28 @@
   }
 }
 .focus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-small);
   background: var(--color-info);
   color: var(--color-on-info);
   font-size: var(--text-table);
   line-height: 1.45;
+}
+.focusText {
+  min-width: 0;
+}
+button.focusEnd {
+  flex: none;
+  color: inherit;
+}
+.focusWho {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .controls {
   display: grid;
@@ -335,6 +351,13 @@ button.tile[data-state="failed"] {
 @media (max-width: 480px) {
   .footerText {
     flex: 1 1 0;
+  }
+  /* The line's quiet button (Stop, Download) comes and goes: its height is
+     held, so the bar never grows as printing starts. */
+  .footerText,
+  .footerSecondary {
+    min-height: 44px;
+    align-content: center;
   }
   .footerPrimary {
     width: 100%;

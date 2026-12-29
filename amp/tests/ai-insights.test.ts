@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fillIn, insightMessages } from "../src/ai/insights/answer.js";
+import { insightsSystem } from "../src/ai/insights/prompt.js";
 import { hideNames } from "../src/ai/insights/sheet.js";
 import { familySheet, insightCases } from "./fixtures/ai-cases.js";
 
@@ -175,4 +176,75 @@ test("a value reads as part of its sentence", () => {
     ],
   ] as const)
     assert.equal(fillIn(table, written), shown, written);
+});
+
+test("an answer about one student says the whole name once, and each area's level once", () => {
+  const levels = {
+    ...table,
+    facts: ["Grade 4 in Data", "Grade 3 in Ratios", "K in Operations"].map(
+      (level, i) => ({
+        id: `f${i + 1}`,
+        who: "Student 3",
+        what: "",
+        value: `has a likely level of ${level}`,
+      }),
+    ),
+  };
+  assert.equal(
+    fillIn(
+      levels,
+      "Student 3 {f1}, {f2} and {f3}. Student 3's best is Data; Student 5 is ahead of Student 3.",
+    ),
+    "Diego Salas has a likely level of Grade 4 in Data, Grade 3 in Ratios and Kindergarten in Operations. Diego's best is Data; Elias Frost is ahead of Diego.",
+  );
+  // A first name two people share is never used alone.
+  const twins = {
+    ...table,
+    people: [
+      { label: "Student 3", name: "Maya Chen" },
+      { label: "Student 5", name: "Maya Ruiz" },
+    ],
+  };
+  assert.equal(
+    fillIn(twins, "Student 3 practiced. Student 3 is ready."),
+    "Maya Chen practiced. Maya Chen is ready.",
+  );
+});
+
+test("a label spelled in words is still the child's name", () => {
+  const [first] = familySheet.people;
+  assert.equal(
+    fillIn(familySheet, "How much time did Student One practice?"),
+    `How much time did ${first!.name} practice?`,
+  );
+});
+
+test("a dash between clauses is a comma, and a title keeps its own", () => {
+  const sheet = {
+    people: [{ label: "Student 1", name: "Pip" }],
+    facts: [],
+    skills: [
+      {
+        id: "s1",
+        title: "Teen numbers 11–19: ten-and-ones",
+        standards: [],
+        grade: "K",
+      },
+    ],
+  };
+  for (const dash of [" — ", "—", " – ", " - "])
+    assert.equal(
+      fillIn(sheet, `Student 1 is still working on {s1}${dash}it is early.`),
+      "Pip is still working on teen numbers 11–19: ten-and-ones, it is early.",
+    );
+});
+
+test("the instructions never infer help from a low count without help", () => {
+  assert.doesNotMatch(
+    insightsSystem,
+    /write that the right answers were with help|still needs help/,
+  );
+  assert.match(insightsSystem, /only from the "right with help" count/);
+  assert.match(insightsSystem, /marked by hand/);
+  assert.match(insightsSystem, /work on paper adds none/);
 });

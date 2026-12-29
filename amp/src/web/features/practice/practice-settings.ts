@@ -38,7 +38,7 @@ export const practiceSettingsOptions = (scope: PracticeScope) =>
  * Query's `CancelledError`) says nothing went wrong, so it is read again
  * instead of ending the change with no problem on the screen.
  */
-async function readForWrite(scope: PracticeScope) {
+export async function readForWrite(scope: PracticeScope) {
   for (let attempt = 1; ; attempt++)
     try {
       return await queryClient.fetchQuery(practiceSettingsOptions(scope));
@@ -160,4 +160,4 @@ export function usePracticeAdjustment(scope: PracticeScope) {
 const heldThere = (skillId: string | null) => (settings: PracticeState) =>
   settings.rewards === true && settings.focusSkillId === skillId;
 /** How many times a hold is sent before its conflict is shown. */
-const HOLD_ATTEMPTS = 4;
+export const HOLD_ATTEMPTS = 4;

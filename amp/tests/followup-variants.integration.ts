@@ -251,7 +251,7 @@ test(
       await drain(pool, { stages: eight });
       assert.equal(
         await stageOf(pool, "quiet3", "come_back"),
-        "come-back-v1 purchased",
+        "come-back-v2 purchased",
       );
     }),
 );

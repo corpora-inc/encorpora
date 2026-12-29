@@ -1,6 +1,7 @@
-/* A family's Today as its dashboard (Today.tsx, Dashboard.tsx): one column,
-   the children. What needs a parent today sits above them; the family's
-   week and past sessions follow. No cards: blocks part by a hairline. */
+/* A family's Today as its dashboard (Today.tsx, Dashboard.tsx): the
+   children, and what is for all of them. Side by side where there is room;
+   on a phone and a tablet held upright, one column. No cards: blocks part
+   by a hairline. */
 .layout {
   display: grid;
   gap: var(--space-6);
@@ -11,13 +12,58 @@
     gap: var(--space-5);
   }
 }
+/* One column: the parts of both are the column's own. The order only
+   matters the first time games are on (rewards/told.ts): they come right
+   after the question box. */
+.main,
+.side {
+  display: contents;
+}
+.main > *,
+.side > * {
+  order: 3;
+}
+.main > .first {
+  order: 1;
+}
+.side > [data-games-news="lead"] {
+  order: 2;
+}
+.main > .last,
+.main > [data-past-sessions] {
+  order: 4;
+}
+@container (min-width: 880px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 272px;
+    align-items: start;
+    column-gap: var(--space-8);
+  }
+  .main,
+  .side {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+  .side > [data-games-news="lead"] {
+    order: 0;
+  }
+}
+.first {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.first:empty {
+  display: none;
+}
 .kids {
   display: grid;
   min-width: 0;
 }
 /* The session bar (FamilyLive) is one of the column's parts: the column's
    gap parts it from what follows, not a margin of its own. */
-.layout > [data-family-live] {
+.first > [data-family-live] {
   margin-bottom: 0;
 }
 .kidsHead {
@@ -112,8 +158,15 @@
   min-width: 0;
   padding-top: var(--space-2);
 }
+/* The room their first skill takes (`.child` and one 44 px line), so their
+   first answer moves nothing under it. */
 .notYet {
+  display: grid;
+  align-content: center;
+  box-sizing: border-box;
+  min-height: calc(44px + var(--space-2));
   margin: 0;
+  padding-top: var(--space-2);
   color: var(--color-muted-text);
   font-size: var(--text-table);
 }
@@ -183,11 +236,26 @@
   margin: 0;
   text-decoration: none;
 }
-/* For all the children at once, the list's last block: its buttons start a
-   step under the hairline, as a row's does. */
+/* The narrowest phones: the words alone, so the three stay on one line. */
+@media (max-width: 359.98px) {
+  .links .more svg {
+    display: none;
+  }
+  .links {
+    gap: 0;
+  }
+}
+/* For all the children at once: quiet links that wrap whole. */
 .all {
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border-strong);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+/* Start live session is the shared control's button: its words start where
+   the other links' do. */
+.all [data-family-start] button {
+  padding-inline: var(--space-2);
 }
 .allAsked {
   color: var(--color-muted-text);
@@ -244,8 +312,19 @@
   height: 44px;
 }
 .heroLead {
-  margin: 0;
+  display: grid;
+  align-items: center;
+  min-height: var(--target-size);
+  text-wrap: balance;
   color: var(--color-muted-text);
+}
+/* Both sentences hold the one place, so the second moves nothing. */
+.heroLead > p {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+.heroLead > [data-shown="false"] {
+  visibility: hidden;
 }
 .hero .heroKids {
   width: 100%;
@@ -261,11 +340,11 @@
 }
 /* A child's own access line under their row: room below it, so its link's
    target never reaches the next row. */
-.heroKids > li:has(> p) {
+.heroKids > li:has(> p),
+.heroKids > li:has([data-name-child]) {
   padding-bottom: var(--space-3);
 }
-/* Practice on another device, one quiet button under the children. */
+/* Another device and another child, quiet, under the children. */
 .heroMore {
   justify-self: start;
-  margin-inline-start: calc(-1 * var(--space-3));
 }

@@ -15,14 +15,18 @@ export function PageHead({
   title,
   detail,
   action,
+  own = false,
 }: {
   title: string;
+  /** A screen of its own under a view (the new year, under Calendar): no
+   * tab says its title, so it is shown. */
+  own?: boolean;
   detail?: ReactNode;
   action?: ReactNode;
 }) {
   const tabbed = useContext(SubTabsShown);
   const said = useNamedByTab(title);
-  const named = tabbed || said;
+  const named = !own && (tabbed || said);
   if (named && !detail && action === undefined)
     return <ScreenTitle named>{title}</ScreenTitle>;
   return (

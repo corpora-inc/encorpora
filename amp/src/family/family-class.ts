@@ -291,17 +291,17 @@ async function createFamily(
      ON CONFLICT(scope_kind,scope_id) DO UPDATE SET "values"=amp_scope_settings."values"||excluded."values",updated_at=now()`,
     [created.id, JSON.stringify({ deviceMode: "personal" })],
   );
-  // An account made at a game's ask, whose sign-up said right answers earn
-  // play (docs/public-arcade.md), starts with rewards on. The parent changes
-  // or turns them off in the class's settings, as anyone does. The start is
-  // once an account: one whose own practice had it, or whose owner has chosen
-  // about their own rewards, has none here (rewards/own.ts).
+  // Until starts are turned on (rewards/start-switch.ts), an account made at a
+  // game's ask has its "on" stored, once an account: `startOwnRewards`
+  // (rewards/own.ts) says why, and why the switch's row is locked.
   await client.query(
     `INSERT INTO amp_reward_class_settings(class_id,enabled)
-     SELECT $1,true FROM amp_parent_followups
-     WHERE $2::text LIKE 'amp|%' AND user_id=substring($2::text from 5)
-       AND entry_label='pitch-arcade'
+     SELECT $1,true FROM amp_parent_followups p
+     JOIN amp_rewards_start w ON w.singleton AND NOT w.enabled
+     WHERE $2::text LIKE 'amp|%' AND p.user_id=substring($2::text from 5)
+       AND p.entry_label='pitch-arcade'
        AND NOT EXISTS(SELECT 1 FROM amp_reward_own_settings WHERE account_id=$2::text AND enabled IS NOT NULL)
+     FOR SHARE OF w
      ON CONFLICT(class_id) DO NOTHING`,
     [created.id, accountId],
   );

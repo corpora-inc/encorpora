@@ -30,10 +30,12 @@ const nameSize = (name: string) => {
 };
 
 const CSS = `
-.sheet { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); height: 9.86in; border-top: 0.8pt dashed var(--rule-strong); border-left: 0.8pt dashed var(--rule-strong); break-after: page; }
+.sheet { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); height: 9.86in; break-after: page; }
 .paper-A4 .sheet { height: 10.6in; }
 .sheet:last-child { break-after: auto; }
 .card { position: relative; display: flex; align-items: center; gap: 0.18in; padding: 0.22in 0.24in; border-right: 0.8pt dashed var(--rule-strong); border-bottom: 0.8pt dashed var(--rule-strong); min-width: 0; }
+.card:nth-child(-n+2) { border-top: 0.8pt dashed var(--rule-strong); }
+.card:nth-child(odd) { border-left: 0.8pt dashed var(--rule-strong); }
 .text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; height: 100%; }
 .brand { gap: 6px; }
 .mark { width: 0.3in; height: 0.22in; }

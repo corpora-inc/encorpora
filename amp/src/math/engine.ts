@@ -474,7 +474,7 @@ export type {
 export const baseTemplates: readonly TemplateMetadata[] = [
   {
     id: "count-objects",
-    version: 2,
+    version: 4,
     reprintsFrom: 1,
     title: "Count objects",
     skillId: "count-to-20",

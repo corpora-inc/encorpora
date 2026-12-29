@@ -66,6 +66,9 @@ export const mapStudentResource = z.object({
   level: studentLevelResource.nullable(),
   /** So little work yet that the estimate is mostly a starting guess. */
   provisional: z.boolean(),
+  /** They have worked, an answer or practice time: with no level, it is not
+   * found yet, and they are not someone who has not started. */
+  started: z.boolean().optional(),
   /** The ground this student is graded against; null when there isn't any. */
   reference: z.object({ from: z.number(), to: z.number() }).nullable(),
 });
@@ -110,6 +113,8 @@ export const suggestionResource = z.object({
   high: z.number().nullable(),
   /** "B to A−"; null without enough work. */
   letters: z.string().nullable(),
+  /** The letter at the middle of the range, for accepting a whole class's. */
+  letter: z.string().nullable().default(null),
   components: z.array(
     z.object({ id: componentId, score: z.number().nullable() }),
   ),
@@ -132,6 +137,14 @@ export const suggestionResource = z.object({
     .default(null),
 });
 export type SuggestionResource = z.infer<typeof suggestionResource>;
+/** Which save of a final grade this is; null when none was ever saved. */
+const revision = z
+  .string()
+  .regex(/^\d{1,20}$/)
+  .nullable();
+/** As a response gives it. Left out by a server from before revisions, which
+ * may answer while a release rolls out: not known, never "never saved". */
+const knownRevision = revision.optional();
 export const gradeRowResource = z.object({
   id,
   name: z.string(),
@@ -139,6 +152,7 @@ export const gradeRowResource = z.object({
   identifier: z.string().nullable(),
   suggestion: suggestionResource,
   final: z.string().nullable(),
+  revision: knownRevision,
 });
 export type GradeRow = z.infer<typeof gradeRowResource>;
 export const gradebookResponse = z.object({
@@ -384,6 +398,14 @@ export const studentRecordResponse = progressRecordResource.extend({
       final: z.string().nullable(),
     }),
   ),
+  /** This week at a glance: the time against the weekly target, and the
+   * skills they keep missing, by Today's own rule (`missedSkills`). */
+  now: z
+    .object({
+      targetMinutes: z.number().nullable(),
+      missing: z.array(z.object({ skillId: z.string(), title: z.string() })),
+    })
+    .optional(),
   /** Help the student used over the record's 12 weeks. */
   help: z.array(helpWeekResource),
   signIn: z.object({
@@ -404,6 +426,36 @@ export const finalGradeSchema = z.strictObject({
     .trim()
     .max(24)
     .refine((value) => !/[\u0000-\u001f\u007f]/.test(value)),
+});
+export const finalGradeResource = z.object({
+  final: z.string().nullable(),
+  revision: knownRevision,
+});
+/** Many final grades in one step. Each changes only where it still is the save
+ * the page read, so nothing typed meanwhile is written over; taking the step
+ * back clears the revisions it made (`finalGradesResource`), and no later
+ * one. */
+const finalValue = finalGradeSchema.shape.value.refine((value) => value !== "");
+export const finalGradesSchema = z.strictObject({
+  term: id,
+  changes: z
+    .array(
+      z.strictObject({
+        student: id,
+        revision,
+        to: finalValue.nullable(),
+      }),
+    )
+    .min(1)
+    .max(500),
+});
+export type FinalGradeChange = z.infer<
+  typeof finalGradesSchema
+>["changes"][number];
+/** The students whose grade changed, each with its new revision; the others had
+ * another one by then. */
+export const finalGradesResource = z.object({
+  changed: z.array(z.object({ student: id, revision: z.string() })),
 });
 export const closeTermSchema = z.strictObject({ term: id });
 export const weeklyTargetSchema = z.strictObject({

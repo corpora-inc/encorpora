@@ -15,6 +15,8 @@ export const stackSearchSchema = z.object({
   /** Comma-separated person ids. Absent: everyone with a seat. */
   students: z.string().max(9000).optional().catch(undefined),
   skill: z.string().max(120).optional().catch(undefined),
+  /** The problem type whose lesson the group's sheet teaches. */
+  lesson: z.string().max(120).optional().catch(undefined),
 });
 export type StackSearch = z.infer<typeof stackSearchSchema>;
 

@@ -21,17 +21,26 @@ export { marketOpenings };
  * otherwise (docs/rewards.md, "Where rewards start"). Nothing is stored for a
  * start, so changing a value here changes it for every account whose owner
  * never chose, one made years ago too. What an owner chose, on or off, always
- * wins. A school's class has no entry: it starts off.
+ * wins, and for a school's class so does what its school or district chose
+ * (school-switch.ts). All of it only where the deployment has turned starts
+ * on (start-switch.ts); until then every kind starts off.
  */
 /** An account learning for itself: the adult's own learner. */
-export const OWN_REWARDS_START_ON: boolean = false;
+export const OWN_REWARDS_START_ON: boolean = true;
 /** A family: its family class, for the children the family's own account
  * holds. A child from another family in it (a tutor's) starts off. */
-export const FAMILY_REWARDS_START_ON: boolean = false;
-export type RewardsStart = { readonly own: boolean; readonly family: boolean };
+export const FAMILY_REWARDS_START_ON: boolean = true;
+/** A school's class, while neither it nor any place above it has chosen. */
+export const SCHOOL_REWARDS_START_ON: boolean = false;
+export type RewardsStart = {
+  readonly own: boolean;
+  readonly family: boolean;
+  readonly school: boolean;
+};
 export const REWARDS_START: RewardsStart = Object.freeze({
   own: OWN_REWARDS_START_ON,
   family: FAMILY_REWARDS_START_ON,
+  school: SCHOOL_REWARDS_START_ON,
 });
 const weekday = z
   .number()
@@ -54,7 +63,8 @@ const dialsSchema = z.record(z.string(), z.unknown()).transform((raw, ctx) => {
   }
 });
 export const rewardSettingsSchema = z.strictObject({
-  /** Off by default: nothing is earned, shown or written. */
+  /** Off: nothing is earned, shown or written. Unchosen, it is as the kind
+   * of account starts (`RewardsStart`). */
   enabled: z.boolean(),
   /** When the market may open: any time, once the learner has answered
    * `practiceAnswers` problems in their day, or on `marketDays` (0 Sunday). */
@@ -109,35 +119,67 @@ export function applyRewardSettings(
  * in any of their classes, a learner has rewards off. */
 export const REWARDS_LEFT_OFF_KEY = "rewardsLeftOff";
 
+/** The class-scope key beside it: the other families' children a family's
+ * adult brought in by name while nobody had chosen the class's switch. Their
+ * start is then the family's own children's. */
+export const REWARDS_BROUGHT_IN_KEY = "rewardsBroughtIn";
+
 export type SettingsRow = {
-  enabled: boolean;
+  /** Null: the switch is unchosen, and the start holds. */
+  enabled: boolean | null;
   market_opens: RewardSettings["marketOpens"];
   market_days: number[];
   practice_answers: number;
   dials: Record<string, unknown> | null;
 };
-export function settingsFromRow(row: SettingsRow): RewardSettings {
+/** A stored row's controls, its switch as it stands (`enabled`). */
+export function settingsFromRow(
+  row: SettingsRow,
+  enabled = row.enabled ?? false,
+): RewardSettings {
   return {
-    enabled: row.enabled,
+    enabled,
     marketOpens: row.market_opens,
     marketDays: row.market_days.map(Number),
     practiceAnswers: row.practice_answers,
     dials: storedDials(row.dials ?? {}),
   };
 }
-/** The controls as a query joins them: every column null where no one has
- * chosen the switch (no row, or an own learner's that holds only games). */
+/** The controls as a query joins them: every column null where nothing is
+ * stored. A row whose `enabled` is null holds limits or games, and no choice
+ * of the switch. */
 export type StoredSettings =
   SettingsRow | { [K in keyof SettingsRow]?: SettingsRow[K] | null };
-/** The controls in force: what the owner chose, else the start of their kind
- * of account (`RewardsStart`). Null: no one chose, and it starts off. */
+/** The controls as their owner sees them: what is stored, the switch as they
+ * chose it, else as it starts (`RewardsStart`). */
+export function settingsShown(
+  row: StoredSettings | undefined,
+  startsOn: boolean,
+): RewardSettings {
+  const enabled = row?.enabled ?? startsOn;
+  return row?.market_opens
+    ? settingsFromRow(row as SettingsRow, enabled)
+    : { ...DEFAULT_REWARD_SETTINGS, enabled };
+}
+/** The controls in force. Null: no one chose the switch, and it starts off,
+ * which is no vote (`learnerRewardSettings`). */
 export function settingsInForce(
   row: StoredSettings | undefined,
   startsOn: boolean,
 ): RewardSettings | null {
-  if (row && row.enabled != null) return settingsFromRow(row as SettingsRow);
-  return startsOn ? { ...DEFAULT_REWARD_SETTINGS, enabled: true } : null;
+  return row?.enabled == null && !startsOn
+    ? null
+    : settingsShown(row, startsOn);
 }
+/** The switch a write stores: what it says, else what was chosen before, else
+ * still unchosen. So a limit saved while the switch only stands where it
+ * started is a word about the limit alone: stored as a choice, a start would
+ * speak for a child who joins later, whose start is another. */
+export const switchToStore = (
+  row: StoredSettings | undefined,
+  change: unknown,
+): boolean | null =>
+  (change as Partial<RewardSettings>).enabled ?? row?.enabled ?? null;
 
 /** What a learner's classes, and their own switch where they learn for
  * themselves, decide together, or null when rewards are off for them. */

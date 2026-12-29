@@ -20,7 +20,9 @@ import { forSession, useSessionOrNull } from "../lib/session";
 import { useCurrentLearner } from "../learner-store";
 import { practicePath } from "../features/spaces/identity";
 import { useShellSlots } from "../lib/shell-slots";
-import { usePlaces } from "../features/navigation/PlaceSwitcher";
+import { usePlaceMenu } from "../features/navigation/place-menu-slot";
+import { useHomeHref } from "../lib/home-place";
+import { usePlaces } from "../features/navigation/use-places";
 import type { SpaceDescriptor } from "../features/spaces/resolve";
 import {
   blockedBy,
@@ -42,8 +44,8 @@ import {
   type ClassSessionActionProps,
 } from "../features/school/classes/session-action-slot";
 import { FamilyReturn } from "../features/family/FamilyReturn";
-import { InsightsEntry } from "../features/family/insights/Entry";
-import { Tabs } from "../ui/Tabs";
+import { InsightsEntry } from "../features/family/insights/BarEntry";
+import { Tabs, tabOf } from "../ui/Tabs";
 import { Toast } from "../ui/Toast";
 import { Button, buttonClass } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
@@ -150,7 +152,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         data-shell-content={space ? "" : undefined}
       >
         <InAppFrame.Provider value={!!space}>
-          {blocked ? <SpaceBlocked failed={blocked === "failed"} /> : children}
+          {blocked ? (
+            <SpaceBlocked failed={blocked === "failed"} space={resolved} />
+          ) : (
+            children
+          )}
         </InAppFrame.Provider>
       </div>
       {framed.current && (
@@ -201,18 +207,15 @@ function ShellBar({
   const actions = market ? [] : space.actions;
   const demo =
     (space.space === "classroom" || space.space === "school") && space.org.demo;
+  const PlaceMenu = usePlaceMenu();
   const tabs =
     space.bar === "tabs" ? (
       <Tabs
         label={space.words.tabs}
         items={space.tabs}
-        // A tab of another row (a child's workbooks under Overview) keeps
-        // its row's first tab marked.
-        active={
-          space.tabs.some((tab) => tab.id === space.active)
-            ? space.active
-            : (space.tabs[0]?.id ?? null)
-        }
+        // The tab that holds the open view; a screen of another row (a
+        // child's workbooks under Overview) keeps its row's first marked.
+        active={(tabOf(space.tabs, space.active) ?? space.tabs[0])?.id ?? null}
       />
     ) : null;
   return (
@@ -239,9 +242,13 @@ function ShellBar({
             else setDrawerOpen(!open);
           }}
         />
-        {space.label && !practice && (
-          <PlaceName name={space.label} short={space.shortLabel} />
-        )}
+        {space.label &&
+          !practice &&
+          (PlaceMenu && (space.above.length || space.space === "school") ? (
+            <PlaceMenu space={space} />
+          ) : (
+            <PlaceName name={space.label} short={space.shortLabel} />
+          ))}
         {demo && <DemoMark />}
         {practice && <ProfileMark />}
       </div>
@@ -339,7 +346,21 @@ function useAccount(): SignedInMe | null {
 
 /** In place of a screen this person can't open, or one that didn't load:
  * what happened and the one way on. */
-function SpaceBlocked({ failed }: { failed: boolean }) {
+function SpaceBlocked({
+  failed,
+  space,
+}: {
+  failed: boolean;
+  space: SpaceDescriptor | null;
+}) {
+  // A school this account last worked at on this device, refused whole: the
+  // school ended their access. Any other address says only that it is closed.
+  const home = useHomeHref();
+  const ended =
+    !failed &&
+    (space?.space === "school" || space?.space === "classroom") &&
+    space.org.name === null &&
+    !!home?.startsWith(`/school/${space.org.id}`);
   const queries = useQueryClient();
   // A read that failed is said here and logged once, never in silence.
   useEffect(() => {
@@ -360,7 +381,11 @@ function SpaceBlocked({ failed }: { failed: boolean }) {
     <main className={styles.blocked} data-space-blocked>
       <EmptyState
         title={
-          failed ? "This didn’t load" : "This isn’t available to your account"
+          failed
+            ? "This didn’t load"
+            : ended
+              ? "Your access to this school has ended"
+              : "This isn’t available to your account"
         }
         action={
           failed ? (
@@ -379,7 +404,11 @@ function SpaceBlocked({ failed }: { failed: boolean }) {
       >
         {failed ? (
           // Said as it happens, beside its one recovery.
-          <span role="alert">Check your connection, then try again.</span>
+          <span role="alert">
+            AMP couldn’t be reached. Try again in a moment.
+          </span>
+        ) : ended ? (
+          "The school ended it. To come back, ask one of its admins to invite this account again."
         ) : (
           "If someone sent you this link, ask them to share it with this account."
         )}

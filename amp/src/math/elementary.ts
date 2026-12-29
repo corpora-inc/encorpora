@@ -385,8 +385,8 @@ export function generateElementaryProblemLegacy(
       explanation = [
         `A full ten-frame always holds 10 counters, so you do not need to count it.`,
         `Say 10, then count on the ${extra} in the other frame.`,
-        `10 + ${extra} = ${answer}: a teen number is 1 ten and some ones.`,
-        `There are ${answer} counters altogether.`,
+        `10 + ${extra} = ${answer}, so there are ${answer} counters altogether.`,
+        `The number shows both frames: in ${answer}, the first digit is one ten and the last digit is ${count(extra, "extra one")}.`,
       ];
       break;
     }

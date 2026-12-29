@@ -7,6 +7,7 @@ import {
 } from "../../ui/DataGrid";
 import { TipZone } from "./classes/teacher-shared";
 import { compareClassNames } from "./sort";
+import type { InvitedTeachers } from "./invited-teachers";
 import list from "./ClassList.module.css";
 import styles from "./School.module.css";
 
@@ -15,10 +16,15 @@ import styles from "./School.module.css";
 export function TeacherNames({
   teachers,
   self,
+  invited = [],
 }: {
   teachers: readonly string[];
   self: string | null | undefined;
+  /** On their way: asked, not in yet. */
+  invited?: readonly string[];
 }) {
+  if (!teachers.length && invited.length)
+    return <span className={styles.quiet}>{invited.join(", ")}, invited</span>;
   if (!teachers.length) return <span className={styles.quiet}>No teacher</span>;
   return (
     <>
@@ -56,8 +62,11 @@ export function classColumn<T extends { id: string; name: string }>(
 }
 
 /** One Teacher column, beside it: who teaches the class today. */
-export function teacherColumn<T extends { teachers: readonly string[] }>(
+export function teacherColumn<
+  T extends { id: string; teachers: readonly string[] },
+>(
   self: string | null | undefined,
+  invited?: InvitedTeachers,
 ): DataGridColumn<T> {
   return {
     id: "teacher",
@@ -66,8 +75,12 @@ export function teacherColumn<T extends { teachers: readonly string[] }>(
     compare: (a, b) =>
       (a.teachers[0] ?? "").localeCompare(b.teachers[0] ?? "", "en"),
     cell: (row) => (
-      <span className={list.cellText}>
-        <TeacherNames teachers={row.teachers} self={self} />
+      <span className={list.teacherText}>
+        <TeacherNames
+          teachers={row.teachers}
+          self={self}
+          invited={invited?.get(row.id)}
+        />
       </span>
     ),
   };

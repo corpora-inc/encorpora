@@ -88,7 +88,7 @@ try {
     .getByRole("button", { name: "Choose a plan", exact: true })
     .first()
     .click();
-  await page.getByRole("button", { name: "Continue to Stripe" }).waitFor();
+  await page.getByRole("button", { name: "Continue to payment" }).waitFor();
   assert.equal(await page.getByRole("checkbox").count(), 0);
   await page.getByRole("radio", { name: /Monthly/ }).click();
   assert.equal(
@@ -98,7 +98,7 @@ try {
     "true",
   );
   await shots("card-monthly");
-  await page.getByRole("button", { name: "Continue to Stripe" }).click();
+  await page.getByRole("button", { name: "Continue to payment" }).click();
   await page.getByRole("heading", { name: "Test checkout" }).waitFor();
   let failedClaim = false;
   let claims = 0;

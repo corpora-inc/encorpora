@@ -114,6 +114,11 @@ export const SANCTIONED: Record<
     mechanism:
       "the legacy-alias table: every old address is a row, served by one generic hop",
   },
+  "app/legacy-alias-hops.ts": {
+    categories: ["searchHandoffs"],
+    mechanism:
+      "the same table's builders, loaded only when one of its rows is hit",
+  },
   "app/sign-in-gate.ts": {
     categories: ["redirects", "searchHandoffs"],
     mechanism:

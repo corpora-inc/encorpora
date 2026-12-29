@@ -33,6 +33,9 @@ export type Launch = {
   place?: PlaceEntry;
 };
 
+/** Where "Practice yourself" leads: an offer, not yet a place. */
+const OWN_PRACTICE_OFFER = "me/start";
+
 /**
  * Where `/` offers to go, first the one most likely wanted: from the
  * account's places alone, never by redirecting. A student's device goes to
@@ -72,10 +75,15 @@ export function launches(
         path: "access",
       },
     ];
-  const entries = groups
+  const every = groups
     .flatMap((group) => group.entries)
     // A level to practice at is a choice, not a place to return to.
     .filter((entry) => entry.id !== "level");
+  // What the account has comes before what it could begin (its own practice)
+  // or only looked at (a demo): both stay in the place switcher.
+  const begun = every.filter((entry) => entry.path !== OWN_PRACTICE_OFFER);
+  const real = begun.filter((entry) => !entry.demo);
+  const entries = inOrder(real.length ? real : begun.length ? begun : every);
   if (me.next === "start" || !entries.length)
     return [
       {
@@ -149,22 +157,61 @@ export async function homeDestination(
   return href;
 }
 
+/** As this list reads them: a class says which school it is in, never the
+ * reader's own role in every row, and a school someone only teaches in comes
+ * after the classes they open each day. */
+function inOrder(entries: readonly PlaceEntry[]): PlaceEntry[] {
+  const listed: PlaceEntry[] = [];
+  for (const entry of entries) {
+    if (listed.some((other) => other.id === entry.id)) continue;
+    const classes = entry.id.startsWith("school:")
+      ? entries.filter((other) =>
+          other.id.startsWith(`class:${schoolOf(entry)}:`),
+        )
+      : [];
+    if (!classes.length) {
+      listed.push(entry);
+      continue;
+    }
+    const taught = classes.map((klass) => ({ ...klass, detail: entry.name }));
+    listed.push(
+      ...(entry.detail === "Teacher"
+        ? [...taught, { ...entry, detail: "All your classes there" }]
+        : [entry, ...taught]),
+    );
+  }
+  return listed;
+}
+
+/** The school a place is in: itself, or a class's. Null outside a school. */
+const schoolOf = (place: PlaceEntry) =>
+  /^(?:school|class):([^:]+)/.exec(place.id)?.[1] ?? null;
+
 /** The launcher's one choice when it is a place and the only one; null
- * when `/` has a choice to offer or something that isn't a place. */
+ * when `/` has a choice to offer or something that isn't a place. A school
+ * and the classes taught in it are one place: the one last used there, else
+ * the school. */
 export function onlyLaunch(
   me: SignedInMe,
   groups: readonly PlaceGroup[],
   remembered: string | null,
 ): Launch | null {
   const all = launches(me, groups, remembered);
-  return all.length === 1 && all[0]!.place ? all[0]! : null;
+  const first = all[0];
+  if (!first?.place) return null;
+  if (all.length === 1) return first;
+  const school = schoolOf(first.place);
+  return school &&
+    all.every((launch) => launch.place && schoolOf(launch.place) === school)
+    ? first
+    : null;
 }
 
 /**
  * `/` for an account with exactly one place: that place's own address (its
- * home, as choosing it would set). Null when `/` has something else to
- * show: a choice of several places, a first question (start), a gift to
- * accept or a student's own practice, none of which is a place.
+ * home, as choosing it would set). A student's is their practice. Null when
+ * `/` has something else to show: a choice of several places, a first
+ * question (start) or a gift to accept, none of which is a place.
  */
 export async function onlyPlace(session: AuthSession): Promise<string | null> {
   // Fresh, as the launcher reads it: a place made a moment ago counts. A
@@ -177,6 +224,7 @@ export async function onlyPlace(session: AuthSession): Promise<string | null> {
       return null;
     });
   if (!me?.signedIn || me.next === "start") return null;
+  if (me.account.kind === "student") return studentPractice(me);
   const groups = await loadPlaceGroups(session, me);
   const only = onlyLaunch(me, groups, rememberedPlace(me.account.id));
   if (!only) return null;
@@ -184,6 +232,15 @@ export async function onlyPlace(session: AuthSession): Promise<string | null> {
   // Where this account's home links go from now on.
   setHome(me.account.id, href);
   return href;
+}
+
+/** A student's one screen from `/`: their practice, never a list of one.
+ * Null when practice is waiting on something (no class, no seat): the
+ * launcher says what. */
+export function studentPractice(me: SignedInMe): string | null {
+  const own = me.family.learners.find((learner) => !learner.deletedAt);
+  if (!own || own.canPractice === false || me.school?.practice) return null;
+  return practicePath(own.id);
 }
 
 async function readMe(session: AuthSession) {
