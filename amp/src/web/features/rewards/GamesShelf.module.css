@@ -40,7 +40,11 @@
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
+/* A picture that plays is never smaller to touch than any control: four in
+   a row on a phone are 37 px tall by their shape, so the art is cropped a
+   little there instead. */
 .picture img {
+  min-height: var(--target-min);
   transition: opacity var(--motion-fast) var(--ease-standard);
 }
 .picture:hover img {
