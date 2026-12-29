@@ -655,11 +655,13 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
             gameMinutes: minutes(row.game_seconds),
             practiceMinutes: practice,
             /** The market's share of the time: market over market plus
-             * practice, to a thousandth. Null before either. */
+             * practice, both as measured, to a thousandth. Null before
+             * either. The least practice said above is not in it: a share
+             * is of time that was measured, as it always was. */
             rewardShare:
-              market + practice > 0
+              market + measured > 0
                 ? Math.round(
-                    (market / (market + practice)) * REPORT_SHARE_STEPS,
+                    (market / (market + measured)) * REPORT_SHARE_STEPS,
                   ) / REPORT_SHARE_STEPS
                 : null,
           };

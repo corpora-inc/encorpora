@@ -335,12 +335,13 @@ export function FamilyGamesReport({
               {[
                 row.practiceMinutes > 0
                   ? `Practiced ${minutes(row.practiceMinutes)}`
-                  : // A server from before any answer counted as practice
-                    // sends no minutes for a few quick answers: what they
-                    // earned still says they practiced.
-                    row.earnedSeconds > 0
-                    ? "Practiced under 1 min"
-                    : "No practice",
+                  : // No minutes, but something earned or played: a server
+                    // from before any answer counted as practice sends none
+                    // for a few quick answers, and time is also earned in a
+                    // game. Nothing is said about practice either way.
+                    row.earnedSeconds <= 0 &&
+                    row.gameMinutes <= 0 &&
+                    "No practice",
                 row.earnedSeconds > 0 && `earned ${banked(row.earnedSeconds)}`,
                 row.gameMinutes > 0 && `played ${minutes(row.gameMinutes)}`,
               ]

@@ -35,7 +35,15 @@ export function settlingWords(curve: StandingCurve, settleAt: number) {
     : "";
   const few = curve.settling - none;
   if (none > 0 && none === curve.n)
-    return ["No one has started yet", missing].filter(Boolean).join(". ") + ".";
+    // Those with no grade on file are not in `n`: one of them may have.
+    return [
+      ungraded
+        ? "No student with a grade on file has started yet"
+        : "No one has started yet",
+      missing,
+    ]
+      .filter(Boolean)
+      .join(". ") + ".";
   const of = (count: number) =>
     count === curve.n
       ? count === 1
@@ -57,8 +65,14 @@ export function settlingWords(curve: StandingCurve, settleAt: number) {
 /** Where a group works, as its title and as the curve's words for a screen
  * reader: counted over the students whose level is found, and said to be. */
 export function splitWords(curve: StandingCurve) {
+  // An older server does not say how many have no grade on file: none
+  // counted may be a roster with no grades, not an empty one.
   if (curve.n === 0)
-    return curve.ungraded ? "No grades on file yet" : "No students yet";
+    return curve.ungraded === undefined
+      ? "No grade-level data yet"
+      : curve.ungraded
+        ? "No grades on file yet"
+        : "No students yet";
   if (early(curve)) return "Too early to know where students work";
   const { found, unknown, within, ahead } = splitOf(curve);
   const there = within + ahead;

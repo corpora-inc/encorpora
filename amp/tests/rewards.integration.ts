@@ -450,6 +450,9 @@ testBothStarts(
         const row = await read();
         assert.equal(row.earnedSeconds, 0);
         assert.equal(row.practiceMinutes, 0.1);
+        // The share of time playing is of measured time, as it always was:
+        // the least practice said above is in no share. None measured yet.
+        assert.equal(row.rewardShare, null);
       },
     );
 

@@ -60,5 +60,10 @@ test("mostly no level yet, everyone, no one and one student each read right", ()
   expect(settlingWords(curve({ n: 24, ungraded: 4 }), 20)).toBe(
     "4 more students have no grade on file, so AMP can’t say where they stand against it.",
   );
-  expect(splitWords(curve(none))).toBe("No students yet");
+  expect(splitWords(curve({ ...none, ungraded: 0 }))).toBe("No students yet");
+  // An older server sends no count of students without a grade: a roster
+  // with no grades at all also comes as nobody.
+  expect(splitWords({ ...none } as StandingCurve)).toBe(
+    "No grade-level data yet",
+  );
 });
