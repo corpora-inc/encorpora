@@ -36,7 +36,8 @@ export function PlaceMenu({ space }: { space: SpaceDescriptor }) {
   );
   if (space.space === "family") {
     // A child's screens (spaces/resolve.ts `above`): the family over them,
-    // then the family's children, each at their own page.
+    // then the family's children, each at the screen that is open (the
+    // space's own destinations: across keeps Pathways or Inventory).
     const child = space.learner;
     const family = space.family.id;
     if (!child || !family || !space.above.length) return named();
@@ -54,7 +55,9 @@ export function PlaceMenu({ space }: { space: SpaceDescriptor }) {
             id: kid.id,
             name: kid.name,
             detail: "",
-            path: childPath(family, kid.id).slice(1),
+            path:
+              space.destinations.find((entry) => entry.id === `child:${kid.id}`)
+                ?.path ?? childPath(family, kid.id).slice(1),
           })),
         ]}
       />
