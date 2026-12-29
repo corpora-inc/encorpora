@@ -338,7 +338,7 @@ function DeleteSome({ orgId }: { orgId: string }) {
   ];
   return (
     <div className={styles.deleteBlock}>
-      <h3>One student, or a few</h3>
+      <h3>Students</h3>
       <p>
         Removes their learning data and frees their seat. Final grades stay with
         your records.
