@@ -501,12 +501,16 @@ for (const engine of engines) {
         });
         const before = await tabBoxes(page);
         // Every tab of the frame is walked: a new one is added to its row.
+        // (A record's Overview is the child's page, on the family's tabs.)
         const offered = await page
           .locator("[data-app-bar] [data-tab]")
           .evaluateAll((tabs) =>
             tabs.map((tab) => tab.getAttribute("data-tab")),
           );
-        assert.deepEqual([...offered].sort(), [...order].sort());
+        assert.deepEqual(
+          offered.filter((id) => id !== "overview").sort(),
+          [...order].sort(),
+        );
         const logoBefore = await page
           .locator("[data-app-logo]")
           .first()
