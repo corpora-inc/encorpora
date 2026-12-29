@@ -287,7 +287,10 @@ export function levelMove(
     return {
       way: 0,
       by: 0,
-      words: "too early to know whether it has moved",
+      words:
+        sd > SAID_CHANGE_SD
+          ? "too uncertain to say whether it has moved"
+          : "not clearly up or down",
       early: true,
     };
   if (!size) return { way: 0, by: 0, words: "about the same", early: false };

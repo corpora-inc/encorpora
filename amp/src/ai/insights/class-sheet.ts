@@ -403,11 +403,12 @@ function moreRows(
         level.answered < FEW,
       );
     // Said where it is asked about, never beside every level.
-    if (levelMove(level, student.before)?.early)
+    const move = levelMove(level, student.before);
+    if (move?.early)
       add(
         9,
         "level change, 28 days",
-        "has answered too little to know whether the level has moved in 28 days",
+        `has a level that is ${move.words} in 28 days`,
       );
     areas.forEach((area, at) => {
       if (area.level !== null)

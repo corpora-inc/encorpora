@@ -553,7 +553,7 @@ test("a level change is said in half grades, and only where the two levels show 
   );
   assert.match(
     facts.find((fact) => fact.what === "level change, 28 days")!.value,
-    /too little to know/,
+    /not clearly up or down in 28 days/,
   );
   assert.ok(!sheet.facts.some((fact) => /\d\.\d of a grade/.test(fact.value)));
 });
