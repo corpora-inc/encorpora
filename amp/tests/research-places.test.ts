@@ -14,9 +14,12 @@ import type { PoolClient } from "pg";
 import type { FamilyRepository } from "../src/family/repository.js";
 import { registerResearchJoinRoutes } from "../src/research/join-routes.js";
 import {
+  ACCEPTED_CONSENT_VERSIONS,
   STUDY_PLACES,
   STUDY_PRACTICE_DAYS,
+  joinAnswerSchema,
   researchConsent,
+  studyStateSchema,
 } from "../src/research/join-terms.js";
 import { mayTakePlace } from "../src/research/places.js";
 import { pilotPage } from "../src/research/report.js";
@@ -31,15 +34,21 @@ test("the page, the choice and the welcome state one number of places and one of
     heading: "Keeping your place",
     paragraphs: [
       `The study has ${places} places. A place is one family, one adult learner, or one educator with their class.`,
-      `To keep a place, practice at least once every ${STUDY_PRACTICE_DAYS} days. One answered problem counts.`,
+      `To keep a place, someone on the account, or in the class, practices at least once every ${STUDY_PRACTICE_DAYS} days. One answered problem counts.`,
       "We write before a place lapses. A lapsed place can be taken back while places remain, and progress stays.",
     ],
   });
   assert.deepEqual(pilotPage.form.full, {
     heading: `All ${places} places are taken.`,
-    body: "You can still start AMP free, and we’ll write when a place opens.",
-    action: "Start AMP free",
+    body: "We’ll write when a place opens.",
+    action: "Open AMP",
   });
+  // The card promises nothing about what is free: a returning account may
+  // have used its free problems.
+  assert.doesNotMatch(
+    Object.values(pilotPage.form.full).join(" "),
+    /\bfree\b/i,
+  );
   const welcome = followupPreviews().find(
     (preview) => preview.id === "followup-study-member-named",
   )!.email.text;
@@ -48,9 +57,12 @@ test("the page, the choice and the welcome state one number of places and one of
     pilotPage.places.paragraphs.join("\n"),
     welcome,
   ])
+    // Said of someone who practices, never as an order to the reader.
     assert.match(
       words,
-      new RegExp(`at least once every ${STUDY_PRACTICE_DAYS} days`),
+      new RegExp(
+        `someone [^.]*practices at least once every ${STUDY_PRACTICE_DAYS} days`,
+      ),
     );
   // Nobody is told a child is theirs: a family, an adult, an educator.
   for (const words of [
@@ -63,7 +75,7 @@ test("the page, the choice and the welcome state one number of places and one of
 test("the words a person agrees to: the first version, one paragraph added, nothing else changed", () => {
   assert.equal(researchConsent.version, "rr3-share-2026-12-v2");
   const added =
-    "Free study access lasts while the account takes part: someone practices at least once every 30 days. We write before access lapses.";
+    "Free study access lasts while someone on the account, or in an educator’s class, practices at least once every 30 days. We write before access lapses. Sharing continues until you stop it.";
   assert.deepEqual(
     researchConsent.paragraphs.filter((paragraph) => paragraph !== added),
     // rr3-share-2026-12-v1, word for word.
@@ -90,6 +102,15 @@ test("the words a person agrees to: the first version, one paragraph added, noth
     "I’m 18 or older, and I agree to share the practice records of the learners on this account with the study.",
   );
   assert.equal(researchConsent.action, "Join the study");
+});
+
+test("a new choice may be made to the current words and, for this release, the first", () => {
+  assert.deepEqual(ACCEPTED_CONSENT_VERSIONS, [
+    "rr3-share-2026-12-v2",
+    "rr3-share-2026-12-v1",
+  ]);
+  // The page shows and sends the current one.
+  assert.equal(ACCEPTED_CONSENT_VERSIONS[0], researchConsent.version);
 });
 
 /** A client that answers each statement in turn and keeps what was asked. */
@@ -188,6 +209,10 @@ test("with every place taken the route answers 200 and says so; nobody is told",
     full: true,
     places: STUDY_PLACES,
   });
+  // The page reads the answer with this schema (web features/research/api.ts):
+  // what the route really sends parses as the full answer, whole.
+  assert.deepEqual(joinAnswerSchema.parse(answer.body), answer.body);
+  assert.equal(studyStateSchema.safeParse(answer.body).success, false);
   assert.deepEqual(answer.mailed, []);
   // The last statement keeps the application, waiting; nothing follows it:
   // no choice, no enrolment, no gift.

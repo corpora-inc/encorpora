@@ -3,8 +3,8 @@
  * The study's places on `/research/pilot` (docs/research-join.md, "Places"
  * and "Keeping a place"): how a place is kept is said with what taking part
  * means, after the application; and when the choice is sent with every
- * place taken, the card says so once, with the free start as its one
- * action, and the application stays in the browser.
+ * place taken, the card says so once, with the way to the account's own
+ * AMP as its one action, and the application stays in the browser.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -58,6 +58,9 @@ vi.mock("../../../lib/analytics", () => ({
 }));
 vi.mock("../destination", () => ({
   joinedDestination: vi.fn(async () => "/start/parent"),
+}));
+vi.mock("../../home/destination", () => ({
+  homeDestination: vi.fn(async () => "/family/home/today"),
 }));
 
 const application: JoinApplication = {
@@ -128,14 +131,14 @@ test("how a place is kept is said once, after what you receive and provide", asy
   expect(card().textContent).not.toContain(pilotPage.places.paragraphs[0]);
 });
 
-test("with every place taken the card says so, with the free start as its one action", async () => {
+test("with every place taken the card says so, with the way to the account's AMP as its one action", async () => {
   holdApplication(application);
   server.answer = { study: "rr3", full: true, places: 1000 };
   await open(true);
   expect(card().dataset.joinStep).toBe("agree");
   // The words in force, the new paragraph among them, then the box.
   expect(card().textContent).toContain(
-    "Free study access lasts while the account takes part: someone practices at least once every 30 days. We write before access lapses.",
+    "Free study access lasts while someone on the account, or in an educator’s class, practices at least once every 30 days. We write before access lapses. Sharing continues until you stop it.",
   );
   fireEvent.click(
     screen.getByRole("checkbox", { name: researchConsent.agree }),
@@ -149,7 +152,7 @@ test("with every place taken the card says so, with the free start as its one ac
     "All 1,000 places are taken.",
   );
   expect(card().querySelector("p")!.textContent).toBe(
-    "You can still start AMP free, and we’ll write when a place opens.",
+    "We’ll write when a place opens.",
   );
   // The answer has the focus and is brought to the top of the screen: the
   // choice's card was taller, and its button was at its foot.
@@ -160,15 +163,14 @@ test("with every place taken the card says so, with the free start as its one ac
   // One action, no failure line, no second button.
   expect(card().querySelector("[role=alert]")).toBeNull();
   const buttons = [...card().querySelectorAll("button")];
-  expect(buttons.map((button) => button.textContent)).toEqual([
-    "Start AMP free",
-  ]);
+  expect(buttons.map((button) => button.textContent)).toEqual(["Open AMP"]);
   // The application waits in this browser for another day.
   expect(heldApplication()).toEqual(application);
 
+  // To the account's own AMP, where `/` would take it.
   fireEvent.click(buttons[0]!);
   await waitFor(() =>
-    expect(router.state.location.pathname).toBe("/start/parent"),
+    expect(router.state.location.pathname).toBe("/family/home/today"),
   );
 });
 

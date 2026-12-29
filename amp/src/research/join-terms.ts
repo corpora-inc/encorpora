@@ -95,8 +95,9 @@ export type JoinApplication = z.input<typeof joinApplicationSchema>;
 
 /**
  * The data-sharing words, as shown and as recorded. A change to any word is
- * a new `version`: a choice records the version it was made to, and the
- * server refuses a new agreement to any other. A choice already in force
+ * a new `version`: a choice records the version it was made to, the one the
+ * person was shown, and the server refuses a new agreement to a version it
+ * does not accept (`ACCEPTED_CONSENT_VERSIONS`). A choice already in force
  * keeps the version it was made to and stays in force: nothing reads a
  * version to decide whether a choice counts.
  *
@@ -112,13 +113,41 @@ export const researchConsent = {
     "AMP’s study looks at how practice in AMP helps learners grow in math. University researchers who study how AMP works use the records.",
     "If you agree, AMP shares the practice records of the learners on this account: their answers, time spent, help used and workbooks. This includes learners you add later.",
     "Shared records carry a study ID, never a name, email or other contact details.",
-    "Free study access lasts while the account takes part: someone practices at least once every 30 days. We write before access lapses.",
+    "Free study access lasts while someone on the account, or in an educator’s class, practices at least once every 30 days. We write before access lapses. Sharing continues until you stop it.",
     "Taking part is voluntary. You can stop sharing at any time in Account, Privacy. Records shared before you stop stay with the researchers.",
   ],
   agree:
     "I’m 18 or older, and I agree to share the practice records of the learners on this account with the study.",
   action: "Join the study",
 } as const;
+
+/** The versions a new choice may be made to. The page shows and sends the
+ * current one. The first words are accepted for this release only: the page
+ * and the server are replaced a few minutes apart, so a page loaded just
+ * before sends the words it showed, and a reload can meet the same page
+ * again. The choice records the version sent. Take `rr3-share-2026-12-v1`
+ * out in the next release. */
+export const ACCEPTED_CONSENT_VERSIONS: readonly string[] = [
+  researchConsent.version,
+  "rr3-share-2026-12-v1",
+];
+
+/** What `POST /api/v1/research/join` answers, for the server that sends it
+ * and the page that reads it: the account's place in the study, or, with
+ * every place taken, that (src/research/join.ts `JoinOutcome`). */
+export const studyStateSchema = z.object({
+  study: z.string(),
+  sharing: z.boolean(),
+  since: z.string(),
+  stoppedAt: z.string().nullable(),
+  access: z.boolean(),
+});
+export const studyFullSchema = z.object({
+  study: z.string(),
+  full: z.literal(true),
+  places: z.number(),
+});
+export const joinAnswerSchema = z.union([studyFullSchema, studyStateSchema]);
 
 export const joinRequestSchema = z.strictObject({
   application: joinApplicationSchema,

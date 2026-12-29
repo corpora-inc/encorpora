@@ -20,9 +20,10 @@
  *      their birth year, their first problem.
  *   4. A parent when every place is taken: the application, sign-up and
  *      sharing as before; Join the study answers in the card, "All 1,000
- *      places are taken", with the free start as its one action. The
- *      database holds no choice and no access for them, and their
- *      application, waiting. Start AMP free leads where a new parent starts.
+ *      places are taken", with Open AMP as its one action. The database
+ *      holds no choice and no access for them, and their application,
+ *      waiting. Open AMP leads to the account's own AMP: for a new account,
+ *      where it starts.
  *
  * What taking part means, under the card, says how a place is kept.
  *
@@ -765,8 +766,15 @@ try {
       await card
         .getByRole("button", { name: pilotPage.form.full.action })
         .click();
-      await page.waitForURL((address) => address.pathname === "/start/parent");
-      await shot(page, `${tag}-7-free-start`);
+      await page.waitForURL(
+        (address) => address.pathname !== "/research/pilot",
+      );
+      check(
+        `${tag} Open AMP leads where a new account starts`,
+        new URL(page.url()).pathname.startsWith("/start"),
+        page.url(),
+      );
+      await shot(page, `${tag}-7-open-amp`);
       await page.context().close();
       await db.query(
         "DELETE FROM amp_access_gifts WHERE account_id LIKE 'amp|place-holder-%'",

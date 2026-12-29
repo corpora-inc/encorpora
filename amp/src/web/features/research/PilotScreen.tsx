@@ -56,8 +56,8 @@ import styles from "./Pilot.module.css";
  * The application starts on the first screen: the title, one line, then one
  * card that holds the step the person is at: the application; once signed
  * in (the existing sign-up and confirmation), the data-sharing choice; once
- * joined, the way to practice; with every place taken, that, and the free
- * start any account has. What the study is and what taking part means
+ * joined, the way to practice; with every place taken, that, and the way
+ * to the account's own AMP. What the study is and what taking part means
  * follow the card, under it on a phone and a tablet, beside it on a wide
  * screen, and in that order for a keyboard and a screen reader. The words
  * live in `src/research/report.ts` (`pilotPage`) and the sharing words in
@@ -178,7 +178,7 @@ function JoinCard() {
       ) : step === "joined" ? (
         <Joined account={account!} />
       ) : step === "full" ? (
-        <Full account={account!} role={application!.role} />
+        <Full account={account!} />
       ) : step === "agree" ? (
         <Agree
           account={account!}
@@ -234,12 +234,12 @@ function Joined({ account }: { account: SignedInMe }) {
 }
 
 /** Every place is taken (docs/research-join.md, "Places"): said once, with
- * the one action that works, the free start any account has: the same place
- * a joined account goes on to. The application stays in this browser, so
+ * the one action that works for every account, new or returning: its own
+ * AMP, where `/` would take it. The application stays in this browser, so
  * the choice can be sent again another day. The choice's card was taller
  * and its button was at its foot: the answer takes the top of the screen and
  * the focus, so it is seen and read where the button was pressed. */
-function Full({ account, role }: { account: SignedInMe; role: JoinRole }) {
+function Full({ account }: { account: SignedInMe }) {
   const session = useSession();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -258,7 +258,8 @@ function Full({ account, role }: { account: SignedInMe; role: JoinRole }) {
           aria-busy={busy || undefined}
           onClick={() => {
             setBusy(true);
-            void joinedDestination(session, account, role)
+            void import("../home/destination")
+              .then(({ homeDestination }) => homeDestination(session, account))
               .then((href) => navigate({ href }))
               .catch((error: unknown) => {
                 console.error("AMP didn’t open from the study page", error);

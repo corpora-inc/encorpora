@@ -230,7 +230,7 @@ export const pilotPage = {
     heading: "Keeping your place",
     paragraphs: [
       "The study has 1,000 places. A place is one family, one adult learner, or one educator with their class.",
-      "To keep a place, practice at least once every 30 days. One answered problem counts.",
+      "To keep a place, someone on the account, or in the class, practices at least once every 30 days. One answered problem counts.",
       "We write before a place lapses. A lapsed place can be taken back while places remain, and progress stays.",
     ],
   },
@@ -242,12 +242,13 @@ export const pilotPage = {
     minor:
       "Under 18, a parent or guardian applies for you. Ask yours to apply here.",
     joined: "You’re in the study.",
-    /** Every place is taken: said in the card, with the free start any
-     * account has as its one action. */
+    /** Every place is taken: said in the card, with the way to the
+     * account's own AMP as its one action. It promises nothing about what
+     * is free there: a returning account may have used its free problems. */
     full: {
       heading: "All 1,000 places are taken.",
-      body: "You can still start AMP free, and we’ll write when a place opens.",
-      action: "Start AMP free",
+      body: "We’ll write when a place opens.",
+      action: "Open AMP",
     },
   },
 } as const;

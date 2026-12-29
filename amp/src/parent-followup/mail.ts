@@ -1052,7 +1052,7 @@ function welcomeStudy(
       body: [
         greeting(content.firstName),
         opening,
-        "To keep your place, practice at least once every 30 days. We’ll write before a place lapses.",
+        "To keep your place, someone on your account practices at least once every 30 days. We’ll write before a place lapses.",
       ],
       button: { label: "Open AMP", url: home(origin) },
     },

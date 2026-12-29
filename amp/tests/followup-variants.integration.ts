@@ -12,9 +12,14 @@ import { readFile } from "node:fs/promises";
 import type { Pool } from "pg";
 import { runPipelineCommand } from "../src/acquisition/pipeline.js";
 import { FamilyRepository } from "../src/family/repository.js";
-import { followupStages } from "../src/parent-followup/contracts.js";
+import {
+  VARIANT_TEMPLATES,
+  followupStages,
+  templateVersions,
+} from "../src/parent-followup/contracts.js";
 import { heldOut } from "../src/parent-followup/holdout.js";
 import {
+  planDue,
   planFollowups,
   planReminders,
 } from "../src/parent-followup/planner.js";
@@ -181,7 +186,7 @@ test(
       // What taking part gives, then how the place is kept.
       assert.match(
         mail.text,
-        /AMP is free while you take part\.\s+To keep your place, practice at least once every 30 days\. We’ll write before a place lapses\./,
+        /AMP is free while you take part\.\s+To keep your place, someone on your account practices at least once every 30 days\. We’ll write before a place lapses\./,
       );
       assert.match(mail.text, /Hi Reader,/);
       // A welcome in the ledger, so a hand welcome never follows.
@@ -372,5 +377,87 @@ test(
         ["note", 2, 1, 0],
         ["holdout", 1, 0, 0],
       ]);
+    }),
+);
+
+/* The study welcome's words changed (welcome-study-v2: how a place is kept).
+   A member's welcome still queued under the first words is carried to the
+   new version before the job delivers; what happens next is the rollout
+   rule: record the new version's approval before the job runs. */
+const carried = async (pool: Pool, approved: boolean) => {
+  const current = VARIANT_TEMPLATES.welcome_study.version;
+  assert.equal(current, "welcome-study-v2");
+  for (const templateVersion of templateVersions)
+    if (approved || templateVersion !== current)
+      await runPipelineCommand(pool, {
+        action: "approve-template",
+        templateVersion,
+        reference: "founder read the rendered previews, test",
+      });
+  const stages = plus("welcome_study");
+  await signup(pool, "member");
+  await persona(pool, "member", "parent");
+  await learner(pool, "member");
+  await join(pool, "member");
+  // Queued by the release before, never composed or dispatched.
+  await pool.query(
+    `INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by)
+     VALUES ($1,'member','welcome','welcome-study-v1',now(),now()+interval '6 hours')`,
+    [randomUUID()],
+  );
+  await planDue(pool, { stages });
+  assert.equal(
+    await stageOf(pool, "member", "welcome"),
+    "welcome-study-v2 queued",
+  );
+  return drain(pool, { stages });
+};
+
+test(
+  "a study welcome queued under welcome-study-v1 is carried forward and sends, in the new words, once welcome-study-v2 is approved",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      const sent = await carried(pool, true);
+      assert.equal(
+        await stageOf(pool, "member", "welcome"),
+        "welcome-study-v2 sent",
+      );
+      assert.equal(sent.length, 1);
+      assert.equal(sent[0]!.subject, "You’re in the AMP study");
+      assert.match(
+        sent[0]!.text,
+        /To keep your place, someone on your account practices at least once every 30 days\./,
+      );
+    }),
+);
+
+test(
+  "rollout: until welcome-study-v2 is approved a carried-forward study welcome stops template-not-approved and never sends, so the approval is recorded before the job runs",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      const sent = await carried(pool, false);
+      assert.deepEqual(sent, []);
+      assert.equal(
+        await stageOf(pool, "member", "welcome"),
+        "welcome-study-v2 template-not-approved",
+      );
+      // One row per account and stage: approving afterwards does not bring
+      // it back, and no plain welcome is queued in its place.
+      await runPipelineCommand(pool, {
+        action: "approve-template",
+        templateVersion: "welcome-study-v2",
+        reference: "founder read the rendered previews, test",
+      });
+      await planDue(pool, { stages: plus("welcome_study") });
+      assert.deepEqual(
+        await drain(pool, { stages: plus("welcome_study") }),
+        [],
+      );
+      assert.equal(
+        await stageOf(pool, "member", "welcome"),
+        "welcome-study-v2 template-not-approved",
+      );
     }),
 );

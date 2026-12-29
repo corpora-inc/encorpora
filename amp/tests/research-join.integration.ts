@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import Fastify from "fastify";
 import { Pool } from "pg";
 import { generateIdentity, identityToRecipient } from "age-encryption";
 import { migrate } from "../scripts/migrate.js";
@@ -26,10 +27,15 @@ import {
   stopSharing,
   studyState,
 } from "../src/research/join.js";
+import { registerResearchJoinRoutes } from "../src/research/join-routes.js";
 import {
+  ACCEPTED_CONSENT_VERSIONS,
   JOIN_STUDY,
   STUDY_PLACES,
+  joinAnswerSchema,
   researchConsent,
+  studyFullSchema,
+  studyStateSchema,
   type JoinApplication,
 } from "../src/research/join-terms.js";
 import { holdsPlace, placesTaken } from "../src/research/places.js";
@@ -673,40 +679,71 @@ test(
 );
 
 test(
-  "the first words' choices stay in force; a new choice is made only to the current words",
+  "the first words' choices stay in force; this release takes a new choice to either version and records the one sent",
   { skip: !process.env.AMP_TEST_DATABASE_URL },
   async (t) => {
     const { pool, families } = await fixture(t);
     const first = "rr3-share-2026-12-v1";
     assert.notEqual(researchConsent.version, first);
-    // A new choice to the first words is refused, and records nothing.
+    assert.deepEqual(ACCEPTED_CONSENT_VERSIONS, [
+      researchConsent.version,
+      first,
+    ]);
+    const recorded = async (account: string) =>
+      (
+        await pool.query<{ version: string }>(
+          "SELECT version FROM amp_research_consents WHERE account_id=$1 AND study='rr3' ORDER BY consented_at,id",
+          [account],
+        )
+      ).rows.map((row) => row.version);
+    // A page loaded before this release sends the first words: joined, and
+    // the choice records the words that person was shown.
+    const early = `amp|${randomUUID()}`;
+    const shownFirst = await placed(families, early, {
+      application: parent,
+      consent: { version: first, agreed: true },
+    });
+    assert.equal(shownFirst.joined, true);
+    assert.equal(shownFirst.state.access, true);
+    assert.deepEqual(await recorded(early), [first]);
+    // The page as it is now sends the current words: recorded as those.
+    const current = `amp|${randomUUID()}`;
+    await placed(families, current, { application: parent, consent: agree });
+    assert.deepEqual(await recorded(current), [researchConsent.version]);
+    // Any other words are refused, and record nothing.
     const late = `amp|${randomUUID()}`;
-    await assert.rejects(
-      joinStudy(families, late, {
-        application: parent,
-        consent: { version: first, agreed: true },
-      }),
-      refused("consent_version_stale", 409),
-    );
+    for (const version of [
+      "rr3-share-2026-12-v3",
+      "rr3-share-2026-12-v0",
+      "rr3-share-older",
+      `${first} `,
+    ])
+      await assert.rejects(
+        joinStudy(families, late, {
+          application: parent,
+          consent: { version, agreed: true },
+        }),
+        refused("consent_version_stale", 409),
+        version,
+      );
     assert.equal(await studyState(pool, late), null);
-    // A member who agreed to the first words: a child, their own practice,
-    // a join, and the row as it was written then.
+    assert.deepEqual(await recorded(late), []);
+    // A member who agreed to the first words, with a child.
     const member = `amp|${randomUUID()}`;
     await startPlace(families, member, {
       as: "parent",
       children: [{ birthYear: thisYear - 15 }],
     });
-    await placed(families, member, { application: parent, consent: agree });
-    await pool.query(
-      "UPDATE amp_research_consents SET version=$2 WHERE account_id=$1",
-      [member, first],
-    );
+    await placed(families, member, {
+      application: parent,
+      consent: { version: first, agreed: true },
+    });
     // In force as before: sharing, with access, holding a place, exported.
     const state = await studyState(pool, member);
     assert.equal(state?.sharing, true);
     assert.equal(state?.access, true);
     assert.equal(await holdsPlace(pool, member, JOIN_STUDY), true);
-    assert.equal(await placesTaken(pool, JOIN_STUDY), 1);
+    assert.equal(await placesTaken(pool, JOIN_STUDY), 3);
     assert.equal(await accountAsks(pool, member), "none");
     const exported = await runResearchExport({
       pool,
@@ -896,5 +933,69 @@ test(
     );
     assert.equal(outcomes.filter((outcome) => outcome.full).length, 1);
     assert.equal(await placesTaken(pool, JOIN_STUDY), STUDY_PLACES);
+  },
+);
+
+test(
+  "the route's answers, joined and full, are the ones the page's schema reads",
+  { skip: !process.env.AMP_TEST_DATABASE_URL },
+  async (t) => {
+    const { pool, families } = await fixture(t);
+    let account = "";
+    const app = Fastify();
+    await registerResearchJoinRoutes(app, {
+      pool,
+      families,
+      authenticate: async () => account,
+      origin: "https://amp.example",
+    });
+    t.after(() => app.close());
+    const post = (version: string) =>
+      app.inject({
+        method: "POST",
+        url: "/api/v1/research/join",
+        // No ad click to bind (Global Privacy Control).
+        headers: { "sec-gpc": "1" },
+        payload: { application: parent, consent: { version, agreed: true } },
+      });
+    // The page reads every answer with `joinAnswerSchema`
+    // (web features/research/api.ts). Joined, to each accepted version:
+    for (const version of ACCEPTED_CONSENT_VERSIONS) {
+      account = `amp|${randomUUID()}`;
+      const answer = await post(version);
+      assert.equal(answer.statusCode, 200, version);
+      const body = answer.json();
+      assert.deepEqual(joinAnswerSchema.parse(body), body, version);
+      const state = studyStateSchema.parse(body);
+      assert.equal(state.sharing, true);
+      assert.equal(state.access, true);
+      assert.equal(studyFullSchema.safeParse(body).success, false);
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT version FROM amp_research_consents WHERE account_id=$1 AND study='rr3'",
+            [account],
+          )
+        ).rows[0].version,
+        version,
+        "the choice records the version sent",
+      );
+    }
+    // Words the server does not accept: refused as before.
+    account = `amp|${randomUUID()}`;
+    const stale = await post("rr3-share-2026-12-v3");
+    assert.equal(stale.statusCode, 409);
+    assert.deepEqual(stale.json(), { error: "consent_version_stale" });
+    // Every place taken: 200, and the page's schema reads it as full, whole.
+    await seedHolders(pool, STUDY_PLACES - 2);
+    assert.equal(await placesTaken(pool, JOIN_STUDY), STUDY_PLACES);
+    const full = await post(researchConsent.version);
+    assert.equal(full.statusCode, 200);
+    const body = full.json();
+    assert.deepEqual(body, { study: "rr3", full: true, places: STUDY_PLACES });
+    assert.deepEqual(joinAnswerSchema.parse(body), body);
+    assert.deepEqual(studyFullSchema.parse(body), body);
+    assert.equal(studyStateSchema.safeParse(body).success, false);
+    assert.equal(await studyState(pool, account), null);
   },
 );

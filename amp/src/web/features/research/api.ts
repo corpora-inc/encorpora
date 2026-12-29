@@ -4,24 +4,14 @@ import { AppError } from "../../lib/AppError";
 import { request } from "../../lib/api";
 import { dataUse } from "../../../policy/data-use";
 import { invalidateAccount, refreshMe } from "../../lib/query";
-import type { JoinRequest } from "../../../research/join-terms";
+import {
+  joinAnswerSchema,
+  studyStateSchema,
+  type JoinRequest,
+} from "../../../research/join-terms";
 
-const studyState = z.object({
-  study: z.string(),
-  sharing: z.boolean(),
-  since: z.string(),
-  stoppedAt: z.string().nullable(),
-  access: z.boolean(),
-});
-
-/** Every place in the study is taken, and this account holds none
- * (src/research/join.ts `JoinOutcome`). */
-const studyFull = z.object({
-  study: z.string(),
-  full: z.literal(true),
-  places: z.number(),
-});
-export type StudyFull = z.infer<typeof studyFull>;
+// The join's answers are the server's own schemas, so the two can't drift.
+const studyState = studyStateSchema;
 
 const dataUseState = z.object({
   on: z.boolean(),
@@ -55,11 +45,10 @@ function joinFailure(error: unknown, fallback: string) {
  * changed. */
 export async function joinStudy(session: AuthSession, body: JoinRequest) {
   try {
-    const state = await request(
-      "/research/join",
-      z.union([studyFull, studyState]),
-      { token: session.token, body },
-    );
+    const state = await request("/research/join", joinAnswerSchema, {
+      token: session.token,
+      body,
+    });
     if ("full" in state) return state;
     await refreshMe(session);
     return state;

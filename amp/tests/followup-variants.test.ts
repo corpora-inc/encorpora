@@ -240,7 +240,7 @@ test("the variants' words: short, no sales line, nothing assumed about the reade
     const { text } = previews.get(id)!;
     const gives = "Thanks for joining. AMP is free while you take part.";
     const kept =
-      "To keep your place, practice at least once every 30 days. We’ll write before a place lapses.";
+      "To keep your place, someone on your account practices at least once every 30 days. We’ll write before a place lapses.";
     assert.equal(text.split(kept).length - 1, 1, id);
     assert.ok(text.indexOf(gives) >= 0, id);
     assert.ok(text.indexOf(gives) < text.indexOf(kept), id);

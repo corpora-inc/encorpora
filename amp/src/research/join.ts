@@ -18,11 +18,11 @@ import { JoinError } from "./join-error.js";
 import { barDataUse } from "./data-use.js";
 import { endConsent, enrollParticipant, ownLearners } from "./participants.js";
 import {
+  ACCEPTED_CONSENT_VERSIONS,
   JOIN_STUDY,
   STUDY_PLACES,
   joinRequestSchema,
   mayAgree,
-  researchConsent,
   type JoinApplication,
 } from "./join-terms.js";
 import { mayTakePlace } from "./places.js";
@@ -88,8 +88,9 @@ export type JoinOutcome =
  * grants study access, in one transaction under the account's lock. Joining
  * while already sharing changes nothing and returns the choice in force.
  * Refused: a learner under 18 or of unknown age (`adult_required`), words
- * other than those in force (`consent_version_stale`), a school or trial
- * account (`join_unavailable`).
+ * other than those accepted (`consent_version_stale`,
+ * `ACCEPTED_CONSENT_VERSIONS`), a school or trial account
+ * (`join_unavailable`). A new choice records the version it was sent with.
  *
  * The study has `STUDY_PLACES` places (docs/research-join.md, "Places"). An
  * account that holds one is never turned away. Any other is counted in
@@ -118,7 +119,7 @@ export async function joinStudy(
     await barDataUse(families, accountId);
     throw new JoinError(403, "adult_required");
   }
-  if (consent.version !== researchConsent.version)
+  if (!ACCEPTED_CONSENT_VERSIONS.includes(consent.version))
     throw new JoinError(409, "consent_version_stale");
   const study = JOIN_STUDY;
   return families.transaction(accountId, async (client) => {
