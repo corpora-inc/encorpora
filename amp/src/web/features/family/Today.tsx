@@ -59,6 +59,7 @@ import { practiceParams } from "../spaces/identity";
 import { FirstWorkbookUntilMade } from "../workbooks/FirstWorkbook";
 import { startingPractice } from "../../lib/practice-starting";
 import { canMakeWorkbook, canReadWorkbooks } from "../workbooks/model";
+import { PlayGlyph } from "../../ui/PlayGlyph";
 
 const count = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`;
@@ -263,9 +264,7 @@ export function ChildAction({
         aria-label={`Practice with ${child.name}`}
         data-practice-here={child.id}
       >
-        <svg className={styles.play} viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M4.5 2.8v10.4L13 8 4.5 2.8Z" />
-        </svg>
+        <PlayGlyph className={styles.play} />
         Practice
       </Button>
     );

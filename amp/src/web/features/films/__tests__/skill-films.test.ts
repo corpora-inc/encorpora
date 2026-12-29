@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { lessonFilms } from "../../../../content/lesson-films";
 import { templates } from "../../../../math/engine";
 import { skillFilms } from "../skill-films";
-import { filmDuration, filmSpokenDuration } from "../FilmLink";
+import { filmDuration, filmSpokenDuration } from "../FilmCard";
 
 const film = (id: string, title: string, duration = 90) => ({
   id,

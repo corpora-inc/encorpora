@@ -7,6 +7,7 @@ import { rewardsFailure, useRewardSettingsWrite } from "./api";
 import styles from "./GamesShelf.module.css";
 import { useGamesNews } from "./told";
 import { useGameTry } from "./use-game-try";
+import { PlayGlyph } from "../../ui/PlayGlyph";
 
 /** How many games' pictures it shows until a grown-up asks for them all. */
 const SHOWN = 4;
@@ -116,9 +117,7 @@ export function GamesShelf({
                 decoding={index < SHOWN ? "sync" : "async"}
               />
               <span className={styles.play}>
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M4.5 2.8v10.4L13 8 4.5 2.8Z" />
-                </svg>
+                <PlayGlyph />
               </span>
             </button>
           </li>

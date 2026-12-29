@@ -57,6 +57,7 @@ import styles from "./AppShell.module.css";
 import { secondParentChild } from "../features/second-parent/api";
 import { LookHost } from "../features/practice/LookHost";
 import { logAhead } from "../lib/ahead";
+import { PLAY_PATH } from "../ui/PlayGlyph";
 
 const loadDrawer = () => import("../features/navigation/ShellDrawer");
 const ShellDrawer = lazy(loadDrawer);
@@ -461,7 +462,7 @@ function ProgressAction({
             strokeLinejoin="round"
           />
         ) : (
-          <path d="M4.5 2.8v10.4L13 8 4.5 2.8Z" />
+          <path d={PLAY_PATH} />
         )}
       </svg>
       <span className={bar.actionLabel}>{target.label}</span>
