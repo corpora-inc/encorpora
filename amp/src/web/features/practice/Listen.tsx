@@ -123,19 +123,27 @@ export function ListenButton({
     setReading(true);
     for (const line of lines) speech.speak(line);
   };
+  // The speaker alone, no word: the child it is for doesn't read yet, and
+  // practice's screen keeps its words for the problem.
   return (
     <button
       type="button"
       className="text-button"
+      aria-label={reading ? "Stop" : "Listen"}
       title={reading ? "Stop reading" : title}
       data-listen=""
       onClick={read}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" data-listen-icon="">
-        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" />
-        <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" />
+        {reading ? (
+          <rect x="6.5" y="6.5" width="11" height="11" rx="2" />
+        ) : (
+          <>
+            <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" />
+            <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" />
+          </>
+        )}
       </svg>
-      {reading ? "Stop" : "Listen"}
     </button>
   );
 }

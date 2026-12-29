@@ -12,7 +12,7 @@ import {
   useMarketSession,
   type MarketView,
 } from "./session";
-import { bankWords } from "./units";
+import { shownWords } from "./units";
 import styles from "./Market.module.css";
 
 /**
@@ -40,7 +40,7 @@ export function MarketScreen() {
     <Page width="wide" className={styles.market}>
       <PageHeader
         title="Market"
-        subtitle={bankWords(
+        subtitle={shownWords(
           view.left?.bank ?? view.on.balance,
           view.on.display,
         )}

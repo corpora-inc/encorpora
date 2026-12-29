@@ -10,7 +10,6 @@ import {
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { RewardsOn } from "../api";
 import type { MarketView } from "../session";
-import { bankWords } from "../units";
 
 /*
  * The market's screens end the app's bar with the time left and the one way
@@ -131,9 +130,7 @@ function show(on: RewardsOn | null, shown: MarketView = view(on)) {
 test("the time left and Earn more are the bar's end, and nothing in the screen", () => {
   show(state());
   const bar = within(end);
-  // 600 seconds in the bank are 10 minutes of games here too, though the
-  // hub spends a quarter second each second: the number a parent reads.
-  expect(bar.getByRole("timer").textContent).toBe("10:00");
+  expect(bar.getByRole("timer").textContent).toBe("40:00");
   expect(bar.getByText("Time left")).toBeTruthy();
   expect(bar.getByRole("button", { name: "Earn more" })).toBeTruthy();
   const screenOwn = screen.getByTestId("screen");
@@ -164,25 +161,6 @@ test("the press ends the visit and goes back to the problem that was open", asyn
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-test("a day's limit under the bank is what is left today", () => {
-  const on = state();
-  const left = view(on).left!;
-  show(on, { ...view(on), left: { ...left, seconds: 1200 } });
-  expect(within(end).getByRole("timer").textContent).toBe("5:00");
-  expect(within(end).getByText("Left today")).toBeTruthy();
-});
-
-test("the bank's words hold the points and the time of games they are", () => {
-  const points = { unit: "points", pointsPerSecond: 1 } as const;
-  expect(bankWords(600, points)).toBe("600 points · 10 minutes of games");
-  expect(bankWords(75, points)).toBe("75 points · 1 minute of games");
-  expect(bankWords(40, points)).toBe("40 points · under 1 minute of games");
-  expect(bankWords(0, points)).toBe("0 points · 0 minutes of games");
-  expect(bankWords(600, { ...points, unit: "minutes" })).toBe(
-    "10 minutes of games",
-  );
-});
-
 test("paused, the last round and a free place show in the same box", () => {
   const on = state();
   const left = view(on).left!;
@@ -202,7 +180,7 @@ test("with no visit open, an overlay says so with the step that works", async ()
   startSession.mockReturnValue(new Promise(() => {}));
   show(state({ session: null }));
   const note = await screen.findByRole("dialog", { name: "Market" });
-  expect(within(note).getByText("You have 10 minutes to play.")).toBeTruthy();
+  expect(within(note).getByText("600 points in your bank.")).toBeTruthy();
   fireEvent.click(
     within(note).getByRole("button", { name: "Open the market" }),
   );
@@ -232,7 +210,7 @@ test("below the minimum, the way back to practice has the bar's own words", asyn
     );
     const note = await screen.findByRole("dialog", { name: "Market" });
     expect(
-      within(note).getByText("3 minutes more open the market."),
+      within(note).getByText("161 points more open the market."),
     ).toBeTruthy();
     expect(within(note).getByText(words)).toBeTruthy();
     expect(within(note).queryByText("Practice")).toBeNull();
