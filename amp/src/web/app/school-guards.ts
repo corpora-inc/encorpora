@@ -127,6 +127,12 @@ export const licenseAhead = (session: AuthSession, orgId: string) =>
       ? api().then((m) => preload(m.licenseOptions(session, orgId)))
       : undefined,
   );
+export const yearAhead = (session: AuthSession, orgId: string) =>
+  preload(orgOptions(session, orgId)).then((org) =>
+    (org as { can?: string[] } | undefined)?.can?.includes("year.rollover")
+      ? orgApi().then((m) => preload(m.rolloverOptions(session, orgId)))
+      : undefined,
+  );
 export const staffAhead = (session: AuthSession, orgId: string) =>
   preload(orgOptions(session, orgId)).then((org) =>
     (org as { can?: string[] } | undefined)?.can?.includes("staff.read")

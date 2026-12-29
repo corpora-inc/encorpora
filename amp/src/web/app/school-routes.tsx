@@ -14,7 +14,7 @@ const standingApi = () => import("../features/school/standing/standing-api");
  * opens, so the route table in the app's entry carries none of it. */
 const guards = () => import("./school-guards");
 type Guards = Awaited<ReturnType<typeof guards>>;
-type Ahead = "licenseAhead" | "staffAhead" | "schoolsAhead";
+type Ahead = "licenseAhead" | "staffAhead" | "schoolsAhead" | "yearAhead";
 const guard =
   <K extends Exclude<keyof Guards, "familyEquivalent" | "frameData" | Ahead>>(
     name: K,
@@ -73,6 +73,8 @@ export function schoolRoutes(root: AnyRoute) {
   const staffAhead = ahead("staffAhead");
   // A district's lists name each class's school from the first paint.
   const schoolsAhead = ahead("schoolsAhead");
+  // A new year is started by its admin, never in a demo.
+  const yearAhead = ahead("yearAhead");
   const orgPlace = createRoute({
     getParentRoute: () => root,
     path: "/school/$org",
@@ -241,10 +243,10 @@ export function schoolRoutes(root: AnyRoute) {
     // The new year's steps, each at its own address: `/year` (dates), then
     // `/year/classes`, `/year/grades` and `/year/review`.
     orgScreen("/year", screens.rollover, (session, orgId) => [
-      orgApi().then((m) => preload(m.rolloverOptions(session, orgId))),
+      yearAhead(session, orgId),
     ]),
     orgScreen("/year/$step", screens.rollover, (session, orgId) => [
-      orgApi().then((m) => preload(m.rolloverOptions(session, orgId))),
+      yearAhead(session, orgId),
     ]),
     orgScreen("/integrations", screens.integrations, (session, orgId) => [
       orgApi().then((m) => preload(m.integrationsOptions(session, orgId))),
