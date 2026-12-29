@@ -114,6 +114,9 @@ export function AvatarFigure({
     const holder = box.current;
     if (!element || !holder) return;
     let cancelled = false;
+    // Before the first size(): a figure that fell back, then asks again
+    // (another look, another kind), waits for 3D again.
+    standIn.current = flat;
     const reduced = window.matchMedia(REDUCED);
     const size = () => {
       const { width, height } = holder.getBoundingClientRect();
@@ -146,7 +149,6 @@ export function AvatarFigure({
       element.dataset.avatar = "flat";
       drawFlat.current();
     };
-    standIn.current = flat;
     if (!flat)
       void loadEngine(look)
         .then((engine) => {
