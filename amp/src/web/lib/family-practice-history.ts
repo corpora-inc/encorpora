@@ -61,11 +61,10 @@ export function familyPracticeEntry(
 export function familyPracticeState(entry: FamilyPracticeEntry) {
   return { [KEY]: entry };
 }
-/** This child's own market: their games, their studio. */
-const marketOf = (pathname: string, learnerId: string | undefined) => {
-  const named = marketLearner(pathname);
-  return !!named && decodeURIComponent(named) === learnerId;
-};
+/** A screen of this child's: a learning one, or their own market (their
+ * games, their studio). */
+const childs = (pathname: string, learnerId: string | undefined) =>
+  isLearningPath(pathname) || marketLearner(pathname) === learnerId;
 /** Lessons, films and filtered practice belong to the same child session.
  * An address that names someone else never does, nor, while the child's
  * practice is still loading, one the grown-up on screen opens instead. */
@@ -80,14 +79,8 @@ export function carryFamilyPractice(
     ? addressedIdentity(pathname)?.id
     : undefined;
   const theirs = named ? named === here?.learnerId : !deferredIdentity();
-  const own = familyPracticeEntry(next);
-  const entry = own ?? (theirs ? here : null);
-  if (
-    handedStudentDevice() &&
-    entry &&
-    // A hand-over straight into the child's games says whose it is.
-    (isLearningPath(pathname) || marketOf(pathname, own?.learnerId))
-  )
+  const entry = familyPracticeEntry(next) ?? (theirs ? here : null);
+  if (handedStudentDevice() && entry && childs(pathname, entry.learnerId))
     result[KEY] = entry;
   else delete result[KEY];
   return result;
@@ -125,9 +118,7 @@ export function leaveHandOver(location: Visit) {
   const arriving = familyPracticeEntry(location.state)?.learnerId;
   const ended = navigationEndsHandOver(
     location.pathname,
-    isLearningPath(location.pathname) || marketOf(location.pathname, arriving)
-      ? arriving
-      : undefined,
+    childs(location.pathname, arriving) ? arriving : undefined,
     again?.turn,
   );
   // The same visit loading again shares its switch. Any other starts anew,
