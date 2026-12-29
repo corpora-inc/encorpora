@@ -35,7 +35,7 @@ The choice covers the account's own learners, now and later: its children and th
 
 ## Places
 
-The study has 1,000 places (`STUDY_PLACES`, `src/research/join-terms.ts`). The founder, 2026-12-29: "I think we maybe have 1000 slots ... We want 1000 active participants not just unlimited dead licenses ... have ~1000 groups (we could count each family or educator or classroom as a group) that are actually active."
+The study has 1,000 places (`STUDY_PLACES`, `src/research/join-terms.ts`). The founder, 2026-12-29: "I think we maybe have 1000 slots ... We want 1000 active participants ... have ~1000 groups (we could count each family or educator or classroom as a group) that are actually active."
 
 **A place is one account:** one family, one adult learning for themselves, or one educator with their class, however many learners. An account holds a place while its choice is in force and its study access is running (`src/research/places.ts`). Stopping sharing frees the place at once; so does study access ending or being revoked.
 
@@ -44,14 +44,14 @@ An educator's account is one place whatever it teaches. A class lives in the sch
 **The cap is in the join** (`joinStudy`, `mayTakePlace`), in the transaction that makes the choice and the gift:
 
 - An account that holds a place is never turned away: joining again changes nothing, and a learner added later is covered without asking.
-- Any other account takes the study's advisory lock (`study-places:rr3`, after its own account lock, held to commit) and counts the places taken, a count over the choices in force (their partial index) with one probe each for the gift. Two accounts can't take the last place between them.
+- Any other account takes the study's advisory lock (`study-places:rr3`, after its own account lock, held to commit) and counts the places taken: the study's choices in force (their own index, `amp_research_consents_study_in_force`) with one probe each for the gift. Two accounts can't take the last place between them. A lock that waits too long answers `join_busy`, and the page says to try again.
 - With every place taken the join answers `{ full: true }`: no choice is recorded, nothing is enrolled or granted, no ad click is bound and no notice goes to the company mailbox. The application is kept, with the time the account first waited (`amp_research_applications.waiting_since`, migration 0209), which is the line for a place; a join clears it. The route answers 200 with `{ study, full: true, places }`, not an error, and the page says "All 1,000 places are taken. You can still start AMP free, and we’ll write when a place opens." with one button, "Start AMP free", to where any new account starts. The application stays in the browser, so the choice can be sent again another day.
 
 The page does not show how many places are open: it is prerendered and public and asks the server nothing for a signed-out visitor, and a count there would be a query on every visit or a number that is out of date.
 
 ## Keeping a place
 
-The rule (founder, 2026-12-29: "if you don't use it every 30 days you lose your license ... we wouldn't end them now, we would just nag and remind .. give some grace period .. let them know up front going forward ... start the 30 day clock from the first nag"):
+The rule (founder, 2026-12-29: a place is for an account that is using it; nobody's access is ended now; members are reminded and given time, new members are told up front, and a member's 30 days start from the first reminder):
 
 - To keep a place, someone on the account practices at least once every 30 days (`STUDY_PRACTICE_DAYS`); for an educator, someone in their class counts too. One answered problem counts: the product's existing last activity (`LAST_ACTIVITY`, `src/parent-followup/audience.ts`).
 - We write before a place lapses: a notice at least 14 days before, and nobody lapses without a sent notice.

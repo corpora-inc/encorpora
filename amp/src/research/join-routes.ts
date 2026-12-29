@@ -78,6 +78,11 @@ export async function registerResearchJoinRoutes(
         return reply.code(error.statusCode).send({ error: error.code });
       if (error instanceof z.ZodError)
         return reply.code(400).send({ error: "invalid_join" });
+      // A lock waited for too long (the account's, or the study's count
+      // of places): nothing was decided, so the page says to try again,
+      // never that the account can't join.
+      if ((error as { code?: string }).code === "55P03")
+        return reply.code(503).send({ error: "join_busy" });
       const status = (error as { statusCode?: number }).statusCode ?? 500;
       if (status === 401)
         return reply.code(401).send({ error: "sign_in_required" });

@@ -3,12 +3,16 @@
  * "Places" and "Keeping a place"): one number for the places and one for
  * the days, said the same on the study page, in the words a person agrees
  * to and in the member's welcome; the first words kept, with one paragraph
- * added; and the count taken under the study's lock, only for an account
- * that holds no place.
+ * added; the count taken under the study's lock, only for an account that
+ * holds no place; and the route's answers: every place taken is an answer,
+ * not an error, and a lock that waited too long says to try again.
  */
 import test from "node:test";
 import assert from "node:assert/strict";
+import Fastify from "fastify";
 import type { PoolClient } from "pg";
+import type { FamilyRepository } from "../src/family/repository.js";
+import { registerResearchJoinRoutes } from "../src/research/join-routes.js";
 import {
   STUDY_PLACES,
   STUDY_PRACTICE_DAYS,
@@ -130,4 +134,73 @@ test("any other account takes the study's lock, then counts: one under the cap g
     assert.match(other.asked[2]!.sql, /count\(\*\)/);
     assert.deepEqual(other.asked[2]!.values, ["rr3"]);
   }
+});
+
+/** The join route over a stand-in for the family's transaction. */
+async function route(
+  transaction: (
+    account: string,
+    action: (db: PoolClient) => Promise<unknown>,
+  ) => Promise<unknown>,
+) {
+  const app = Fastify();
+  const mailed: unknown[] = [];
+  await registerResearchJoinRoutes(app, {
+    pool: { query: async () => ({ rowCount: 0, rows: [] }) } as never,
+    families: { transaction } as unknown as FamilyRepository,
+    authenticate: async () => "amp|asker",
+    origin: "https://amp.example",
+    mail: async (...sent) => void mailed.push(sent),
+  });
+  const answer = await app.inject({
+    method: "POST",
+    url: "/api/v1/research/join",
+    // No ad click to bind (Global Privacy Control).
+    headers: { "sec-gpc": "1" },
+    payload: {
+      application: {
+        role: "parent",
+        learners: 2,
+        bands: ["3-5"],
+        setting: "home",
+        place: "GA",
+        tests: [],
+      },
+      consent: { version: researchConsent.version, agreed: true },
+    },
+  });
+  await app.close();
+  return { status: answer.statusCode, body: answer.json(), mailed };
+}
+
+test("with every place taken the route answers 200 and says so; nobody is told", async () => {
+  // No place held, the lock, a full count, then the application kept.
+  const asker = client([
+    { rowCount: 0 },
+    {},
+    { rows: [{ taken: STUDY_PLACES }] },
+    {},
+  ]);
+  const answer = await route((_account, action) => action(asker.db));
+  assert.equal(answer.status, 200);
+  assert.deepEqual(answer.body, {
+    study: "rr3",
+    full: true,
+    places: STUDY_PLACES,
+  });
+  assert.deepEqual(answer.mailed, []);
+  // The last statement keeps the application, waiting; nothing follows it:
+  // no choice, no enrolment, no gift.
+  assert.equal(asker.asked.length, 4);
+  assert.match(asker.asked[3]!.sql, /INSERT INTO amp_research_applications/);
+  assert.match(asker.asked[3]!.sql, /waiting_since/);
+  assert.equal(asker.asked[3]!.values.at(-1), true);
+});
+
+test("a lock that waited too long says to try again, never that the account can't join", async () => {
+  const answer = await route(async () => {
+    throw Object.assign(new Error("lock timeout"), { code: "55P03" });
+  });
+  assert.equal(answer.status, 503);
+  assert.deepEqual(answer.body, { error: "join_busy" });
 });

@@ -21,9 +21,9 @@ export const JOIN_STUDY = "rr3";
 /** How many accounts hold a place in the study at once (docs/research-join.md,
  * "Places"). A place is one account: one family, one adult learning for
  * themselves, or one educator with their class. The founder, 2026-12-29: "I
- * think we maybe have 1000 slots ... We want 1000 active participants not
- * just unlimited dead licenses ... have ~1000 groups (we could count each
- * family or educator or classroom as a group) that are actually active."
+ * think we maybe have 1000 slots ... We want 1000 active participants ...
+ * have ~1000 groups (we could count each family or educator or classroom
+ * as a group) that are actually active."
  * The server counts and refuses (`src/research/places.ts`); the page's words
  * say the number (`pilotPage.places`, `src/research/report.ts`). */
 export const STUDY_PLACES = 1000;

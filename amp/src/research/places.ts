@@ -31,9 +31,10 @@ export async function holdsPlace(
   ).rowCount;
 }
 
-/** How many places are taken now. The choices in force are read from their
- * own partial index (`amp_research_consents_in_force`), and there are never
- * many more of them than there are places. */
+/** How many places are taken now. The study's choices in force are read
+ * from their own index (`amp_research_consents_study_in_force`, migration
+ * 0209), so the standing research use's rows, about one per account, are
+ * never read; there are never many more of this study's than places. */
 export async function placesTaken(db: Database, study: string) {
   return (
     await db.query<{ taken: number }>(
