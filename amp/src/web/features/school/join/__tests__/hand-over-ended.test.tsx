@@ -353,6 +353,19 @@ for (const left of [FAMILY, `/practice/${OWN}`])
     expect(shown.filter((token) => token !== "parent")).toEqual([]);
   });
 
+test("from the child's practice, two Back to the grown-up's own: it is the grown-up's", async () => {
+  await wrenOpening();
+  applyDeferredIdentity();
+  // Their own address, and a lesson that names nobody, stay the child's.
+  await goTo(`/practice/${WREN}/skills/y`);
+  await goTo("/lessons/x");
+  expect(studentSession()?.token).toBe("st_wren1");
+  await goTo(`/practice/${OWN}`);
+  nobodyButTheParent();
+  expect(shown).toEqual(["st_wren1", "parent"]);
+  expect(fake.grants).toBe(1);
+});
+
 test("Sign out while Forward's practice loads signs the grown-up out", async () => {
   await forward();
   await signOut();

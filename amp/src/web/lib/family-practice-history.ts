@@ -28,6 +28,7 @@ import {
   handedStudentDevice,
   rememberStudentSession,
   studentSession,
+  type StudentSession,
 } from "./student-device";
 
 const marker = z.object({
@@ -209,17 +210,45 @@ export async function takeDeviceBack() {
   return parent;
 }
 
+/** Whether a practice address names someone other than this child. */
+async function namesAnother(pathname: string, student: StudentSession) {
+  if (!pathname.startsWith("/practice/")) return false;
+  const named = addressedIdentity(pathname)?.id;
+  if (!named) return false;
+  const me = await queryClient
+    .ensureQueryData(meOptions(student))
+    .catch((error: unknown) => {
+      console.warn("AMP couldn’t read whose practice this is", error);
+      return null;
+    });
+  return !!me?.signedIn && !!me.learners[0] && me.learners[0].id !== named;
+}
+
 async function reconcile(
   location: { pathname: string; state: unknown },
   signal: AbortSignal,
   onView: boolean,
   turn: HandOver | null,
-) {
+): Promise<void> {
   const marked = isLearningPath(location.pathname)
     ? familyPracticeEntry(location.state)
     : null;
   const student = studentSession();
   const handed = handedStudentDevice();
+  // Back past the family to a practice that is not this child's (the
+  // grown-up's own): theirs, on their own sign-in, as any screen of theirs
+  // is. An answer there never goes to the child.
+  if (
+    !marked &&
+    handed &&
+    student &&
+    (await namesAnother(location.pathname, student))
+  ) {
+    signal.throwIfAborted();
+    await takeDeviceBack();
+    signal.throwIfAborted();
+    return reconcile(location, signal, onView, turn);
+  }
   // No hand-over recorded and nobody's sign-in in this tab but the adult's:
   // the address may still name a child of theirs.
   const named =
