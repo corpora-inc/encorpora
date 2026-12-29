@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { PracticeResponse } from "../../../../schools/org-contracts";
 import {
-  associationWords,
   findingWords,
   fitWords,
   summarize,
@@ -11,7 +10,8 @@ import { InfoPopover } from "../../../ui/InfoPopover";
 import { Segmented } from "../../../ui/Segmented";
 import { number, shortDay, TipZone } from "../classes/teacher-shared";
 import { heatColor, heatPosition } from "../heat-scale";
-import { growthWords } from "./growth-words";
+import { growthWords, TOO_EARLY } from "./growth-words";
+import { practiceFinding, quarterGrowth, quartersNow } from "./practice-growth";
 import { figure, StatsLine } from "../practice/heat";
 import styles from "./Org.module.css";
 
@@ -169,9 +169,12 @@ function Scatter({
   dots,
   target,
   rowWord,
+  finding,
 }: {
   dose: Dose;
   dots: DoseDots;
+  /** What the figure shows, as the text under it says. */
+  finding: string;
   target: number;
   rowWord: string;
 }) {
@@ -206,7 +209,7 @@ function Scatter({
   );
   const xTicks = ticksFor(0, xMax);
   const label = fit
-    ? `${associationWords(fit, students ? "Students" : rowWord === "class" ? "Classes" : "Schools")} Each dot is a ${students ? "student" : rowWord}.`
+    ? `${finding} (${fitWords(fit)}). Each dot is a ${students ? "student" : rowWord}.`
     : (message ?? "");
   return (
     <Frame label={label} message={message}>
@@ -404,41 +407,34 @@ function Quarters({
  * quarter of the school, by practice time, has grown this term. The dots and
  * the weeks behind it are DoseResponse, folded under it. */
 export function GrowthByPractice({ data }: { data: PracticeResponse }) {
-  const { dose } = data;
-  const last = data.weeks.indexOf(data.current);
-  const bars = (dose.quartiles ?? []).flatMap((quarter) => {
-    const now = quarter.weeks[last] ?? quarter.weeks[last - 1];
-    return now ? [{ ...quarter, growth: now.mean }] : [];
-  });
-  if (bars.length < 2) return null;
-  const most = Math.max(0.1, ...bars.map((bar) => bar.growth));
+  const now = quartersNow(data);
+  const bars = (now?.quarters ?? []).map((quarter) => ({
+    ...quarter,
+    words: growthWords(quarterGrowth(quarter)),
+  }));
+  const most = Math.max(0.1, ...bars.map((bar) => bar.mean));
   return (
     <ul className={styles.growthBars}>
-      {bars.map((bar, index) => (
-        <li key={index}>
+      {bars.map((bar) => (
+        <li key={bar.from}>
           <span className={styles.growthWho}>
             {figure(bar.from)} to {figure(bar.to)} minutes a week
           </span>
           <span className={styles.growthTrack} aria-hidden="true">
-            <span
-              style={{ width: `${(Math.max(0, bar.growth) / most) * 100}%` }}
-            />
+            {bar.words !== TOO_EARLY && (
+              <span
+                style={{ width: `${(Math.max(0, bar.mean) / most) * 100}%` }}
+              />
+            )}
           </span>
-          <span className={styles.growthFigure}>
-            {growthWords({
-              growth: bar.growth,
-              growthLow: null,
-              growthHigh: null,
-            })}
-          </span>
+          <span className={styles.growthFigure}>{bar.words}</span>
         </li>
       ))}
     </ul>
   );
 }
 /** Whether there is a comparison to show. */
-export const growthKnown = (data: PracticeResponse) =>
-  (data.dose.quartiles ?? []).length > 1;
+export const growthKnown = (data: PracticeResponse) => !!quartersNow(data);
 
 /** The dose-response scatter and
  * the quarters over the weeks. Associations only, with their n and interval;
@@ -457,12 +453,14 @@ export function DoseResponse({
   const { dose } = data;
   const rowWord = data.rowKind;
   const fit = dots === "students" ? dose.studentFit : dose.groupFit;
-  const who =
-    dots === "students"
-      ? "Students"
-      : rowWord === "class"
-        ? "Classes"
-        : "Schools";
+  // Of students, what the title says; of classes, what their own line shows.
+  const finding =
+    dots === "students" || !fit
+      ? practiceFinding(data)
+      : findingWords(fit, rowWord === "class" ? "Classes" : "Schools").slice(
+          0,
+          -1,
+        );
   const x = summarize(dose.students.map(([minutes]) => minutes));
   const y = summarize(dose.students.map(([, growth]) => growth));
   const last = data.weeks.indexOf(data.current);
@@ -489,7 +487,13 @@ export function DoseResponse({
           </div>
         </div>
         <TipZone>
-          <Scatter dose={dose} dots={dots} target={target} rowWord={rowWord} />
+          <Scatter
+            dose={dose}
+            dots={dots}
+            target={target}
+            rowWord={rowWord}
+            finding={finding}
+          />
         </TipZone>
         <figcaption className={styles.doseCaption}>
           {fit || (x && y) ? (
@@ -522,7 +526,7 @@ export function DoseResponse({
               }
             >
               <p className={styles.doseFinding}>
-                {fit ? findingWords(fit, who) : "No line yet."}
+                {fit ? `${finding}.` : "No line yet."}
               </p>
             </InfoPopover>
           ) : (
