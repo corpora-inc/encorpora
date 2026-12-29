@@ -1,4 +1,4 @@
-import { playWords, savedWords, toPlayWords, wordsToOpen } from "./units";
+import { shownWords, wordsToOpen, type Display } from "./units";
 
 /**
  * What practice's badge offers (docs/rewards.md, "What a child sees"), read
@@ -16,6 +16,7 @@ export type EntranceInput =
       enabled: true;
       balance: number;
       entrySeconds: number;
+      display: Display;
       market: {
         open: boolean;
         reason: "market-closed" | "daily-limit" | "market-locked" | null;
@@ -27,33 +28,35 @@ export type Entrance =
   | { kind: "off" }
   /** Saving toward the market: the ring fills with the bank toward the
    * entry minimum. */
-  | { kind: "progress"; balance: number; fraction: number; entry: number }
+  | { kind: "progress"; balance: number; fraction: number; display: Display }
   /** Enough in the bank, but the schedule or the day's limit keeps the
    * market shut now. */
   | {
       kind: "closed";
       balance: number;
       reason: "market-closed" | "daily-limit";
+      display: Display;
     }
   /** The market may open now: the badge is the way in. */
-  | { kind: "open"; balance: number };
+  | { kind: "open"; balance: number; display: Display };
 
 export function entranceOf(state: EntranceInput | undefined): Entrance {
   if (!state || !state.enabled) return { kind: "off" };
-  const { balance } = state;
-  if (state.market.open) return { kind: "open", balance };
+  const { balance, display } = state;
+  if (state.market.open) return { kind: "open", balance, display };
   if (state.market.reason === "market-locked") {
     const entry = Math.max(0, state.entrySeconds);
     return {
       kind: "progress",
       balance,
-      entry,
+      display,
       fraction: entry === 0 ? 1 : Math.min(1, balance / entry),
     };
   }
   return {
     kind: "closed",
     balance,
+    display,
     reason:
       state.market.reason === "daily-limit" ? "daily-limit" : "market-closed",
   };
@@ -73,31 +76,11 @@ export function ringOf(entrance: Entrance): number | null {
   }
 }
 
-/**
- * The badge's two lines: the minutes, in the words a parent reads on Today
- * ("3 of 10 min"), and what they are for. `still`: over a paused game, the
- * bank alone.
- */
-export function badgeWords(
-  entrance: Entrance,
-  still = false,
-): { amount: string; use: string } {
-  if (entrance.kind === "off") return { amount: "", use: "" };
-  const amount = playWords(entrance.balance);
-  if (still || entrance.kind === "open") return { amount, use: "to play" };
-  if (entrance.kind === "closed") return { amount, use: "saved" };
-  return {
-    amount: savedWords(entrance.balance, entrance.entry),
-    use: "for games",
-  };
-}
-
-/** What a screen reader hears for the badge: the time saved, then what the
- * badge does or how far the market is. Never a judgement. */
-export function entranceLabel(entrance: Entrance, still = false): string {
+/** What a screen reader hears for the badge: the bank, then what the badge
+ * does or how far the market is. Never a judgement. */
+export function entranceLabel(entrance: Entrance, entrySeconds = 0): string {
   if (entrance.kind === "off") return "";
-  const bank = toPlayWords(entrance.balance);
-  if (still) return bank;
+  const bank = shownWords(entrance.balance, entrance.display);
   switch (entrance.kind) {
     case "open":
       return `Open the market. ${bank}`;
@@ -106,8 +89,9 @@ export function entranceLabel(entrance: Entrance, still = false): string {
         ? `${bank}. That’s today’s market time`
         : `${bank}. The market is closed right now`;
     case "progress":
-      return `${savedWords(entrance.balance, entrance.entry)} for games. ${wordsToOpen(
-        entrance.entry - entrance.balance,
+      return `${bank}. ${wordsToOpen(
+        Math.max(0, entrySeconds - entrance.balance),
+        entrance.display,
       )}`;
   }
 }

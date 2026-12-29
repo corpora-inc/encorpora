@@ -7,7 +7,6 @@ import {
   type RewardSettings,
 } from "../src/rewards/settings.js";
 import {
-  badgeWords,
   entranceLabel,
   entranceOf,
   ringOf,
@@ -56,6 +55,7 @@ function stateFor(c: Case): EntranceInput {
     enabled: true,
     balance: c.balance,
     entrySeconds: ENTRY,
+    display: points,
     market: marketGateOf({
       settings,
       today: {
@@ -141,8 +141,7 @@ test("the day's limit used: closed for today, whatever the bank", () => {
   assert.equal(kind({ classes, balance: 5000, spentToday: 1200, dailyLimit: 1200 }), "closed");
   assert.equal(kind({ classes, balance: 5000, spentToday: 1199, dailyLimit: 1200 }), "open");
   const closed = entranceOf(stateFor({ classes, balance: 5000, spentToday: 1200, dailyLimit: 1200 }));
-  assert.equal(entranceLabel(closed), "83 minutes to play. That’s today’s market time");
-  assert.deepEqual(badgeWords(closed), { amount: "83 min", use: "saved" });
+  assert.equal(entranceLabel(closed, ENTRY), "5,000 points. That’s today’s market time");
 });
 
 test("the ring fills with the bank toward the entry minimum, and is full at it", () => {
@@ -150,25 +149,25 @@ test("the ring fills with the bank toward the entry minimum, and is full at it",
   const half = entranceOf(stateFor({ classes, balance: 300 }));
   assert.equal(half.kind, "progress");
   assert.equal(ringOf(half), 0.5);
-  assert.equal(entranceLabel(half), "5 of 10 min for games. 5 minutes more open the market");
-  assert.deepEqual(badgeWords(half), { amount: "5 of 10 min", use: "for games" });
-  // Never less than is left, never more than is there.
-  const near = entranceOf(stateFor({ classes, balance: 599 }));
-  assert.equal(entranceLabel(near), "9 of 10 min for games. 1 minute more opens the market");
+  assert.equal(entranceLabel(half, ENTRY), "300 points. 300 points more open the market");
+  assert.equal(
+    entranceLabel(half, 301),
+    "300 points. 1 point more opens the market",
+  );
   const met = entranceOf(stateFor({ classes, balance: ENTRY + 3, weekday: 4 }));
   assert.equal(ringOf(met), 1);
-  assert.equal(entranceLabel(met), "10 minutes to play. The market is closed right now");
+  assert.equal(entranceLabel(met, ENTRY), "603 points. The market is closed right now");
   assert.equal(ringOf({ kind: "off" }), null);
 });
 
 test("what a screen reader hears says what the badge does", () => {
   assert.equal(
-    entranceLabel({ kind: "open", balance: 840 }),
-    "Open the market. 14 minutes to play",
+    entranceLabel({ kind: "open", balance: 21, display: points }),
+    "Open the market. 21 points",
   );
   assert.equal(
-    entranceLabel({ kind: "open", balance: 60 }, true),
-    "1 minute to play",
+    entranceLabel({ kind: "open", balance: 1, display: points }),
+    "Open the market. 1 point",
   );
 });
 
@@ -180,7 +179,8 @@ test("the bank in its display unit, rounded down, never more than is there", () 
   assert.equal(shownWords(119, minutes), "1 minute");
   assert.equal(shownWords(609, coins), "60 coins");
   assert.equal(shownWords(10, coins), "1 coin");
-  assert.equal(shownGain(60), "+1 min");
-  assert.equal(shownGain(30), "+30 s");
+  assert.equal(shownGain(60, points), "+60");
+  assert.equal(shownGain(60, minutes), "+1 min");
+  assert.equal(shownGain(30, minutes), "+30 s");
   assert.equal(shownAmount(-5, points), 0);
 });

@@ -256,29 +256,29 @@ const still = { animations: "disabled", caret: "hide" } as const;
 const badge = (page: Page) => page.locator("[data-rewards-badge]");
 const shownProblem = (page: Page) =>
   page.locator(".problem-content").getAttribute("data-problem-id");
-/** The badge's minutes, as drawn. */
-const badgeMinutes = async (page: Page) =>
-  Number.parseInt(
-    (await badge(page).locator("[class*=number]").textContent()) ?? "",
-    10,
+/** The badge's number, as drawn. */
+const badgeNumber = async (page: Page) =>
+  Number(
+    ((await badge(page).locator("[class*=number]").textContent()) ?? "")
+      .replace(/,/g, "")
+      .trim(),
   );
 /** The badge agrees with the server's ledger (it reads again after each
  * answer; the number is the server's). */
 async function agrees(page: Page, label: string) {
-  const expected = Math.floor((await balance()) / 60);
+  const expected = await balance();
   await page
     .waitForFunction(
       (n) =>
-        Number.parseInt(
-          document.querySelector("[data-rewards-badge] [class*=number]")
-            ?.textContent ?? "",
-          10,
-        ) === n,
+        document
+          .querySelector("[data-rewards-badge] [class*=number]")
+          ?.textContent?.replace(/,/g, "")
+          .trim() === String(n),
       expected,
       { timeout: 8000 },
     )
     .catch(() => undefined);
-  assert.equal(await badgeMinutes(page), expected, `${label}: badge = server`);
+  assert.equal(await badgeNumber(page), expected, `${label}: badge = server`);
 }
 
 /** Answers the problem on screen, right or wrong, as a child would: after
@@ -433,13 +433,13 @@ async function run(page: Page, name: string) {
   await agrees(page, `${name} wrong answer`);
   seen = await steady(page, `${name} a wrong answer's verdict`, seen);
   await next(page);
-  // Right: a minute in the bank, the badge ticks "+1 min".
+  // Right: a minute in the bank, the badge ticks "+60".
   await answer(page, true);
   seen = (await shifts(page)).length;
   await agrees(page, `${name} right answer`);
   await page
     .locator("[data-rewards-badge] [class*=gain]")
-    .filter({ hasText: `+${PER_ANSWER / 60} min` })
+    .filter({ hasText: `+${PER_ANSWER}` })
     .waitFor({ state: "attached", timeout: 4000 });
   await page.waitForTimeout(250);
   await page.screenshot({ path: `${shots}/practice-tick-${name}.png` });
@@ -812,14 +812,15 @@ async function barStates(page: Page, name: string) {
 }
 
 /** Every balance the badge can draw fits inside its number's box, and the
- * badge is one box for all of them, saving up and ready to play. Ends at a zero balance. */
+ * badge is one box for all of them: one digit, three, the widest exact
+ * number, and the widest of each abbreviation. Ends at a zero balance. */
 async function balances(page: Page, name: string) {
   const drawn: [number, string][] = [
-    [0, "0 of 10 min"],
-    [119, "1 of 10 min"],
-    [840, "14 min"],
-    [59_999, "999 min"],
-    [999_999, "277 h"],
+    [7, "7"],
+    [999, "999"],
+    [9_999, "9,999"],
+    [999_999, "999k"],
+    [999_999_999, "999M"],
   ];
   let first: { x: number; y: number; width: number; height: number } | null =
     null;
@@ -861,7 +862,7 @@ async function balances(page: Page, name: string) {
     );
     await noOverflow(page, `${name} practice at ${text}`);
     await targets(page, "[data-app-bar]", `${name} practice bar at ${text}`);
-    if (text === "999 min")
+    if (text === "9,999")
       await page.screenshot({
         path: `${shots}/practice-widest-${name}.png`,
         ...still,
