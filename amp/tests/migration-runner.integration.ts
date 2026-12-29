@@ -255,7 +255,13 @@ test(
   enabled,
   async () =>
     migrated(async (url, db) => {
-      // 0204 to 0206 change no row; these stand for the stored starts.
+      // The database as it was before starts were turned on: the two files
+      // not yet run, the switch off. 0204 to 0206 change no row; these stand
+      // for the stored starts.
+      await db.query(
+        "DELETE FROM amp_migrations WHERE name IN ('0207-rewards-start-on.sql','0208-unchosen-arcade-families.sql')",
+      );
+      await db.query("UPDATE amp_rewards_start SET enabled=false");
       const schools = new SchoolRepository(db);
       const classes: string[] = [];
       for (let index = 0; index < 3; index++) {
