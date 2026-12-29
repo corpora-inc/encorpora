@@ -15,6 +15,8 @@ import { guidedFundingFixture } from "./funding-fixture.js";
 import { ico } from "../src/icons.js";
 import { title } from "../src/pages.js";
 import { dataUse, effectiveLabel } from "../../amp/src/policy/data-use.js";
+import { report, researchPage } from "../../amp/src/research/report.js";
+import { collaborators } from "../src/research.js";
 test("pages encode configured content and keep scripts first-party", () => {
   const config = configSchema.parse({
     operator: {
@@ -72,6 +74,25 @@ test("the home page and navigation show every product", () => {
   // The header names the two largest products and the page that lists the rest.
   for (const path of ["/amp/", "/command/", "/apps/"])
     assert.ok(header.includes(`href="${path}"`), path);
+});
+
+test("the research page repeats AMP's published studies and names nobody who has not agreed", () => {
+  const config = configSchema.parse({ supportEmail: "support@example.test", appUrl: "https://amp.example.test/" });
+  const html = renderToStaticMarkup(createElement(Page, { route: "/research/", config }));
+  const main = html.split("<main")[1]!.split("</main>")[0]!;
+  const header = html.split("<header")[1]!.split("</header>")[0]!;
+  // The header's link leads here from every page, and this page speaks for the company.
+  assert.ok(header.includes('href="/research/"'));
+  assert.ok(header.includes("<span>Work with us</span>"));
+  // The studies and the report are AMP's own account of them, word for word.
+  for (const phase of researchPage.testing.phases)
+    assert.ok(main.includes(phase.name) && main.includes(phase.what.replaceAll("’", "’")), phase.name);
+  assert.ok(main.includes(`href="https://amp.example.test${report.pdf}"`));
+  assert.ok(main.includes('href="https://amp.example.test/research/pilot"'));
+  // A collaborator is named only from the list of those who agreed.
+  assert.equal(collaborators.length, 0);
+  assert.ok(main.includes("Each is named here once they have agreed to be."));
+  for (const name of collaborators) assert.ok(main.includes(name.name));
 });
 
 test("no page states an exact count of anything that grows", () => {

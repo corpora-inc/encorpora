@@ -127,6 +127,8 @@ export function cardSpec(route: string, config: SiteConfig): CardSpec {
           ? { kind: "words", lines: ["Mathematics", "Languages", "Manuals"] }
           : route === "/corpan/"
             ? { kind: "words", lines: ["Listen", "Read", "Speak", "Play"] }
+            : route === "/research/"
+              ? { kind: "words", lines: ["Registered", "Measured", "Published"] }
             : route === "/esa/" && states.length
           ? { kind: "states", states }
           : {
