@@ -260,7 +260,7 @@ try {
       await page.evaluate(() => (window as any).sessionReview.reject());
       await page
         .getByRole("alert")
-        .filter({ hasText: "This screen could not be loaded." })
+        .filter({ hasText: "AMP couldn’t be reached." })
         .waitFor();
       await page
         .getByRole("button", { name: "Try again", exact: true })

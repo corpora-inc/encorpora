@@ -11,20 +11,24 @@ import { request } from "./api";
 import { qk } from "./keys";
 import { setAnalyticsSession } from "./analytics";
 import { noteSignedIn } from "./session-hint";
+import { PATIENT, sessionUnread } from "./session-read";
 import { settleTab } from "./student-device";
 import { setHomeAccount } from "./home-place";
 import { MOUNT_REFETCH_AFTER_MS, queryClient } from "./query-client";
 export { MOUNT_REFETCH_AFTER_MS, queryClient };
-/** Every first screen waits on the session check and the sign-in
- * configuration. On a phone's weak network, or an in-app browser resuming,
- * the first request is often lost; one more ask a second later keeps the
- * visitor on their screen instead of an error (production, 2026-11-15). */
+/** The sign-in screens wait on the sign-in configuration. On a phone's weak
+ * network, or an in-app browser resuming, the first request is often lost;
+ * one more ask a second later keeps the visitor on their screen instead of
+ * an error (production, 2026-11-15). */
 const BOOT_RETRY = { retry: 1, retryDelay: 1000 } as const;
 export const sessionOptions = queryOptions({
-  ...BOOT_RETRY,
+  // Every first screen waits on it (lib/session-read.ts).
+  ...PATIENT,
   queryKey: qk.session(),
   queryFn: async ({ signal }) => {
-    const session = await accessSession();
+    const session = await accessSession().catch((error: unknown) => {
+      throw sessionUnread(error);
+    });
     signal.throwIfAborted();
     // A completed (never a cancelled) check says which session is this
     // tab's: its token is current.
@@ -55,6 +59,7 @@ export const ownPracticeKey = (identity: string) =>
   qk.account(identity, "own-practice");
 export const meOptions = (session: AuthSession) =>
   queryOptions({
+    ...PATIENT,
     queryKey: meKey(session.accountId),
     queryFn: async ({ signal }) => {
       const me = await request("/me", meSchema, {

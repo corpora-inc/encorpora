@@ -20,6 +20,7 @@ import { lazyRouteComponent } from "../lib/lazy-route-component";
 import { mathFontsBeforePaint } from "./preload-math-fonts";
 import { z } from "zod";
 import { useSessionOrNull } from "../lib/session";
+import { askUntilRead, isSessionUnread } from "../lib/session-read";
 import { signedInHint } from "../lib/session-hint";
 import { mayShowPitch } from "../features/pitch/home-decision";
 import { lazy, Suspense, useEffect, useRef } from "react";
@@ -136,14 +137,26 @@ const documentRoutes = import("./document-routes");
 documentRoutes.catch((error: unknown) =>
   logAhead("The served-address list didn’t load ahead", error),
 );
+/** The session check, asked once more outside a screen's own load. */
+const readSessionAgain = () =>
+  queryClient.fetchQuery({ ...sessionOptions, staleTime: 0, retry: false });
 function RouterError({ error }: { error: unknown }) {
   const router = useRouter();
   const home = useHomeHref();
   // A family's child's map fails at its own address: "Back to map" is it.
   const child = childAddress(window.location.pathname);
+  // Who is signed in couldn't be read: the screen stays as it is while AMP
+  // asks again by itself, then opens where it was going.
+  const unread = isSessionUnread(error);
+  const busy = useRouterState({ select: (state) => state.isLoading });
+  useEffect(() => {
+    if (unread)
+      void askUntilRead(readSessionAgain).then(() => router.invalidate());
+  }, [unread, router]);
   return (
     <RouteError
       error={error}
+      busy={busy}
       reset={() => void router.invalidate()}
       home={home}
       map={
@@ -523,6 +536,13 @@ const home = createRoute({
           ),
         ]);
     } else {
+      // Opened without an answer: whoever this is, AMP keeps asking, and an
+      // account found then opens its own place (AppScreen's invalidate).
+      if (
+        !preload &&
+        queryClient.getQueryData(sessionOptions.queryKey) === undefined
+      )
+        void askUntilRead(readSessionAgain);
       // Preload the route component alongside its data before showing the pitch.
       const [{ loadPitch }] = await Promise.all([
         import("../features/pitch/PitchScreen"),

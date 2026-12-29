@@ -404,7 +404,9 @@ function SpaceBlocked({
       >
         {failed ? (
           // Said as it happens, beside its one recovery.
-          <span role="alert">Check your connection, then try again.</span>
+          <span role="alert">
+            AMP couldn’t be reached. Try again in a moment.
+          </span>
         ) : ended ? (
           "The school ended it. To come back, ask one of its admins to invite this account again."
         ) : (
