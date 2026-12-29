@@ -65,17 +65,20 @@ export function CopyButton({
     const gap = 8;
     const edge = 8;
     const box = from.getBoundingClientRect();
-    const { width, height } = element.getBoundingClientRect();
+    // Measured at left 0, top 0: where its containing block starts on the
+    // screen. In a dialog that is the dialog (it is transformed to its
+    // place), not the window.
+    const { left, top, width, height } = element.getBoundingClientRect();
     const below = box.bottom + gap;
     const above = box.top - gap - height;
     setPlace({
-      x: Math.max(edge, Math.min(box.left, innerWidth - edge - width)),
+      x: Math.max(edge, Math.min(box.left, innerWidth - edge - width)) - left,
       y:
-        below + height <= innerHeight - edge
+        (below + height <= innerHeight - edge
           ? below
           : above >= edge
             ? above
-            : Math.max(edge, innerHeight - edge - height),
+            : Math.max(edge, innerHeight - edge - height)) - top,
     });
   }, [byHand]);
   // Once placed (a hidden field takes no focus), the text is selected.
