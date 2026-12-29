@@ -312,9 +312,19 @@
   height: 44px;
 }
 .heroLead {
-  margin: 0;
+  display: grid;
+  align-items: center;
+  min-height: var(--target-size);
   text-wrap: balance;
   color: var(--color-muted-text);
+}
+/* Both sentences hold the one place, so the second moves nothing. */
+.heroLead > p {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+.heroLead > [data-shown="false"] {
+  visibility: hidden;
 }
 .hero .heroKids {
   width: 100%;

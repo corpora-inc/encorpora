@@ -54,6 +54,7 @@ import {
   NotAskedSheet,
 } from "./Dashboard";
 import { familyDashboardOptions } from "./dashboard-api";
+import { noteHandOver, useHandBack } from "./hand-back";
 import { SkillKey } from "../learners/SkillKey";
 import { DevicesSheet, SignInPictures } from "./Devices";
 import { ChildConsentPanel, ChildDeletePanel } from "../privacy/ChildPanels";
@@ -93,13 +94,20 @@ export function ChildScreen() {
     ...childProgressOptions(session, family, learner),
     enabled: !!child?.capabilities.readProgress,
   });
-  const dashboard = useQuery({
+  const dashboardQuery = useQuery({
     ...familyDashboardOptions(session, family),
     enabled: !!child?.capabilities.readProgress,
-  }).data;
+  });
+  const dashboard = dashboardQuery.data;
+  const handBack = useHandBack(dashboard, !dashboardQuery.isFetching);
   const board = dashboard?.children.find((entry) => entry.id === learner);
   const games = useFamilyGames(place.own?.id ?? "", dashboard?.week);
-  const { starting, error, clearError, handOver } = useHandOver(session);
+  const hands = useHandOver(session);
+  const { starting, error, clearError } = hands;
+  const handOver: typeof hands.handOver = (id, ...rest) => {
+    noteHandOver(dashboard, id);
+    return hands.handOver(id, ...rest);
+  };
   // Opened before the first answer: this visit keeps the level held, so its
   // bar takes the first estimate in place (CP-5 r2 #2).
   // The rest of the page (their work, time, skills by name) comes on the next
@@ -381,6 +389,11 @@ export function ChildScreen() {
           )}
         </div>
       )}
+      <Toast
+        message={error ? "" : handBack.words}
+        tone="status"
+        onDismiss={handBack.done}
+      />
       <Toast message={error} onDismiss={clearError} />
     </FamilyFrame>
   );

@@ -30,6 +30,8 @@ import { NameChildSheet } from "./NameChild";
 import { PastSessions } from "./PastSessions";
 import { peopleOf } from "./redirects";
 import { selectLearner } from "../../learner-store";
+import { noteHandOver, useHandBack } from "./hand-back";
+import { useOpening } from "./opening";
 import { useStartOwnPractice } from "../me/api";
 import { rememberPlace } from "../onboarding/place-memory";
 import { AddChildrenSheet } from "./AddChildren";
@@ -424,7 +426,12 @@ export function FamilyTodayScreen() {
       data.children.some((child) => child.access.hasAccess),
   });
   const navigate = useNavigate();
-  const { starting, error, clearError, handOver } = useHandOver(session);
+  const hands = useHandOver(session);
+  const { starting, error, clearError } = hands;
+  const handOver: typeof hands.handOver = (learner, ...rest) => {
+    noteHandOver(board, learner);
+    return hands.handOver(learner, ...rest);
+  };
   // A child’s latest checkpoint in the free problems (features/ask), beside the week.
   const { ask: checkpoint, deciding } = useCheckpointAskDecision(me);
   const [done, setDone] = useChecks(`family.${family}`, data?.today.date ?? "");
@@ -470,7 +477,7 @@ export function FamilyTodayScreen() {
   // children and where they start. What only means something later waits for
   // later: a live session to run, the offer card, the key and what is not
   // asked yet, the last problems by reason, a week with one day in it.
-  const isNew = children.every(
+  const newNow = children.every(
     (child) =>
       !child.access.hasAccess &&
       (child.access.freeAllowance?.problems.used ?? 0) < CHECKPOINTS[0],
@@ -496,7 +503,7 @@ export function FamilyTodayScreen() {
   const startSelf = !practiceSelf && me?.adultPractice?.eligible === true;
   const today = data?.today.date ?? "";
   // Day 0: no child has answered anything yet.
-  const dayZero =
+  const dayZeroNow =
     children.length > 0 &&
     children.every(
       (child) =>
@@ -504,6 +511,26 @@ export function FamilyTodayScreen() {
         !(boards.get(child.id)?.level ?? null) &&
         !boards.get(child.id)?.week.lastPracticed,
     );
+  const settled =
+    !!data && !!board && !place.query.isFetching && !dashboard.isFetching;
+  // Which screen this is, and which sections it has, is what it opened with:
+  // an answer from another device fills it in and moves nothing.
+  const {
+    dayZero,
+    isNew,
+    several: severalPracticed,
+    reopen,
+  } = useOpening(`${family} ${today} ${children.length}`, settled, {
+    dayZero: dayZeroNow,
+    isNew: newNow,
+    // A total says something once two have practiced; until then it is the
+    // one child's row again.
+    several:
+      (board?.children.filter((kid) => kid.week.problems > 0).length ?? 0) > 1,
+  });
+  const sofar =
+    board?.children.reduce((sum, child) => sum + child.week.problems, 0) ?? 0;
+  const handBack = useHandBack(board, settled);
   const checking = !!board?.children.some((child) =>
     child.areas.some((area) => area.checked),
   );
@@ -863,6 +890,8 @@ export function FamilyTodayScreen() {
                     ? "your child"
                     : children[0]!.name
               }
+              sofar={dayZeroNow ? 0 : sofar}
+              onSee={reopen}
             >
               <ul
                 className={dash.heroKids}
@@ -1013,16 +1042,12 @@ export function FamilyTodayScreen() {
                     <div className={dash.links}>{addAnother}</div>
                   )}
                 </section>
-                {/* A total says something once two have practiced; until then it is
-                  the one child’s row again. */}
-                {board &&
-                  board.children.filter((kid) => kid.week.problems > 0).length >
-                    1 && (
-                    <FamilyWeekSummary
-                      dashboard={board}
-                      objectives={data.today.week.objectives}
-                    />
-                  )}
+                {board && severalPracticed && (
+                  <FamilyWeekSummary
+                    dashboard={board}
+                    objectives={data.today.week.objectives}
+                  />
+                )}
                 {isNew && feed && <div className={dash.last}>{feed}</div>}
                 {watch && classPlace && (
                   <PastSessions family={family} place={classPlace} />
@@ -1065,6 +1090,11 @@ export function FamilyTodayScreen() {
           {sheets}
         </div>
       )}
+      <Toast
+        message={error || ownError ? "" : handBack.words}
+        tone="status"
+        onDismiss={handBack.done}
+      />
       <Toast
         message={error || ownError}
         onDismiss={() => {
