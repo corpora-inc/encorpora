@@ -85,7 +85,7 @@ test("nothing moved: the answers right without help when most were, else what wa
     "You practiced Adding fractions and Angles.",
   ]);
   expect(progressLines(progress(), { kind: "child" })[0]).toBe(
-    "You got 6 right without help.",
+    "You got 6 of the last 9 right without help.",
   );
   // Fewer than half right: not said.
   expect(progressLines(progress({ independent: 2 }), { kind: "own" })).toEqual([
