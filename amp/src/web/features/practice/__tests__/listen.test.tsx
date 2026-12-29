@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { PublicProblem } from "../../../../math/contracts";
-import { problemAloud, sayable } from "../aloud";
+import { explanationAloud, problemAloud, sayable } from "../aloud";
 import { canListen, ListenButton } from "../Listen";
 
 const problem = (prompt: string, labels?: string[]) =>
@@ -68,7 +68,10 @@ test("offered from kindergarten to grade 2, where the browser can speak", () => 
 
 test("a tap reads it with a voice on the device, a second stops it, and so does leaving", () => {
   const view = render(
-    <ListenButton problem={problem("How many?", ["one", "two"])} />,
+    <ListenButton
+      title="Hear this problem read out loud"
+      lines={() => problemAloud(problem("How many?", ["one", "two"]))}
+    />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Listen" }));
   expect(said.map((line) => line.text)).toEqual([
@@ -85,4 +88,28 @@ test("a tap reads it with a voice on the device, a second stops it, and so does 
   cancel.mockReset();
   view.unmount();
   expect(cancel).toHaveBeenCalled();
+});
+
+test("after a miss: how it went, the answer, then the steps as a teacher says them", () => {
+  const steps = [
+    "Saying 12 counts the ten twice.",
+    "$22 - 14 = 8$, so the box □ is 8. The equal sign (=) means the same value.",
+    "A dime is 10¢ and a penny is 1¢.",
+    "Leo wrote 1 and 12.\n$\\begin{array}{rcc} & 2 & 2 \\\\ - & 1 & 4 \\end{array}$",
+  ];
+  const outcome = { correct: false, explanation: steps };
+  expect(explanationAloud(outcome, "$8$")).toEqual([
+    "Not quite. The answer is 8.",
+    "Saying 12 counts the ten twice.",
+    "22 minus 14 equals 8, so the box is 8. The equal sign means the same value.",
+    "A dime is 10 cents and a penny is 1 cent.",
+    "Leo wrote 1 and 12.",
+  ]);
+  expect(explanationAloud(outcome, null)[0]).toBe("Not quite.");
+  expect(explanationAloud({ ...outcome, skipped: true }, "8")[0]).toBe(
+    "The answer is 8.",
+  );
+  expect(explanationAloud({ ...outcome, correct: true }, "8")[0]).toBe(
+    "That’s right.",
+  );
 });
