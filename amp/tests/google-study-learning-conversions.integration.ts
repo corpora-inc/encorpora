@@ -41,8 +41,9 @@ import {
 /* The three conversions of docs/signup-conversions.md#google-milestone-conversions
    that the privacy notice named last: the account's first answer, 20 answers
    within 30 days of signup, and a study join bound to the Google click it
-   came from. And the four after them: practice on a second day, and 5, 25 or
-   100 learners who have practiced, in those same 30 days.
+   came from. And the three after them, in those same 30 days: a family
+   account's learners practice on a second day, five of them have practiced,
+   and a teacher's account makes its first class.
    Real database, intercepted transport: nothing reaches Google. */
 
 const enabled = { skip: !process.env.AMP_TEST_DATABASE_URL };
@@ -50,12 +51,11 @@ const ids = {
   first_answer: "7946676390",
   answers_20: "7946676384",
   study_joined: "7946676387",
-  // Made up: the day and learner steps' actions are named only in the
-  // deployment's own configuration.
+  // Made up: the day, learner and class steps' actions are named only in
+  // the deployment's own configuration.
   second_day: "9000000001",
   learners_5: "9000000002",
-  learners_25: "9000000003",
-  learners_100: "9000000004",
+  class_made: "9000000003",
 };
 const destination = (milestone: keyof typeof ids) => ({
   conversionCustomerId: "2275567942",
@@ -296,84 +296,81 @@ test(
 );
 
 test(
-  "a second day and 5, 25 or 100 learners: within 30 days of a verified ad signup, never from before the notice named them, and only the steps the configuration names",
+  "a second day, five learners and a class made: within 30 days of a verified ad signup, never from before the notice named them, and only the steps the configuration names",
   enabled,
   () =>
     inSchema(async (pool) => {
       const ago = (days: number) =>
         new Date(Date.now() - days * 86400_000).toISOString();
-      // The configuration before the last step has an entry: three of four.
+      // The configuration before the last step has an entry: two of three.
       const named = (notBefore = start) =>
         milestoneMeasurementConfig.parse({
           notBefore: "2026-12-06T22:45:00Z",
           second_day: { ...destination("second_day"), notBefore },
           learners_5: { ...destination("learners_5"), notBefore },
-          learners_25: { ...destination("learners_25"), notBefore },
         });
-      // Back on a second day 12 hours ago, a fifth learner 6 hours ago and a
-      // hundredth 3 hours ago, 10 days after signing up.
+      // Back on a second day 12 hours ago and a fifth learner 6 hours ago,
+      // 10 days after signing up.
       await signupFromAd(pool, "returning", 10);
       await milestoneAt(pool, "returning", "second_day", ago(0.5));
       await milestoneAt(pool, "returning", "learners_5", ago(0.25));
-      await milestoneAt(pool, "returning", "learners_100", ago(0.125));
+      // A class made 3 hours ago, 2 days after signing up.
+      await signupFromAd(pool, "teacher", 2);
+      await milestoneAt(pool, "teacher", "class_made", ago(0.125));
       // A second day two days ago: before the notice named it.
       await signupFromAd(pool, "early", 10);
       await milestoneAt(pool, "early", "second_day", ago(2));
       // Every step an hour ago, 32 days after signing up.
       await signupFromAd(pool, "late", 32);
-      for (const step of [
-        "second_day",
-        "learners_5",
-        "learners_25",
-        "learners_100",
-      ])
+      for (const step of ["second_day", "learners_5", "class_made"])
         await milestoneAt(pool, "late", step, ago(0.04));
-      // A 25th learner 12 hours ago, 20 days after signing up.
-      await signupFromAd(pool, "class", 20);
-      await milestoneAt(pool, "class", "learners_25", ago(0.5));
-      // No ad led to this signup.
+      // A fifth learner 12 hours ago, 20 days after signing up.
+      await signupFromAd(pool, "coop", 20);
+      await milestoneAt(pool, "coop", "learners_5", ago(0.5));
+      // No ad led to this signup, and this teacher signed in another way,
+      // as most do: with no stored click, nothing is ever sent.
       await signup(pool, "organic");
       await milestoneAt(pool, "organic", "second_day", ago(0.5));
+      await existingAccount(pool, "walkin");
+      await milestoneAt(pool, "walkin", "class_made", ago(0.5));
 
       assert.deepEqual(await milestoneDryRun(pool, named()), {
         second_day: { reached: 3, eligible: 1 },
-        learners_5: { reached: 2, eligible: 1 },
-        learners_25: { reached: 2, eligible: 1 },
+        learners_5: { reached: 3, eligible: 2 },
       });
       // The step with no entry is passed over: not counted, queued or sent.
       assert.deepEqual(await collectMilestoneConversions(pool, named()), {
         second_day: 1,
-        learners_5: 1,
-        learners_25: 1,
+        learners_5: 2,
       });
-      assert.deepEqual(await rows(pool, "learners_100"), []);
+      assert.deepEqual(await rows(pool, "class_made"), []);
       assert.deepEqual(await rows(pool, "second_day"), [
         { user_id: "returning", occurrence: "", stopped_reason: null },
       ]);
-      assert.deepEqual(await rows(pool, "learners_5"), [
-        { user_id: "returning", occurrence: "", stopped_reason: null },
-      ]);
-      assert.deepEqual(await rows(pool, "learners_25"), [
-        { user_id: "class", occurrence: "", stopped_reason: null },
-      ]);
+      assert.deepEqual(
+        (await rows(pool, "learners_5")).map((row) => row.user_id).sort(),
+        ["coop", "returning"],
+      );
       assert.deepEqual(
         await collectMilestoneConversions(pool, named()),
-        { second_day: 0, learners_5: 0, learners_25: 0 },
+        { second_day: 0, learners_5: 0 },
         "one per account",
       );
 
-      for (const [milestone, user] of [
-        ["second_day", "returning"],
-        ["learners_5", "returning"],
+      for (const [milestone, notBefore] of [
+        ["second_day", start],
+        // A start set later than the co-op's fifth learner, after it was
+        // queued: that one is stopped, never sent.
+        ["learners_5", ago(0.375).replace(/\.\d{3}Z$/, "Z")],
       ] as const) {
-        const { sent, bodies } = await deliverAll(pool, milestone);
+        const { sent, bodies } = await deliverAll(pool, milestone, notBefore);
         assert.equal(sent.length, 1);
         assert.equal(
           sent[0]!.occurredAt,
           (
             await pool.query(
-              "SELECT first_at FROM amp_activation_milestones WHERE account_id=$1 AND step=$2",
-              [`amp|${user}`, milestone],
+              "SELECT first_at FROM amp_activation_milestones WHERE account_id='amp|returning' AND step=$1",
+              [milestone],
             )
           ).rows[0].first_at.toISOString(),
         );
@@ -381,7 +378,7 @@ test(
           sent[0]!.transactionId,
           new RegExp(`^amp_${milestone}_[a-f0-9]{32}$`),
         );
-        assert.deepEqual(sent[0]!.adIdentifiers, { gclid: `click-${user}` });
+        assert.deepEqual(sent[0]!.adIdentifiers, { gclid: "click-returning" });
         // The click, a reference that names the step, and the time. No value
         // and nothing else: the reference aside, no word about a learner.
         assert.deepEqual(
@@ -398,46 +395,54 @@ test(
         );
         assert.doesNotMatch(
           JSON.stringify(bodies).replaceAll(sent[0]!.transactionId, ""),
-          /example\.com|amp\||Person Name|"returning"|learner|answer|value|grade|birth/i,
+          /example\.com|amp\||Person Name|"returning"|learner|student|class|answer|value|grade|birth/i,
         );
       }
-      // A step queued, then a start set later than it: stopped, never sent.
-      const held = await deliverAll(
-        pool,
-        "learners_25",
-        new Date(Date.now() - 3600_000).toISOString(),
+      assert.deepEqual(
+        (await rows(pool, "learners_5")).find((row) => row.user_id === "coop"),
+        { user_id: "coop", occurrence: "", stopped_reason: "before-not-before" },
       );
-      assert.equal(held.sent.length, 0);
-      assert.deepEqual(await rows(pool, "learners_25"), [
-        { user_id: "class", occurrence: "", stopped_reason: "before-not-before" },
-      ]);
 
       // The scheduled run, once the last step has its entry: only that step
       // is new, and the configuration without it ran without error above.
-      const sentByRun: string[] = [];
+      // The teacher from an ad is sent; the one past 30 days and the one
+      // with no click are not.
+      const sentByRun: GoogleMilestoneEvent[] = [];
       const summary = await runMilestoneMeasurement(
         pool,
         milestoneMeasurementConfig.parse({
           ...named(),
-          learners_100: { ...destination("learners_100"), notBefore: start },
+          class_made: { ...destination("class_made"), notBefore: start },
         }),
         () => ({
           milestone: async (input: GoogleMilestoneEvent) => {
-            sentByRun.push(input.transactionId);
+            sentByRun.push(input);
             return accepted;
           },
           status: async () => ({ status: "SUCCESS" }) as never,
         }),
       );
-      assert.deepEqual(summary.learners_100, {
+      assert.deepEqual(summary.class_made, {
         collected: 1,
         delivered: 1,
         checked: 1,
       });
       assert.equal(sentByRun.length, 1);
-      assert.match(sentByRun[0]!, /^amp_learners_100_[a-f0-9]{32}$/);
-      assert.deepEqual(await rows(pool, "learners_100"), [
-        { user_id: "returning", occurrence: "", stopped_reason: null },
+      assert.match(
+        sentByRun[0]!.transactionId,
+        /^amp_class_made_[a-f0-9]{32}$/,
+      );
+      assert.deepEqual(sentByRun[0]!.adIdentifiers, { gclid: "click-teacher" });
+      assert.equal(
+        sentByRun[0]!.occurredAt,
+        (
+          await pool.query(
+            "SELECT first_at FROM amp_activation_milestones WHERE account_id='amp|teacher' AND step='class_made'",
+          )
+        ).rows[0].first_at.toISOString(),
+      );
+      assert.deepEqual(await rows(pool, "class_made"), [
+        { user_id: "teacher", occurrence: "", stopped_reason: null },
       ]);
     }),
 );

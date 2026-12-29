@@ -1,4 +1,7 @@
-import { recordEnrollmentActivation } from "../analytics/activation.js";
+import {
+  recordClassMade,
+  recordEnrollmentActivation,
+} from "../analytics/activation.js";
 import { classPracticeGates } from "./pilot-access.js";
 import { adultNameSql } from "../account/profile.js";
 import { PERSON_NAME } from "./term-grades.js";
@@ -933,6 +936,8 @@ export class SchoolRepository {
           "teacher",
           await this.today(client, org.timezone),
         );
+        // Whoever teaches here and made it: the route passes no one else.
+        await recordClassMade(client, created.id, teacherPersonId);
       }
       return created;
     });

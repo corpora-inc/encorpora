@@ -21,8 +21,11 @@ import { generateProblem } from "../src/math/engine.js";
 import {
   PERSONA_STEPS,
   recordActivation,
+  recordClassActivation,
+  recordClassMade,
   recordLearnerActivation,
 } from "../src/analytics/activation.js";
+import { GOOGLE_MILESTONES } from "../src/advertising/google-data-manager.js";
 import { purgeFunnelEvents } from "../src/analytics/retention.js";
 
 /* Activation milestones (docs/engagement-measurement.md#activation-milestones):
@@ -224,6 +227,7 @@ test(
     assert.deepEqual(Object.keys(await milestones(teacher)).sort(), [
       "account_created",
       "class_created",
+      "class_made",
       "student_joined",
     ]);
     const students = (
@@ -432,156 +436,14 @@ test(
 );
 
 test(
-  "5, 25 and 100 learners: a class's students count for its teacher, each learner once, and each step is the answer that brought the count there",
+  "five learners: a family account's own learners and its class's students, each once, at the fifth learner's first answer",
   database,
   async (t) => {
     const { db, user, post, answer } = await fixture(t);
-    const schools = new SchoolRepository(db);
-    const teacher = await user();
-    await madeAgo(db, teacher, 20);
-    const letters = (n: number) =>
-      [...String(n).padStart(3, "0")]
-        .map((digit) => "abcdefghij"[Number(digit)])
-        .join("");
-    const room = (className: string, names: string[], orgId?: string) =>
-      startSchoolClass(schools, teacher, {
-        requestId: randomUUID(),
-        schoolName: "Fixture school",
-        ...(orgId ? { orgId } : { newSchool: true }),
-        className,
-        timezone: "America/New_York",
-        signerName: "Fixture Adult",
-        signerTitle: "Teacher",
-        agreementVersion: AGREEMENT_VERSION,
-        authorized: true,
-        names,
-        gradeLevel: 4,
-      });
-    // The teacher's own school, "just my class": the students are the
-    // school's people, and none is a learner of the teacher's account.
-    const created = await room(
-      "Room 1",
-      Array.from({ length: 100 }, (_, i) => `Pupil ${letters(i)}`),
-    );
-    assert.equal(
-      (
-        await db.query(
-          "SELECT count(*)::int AS n FROM amp_learners WHERE account_id=$1",
-          [teacher],
-        )
-      ).rows[0].n,
-      0,
-    );
-    const students = (
-      await db.query<{ id: string; learner_id: string }>(
-        `SELECT p.id,p.learner_id FROM amp_enrollments e JOIN amp_people p ON p.id=e.person_id
-         WHERE e.class_id=$1 AND e.role='student' ORDER BY p.id`,
-        [created.classId],
-      )
-    ).rows;
-    assert.equal(students.length, 100);
-    const says = (i: number) =>
-      answer(schoolAccountId(students[i]!.id), students[i]!.learner_id, 1);
-    const step = (name: string) => stepAt(db, teacher, name);
-    const firstAnswer = async (i: number) =>
-      (
-        await db.query<{ at: Date }>(
-          "SELECT min(created_at) AS at FROM amp_attempts WHERE learner_id=$1",
-          [students[i]!.learner_id],
-        )
-      ).rows[0]!.at.getTime();
-
-    // A class's answers count from when each student joined it, and a day is
-    // the student's own: an answer from before the class counts for nothing.
-    await says(0);
-    await says(1);
-    assert.equal(await step("second_day"), undefined, "both today");
-    const [earliest] = (await attemptsOf(db, students[0]!.learner_id)) as [
-      string,
-    ];
-    await moveAttempt(
-      db,
-      earliest,
-      await localTime(db, "America/New_York", 2, "12:00"),
-    );
-    await recordLearnerActivation(db, students[1]!.learner_id, "answer");
-    assert.equal(await step("second_day"), undefined, "before they joined");
-    await db.query(
-      "UPDATE amp_enrollments SET created_at=now()-interval '10 days' WHERE class_id=$1",
-      [created.classId],
-    );
-    await recordLearnerActivation(db, students[1]!.learner_id, "answer");
-    assert.equal(await step("second_day"), await firstAnswer(1));
-
-    // Four learners, one of them answering again and sitting in a second
-    // class of the same teacher: still four.
-    await says(2);
-    await says(3);
-    const other = await room("Room 2", [], created.orgId);
-    await db.query(
-      `INSERT INTO amp_enrollments(id,class_id,person_id,role,begin_on,created_at)
-       VALUES($1,$2,$3,'student',current_date,now()-interval '10 days')`,
-      [randomUUID(), other.classId, students[0]!.id],
-    );
-    await says(0);
-    assert.equal(await step("learners_5"), undefined);
-    // The teacher's own practice is a learner of the account: the fifth,
-    // with the four students. While it is a simulation it counts for nobody.
-    const own = (
-      await post(teacher, "/api/v1/start", {
-        as: "myself",
-        timezone: "America/New_York",
-        birthYear: year - 30,
-      })
-    ).learnerId as string;
-    const simulated = (on: boolean) =>
-      db.query("UPDATE amp_learners SET simulation=$2 WHERE id=$1", [own, on]);
-    await simulated(true);
-    await answer(teacher, own, 1);
-    await says(0);
-    assert.equal(await step("learners_5"), undefined, "four real learners");
-    await simulated(false);
-    await says(0);
-    const ownFirst = (
-      await db.query<{ at: Date }>(
-        "SELECT min(created_at) AS at FROM amp_attempts WHERE learner_id=$1",
-        [own],
-      )
-    ).rows[0]!.at.getTime();
-    assert.equal(await step("learners_5"), ownFirst);
-    await says(4);
-    await says(5);
-    assert.equal(await step("learners_5"), ownFirst, "once");
-
-    // With the teacher's own practice, the 25th learner is student 23 and the
-    // 100th is student 98.
-    for (let i = 6; i < 23; i++) await says(i);
-    assert.equal(await step("learners_25"), undefined, "24 learners");
-    await says(23);
-    assert.equal(await step("learners_25"), await firstAnswer(23));
-    for (let i = 24; i < 98; i++) await says(i);
-    assert.equal(await step("learners_100"), undefined, "99 learners");
-    await says(98);
-    assert.equal(await step("learners_100"), await firstAnswer(98));
-    await says(99);
-    assert.equal(await step("learners_100"), await firstAnswer(98), "once");
-    assert.equal(await step("learners_25"), await firstAnswer(23), "once");
-    // The steps hold no learner: a time and the account's persona only.
-    assert.deepEqual(
-      (
-        await db.query(
-          "SELECT * FROM amp_activation_milestones WHERE account_id=$1 AND step='learners_100'",
-          [teacher],
-        )
-      ).fields.map((field) => field.name),
-      ["account_id", "step", "persona", "first_at"],
-    );
-
     // A co-op: the parent's own children are the account's learners and its
-    // class's students, and each counts once. A student from another family
-    // whose parent approved is that parent's learner now, and still counts
-    // for the teacher of the class they are in.
+    // class's students, and each counts once.
     const tutor = await user();
+    await madeAgo(db, tutor, 20);
     await post(tutor, "/api/v1/start", {
       as: "parent",
       children: [8, 9, 10, 11].map((age) => ({ birthYear: year - age })),
@@ -593,33 +455,362 @@ test(
       )
     ).rows.map((row) => row.id);
     assert.equal(children.length, 4);
-    for (const child of children) await answer(tutor, child, 1);
-    assert.equal(
-      await stepAt(db, tutor, "learners_5"),
-      undefined,
-      "four learners, each both the account's and its class's",
-    );
-    const guest = await post(tutor, "/api/v1/family/class/students", {
-      birthYear: year - 14,
-      nickname: "KL",
-    });
-    const mother = await user();
-    await db.query("UPDATE amp_learners SET account_id=$2 WHERE id=$1", [
-      guest.learnerId,
-      mother,
-    ]);
-    await answer(mother, guest.learnerId, 1);
-    assert.equal(
-      await stepAt(db, tutor, "learners_5"),
+    const step = (name: string) => stepAt(db, tutor, name);
+    const forget = (name: string) =>
+      db.query(
+        "DELETE FROM amp_activation_milestones WHERE account_id=$1 AND step=$2",
+        [tutor, name],
+      );
+    const firstAnswer = async (learner: string) =>
       (
         await db.query<{ at: Date }>(
           "SELECT min(created_at) AS at FROM amp_attempts WHERE learner_id=$1",
-          [guest.learnerId],
+          [learner],
         )
-      ).rows[0]!.at.getTime(),
+      ).rows[0]!.at.getTime();
+    for (const child of children) await answer(tutor, child, 1);
+    await answer(tutor, children[0]!, 2);
+    assert.equal(
+      await step("learners_5"),
+      undefined,
+      "four learners, each both the account's and its class's",
     );
+
+    // The parent's own practice counts for nobody while it is a simulation.
+    const own = (
+      await post(tutor, "/api/v1/start", {
+        as: "myself",
+        timezone: "America/New_York",
+        birthYear: year - 30,
+      })
+    ).learnerId as string;
+    await db.query("UPDATE amp_learners SET simulation=true WHERE id=$1", [
+      own,
+    ]);
+    await answer(tutor, own, 1);
+    await answer(tutor, children[0]!, 1);
+    assert.equal(await step("learners_5"), undefined, "four real learners");
+    await db.query("UPDATE amp_learners SET deleted_at=now() WHERE id=$1", [
+      own,
+    ]);
+
+    // A student from another family, in the co-op's class: the fifth.
+    const guest = (
+      await post(tutor, "/api/v1/family/class/students", {
+        birthYear: year - 14,
+        nickname: "KL",
+      })
+    ).learnerId as string;
+    const guestAccount = (
+      await db.query<{ account_id: string }>(
+        "SELECT account_id FROM amp_learners WHERE id=$1",
+        [guest],
+      )
+    ).rows[0]!.account_id;
+    assert.match(guestAccount, /^school:/, "owned by their roster person");
+    await answer(guestAccount, guest, 1);
+    assert.equal(await step("learners_5"), await firstAnswer(guest));
+    await answer(tutor, children[1]!, 1);
+    assert.equal(await step("learners_5"), await firstAnswer(guest), "once");
+
+    // A class student's answers count from when they joined the class: one
+    // from before it is no learner, and no day.
+    const [early] = (await attemptsOf(db, guest)) as [string];
+    await moveAttempt(
+      db,
+      early,
+      await localTime(db, "America/New_York", 2, "12:00"),
+    );
+    await forget("learners_5");
+    await recordLearnerActivation(db, guest, "answer");
+    assert.equal(await step("learners_5"), undefined, "before they joined");
+    assert.equal(await step("second_day"), undefined, "before they joined");
+    await db.query(
+      `UPDATE amp_enrollments SET created_at=now()-interval '10 days'
+       WHERE person_id=(SELECT id FROM amp_people WHERE learner_id=$1)`,
+      [guest],
+    );
+    await recordLearnerActivation(db, guest, "answer");
+    // The guest answered first, two days ago: the fifth learner is the last
+    // of the children, and the second day is the first of them today.
+    const today = await Promise.all(children.map(firstAnswer));
+    assert.equal(await step("learners_5"), Math.max(...today));
+    assert.equal(await step("second_day"), Math.min(...today));
+
+    // Their own parent approved: the student is that parent's learner now,
+    // and still counts for the co-op while enrolled in its class.
+    const mother = await user();
+    await db.query("UPDATE amp_learners SET account_id=$2 WHERE id=$1", [
+      guest,
+      mother,
+    ]);
+    await forget("learners_5");
+    await answer(mother, guest, 1);
+    assert.equal(await step("learners_5"), Math.max(...today));
     assert.equal(await stepAt(db, mother, "learners_5"), undefined);
     assert.ok(await stepAt(db, mother, "first_answer"));
+    // The step holds no learner: a time and the account's persona only.
+    assert.deepEqual(
+      (
+        await db.query(
+          "SELECT * FROM amp_activation_milestones WHERE account_id=$1 AND step='learners_5'",
+          [tutor],
+        )
+      ).fields.map((field) => field.name),
+      ["account_id", "step", "persona", "first_at"],
+    );
+  },
+);
+
+/* The Student data agreement (src/schools/agreement.ts, section 2): "Corpora
+   does not use student data for targeted or behavioral advertising, or for
+   any other advertising." So no step Google may be told reads a student of a
+   school's class. */
+test(
+  "a school's class: its students' answers reach none of the steps Google is told, in a teacher's own school as in any other",
+  database,
+  async (t) => {
+    const { db, user, post, answer, milestones } = await fixture(t);
+    const schools = new SchoolRepository(db);
+    const teacher = await user();
+    await madeAgo(db, teacher, 20);
+    // The teacher's own school, "just my class".
+    const created = await startSchoolClass(schools, teacher, {
+      requestId: randomUUID(),
+      schoolName: "Fixture school",
+      newSchool: true,
+      className: "Room 1",
+      timezone: "America/New_York",
+      signerName: "Fixture Adult",
+      signerTitle: "Teacher",
+      agreementVersion: AGREEMENT_VERSION,
+      authorized: true,
+      names: ["Ada", "Bea", "Cy", "Dee", "Eli", "Fay"].map(
+        (name) => `${name} Example`,
+      ),
+      gradeLevel: 4,
+    });
+    assert.equal(
+      (
+        await db.query(
+          "SELECT solo FROM amp_orgs WHERE id=$1 AND kind='school'",
+          [created.orgId],
+        )
+      ).rows[0]?.solo,
+      true,
+    );
+    await db.query(
+      "UPDATE amp_enrollments SET created_at=now()-interval '10 days' WHERE class_id=$1",
+      [created.classId],
+    );
+    const students = (
+      await db.query<{ id: string; learner_id: string }>(
+        `SELECT p.id,p.learner_id FROM amp_enrollments e JOIN amp_people p ON p.id=e.person_id
+         WHERE e.class_id=$1 AND e.role='student' ORDER BY p.id`,
+        [created.classId],
+      )
+    ).rows;
+    assert.equal(students.length, 6);
+    /** The steps of `account` that Google may be told. */
+    const told = async (account: string) =>
+      Object.keys(await milestones(account))
+        .filter((step) =>
+          (GOOGLE_MILESTONES as readonly string[]).includes(step),
+        )
+        .sort();
+
+    // Six students, 24 answers, on two days.
+    for (const student of students)
+      await answer(schoolAccountId(student.id), student.learner_id, 4);
+    const [first] = (await attemptsOf(db, students[0]!.learner_id)) as [string];
+    await moveAttempt(
+      db,
+      first,
+      await localTime(db, "America/New_York", 2, "12:00"),
+    );
+    for (const student of students)
+      await recordLearnerActivation(db, student.learner_id, "answer");
+    const steps = await milestones(teacher);
+    assert.ok("class_first_answer" in steps && "class_answers_20" in steps);
+    for (const step of [
+      "second_day",
+      "learners_5",
+      "first_answer",
+      "answers_20",
+    ])
+      assert.ok(!(step in steps), `${step}, from a school class's students`);
+    // What Google may be told of this teacher: that they made a class.
+    assert.deepEqual(await told(teacher), ["class_made"]);
+
+    // The teacher's own practice is theirs, not a student's: it counts, as
+    // one learner.
+    const own = (
+      await post(teacher, "/api/v1/start", {
+        as: "myself",
+        timezone: "America/New_York",
+        birthYear: year - 30,
+      })
+    ).learnerId as string;
+    await answer(teacher, own, 1);
+    assert.deepEqual(await told(teacher), ["class_made", "first_answer"]);
+
+    // A family with five children who have all answered, one of them on a
+    // school's roster and in its class: that child is left out.
+    const parent = await user();
+    await post(parent, "/api/v1/start", {
+      as: "parent",
+      children: [7, 8, 9, 10, 11].map((age) => ({ birthYear: year - age })),
+    });
+    const children = (
+      await db.query<{ id: string }>(
+        "SELECT id FROM amp_learners WHERE account_id=$1 ORDER BY id",
+        [parent],
+      )
+    ).rows.map((row) => row.id);
+    assert.equal(children.length, 5);
+    const pupil = children[4]!;
+    const place = (tenant: string, classId: string) =>
+      db.query(
+        `WITH person AS (
+           UPDATE amp_people SET tenant_id=(SELECT path[1] FROM amp_orgs WHERE id=$2)
+           WHERE learner_id=$1 RETURNING id)
+         UPDATE amp_enrollments e SET class_id=$3 FROM person WHERE e.person_id=person.id`,
+        [pupil, tenant, classId],
+      );
+    const home = (
+      await db.query<{ org_id: string; class_id: string }>(
+        "SELECT org_id,class_id FROM amp_families WHERE account_id=$1",
+        [parent],
+      )
+    ).rows[0]!;
+    await place(created.orgId, created.classId);
+    for (const child of children) await answer(parent, child, 1);
+    assert.equal(await stepAt(db, parent, "learners_5"), undefined);
+    assert.equal(await stepAt(db, teacher, "learners_5"), undefined);
+    // Back in the family's own class, the same answers make five.
+    await place(home.org_id, home.class_id);
+    await answer(parent, children[0]!, 1);
+    assert.ok(await stepAt(db, parent, "learners_5"));
+  },
+);
+
+test(
+  "a class made: the account's first class, made by itself in a real school, at the class's creation; reading no student",
+  database,
+  async (t) => {
+    const { db, user, post, milestones } = await fixture(t);
+    const schools = new SchoolRepository(db);
+    const room = (account: string, className: string, orgId?: string) =>
+      startSchoolClass(schools, account, {
+        requestId: randomUUID(),
+        schoolName: "Fixture school",
+        ...(orgId ? { orgId } : { newSchool: true }),
+        className,
+        timezone: "America/New_York",
+        signerName: "Fixture Adult",
+        signerTitle: "Teacher",
+        agreementVersion: AGREEMENT_VERSION,
+        authorized: true,
+        // No student at all: the step needs none.
+        names: [],
+        gradeLevel: 4,
+      });
+    const classMade = async (id: string) =>
+      (
+        await db.query<{ created_at: Date }>(
+          "SELECT created_at FROM amp_classes WHERE id=$1",
+          [id],
+        )
+      ).rows[0]!.created_at.getTime();
+    const forget = (account: string, like = "class_%") =>
+      db.query(
+        "DELETE FROM amp_activation_milestones WHERE account_id=$1 AND step LIKE $2",
+        [account, like],
+      );
+    const teacher = await user();
+    const first = await room(teacher, "Room 1");
+    assert.equal(
+      await stepAt(db, teacher, "class_made"),
+      await classMade(first.classId),
+    );
+    // Once: a second class never moves it.
+    const second = await room(teacher, "Room 2", first.orgId);
+    assert.equal(
+      await stepAt(db, teacher, "class_made"),
+      await classMade(first.classId),
+    );
+    // Nor does it start again for an account that had a class before: with
+    // the step gone and the older class known, a new class is not the first.
+    await forget(teacher, "class_made");
+    await room(teacher, "Room 3", first.orgId);
+    assert.equal(await stepAt(db, teacher, "class_made"), undefined);
+
+    // A class made with "New class" on the school's own screens, by someone
+    // who runs the school and teaches in it, is one too.
+    await forget(teacher);
+    await db.query(
+      `INSERT INTO amp_org_roles(id,person_id,org_id,role,begin_on)
+       SELECT $1,p.id,$2,'admin',current_date-1 FROM amp_people p WHERE p.account_id=$3`,
+      [randomUUID(), first.orgId, teacher],
+    );
+    const added = (
+      await post(teacher, `/api/v1/school/orgs/${first.orgId}/classes`, {
+        name: "Room 4",
+      })
+    ).class.id as string;
+    assert.equal(
+      await stepAt(db, teacher, "class_made"),
+      await classMade(added),
+    );
+
+    // A class someone else made, that reached this account from a roster:
+    // they have a class (`class_created`), and did not make one. A class
+    // they make later is not their first.
+    const synced = await user();
+    await recordClassActivation(db, synced, second.classId);
+    assert.deepEqual(Object.keys(await milestones(synced)).sort(), [
+      "account_created",
+      "class_created",
+    ]);
+    await room(synced, "Room 5");
+    assert.equal(await stepAt(db, synced, "class_made"), undefined);
+
+    // A family's class is not a teacher's class.
+    const parent = await user();
+    await post(parent, "/api/v1/start", {
+      as: "parent",
+      children: [{ birthYear: year - 8 }],
+    });
+    assert.ok("learner_added" in (await milestones(parent)));
+    assert.equal(await stepAt(db, parent, "class_made"), undefined);
+
+    // A demo's class counts for nobody.
+    const visitor = await user();
+    const demo = await room(visitor, "Room 6");
+    await forget(visitor);
+    await db.query(
+      `UPDATE amp_orgs SET demo=true,demo_kind='school',demo_seen_at=now(),created_by=$2
+       WHERE id=$1`,
+      [demo.orgId, visitor],
+    );
+    const person = (
+      await db.query<{ id: string }>(
+        "SELECT id FROM amp_people WHERE account_id=$1",
+        [visitor],
+      )
+    ).rows[0]!.id;
+    await recordClassMade(db, demo.classId, person);
+    assert.equal(await stepAt(db, visitor, "class_made"), undefined);
+    // Outside a demo the same call records it, at the class's creation.
+    await db.query(
+      "UPDATE amp_orgs SET demo=false,demo_kind=NULL,demo_seen_at=NULL WHERE id=$1",
+      [demo.orgId],
+    );
+    await recordClassMade(db, demo.classId, person);
+    assert.equal(
+      await stepAt(db, visitor, "class_made"),
+      await classMade(demo.classId),
+    );
   },
 );
 

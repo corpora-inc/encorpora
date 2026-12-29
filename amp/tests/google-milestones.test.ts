@@ -25,7 +25,7 @@ const event = (prefix: string) => ({
   adIdentifiers: { gclid: "fixture-click" },
 });
 
-test("the notice names nine events; the seven it named after the first two need their own start", () => {
+test("the notice names eight events; the six it named after the first two need their own start", () => {
   assert.deepEqual(
     [...GOOGLE_MILESTONES],
     [
@@ -36,8 +36,7 @@ test("the notice names nine events; the seven it named after the first two need 
       "study_joined",
       "second_day",
       "learners_5",
-      "learners_25",
-      "learners_100",
+      "class_made",
     ],
   );
   assert.deepEqual(
@@ -48,8 +47,7 @@ test("the notice names nine events; the seven it named after the first two need 
       "study_joined",
       "second_day",
       "learners_5",
-      "learners_25",
-      "learners_100",
+      "class_made",
     ],
   );
   // Other learning activity has no switch at all.
@@ -57,7 +55,13 @@ test("the notice names nine events; the seven it named after the first two need 
     "workbook_opened",
     "class_answers_20",
     "mastery",
+    // A school's class has no step here: its students' work is student data.
+    "class_created",
+    "student_joined",
+    "class_first_answer",
     "learners_10",
+    "learners_25",
+    "learners_100",
     "third_day",
   ])
     assert.throws(
@@ -145,7 +149,7 @@ test("milestones are off by default: no destination, nothing configured", () => 
 });
 
 test("a step the configuration does not name is skipped, so the code can run before its entry exists", () => {
-  // The file as it stood before the day and learner steps: it still parses,
+  // The file as it stood before the day, learner and class steps: it parses,
   // and only what it names is configured.
   const before = milestoneMeasurementConfig.parse({
     notBefore: "2026-12-06T22:45:00Z",
@@ -324,8 +328,7 @@ test("a milestone event carries the click, a random reference and the time: noth
     "amp_study_joined_",
     "amp_second_day_",
     "amp_learners_5_",
-    "amp_learners_25_",
-    "amp_learners_100_",
+    "amp_class_made_",
   ])
     assert.doesNotThrow(() =>
       googleMilestoneRequest(destination, event(prefix), "ingest", now),
@@ -333,8 +336,12 @@ test("a milestone event carries the click, a random reference and the time: noth
   for (const prefix of [
     "amp_workbook_opened_",
     "amp_class_answers_20_",
+    "amp_class_created_",
+    "amp_student_joined_",
     "amp_learners_",
     "amp_learners_10_",
+    "amp_learners_25_",
+    "amp_learners_100_",
     "amp_signup_",
   ])
     assert.throws(() =>

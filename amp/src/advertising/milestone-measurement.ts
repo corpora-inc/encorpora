@@ -24,13 +24,17 @@ import {
  * account holder adds a learner (`learner_added`), an education-funds
  * invoice is created for the account (`invoice_started`), the account's
  * learners answer their first problem (`first_answer`) or reach 20 answers
- * within 30 days of signup (`answers_20`); and, in those 30 days, the
- * account's learners and its classes' students practice on a second day
- * (`second_day`), or 5, 25 or 100 of them have answered (`learners_5`,
- * `learners_25`, `learners_100`). And a join of the AMP study from a
- * Google ad click bound to that join (`study_joined`). Each goes to its own
- * conversion action and says only that the step happened and when; a
- * milestone without a configured destination is neither collected nor sent.
+ * within 30 days of signup (`answers_20`); and, in those 30 days, a family
+ * account's learners practice on a second day (`second_day`) or five of them
+ * have answered (`learners_5`), or a teacher's account makes its first class
+ * (`class_made`). And a join of the AMP study from a Google ad click bound
+ * to that join (`study_joined`). Each goes to its own conversion action and
+ * says only that the step happened and when; a milestone without a
+ * configured destination is neither collected nor sent.
+ *
+ * No step reads a student of a school's class: the Student data agreement
+ * (src/schools/agreement.ts, section 2) keeps student data out of any
+ * advertising. A step added here must not either.
  */
 export { GOOGLE_MILESTONES, type GoogleMilestone };
 
@@ -57,8 +61,7 @@ export const NOTICE_GATED_MILESTONES = [
   "study_joined",
   "second_day",
   "learners_5",
-  "learners_25",
-  "learners_100",
+  "class_made",
 ] as const satisfies readonly GoogleMilestone[];
 
 const destinations = {
@@ -168,10 +171,11 @@ export function assertSeparateFromSignup(
  * that record still exists (`exists`, `$1` user_id, `$2` the exported time).
  * Learner added, first answer and 20 answers are the activation milestones
  * the funnel reports read (`first_at`, written when the step happened); a
- * second day and 5, 25 and 100 learners are activation milestones too, whose
- * `first_at` is the answer that completed the step; invoice started is the account's first funding request (an invoice made on
- * the form and claimed keeps its creation time); a study join is the
- * data-sharing choice's `consented_at`. */
+ * second day and five learners are activation milestones too, whose
+ * `first_at` is the answer that completed the step, and so is a class made,
+ * whose `first_at` is the class's creation; invoice started is the account's
+ * first funding request (an invoice made on the form and claimed keeps its
+ * creation time); a study join is the data-sharing choice's `consented_at`. */
 const activation = (step: string) => ({
   reached: `SELECT account_id,first_at AS occurred_at FROM amp_activation_milestones WHERE step='${step}'`,
   exists: `SELECT 1 FROM amp_activation_milestones WHERE account_id='amp|'||$1 AND step='${step}' AND date_trunc('milliseconds',first_at)=$2::timestamptz`,
@@ -194,8 +198,7 @@ const SOURCES: Record<GoogleMilestone, { reached: string; exists: string }> = {
   },
   second_day: activation("second_day"),
   learners_5: activation("learners_5"),
-  learners_25: activation("learners_25"),
-  learners_100: activation("learners_100"),
+  class_made: activation("class_made"),
 };
 
 /** Engaged: the account's learners reach 20 answers within 30 days of the
@@ -205,8 +208,7 @@ const ENGAGED: ReadonlySet<GoogleMilestone> = new Set([
   "answers_20",
   "second_day",
   "learners_5",
-  "learners_25",
-  "learners_100",
+  "class_made",
 ]);
 
 /** Inside Google's window: a day short of 90 days old, as signups expire.
