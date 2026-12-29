@@ -3,7 +3,12 @@ import type { ReactNode } from "react";
 import type { HostScope } from "./host-scope";
 import { ClassFrame } from "./ClassFrame";
 import { classUrl } from "./teacher-shared";
-export { keptPerson, offersWholeClass, wholeClass } from "./host-scope";
+export {
+  keptPerson,
+  offersWholeClass,
+  peopleShown,
+  wholeClass,
+} from "./host-scope";
 
 /**
  * Where a class's record screens (grades, report cards, workbooks, cards) are

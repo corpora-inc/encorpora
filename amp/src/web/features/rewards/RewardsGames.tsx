@@ -1,5 +1,5 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useId, useRef, useState, type ComponentType } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useId, useState } from "react";
 import type {
   RewardClassOpen,
   RewardGame,
@@ -12,13 +12,8 @@ import { Reveal } from "../../ui/Reveal";
 import { Segmented } from "../../ui/Segmented";
 import { Switch } from "../../ui/Switch";
 import experience from "../school/classroom/Experience.module.css";
-import {
-  rewardGameOptions,
-  rewardGamesOptions,
-  rewardsFailure,
-  useRewardGameWrite,
-} from "./api";
-import type { GameTryProps } from "./GameTry";
+import { rewardGamesOptions, rewardsFailure, useRewardGameWrite } from "./api";
+import { useGameTry } from "./use-game-try";
 import type { RewardWords } from "./RewardsControls";
 import styles from "./Rewards.module.css";
 
@@ -55,7 +50,6 @@ export function RewardsGames({
 }) {
   const titleId = useId();
   const session = useSessionOrNull();
-  const client = useQueryClient();
   const query = useQuery(rewardGamesOptions(session, classId));
   const { mutate: send } = useRewardGameWrite(session, classId, (failure) =>
     onError(rewardsFailure(failure, "That change", words.rewards)),
@@ -63,14 +57,7 @@ export function RewardsGames({
   const [shown, setShown] = useState<string | null>(null);
   /** Whose games the switches are: "" is everyone. */
   const [who, setWho] = useState("");
-  const [opening, setOpening] = useState(false);
-  const [trying, setTrying] = useState<{
-    Try: ComponentType<GameTryProps>;
-    game: GameTryProps["game"];
-  } | null>(null);
-  /** The sheet as it was opened: a game still on its way when it closed
-   * doesn't open. */
-  const sheet = useRef(0);
+  const { opening, tryIt, cancel, trying } = useGameTry(classId, onError);
   useEffect(() => {
     if (query.isError)
       console.error("The arcade's games didn't load", query.error);
@@ -111,25 +98,6 @@ export function RewardsGames({
   const each =
     words.place === "family" && students.length > 1 && students.length <= 4;
   const student = each && students.some(({ id }) => id === who) ? who : "";
-  /** The game's files and the code that plays them, then the game: it opens
-   * whole, or says why it didn't. */
-  const tryIt = async (id: string) => {
-    const from = sheet.current;
-    setOpening(true);
-    try {
-      const [{ GameTry }, files] = await Promise.all([
-        import("./GameTry"),
-        client.fetchQuery(rewardGameOptions(session, classId, id)),
-      ]);
-      if (from === sheet.current) setTrying({ Try: GameTry, game: files });
-    } catch (error) {
-      console.error(`The game ${id} didn't open to try`, error);
-      if (from === sheet.current)
-        onError("That game didn’t open. Try again in a moment.");
-    } finally {
-      if (from === sheet.current) setOpening(false);
-    }
-  };
   return (
     <section
       className={`${experience.row} ${styles.gamesRow}`}
@@ -217,8 +185,7 @@ export function RewardsGames({
           open={!trying}
           onOpenChange={(open) => {
             if (open || trying) return;
-            sheet.current += 1;
-            setOpening(false);
+            cancel();
             setShown(null);
           }}
           title={game.title}
@@ -236,7 +203,7 @@ export function RewardsGames({
             <p>{game.line}</p>
             <Button
               variant="secondary"
-              aria-busy={opening}
+              aria-busy={!!opening}
               onClick={() => {
                 if (!opening) void tryIt(game.id);
               }}
@@ -282,18 +249,7 @@ export function RewardsGames({
           </div>
         </Dialog>
       )}
-      {trying && (
-        <trying.Try
-          game={trying.game}
-          read={() =>
-            client.fetchQuery({
-              ...rewardGameOptions(session, classId, trying.game.manifest.id),
-              staleTime: 0,
-            })
-          }
-          onClose={() => setTrying(null)}
-        />
-      )}
+      {trying}
     </section>
   );
 }

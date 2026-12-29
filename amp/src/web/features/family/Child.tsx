@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { AskCard, useCheckpointAskDecision } from "../ask/AskCard";
 import { reportable } from "../../../learning/level-check";
 import { z } from "zod";
@@ -54,6 +54,7 @@ import {
   NotAskedSheet,
 } from "./Dashboard";
 import { familyDashboardOptions } from "./dashboard-api";
+import { noteHandOver, useHandBack } from "./hand-back";
 import { SkillKey } from "../learners/SkillKey";
 import { DevicesSheet, SignInPictures } from "./Devices";
 import { ChildConsentPanel, ChildDeletePanel } from "../privacy/ChildPanels";
@@ -66,6 +67,7 @@ import {
 } from "./FamilyFrame";
 import { AccessFact, ChildAction, WeekFactsOf } from "./Today";
 import { AskLine } from "./insights/Entry";
+import { readyQuestions } from "./insights/ready";
 import { ChildGames, useFamilyGames } from "./TodayGames";
 import styles from "./Family.module.css";
 import { ChildActivity } from "./ChildActivity";
@@ -93,19 +95,32 @@ export function ChildScreen() {
     ...childProgressOptions(session, family, learner),
     enabled: !!child?.capabilities.readProgress,
   });
-  const dashboard = useQuery({
+  const dashboardQuery = useQuery({
     ...familyDashboardOptions(session, family),
     enabled: !!child?.capabilities.readProgress,
-  }).data;
+  });
+  const dashboard = dashboardQuery.data;
+  const handBack = useHandBack(dashboard, !dashboardQuery.isFetching);
   const board = dashboard?.children.find((entry) => entry.id === learner);
   const games = useFamilyGames(place.own?.id ?? "", dashboard?.week);
-  const { starting, error, clearError, handOver } = useHandOver(session);
+  const hands = useHandOver(session);
+  const { starting, error, clearError } = hands;
+  const handOver: typeof hands.handOver = (id, ...rest) => {
+    noteHandOver(dashboard, id);
+    return hands.handOver(id, ...rest);
+  };
   // Opened before the first answer: this visit keeps the level held, so its
   // bar takes the first estimate in place (CP-5 r2 #2).
-  const openedUnmeasured = useRef<boolean | null>(null);
+  // The rest of the page (their work, time, skills by name) comes on the next
+  // visit: nothing a parent is reading moves when an answer comes in.
+  const [openedUnmeasured, setOpenedUnmeasured] = useState<boolean | null>(
+    null,
+  );
   // Something to report: a level with an answer behind it (Q-201).
   const hasReport = reportable(progress.data?.level);
-  if (progress.data) openedUnmeasured.current ??= !hasReport;
+  if (progress.data && openedUnmeasured === null)
+    setOpenedUnmeasured(!hasReport);
+  const starts = openedUnmeasured === true;
   // Practice on another device: a sheet over the page, in history state.
   const devices = useSheet("devices");
   // Their latest checkpoint in the free problems (features/ask), in an adult's
@@ -172,9 +187,19 @@ export function ChildScreen() {
             starting={starting}
             onPracticeHere={(id) => void handOver(id)}
             onDevices={devices.show}
+            offered={!!checkpoint}
           />
           {data.capabilities.askInsights && (
-            <AskLine family={family} child={child} />
+            <AskLine
+              key={child.id}
+              family={family}
+              child={child}
+              ready={
+                starts || !board
+                  ? undefined
+                  : readyQuestions([board], data.today.tasks)
+              }
+            />
           )}
           {/* The record, and beside it what a parent does with it: time,
               workbooks and reports. One column on a phone and a tablet held
@@ -189,7 +214,7 @@ export function ChildScreen() {
                   <WeekFactsOf child={child} today={data.today.date} steady />
                   {!child.access.hasAccess && <AccessFact child={child} />}
                 </div>
-                {board?.level && (
+                {board?.level && !starts && (
                   <ChildFocus
                     child={child}
                     board={board}
@@ -219,42 +244,47 @@ export function ChildScreen() {
                   >
                     <h2 id="child-levels">Where {child.name} is</h2>
                     <RecordLevels
+                      key={child.id}
                       plain
                       record={record}
                       empty={`We’ll find ${child.name}’s level in a few minutes of practice.`}
                       openAreas
-                      holdFirst={!!openedUnmeasured.current}
+                      holdFirst={starts}
                     />
                   </section>
-                  <section
-                    aria-labelledby="child-work"
-                    className={styles.section}
-                  >
-                    <div className={styles.sectionHead}>
-                      <h2 id="child-work">Recent work</h2>
-                      <LastProblems
-                        child={child}
-                        answered={board?.level ? board.focus.answered : 0}
+                  {!starts && (
+                    <section
+                      aria-labelledby="child-work"
+                      className={styles.section}
+                    >
+                      <div className={styles.sectionHead}>
+                        <h2 id="child-work">Recent work</h2>
+                        <LastProblems
+                          child={child}
+                          answered={board?.level ? board.focus.answered : 0}
+                        />
+                      </div>
+                      <RecordWork
+                        record={record}
+                        workPath={
+                          person
+                            ? (attempt) => ({
+                                kind: "work",
+                                id: `${person}.${attempt}`,
+                              })
+                            : undefined
+                        }
                       />
-                    </div>
-                    <RecordWork
-                      record={record}
-                      workPath={
-                        person
-                          ? (attempt) => ({
-                              kind: "work",
-                              id: `${person}.${attempt}`,
-                            })
-                          : undefined
-                      }
-                    />
-                  </section>
+                    </section>
+                  )}
                   <section
                     aria-labelledby="child-skills"
                     className={styles.section}
                   >
                     <div className={styles.sectionHead}>
-                      <h2 id="child-skills">Skills earned</h2>
+                      <h2 id="child-skills">
+                        {starts ? "Skills" : "Skills earned"}
+                      </h2>
                       {/* Their map and inventory, at their own addresses. */}
                       <span className={styles.sectionLinks}>
                         <Link
@@ -283,9 +313,10 @@ export function ChildScreen() {
                         </Link>
                       </span>
                     </div>
-                    <RecordObjectives record={record} openSkills />
+                    {!starts && <RecordObjectives record={record} openSkills />}
                   </section>
-                  {board?.level &&
+                  {!starts &&
+                    board?.level &&
                     board.areas.some((area) => area.checked?.skills) && (
                       <section
                         aria-labelledby="child-checked"
@@ -329,7 +360,7 @@ export function ChildScreen() {
                   }
                 />
               )}
-              {record && (
+              {record && !starts && (
                 <ChildActivity
                   place={place}
                   learner={child.id}
@@ -337,18 +368,16 @@ export function ChildScreen() {
                 />
               )}
               <ChildWorkbooks place={place} child={child} />
-              {/* A progress report once there is progress to report, decided
-              when the page opens: a first answer while it is open adds
-              nothing above the settings. */}
-              <ChildReports
-                place={place}
-                child={child}
-                progress={
-                  child.capabilities.readProgress &&
-                  hasReport &&
-                  openedUnmeasured.current === false
-                }
-              />
+              {/* Reports once there is something to report, decided when the
+              page opens: a first answer while it is open adds nothing above
+              the settings. */}
+              {!starts && (
+                <ChildReports
+                  place={place}
+                  child={child}
+                  progress={child.capabilities.readProgress && hasReport}
+                />
+              )}
             </div>
           </div>
           <ChildSettings place={place} child={child} />
@@ -371,6 +400,11 @@ export function ChildScreen() {
           )}
         </div>
       )}
+      <Toast
+        message={error ? "" : handBack.words}
+        tone="status"
+        onDismiss={handBack.done}
+      />
       <Toast message={error} onDismiss={clearError} />
     </FamilyFrame>
   );
@@ -438,12 +472,15 @@ export function ChildActions({
   starting,
   onPracticeHere,
   onDevices,
+  offered = false,
 }: {
   place: FamilyPlace;
   child: FamilyChild;
   starting: string | null;
   onPracticeHere: (learnerId: string) => void;
   onDevices: () => void;
+  /** The plan's own card is on the page, with its See plans. */
+  offered?: boolean;
 }) {
   const { family, session } = place;
   return (
@@ -468,7 +505,8 @@ export function ChildActions({
         </Button>
       )}
       {/* While free problems remain, the plan is one step away. */}
-      {!child.access.hasAccess &&
+      {!offered &&
+        !child.access.hasAccess &&
         child.access.canPractice &&
         child.capabilities.continuePurchase &&
         child.paths.continue && (
@@ -484,7 +522,7 @@ export function ChildActions({
               })
             }
           >
-            Continue with AMP
+            See plans
           </PayLink>
         )}
     </ActionRow>

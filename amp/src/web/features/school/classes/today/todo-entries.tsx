@@ -221,10 +221,11 @@ export function todoEntries({
   return todos.map((todo, index) => ({
     id: todo.id,
     title: todo.title,
-    // Why it is here, in one line: which lesson its button opens, else the
-    // reason, else the rule behind it.
+    // Why it is here: which lesson its button opens and the reason, else the
+    // rule behind it.
     detail: people
-      ? lessonLine(todo) || todo.detail || (todo.rule ?? "")
+      ? [lessonLine(todo), todo.detail].filter(Boolean).join(". ") ||
+        (todo.rule ?? "")
       : todo.detail,
     rule: people ? undefined : todo.rule,
     mark: isFirstStep(todo) ? "plain" : "check",

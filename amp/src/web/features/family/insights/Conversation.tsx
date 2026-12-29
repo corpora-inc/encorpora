@@ -26,8 +26,10 @@ import {
   askInsight,
   insightStatusOptions,
   useInsightThreads,
+  wordsOf,
   type InsightExchange,
   type InsightPlace,
+  type Question,
 } from "./api";
 import styles from "./Insights.module.css";
 
@@ -52,7 +54,7 @@ export function Conversation({
   /** Above the thread, always. */
   lead?: ReactNode;
   /** Before the first question, while one can be asked. */
-  start: (ask: (question: string) => void) => ReactNode;
+  start: (ask: (question: Question) => void) => ReactNode;
   /** The link to one thing an answer opens. */
   open: (target: InsightTarget, answer: InsightAnswer) => ReactNode;
   /** Under an answer that is AMP's own records: the next place. */
@@ -67,7 +69,8 @@ export function Conversation({
   const last = thread.at(-1);
   const waiting = last?.state === "waiting";
   const latest = useRef<HTMLElement>(null);
-  const asked = useRef(thread.length);
+  // Arriving with a question just sent (Entry.tsx), it takes the top too.
+  const asked = useRef(waiting ? thread.length - 1 : thread.length);
   useEffect(() => {
     if (thread.length <= asked.current) return;
     asked.current = thread.length;
@@ -77,12 +80,16 @@ export function Conversation({
   const end = useRef<HTMLDivElement>(null);
   const more = useBelow(scroller, end, thread.length > 0);
   const box = useRef<HTMLTextAreaElement>(null);
-  const ask = (question: string) => {
-    if (waiting || !question.trim()) return;
+  const ask = (question: Question) => {
+    if (waiting || !wordsOf(question).trim()) return;
     setTyped("");
     // A touch keyboard gives its room to the answer.
     if (matchMedia("(pointer: coarse)").matches) box.current?.blur();
-    void askInsight(session, place, question.trim());
+    void askInsight(
+      session,
+      place,
+      typeof question === "string" ? question.trim() : question,
+    );
   };
   const over = thread.length >= MAX_INSIGHT_TURNS && !waiting;
   const none = status.data?.none ?? null;
@@ -106,7 +113,13 @@ export function Conversation({
               <Answer
                 exchange={exchange}
                 open={open}
-                retry={() => ask(exchange.question)}
+                retry={() =>
+                  ask(
+                    typeof exchange.ask === "string"
+                      ? exchange.ask
+                      : { words: exchange.question, ask: exchange.ask },
+                  )
+                }
               />
               {exchange === last && !finished && (
                 <Onward exchange={exchange} instead={instead} ask={ask} />
@@ -241,12 +254,12 @@ function useBelow(
   return below;
 }
 
-export const Questions = ({
+export const Questions = <Q extends Question>({
   questions,
   ask,
 }: {
-  questions: readonly string[];
-  ask: (question: string) => void;
+  questions: readonly Q[];
+  ask: (question: Q) => void;
 }) => (
   <div
     className={styles.suggestions}
@@ -255,12 +268,12 @@ export const Questions = ({
   >
     {questions.map((question) => (
       <button
-        key={question}
+        key={wordsOf(question)}
         type="button"
         className={styles.suggestion}
         onClick={() => ask(question)}
       >
-        {question}
+        {wordsOf(question)}
       </button>
     ))}
   </div>
@@ -275,12 +288,19 @@ function Onward({
 }: {
   exchange: InsightExchange;
   instead: ReactNode;
-  ask: (question: string) => void;
+  ask: (question: Question) => void;
 }) {
   if (state !== "done" || !answer) return null;
   if (!answer.reply) return instead;
   return answer.next.length > 0 ? (
-    <Questions questions={answer.next} ask={ask} />
+    <Questions
+      // Sent by their place in this answer: their words hold names.
+      questions={answer.next.map((words, follow) => ({
+        words,
+        ask: { follow },
+      }))}
+      ask={ask}
+    />
   ) : null;
 }
 

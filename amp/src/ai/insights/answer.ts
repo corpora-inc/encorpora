@@ -141,9 +141,48 @@ export function fillIn(
       .replace(/\(\s*\)/g, "")
       .replace(/[^\S\n]+(?=[.,;:!?)])/g, "")
       .replace(/[^\S\n]{2,}/g, " ");
-  return out
-    .trim()
-    .replace(/Student \d+/g, (label) => names.get(label) ?? "a student");
+  const said = new Set<string>();
+  return oneLevelList(out.trim()).replace(/Student \d+/g, (label) => {
+    const name = names.get(label);
+    if (!name) return "a student";
+    // Their whole name once; from then on the first, as a person writes.
+    const short = said.has(label) ? firstName(name, sheet.people) : name;
+    said.add(label);
+    return short;
+  });
+}
+
+/** Someone's first name, where it can be no one else's here: any part of
+ * another's name would make a question about it ask about both
+ * (`hideNames`). Else the whole name. */
+function firstName(name: string, people: Sheet["people"]): string {
+  const [first = name, ...rest] = name.split(" ");
+  const part = first.toLowerCase();
+  return rest.length &&
+    first.length > 1 &&
+    !people.some(
+      (other) =>
+        other.name !== name &&
+        `${other.name} ${other.also ?? ""}`
+          .toLowerCase()
+          .split(/[\s-]+/)
+          .includes(part),
+    )
+    ? first
+    : name;
+}
+
+/** A level in each part of math, each value with its own verb ("has a likely
+ * level of Grade 4 in Data, has a likely level of Grade 3 in Ratios"): the
+ * verb once, then the levels. Kindergarten is said by name. */
+function oneLevelList(text: string): string {
+  const level = "has a likely level of ";
+  return text
+    .replace(/\blikely level of K\b/g, "likely level of Kindergarten")
+    .replace(
+      /has a likely level of [^.,;:()\n]+? in [^.;:()\n]+/g,
+      (run) => level + run.slice(level.length).replaceAll(level, ""),
+    );
 }
 
 const VERB = /^(?:did|has|is|got|spent|keeps|last practiced|could) /;

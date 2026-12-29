@@ -1,9 +1,5 @@
 import { setFinishingSignIn } from "./finishing";
-import {
-  applyDeferredIdentity,
-  deferIdentity,
-  dropDeferredIdentity,
-} from "./deferred-identity";
+import { applyDeferredIdentity, deferIdentity } from "./deferred-identity";
 import { familyPracticeState } from "../../../lib/family-practice-history";
 import type { PracticeFilter } from "../../practice/curriculum-filter";
 import { requestFetch } from "../../../lib/request-transport";
@@ -258,12 +254,8 @@ export function useFinishSignIn() {
       // device's storage, so practice loads for them. A parent who goes
       // elsewhere first stays the parent there.
       const deferred = !!handed && !!learnerId && !!returnTo;
-      if (deferred) {
-        handed.signal.addEventListener("abort", dropDeferredIdentity, {
-          once: true,
-        });
-        deferIdentity(session);
-      } else notifyDeviceSessionChanged(session, { handoff: !!handed });
+      if (deferred) deferIdentity(session, handed);
+      else notifyDeviceSessionChanged(session, { handoff: !!handed });
       // The app remounts for a class sign-in's new identity, and that would
       // cancel a `/me` started during the move. Wait here, so practice opens
       // with it in hand.

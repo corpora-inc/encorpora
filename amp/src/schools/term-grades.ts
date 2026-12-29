@@ -1086,6 +1086,7 @@ export async function setWeeklyTarget(
 }
 
 export const skillTitleOf = (id: string) => catalog.get(id)?.title ?? id;
+export const skillBandOf = (id: string) => catalog.get(id)?.gradeBand;
 export const skillStrandOf = (id: string) =>
   catalog.get(id)?.strand ?? "number";
 

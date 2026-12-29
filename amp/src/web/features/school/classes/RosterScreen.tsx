@@ -235,7 +235,12 @@ export function RosterScreen() {
               width: 120,
               align: "end",
               cell: (row) => (
-                <Menu label="Manage" aria-label={`Manage ${row.name}`}>
+                <Menu
+                  label="Manage"
+                  aria-label={`Manage ${row.name}`}
+                  // Quiet: a column of outlined buttons outweighs the names.
+                  variant="quiet"
+                >
                   <MenuItem
                     onSelect={() => {
                       // One student's card: the cards page, at its own

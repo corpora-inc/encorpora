@@ -8,7 +8,11 @@ import {
 import { minutesWords, PRACTICED, practiced } from "./practice-rules.js";
 import type { FirstDays } from "./today-contracts.js";
 import type { TodayTodo } from "./teacher-contracts.js";
-import type { MissedType, TodayLesson } from "./today-lesson.js";
+import {
+  gradesAway,
+  type MissedType,
+  type TodayLesson,
+} from "./today-lesson.js";
 
 /** One answer as `amp_skill_evidence` keeps its last five. */
 export type RecentOutcome = {
@@ -61,6 +65,8 @@ export type TodayInput = {
   weeklyTargetMinutes: number | null;
   /** What a teacher calls a skill. */
   skillTitle: (skillId: string) => string;
+  /** A skill's grade band in the catalog ("5", "6–8"). */
+  skillBand?: (skillId: string) => string | undefined;
   /** The lesson to open: the problem type most of them miss, if it has one
    * (`today-lesson.ts`). `grade`: where they work, null when not known. */
   lessonFor: (
@@ -142,6 +148,15 @@ function gradeOf(students: readonly TodayStudent[], input: TodayInput) {
     .flatMap(({ gradeLevel }) => (gradeLevel === null ? [] : [gradeLevel]))
     .sort((a, b) => a - b);
   return grades[Math.floor((grades.length - 1) / 2)] ?? null;
+}
+/** How far a skill is from the class's grade: skills that tie go nearest
+ * first, so a grade 5 class is given its own work before another grade's. */
+function awayFrom(input: TodayInput) {
+  const grade = gradeOf(input.students, input);
+  return (skillId: string) => {
+    const band = input.skillBand?.(skillId);
+    return band ? gradesAway(band, grade) : 0;
+  };
 }
 /** The action that opens a lesson, saying which one it opens. */
 const openLesson = (
@@ -235,12 +250,16 @@ export function firstDays(
     if (alone.length && alone.every(({ correct }) => correct)) entry.right++;
     skills.set(skillId, entry);
   }
+  const away = awayFrom(input);
   const [best] = [...skills]
     .filter(
       ([, { tried, right }]) =>
         right >= sharedGapStudents && right / tried >= readyReviewShare,
     )
-    .sort(([a, x], [b, y]) => y.right - x.right || a.localeCompare(b));
+    .sort(
+      ([a, x], [b, y]) =>
+        y.right - x.right || away(a) - away(b) || a.localeCompare(b),
+    );
   const teach = todos.some(({ kind }) => kind === "shared-gap");
   if (!best)
     return {
@@ -454,12 +473,32 @@ export function todayTodos(
     entry.types.push(...missedTypes(row.studentId, counted));
     missing.set(row.skillId, entry);
   }
-  const gaps = [...missing.entries()]
+  const away = awayFrom(input);
+  const shared = [...missing.entries()]
     .filter(([, entry]) => entry.students.size >= rules.sharedGapStudents)
     .sort(
       ([a, left], [b, right]) =>
-        right.students.size - left.students.size || a.localeCompare(b),
-    )
+        right.students.size - left.students.size ||
+        away(a) - away(b) ||
+        a.localeCompare(b),
+    );
+  // A new class is given one skill to teach. The others as many missed are
+  // named, and why this one leads, so choosing another is the teacher's.
+  const tied = early
+    ? shared
+        .slice(1)
+        .filter(
+          ([, entry]) => entry.students.size === shared[0]![1].students.size,
+        )
+        .map(([skillId]) => skillId)
+    : [];
+  // Titles hold "and" and commas of their own, so they part at semicolons.
+  const others = tied.slice(0, 2).map((id) => inSentence(input.skillTitle(id)));
+  if (tied.length > 2) others.push(`${tied.length - 2} more`);
+  const tiedLine = tied.length
+    ? `As many missed ${tied.length === 1 ? "one other" : `${tied.length} others`}: ${others.join("; ")}.${away(shared[0]![0]) < away(tied[0]!) ? " This one is closest to the class’s grade." : ""}`
+    : "";
+  const gaps = shared
     .slice(0, early ? 1 : rules.maximumSharedGaps)
     .map(([skillId, entry]): TodayTodo => {
       const group = [...entry.students].map((id) => byId.get(id)!);
@@ -475,7 +514,7 @@ export function todayTodos(
         kind: "shared-gap",
         title: `${group.length} ${plural} ${early ? "missed" : "keep missing"} ${skill}`,
         // The faces and each one's misses below say who; the rule is a tap away.
-        detail: "",
+        detail: tiedLine,
         rule: early
           ? "Each missed it without help, with no right answer since."
           : `Each has ${rules.sharedGapMisses} or more misses without help in the last ${rules.recentDays} days, and no right answer since.`,

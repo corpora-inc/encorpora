@@ -8,6 +8,10 @@ import {
   type ClassQuestion,
 } from "../../../../../ai/insights/class-contracts";
 import {
+  readyWords,
+  type ReadyQuestion,
+} from "../../../../../ai/insights/ready";
+import {
   minutesWords,
   PRACTICED_WORDS,
 } from "../../../../../schools/practice-rules";
@@ -23,8 +27,12 @@ import { CloseControl } from "../../../../ui/LayerControls";
 import { AskMark } from "../../../family/insights/AskMark";
 import mark from "../../../family/insights/AskMark.module.css";
 import {
+  askInsight,
   insightStatusOptions,
+  useInsightThreads,
   type InsightPlace,
+  type Prepared,
+  type Question,
 } from "../../../family/insights/api";
 import {
   Conversation,
@@ -184,8 +192,8 @@ function Choices({
   children,
 }: {
   asked: Asked;
-  about?: readonly string[];
-  ask?: (question: string) => void;
+  about?: readonly Question[];
+  ask?: (question: Question) => void;
   /** What is sent, or what would open the question box. */
   children: ReactNode;
 }) {
@@ -203,8 +211,8 @@ function Choices({
       <div className={styles.choices} data-two={!!ask || undefined}>
         <Questions
           questions={tasks.map((choice) => choice.label)}
-          ask={(label) => {
-            const choice = tasks.find((entry) => entry.label === label);
+          ask={(asked) => {
+            const choice = tasks.find((entry) => entry.label === asked);
             if (choice && !reply.isPending) reply.mutate(choice.question);
           }}
         />
@@ -266,12 +274,23 @@ const classQuestions = (
   status: classKey(session, { org: orgId, class: id }, "questions"),
 });
 
+/** A question AMP wrote, sent as which one and whose (a student's id), never
+ * as its words: they hold a name, which may have changed or left the class
+ * since the page opened (ai/insights/ready.ts). */
+const prepared = (ask: ReadyQuestion, name = ""): Prepared => ({
+  words: readyWords(ask, name),
+  ask,
+});
+const howIs = ({ id, name }: { id: string; name: string }) =>
+  prepared({ ready: "how", learner: id }, name);
+
 /** What a teacher asks that the ready-made tasks don't: about one student,
  * by name, and about the class. */
-function firstQuestions({ todos, students }: TodayResponse): string[] {
+function firstQuestions({ todos, students }: TodayResponse): Question[] {
   const one = todos.find((todo) => todo.kind === "stuck") ?? { students };
   return [
-    ...one.students.slice(0, 1).map(({ name }) => `How is ${name} doing?`),
+    ...(students.length > 3 ? [prepared({ ready: "pull-aside" })] : []),
+    ...one.students.slice(0, 1).map(howIs),
     "Who is ready for more?",
     "Whose level went up this month?",
   ];
@@ -334,9 +353,19 @@ function Ask({ today }: { today: TodayResponse }) {
 }
 
 /** Ask AMP over a class's Today: the whole window, as a family's is, with
- * the cross back to where the teacher was. */
-export function ClassInsights({ today }: { today: TodayResponse }) {
-  const sheet = useSheet("class-insights");
+ * the cross back to where the teacher was. `student`: over that student's
+ * page, where the tap itself asks how they are doing, in the class's one
+ * thread; the teacher goes on from the answer. */
+export function ClassInsights({
+  today,
+  student,
+}: {
+  today: TodayResponse;
+  student?: { id: string; name: string; first: string };
+}) {
+  const sheet = useSheet(
+    student ? `class-insights:${student.id}` : "class-insights",
+  );
   // Anyone can type a real student's details into the demo's box.
   const demo = useDemoOrg(today.class.orgId);
   const session = useSession();
@@ -347,22 +376,33 @@ export function ClassInsights({ today }: { today: TodayResponse }) {
     ...insightStatusOptions(session, classQuestions(session, today.class)),
     enabled: !!today.canAskRecords,
   });
+  const label = student ? `Ask AMP about ${student.first}` : "Ask AMP";
+  const show = () => {
+    sheet.show();
+    if (!student) return;
+    const place = classQuestions(session, today.class);
+    const question = howIs(student);
+    const last = useInsightThreads.getState().threads[place.id]?.at(-1);
+    // Opened again with the answer still there: it is read again, not asked.
+    if (last?.state !== "waiting" && last?.question !== question.words)
+      void askInsight(session, place, question);
+  };
   return (
     <Dialog.Root open={sheet.open} onOpenChange={sheet.onOpenChange}>
       <span ref={opener}>
         <Button
           className={styles.entry}
           variant="quiet"
-          onClick={sheet.show}
+          onClick={show}
           aria-haspopup="dialog"
-          aria-label="Ask AMP"
-          title="Ask AMP"
+          aria-label={label}
+          title={label}
         >
           <span className={mark.orb}>
             <AskMark />
           </span>
           <span className={styles.label} data-ask-label="">
-            Ask AMP
+            {label}
           </span>
         </Button>
       </span>

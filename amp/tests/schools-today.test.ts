@@ -814,6 +814,23 @@ test("a new class: who needed help tried it too, and is never left out of the co
     "All 10 students who tried rounding were right without help",
   );
 });
+test("a new class with skills that tie: the one nearest its grade first, the others named", () => {
+  const all = (skillId: string) =>
+    ["amara", "diego", "noor"].map((id) => met(id, skillId, [miss()]));
+  const [gap] = todayTodos(
+    input({
+      students: NEW_CLASS.map((entry) => ({ ...entry, gradeLevel: 5 })),
+      course: { from: 5, to: 5, label: "Grade 5" },
+      skills: [...all("angles"), ...all("volume")],
+      skillBand: (id) => (id === "volume" ? "5" : "2"),
+    }),
+  );
+  assert.equal(gap!.title, "3 students missed volume");
+  assert.equal(
+    gap!.detail,
+    "As many missed one other: angles. This one is closest to the class’s grade.",
+  );
+});
 test("a new class with thin evidence: too early, and when to look", () => {
   const given = input({
     students: NEW_CLASS,

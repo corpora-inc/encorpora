@@ -549,6 +549,34 @@ export function attentionFor({
       },
       rule: "Shown while a class this year has no teacher.",
     });
+  // A school its district added, still empty: nothing there can start, and in
+  // the district's list it is only a row of noughts.
+  const empty = district
+    ? [...schoolNames].filter(
+        ([id]) => id !== org.id && !classes.some((row) => row.org === id),
+      )
+    : [];
+  if (empty.length)
+    items.push({
+      id: "no-classes",
+      title:
+        empty.length === 1
+          ? `${empty[0]![1]} has no classes yet`
+          : `${plural(empty.length, "school has", "schools have")} no classes yet`,
+      detail:
+        empty.length === 1
+          ? "Bring in its roster, or invite someone there to do it."
+          : `${joinNames(
+              empty.map(([, name]) => name),
+              NAMES_SHOWN,
+            )}.`,
+      action: {
+        label: openLabel(empty[0]![0], ""),
+        org: empty[0]![0],
+        path: "",
+      },
+      rule: "Shown while a school here has no classes this year.",
+    });
   const neverSignedIn = students.filter((student) => !student.signedIn).length;
   if (neverSignedIn > 0)
     items.push({

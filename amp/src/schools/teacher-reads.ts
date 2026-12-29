@@ -31,6 +31,7 @@ import {
   standardLetters,
   PERSON_NAME,
   skillStrandOf,
+  skillBandOf,
   skillTitleOf,
   termById,
   termCurve,
@@ -246,6 +247,7 @@ export async function readToday(
     course,
     weeklyTargetMinutes: target.minutes,
     skillTitle: skillTitleOf,
+    skillBand: skillBandOf,
     lessonFor,
   };
   const todos = todayTodos(input, policy);

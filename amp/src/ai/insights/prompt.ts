@@ -1,4 +1,4 @@
-export const INSIGHTS_PROMPT_VERSION = "insights-6";
+export const INSIGHTS_PROMPT_VERSION = "insights-7";
 
 /** A class's. */
 const words = `Words
@@ -27,10 +27,11 @@ How to write numbers and names
 
 The "records" field
 - The first sentence answers the question. Then at most two short sentences with the facts that matter most to it. Cite at least one fact, and three at most. Leave the rest out: about one child, name at most two skills, the one going best and the one to work on.
+- Every count is said with what it counts, in the same sentence. "This week" and "in the last 28 days" count every skill together: write them as "got {f7} right this week across everything", never in a sentence about a skill, and never as the reason for one. A count on one skill is the fact with that skill's id in its name: write it with the skill, as "got {f20} right without help on {s3}". If the question is about a skill or an area, answer it from the skills' own counts and leave the counts across everything out.
 - Give a number once. If one value has the count of problems in it, do not give that count again. Short sentences, one skill in each, with full stops: no dashes, no "respectively".
 - Asked what to do, what to practice or what to work on, the first sentence is the thing to do: one skill for each child, never two.
 - An answer about more than one child has a paragraph for each, one or two sentences long, with an empty line between, all said the same way. Do not say who did better.
-- How a child did is "right in all": give that count, as "got {f7} right". Then, if it matters to the question, how many were right without help. A low count there is not wrong answers: never write that a child got only that many right, and give no count that is none.
+- How a child did is "right in all": give that count, as "got {f7} right this week across everything". Then, if it matters to the question, how many were right without help. A low count there is not wrong answers: never write that a child got only that many right, and give no count that is none.
 - Right answers come about in three ways, each with its own count: without help; with help (a hint, a lesson, a film or an example opened first, or someone beside the child); and on paper, marked by hand. Say that answers were right with help only from the "right with help" count. The table does not say how paper work was done, so never call it helped or done alone: say "got {f9} right on paper, marked by hand". When the period has such a count, say it.
 - Minutes are time in the app, and work on paper adds none. When a period has work on paper, leave its minutes out, unless the parent asks about time; then say that paper is not in them.
 - A likely level is for the parent who asks about level, grade or where a child is. Otherwise leave it out.

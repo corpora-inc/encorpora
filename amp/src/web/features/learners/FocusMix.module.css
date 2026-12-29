@@ -16,7 +16,9 @@
   width: calc(100% + 2 * var(--space-2));
   min-height: 44px;
   margin: 0 calc(-1 * var(--space-2));
-  padding: var(--space-1) var(--space-2);
+  /* Two lines of a skill's name fit the 44 px one line has: the next skill
+     can be longer or shorter and nothing under it moves. */
+  padding: 2px var(--space-2);
   border: 0;
   border-radius: var(--radius-control);
   background: none;

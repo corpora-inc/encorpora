@@ -269,5 +269,6 @@ test("the parent goes elsewhere while practice is opening: the child's identity 
   expect(studentSession()).toBeNull();
   arrive();
   await act(() => first);
-  expect(shown).toHaveBeenCalledExactlyOnceWith(PARENT, { handoff: true });
+  // They never stopped being themselves: there is nothing to tell.
+  expect(shown).not.toHaveBeenCalled();
 });

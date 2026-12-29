@@ -125,9 +125,9 @@ function DatesStep({
         />
       </div>
       <div className={styles.fieldGroup}>
-        <span className={styles.groupLabel}>Terms</span>
+        <span className={styles.groupLabel}>Grading periods</span>
         <Segmented
-          label="Terms"
+          label="Grading periods"
           compact
           value={draft.division ?? "none"}
           onChange={(value) =>
@@ -136,7 +136,7 @@ function DatesStep({
             })
           }
           options={[
-            { value: "none", label: "None" },
+            { value: "none", label: "Full year" },
             { value: "semester", label: divisionLabels.semester.plural },
             { value: "trimester", label: divisionLabels.trimester.plural },
             { value: "quarter", label: divisionLabels.quarter.plural },

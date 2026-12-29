@@ -215,9 +215,13 @@ export async function signIn(intent?: "create") {
 /** Signs out, then opens `to` (accounts mode; the other modes go where
  * their provider sends them). */
 export async function signOut(to = "/") {
-  // A child's sign-in still on its way never arrives after this.
-  endHandOver();
+  // A child's sign-in still on its way never arrives after this, and one
+  // stored but not yet on screen is let go: this is the adult's sign-out.
+  const opening = endHandOver();
   if (nativeRuntime) return nativeSignOut();
+  // Nor does the practice it was opening: back to the screen still on view,
+  // so a sign-out that fails leaves the adult there, never at the child's.
+  if (opening && !studentSession()) window.history.back();
   if (studentSession()) {
     // A child on their parent's device hands it back to the parent.
     const handed = handedStudentDevice();

@@ -35,7 +35,10 @@ export function ChildActivity({
 }) {
   const [unit, setUnit] = useState<"day" | "week">("day");
   // Any practice on record: the daily chart has something to show.
-  const practiced = record.weeks.some((week) => week.minutes > 0);
+  // A minute has to pass before a week counts one, so an answer says it too.
+  const practiced =
+    record.weeks.some((week) => week.minutes > 0) ||
+    (record.level?.overall.answered ?? 0) > 0;
   const today = place.data!.today.date;
   const from = shift(today, -13);
   const time = useQuery(

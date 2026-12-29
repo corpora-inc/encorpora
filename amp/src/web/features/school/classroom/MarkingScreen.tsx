@@ -23,7 +23,7 @@ import { Segmented } from "../../../ui/Segmented";
 import { Toast } from "../../../ui/Toast";
 import { dateLabel, sectionNames } from "../../workbooks/model";
 import { useStaffSession } from "../classes/api";
-import { useClassHost, type ClassHost } from "../classes/host";
+import { peopleShown, useClassHost, type ClassHost } from "../classes/host";
 import { marksSearchSchema } from "./search";
 import { PageHeader } from "../../../ui/PageHeader";
 import { invalidateStack, marksOptions, saveMarks, say } from "./api";
@@ -108,9 +108,7 @@ export function MarkingScreen({ host: given }: { host?: ClassHost } = {}) {
       query.data && host.keep
         ? {
             ...query.data,
-            students: query.data.students.filter((student) =>
-              host.keep!(student.id),
-            ),
+            students: peopleShown(host, query.data.students),
           }
         : query.data,
     // The host is the screen's for its life.

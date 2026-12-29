@@ -26,6 +26,50 @@
   background: var(--color-surface-sunken);
   object-fit: cover;
 }
+.picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  cursor: pointer;
+}
+.picture:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+/* A picture that plays is never smaller to touch than any control: four in
+   a row on a phone are 37 px tall by their shape, so the art is cropped a
+   little there instead. */
+.picture img {
+  min-height: var(--target-min);
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+.picture:hover img {
+  opacity: 0.88;
+}
+.picture[aria-busy="true"] img {
+  opacity: 0.6;
+}
+/* The mark that says a picture plays, over any art. */
+.play {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-scrim);
+}
+.play svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--film-paper);
+}
 @container (max-width: 479px) {
   .pictures {
     grid-template-columns: repeat(2, minmax(0, 1fr));

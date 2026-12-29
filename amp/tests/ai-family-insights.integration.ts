@@ -70,8 +70,10 @@ async function fixture(
     [learner, account],
   );
   const family = (await listFamilies(db, account)).families[0]!.familyId;
-  const ask = (question: string, earlier: InsightAsk["earlier"] = []) =>
-    service.ask(account, family, { question, earlier });
+  const ask = (
+    question: InsightAsk["question"],
+    earlier: InsightAsk["earlier"] = [],
+  ) => service.ask(account, family, { question, earlier });
   return { db, service, asked, model, account, learner, family, ask };
 }
 
@@ -104,6 +106,68 @@ test(
     // Nothing asked or answered is kept.
     const { rows } = await f.db.query("SELECT calls,surface FROM amp_ai_usage");
     assert.deepEqual(rows, [{ calls: 2, surface: "family" }]);
+  },
+);
+
+test(
+  "a child renamed since the page opened: the old name never reaches the model",
+  { skip },
+  async (t) => {
+    const f = await fixture(t);
+    await f.db.query(
+      `INSERT INTO amp_grants(id,learner_id,channel,external_order_id,status,starts_at,ends_at)
+       VALUES($1,$2,'pilot',$1,'active',now()-interval '1 day',now()+interval '1 year')`,
+      [randomUUID(), f.learner],
+    );
+    // Asked while the child was Zebulon; the tab keeps the conversation.
+    const first = await f.ask("How is Zebulon doing?");
+    assert.equal(first.asked, "How is Student 1 doing?");
+    await f.db.query("UPDATE amp_learners SET name='Blue' WHERE id=$1", [
+      f.learner,
+    ]);
+    const learner = f.learner;
+    const turn = {
+      question: first.asked!,
+      reply: first.reply!,
+      people: first.people,
+    };
+    for (const [question, words] of [
+      [{ ready: "next", learner }, "What should Student 1 work on next?"],
+      [
+        { ready: "help", learner, skill: "fraction-addition" },
+        "How can I help Student 1 with ",
+      ],
+      [{ follow: 0 }, "What should Student 1 work on?"],
+    ] as const) {
+      const answer = await f.ask(question, [turn]);
+      assert.ok(answer.asked!.startsWith(words), answer.asked!);
+      assert.equal(answer.records, "Blue did 0 problems this week.");
+    }
+    const sent = JSON.stringify(f.asked);
+    for (const secret of ["ebulon", "Blue", f.learner])
+      assert.ok(!sent.includes(secret), secret);
+  },
+);
+
+test(
+  "a ready question about a child who isn't this family's is refused, unasked",
+  { skip },
+  async (t) => {
+    const f = await fixture(t);
+    await assert.rejects(f.ask({ ready: "how", learner: randomUUID() }), {
+      statusCode: 404,
+    });
+    await assert.rejects(
+      f.ask({ ready: "help", learner: f.learner, skill: "Zebulon" }),
+      { statusCode: 404 },
+    );
+    assert.equal(f.asked.length, 0);
+    // A follow-up to an answer that no longer holds asks nothing.
+    const lost = await f.ask({ follow: 0 }, [
+      { question: "How?", reply: good, people: "9:gone" },
+    ]);
+    assert.equal(lost.reply, null);
+    assert.equal(f.asked.length, 0);
   },
 );
 

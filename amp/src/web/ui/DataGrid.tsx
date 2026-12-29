@@ -42,14 +42,21 @@ export type DataGridColumn<Row> = {
 /** Everything a keyboard can land on inside a cell. */
 const WIDGETS =
   "a[href],button,input,textarea,[role=button],[role=spinbutton],[role=checkbox]";
+/** A finger on a mark with its figure a tap away (a week of a heat map,
+ * school/classes/teacher-shared.tsx `TipZone`): the tap shows the figure. A
+ * mouse has seen it by hovering, so its click opens the row. */
+const readsMark = (event: MouseEvent) =>
+  (event.nativeEvent as Partial<PointerEvent>).pointerType !== "mouse" &&
+  !!(event.target as HTMLElement).closest("[data-tip]");
 /** A press on a row, or on its card on a phone, opens it, wherever it lands
- * but on the row's own links, buttons and boxes. */
+ * but on the row's own links, buttons and boxes, or on a mark a finger reads. */
 const pressRow =
   <Row,>(row: Row, activate?: (row: Row) => void) =>
   (event: MouseEvent) => {
     if (
       !activate ||
       (event.target as HTMLElement).closest(WIDGETS) ||
+      readsMark(event) ||
       getSelection()?.toString()
     )
       return;

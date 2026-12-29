@@ -58,8 +58,11 @@ const roleHelp: Record<InviteRole, string> = {
 function InviteForm({
   orgId,
   classId,
+  first = false,
 }: {
   orgId: string;
+  /** Nobody is here yet: the first person is the one who runs the school. */
+  first?: boolean;
   /** The class it was opened from, already chosen. */
   classId?: string;
 }) {
@@ -72,7 +75,7 @@ function InviteForm({
     useQuery(orgOptions(session, orgId)).data,
   );
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<InviteRole>("teacher");
+  const [role, setRole] = useState<InviteRole>(first ? "admin" : "teacher");
   const [classIds, setClassIds] = useState<string[]>(classId ? [classId] : []);
   const [busy, setBusy] = useState(false);
   const [emailError, setEmailError] = useState("");
@@ -486,6 +489,22 @@ export function StaffScreen() {
             </Button>
           }
         />
+      ) : staff.data?.length === 0 ? (
+        // A school its district runs, before anyone is invited to it.
+        <EmptyState
+          title="No staff yet"
+          action={
+            manages ? (
+              <Button variant="primary" onClick={() => sheets.show(INVITE)}>
+                Invite someone
+              </Button>
+            ) : undefined
+          }
+        >
+          {manages
+            ? "Start with whoever runs the school. They can invite its teachers."
+            : "Teachers and admins are listed here once they’re invited."}
+        </EmptyState>
       ) : (
         <DataGrid
           label="Staff"
@@ -548,6 +567,7 @@ export function StaffScreen() {
           <InviteForm
             orgId={orgId}
             classId={inviting?.slice(INVITE.length + 1) || undefined}
+            first={staff.data?.length === 0}
           />
         </Sheet>
       )}

@@ -16,7 +16,8 @@ import type { FamilyChild } from "../api";
 import { FamilyFrame, familyHref, useFamilyPlace } from "../FamilyFrame";
 import { PayLink } from "../../pay/link";
 import { useAskAbout } from "./about";
-import { familyInsights, insightStatusOptions } from "./api";
+import { familyInsights, insightStatusOptions, type Prepared } from "./api";
+import { about } from "./ready";
 import { AskMark } from "./AskMark";
 import mark from "./AskMark.module.css";
 import { Conversation, Questions, useWindowFrame } from "./Conversation";
@@ -53,19 +54,17 @@ export function childFor(
 }
 
 /** What a parent usually wants to know, about their own kids. */
-export function firstQuestions(names: readonly string[]): string[] {
-  const [first] = names;
+export function firstQuestions(
+  children: readonly { id: string; name: string }[],
+): Prepared[] {
+  const [first] = children;
   if (!first) return [];
-  return names.length > 1
+  return children.length > 1
     ? [
-        "How is everyone doing?",
-        ...names.slice(0, 3).map((name) => `What should ${name} work on next?`),
+        about("everyone"),
+        ...children.slice(0, 3).map((child) => about("next", child)),
       ]
-    : [
-        `What should ${first} work on this week?`,
-        `How is ${first} doing?`,
-        `Which skills is ${first} Strong on?`,
-      ];
+    : [about("this-week", first), about("how", first), about("strong", first)];
 }
 
 /**
@@ -127,9 +126,7 @@ export function FamilyInsightsScreen() {
             <Start>
               <h2>What would you like to know?</h2>
               <Questions
-                questions={firstQuestions(
-                  (one ? [one] : children).map((child) => child.name),
-                )}
+                questions={firstQuestions(one ? [one] : children)}
                 ask={ask}
               />
               <p className={styles.fine}>

@@ -568,10 +568,17 @@ export function FamilyWeekSummary({
  */
 export function FamilyHero({
   single,
+  sofar = 0,
+  onSee,
   children,
 }: {
   /** The one child's name, when there is one. */
   single: string | null;
+  /** Problems done since this screen opened (practice on another device):
+   * said in the sentence's own place. */
+  sofar?: number;
+  /** Opens the Today those problems make. */
+  onSee?: () => void;
   /** The children's rows, each with Practice, and what follows them. */
   children: ReactNode;
 }) {
@@ -592,11 +599,21 @@ export function FamilyHero({
       <h2 id="family-start">
         {single ? `Where ${single} starts` : "Where your kids start"}
       </h2>
-      <p className={styles.heroLead}>
-        {single
-          ? `AMP finds ${single}’s level in a few minutes of practice.`
-          : "AMP finds each child’s level in a few minutes of practice."}
-      </p>
+      <div className={styles.heroLead}>
+        <p data-shown={!sofar}>
+          {single
+            ? `AMP finds ${single}’s level in a few minutes of practice.`
+            : "AMP finds each child’s level in a few minutes of practice."}
+        </p>
+        <p data-shown={!!sofar} role="status">
+          {!!sofar && (
+            <button type="button" className={styles.notAsked} onClick={onSee}>
+              {plural(sofar, "problem")} done. See how it’s going
+              <Chevron />
+            </button>
+          )}
+        </p>
+      </div>
       {children}
     </section>
   );
