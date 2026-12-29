@@ -783,8 +783,13 @@ label.columnPick {
 }
 
 /* The time report: one hue, darker for more */
+/* The period shares its row with Export down to a phone: it gives up width
+   (to 200 px) before Export takes a row of its own. At a fixed 300 px
+   Export dropped under it on a phone, and near 600 px the two stacked
+   beside the dates. */
 .period {
-  flex: 0 1 300px;
+  flex: 1 1 200px;
+  max-width: 300px;
   min-width: 0;
 }
 .timeFacts {

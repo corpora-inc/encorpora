@@ -39,6 +39,7 @@ export const companyRoute = (route: string) =>
   route === "/" ||
   route === "/apps/" ||
   route === "/corpan/" ||
+  route === "/research/" ||
   route === "/support/" ||
   route === "/404/" ||
   route.startsWith("/legal/");

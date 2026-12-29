@@ -249,12 +249,10 @@ export function Home({ config }: { config: SiteConfig }) {
             What helps people learn, and what makes them want to? Every study
             is registered before it starts and published whatever the result.
           </p>
-          {amp && (
-            <p className="home-after">
-              <a className="home-link" href={`${amp}/research`}>Read the research</a>
-              <a className="home-link" href={`${amp}/research/pilot`}>Join the pilot study</a>
-            </p>
-          )}
+          <p className="home-after">
+            <a className="home-link" href="/research/">How we study it</a>
+            {amp && <a className="home-link" href={`${amp}/research/pilot`}>Join the pilot study</a>}
+          </p>
         </div>
         <div id="work-with-us">
           <h2>Work with us</h2>

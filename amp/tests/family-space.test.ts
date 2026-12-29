@@ -419,7 +419,35 @@ test("Q-209: a child's Pathways and Inventory are their own addresses, with thei
     // A child's practice is their own session (their page, Today): no
     // adult's /practice from here.
     assert.deepEqual(space.actions, []);
+    // Across to another child keeps the screen; up to the family is Today.
+    const across = space.destinations.filter((entry) =>
+      entry.id.startsWith("child:"),
+    );
+    assert.ok(across.length > 1);
+    for (const entry of across)
+      assert.equal(
+        entry.path,
+        `family/${A}/kids/${entry.id.slice("child:".length)}/${screen}`,
+      );
+    assert.equal(
+      space.destinations.find((entry) => entry.id === "today")?.path,
+      `family/${A}`,
+    );
   }
+  // From a child's page, across is to the other's page.
+  const page = resolveSpace(
+    { pathname: `/family/${A}/kids/wren`, space: "family" },
+    adult(power),
+    { family: familyA },
+  );
+  if (page.space !== "family") throw new Error(page.space);
+  for (const entry of page.destinations.filter((entry) =>
+    entry.id.startsWith("child:"),
+  ))
+    assert.equal(
+      entry.path,
+      `family/${A}/kids/${entry.id.slice("child:".length)}`,
+    );
   // A child who isn't this family's: unavailable, never another child.
   const stranger = resolveSpace(
     { pathname: `/family/${A}/kids/zed/pathways`, space: "family" },
