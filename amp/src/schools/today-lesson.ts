@@ -13,7 +13,7 @@ export type TodayLesson = {
 type Candidate = { id: string; title: string; gradeBand: string };
 
 /** How many grades a problem type's band ("6–8") is from a grade. */
-function gradesAway(band: string, grade: number | null): number {
+export function gradesAway(band: string, grade: number | null): number {
   if (grade === null) return 0;
   const [low = 0, high = low] = band
     .split("–")
