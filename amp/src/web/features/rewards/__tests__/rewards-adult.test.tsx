@@ -28,7 +28,7 @@ import { qk } from "../../../lib/keys";
 import { queryClient, sessionOptions } from "../../../lib/query";
 import { useViewStore } from "../../school/view-store";
 import { rewardRange, periodOf } from "../period";
-import { RewardsReport } from "../RewardsReport";
+import { FamilyGamesReport, RewardsReport } from "../RewardsReport";
 import { rewardWords } from "../RewardsControls";
 import { ClassRewardsSection, OwnRewardsSection } from "../RewardsSections";
 
@@ -633,6 +633,36 @@ test("the report never reads games as a third part beside the market: games are 
   );
   const card = (await screen.findByText(/Practiced 30 min/)).textContent;
   expect(card).toBe("Practiced 30 min · played 10 min (6 min in games)");
+});
+
+test("a family's row from a server that sends no minutes for a few quick answers still says the child practiced", async () => {
+  // While a release rolls out, a new page can read an older server: one
+  // right answer earned a minute and its practice time came as 0.
+  const quick = {
+    ...report,
+    students: [
+      {
+        ...report.students[0]!,
+        practiceMinutes: 0,
+        earnedSeconds: 60,
+        spentSeconds: 0,
+        balanceSeconds: 60,
+        marketMinutes: 0,
+        gameMinutes: 0,
+        rewardShare: null,
+      },
+    ],
+  };
+  await mount(
+    open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
+    <FamilyGamesReport classId={C} on entry={600} order={[ANA]} />,
+    undefined,
+    [],
+    (url) => (url.includes("/rewards/students") ? json(quick) : undefined),
+  );
+  const line = await screen.findByText(/Practiced under 1 min/);
+  expect(line.textContent).toBe("Practiced under 1 min · earned 1 min");
+  expect(document.body.textContent).not.toMatch(/No practice/);
 });
 
 test("the period is a remembered choice, and a nonsense one recovers", () => {
