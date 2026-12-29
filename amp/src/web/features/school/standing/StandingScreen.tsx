@@ -40,7 +40,7 @@ export function StandingScreen() {
         <LoadingScreen overlay />
       ) : !data ? (
         <EmptyState
-          title="These curves didn’t load"
+          title="Levels didn’t load"
           action={
             <Button variant="primary" onClick={() => void standing.refetch()}>
               Try again
