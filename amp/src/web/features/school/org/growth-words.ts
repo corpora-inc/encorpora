@@ -16,6 +16,7 @@ const early = ({ growth, growthLow: low, growthHigh: high }: Growth) =>
     ((high - low) / 2 > SAID_CHANGE_SD ||
       (gradeSize(growth) !== null && low <= 0 && high >= 0)));
 
+export const TOO_EARLY = "Too early to know";
 const capital = (words: string) => words[0]!.toUpperCase() + words.slice(1);
 const amount = (change: number) => {
   const size = gradeSize(change);
@@ -26,7 +27,7 @@ const amount = (change: number) => {
  * grade ("Half a grade"), or that it is too early to know. */
 export const growthWords = (row: Growth) =>
   early(row)
-    ? "Too early to know"
+    ? TOO_EARLY
     : capital(
         gradeSize(row.growth!) ? amount(row.growth!) : "under half a grade",
       );

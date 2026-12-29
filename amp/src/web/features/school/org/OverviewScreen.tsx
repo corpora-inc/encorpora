@@ -34,9 +34,8 @@ import { OrgFrame } from "../OrgFrame";
 import { PageHead } from "../parts";
 import { classPath, orgPath } from "../paths";
 import { LeaderNote } from "./LeaderNote";
-import { hasLeaderNote } from "./leader-note";
+import { growthLine, hasLeaderNote } from "./leader-note";
 import { TrendChart } from "./charts";
-import { gradeSize } from "../../../../learning/level-check";
 import { growthRangeWords, growthShort, growthWords } from "./growth-words";
 import { compareClassNames } from "../sort";
 import { useInvitedTeachers, type InvitedTeachers } from "../invited-teachers";
@@ -49,7 +48,7 @@ import {
 } from "../pilots/SchoolPractice";
 import { AddSchool } from "./AddSchool";
 import { overviewOptions, practiceOptions, unlicensed } from "./org-api";
-import { doingWell, halfHaveGrown, quietRows, type Quiet } from "./quiet";
+import { doingWell, quietRows, type Quiet } from "./quiet";
 import { institutionPilotView, pilotLeft } from "../pilots/presentation";
 import styles from "./Org.module.css";
 
@@ -419,7 +418,7 @@ export function OverviewScreen() {
     const well = doingWell(practice);
     return [...quietRows(practice), ...(well ? [well] : [])];
   }, [practice]);
-  const grown = practice ? halfHaveGrown(practice) : null;
+  const grown = view && practice ? growthLine(view, practice) : "";
   const placed = [...(view?.classes ?? []), ...(view?.schools ?? [])].reduce(
     (sum, row) => sum + row.placed,
     0,
@@ -577,13 +576,12 @@ export function OverviewScreen() {
                         />
                       </div>
                     )}
-                  {(view.week.lastActive > 0 || grown !== null) && (
+                  {(view.week.lastActive > 0 || grown) && (
                     <p className={styles.ledeMore}>
                       {[
                         view.week.lastActive > 0 &&
                           `Last week, ${number(view.week.lastActive)} did.`,
-                        grown !== null &&
-                          `Half the students have grown at least ${gradeSize(grown)} this term.`,
+                        grown,
                       ]
                         .filter(Boolean)
                         .join(" ")}
