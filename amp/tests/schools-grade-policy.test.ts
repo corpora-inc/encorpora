@@ -16,6 +16,7 @@ import {
   type GradeSuggestion,
   type StudentLevel,
 } from "../src/schools/grade-policy";
+import { termGrowth } from "../src/schools/growth.ts";
 import {
   countedObjectives,
   courseBand,
@@ -535,7 +536,9 @@ test("a few days' noise in a level isn't a huge multiple of the pace", () => {
 });
 
 test("a level that went down shows as it is, and scores as no gain", () => {
-  const result = suggestGrade(persona({ start: level(5.4), end: level(5.0) }));
+  const result = suggestGrade(
+    persona({ start: level(5.4, 0.2), end: level(5.0, 0.2) }),
+  );
   const growth = result.components[1]!;
   assert.equal(growth.id === "growth" && growth.levelsGained, -0.4);
   assert.match(
@@ -548,19 +551,53 @@ test("a level that went down shows as it is, and scores as no gain", () => {
   assert.equal(scoreOf(result, "growth"), scoreOf(flat, "growth"));
 });
 
-test("a change of level too uncertain to mean anything is not said, and scores the same", () => {
-  const of = (sd: number) =>
-    suggestGrade(persona({ termGrowth: { mu: -2.8, sd } }));
-  const [known, guess] = [of(0.5), of(4.35)];
+test("a change since the start is said only where the start and the end themselves show it", () => {
+  const says = (patch: Partial<GradeInput>) =>
+    componentSentence(suggestGrade(persona(patch)).components[1]!);
+  const early = /too early to say how far the level has moved/;
+  // The trend falls while the last settled level is above the first.
+  const observed = [
+    [0, 5],
+    [10, 6],
+    [11, 6],
+    [12, 6],
+    [60, 5.3],
+  ].map(([day, at]) => ({ day: day!, level: at!, sd: 0.3 }));
+  const growth = termGrowth(observed, 60)!;
+  assert.equal(growth.mu.toFixed(3), "-0.279");
+  assert.equal(growth.sd.toFixed(3), "0.381");
+  const risen = says({
+    start: level(5),
+    end: level(5.3),
+    termGrowth: growth,
+  });
+  assert.doesNotMatch(risen, /lower|higher/);
+  assert.match(risen, early);
+  // Within the two estimates' own uncertainty, either way: not said.
+  assert.match(says({ start: level(5), end: level(4.7) }), early);
+  // Clear of it, but against the trend: not said.
   assert.match(
-    componentSentence(known.components[1]!),
-    /a level about 3 grades lower than at the start/,
+    says({ start: level(5), end: level(6), termGrowth: growth }),
+    early,
   );
+  // A few days drawn out over the term say nothing about its start.
   assert.match(
-    componentSentence(guess.components[1]!),
-    /too early to say how far the level has moved/,
+    says({
+      start: level(5),
+      end: level(4),
+      termGrowth: { mu: -2.8, sd: 4.35 },
+    }),
+    early,
   );
-  assert.equal(scoreOf(guess, "growth"), scoreOf(known, "growth"));
+  // Clear, and the trend agrees: the difference itself, never the trend's.
+  assert.match(
+    says({
+      start: level(5),
+      end: level(4),
+      termGrowth: { mu: -1.9, sd: 0.4 },
+    }),
+    /a level about a grade lower than at the start/,
+  );
 });
 
 test("the sentences state their numbers and never gender a student", () => {

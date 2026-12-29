@@ -481,8 +481,8 @@ function growthScore(input: GradeInput, policy: GradePolicy) {
   const yearDays = daysIn(input.year) || growth.fallbackYearDays;
   const days = daysIn(input.enrolled);
   const expected = Math.max(0.001, (growth.gradesPerYear * days) / yearDays);
-  // Shown as it is, either sign; a level lower than at the start scores as no
-  // gain, never below it, since two estimates a term apart carry noise.
+  // A level lower than at the start scores as no gain, never below it, since
+  // two estimates a term apart carry noise.
   const levelsGained =
     input.termGrowth !== undefined
       ? (input.termGrowth?.mu ?? null)
@@ -504,17 +504,31 @@ function growthScore(input: GradeInput, policy: GradePolicy) {
           growth.onPaceScore +
             ((100 - growth.onPaceScore) * (pace - 1)) / (growth.fullAtPace - 1),
         );
-  return { score, levelsGained };
+  return score;
 }
 
-/** The widest a change's own uncertainty may be, in grades, for the change to
- * be said. A few settled days close together, drawn out over a whole term,
- * can read "3 grades lower" for a student whose level rose: past a grade
- * either way the figure says nothing, and the sentence says so. The score is
- * not touched here. */
+/** The widest the growth pace's own uncertainty may be, in grades. Past it
+ * the settled days lie too close together to speak for the term. */
 const SAID_CHANGE_SD = 1;
-const canSayChange = ({ termGrowth }: GradeInput) =>
-  !termGrowth || termGrowth.sd <= SAID_CHANGE_SD;
+
+/** The change a sentence may call "than at the start": from the first settled
+ * level to the latest one, and only where the two differ by more than their
+ * own uncertainty. The growth figure the score reads is a pace fitted through
+ * every settled day and drawn out over the term, not that difference: it can
+ * fall for a student who ends above where they started. Where the two point
+ * different ways, or the pace is a guess, nothing is said. Null: too early. */
+function saidChange({ start, end, termGrowth }: GradeInput): number | null {
+  if (!start || !end || termGrowth === null) return null;
+  const change = end.overall.level - start.overall.level;
+  if (Math.abs(change) <= Math.hypot(start.overall.sd, end.overall.sd))
+    return null;
+  if (
+    termGrowth &&
+    (termGrowth.sd > SAID_CHANGE_SD || termGrowth.mu * change <= 0)
+  )
+    return null;
+  return round1(change);
+}
 
 function practiceScore(input: GradeInput, policy: GradePolicy) {
   const weekly = weeklyMinutes(input, policy);
@@ -751,7 +765,7 @@ export function suggestGrade(
   const activity = input.activity;
   const practice = practiceScore(input, policy);
   const retention = retentionScore(input, policy);
-  const { score: growthRaw, levelsGained } = growthScore(input, policy);
+  const growthRaw = growthScore(input, policy);
   const inputs: GradeSuggestion["inputs"] = {
     year: input.year,
     enrolled: input.enrolled,
@@ -787,10 +801,7 @@ export function suggestGrade(
       weight: weights.growth,
       score: shown(growthRaw),
       objectivesGained: input.objectivesGained,
-      levelsGained:
-        levelsGained === null || !canSayChange(input)
-          ? null
-          : round1(levelsGained),
+      levelsGained: saidChange(input),
     },
     {
       id: "practice",
