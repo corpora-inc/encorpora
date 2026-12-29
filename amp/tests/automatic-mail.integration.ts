@@ -610,7 +610,7 @@ test(
       await planFollowups(pool);
       await answer(pool, own, 8);
       await pool.query(
-        "INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by,learner_id) VALUES ($1,'stop','first_result','first-result-v2',now(),now()+interval '1 day',$2)",
+        "INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by,learner_id) VALUES ($1,'stop','first_result','first-result-v3',now(),now()+interval '1 day',$2)",
         [randomUUID(), own],
       );
       const token = (
