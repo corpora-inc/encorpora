@@ -313,6 +313,13 @@ function tabTarget(
   return tab === "settings" ? { leaf: "settings" } : null;
 }
 
+/** The one skill a to-do is about, when it is about one. */
+function skillOf(todo: TodayTodo): string | undefined {
+  if (todo.action.kind === "skill") return todo.action.skillId;
+  const missed = new Set(todo.misses?.map((miss) => miss.skillId));
+  return missed.size === 1 ? [...missed][0] : undefined;
+}
+
 /** The server's to-dos for the family's own children, in a parent's words:
  * a child opens their page, a skill or a lesson opens over Today. */
 function familyEntries(
@@ -518,7 +525,10 @@ export function FamilyTodayScreen() {
               family={family}
               accountId={session.accountId}
               starting={starting}
-              onPracticeHere={(id) => void handOver(id)}
+              // What the card is about: the skill they keep missing.
+              onPracticeHere={(id) =>
+                void handOver(id, skillOf(todo) && { skill: skillOf(todo) })
+              }
             />
           ) : null;
         },
