@@ -97,7 +97,8 @@ export function AvatarFigure({
       .loadFlat()
       .then((flat) => {
         const context = element.getContext("2d");
-        if (!context || view.current?.painted) return;
+        // Asked for before the figure went back to waiting for 3D: stale.
+        if (!context || !standIn.current || view.current?.painted) return;
         flat.drawAvatar(context, latest.current, {
           width: element.width,
           height: element.height,
