@@ -223,7 +223,14 @@ test("a dash between clauses is a comma, and a title keeps its own", () => {
   const sheet = {
     people: [{ label: "Student 1", name: "Pip" }],
     facts: [],
-    skills: [{ id: "s1", title: "Teen numbers 11–19: ten-and-ones" }],
+    skills: [
+      {
+        id: "s1",
+        title: "Teen numbers 11–19: ten-and-ones",
+        standards: [],
+        grade: "K",
+      },
+    ],
   };
   for (const dash of [" — ", "—", " – ", " - "])
     assert.equal(
