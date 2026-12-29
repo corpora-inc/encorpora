@@ -123,13 +123,13 @@ export function quietRows(data: PracticeResponse): Quiet[] {
 }
 
 /** The growth at least half of the measured students have reached this term,
- * in tenths of a grade, rounded down so the sentence is never more than the
- * figures say. Null with too few measured, or under a tenth. */
+ * in half grades, rounded down so the sentence is never more than the figures
+ * say. Null with too few measured, or under half a grade. */
 export function halfHaveGrown(data: PracticeResponse): number | null {
   const { students, minimum } = data.dose;
   if (students.length < minimum.students) return null;
   const growths = students.map(([, growth]) => growth).sort((a, b) => a - b);
   const lower = growths[Math.floor((growths.length - 1) / 2)]!;
-  const tenths = Math.floor(lower * 10 + 1e-9) / 10;
-  return tenths >= 0.1 ? tenths : null;
+  const halves = Math.floor(lower * 2 + 1e-9) / 2;
+  return halves >= 0.5 ? halves : null;
 }

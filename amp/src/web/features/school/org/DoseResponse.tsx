@@ -11,6 +11,7 @@ import { InfoPopover } from "../../../ui/InfoPopover";
 import { Segmented } from "../../../ui/Segmented";
 import { number, shortDay, TipZone } from "../classes/teacher-shared";
 import { heatColor, heatPosition } from "../heat-scale";
+import { growthWords } from "./growth-words";
 import { figure, StatsLine } from "../practice/heat";
 import styles from "./Org.module.css";
 
@@ -424,7 +425,11 @@ export function GrowthByPractice({ data }: { data: PracticeResponse }) {
             />
           </span>
           <span className={styles.growthFigure}>
-            {signedTenths(bar.growth)}
+            {growthWords({
+              growth: bar.growth,
+              growthLow: null,
+              growthHigh: null,
+            })}
           </span>
         </li>
       ))}
@@ -434,8 +439,6 @@ export function GrowthByPractice({ data }: { data: PracticeResponse }) {
 /** Whether there is a comparison to show. */
 export const growthKnown = (data: PracticeResponse) =>
   (data.dose.quartiles ?? []).length > 1;
-const signedTenths = (value: number) =>
-  `${value >= 0.05 ? "+" : value <= -0.05 ? "−" : ""}${Math.abs(value).toFixed(1)}`;
 
 /** The dose-response scatter and
  * the quarters over the weeks. Associations only, with their n and interval;

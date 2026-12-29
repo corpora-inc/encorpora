@@ -79,7 +79,7 @@ test("nobody yet this week counts from Wednesday, once the rest have", () => {
 });
 
 test("the growth sentence never says more than the figures", () => {
-  expect(halfHaveGrown(data({}, { growth: [0.2, 0.79, 0.9, 1.4] }))).toBe(0.7);
+  expect(halfHaveGrown(data({}, { growth: [0.2, 0.79, 0.9, 1.4] }))).toBe(0.5);
   expect(halfHaveGrown(data({}, { growth: [0.79, 0.9] }))).toBeNull();
   expect(halfHaveGrown(data({}, { growth: [-0.4, 0.05, 0.9] }))).toBeNull();
 });
