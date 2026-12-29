@@ -20,7 +20,7 @@ export async function writeDiscovery(output: string, config: SiteConfig, routes:
   const link = (path: string, label: string, description = "") => `- [${label}](${absolute(path)})${description ? `: ${description}` : ""}`;
   await writeFile(`${output}/llms.txt`, [
     "# Corpora Inc", "", "> Corpora makes learning software: AMP for mathematics, Corpán for languages, and Corpora Command for manuals.", "",
-    "## Products", ...["/amp/", "/corpan/", ...(config.command ? ["/command/"] : []), "/apps/"].map(path => link(path, title(path, config))), "",
+    "## Products", ...["/amp/", "/corpan/", ...(config.command ? ["/command/"] : []), "/apps/", "/research/"].map(path => link(path, title(path, config))), "",
     `AMP (Adaptive Math Pathways) is a complete adaptive mathematics curriculum from counting to precalculus. The application is at ${ampSite}.`, "",
     "## AMP: access and approach", ...["/plans/", "/parents/", "/schools/", "/esa/"].map(path => link(path, title(path, config))),
     ...articles.map(article => link(article.path, article.label, article.description)), "",

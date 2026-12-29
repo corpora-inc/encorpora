@@ -22,6 +22,7 @@ import { companyRoute, companyTheme } from "./company-theme.js";
 import { Home, homeDescription } from "./home.js";
 import { figures } from "./figures.js";
 import { Corpan, Products } from "./company-pages.js";
+import { Research } from "./research.js";
 import { formatPrice, reviewExpired, type SiteConfig } from "./config.js";
 import {
   FundingPage,
@@ -54,6 +55,7 @@ export const routes = [
   "/amp/",
   "/corpan/",
   "/apps/",
+  "/research/",
   "/esa/",
   "/parents/",
   "/schools/",
@@ -76,6 +78,7 @@ const titles: Record<string, string> = {
   "/amp/": "AMP Mathematics · A complete math curriculum",
   "/corpan/": "Corpán · Every way into a language, in one app",
   "/apps/": "Products · Corpora",
+  "/research/": "Research · Corpora",
   "/esa/": "Pay with education funds · Corpora",
   "/parents/": "Parents’ questions · AMP Mathematics",
   "/schools/": "Mathematics curriculum for schools and districts · Corpora",
@@ -94,6 +97,8 @@ const descriptions: Record<string, string> = {
     `Corpán is Corpora’s language lab: more than ${figures.phrases} phrases across more than ${figures.languages} languages, a 3D reader, a turntable, a tutor that runs on your device. For iPhone, iPad and Android.`,
   "/apps/":
     "Everything Corpora makes: AMP, Corpora Command, Corpán, Atlas, games, lesson films, workbooks, books and apps, and where to get each one.",
+  "/research/":
+    "How Corpora studies what helps people learn: each study registered before it starts and published whatever the result. The AMP report, the planned studies, and data for researchers.",
   "/esa/":
     "Education savings accounts (ESAs), scholarships and family savings can pay for AMP. See each program’s route and rules.",
   "/parents/":
@@ -692,6 +697,7 @@ export function Page({
   else if (route === "/amp/") content = <Amp config={config} />;
   else if (route === "/corpan/") content = <Corpan />;
   else if (route === "/apps/") content = <Products config={config} />;
+  else if (route === "/research/") content = <Research config={config} />;
   else if (route === "/esa/") content = <Esa config={config} />;
   else if (funding) content = <FundingPage funding={funding} supportEmail={config.supportEmail} appUrl={config.appUrl} plans={config.plans} />;
   else if (route === "/parents/") content = <Parents config={config} />;
@@ -787,7 +793,7 @@ export function Page({
     ["/amp/", "AMP"],
     ...(config.command ? [[commandPath, "Corpora Command"] as [string, string]] : []),
     ["/apps/", "Products"],
-    ["/#research", "Research"],
+    ["/research/", "Research"],
   ];
   return (
     <html lang="en">
@@ -930,7 +936,7 @@ export function Page({
             </div>
             <div>
               <h2>Company</h2>
-              <a href="/#research">Research</a>
+              <a href="/research/">Research</a>
               <a href="/#work-with-us">Work with us</a>
               <a href="/support/">Support</a>
               {Object.entries(legalTitles).map(([slug, label]) => (
