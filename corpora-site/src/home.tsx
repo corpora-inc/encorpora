@@ -36,8 +36,9 @@ const films = [
 for (const film of films)
   if (!(film.id in lessonFilms)) throw new Error(`The home page shows a film AMP no longer has: ${film.id}`);
 
-/** What Corpora Command has built from public manuals; its own page says the same. */
-export const commandFigures = { chapters: 151, items: "30,000+" };
+/** What Corpora Command has built from public manuals; its own page says the same.
+ * Each is a floor: the modules keep growing. */
+export const commandFigures = { chapters: "150+", items: "30,000+" };
 
 export const homeDescription =
   "Corpora builds bodies of knowledge into ways of learning them: AMP, a complete math curriculum; games and films; and Corpora Command, which trains people from an organization’s own manuals.";

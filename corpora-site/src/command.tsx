@@ -343,9 +343,10 @@ export function CommandPage({ config }: { config: SiteConfig }) {
         <div className="section-heading">
           <h2>What Corpora has built.</h2>
           <p>
-            Eleven modules from public manuals and publications of the Navy, the
-            Army, the Air Force, the FAA, NIST, FEMA, OSHA and USCIS: 151
-            chapters and more than 30,000 knowledge items. One is the Navy’s
+            Corpora has built more than ten modules from public manuals and
+            publications of the Navy, the Army, the Air Force, the FAA, NIST,
+            FEMA, OSHA and USCIS: more than 150 chapters and more than 30,000
+            knowledge items. One is the Navy’s
             Hospital Corpsman manual, the public 2000 edition: 16 chapters and
             more than 4,900 knowledge items. No agency has reviewed or endorsed
             these modules.
