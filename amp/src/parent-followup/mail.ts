@@ -671,7 +671,7 @@ function firstResult(
             },
           ]
         : []),
-      "How did the first session go? Reply and tell me, even in one line. I read every reply.",
+      `How did ${content.own ? "your" : "the"} first session go? Reply and tell me, even in one line. I read every reply.`,
       SIGNATURE,
     ],
   };
