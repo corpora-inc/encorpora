@@ -548,6 +548,21 @@ test("a level that went down shows as it is, and scores as no gain", () => {
   assert.equal(scoreOf(result, "growth"), scoreOf(flat, "growth"));
 });
 
+test("a change of level too uncertain to mean anything is not said, and scores the same", () => {
+  const of = (sd: number) =>
+    suggestGrade(persona({ termGrowth: { mu: -2.8, sd } }));
+  const [known, guess] = [of(0.5), of(4.35)];
+  assert.match(
+    componentSentence(known.components[1]!),
+    /a level about 3 grades lower than at the start/,
+  );
+  assert.match(
+    componentSentence(guess.components[1]!),
+    /too early to say how far the level has moved/,
+  );
+  assert.equal(scoreOf(guess, "growth"), scoreOf(known, "growth"));
+});
+
 test("the sentences state their numbers and never gender a student", () => {
   const result = suggestGrade(persona());
   const sentences = result.components.map(componentSentence);

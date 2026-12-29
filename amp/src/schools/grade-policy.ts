@@ -507,6 +507,15 @@ function growthScore(input: GradeInput, policy: GradePolicy) {
   return { score, levelsGained };
 }
 
+/** The widest a change's own uncertainty may be, in grades, for the change to
+ * be said. A few settled days close together, drawn out over a whole term,
+ * can read "3 grades lower" for a student whose level rose: past a grade
+ * either way the figure says nothing, and the sentence says so. The score is
+ * not touched here. */
+const SAID_CHANGE_SD = 1;
+const canSayChange = ({ termGrowth }: GradeInput) =>
+  !termGrowth || termGrowth.sd <= SAID_CHANGE_SD;
+
 function practiceScore(input: GradeInput, policy: GradePolicy) {
   const weekly = weeklyMinutes(input, policy);
   const target = input.weeklyTargetMinutes ?? input.classMedianWeeklyMinutes;
@@ -778,7 +787,10 @@ export function suggestGrade(
       weight: weights.growth,
       score: shown(growthRaw),
       objectivesGained: input.objectivesGained,
-      levelsGained: levelsGained === null ? null : round1(levelsGained),
+      levelsGained:
+        levelsGained === null || !canSayChange(input)
+          ? null
+          : round1(levelsGained),
     },
     {
       id: "practice",
@@ -916,7 +928,7 @@ export function componentSentence(component: GradeComponent): string {
       const { objectivesGained, levelsGained } = component;
       const objectives = skillsShownWords(objectivesGained);
       return levelsGained === null
-        ? `${objectives} this term. The level has not settled yet.`
+        ? `${objectives} this term. It’s too early to say how far the level has moved.`
         : `${objectives}, and ${levelChangeWords(levelsGained)}, this term.`;
     }
     case "practice": {
