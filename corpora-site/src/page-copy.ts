@@ -5,6 +5,7 @@ export const pageCopy = {
   "/amp/": { label: "AMP Mathematics", heading: "You put in the time. AMP does the rest." },
   "/corpan/": { label: "Languages", heading: "Every way into a language, in one app." },
   "/apps/": { label: "Products", heading: "Everything we make." },
+  "/research/": { label: "Research", heading: "Registered before it starts.", emphasis: "Published whatever the result." },
   "/esa/": { label: "Education funds", heading: "Pay for AMP with education funds." },
   "/parents/": { label: "For parents", heading: "Know what you’re choosing." },
   "/schools/": { label: "Schools and districts", heading: "AMP for your school." },
