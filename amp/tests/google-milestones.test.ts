@@ -25,7 +25,7 @@ const event = (prefix: string) => ({
   adIdentifiers: { gclid: "fixture-click" },
 });
 
-test("the notice names five events; the three it named last need their own start", () => {
+test("the notice names nine events; the seven it named after the first two need their own start", () => {
   assert.deepEqual(
     [...GOOGLE_MILESTONES],
     [
@@ -34,14 +34,32 @@ test("the notice names five events; the three it named last need their own start
       "first_answer",
       "answers_20",
       "study_joined",
+      "second_day",
+      "learners_5",
+      "learners_25",
+      "learners_100",
     ],
   );
   assert.deepEqual(
     [...NOTICE_GATED_MILESTONES],
-    ["first_answer", "answers_20", "study_joined"],
+    [
+      "first_answer",
+      "answers_20",
+      "study_joined",
+      "second_day",
+      "learners_5",
+      "learners_25",
+      "learners_100",
+    ],
   );
   // Other learning activity has no switch at all.
-  for (const learning of ["workbook_opened", "class_answers_20", "mastery"])
+  for (const learning of [
+    "workbook_opened",
+    "class_answers_20",
+    "mastery",
+    "learners_10",
+    "third_day",
+  ])
     assert.throws(
       () =>
         milestoneMeasurementConfig.parse({
@@ -123,6 +141,38 @@ test("milestones are off by default: no destination, nothing configured", () => 
       milestoneMeasurementConfig.parse({ invoice_started: destination }),
     ).map(([milestone]) => milestone),
     ["invoice_started"],
+  );
+});
+
+test("a step the configuration does not name is skipped, so the code can run before its entry exists", () => {
+  // The file as it stood before the day and learner steps: it still parses,
+  // and only what it names is configured.
+  const before = milestoneMeasurementConfig.parse({
+    notBefore: "2026-12-06T22:45:00Z",
+    learner_added: destination,
+    answers_20: {
+      ...destination,
+      conversionActionId: "333",
+      notBefore: "2026-12-15T12:00:00Z",
+    },
+  });
+  assert.deepEqual(
+    configuredMilestones(before).map(([milestone]) => milestone),
+    ["learner_added", "answers_20"],
+  );
+  // One of the new steps named, the others still absent.
+  assert.deepEqual(
+    configuredMilestones(
+      milestoneMeasurementConfig.parse({
+        ...before,
+        learners_5: {
+          ...destination,
+          conversionActionId: "444",
+          notBefore: "2026-12-15T12:00:00Z",
+        },
+      }),
+    ).map(([milestone]) => milestone),
+    ["learner_added", "answers_20", "learners_5"],
   );
 });
 
@@ -272,6 +322,10 @@ test("a milestone event carries the click, a random reference and the time: noth
     "amp_first_answer_",
     "amp_answers_20_",
     "amp_study_joined_",
+    "amp_second_day_",
+    "amp_learners_5_",
+    "amp_learners_25_",
+    "amp_learners_100_",
   ])
     assert.doesNotThrow(() =>
       googleMilestoneRequest(destination, event(prefix), "ingest", now),
@@ -279,6 +333,8 @@ test("a milestone event carries the click, a random reference and the time: noth
   for (const prefix of [
     "amp_workbook_opened_",
     "amp_class_answers_20_",
+    "amp_learners_",
+    "amp_learners_10_",
     "amp_signup_",
   ])
     assert.throws(() =>

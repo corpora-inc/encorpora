@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from "pg";
 import { STARTER_ANSWERS } from "./events.js";
+import { RETENTION } from "../privacy/retention-periods.js";
 
 /*
  * Activation milestones (docs/engagement-measurement.md#activation-milestones).
@@ -35,6 +36,12 @@ export const ACTIVATION_STEPS = [
   "school_created",
   "teacher_added",
   "demo_opened",
+  /** Any account, past its first run: its learners and its classes' students
+   * practiced on a second day; 5, 25 and 100 of them have answered. */
+  "second_day",
+  "learners_5",
+  "learners_25",
+  "learners_100",
 ] as const;
 export type ActivationStep = (typeof ACTIVATION_STEPS)[number];
 
@@ -76,6 +83,14 @@ export const PERSONA_STEPS = {
 
 /** Answers that make the "20 problems" milestone. */
 export const ACTIVATION_ANSWERS = 20;
+/** Learners with an answer that make `learners_5`, `learners_25` and
+ * `learners_100`. */
+export const ACTIVATION_LEARNERS = [5, 25, 100] as const;
+/** The steps past the first run (`LATER_MILESTONES`). */
+const LATER_STEPS: readonly ActivationStep[] = [
+  "second_day",
+  ...ACTIVATION_LEARNERS.map((n) => `learners_${n}` as const),
+];
 
 type Db = Pick<Pool | PoolClient, "query">;
 
@@ -212,17 +227,38 @@ export async function recordClassActivation(
  * reaches `class_first_answer` and `class_answers_20`. Demo orgs and
  * simulated learners never count. Cheap once recorded: a target that has its
  * milestones is skipped before any counting.
+ *
+ * An answer can also complete the steps past the first run, for each of
+ * those accounts once, whichever way the learner counts for it: `second_day`
+ * and `learners_5`, `learners_25`, `learners_100` (`LATER_MILESTONES`). They
+ * are written apart, so a failure in one never costs the other, and only for
+ * an account that can still reach one: for any other, an answer costs one
+ * index probe more than it did.
  */
 export async function recordLearnerActivation(
   db: Db,
   learnerId: string,
   done: "answer" | "workbook",
 ): Promise<void> {
-  await guarded(db, done, () =>
-    done === "answer"
-      ? db.query(ANSWER_MILESTONES, [learnerId, ACTIVATION_ANSWERS])
-      : db.query(WORKBOOK_MILESTONE, [learnerId]),
-  );
+  let open: string[] = [];
+  await guarded(db, done, async () => {
+    if (done === "workbook") return db.query(WORKBOOK_MILESTONE, [learnerId]);
+    const { rows } = await db.query<{ account_id: string }>(ANSWER_MILESTONES, [
+      learnerId,
+      ACTIVATION_ANSWERS,
+      RETENTION.funnelEventDays,
+      LATER_STEPS,
+    ]);
+    open = rows.map((row) => row.account_id);
+  });
+  if (open.length)
+    await guarded(db, "later", () =>
+      db.query(LATER_MILESTONES, [
+        open,
+        RETENTION.funnelEventDays,
+        [...ACTIVATION_LEARNERS],
+      ]),
+    );
 }
 
 /* Who a learner's work counts for: its own account, and each teacher of a
@@ -275,9 +311,98 @@ WITH ${TARGETS}, steps AS (
 ), due(account_id,step) AS (
   SELECT account_id,first FROM counted WHERE NOT has_first
   UNION SELECT account_id,twenty FROM counted WHERE NOT has_twenty AND answers>=$2
+), written AS (
+  INSERT INTO amp_activation_milestones(account_id,step,persona)
+  SELECT d.account_id,d.step,${CHOSEN("d.account_id")} FROM due d
+  ON CONFLICT (account_id,step) DO NOTHING
 )
-INSERT INTO amp_activation_milestones(account_id,step,persona)
-SELECT d.account_id,d.step,${CHOSEN("d.account_id")} FROM due d
+-- The accounts that can still reach a later step: made in the last $3 days,
+-- the days a milestone row lives, and without one of the steps $4.
+SELECT DISTINCT t.account_id FROM targets t
+JOIN amp_auth_users u ON u.id=substr(t.account_id,5) AND u."createdAt">now()-$3::int*interval '1 day'
+WHERE (SELECT count(*) FROM amp_activation_milestones m
+  WHERE m.account_id=t.account_id AND m.step=ANY($4::text[]))<cardinality($4::text[])`;
+
+/* The steps past the first run, for the accounts an answer counts for that
+   can still reach one (`$1`, from `ANSWER_MILESTONES`): each once, in the
+   days a milestone row lives after the account was made (`$2`; later nothing
+   is counted, so nothing a purge removed is written again).
+
+   Who counts (`who`): the account's own learners, and the students of every
+   live class it teaches, a family org's or a school's, each learner once
+   however many ways they count. A student who moved to their parent's account
+   still counts for the teacher while enrolled. An own learner's every answer
+   counts; a student's from when they joined the class, as `class_answers_20`
+   counts them. An answer is a row of `amp_attempts`, as for `answers_20`:
+   a result entered from a printed workbook is one, a skip writes none.
+
+   - `second_day`: those learners, taken together, answered on two different
+     calendar dates, each answer's date in its learner's own zone
+     (`amp_learner_zone`). Its time is the first answer on the second date.
+   - `learners_<n>` (`$3`): n of those learners have answered. Its time is the
+     n-th learner's first answer.
+
+   Each row's `first_at` is that answer's time, not the time of writing, so an
+   account that passed a step before this code ran gets the step at its next
+   answer with the time it really happened. Nothing is read for a step the
+   account has. */
+const LATER_MILESTONES = `
+WITH open AS (
+  SELECT a.account_id,
+    NOT EXISTS(SELECT 1 FROM amp_activation_milestones m WHERE m.account_id=a.account_id AND m.step='second_day') AS day,
+    (SELECT count(*) FROM amp_activation_milestones m WHERE m.account_id=a.account_id
+       AND m.step IN (SELECT 'learners_'||n FROM unnest($3::int[]) n))<cardinality($3::int[]) AS learners
+  FROM unnest($1::text[]) a(account_id)
+), who AS (
+  SELECT o.account_id,x.id AS learner_id,'-infinity'::timestamptz AS since
+  FROM open o JOIN amp_learners x ON x.account_id=o.account_id AND x.deleted_at IS NULL AND NOT x.simulation
+  WHERE NOT EXISTS(SELECT 1 FROM amp_people p
+    JOIN amp_orgs g ON g.id=p.tenant_id JOIN amp_orgs r ON r.id=g.path[1] WHERE p.learner_id=x.id AND r.demo)
+  UNION ALL
+  SELECT k.account_id,x.id,e.created_at
+  FROM (
+    SELECT o.account_id,c.id FROM open o
+    JOIN amp_people t ON t.account_id=o.account_id AND t.deleted_at IS NULL
+    JOIN amp_enrollments te ON te.person_id=t.id AND te.role='teacher' AND te.end_on IS NULL
+    JOIN amp_classes c ON c.id=te.class_id
+    JOIN amp_orgs g ON g.id=c.org_id JOIN amp_orgs r ON r.id=g.path[1] AND NOT r.demo
+  ) k
+  JOIN amp_enrollments e ON e.class_id=k.id AND e.role='student' AND e.end_on IS NULL
+  JOIN amp_people p ON p.id=e.person_id AND p.deleted_at IS NULL
+  JOIN amp_learners x ON x.id=p.learner_id AND x.deleted_at IS NULL AND NOT x.simulation
+), firsts AS (
+  -- Each learner once, with their first answer that counts.
+  SELECT w.account_id,w.learner_id,w.since,f.at
+  FROM (SELECT account_id,learner_id,min(since) AS since FROM who GROUP BY account_id,learner_id) w
+  CROSS JOIN LATERAL (SELECT min(a.created_at) AS at FROM amp_attempts a
+    WHERE a.learner_id=w.learner_id AND a.created_at>=w.since) f
+  WHERE f.at IS NOT NULL
+), zoned AS (
+  SELECT f.*,amp_learner_zone(f.learner_id) AS zone
+  FROM firsts f JOIN open o ON o.account_id=f.account_id AND o.day
+), day_one AS (
+  -- The date of the account's first answer.
+  SELECT DISTINCT ON (z.account_id) z.account_id,(z.at AT TIME ZONE z.zone)::date AS day
+  FROM zoned z ORDER BY z.account_id,z.at,z.learner_id
+), second AS (
+  -- Each learner's first answer on another date: their first of all, or
+  -- their first after that date ends where they are. The earliest is the step.
+  SELECT z.account_id,min(CASE WHEN (z.at AT TIME ZONE z.zone)::date<>d.day THEN z.at ELSE (
+      SELECT min(a.created_at) FROM amp_attempts a
+      WHERE a.learner_id=z.learner_id AND a.created_at>=z.since
+        AND a.created_at>=(d.day+1)::timestamp AT TIME ZONE z.zone) END) AS at
+  FROM zoned z JOIN day_one d ON d.account_id=z.account_id
+  GROUP BY z.account_id
+), ranked AS (
+  SELECT f.account_id,f.at,row_number() OVER (PARTITION BY f.account_id ORDER BY f.at,f.learner_id) AS n
+  FROM firsts f JOIN open o ON o.account_id=f.account_id AND o.learners
+), due(account_id,step,at) AS (
+  SELECT s.account_id,'second_day',s.at FROM second s WHERE s.at IS NOT NULL
+  UNION ALL SELECT r.account_id,'learners_'||r.n,r.at FROM ranked r WHERE r.n=ANY($3::int[])
+)
+INSERT INTO amp_activation_milestones(account_id,step,persona,first_at)
+SELECT d.account_id,d.step,${CHOSEN("d.account_id")},d.at FROM due d
+WHERE d.at>now()-$2::int*interval '1 day'
 ON CONFLICT (account_id,step) DO NOTHING`;
 
 const WORKBOOK_MILESTONE = `

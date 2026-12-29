@@ -24,7 +24,10 @@ import {
  * account holder adds a learner (`learner_added`), an education-funds
  * invoice is created for the account (`invoice_started`), the account's
  * learners answer their first problem (`first_answer`) or reach 20 answers
- * within 30 days of signup (`answers_20`). And a join of the AMP study from a
+ * within 30 days of signup (`answers_20`); and, in those 30 days, the
+ * account's learners and its classes' students practice on a second day
+ * (`second_day`), or 5, 25 or 100 of them have answered (`learners_5`,
+ * `learners_25`, `learners_100`). And a join of the AMP study from a
  * Google ad click bound to that join (`study_joined`). Each goes to its own
  * conversion action and says only that the step happened and when; a
  * milestone without a configured destination is neither collected nor sent.
@@ -52,6 +55,10 @@ export const NOTICE_GATED_MILESTONES = [
   "first_answer",
   "answers_20",
   "study_joined",
+  "second_day",
+  "learners_5",
+  "learners_25",
+  "learners_100",
 ] as const satisfies readonly GoogleMilestone[];
 
 const destinations = {
@@ -160,8 +167,9 @@ export function assertSeparateFromSignup(
  * account_id, occurred_at, and for a study join the join's id), and whether
  * that record still exists (`exists`, `$1` user_id, `$2` the exported time).
  * Learner added, first answer and 20 answers are the activation milestones
- * the funnel reports read (`first_at`, written when the step happened);
- * invoice started is the account's first funding request (an invoice made on
+ * the funnel reports read (`first_at`, written when the step happened); a
+ * second day and 5, 25 and 100 learners are activation milestones too, whose
+ * `first_at` is the answer that completed the step; invoice started is the account's first funding request (an invoice made on
  * the form and claimed keeps its creation time); a study join is the
  * data-sharing choice's `consented_at`. */
 const activation = (step: string) => ({
@@ -184,11 +192,22 @@ const SOURCES: Record<GoogleMilestone, { reached: string; exists: string }> = {
     exists:
       "SELECT 1 FROM amp_research_consents WHERE study='rr3' AND account_id='amp|'||$1 AND date_trunc('milliseconds',consented_at)=$2::timestamptz",
   },
+  second_day: activation("second_day"),
+  learners_5: activation("learners_5"),
+  learners_25: activation("learners_25"),
+  learners_100: activation("learners_100"),
 };
 
 /** Engaged: the account's learners reach 20 answers within 30 days of the
- * verified signup. */
+ * verified signup. The steps after it keep the same window. */
 const ENGAGED_DAYS = 30;
+const ENGAGED: ReadonlySet<GoogleMilestone> = new Set([
+  "answers_20",
+  "second_day",
+  "learners_5",
+  "learners_25",
+  "learners_100",
+]);
 
 /** Inside Google's window: a day short of 90 days old, as signups expire.
  * With `notBefore` (parameter `$n`), also not earlier than it. */
@@ -228,7 +247,7 @@ function candidates(
     JOIN LATERAL (SELECT id,identifiers,first_observed_at FROM amp_ad_click_evidence c WHERE c.journey_id=j.id AND c.provider='google' AND c.observed_at<=p.verified_at ORDER BY c.first_observed_at DESC,c.sequence DESC LIMIT 1) c ON true
     WHERE p.new_account AND p.verified_at IS NOT NULL AND ${recent(notBefore, 3)}
       AND m.occurred_at>=c.first_observed_at AND m.occurred_at<c.first_observed_at+interval '90 days'${
-        milestone === "answers_20"
+        ENGAGED.has(milestone)
           ? `
       AND m.occurred_at<=p.verified_at+interval '${ENGAGED_DAYS} days'`
           : ""

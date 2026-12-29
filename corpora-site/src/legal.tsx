@@ -184,7 +184,10 @@ export function Legal({
             education-funds invoice, when the account’s learners answer their
             first problem, and when they reach 20 answers within 30 days of
             signup, with the same ad identifier, the time and a random
-            reference. When someone who followed a Google ad to AMP joins the
+            reference. In those 30 days AMP may also tell Google, in the same
+            way, that someone on the account practiced on a second day, and
+            that 5, 25 or 100 learners on the account or in its classes have
+            practiced. When someone who followed a Google ad to AMP joins the
             AMP study, AMP may tell Google that a study join happened, with
             that ad identifier, the time and a random reference. Each of these
             events says only that the step happened and when. All these events
@@ -308,11 +311,13 @@ export function Legal({
             workbooks to provide practice and let their parent or teacher follow
             their progress. These records are used to run AMP and to measure and
             improve how well it teaches, not to contact the child or target
-            advertising. For a
-            parent account that came from a Google ad, AMP may tell Google only
-            when the account’s learners first answered and when they reached 20
-            answers (see Ad clicks, signups and purchases), never answers, skills
-            or other practice records. Student sessions do not load
+            advertising. For an
+            account that came from a Google ad, AMP may tell Google only
+            when the account’s learners first answered, when they reached 20
+            answers, that someone on the account practiced on a second day and
+            that 5, 25 or 100 learners on the account or in its classes have
+            practiced (see Ad clicks, signups and purchases), never answers,
+            skills or other practice records. Student sessions do not load
             analytics or advertising scripts. Unnamed
             learners can report a problem using fixed choices, without free
             text.
