@@ -206,15 +206,21 @@ testBothStarts(
         [randomUUID(), learnerId, seconds, `seed:${randomUUID()}`],
       );
     let said = 0;
-    const start = (
+    /** The market opened and on screen: its page checks in as it mounts. */
+    const start = async (
       kid: { learnerId: string; parent: string },
       activity?: string,
-    ) =>
-      call("POST", `${rewards(kid.learnerId)}/session`, kid.parent, {
-        ...(activity ? { activity } : {}),
-        tab: "tab-a",
-        seq: ++said,
-      });
+    ) => {
+      const opened = await call(
+        "POST",
+        `${rewards(kid.learnerId)}/session`,
+        kid.parent,
+        { ...(activity ? { activity } : {}), tab: "tab-a", seq: ++said },
+      );
+      if (opened.statusCode === 200 && opened.json().session)
+        await checkIn(kid, activity ?? "hub");
+      return opened;
+    };
     const checkIn = (
       kid: { learnerId: string; parent: string },
       activity: string,
