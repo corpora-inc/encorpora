@@ -576,6 +576,16 @@ h3.caption {
     min-height: 1.45em;
   }
 }
+.readout[data-at="top"]:has(+ .note) {
+  min-height: 0;
+  margin-bottom: 0;
+}
+.note {
+  margin: 0 0 var(--space-3);
+  color: var(--color-on-surface);
+  font-size: var(--text-table);
+  line-height: 1.45;
+}
 .rowName {
   align-self: center;
   padding-block: var(--space-2);

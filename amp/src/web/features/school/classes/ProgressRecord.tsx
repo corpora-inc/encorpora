@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { EntityLink } from "../../../nav/links";
 import { measured } from "../../../../learning/level-check";
 import type { Entity } from "../../../nav/entities";
@@ -14,6 +15,7 @@ import {
   WHOLE_SCALE,
   type RowLink,
 } from "../../../ui/level-range";
+import { areaGap } from "../../../ui/level-range/area-gap";
 import { StatRow, StatTile } from "../../../ui/StatTile";
 import {
   fullDay,
@@ -37,6 +39,16 @@ export const areaRowLink: RowLink = (area, { children, ...props }) => (
     {children}
   </EntityLink>
 );
+
+/** Every strand under its area of math, in the five areas' order. */
+const areasOf = ({ level, strands }: ProgressRecord, crossCutting: boolean) =>
+  byArea(
+    strands.flatMap((strand) => {
+      const estimate = level?.strands[strand.id];
+      return estimate ? [{ id: strand.id, label: strand.label, estimate }] : [];
+    }),
+    { crossCutting },
+  );
 
 /** Levels on every strand: overall first, then each strand under its area
  * of math, the five in order, as error bars on one fitted scale (ui/level-range), over the
@@ -68,6 +80,10 @@ export function RecordLevels({
   holdFirst?: boolean;
 }) {
   const { level, reference } = record;
+  // As the page opened: a sentence never comes or goes over the bars.
+  const [gap] = useState(() =>
+    plain ? areaGap(areasOf(record, crossCutting)) : null,
+  );
   const isMeasured = !!level && measured(level.overall);
   if (!isMeasured || holdFirst) {
     return (
@@ -96,14 +112,7 @@ export function RecordLevels({
       </div>
     );
   }
-  // Every strand under its area of math, in the five areas' order.
-  const areas = byArea(
-    record.strands.flatMap((strand) => {
-      const estimate = level!.strands[strand.id];
-      return estimate ? [{ id: strand.id, label: strand.label, estimate }] : [];
-    }),
-    { crossCutting },
-  );
+  const areas = areasOf(record, crossCutting);
   const grade = reference ? ([reference.from, reference.to] as const) : null;
   const scale = fitScale(
     [level!.overall, ...areas.map((area) => area.estimate)],
@@ -117,6 +126,7 @@ export function RecordLevels({
       grade={grade}
       wordRanges={plain}
       readoutAt={plain ? "top" : "bottom"}
+      note={gap}
       rowLink={openAreas ? areaRowLink : undefined}
     />
   );
