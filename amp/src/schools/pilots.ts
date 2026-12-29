@@ -7,7 +7,11 @@ import { providerEligibilityKeys } from "../identity/provider-principals.js";
 import { AGREEMENT_VERSION, agreements } from "./agreement.js";
 import { agreementInForce } from "./agreement-in-force.js";
 import { activeToday } from "./principal.js";
-import { classPilotIdsSql } from "./pilot-access.js";
+import {
+  classPilotIdsSql,
+  classPilotUntilSql,
+  classStudyHeldSql,
+} from "./pilot-access.js";
 import { loadActor, can, actorPerson } from "./authz.js";
 import { plainName, SchoolError } from "./contracts.js";
 import { recordEvent } from "./events.js";
@@ -627,11 +631,12 @@ export async function classPilotState(
   accountId?: string,
 ) {
   // The class's own pilot or its institution's (`classPilotIdsSql`): the
-  // one that covers it longest, as amp_school_pilot_until reads them.
+  // one that covers it longest, as amp_school_pilot_until reads them, each
+  // to its end for this class (`classPilotUntilSql`).
   let row = (
     await db.query(
-      `SELECT * FROM (SELECT t.id,t.started_at,t.ends_at,greatest(t.grace_ends_at,
-    (SELECT max(x.until_at) FROM amp_pilot_extensions x WHERE x.pilot_id=t.id)) AS grace_ends_at,
+      `SELECT * FROM (SELECT t.id,t.started_at,t.ends_at,${classPilotUntilSql("c", "t")} AS grace_ends_at,
+    ${classStudyHeldSql("c")} AS study,
     now() AS observed_at FROM amp_classes c JOIN amp_orgs o ON o.id=c.org_id
     JOIN amp_teacher_pilots t ON t.id IN ${classPilotIdsSql("c", "o")} WHERE c.id=$1) p
     ORDER BY p.grace_ends_at DESC,p.id LIMIT 1`,
@@ -648,10 +653,13 @@ export async function classPilotState(
     if (pilot)
       row = (
         await db.query(
-          `SELECT t.id,t.started_at,t.ends_at,
-    greatest(t.grace_ends_at,(SELECT max(x.until_at) FROM amp_pilot_extensions x WHERE x.pilot_id=t.id)) AS grace_ends_at,
-    now() AS observed_at FROM amp_teacher_pilots t WHERE t.id=$1`,
-          [pilot],
+          // A class that came without a pilot (a new year's, an import's)
+          // joins the account's own: to its end for this class, so one a
+          // study holds can still be started past the pilot's own days.
+          `SELECT t.id,t.started_at,t.ends_at,${classPilotUntilSql("c", "t")} AS grace_ends_at,
+    ${classStudyHeldSql("c")} AS study,
+    now() AS observed_at FROM amp_teacher_pilots t JOIN amp_classes c ON c.id=$2 WHERE t.id=$1`,
+          [pilot, classId],
         )
       ).rows[0];
   }
@@ -693,6 +701,10 @@ export async function classPilotState(
         endsAt: row.ends_at.toISOString(),
         graceEndsAt: row.grace_ends_at.toISOString(),
         eligible: row.observed_at < row.grace_ends_at,
+        // The study holds this class's practice open, or will once it is
+        // started: no date to show (docs/research-join.md, "An educator's
+        // class").
+        study: row.study === true,
         coverage,
         authorized,
       }
@@ -955,9 +967,13 @@ export async function buyerHandoff(
       [request.class_ids],
     )
   ).rows[0];
-  const pilots = await Promise.all(
-    request.class_ids.map((id: string) => classPilotState(db, id)),
-  );
+  // The buyer reads the pilot's dates; whether the teacher is in the study
+  // is not theirs to read.
+  const pilots = (
+    await Promise.all(
+      request.class_ids.map((id: string) => classPilotState(db, id)),
+    )
+  ).map(({ study: _study, ...pilot }) => pilot);
   return {
     id: request.id,
     schoolName: request.name,

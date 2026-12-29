@@ -1,6 +1,9 @@
 import type { PoolClient } from "pg";
 import { activeToday } from "../schools/principal.js";
-import { classPilotIdsSql } from "../schools/pilot-access.js";
+import {
+  classPilotIdsSql,
+  classPilotUntilSql,
+} from "../schools/pilot-access.js";
 
 /** Adult access is derived from live teaching and family sources. All readers
  * that can encounter an adult grant use accessGrantsFor on their own database
@@ -31,7 +34,7 @@ export async function adultPracticeEnd(
            JOIN amp_classes c ON c.id=e.class_id AND c.archived_at IS NULL
            WHERE e.person_id=p.id AND e.role='teacher' AND e.class_id=ANY(l.class_ids) AND ${activeToday("e", "o")}))
        UNION ALL
-       SELECT LEAST(greatest(t.grace_ends_at,(SELECT max(x.until_at) FROM amp_pilot_extensions x WHERE x.pilot_id=t.id)),
+       SELECT LEAST(${classPilotUntilSql("c", "t")},
          COALESCE(e.end_on::timestamp AT TIME ZONE o.timezone,'infinity'),
          COALESCE(r.end_on::timestamp AT TIME ZONE o.timezone,'infinity')) AS ends
        FROM amp_people p JOIN amp_enrollments e ON e.person_id=p.id AND e.role='teacher'

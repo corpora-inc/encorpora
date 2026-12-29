@@ -32,6 +32,7 @@ import { pilotApi, pilotOptions, purchaseRequestOptions } from "./api";
 import {
   accessView,
   pilotTerms,
+  STUDY_FREE,
   practiceDate,
   practiceView,
   type AccessView,
@@ -447,9 +448,11 @@ export function RequestSeatsButton({ primary }: { primary: boolean }) {
 /** What starting would run to: "30 days, through Dec 14", or a class
  * joining its teacher's running practice, "Through Dec 14". */
 export const startDetail = (view: Extract<AccessView, { kind: "start" }>) =>
-  view.joining
-    ? `Through ${practiceDate(view.until)}`
-    : `30 days, through ${practiceDate(view.until)}`;
+  view.study
+    ? STUDY_FREE
+    : view.joining
+      ? `Through ${practiceDate(view.until)}`
+      : `30 days, through ${practiceDate(view.until)}`;
 
 /** Today's feed item for practice access: only while there is something to
  * do about it (start, or arrange seats). Active practice needs no item. */
@@ -590,11 +593,15 @@ export function AccessLine({ place }: { place: Place }) {
       <div className={school.settingsHead}>
         <div>
           <h2 id="class-practice">
-            {terms && view.kind !== "ended" ? "Free pilot" : "Seats"}
+            {view.kind === "study"
+              ? "AMP study"
+              : terms && view.kind !== "ended"
+                ? "Free pilot"
+                : "Seats"}
           </h2>
           <p className={school.quiet}>{text}</p>
         </div>
-        {requests && (
+        {requests && view.kind !== "study" && (
           <Button variant="secondary" onClick={seats.show}>
             Request seats
           </Button>
@@ -656,7 +663,11 @@ export function AccessSheets({ place }: { place: Place }) {
       {teaches && view.kind === "start" && pilot && !pilot.authorized && (
         <AuthorizeSheet
           place={place}
-          until={view.until}
+          detail={
+            view.study
+              ? STUDY_FREE
+              : `30 days, through ${practiceDate(view.until)}`
+          }
           open={authorize}
           onClose={authorizeSheet.close}
         />
@@ -886,12 +897,13 @@ function RequestSeatsSheet({
 
 function AuthorizeSheet({
   place,
-  until,
+  detail,
   open,
   onClose,
 }: {
   place: Place;
-  until: string;
+  /** What starting runs to. */
+  detail: string;
   open: boolean;
   onClose: () => void;
 }) {
@@ -934,7 +946,7 @@ function AuthorizeSheet({
           if (!next) onClose();
         }}
         title="Start practice"
-        description={`30 days, through ${practiceDate(until)}`}
+        description={detail}
       >
         <Form className={styles.sheetBody} onSubmit={submit}>
           <Authorization
@@ -1069,9 +1081,7 @@ export function ClosedSignIn({
           ),
         )}
       >
-        {view.joining
-          ? `Through ${practiceDate(view.until)}`
-          : `30 days, through ${practiceDate(view.until)}`}
+        {startDetail(view)}
       </EmptyState>
     );
   if (practice === "waiting")
