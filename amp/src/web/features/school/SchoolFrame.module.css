@@ -126,11 +126,14 @@
   --grid-sticky-top: 0px;
 }
 /* A tab's own screens: quiet sub-tabs under the bar, the open one marked by
-   an underline, never a second row of buttons. */
+   an underline, never a second row of buttons. They belong to the bar: 16 px
+   under it, and 24 px to the page below, whatever the page's own top and gap
+   are (ui/Page). */
 .links {
   display: flex;
   gap: var(--space-5);
-  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  margin: calc(var(--space-4) - var(--page-top)) 0
+    calc(var(--space-5) - var(--page-gap));
   overflow-x: auto;
   scrollbar-width: none;
   box-shadow: inset 0 -1px 0 var(--color-border);
@@ -175,15 +178,15 @@
   }
 }
 
-/* A phone: one rhythm from the bar down. The sub-tabs, the list's toolbar
-   and the list each sit 16 px apart. */
+/* A phone: the sub-tabs sit 8 px under the bar and the page 16 px under
+   them. Height is the phone's scarce room: the row took 112 px of it for
+   one line of words (the founder, 2026-12-29: "a lot of vertical real
+   estate on a small phone"). The page's top is ui/Page's alone. */
 @media (max-width: 639px) {
-  .content {
-    padding-top: var(--space-4);
-  }
   .links {
     gap: var(--space-3);
-    margin-bottom: var(--space-3);
+    margin: calc(var(--space-2) - var(--page-top)) 0
+      calc(var(--space-4) - var(--page-gap));
   }
 }
 /* The narrowest phone: a class's five views stay whole on one row. */

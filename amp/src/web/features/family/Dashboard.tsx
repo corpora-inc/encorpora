@@ -293,37 +293,6 @@ function PathwaysLink({
   );
 }
 
-/** A child's other two screens, first under their name on their own page:
- * their Pathways and their Inventory, at their own addresses. */
-export function ChildRecordLinks({
-  family,
-  child,
-}: {
-  family: string;
-  child: FamilyChild;
-}) {
-  if (!child.capabilities.readProgress) return null;
-  return (
-    <nav
-      className={styles.links}
-      aria-label={`${child.name}’s skills`}
-      data-child-record-links={child.id}
-    >
-      <PathwaysLink family={family} child={child} />
-      <Link
-        to="/$"
-        params={{ _splat: childPath(family, child.id, "inventory").slice(1) }}
-        className={`${styles.notAsked} ${styles.more}`}
-        aria-label={`${child.name}’s Inventory`}
-        data-child-inventory-link={child.id}
-      >
-        Inventory
-        <Chevron />
-      </Link>
-    </nav>
-  );
-}
-
 /**
  * What else is a child's, the last line of their block on Today, each only
  * where this reader has it: their workbooks and their reports (parts of

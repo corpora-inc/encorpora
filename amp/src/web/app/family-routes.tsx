@@ -123,10 +123,20 @@ export function familyRoutes(root: AnyRoute) {
       family: string;
       learner: string;
     };
-    await (
-      await import("./family-live-loaders")
-    ).childLoader(session, id, learner);
+    // With the bar's menu under their name (family-place-menu.ts).
+    await Promise.all([
+      import("./family-live-loaders").then((loaders) =>
+        loaders.childLoader(session, id, learner),
+      ),
+      placeMenu(),
+    ]);
   };
+  /** The menu under a child's name in the bar: there before their screens
+   * paint. A failed load leaves the plain name. */
+  const placeMenu = () =>
+    import("./family-place-menu").catch((error: unknown) =>
+      logAhead("The bar's menu did not load", error, "error"),
+    );
 
   /** A child's learning screen at the child's own address
    * (`kids/<learner>/pathways`): the shared screen, for that child. The
@@ -152,9 +162,12 @@ export function familyRoutes(root: AnyRoute) {
           family: string;
           learner: string;
         };
-        const data = await queryClient
-          .ensureQueryData(familyOptions(session, id))
-          .catch(orNull("The family"));
+        const [data] = await Promise.all([
+          queryClient
+            .ensureQueryData(familyOptions(session, id))
+            .catch(orNull("The family")),
+          placeMenu(),
+        ]);
         const child = data?.children.find((entry) => entry.id === learner);
         if (!child?.capabilities.readProgress) return;
         const view = await import("../lib/learning-view");
