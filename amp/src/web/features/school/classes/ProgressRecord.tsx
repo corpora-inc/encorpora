@@ -25,6 +25,8 @@ import {
   WorkList,
   type RecordReader,
 } from "./teacher-shared";
+import { minutesWords } from "../../../../schools/practice-rules";
+import { practiced } from "../../learners/week-words";
 import styles from "./Teacher.module.css";
 
 /* One learner's progress, as a record shows it. A teacher's student record and
@@ -141,7 +143,7 @@ export function RecordWeeks({ record }: { record: ProgressRecord }) {
     record.weeks.reduce((sum, week) => sum + week.minutes, 0),
   );
   // No practice in these weeks: say so, never an empty chart.
-  if (record.weeks.every((week) => week.minutes === 0))
+  if (!record.weeks.some(practiced))
     return (
       <p className={styles.quietLine}>
         No active minutes in the last {record.weeks.length} weeks.
@@ -152,18 +154,18 @@ export function RecordWeeks({ record }: { record: ProgressRecord }) {
       <div
         className={styles.dayChart}
         role="img"
-        aria-label={`${number(total)} active minutes over the last ${record.weeks.length} weeks`}
+        aria-label={`${total ? `${number(total)} active minutes` : "Under 1 active minute"} over the last ${record.weeks.length} weeks`}
       >
         {record.weeks.map((week) => (
           <span
             key={week.week}
             className={styles.dayColumn}
-            data-tip={`Week of ${shortDay(week.week)}: ${number(Math.round(week.minutes))} active minutes`}
+            data-tip={`Week of ${shortDay(week.week)}: ${practiced(week) ? minutesWords(Math.max(week.minutes, 0.1), "active minute") : "0 active minutes"}`}
           >
             <span
               className={styles.dayBar}
               style={{
-                height: week.minutes
+                height: practiced(week)
                   ? `${Math.max(6, (week.minutes / largest) * 100)}%`
                   : 0,
               }}

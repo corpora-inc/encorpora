@@ -365,6 +365,7 @@ export function ChildScreen() {
                   place={place}
                   learner={child.id}
                   record={record}
+                  last={child.week.lastPracticed}
                 />
               )}
               <ChildWorkbooks place={place} child={child} />

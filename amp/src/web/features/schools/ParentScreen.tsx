@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { minutesFigure } from "../../../schools/practice-rules";
 import type { ParentView } from "../../../schools/share-contracts";
 import { qk } from "../../lib/keys";
 import { shareToken, takeShareFragment } from "../../share-entry";
@@ -19,7 +20,7 @@ const shortDay = (iso: string) =>
 const gradeName = (level: number) =>
   level <= 0 ? "K" : `${Math.round(level)}`;
 const hours = (minutes: number) => {
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 60) return `${minutesFigure(minutes)} min`;
   const whole = Math.floor(minutes / 60);
   const rest = minutes - whole * 60;
   return rest ? `${whole} hr ${rest} min` : `${whole} hr`;

@@ -117,7 +117,7 @@ function DayChart({ label, ...week }: WeekDays & { label: string }) {
             {...intervalDetail(words(day), day.ahead)}
           >
             <span className={styles.track}>
-              {day.minutes > 0 ? (
+              {practiced(day) ? (
                 <span
                   className={styles.bar}
                   style={{

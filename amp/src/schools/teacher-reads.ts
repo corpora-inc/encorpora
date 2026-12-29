@@ -839,9 +839,11 @@ export async function readProgress(
     level && !all ? level.overall.level - 1 : null,
   );
   const weekly = new Map<string, number>();
+  const answers = new Map<string, number>();
   for (const row of days) {
     const week = weekStart(row.day);
     weekly.set(week, (weekly.get(week) ?? 0) + row.activeMinutes);
+    answers.set(week, (answers.get(week) ?? 0) + row.problems);
   }
   return {
     level: level
@@ -874,6 +876,7 @@ export async function readProgress(
       minutes: all
         ? (weekly.get(week) ?? 0)
         : Math.round(weekly.get(week) ?? 0),
+      problems: answers.get(week) ?? 0,
     })),
     // Counted before the list below is cut to the latest.
     ...(all ? { earned: gained.length } : { gained: gained.length }),

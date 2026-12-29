@@ -170,7 +170,15 @@ export const progressRecordResource = z.object({
   level: studentLevelResource.nullable(),
   reference: z.object({ from: z.number(), to: z.number() }).nullable(),
   strands: z.array(strandResource),
-  weeks: z.array(z.object({ week: day, minutes: z.number() })),
+  /** `problems`: answers that week. A few quick ones are practice although
+   * their minutes round to 0. */
+  weeks: z.array(
+    z.object({
+      week: day,
+      minutes: z.number(),
+      problems: z.number().int().nonnegative().optional(),
+    }),
+  ),
   /** Every skill earned, ever (learning/earned.ts): on a record that lists
    * them all (a family's child, an adult's own), the count Pathways shows.
    * A teacher's record counts objectives as a grade does, and omits it. */
