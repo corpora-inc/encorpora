@@ -699,6 +699,13 @@ a.workRow:focus-visible {
   gap: var(--space-2);
   margin-inline-start: auto;
 }
+/* A tablet: two whole rows, each ending at the table's edge. The final
+   grades and the way to accept them, then what is done with a term. */
+@media (min-width: 641px) and (max-width: 1099px) {
+  .toolbar .count {
+    margin-inline-end: auto;
+  }
+}
 .lockedTarget {
   color: var(--color-muted-text);
   font-size: var(--text-table);
