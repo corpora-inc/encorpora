@@ -112,7 +112,7 @@ test("one place: `/` opens it (onlyLaunch), a parent with one family never meets
    tests/starter.integration.ts asserts): a place, own practice on offer and
    no learner. Where they land never reads `setup`: an open first run, left
    by a class made before a class start closed it, opens the same class. */
-test("a teacher with one class: sign-in opens the class, and `/` offers it first, first run open or done", () => {
+test("a teacher with one class: sign-in and `/` open the class, first run open or done", () => {
   const org = "7c1f0c7e-3d1b-4b56-9d55-0d6a3f1f2a10";
   const klass = "2f0f6a53-8a0e-4c57-b2b1-5a7c0f6f3b21";
   const places = {
@@ -154,14 +154,51 @@ test("a teacher with one class: sign-in opens the class, and `/` offers it first
       action: "Open",
       path: `school/${org}/classes/${klass}/today`,
     });
-    // Their own practice is on offer too, so the bare `/` is the launcher
-    // with the class first, not a hop of its own.
-    expect(all.map((launch) => launch.name)).toEqual([
-      "Grade 7 Math",
-      "Practice yourself",
-    ]);
-    expect(onlyLaunch(teacher, placeGroups(teacher, places), null)).toBeNull();
+    // Their own practice, not begun, is an offer and no place: `/` opens
+    // the class.
+    expect(all.map((launch) => launch.name)).toEqual(["Grade 7 Math"]);
+    expect(onlyLaunch(teacher, placeGroups(teacher, places), null)?.path).toBe(
+      `school/${org}/classes/${klass}/today`,
+    );
     // Never the first question.
     expect(all.some((launch) => launch.id === "start")).toBe(false);
   }
+});
+
+const teaching = (...entries: PlaceGroup["entries"]): PlaceGroup[] => [
+  { id: "teaching", label: "Teaching", entries },
+];
+const school = {
+  id: "school:s1",
+  name: "Brightwater",
+  detail: "Admin",
+  path: "school/s1",
+} as const;
+const klass = {
+  id: "class:s1:c1",
+  name: "Grade 5 Math",
+  detail: "Teacher",
+  path: "school/s1/classes/c1/today",
+} as const;
+
+test("a school leader who teaches in it: `/` opens the one last used, else the school", () => {
+  const places = teaching(school, klass);
+  expect(onlyLaunch(me(), places, null)?.path).toBe("school/s1");
+  expect(onlyLaunch(me(), places, "class:s1:c1")?.path).toBe(klass.path);
+  // Another school's class: a choice.
+  const other = { ...klass, id: "class:s2:c2" as const, path: "x" };
+  expect(onlyLaunch(me(), teaching(school, klass, other), null)).toBeNull();
+});
+
+test("a demo stands aside once there is a real class, and opens while it is all there is", () => {
+  const demo = {
+    ...klass,
+    id: "class:d1:c9" as const,
+    path: "d",
+    demo: true as const,
+  };
+  expect(onlyLaunch(me(), teaching(demo), null)?.path).toBe("d");
+  expect(onlyLaunch(me(), teaching(demo, klass), "class:d1:c9")?.path).toBe(
+    klass.path,
+  );
 });

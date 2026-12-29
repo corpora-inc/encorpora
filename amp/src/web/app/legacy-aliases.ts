@@ -1029,6 +1029,21 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
       return { to: settings, hash: "student-experience" };
     },
   },
+  {
+    from: "/school/$org/schools",
+    about: "a district's schools, a list its Overview holds",
+    to: async (old) => {
+      const school = `/school/${old.params.org}`;
+      // Where the school opens for this person (its overview, or a
+      // teacher's class): there in this one hop, by the guard's own answer.
+      const { orgIndex } = await import("./school-guards");
+      await orgIndex({
+        location: { ...old, pathname: school },
+        params: { org: old.params.org },
+      });
+      return school;
+    },
+  },
 
   // A family's older addresses.
   {

@@ -385,8 +385,7 @@ try {
       await page
         .getByRole("button", { name: "Save name", exact: true })
         .click();
-      // Its toast says so.
-      await page.getByText("Name saved.", { exact: true }).waitFor();
+      // The page's own title says it saved: no toast repeats it.
       await page
         .getByRole("heading", { name: "After rename", exact: true })
         .waitFor();

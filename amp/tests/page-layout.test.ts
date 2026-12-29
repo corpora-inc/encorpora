@@ -312,10 +312,6 @@ const ROUTES_PHASE_2: Record<string, string> = {
     "the gallery's framed canvas (/design/canvas): every section at the chosen width",
   "features/design/DesignScreen.tsx#DesignSpecimen":
     "a gallery frame (/design/specimen/<id>): one viewport-owning component alone",
-  "features/family-approval/ApprovalScreen.tsx#ApprovalScreen":
-    "joining, approvals and links from outside the app",
-  "features/family-approval/ApproveLinkScreen.tsx#ApproveLinkScreen":
-    "joining, approvals and links from outside the app",
   "features/films/FilmScreen.tsx#FilmScreen": "the immersive film (full)",
   "features/funding/InvoiceForm.tsx#InvoiceForm":
     "the signed-out ClassWallet invoice form, with its own brand header",

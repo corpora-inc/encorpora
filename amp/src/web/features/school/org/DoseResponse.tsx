@@ -399,7 +399,45 @@ function Quarters({
   );
 }
 
-/** "Does more AMP mean more progress?" as data: the dose-response scatter and
+/** "Does more AMP mean more progress?" in one look: what a student in each
+ * quarter of the school, by practice time, has grown this term. The dots and
+ * the weeks behind it are DoseResponse, folded under it. */
+export function GrowthByPractice({ data }: { data: PracticeResponse }) {
+  const { dose } = data;
+  const last = data.weeks.indexOf(data.current);
+  const bars = (dose.quartiles ?? []).flatMap((quarter) => {
+    const now = quarter.weeks[last] ?? quarter.weeks[last - 1];
+    return now ? [{ ...quarter, growth: now.mean }] : [];
+  });
+  if (bars.length < 2) return null;
+  const most = Math.max(0.1, ...bars.map((bar) => bar.growth));
+  return (
+    <ul className={styles.growthBars}>
+      {bars.map((bar, index) => (
+        <li key={index}>
+          <span className={styles.growthWho}>
+            {figure(bar.from)} to {figure(bar.to)} minutes a week
+          </span>
+          <span className={styles.growthTrack} aria-hidden="true">
+            <span
+              style={{ width: `${(Math.max(0, bar.growth) / most) * 100}%` }}
+            />
+          </span>
+          <span className={styles.growthFigure}>
+            {signedTenths(bar.growth)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+/** Whether there is a comparison to show. */
+export const growthKnown = (data: PracticeResponse) =>
+  (data.dose.quartiles ?? []).length > 1;
+const signedTenths = (value: number) =>
+  `${value >= 0.05 ? "+" : value <= -0.05 ? "−" : ""}${Math.abs(value).toFixed(1)}`;
+
+/** The dose-response scatter and
  * the quarters over the weeks. Associations only, with their n and interval;
  * no causal claim. */
 export function DoseResponse({
@@ -520,11 +558,11 @@ export function DoseResponse({
                   </ul>
                   <p className={styles.doseNote}>
                     Growth is the pace of each student’s level on the days its
-                    uncertainty was at most 0.6 grades, across the days the
-                    term has run. Quarters are by active minutes a week this
-                    term. A week shows once ten students, or three in five of a
-                    smaller quarter, have a reading, and their mean is sure to
-                    half a grade.
+                    uncertainty was at most 0.6 grades, across the days the term
+                    has run. Quarters are by active minutes a week this term. A
+                    week shows once ten students, or three in five of a smaller
+                    quarter, have a reading, and their mean is sure to half a
+                    grade.
                   </p>
                 </>
               }

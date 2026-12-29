@@ -1,4 +1,5 @@
 import type { Entity } from "../../../nav/entities";
+import { EntityLink } from "../../../nav/links";
 import { sheetState } from "../../../nav/sheet";
 import { Link } from "@tanstack/react-router";
 import { useRef } from "react";
@@ -25,9 +26,38 @@ const lastSeenWords = (iso: string) => {
     : date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 };
 
+/** What a teacher asks first: this week's time against the target, and what
+ * the student keeps missing, each skill opening their answers on it. */
+export function RecordNow({ data }: { data: StudentRecordResponse }) {
+  // Before any practice the record's own words say so.
+  if (!data.now || !data.weeks.some((week) => week.minutes > 0)) return null;
+  const { targetMinutes, missing } = data.now;
+  const week = number(Math.round(data.weeks.at(-1)?.minutes ?? 0));
+  return (
+    <section className={styles.recordNow} aria-label="This week">
+      <p>
+        <strong>{week}</strong>
+        {targetMinutes === null
+          ? " active minutes this week"
+          : ` of ${number(targetMinutes)} active minutes this week`}
+      </p>
+      {missing.length > 0 && (
+        <p className={styles.recordMissing}>
+          <span>Keeps missing</span>
+          {missing.map(({ skillId, title }) => (
+            <EntityLink key={skillId} entity={{ kind: "skill", id: skillId }}>
+              {title}
+            </EntityLink>
+          ))}
+        </p>
+      )}
+    </section>
+  );
+}
+
 /**
  * One student's record, as its sections: where they are, their grades, their
- * time, objectives, recent work and how they sign in. The student page and
+ * answers, the skills they showed, their time and how they sign in. The student page and
  * the class map's student sheet both show these, so they never drift apart.
  * `single` keeps one column (a sheet); each part shows only once it has
  * something to say, and time is one line until two weeks have some.
@@ -97,12 +127,24 @@ export function StudentSections({
                 <span className={styles.gradeLineSuggested}>
                   <Suggested suggestion={grade.suggestion} />
                 </span>
-                <span className={styles.gradeLineFinal}>
-                  {grade.final ?? "—"}
-                </span>
+                {grade.final && (
+                  <span className={styles.gradeLineFinal}>{grade.final}</span>
+                )}
               </li>
             ))}
           </ul>
+        </section>
+      )}
+      {data.work.length > 0 && (
+        <section className={styles.recordSection}>
+          <h2>Recent work</h2>
+          <RecordWork record={data} workPath={workPath} />
+        </section>
+      )}
+      {data.objectives.length > 0 && (
+        <section className={styles.recordSection}>
+          <h2>Skills shown on their own</h2>
+          <RecordObjectives record={data} openSkills />
         </section>
       )}
       {minutes > 0 && (
@@ -116,18 +158,6 @@ export function StudentSections({
         </section>
       )}
       <HelpUsed weeks={data.help} className={styles.recordSection} />
-      {data.objectives.length > 0 && (
-        <section className={styles.recordSection}>
-          <h2>Skills shown on their own</h2>
-          <RecordObjectives record={data} openSkills />
-        </section>
-      )}
-      {data.work.length > 0 && (
-        <section className={styles.recordSection}>
-          <h2>Recent work</h2>
-          <RecordWork record={data} workPath={workPath} />
-        </section>
-      )}
       <section className={`${styles.recordSection} ${styles.noPrint}`}>
         <h2>Signing in</h2>
         <dl className={styles.signIn}>

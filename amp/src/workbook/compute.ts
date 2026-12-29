@@ -3,6 +3,7 @@ import { skills } from "../curriculum/catalog.js";
 import { templates } from "../math/engine.js";
 import { updateLearnerFrontier } from "../server/learner-frontier.js";
 import { composeWorkbook, type WorkbookSpec } from "./compose.js";
+import { typeLesson } from "./type-lesson.js";
 import { workbookHtml, type WorkbookHtmlOptions } from "./render.js";
 
 export type ComposeInput = Omit<
@@ -22,7 +23,7 @@ export const computeWorkbook = {
   compose: (input: ComposeInput): WorkbookSpec =>
     composeWorkbook({ ...input, templates, skills, lessons }),
   html: ({ spec, ...options }: HtmlInput): string =>
-    workbookHtml(spec, { ...options, lessons, skillTitle }),
+    workbookHtml(spec, { ...options, lessons, typeLesson, skillTitle }),
   frontierState: updateLearnerFrontier,
 };
 export type WorkbookTask = keyof typeof computeWorkbook;

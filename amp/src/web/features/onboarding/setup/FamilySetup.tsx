@@ -19,13 +19,15 @@ import { QueryBlock } from "../../../ui/QueryBlock";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { RowButton, RowList } from "../../../ui/RowList";
 import { JoinClass } from "../../school/join/JoinClass";
+import { TextField } from "../../../ui/TextField";
 import { Toast } from "../../../ui/Toast";
 import { approvalsOptions } from "../../family-approval/api";
 import { presenceOptions } from "../../school/classes/api";
 import { finishingSignIn, useFinishSignIn } from "../../school/join/api";
+import { handingOver } from "../../../lib/hand-over";
 import { useFinishSetup, useStartPlace } from "../starter-api";
 import { setupOf } from "../guard";
-import { familyPlacesOptions } from "../../family/api";
+import { familyPlacesOptions, saveProfile } from "../../family/api";
 import { DevicesSheet } from "../../family/Devices";
 import { useFamilyPlaceOf } from "../../family/FamilyFrame";
 import { useSheet } from "../../../nav/sheet";
@@ -43,7 +45,8 @@ import styles from "./Setup.module.css";
    law or a platform requires comes between (the restricted basis needs only
    the child's birth year: docs/parent-consent.md). Their name, their own
    devices and a second parent wait, optional, in Account, Today and People.
-   A tutor's in-flight setup keeps its steps. */
+   A tutor's is one screen, then their class's Today; its later steps stay
+   for addresses in flight. */
 
 export type { SetupKind } from "./steps";
 const STEPS = SETUP_STEPS;
@@ -114,8 +117,8 @@ export function FamilySetup({ kind, step }: { kind: SetupKind; step: string }) {
   if (!me?.signedIn)
     return (
       <StepFrame
-        steps={STEPS[kind]}
-        index={index}
+        steps={kind === "parent" ? STEPS.parent.slice(0, 1) : STEPS[kind]}
+        index={kind === "parent" ? 0 : index}
         title={
           index === 0
             ? kind === "parent"
@@ -155,8 +158,10 @@ function Frame({
   kind,
   ...rest
 }: Omit<Parameters<typeof StepFrame>[0], "href"> & { kind: SetupKind }) {
-  // A done step is a link to its own address, in the stepper.
-  return <StepFrame href={(id) => stepUrl(kind, id)} {...rest} />;
+  // No stepper: a parent's next thing is their child's first problem, or one
+  // question; a tutor's one screen opens their class.
+  const at = { steps: [rest.steps[rest.index]!], index: 0 };
+  return <StepFrame href={(id) => stepUrl(kind, id)} {...rest} {...at} />;
 }
 
 const reportSetupFailure = (failure: unknown, fallback: string) => {
@@ -195,16 +200,17 @@ export function usePracticeHere(
   today: () => Promise<string>,
 ) {
   const finish = useFinishSignIn();
-  return async (learnerId: string) => {
-    const grant = await request(
-      `/family/learners/${learnerId}/practice-here`,
-      studentGrantResource,
-      { token: session.token, body: {} },
-    );
-    setupStep("ready", "complete", kind);
-    flush(true);
-    await finish(grant, true, await today(), undefined, learnerId);
-  };
+  return (learnerId: string) =>
+    handingOver(async (turn) => {
+      const grant = await request(
+        `/family/learners/${learnerId}/practice-here`,
+        studentGrantResource,
+        { token: session.token, body: {}, signal: turn.signal },
+      );
+      setupStep("ready", "complete", kind);
+      flush(true);
+      await finish(grant, turn, await today(), undefined, learnerId);
+    });
 }
 
 /** Step one for a parent: each child's name (optional) and birth year. The
@@ -308,7 +314,8 @@ function ChildrenStep(props: StepProps) {
           disabled={leaving}
           onClick={() => void next()}
         >
-          Next
+          {/* One child goes straight to their first problem. */}
+          {editor.total === 1 && !setup.done ? "Start practice" : "Next"}
         </Button>
       }
     >
@@ -325,6 +332,7 @@ function StudentsStep(props: StepProps) {
   useSetupView(props);
   const navigate = useNavigate();
   const start = useStartPlace(session);
+  const finish = useFinishSetup(session);
   const draft = useDraft();
   const mine = draft.owner === session.accountId;
   const created = !!me.familyClass;
@@ -334,6 +342,10 @@ function StudentsStep(props: StepProps) {
   });
   const rows = mine ? draft.rows : created ? [] : [{ name: "", year: "" }];
   const [saving, setSaving] = useState(false);
+  // An account made with an email has no name yet, and a parent approves
+  // who is asking: asked once, here, before any link goes out.
+  const [unnamed] = useState(!me.account.displayName?.trim());
+  const [name, setName] = useState("");
   const [error, setError] = useState("");
   const setRows = (next: Draft["rows"]) =>
     draft.set(session.accountId, { rows: next });
@@ -350,14 +362,23 @@ function StudentsStep(props: StepProps) {
   const missingYear = rows.some((row) => !row.year);
   const [asked, setAsked] = useState(false);
   const next = async () => {
-    if (missingYear) return setAsked(true);
+    const nameless = unnamed && !created && !name.trim();
+    if (missingYear || nameless) return setAsked(true);
     if (hint || saving) return;
     setSaving(true);
     setError("");
     try {
       // Students join once, when the class is made; later ones come by
       // their parent's link from Today.
-      if (!created)
+      if (!created) {
+        if (unnamed) {
+          const words = name.trim().split(/\s+/);
+          const last = words.length > 1 ? words.pop()! : null;
+          await saveProfile(session, {
+            givenName: words.join(" "),
+            familyName: last,
+          });
+        }
         await start.mutateAsync({
           as: "tutor",
           students: rows.map((row) => ({
@@ -365,9 +386,26 @@ function StudentsStep(props: StepProps) {
             ...(row.name.trim() ? { nickname: row.name.trim() } : {}),
           })),
         });
+      }
       setupDone(props);
       draft.set(session.accountId, { rows: [] });
-      await navigate({ to: nextUrl(props) as never });
+      // The class is made: its Today shows the code its students sign in
+      // with and the parents to invite. That ends the first run; a failure
+      // to record it is logged and keeps no one here.
+      const fresh = await queryClient.fetchQuery({
+        ...meOptions(session),
+        staleTime: 0,
+      });
+      const place = fresh.signedIn ? fresh.familyClass : null;
+      if (!place) return void (await navigate({ to: nextUrl(props) as never }));
+      try {
+        await finish.mutateAsync(kind);
+      } catch (failure) {
+        console.error("The first run wasn't marked done", failure);
+      }
+      const today = todayUrl(place);
+      setHome(session.accountId, today);
+      await navigate({ to: today as never });
     } catch (failure) {
       setError(
         reportSetupFailure(
@@ -397,11 +435,20 @@ function StudentsStep(props: StepProps) {
         <Button
           variant="primary"
           aria-busy={saving || undefined}
-          data-waiting={missingYear || !!hint || undefined}
+          data-waiting={
+            missingYear ||
+            !!hint ||
+            (unnamed && !created && !name.trim()) ||
+            undefined
+          }
           disabled={saving}
           onClick={() => void next()}
         >
-          {created || rows.length ? "Next" : "Skip for now"}
+          {created
+            ? "Open your class"
+            : rows.length
+              ? "Create class"
+              : "Skip for now"}
         </Button>
       }
     >
@@ -414,36 +461,50 @@ function StudentsStep(props: StepProps) {
           </ul>
         )
       ) : (
-        <People
-          nameNote={hint}
-          missingYear={asked}
-          field={{
-            label: "Nickname or initials",
-            placeholder: "Optional",
-            max: NICKNAME_MAX,
-          }}
-          invalid={invalid}
-          disabled={saving}
-          rows={rows.map((row, at) => ({
-            key: `new-${at}`,
-            label: `Student ${at + 1}`,
-            name: row.name,
-            year: row.year,
-            onName: (name: string) =>
-              setRows(rows.map((r, i) => (i === at ? { ...r, name } : r))),
-            onYear: (year: string) =>
-              setRows(rows.map((r, i) => (i === at ? { ...r, year } : r))),
-            onRemove: () => setRows(rows.filter((_, i) => i !== at)),
-          }))}
-          add={
-            rows.length < 30
-              ? {
-                  label: "Add a student",
-                  onAdd: () => setRows([...rows, { name: "", year: "" }]),
-                }
-              : null
-          }
-        />
+        <>
+          {unnamed && (
+            <TextField
+              label="Your name"
+              hint="Parents see it when you ask them to approve."
+              autoComplete="name"
+              value={name}
+              maxLength={100}
+              disabled={saving}
+              error={asked && !name.trim() ? "Add your name." : undefined}
+              onChange={(event) => setName(event.target.value)}
+            />
+          )}
+          <People
+            nameNote={hint}
+            missingYear={asked}
+            field={{
+              label: "Nickname or initials",
+              placeholder: "Optional",
+              max: NICKNAME_MAX,
+            }}
+            invalid={invalid}
+            disabled={saving}
+            rows={rows.map((row, at) => ({
+              key: `new-${at}`,
+              label: `Student ${at + 1}`,
+              name: row.name,
+              year: row.year,
+              onName: (name: string) =>
+                setRows(rows.map((r, i) => (i === at ? { ...r, name } : r))),
+              onYear: (year: string) =>
+                setRows(rows.map((r, i) => (i === at ? { ...r, year } : r))),
+              onRemove: () => setRows(rows.filter((_, i) => i !== at)),
+            }))}
+            add={
+              rows.length < 30
+                ? {
+                    label: "Add a student",
+                    onAdd: () => setRows([...rows, { name: "", year: "" }]),
+                  }
+                : null
+            }
+          />
+        </>
       )}
       <Toast message={error} onDismiss={() => setError("")} />
     </Frame>
@@ -518,7 +579,7 @@ function JoinStep(props: StepProps) {
       {!parent && (
         <p className={styles.note}>
           Each student’s own parent approves by a link you send from Today
-          (“Send to their parent”). They add the child’s name there.
+          (“Invite parent”). They add the child’s name there.
         </p>
       )}
     </Frame>
@@ -546,7 +607,7 @@ function ReadyStep(props: StepProps) {
     if (starting) return;
     setStarting(learnerId);
     try {
-      await practiceHere(learnerId);
+      if (!(await practiceHere(learnerId))) setStarting(null);
     } catch (failure) {
       setError(
         reportSetupFailure(

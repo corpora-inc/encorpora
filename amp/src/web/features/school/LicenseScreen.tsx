@@ -7,15 +7,25 @@ import { useLoggedError } from "../../feedback";
 import { Badge } from "../../ui/Badge";
 import { Button, buttonClass } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
-import { Meter } from "../../ui/Meter";
 import { StatRow, StatTile } from "../../ui/StatTile";
 import { Stepper } from "../../ui/Stepper";
 import { TextArea } from "../../ui/TextField";
-import { currentSession, licenseOptions, orgOptions, school } from "./api";
+import {
+  classesOptions,
+  currentSession,
+  licenseOptions,
+  orgOptions,
+  school,
+} from "./api";
 import { OrgFrame } from "./OrgFrame";
 import { FormNote, PageHead } from "./parts";
 import { orgPath } from "./paths";
 import { institutionPilotView, pilotLeft } from "./pilots/presentation";
+import {
+  practiceWords,
+  StartSchoolPractice,
+  useSchoolPractice,
+} from "./pilots/SchoolPractice";
 import styles from "./School.module.css";
 import { Form } from "../../ui/Form";
 
@@ -23,7 +33,16 @@ import { Form } from "../../ui/Form";
 const count = (value: number | undefined) =>
   value === undefined ? "–" : value.toLocaleString("en-US");
 
-function RequestSeats({ orgId, waiting }: { orgId: string; waiting: number }) {
+function RequestSeats({
+  orgId,
+  waiting,
+  first,
+}: {
+  orgId: string;
+  waiting: number;
+  /** The school has no seats yet. */
+  first: boolean;
+}) {
   const session = currentSession();
   const [seats, setSeats] = useState(Math.max(10, waiting));
   const [note, setNote] = useState("");
@@ -61,7 +80,7 @@ function RequestSeats({ orgId, waiting }: { orgId: string; waiting: number }) {
           .finally(() => setBusy(false));
       }}
     >
-      <h2>Request more seats</h2>
+      <h2>{first ? "Request seats" : "Request more seats"}</h2>
       <Stepper
         label="Seats wanted"
         value={seats}
@@ -106,12 +125,22 @@ export function LicenseSection({ orgId }: { orgId: string }) {
   // students practice: its line stands where the license's dates would.
   const pilot =
     data?.pilot && !data.seats ? institutionPilotView(data.pilot) : null;
+  // No license, now or before, and no pilot from a district: the classes'
+  // own free days are what there is to say.
+  const bare = !!data && !license && !data.seats && !data.pilot;
+  const classes = useQuery(classesOptions(session, orgId)).data ?? [];
+  const practice = useSchoolPractice(
+    classes.map((klass) => klass.id),
+    bare && org?.can?.includes("pilot.read") === true,
+  );
+  const free =
+    practice.kind === "none" || practice.kind === "ended" ? null : practice;
   return (
     <section className={styles.settingsSection} aria-labelledby="license">
       <div className={styles.settingsHead}>
         <div>
-          <h2 id="license">License</h2>
-          <p className={styles.quiet}>
+          <h2 id="license">{bare ? "Practice and seats" : "License"}</h2>
+          <p className={styles.quiet} hidden={bare}>
             {pilot
               ? pilotLeft(pilot)
               : license
@@ -137,15 +166,30 @@ export function LicenseSection({ orgId }: { orgId: string }) {
       ) : (
         <div className={styles.licenseBody}>
           <section className={styles.licenseFacts}>
-            <StatRow label="Seats">
-              <StatTile label="in use" value={count(data?.used)} />
-              <StatTile label="available" value={count(data?.available)} />
-              <StatTile label="total" value={count(data?.seats)} />
-            </StatRow>
-            {data && data.seats > 0 && (
-              <Meter value={data.used} max={data.seats} label="Seats in use" />
+            {bare ? (
+              <>
+                <p>
+                  {free
+                    ? practiceWords(free)
+                    : practice.kind === "ended"
+                      ? "Practice is paused until the school has seats. Students’ work, grades and reports stay."
+                      : "Practice is free for 30 days from your first class, then needs seats."}
+                </p>
+                {free?.kind === "start" &&
+                  org?.can?.includes("pilot.manage") && (
+                    <div>
+                      <StartSchoolPractice classIds={free.classIds} />
+                    </div>
+                  )}
+              </>
+            ) : (
+              <StatRow label="Seats">
+                <StatTile label="in use" value={count(data?.used)} />
+                <StatTile label="available" value={count(data?.available)} />
+                <StatTile label="total" value={count(data?.seats)} />
+              </StatRow>
             )}
-            {data && data.waiting > 0 && (
+            {data && data.waiting > 0 && !free && (
               <p className={styles.waitingNote}>
                 <Badge tone="warning">
                   {count(data.waiting)}{" "}
@@ -163,7 +207,11 @@ export function LicenseSection({ orgId }: { orgId: string }) {
             )}
           </section>
           {org?.can?.includes("license.request") && (
-            <RequestSeats orgId={orgId} waiting={data?.waiting ?? 0} />
+            <RequestSeats
+              orgId={orgId}
+              waiting={data?.waiting ?? 0}
+              first={bare}
+            />
           )}
         </div>
       )}

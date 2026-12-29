@@ -23,7 +23,10 @@ import { standing } from "../../lib/AppError";
 import { classYearOptions } from "../school/core-api";
 import { type FamilyChild } from "./api";
 import { familyDashboardOptions } from "./dashboard-api";
-import { FamilyLive } from "./FamilyLive";
+import { FamilyLive, FamilyLiveStart } from "./FamilyLive";
+import { AskLine } from "./insights/Entry";
+import { ChildGames, FamilyGames, useFamilyGames } from "./TodayGames";
+import { NameChildSheet } from "./NameChild";
 import { PastSessions } from "./PastSessions";
 import { peopleOf } from "./redirects";
 import { selectLearner } from "../../learner-store";
@@ -43,11 +46,9 @@ import {
   NotAskedSheet,
 } from "./Dashboard";
 import dash from "./Dashboard.module.css";
-import { FamilyReportCards, useFamilyReportCards } from "./Records";
 import { useOpenSheet, useSheet, useSheetNav } from "../../nav/sheet";
 import { Sheet } from "../../ui/Sheet";
 import { JoinWays } from "../school/join/JoinWays";
-import { ActionRow } from "../../ui/ActionRow";
 import { FamilyFrame, familyHref, useFamilyPlace } from "./FamilyFrame";
 import styles from "./Family.module.css";
 import { PayLink } from "../pay/link";
@@ -102,6 +103,8 @@ export function AccessFact({
     );
   }
   const left = child.access.freeAllowance.problems.remaining;
+  if (!left)
+    return <Fact inline={inline} value="Free problems" label="all used" />;
   return (
     <Fact
       inline={inline}
@@ -124,7 +127,7 @@ function ChildBillingLink({
   pending: boolean;
 }) {
   const label = !child.access.hasAccess
-    ? "Get access"
+    ? "See plans"
     : pending
       ? "View invoice"
       : "Manage access";
@@ -170,6 +173,16 @@ export function WeekFactsOf({
 }) {
   if (!child.week.lastPracticed)
     return <Fact value="Not started" label="no practice yet" wide={steady} />;
+  // Nothing yet this week is one line, with the day it last was.
+  if (!practiceMinutes(child.week.minutes, child.week.problems))
+    return (
+      <span className={`${styles.fact} ${styles.factWide}`} data-week-quiet="">
+        <span className={styles.factLabel}>
+          No practice yet this week. Last practiced{" "}
+          {lastPracticed(child.week.lastPracticed, today)}.
+        </span>
+      </span>
+    );
   return (
     <>
       <WeekFact child={child} />
@@ -418,6 +431,7 @@ export function FamilyTodayScreen() {
   const sharedAccess = sharedAccessOf(children);
   const byId = new Map(children.map((child) => [child.id, child]));
   const [sheetKind, sheetLearner] = (openSheet ?? "").split(":");
+  const naming = sheetKind === "name" ? sheetLearner : undefined;
   const devicesOpen = sheetKind === "devices";
   const devicesFor = devicesOpen
     ? byId.get(sheetLearner ?? "")?.name
@@ -445,6 +459,15 @@ export function FamilyTodayScreen() {
     )?.can ?? [],
   );
   const watch = !!classPlace && can.has("session.read");
+  // A new family (no plan, and no child at the first checkpoint yet) sees its
+  // children and where they start. What only means something later waits for
+  // later: a live session to run, the offer card, the key and what is not
+  // asked yet, the last problems by reason, a week with one day in it.
+  const isNew = children.every(
+    (child) =>
+      !child.access.hasAccess &&
+      (child.access.freeAllowance?.problems.used ?? 0) < CHECKPOINTS[0],
+  );
   const live = watch && classPlace && (
     <FamilyLive
       family={family}
@@ -454,11 +477,9 @@ export function FamilyTodayScreen() {
         resetPictures: can.has("signin.manage"),
       }}
       people={peopleOf(children, classPlace.class)}
-      levelShown={
-        new Map(board?.children.map((kid) => [kid.id, kid.gradeLevelShown]))
-      }
     />
   );
+  const games = useFamilyGames(own?.id ?? "", board?.week);
   const manageDevices = children.some(
     (child) => child.capabilities.manageDevices,
   );
@@ -481,7 +502,8 @@ export function FamilyTodayScreen() {
   );
   const entries = data
     ? familyEntries(
-        data.today.tasks,
+        // That a child practiced is on their own row, with how it went.
+        data.today.tasks.filter((todo) => todo.kind !== "good-day"),
         family,
         data.children.length === 1 ? data.children[0]!.id : null,
         (todo) => {
@@ -532,6 +554,10 @@ export function FamilyTodayScreen() {
       </svg>
     </Link>
   );
+  // Several children read as a list: each one's week, what AMP is working on
+  // and their own links. Their areas are their page's (Child.tsx), a tap on
+  // the name. An only child's are here: the whole answer fits one screen.
+  const only = children.length === 1;
   // Another device: the whole sheet (cards, a new code) for the parent who
   // manages sign-in; for anyone else the dashboard's own code, its QR and
   // its link.
@@ -562,8 +588,13 @@ export function FamilyTodayScreen() {
           (child.capabilities.readProgress && (level?.answered ?? 0) > 0) ||
           (!!own && child.capabilities.editGrades)
         }
-        skills={!!level}
-        onDevice={onDevice(child)}
+        // Beside the skills it is one step past; a new family's first look
+        // is where the child starts, and nothing else yet.
+        recent={isNew && only ? 0 : boards.get(child.id)?.focus.answered}
+        // An only child's block is their whole page; in a list these two are
+        // on the child's own page, and another device is once, for them all.
+        skills={only && !!level}
+        onDevice={only ? onDevice(child) : undefined}
       />
     );
   };
@@ -573,19 +604,43 @@ export function FamilyTodayScreen() {
         invoice.learnerId === child.id &&
         invoice.fundedPending?.status === "funded-pending",
     ) ?? false;
+  // A child who still goes by their number, for the parent who names them.
+  const unnamed = (child: FamilyChild) =>
+    !!place.holder &&
+    !!me?.learners.find((entry) => entry.id === child.id)?.defaultName;
+  const addName = (child: FamilyChild) =>
+    unnamed(child) && (
+      <button
+        type="button"
+        className={styles.accessLink}
+        aria-label={`Add a name for ${child.name}`}
+        data-name-child={child.id}
+        onClick={() => sheetNav.show(`name:${child.id}`)}
+      >
+        Add a name
+      </button>
+    );
   // With one access for all, Billing is one link on that line; a child's
   // own line only says what is theirs alone (an invoice waiting).
   const accessLine = (child: FamilyChild) =>
-    !sharedAccess || (data?.capabilities.manageBilling && pendingFor(child)) ? (
+    !sharedAccess ||
+    unnamed(child) ||
+    (data?.capabilities.manageBilling && pendingFor(child)) ? (
       <p className={dash.access}>
         {!sharedAccess && <AccessFact child={child} inline />}
-        {data?.capabilities.manageBilling && (
-          <ChildBillingLink
-            child={child}
-            family={family}
-            pending={pendingFor(child)}
-          />
-        )}
+        {data?.capabilities.manageBilling &&
+          (!sharedAccess || pendingFor(child)) &&
+          // Never a second way to the same plans in one block: the paused
+          // child's button, or the plan card under this line.
+          (child.access.hasAccess ||
+            (child.access.canPractice && !carded(child))) && (
+            <ChildBillingLink
+              child={child}
+              family={family}
+              pending={pendingFor(child)}
+            />
+          )}
+        {addName(child)}
       </p>
     ) : null;
   // The children's access, dated once when they share it: on Day 0 too, so
@@ -596,7 +651,7 @@ export function FamilyTodayScreen() {
       {sharedAccess}
       {data.capabilities.manageBilling && (
         <>
-          {" · "}
+          {" "}
           <Link
             to="/$"
             params={{ _splat: familyHref(family, "settings/billing") }}
@@ -661,42 +716,43 @@ export function FamilyTodayScreen() {
         {selfRow}
       </li>
     );
-  // Under a child's row, never above it: the plan offer about them, and with
-  // the first child the one-time research request.
+  // Under a child's row, never above it: the plan offer about them. The
+  // one-time research request is the family's, after the children.
   const firstChild = children[0]?.id;
   const askedAbout = checkpoint
     ? byId.has(checkpoint.learnerId)
       ? checkpoint.learnerId
       : firstChild
     : undefined;
+  // A new family has its free problems and "See plans" on the row, and no card.
+  const carded = (child: FamilyChild) =>
+    !!checkpoint && !isNew && child.id === askedAbout;
   const asks = (child: FamilyChild) =>
-    (child.id === askedAbout || child.id === firstChild) && (
+    checkpoint &&
+    carded(child) && (
       <div className={dash.asks}>
-        {checkpoint && child.id === askedAbout && (
-          <AskCard
-            moment={checkpoint.moment}
-            learnerId={checkpoint.learnerId}
-            // Practice, on the row above, is the one filled button.
-            quiet
-            progress
-          />
-        )}
-        {me && child.id === firstChild && (
-          <DataUseAsk
-            me={me}
-            privacy={familyHref(family, "settings/privacy")}
-          />
-        )}
+        <AskCard
+          moment={checkpoint.moment}
+          learnerId={checkpoint.learnerId}
+          // Practice, on the row above, is the one filled button.
+          quiet
+          progress
+        />
       </div>
     );
   // The key to the bars, once, right over the first of them.
   const keyed = children.find((child) => boards.has(child.id))?.id;
-  // A new family (no plan, and no child at the first checkpoint yet) opens on
-  // its children; after that the day opens on what it asks of the parent.
-  const isNew = children.every(
-    (child) =>
-      !child.access.hasAccess &&
-      (child.access.freeAllowance?.problems.used ?? 0) < CHECKPOINTS[0],
+  // A new family opens on its children; after that the day opens on what it
+  // asks of the parent.
+  const addAnother = place.holder && (
+    <button
+      type="button"
+      className={`${dash.notAsked} ${dash.more}`}
+      data-add-child=""
+      onClick={adding.show}
+    >
+      Add another child
+    </button>
   );
   const feed = entries.length > 0 && (
     <section aria-labelledby="family-feed">
@@ -739,6 +795,13 @@ export function FamilyTodayScreen() {
           onOpenChange={adding.onOpenChange}
         />
       )}
+      <NameChildSheet
+        child={byId.get(naming ?? "")}
+        open={sheetKind === "name"}
+        onOpenChange={(next) => {
+          if (!next && openSheet) sheetNav.close(openSheet);
+        }}
+      />
       <NotAskedSheet
         dashboard={board}
         children={children}
@@ -755,6 +818,8 @@ export function FamilyTodayScreen() {
       // waits for it whole rather than drawing the children twice, and for
       // a due checkpoint's card, which would otherwise push the side down.
       loading={children.length > 0 && (dashboard.isPending || deciding)}
+      // The children, and beside them what is for all of them.
+      width={children.length > 0 && !dayZero ? "wide" : undefined}
       title={data && <span data-today-title="">{fullDay(today)}</span>}
     >
       {data && (
@@ -780,7 +845,13 @@ export function FamilyTodayScreen() {
             )
           ) : dayZero ? (
             <FamilyHero
-              single={children.length === 1 ? children[0]!.name : null}
+              single={
+                children.length !== 1
+                  ? null
+                  : unnamed(children[0]!)
+                    ? "your child"
+                    : children[0]!.name
+              }
             >
               <ul
                 className={dash.heroKids}
@@ -790,113 +861,195 @@ export function FamilyTodayScreen() {
               >
                 {children.map((child) => (
                   <li key={child.id} data-child={child.id}>
-                    <LearnerRow name={name(child)} action={action(child)} />
-                    {accessLine(child)}
+                    {/* Free problems are not counted down before the first. */}
+                    <LearnerRow
+                      name={name(child)}
+                      facts={!child.access.hasAccess && addName(child)}
+                      action={action(child)}
+                    />
+                    {(child.access.hasAccess || !child.access.canPractice) &&
+                      accessLine(child)}
                   </li>
                 ))}
                 {self(false)}
               </ul>
-              {(manages || join) && (
-                <Button
-                  variant="quiet"
-                  className={dash.heroMore}
-                  data-own-devices=""
-                  onClick={() => showDevices()}
-                >
-                  {ANOTHER_DEVICE}
-                </Button>
-              )}
+              <div className={`${dash.links} ${dash.heroMore}`}>
+                {(manages || join) && (
+                  <button
+                    type="button"
+                    className={`${dash.notAsked} ${dash.more}`}
+                    data-own-devices=""
+                    onClick={() => showDevices()}
+                  >
+                    {ANOTHER_DEVICE}
+                  </button>
+                )}
+                {addAnother}
+                {/* Ready to buy before the first problem: one way there. */}
+                {data.capabilities.manageBilling &&
+                  children[0] &&
+                  !children.some((child) => child.access.hasAccess) && (
+                    <PayLink
+                      learnerId={children[0].id}
+                      className={`${dash.notAsked} ${dash.more}`}
+                      onClick={() => selectLearner(children[0]!.id)}
+                    >
+                      See plans
+                    </PayLink>
+                  )}
+              </div>
               {sharedLine}
               {live}
             </FamilyHero>
           ) : (
             <div className={dash.layout}>
-              {live}
-              {!isNew && feed}
-              <section aria-labelledby="family-kids" className={dash.kids}>
-                <div className={dash.kidsHead}>
-                  <h2 id="family-kids" className={dash.kidsTitle}>
-                    {children.length === 1 ? "Your child" : "Your kids"}
-                  </h2>
+              <div className={dash.main}>
+                <div className={dash.first}>
+                  {live}
+                  {data.capabilities.askInsights && (
+                    <AskLine family={family} only={only} />
+                  )}
                 </div>
-                {sharedLine}
-                {dashboard.isError && (
-                  <p role="alert" className={dash.failed}>
-                    The week and levels didn’t load.{" "}
-                    <Button
-                      variant="quiet"
-                      onClick={() => void dashboard.refetch()}
-                    >
-                      Try again
-                    </Button>
-                  </p>
-                )}
-                <ul
-                  className={dash.list}
-                  aria-label={
-                    children.length === 1 ? "Your child" : "Your kids"
-                  }
-                  style={actionWidth(children)}
-                  data-family-kids=""
-                >
-                  {children.map((child) => {
-                    const childBoard = boards.get(child.id);
-                    return (
-                      <li
-                        key={child.id}
-                        className={dash.block}
-                        data-child={child.id}
+                {!isNew && feed}
+                <section aria-labelledby="family-kids" className={dash.kids}>
+                  <div className={dash.kidsHead}>
+                    <h2 id="family-kids" className={dash.kidsTitle}>
+                      {children.length === 1 ? "Your child" : "Your kids"}
+                    </h2>
+                  </div>
+                  {dashboard.isError && (
+                    <p role="alert" className={dash.failed}>
+                      The week and levels didn’t load.{" "}
+                      <Button
+                        variant="quiet"
+                        onClick={() => void dashboard.refetch()}
                       >
-                        <LearnerRow
-                          name={name(child)}
-                          facts={
-                            <ChildWeekFacts
+                        Try again
+                      </Button>
+                    </p>
+                  )}
+                  <ul
+                    className={dash.list}
+                    aria-label={
+                      children.length === 1 ? "Your child" : "Your kids"
+                    }
+                    style={actionWidth(children)}
+                    data-family-kids=""
+                  >
+                    {children.map((child) => {
+                      const childBoard = boards.get(child.id);
+                      return (
+                        <li
+                          key={child.id}
+                          className={dash.block}
+                          data-child={child.id}
+                        >
+                          <LearnerRow
+                            name={name(child)}
+                            facts={
+                              <ChildWeekFacts
+                                child={child}
+                                board={childBoard}
+                                today={today}
+                                from={board?.week.from}
+                              />
+                            }
+                            action={action(child)}
+                          />
+                          {accessLine(child)}
+                          {asks(child)}
+                          {only && !isNew && checking && child.id === keyed && (
+                            <div className={dash.key}>
+                              <SkillKey level="Likely level" />
+                            </div>
+                          )}
+                          {childBoard && (
+                            <ChildDashboard
                               child={child}
                               board={childBoard}
-                              today={today}
-                              from={board?.week.from}
+                              areas={only}
+                              first={isNew}
+                              starting={starting}
+                              onPractice={(learner, filter) =>
+                                void handOver(learner, filter)
+                              }
                             />
-                          }
-                          action={action(child)}
-                        />
-                        {accessLine(child)}
-                        {asks(child)}
-                        {checking && child.id === keyed && (
-                          <div className={dash.key}>
-                            <SkillKey level="Likely level" />
-                          </div>
-                        )}
-                        {childBoard && (
-                          <ChildDashboard child={child} board={childBoard} />
-                        )}
-                        <FirstWorkbookUntilMade
-                          inRow
-                          learnerId={child.id}
-                          answered={childBoard?.level?.answered}
-                          canMake={
-                            child.capabilities.createWorkbook &&
-                            canMakeWorkbook(child.access)
-                          }
-                        />
-                        {links(child)}
-                      </li>
-                    );
-                  })}
-                  {self(true)}
-                </ul>
-                {children.length > 1 && <ForAllKids place={place} />}
-              </section>
-              {isNew && feed}
-              {board && (
-                <FamilyWeekSummary
-                  dashboard={board}
-                  objectives={data.today.week.objectives}
+                          )}
+                          <ChildGames
+                            state={games}
+                            child={child}
+                            classId={own?.id}
+                            family={family}
+                          />
+                          {only && (
+                            <FirstWorkbookUntilMade
+                              inRow
+                              learnerId={child.id}
+                              answered={childBoard?.level?.answered}
+                              canMake={
+                                child.capabilities.createWorkbook &&
+                                canMakeWorkbook(child.access)
+                              }
+                            />
+                          )}
+                          {links(child)}
+                        </li>
+                      );
+                    })}
+                    {self(true)}
+                  </ul>
+                  {isNew && addAnother && (
+                    <div className={dash.links}>{addAnother}</div>
+                  )}
+                </section>
+                {/* A total says something once two have practiced; until then it is
+                  the one child’s row again. */}
+                {board &&
+                  board.children.filter((kid) => kid.week.problems > 0).length >
+                    1 && (
+                    <FamilyWeekSummary
+                      dashboard={board}
+                      objectives={data.today.week.objectives}
+                    />
+                  )}
+                {isNew && feed && <div className={dash.last}>{feed}</div>}
+                {watch && classPlace && (
+                  <PastSessions family={family} place={classPlace} />
+                )}
+              </div>
+              <div className={dash.side}>
+                <FamilyGames
+                  state={games}
+                  classId={own?.id}
+                  family={family}
+                  // A new family opens on where its child starts.
+                  lead={!isNew}
                 />
-              )}
+                <ForAllKids
+                  place={place}
+                  onDevices={
+                    !only && (manages || join) ? () => showDevices() : undefined
+                  }
+                  start={
+                    !isNew &&
+                    watch &&
+                    classPlace && (
+                      <FamilyLiveStart
+                        place={classPlace}
+                        quiet={`${dash.notAsked} ${dash.more}`}
+                      />
+                    )
+                  }
+                />
+                {sharedLine}
+                {me && (
+                  <DataUseAsk
+                    me={me}
+                    privacy={familyHref(family, "settings/privacy")}
+                  />
+                )}
+              </div>
             </div>
-          )}
-          {watch && classPlace && !dayZero && (
-            <PastSessions family={family} place={classPlace} />
           )}
           {sheets}
         </div>
@@ -913,32 +1066,57 @@ export function FamilyTodayScreen() {
 }
 
 /**
- * For all the kids at once (several children), the last block of the
- * children's list: the family's report cards, once there is term work to
- * report on, and the workbook print for them all (the family's workbooks
- * address). Each child's own are in their block. Nothing until one applies.
+ * For all the kids at once (several children): the workbook print for them
+ * all (the family's workbooks address), practice on another device, and a
+ * live session to start. Quiet links, the weight of a child's own: none is
+ * what this screen is for. Report cards are with each child's Reports and,
+ * for them all, with the family's grades. Nothing until one applies.
  */
-function ForAllKids({ place }: { place: ReturnType<typeof useFamilyPlace> }) {
+function ForAllKids({
+  place,
+  onDevices,
+  start,
+}: {
+  place: ReturnType<typeof useFamilyPlace>;
+  /** Opens practice on another device, whichever child it is. */
+  onDevices?: () => void;
+  /** Start a live session, where this parent may. */
+  start: ReactNode;
+}) {
   const children = place.data?.children ?? [];
   const several =
-    !!place.own && children.some((child) => child.capabilities.createWorkbook);
-  const cards = useFamilyReportCards(place);
-  if (!several && !cards) return null;
+    children.length > 1 &&
+    !!place.own &&
+    children.some((child) => child.capabilities.createWorkbook);
+  if (!several && !onDevices && !start) return null;
   return (
-    <div className={dash.all} data-all-kids="">
-      <ActionRow label="For all your kids">
-        {several && (
-          <Link
-            to="/$"
-            params={{ _splat: familyHref(place.family, "workbooks") }}
-            className={buttonClass("secondary")}
-            data-workbooks-several=""
-          >
-            Workbooks for all kids
-          </Link>
-        )}
-        {cards && <FamilyReportCards cards={cards} />}
-      </ActionRow>
+    <div
+      className={dash.all}
+      role="group"
+      aria-label="For all your kids"
+      data-all-kids=""
+    >
+      {several && (
+        <Link
+          to="/$"
+          params={{ _splat: familyHref(place.family, "workbooks") }}
+          className={`${dash.notAsked} ${dash.more}`}
+          data-workbooks-several=""
+        >
+          Workbooks for all kids
+        </Link>
+      )}
+      {onDevices && (
+        <button
+          type="button"
+          className={`${dash.notAsked} ${dash.more}`}
+          data-own-devices=""
+          onClick={onDevices}
+        >
+          {ANOTHER_DEVICE}
+        </button>
+      )}
+      {start}
     </div>
   );
 }

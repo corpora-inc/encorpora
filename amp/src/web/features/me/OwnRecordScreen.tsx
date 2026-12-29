@@ -37,6 +37,7 @@ import type { OwnPractice } from "../../../account/adult-contracts";
 import type { Frontier } from "../pathways/model";
 import { ownPracticeOptions } from "./api";
 import { useHeroAction } from "../../lib/shell-slots";
+import { OwnGamesNews } from "./OwnGamesNews";
 import styles from "./Own.module.css";
 import { practiceParams } from "../spaces/identity";
 
@@ -269,6 +270,8 @@ export function OwnRecordScreen() {
           </p>
         </header>
         {pause}
+        {/* Practice earns the time to play: nothing to say while it waits. */}
+        {data.learner.active && <OwnGamesNews />}
         <LevelRange
           title={null}
           labelledBy="me-title"

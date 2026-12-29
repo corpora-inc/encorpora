@@ -7,7 +7,6 @@ import type {
 import { buttonClass } from "../../../../ui/Button";
 import type { FeedEntry } from "./Feed";
 import { classUrl } from "../teacher-shared";
-import { sheetState } from "../../../../nav/sheet";
 import { ViewLink } from "../../ViewLink";
 import { EntityLink } from "../../../../nav/links";
 import { work, type Entity } from "../../../../nav/entities";
@@ -115,12 +114,15 @@ export function TodoAction({
     <Link
       to="/$"
       params={{
-        _splat: classUrl(org, classId, action.tab as ClassTabId | "start"),
+        _splat: classUrl(
+          org,
+          classId,
+          // Adding a student is the roster's.
+          action.tab === "settings"
+            ? "roster"
+            : (action.tab as ClassTabId | "start"),
+        ),
       }}
-      // Settings opens with its add-students sheet (nav/sheet.ts).
-      state={
-        (action.tab === "settings" ? sheetState("add") : undefined) as never
-      }
       className={buttonClass(look)}
     >
       {/* "Start class" starts the live session now (the bar, Today's
@@ -137,41 +139,57 @@ const missLayers = (miss: Miss): Entity[] => [
   { kind: "student", id: miss.personId },
   work(miss.personId, miss.attempt),
 ];
-/** "Keeps missing": each student's misses, one link each, unless the item's
- * own action already opens them. */
-function MissLinks({
-  todo,
-  org,
-  classId,
-}: {
-  todo: TodayTodo;
-  org: string;
-  classId: string;
-}) {
-  const misses = (todo.misses ?? []).filter(
-    (miss) =>
-      !(
-        todo.action.kind === "student" && todo.action.personId === miss.personId
-      ),
-  );
-  if (!misses.length) return null;
+/** A family's item about one child, whose action is the lesson: the child's
+ * misses, a link of their own. */
+function MissLinks({ todo }: { todo: TodayTodo }) {
   const names = new Map(todo.students.map((s) => [s.id, s.name]));
+  return todo.misses?.map((miss) => (
+    <EntityLink
+      key={miss.personId}
+      entity={missLayers(miss)}
+      with={{ skill: miss.skillId }}
+    >
+      {`${names.get(miss.personId)?.split(" ")[0] ?? "Student"}’s misses`}
+    </EntityLink>
+  ));
+}
+/** Names on one item; the rest are a count. */
+const NAMES_SHOWN = 8;
+/** A group's students, each named once: a name opens that student's latest
+ * miss, or their record. An item about one student names them already. */
+function StudentLinks({ todo }: { todo: TodayTodo }) {
+  const misses = new Map(todo.misses?.map((miss) => [miss.personId, miss]));
+  const first = (name: string) => name.split(" ")[0]!;
+  // Two students with one first name keep their whole names.
+  const shared = (name: string) =>
+    todo.students.filter((s) => first(s.name) === first(name)).length > 1;
+  const more = todo.students.length - NAMES_SHOWN;
   return (
     <>
-      {misses.map((miss) => {
-        const name = names.get(miss.personId)?.split(" ")[0] ?? "Student";
+      {todo.students.slice(0, NAMES_SHOWN).map(({ id, name }) => {
+        const miss = misses.get(id);
+        const shown = shared(name) ? name : first(name);
         return (
           <EntityLink
-            key={miss.personId}
-            entity={missLayers(miss)}
-            with={{ skill: miss.skillId }}
+            key={id}
+            entity={miss ? missLayers(miss) : { kind: "student", id }}
+            with={miss ? { skill: miss.skillId } : undefined}
+            aria-label={miss ? `${shown}’s misses` : shown}
           >
-            {`${name}’s misses`}
+            {shown}
           </EntityLink>
         );
       })}
+      {more > 0 && <span>and {more} more</span>}
     </>
   );
+}
+
+/** What a group misses most is the lesson the item opens, by its name. */
+function lessonLine({ action }: TodayTodo) {
+  if (action.kind !== "lesson" || !action.lesson) return "";
+  const { title, missed } = action.lesson;
+  return `${missed ? "Missed most" : "Lesson"}: ${title}`;
 }
 
 /** A first-run step is done by doing it, so there's nothing to check off. */
@@ -180,8 +198,8 @@ const isFirstStep = (todo: TodayTodo) =>
 
 /** The server's to-dos as feed entries: each with its action, a sheet to
  * print where a skill allows it, and anything the screen adds (a family's
- * "Let Sam practice here"). `people` puts the faces of a class's students on
- * each item, to scan. */
+ * "Let Sam practice here"). `people` names a class's students on each item
+ * about several of them. */
 export function todoEntries({
   todos,
   place,
@@ -203,12 +221,19 @@ export function todoEntries({
   return todos.map((todo, index) => ({
     id: todo.id,
     title: todo.title,
-    detail: todo.detail,
-    rule: todo.rule,
+    // Why it is here, in one line: which lesson its button opens, else the
+    // reason, else the rule behind it.
+    detail: people
+      ? lessonLine(todo) || todo.detail || (todo.rule ?? "")
+      : todo.detail,
+    rule: people ? undefined : todo.rule,
     mark: isFirstStep(todo) ? "plain" : "check",
-    people: people ? todo.students.map((student) => student.name) : undefined,
-    links: todo.misses?.length ? (
-      <MissLinks todo={todo} org={place.org} classId={place.class} />
+    links: people ? (
+      todo.students.length > 1 ? (
+        <StudentLinks todo={todo} />
+      ) : undefined
+    ) : todo.misses?.length && todo.action.kind !== "student" ? (
+      <MissLinks todo={todo} />
     ) : undefined,
     actions: (
       <>
@@ -225,6 +250,15 @@ export function todoEntries({
             view={{
               students: todo.students.map((student) => student.id).join(","),
               skill: todo.groupSheet.skillId,
+              // The sheet teaches the lesson this item names.
+              lesson:
+                todo.action.kind === "lesson"
+                  ? todo.action.templateId
+                  : undefined,
+              // Not the last thing printed there: a student in two groups
+              // would get the first group's sheet again.
+              set: undefined,
+              date: undefined,
             }}
             className={buttonClass("secondary")}
           >

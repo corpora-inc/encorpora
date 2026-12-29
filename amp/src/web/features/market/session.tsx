@@ -31,7 +31,7 @@ import {
   PRACTICE_FROM,
   practiceReturn,
 } from "./paths";
-import { shownWords } from "./units";
+import { shownWords, wordsToOpen } from "./units";
 import { Countdown } from "./Countdown";
 import styles from "./Visit.module.css";
 
@@ -635,8 +635,11 @@ export function TimeUpNote({ view }: { view: MarketView }) {
   );
 }
 
-/** The time left here: a countdown in fixed-width figures, or "Free here"
- * where nothing is spent, or the last round's grace. */
+/** The time to play, a countdown in fixed-width figures: "Free" where
+ * nothing is spent, or the last round's grace. It is always the time of
+ * games the bank holds, the one number a child and their grown-up read, so
+ * it is the same on the way from the hub into a game; a cheaper place
+ * (the hub, the studio) only runs it down slower. */
 export function TimeLeft({ view }: { view: MarketView }) {
   const left = view.left!;
   if (left.grace !== null)
@@ -648,14 +651,21 @@ export function TimeLeft({ view }: { view: MarketView }) {
         <span className={styles.countdownTime}>Free</span>
       </span>
     );
+  const play = left.seconds * (view.open?.rate ?? 1);
   return (
     <Countdown
-      seconds={left.seconds}
-      label={left.counting ? "Time left" : "Paused"}
+      seconds={play}
+      label={
+        !left.counting
+          ? "Paused"
+          : // The day's limit ends before the bank does.
+            play < left.bank - 1
+            ? "Left today"
+            : "Time left"
+      }
     />
   );
 }
-
 
 /** No session: open one, or what opens one. Each with a step that works. */
 function GateLine({
@@ -689,7 +699,7 @@ function GateLine({
     return (
       <div className={styles.statusRow}>
         <div className={styles.statusText}>
-          <p>{shownWords(short, state.display)} more open the market.</p>
+          <p>{wordsToOpen(short, state.display)}.</p>
           <Meter
             value={Math.min(state.balance, state.entrySeconds)}
             max={Math.max(1, state.entrySeconds)}

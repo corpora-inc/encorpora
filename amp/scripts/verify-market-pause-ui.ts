@@ -247,7 +247,7 @@ try {
   assert.ok(labels.length > 0, "the badge was seen");
   for (const label of labels)
     assert.doesNotMatch(label, /Open the market/, "never offers the market");
-  assert.match(labels.at(-1)!, /more open the market$/);
+  assert.match(labels.at(-1)!, /more opens? the market$/);
   await page.screenshot({ path: `${shots}/earn-more-badge-390.png`, ...still });
   console.log(`market pause verified; pictures in ${shots}`);
 } catch (error) {

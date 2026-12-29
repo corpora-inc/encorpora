@@ -23,7 +23,7 @@ import styles from "./Family.module.css";
 
 /*
  * A family's records (`/family/<family>/…`): grades, the workbook print for
- * several children, marking, and the family's report cards (on Today). Each child's time, workbooks and reports are on their own page
+ * several children, marking, and the family's report cards (on the grades page). Each child's time, workbooks and reports are on their own page
  * (Child.tsx). Each shows the family's own children only. Where a record lives in the family's own class (grades,
  * report cards, the workbook stack, cards), the class's screen is composed
  * here through a host: the family's frame, its addresses and its words, and
@@ -219,7 +219,16 @@ function NoClass({ place, what }: { place: FamilyPlace; what: string }) {
 export function FamilyGradesScreen() {
   const place = useFamilyPlace();
   const host = useFamilyHost(place);
+  const cards = useFamilyReportCards(place);
   if (!place.data) return <FamilyFrame place={place}>{null}</FamilyFrame>;
-  if (host) return <GradebookScreen host={host} />;
+  if (host)
+    return (
+      <GradebookScreen
+        host={{
+          ...host,
+          reportCards: cards ? <FamilyReportCards cards={cards} /> : null,
+        }}
+      />
+    );
   return <NoClass place={place} what="Term grades" />;
 }

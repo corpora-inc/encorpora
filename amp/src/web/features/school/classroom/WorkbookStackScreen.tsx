@@ -1,5 +1,9 @@
 import { useSession } from "../../../lib/session";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   StackSet,
@@ -115,6 +119,18 @@ function DayPicker({
   );
 }
 
+const firstNames = (students: readonly { name: string }[]) =>
+  students.map((student) => student.name.split(" ")[0]!).join(", ");
+/** Who a small set was for, by first name; none past four. */
+function fewNames(set: StackSet, students: StackView["students"]) {
+  const got = students.filter((student) =>
+    set.studentIds?.includes(student.id),
+  );
+  return got.length && got.length === set.students && got.length <= 4
+    ? firstNames(got)
+    : undefined;
+}
+
 const statusWord: Record<Tile["state"], string> = {
   waiting: "In line",
   making: "Making",
@@ -158,7 +174,11 @@ export function WorkbookStackScreen({
   );
   const session = useStaffSession();
   const client = useQueryClient();
-  const query = useQuery(stackOptions(session, params.class, search.skill));
+  const query = useQuery({
+    ...stackOptions(session, params.class, search),
+    // Leaving a group sheet keeps the page as it is meanwhile.
+    placeholderData: keepPreviousData,
+  });
   // Only the people this host shows: a family's own children.
   const shown = useMemo(
     () =>
@@ -294,11 +314,30 @@ function Stack({
   const paper = search.paper ?? defaultPaper();
   const focus = data.focus;
   const skill = focus?.id;
+  const lesson = focus?.lesson?.id;
   const onDate = data.recent.filter((entry) => entry.date === date);
-  const existing =
-    !skill && !search.set
-      ? onDate.find((entry) => entry.minutes === minutes && !entry.focus)
-      : undefined;
+  // Someone here already has another sheet under this set's number: under it
+  // they would get that one again, not this.
+  const wanted = (search.students ?? "").split(",").filter(Boolean);
+  const taken = (set: StackSet) =>
+    onDate.some(
+      (other) =>
+        other !== set &&
+        other.number === set.number &&
+        other.minutes === set.minutes &&
+        other.studentIds?.some((id) => !wanted.length || wanted.includes(id)),
+    );
+  // The set already made like this one: printing gives it again, and "Make a
+  // new set" stands beside it. A group's sheet is the one on its skill.
+  const existing = !search.set
+    ? onDate.find(
+        (entry) =>
+          entry.minutes === minutes &&
+          (entry.focus ?? undefined) === skill &&
+          (entry.lesson ?? undefined) === lesson &&
+          !taken(entry),
+      )
+    : undefined;
   const newest = Math.max(0, ...onDate.map((entry) => entry.number));
   const number = search.set ?? existing?.number ?? newest + 1;
   const issued = onDate.filter(
@@ -318,6 +357,19 @@ function Stack({
     const known = eligible.filter((student) => named.has(student.id));
     return known.length ? known : eligible;
   }, [none, search.students, eligible]);
+  // A group sent here (Today's "Print a group sheet") stands first, so who it
+  // is for is seen without looking down the class. Set as the screen opens:
+  // choosing afterwards moves no one.
+  const [group] = useState(
+    () => new Set((search.students ?? "").split(",").filter(Boolean)),
+  );
+  const listed = useMemo(
+    () => [
+      ...data.students.filter((student) => group.has(student.id)),
+      ...data.students.filter((student) => !group.has(student.id)),
+    ],
+    [data.students, group],
+  );
   const chosenIds = useMemo(
     () => new Set(chosen.map((student) => student.id)),
     [chosen],
@@ -328,6 +380,7 @@ function Stack({
     minutes,
     paper,
     skill ?? "",
+    lesson ?? "",
     chosen.map((student) => student.id).join(","),
   ].join(":");
   const here = busy || run?.key === key ? run : undefined;
@@ -375,6 +428,7 @@ function Stack({
         paper,
         number,
         ...(skill ? { skill } : {}),
+        ...(lesson ? { lesson } : {}),
       },
       Object.fromEntries(chosen.map((student) => [student.id, student.name])),
     );
@@ -396,7 +450,7 @@ function Stack({
       return `Joining ${count(printable, "workbook")} into one file`;
     if (status === "done") {
       const pages = here!.files.reduce((sum, file) => sum + file.pages, 0);
-      return `${count(ready, "workbook")} ready, ${count(pages, "page")}.`;
+      return `${count(ready, "workbook")} ready, ${count(pages, "page")}.${ready > 1 ? " Answer keys are last." : ""}`;
     }
     if (status === "paused")
       return here?.note
@@ -413,9 +467,34 @@ function Stack({
   return (
     <div className={styles.page}>
       {focus && (
-        <p className={styles.focus}>
-          Group sheet: each workbook leans on <strong>{focus.title}</strong>.
-        </p>
+        <div className={styles.focus}>
+          <div className={styles.focusText}>
+            <p>
+              Group sheet: <strong>{focus.title}</strong>
+            </p>
+            {focus.lesson && <p>Lesson: {focus.lesson.title}</p>}
+            {/* One line, whoever is chosen: choosing moves nothing. */}
+            <p className={styles.focusWho}>
+              {chosen.length === data.students.length
+                ? "Everyone"
+                : firstNames(chosen) || "\u00a0"}
+            </p>
+          </div>
+          <Button
+            variant="quiet"
+            className={styles.focusEnd}
+            disabled={busy}
+            onClick={() =>
+              changeSetting({
+                skill: undefined,
+                lesson: undefined,
+                students: undefined,
+              })
+            }
+          >
+            Whole class
+          </Button>
+        </div>
       )}
       <div className={styles.controls}>
         <div className={styles.field}>
@@ -499,7 +578,7 @@ function Stack({
             ))}
         </div>
         <ul className={styles.tiles}>
-          {data.students.map((student) => {
+          {listed.map((student) => {
             const tile = tiles[student.id];
             const on = here
               ? here.students.includes(student.id)
@@ -566,15 +645,22 @@ function Stack({
                 key={`${entry.date}:${entry.number}:${entry.minutes}:${entry.focus}`}
               >
                 <span className={styles.recentText}>
-                  <strong>{dateLabel(entry.date, "short")}</strong>
+                  <strong>
+                    {dateLabel(entry.date, "short")}
+                    {/* As the marking page tells a day's sets apart. */}
+                    {data.recent.filter((other) => other.date === entry.date)
+                      .length > 1 && `, set ${entry.number}`}
+                  </strong>
                   <span>
                     {entry.focus ? "Group sheet, " : ""}
                     {entry.minutes} minutes,{" "}
-                    {count(
-                      entry.students,
-                      who,
-                      who === "child" ? "children" : "students",
-                    )}
+                    {/* A few are named: two groups on one day read apart. */}
+                    {fewNames(entry, data.students) ??
+                      count(
+                        entry.students,
+                        who,
+                        who === "child" ? "children" : "students",
+                      )}
                   </span>
                 </span>
                 <Badge
@@ -595,7 +681,7 @@ function Stack({
                   view={{ set: entry.number, student: undefined }}
                   className={buttonClass("secondary")}
                 >
-                  Mark
+                  {entry.marked === entry.students ? "See marks" : "Mark"}
                 </ViewLink>
               </li>
             ))}

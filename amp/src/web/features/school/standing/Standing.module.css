@@ -351,14 +351,13 @@
   list-style: none;
   border-top: 1px solid var(--color-border);
 }
-.ridgeRow,
-.ridgeAxis {
+.ridgeRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2) var(--space-5);
 }
 .ridgeRow {
-  align-items: end;
+  align-items: center;
   padding: var(--space-3) var(--space-2);
   border-bottom: 1px solid var(--color-border);
   color: inherit;
@@ -385,27 +384,87 @@
   color: var(--color-muted-text);
   font-size: var(--text-table-small);
 }
-.ridgeName > .ridgeFigure {
-  color: var(--color-on-surface);
+@media (min-width: 720px) {
+  .ridgeRow {
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  }
+}
+/* Behind, at and ahead of their grade, as one bar: three steps of the one
+   figure hue, each with its count. Never a warning colour: a child working
+   below their grade is a child being taught. */
+.split {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.splitBar {
+  display: flex;
+  gap: 2px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+}
+.splitBar[data-large] {
+  height: 56px;
+}
+.splitBar > span {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 2ch;
+  font-size: var(--text-table);
+  font-variant-numeric: var(--numeric);
+  font-weight: 600;
+}
+.splitBar[data-large] > span {
+  font-family: var(--font-display);
+  font-size: var(--text-heading-2);
+  font-weight: 400;
+}
+.splitBar > [data-part="behind"],
+.splitKey [data-part="behind"] {
+  background: color-mix(
+    in srgb,
+    var(--color-figure-accent) 14%,
+    var(--color-surface)
+  );
+}
+.splitBar > [data-part="within"],
+.splitKey [data-part="within"] {
+  background: color-mix(
+    in srgb,
+    var(--color-figure-accent) 38%,
+    var(--color-surface)
+  );
+}
+.splitBar > [data-part="ahead"],
+.splitKey [data-part="ahead"] {
+  background: var(--color-figure-accent);
+}
+.splitBar > [data-part="ahead"] {
+  color: var(--color-surface);
+}
+.splitKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--color-muted-text);
   font-size: var(--text-table);
 }
-.ridgeFigure span {
-  color: var(--color-muted-text);
+.splitKey > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
-.ridgeAxis {
-  padding-inline: var(--space-2);
+.splitKey i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
 }
-.ridgeAxis > span {
-  display: none;
-}
-@media (min-width: 720px) {
-  .ridgeRow,
-  .ridgeAxis {
-    grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
-  }
-  .ridgeAxis > span {
-    display: block;
-  }
+.splitDetails {
+  display: grid;
+  gap: var(--space-3);
 }
 
 /* Each student: a band of where they likely are, a dot at the estimate. */

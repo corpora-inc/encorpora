@@ -11,6 +11,7 @@ const screen = readyLazy<{ scope: PracticeScope }>(
   "A student's look",
 );
 export const preloadLookHostScreen = screen.preload;
+export const lookHostScreenReady = screen.ready;
 const Screen = screen.Component;
 /** A student's own screens wear the look they chose (the app frame renders
  * this for a student only). Its code, with the practice-state read, the look

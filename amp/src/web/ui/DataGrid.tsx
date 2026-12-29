@@ -42,6 +42,19 @@ export type DataGridColumn<Row> = {
 /** Everything a keyboard can land on inside a cell. */
 const WIDGETS =
   "a[href],button,input,textarea,[role=button],[role=spinbutton],[role=checkbox]";
+/** A press on a row, or on its card on a phone, opens it, wherever it lands
+ * but on the row's own links, buttons and boxes. */
+const pressRow =
+  <Row,>(row: Row, activate?: (row: Row) => void) =>
+  (event: MouseEvent) => {
+    if (
+      !activate ||
+      (event.target as HTMLElement).closest(WIDGETS) ||
+      getSelection()?.toString()
+    )
+      return;
+    activate(row);
+  };
 /** A phone or a small tablet has one scroll, the page's: a long table there
  * scrolls with the page, never in a box of its own (premium UI rule 8). */
 const ROOMY = "(min-width: 769px)";
@@ -226,6 +239,7 @@ export function DataGrid<Row>({
             rowKey={rowKey}
             columns={columns}
             card={card}
+            onRowActivate={onRowActivate}
             layout={cardLayout}
             virtual={virtual}
             estimate={cardLayout === "row" ? rowHeight : cardEstimate}
@@ -511,18 +525,7 @@ function Table<Row>({
               role="row"
               aria-rowindex={index + 2}
               data-activates={onRowActivate ? true : undefined}
-              onClick={
-                onRowActivate
-                  ? (event: MouseEvent) => {
-                      if (
-                        (event.target as HTMLElement).closest(WIDGETS) ||
-                        getSelection()?.toString()
-                      )
-                        return;
-                      onRowActivate(row);
-                    }
-                  : undefined
-              }
+              onClick={onRowActivate ? pressRow(row, onRowActivate) : undefined}
             >
               {columns.map((column, c) => {
                 const Cell = c === 0 ? "th" : "td";
@@ -590,6 +593,7 @@ function Cards<Row>({
   rowKey,
   columns,
   card,
+  onRowActivate,
   layout,
   virtual,
   estimate,
@@ -599,6 +603,7 @@ function Cards<Row>({
   rowKey: (row: Row) => string;
   columns: readonly DataGridColumn<Row>[];
   card?: (row: Row) => ReactNode;
+  onRowActivate?: (row: Row) => void;
   layout: "card" | "row" | "list";
   virtual: boolean;
   estimate: number;
@@ -613,6 +618,7 @@ function Cards<Row>({
         rows={rows}
         rowKey={rowKey}
         body={body}
+        onRowActivate={onRowActivate}
         className={className}
         estimate={estimate}
       />
@@ -620,7 +626,12 @@ function Cards<Row>({
   return (
     <ul className={className} aria-label={label}>
       {rows.map((row) => (
-        <li key={rowKey(row)} className={styles.card}>
+        <li
+          key={rowKey(row)}
+          className={styles.card}
+          data-activates={onRowActivate ? true : undefined}
+          onClick={onRowActivate ? pressRow(row, onRowActivate) : undefined}
+        >
           {body(row)}
         </li>
       ))}
@@ -634,6 +645,7 @@ function WindowedCards<Row>({
   rows,
   rowKey,
   body,
+  onRowActivate,
   className,
   estimate,
 }: {
@@ -641,6 +653,7 @@ function WindowedCards<Row>({
   rows: readonly Row[];
   rowKey: (row: Row) => string;
   body: (row: Row) => ReactNode;
+  onRowActivate?: (row: Row) => void;
   className: string;
   estimate: number;
 }) {
@@ -673,7 +686,17 @@ function WindowedCards<Row>({
             transform: `translateY(${item.start - virtualizer.options.scrollMargin}px)`,
           }}
         >
-          <div className={styles.card}>{body(rows[item.index]!)}</div>
+          <div
+            className={styles.card}
+            data-activates={onRowActivate ? true : undefined}
+            onClick={
+              onRowActivate
+                ? pressRow(rows[item.index]!, onRowActivate)
+                : undefined
+            }
+          >
+            {body(rows[item.index]!)}
+          </div>
         </li>
       ))}
     </ul>

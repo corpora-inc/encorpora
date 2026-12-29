@@ -31,6 +31,7 @@ import {
 } from "./api";
 import { FormNote, PageHead } from "./parts";
 import { orgPath } from "./paths";
+import { overSchools } from "./school-names";
 import { YearRibbon } from "./YearRibbon";
 import { gradingChoices, gradingWords } from "../school-year/model";
 import styles from "./School.module.css";
@@ -180,7 +181,7 @@ export function YearCalendar({
         variant={compact ? "quiet" : "secondary"}
         onClick={() => sheets.show(`edit:${year.id}`)}
       >
-        Change year dates
+        {compact ? "Change dates" : "Change year dates"}
       </Button>
     ) : null;
   const body = calendar.isError ? (
@@ -193,7 +194,22 @@ export function YearCalendar({
       }
     />
   ) : !year ? (
-    calendar.isPending ? null : (
+    calendar.isPending ? null : overSchools(org) ? (
+      <EmptyState
+        title="Each school keeps its own year"
+        action={
+          <Link
+            to="/$"
+            params={{ _splat: orgPath(orgId) }}
+            className={buttonClass("secondary")}
+          >
+            See schools
+          </Link>
+        }
+      >
+        Its dates, terms and grading periods are in that school’s Settings.
+      </EmptyState>
+    ) : (
       <EmptyState title="No school year yet">
         A default year appears when the first class is added.
       </EmptyState>
@@ -273,11 +289,14 @@ export function YearCalendar({
         <div className={styles.settingsHead}>
           <div>
             <h2 id="school-year">School year and terms</h2>
-            <p className={styles.quiet}>
-              {year
-                ? `${formatDay(year.startsOn)} to ${formatDay(year.endsOn)}`
-                : "\u00a0"}
-            </p>
+            {/* A district has none of its own: what is below says so. */}
+            {(year || !overSchools(org)) && (
+              <p className={styles.quiet}>
+                {year
+                  ? `${formatDay(year.startsOn)} to ${formatDay(year.endsOn)}`
+                  : "\u00a0"}
+              </p>
+            )}
           </div>
           {canEdit && year && (
             <div className={styles.settingsActions}>
@@ -298,6 +317,9 @@ export function YearCalendar({
           body
         ) : (
           <div className={styles.calendarBody}>
+            {/* The choice first: what it draws below changes height, and the
+                control under a finger never moves. */}
+            <SchoolGradingPicker orgId={orgId} />
             {kinds.length === 0 ? (
               <>
                 <YearRibbon
@@ -317,7 +339,8 @@ export function YearCalendar({
                 );
                 return (
                   <div key={kind} className={styles.termSet}>
-                    <h3>{divisionLabels[kind].plural}</h3>
+                    {/* Named only where there are several sets. */}
+                    {kinds.length > 1 && <h3>{divisionLabels[kind].plural}</h3>}
                     <YearRibbon
                       startsOn={year.startsOn}
                       endsOn={year.endsOn}
@@ -350,7 +373,6 @@ export function YearCalendar({
                 );
               })
             )}
-            {section && <SchoolGradingPicker orgId={orgId} />}
           </div>
         )}
         {editing && (

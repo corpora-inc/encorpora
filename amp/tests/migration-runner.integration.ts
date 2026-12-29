@@ -1,9 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
 import { migrate, supersededChecksums } from "../scripts/migrate.js";
+import { SchoolRepository } from "../src/schools/repository.js";
 
 /* The migration runner against a real database: level practice's lock
    profile, receipts of rewritten files, concurrent index builds that wait
@@ -11,27 +15,36 @@ import { migrate, supersededChecksums } from "../scripts/migrate.js";
 
 const enabled = { skip: !process.env.AMP_TEST_DATABASE_URL };
 
-async function schema(run: (url: string, db: Pool) => Promise<void>) {
+/** A database of its own, dropped at the end. The migration lock and what a
+ * concurrent index build waits for reach across a whole database: in one
+ * shared with the other test files, a transaction held open here and another
+ * file's migration would wait for each other for ever. */
+async function database(run: (url: string, db: Pool) => Promise<void>) {
   const url = process.env.AMP_TEST_DATABASE_URL!;
   const admin = new Pool({ connectionString: url, max: 1 });
   const name = `amp_runner_${randomUUID().replaceAll("-", "")}`;
-  await admin.query(`CREATE SCHEMA ${name}`);
-  const scoped = new URL(url);
-  scoped.searchParams.set("options", `-c search_path=${name}`);
-  // Other test files migrate their own schemas in this database at the same
-  // time; a test that ends a backend must find only its own.
-  scoped.searchParams.set("application_name", name);
-  const db = new Pool({ connectionString: scoped.href, max: 4 });
-  db.on("error", () => undefined);
+  const own = new URL(url);
+  own.pathname = `/${name}`;
   try {
-    await migrate(scoped.href);
-    await run(scoped.href, db);
+    await admin.query(`CREATE DATABASE ${name}`);
+    const db = new Pool({ connectionString: own.href, max: 4 });
+    db.on("error", () => undefined);
+    try {
+      await run(own.href, db);
+    } finally {
+      await db.end();
+      await admin.query(`DROP DATABASE ${name} WITH (FORCE)`);
+    }
   } finally {
-    await db.end();
-    await admin.query(`DROP SCHEMA ${name} CASCADE`);
     await admin.end();
   }
 }
+/** The same, with every migration applied. */
+const migrated = (run: (url: string, db: Pool) => Promise<void>) =>
+  database(async (url, db) => {
+    await migrate(url);
+    await run(url, db);
+  });
 
 /** Forget the level practice index, as if 0137 had not run yet. */
 async function withoutLevelIndex(db: Pool) {
@@ -70,7 +83,7 @@ test(
       /VALIDATE CONSTRAINT amp_learners_level_practice_simulation/,
     );
     assert.match(files[2]!, /^-- migrate:concurrent-indexes\n/);
-    await schema(async (_url, db) => {
+    await migrated(async (_url, db) => {
       assert.equal(
         (
           await db.query(
@@ -109,7 +122,7 @@ test(
   "a database that applied the earlier level practice file keeps its schema and takes the new receipt",
   enabled,
   () =>
-    schema(async (url, db) => {
+    migrated(async (url, db) => {
       const receipt = async () =>
         (
           await db.query(
@@ -143,7 +156,7 @@ test(
   "a concurrent index build waits for an older writer beyond the lock timeout",
   enabled,
   () =>
-    schema(async (url, db) => {
+    migrated(async (url, db) => {
       await withoutLevelIndex(db);
       const writer = await db.connect();
       try {
@@ -171,7 +184,7 @@ test(
   "a connection lost mid-run reports its own error and releases the pool",
   enabled,
   () =>
-    schema(async (url, db) => {
+    migrated(async (url, db) => {
       await withoutLevelIndex(db);
       const writer = await db.connect();
       try {
@@ -191,9 +204,7 @@ test(
         );
         // The runner is waiting for the writer: end its connection. Only this
         // test's runner: another file building the same index in its own
-        // schema must not be ended. Ending it once left this runner holding
-        // the database's migration lock behind the writer, and every other
-        // file's migration waited for that lock until the job was cancelled.
+        // database must not be ended.
         let terminated = 0;
         // Up to a minute: a busy CI machine took more than five seconds.
         for (let i = 0; i < 1200 && !terminated; i++) {
@@ -201,10 +212,9 @@ test(
           terminated = (
             await db.query(
               `SELECT pg_terminate_backend(pid) FROM pg_stat_activity
-               WHERE application_name=$1 AND state='active'
+               WHERE datname=current_database() AND state='active'
                  AND query LIKE 'CREATE UNIQUE INDEX CONCURRENTLY amp_learners_one_level_practice_idx%'
                  AND pid<>pg_backend_pid()`,
-              [new URL(url).searchParams.get("application_name")],
             )
           ).rowCount!;
         }
@@ -226,31 +236,178 @@ test(
 test(
   "runners started together on a fresh database all finish: a waiting runner never blocks the concurrent index builds of the one migrating",
   enabled,
-  async () => {
-    const url = process.env.AMP_TEST_DATABASE_URL!;
-    const admin = new Pool({ connectionString: url, max: 1 });
-    const name = `amp_runner_${randomUUID().replaceAll("-", "")}`;
-    await admin.query(`CREATE SCHEMA ${name}`);
-    const scoped = new URL(url);
-    scoped.searchParams.set("options", `-c search_path=${name}`);
-    try {
+  () =>
+    database(async (url, db) => {
       const results = await Promise.allSettled(
-        Array.from({ length: 4 }, () => migrate(scoped.href)),
+        Array.from({ length: 4 }, () => migrate(url)),
       );
       const failed = results.filter((r) => r.status === "rejected");
       assert.deepEqual(
         failed.map((r) => String((r as PromiseRejectedResult).reason)),
         [],
       );
-      const db = new Pool({ connectionString: scoped.href, max: 1 });
-      try {
-        assert.equal((await levelIndex(db))?.indisvalid, true);
-      } finally {
-        await db.end();
+      assert.equal((await levelIndex(db))?.indisvalid, true);
+    }),
+);
+
+test(
+  "turning starts on (docs/rewards-switch-on.md): each batch commits, readers never wait, and a stopped run goes on",
+  enabled,
+  async () =>
+    migrated(async (url, db) => {
+      // 0204 to 0206 change no row; these stand for the stored starts.
+      const schools = new SchoolRepository(db);
+      const classes: string[] = [];
+      for (let index = 0; index < 3; index++) {
+        const user = randomUUID();
+        await db.query(
+          `INSERT INTO amp_auth_users(id,name,email,"emailVerified","createdAt","updatedAt")
+           VALUES($1,'Fixture',$2,true,now(),now())`,
+          [user, `${user}@runner.example`],
+        );
+        await db.query(
+          "INSERT INTO amp_parent_followups(user_id,email,notice_version,unsubscribe_token,entry_label) VALUES($1,$2,'fixture',$1,'pitch-arcade')",
+          [user, `${user}@runner.example`],
+        );
+        const org = (
+          await schools.createOrg({
+            kind: "school",
+            name: "Fixture",
+            timezone: "UTC",
+          })
+        ).id;
+        const klass = (await schools.createClass(org, { name: "Fixture" })).id;
+        await db.query(
+          "INSERT INTO amp_families(account_id,org_id,class_id) VALUES($1,$2,$3)",
+          [`amp|${user}`, org, klass],
+        );
+        await db.query(
+          "INSERT INTO amp_reward_class_settings(class_id,enabled) VALUES($1,true)",
+          [klass],
+        );
+        classes.push(klass);
       }
-    } finally {
-      await admin.query(`DROP SCHEMA ${name} CASCADE`);
-      await admin.end();
-    }
-  },
+      classes.sort();
+      const stored = async () =>
+        (
+          await db.query(
+            "SELECT enabled FROM amp_reward_class_settings ORDER BY class_id",
+          )
+        ).rows.map((row) => row.enabled);
+      const directory = await mkdtemp(join(tmpdir(), "amp-starts-"));
+      const files = [
+        ...(
+          await readFile(
+            new URL("../docs/rewards-switch-on.md", import.meta.url),
+            "utf8",
+          )
+        ).matchAll(/^`(\d{4}-[a-z-]+\.sql)`:\n\n```sql\n([\s\S]*?)^```$/gm),
+      ];
+      assert.equal(files.length, 2);
+      for (const [, name, sql] of files)
+        await writeFile(
+          join(directory, name!),
+          sql!.replace("LIMIT 500", "LIMIT 1"),
+        );
+      const run = () =>
+        migrate(url, {
+          lockTimeoutMs: 100,
+          directory: pathToFileURL(`${directory}/`),
+        });
+      const holder = await db.connect();
+      try {
+        // Someone is changing the last class's settings, and doesn't finish.
+        await holder.query("BEGIN");
+        await holder.query(
+          "SELECT 1 FROM amp_reward_class_settings WHERE class_id=$1 FOR UPDATE",
+          [classes[2]],
+        );
+        const stopped = run().then(
+          () => "finished",
+          (error: { code?: string }) => error.code,
+        );
+        let done = false;
+        void stopped.then(() => (done = true));
+        while (!done) {
+          const started = Date.now();
+          await stored();
+          assert.ok(Date.now() - started < 1000, "a reader waited");
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
+        assert.equal(await stopped, "55P03");
+        assert.deepEqual(await stored(), [null, null, true]);
+        await holder.query("COMMIT");
+        await run();
+        assert.deepEqual(await stored(), [null, null, null]);
+        await run();
+        assert.deepEqual(
+          (await db.query("SELECT enabled FROM amp_rewards_start")).rows,
+          [{ enabled: true }],
+        );
+      } finally {
+        await holder.query("ROLLBACK");
+        holder.release();
+        await rm(directory, { recursive: true });
+      }
+    }),
+);
+
+test(
+  "a batched migration that can't finish stops with an error and no receipt, and goes on once it can",
+  { ...enabled, timeout: 60_000 },
+  async () =>
+    migrated(async (url, db) => {
+      await db.query(
+        "CREATE TABLE amp_fixture AS SELECT id,NULL::boolean AS seen FROM generate_series(1,5) id",
+      );
+      const directory = await mkdtemp(join(tmpdir(), "amp-batches-"));
+      const name = "9999-fixture.sql";
+      const run = async (
+        set: string,
+        { where = "seen IS NULL", left = "seen IS NULL" } = {},
+      ) => {
+        await writeFile(
+          join(directory, name),
+          `-- migrate:batches
+WITH batch AS (
+  SELECT id FROM amp_fixture WHERE ${where} ORDER BY id LIMIT 2 FOR UPDATE
+)
+UPDATE amp_fixture f SET seen=${set} FROM batch WHERE f.id=batch.id;
+SELECT count(*) FROM amp_fixture WHERE ${left};
+`,
+        );
+        await migrate(url, { directory: pathToFileURL(`${directory}/`) });
+      };
+      const state = async () => ({
+        left: (
+          await db.query(
+            "SELECT count(*)::int AS n FROM amp_fixture WHERE seen IS NULL",
+          )
+        ).rows[0].n,
+        done: (
+          await db.query("SELECT 1 FROM amp_migrations WHERE name=$1", [name])
+        ).rowCount,
+      });
+      try {
+        // Rows it matches but doesn't change would match for ever.
+        await assert.rejects(run("NULL"), /no progress/);
+        assert.deepEqual(await state(), { left: 5, done: 0 });
+        // No row is left for the batch, and the check still finds some.
+        await assert.rejects(
+          run("true", { where: "seen IS NULL AND id<4" }),
+          /no progress/,
+        );
+        assert.deepEqual(await state(), { left: 2, done: 0 });
+        // The check finds none, and the batch still does.
+        await assert.rejects(
+          run("NULL", { left: "seen IS NULL AND id>5" }),
+          /no progress/,
+        );
+        assert.deepEqual(await state(), { left: 2, done: 0 });
+        await run("true");
+        assert.deepEqual(await state(), { left: 0, done: 1 });
+      } finally {
+        await rm(directory, { recursive: true });
+      }
+    }),
 );

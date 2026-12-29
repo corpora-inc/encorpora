@@ -3,6 +3,15 @@ import QRCode from "qrcode";
 import { z } from "zod";
 import { printTokens } from "../content/print-exercise";
 import { workbookFontCss } from "../workbook/fonts";
+import { labelledGrades } from "../parent-followup/level-picture";
+import {
+  fitScale,
+  percent,
+  scaleAt,
+  scaleGrades,
+  shortGrade,
+  type Estimate,
+} from "../web/ui/level-range/scale";
 import type { WorkbookRenderer } from "../workbook/pdf";
 
 /** Reports, report cards and sign-in cards on paper, in the workbooks' type
@@ -42,24 +51,28 @@ export const dayWords = (
     timeZone: "UTC",
   });
 
-const COLLEGE = 13;
-/** A grade scale for a level chart: at least six grades around `center`,
- * widened to take in every range, so no band runs off it. */
-export function gradeScale(
-  center: number,
-  ranges: readonly (readonly [number, number])[],
+/** The grade axis of a level chart, from the same rules the app's level bars
+ * keep (web/ui/level-range): the scale, where a level sits on it, and the
+ * grades named under it, never so many that two touch. */
+export function gradeAxis(
+  estimates: readonly Estimate[],
+  include: readonly number[] = [],
 ) {
-  const low = Math.min(center - 3, ...ranges.map(([from]) => from));
-  const high = Math.max(center + 3, ...ranges.map(([, to]) => to));
-  const lo = Math.max(0, Math.min(Math.floor(low), COLLEGE - 6));
-  const hi = Math.min(COLLEGE, Math.max(lo + 6, Math.ceil(high)));
-  const at = (value: number) =>
-    `${(((Math.min(hi, Math.max(lo, value)) - lo) / (hi - lo)) * 100).toFixed(3)}%`;
-  const grades = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
-  return { lo, hi, at, grades };
+  const scale = fitScale(estimates, { minSpan: 5, include });
+  const at = (level: number) => percent(scaleAt(scale, level));
+  /** A stretch of the axis, as a mark's own style. */
+  const span = ([from, to]: readonly [number, number]) =>
+    `left:${at(from)};width:calc(${at(to)} - ${at(from)})`;
+  const grades = scaleGrades(scale);
+  const last = grades.length - 1;
+  // The end names stay inside the chart: one hanging past the page's edge
+  // makes the printer shrink the page.
+  const ticks = labelledGrades(grades.length).map((i) => ({
+    style: `left:${at(grades[i]!)};transform:translateX(${i === 0 ? "0" : i === last ? "-100%" : "-50%"})`,
+    name: shortGrade(grades[i]!),
+  }));
+  return { at, span, lines: grades.map(at), ticks };
 }
-export const gradeTick = (grade: number) => (grade === 0 ? "K" : String(grade));
-
 /** The strand colors the app's map uses; two strands share another's ink. */
 const STRAND_INK: Readonly<Record<string, string>> = {
   reasoning: "algebra",

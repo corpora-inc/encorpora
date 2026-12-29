@@ -40,7 +40,8 @@ export function pauseWords(
   kind: "problems" | "workbooks",
   viewer: PauseViewer,
   name: string,
-  /** A parent's device handed to this child: the parent's words. */
+  /** A parent's device in this child's hands: the child reads it, and the
+   * button is their grown-up's. */
   handed = false,
 ) {
   if (kind === "workbooks")
@@ -48,10 +49,12 @@ export function pauseWords(
       fact: "The five free workbooks are used.",
       detail: "Past workbooks and their results stay here.",
     };
-  if (viewer === "student" && !handed)
+  if (viewer === "student")
     return {
       fact: "You’ve finished the free problems.",
-      detail: "Your grown-up can continue AMP.",
+      detail: handed
+        ? "Hand this back to your grown-up to keep going."
+        : "Your grown-up can continue AMP.",
     };
   if (viewer === "adult") return { fact: "You’ve used the 100 free problems." };
   if (viewer === "profile")
@@ -102,9 +105,15 @@ export function AllowancePause({
   });
   // A parent's device in their child's hands: the offer the parent's own
   // sign-in shows, which takes the device back to them as it opens.
+  // Kept while it does: the hand-over ends before the way to pay shows, and
+  // the child's screen holds its words and its button until then.
+  const [leaving, setLeaving] = useState<HandedPause | null>(null);
+  const returning = leaving !== null;
   const back =
-    viewer === "student" && kind === "problems" && learner ? handed : undefined;
-  const [returning, setReturning] = useState(false);
+    leaving ??
+    (viewer === "student" && kind === "problems" && learner
+      ? handed
+      : undefined);
   const errors = useErrorToast();
   const words = pauseWords(kind, viewer, learner?.name ?? "", !!back);
   const headingId = `pause-${kind}-${learner?.id ?? viewer}`;
@@ -223,7 +232,7 @@ export function AllowancePause({
           aria-busy={returning || undefined}
           onClick={() => {
             if (returning) return;
-            setReturning(true);
+            setLeaving(back);
             openingPay("pause");
             // The device goes back to the parent (a family hand-over ends,
             // as its way home ends it), and paying opens over the child's
@@ -238,7 +247,7 @@ export function AllowancePause({
                 }
               })
               .catch((failure: unknown) => {
-                setReturning(false);
+                setLeaving(null);
                 errors.report(failure, {
                   doing: "open Continue with AMP",
                   fallback: "That didn’t open. Try again.",

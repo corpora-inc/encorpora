@@ -46,6 +46,15 @@ import { bandLabel, bands } from "../pathways/model";
 import { learnerWhere } from "../../lib/learner-where";
 import { childPath } from "../spaces/identity";
 import { childProgressOptions, type FamilyChild } from "./api";
+import {
+  ChildDashboard,
+  ChildFocus,
+  LastProblems,
+  FocusSheet,
+  NotAskedSheet,
+} from "./Dashboard";
+import { familyDashboardOptions } from "./dashboard-api";
+import { SkillKey } from "../learners/SkillKey";
 import { DevicesSheet, SignInPictures } from "./Devices";
 import { ChildConsentPanel, ChildDeletePanel } from "../privacy/ChildPanels";
 import {
@@ -56,6 +65,8 @@ import {
   type FamilyPlace,
 } from "./FamilyFrame";
 import { AccessFact, ChildAction, WeekFactsOf } from "./Today";
+import { AskLine } from "./insights/Entry";
+import { ChildGames, useFamilyGames } from "./TodayGames";
 import styles from "./Family.module.css";
 import { ChildActivity } from "./ChildActivity";
 import { useSheet } from "../../nav/sheet";
@@ -82,6 +93,12 @@ export function ChildScreen() {
     ...childProgressOptions(session, family, learner),
     enabled: !!child?.capabilities.readProgress,
   });
+  const dashboard = useQuery({
+    ...familyDashboardOptions(session, family),
+    enabled: !!child?.capabilities.readProgress,
+  }).data;
+  const board = dashboard?.children.find((entry) => entry.id === learner);
+  const games = useFamilyGames(place.own?.id ?? "", dashboard?.week);
   const { starting, error, clearError, handOver } = useHandOver(session);
   // Opened before the first answer: this visit keeps the level held, so its
   // bar takes the first estimate in place (CP-5 r2 #2).
@@ -125,6 +142,7 @@ export function ChildScreen() {
   return (
     <FamilyFrame
       place={place}
+      width="wide"
       title={child?.name}
       description={child?.birthYear ? `Born ${child.birthYear}` : undefined}
       loading={
@@ -155,121 +173,193 @@ export function ChildScreen() {
             onPracticeHere={(id) => void handOver(id)}
             onDevices={devices.show}
           />
-          <section aria-labelledby="child-week" className={styles.section}>
-            <h2 id="child-week" className={styles.label}>
-              This week
-            </h2>
-            <div className={styles.weekRow}>
-              <WeekFactsOf child={child} today={data.today.date} steady />
-              <AccessFact child={child} />
-            </div>
-          </section>
-          {checkpoint && (
-            <AskCard moment={checkpoint.moment} learnerId={child.id} progress />
+          {data.capabilities.askInsights && (
+            <AskLine family={family} child={child} />
           )}
-          {record ? (
-            <div className={styles.record}>
-              <section
-                aria-labelledby="child-levels"
-                className={styles.section}
-              >
-                <h2 id="child-levels">Current estimates</h2>
-                <RecordLevels
-                  plain
-                  record={record}
-                  empty={`We’ll find ${child.name}’s level in a few minutes of practice.`}
-                  openAreas
-                  holdFirst={!!openedUnmeasured.current}
+          {/* The record, and beside it what a parent does with it: time,
+              workbooks and reports. One column on a phone and a tablet held
+              upright. */}
+          <div className={styles.childLayout}>
+            <div className={styles.childMain}>
+              <section aria-labelledby="child-week" className={styles.section}>
+                <h2 id="child-week" className={styles.label}>
+                  This week
+                </h2>
+                <div className={styles.weekRow}>
+                  <WeekFactsOf child={child} today={data.today.date} steady />
+                  {!child.access.hasAccess && <AccessFact child={child} />}
+                </div>
+                {board?.level && (
+                  <ChildFocus
+                    child={child}
+                    board={board}
+                    starting={starting}
+                    onPractice={(id, filter) => void handOver(id, filter)}
+                  />
+                )}
+                <ChildGames
+                  state={games}
+                  child={child}
+                  classId={place.own?.id}
+                  family={family}
                 />
               </section>
-              <ChildActivity place={place} learner={child.id} record={record} />
-              <section
-                aria-labelledby="child-skills"
-                className={styles.section}
-              >
-                <div className={styles.sectionHead}>
-                  <h2 id="child-skills">Skills earned</h2>
-                  {/* Their map and inventory, at their own addresses. */}
-                  <span className={styles.sectionLinks}>
-                    <Link
-                      to="/$"
-                      params={{
-                        _splat: familyHref(family, `kids/${child.id}/pathways`),
-                      }}
-                      className={buttonClass("secondary")}
+              {checkpoint && (
+                <AskCard
+                  moment={checkpoint.moment}
+                  learnerId={child.id}
+                  progress
+                />
+              )}
+              {record ? (
+                <>
+                  <section
+                    aria-labelledby="child-levels"
+                    className={styles.section}
+                  >
+                    <h2 id="child-levels">Where {child.name} is</h2>
+                    <RecordLevels
+                      plain
+                      record={record}
+                      empty={`We’ll find ${child.name}’s level in a few minutes of practice.`}
+                      openAreas
+                      holdFirst={!!openedUnmeasured.current}
+                    />
+                  </section>
+                  <section
+                    aria-labelledby="child-work"
+                    className={styles.section}
+                  >
+                    <div className={styles.sectionHead}>
+                      <h2 id="child-work">Recent work</h2>
+                      <LastProblems
+                        child={child}
+                        answered={board?.level ? board.focus.answered : 0}
+                      />
+                    </div>
+                    <RecordWork
+                      record={record}
+                      workPath={
+                        person
+                          ? (attempt) => ({
+                              kind: "work",
+                              id: `${person}.${attempt}`,
+                            })
+                          : undefined
+                      }
+                    />
+                  </section>
+                  <section
+                    aria-labelledby="child-skills"
+                    className={styles.section}
+                  >
+                    <div className={styles.sectionHead}>
+                      <h2 id="child-skills">Skills earned</h2>
+                      {/* Their map and inventory, at their own addresses. */}
+                      <span className={styles.sectionLinks}>
+                        <Link
+                          to="/$"
+                          params={{
+                            _splat: familyHref(
+                              family,
+                              `kids/${child.id}/pathways`,
+                            ),
+                          }}
+                          className={buttonClass("secondary")}
+                        >
+                          Pathways
+                        </Link>
+                        <Link
+                          to="/$"
+                          params={{
+                            _splat: familyHref(
+                              family,
+                              `kids/${child.id}/inventory`,
+                            ),
+                          }}
+                          className={buttonClass("secondary")}
+                        >
+                          Inventory
+                        </Link>
+                      </span>
+                    </div>
+                    <RecordObjectives record={record} openSkills />
+                  </section>
+                  {board?.level &&
+                    board.areas.some((area) => area.checked?.skills) && (
+                      <section
+                        aria-labelledby="child-checked"
+                        className={styles.section}
+                        data-child-checked=""
+                      >
+                        <h2 id="child-checked">Earlier grades</h2>
+                        <SkillKey />
+                        <ChildDashboard
+                          child={child}
+                          board={board}
+                          levels={false}
+                        />
+                      </section>
+                    )}
+                </>
+              ) : progress.isError ? (
+                <EmptyState
+                  title={`${child.name}’s record didn’t load`}
+                  action={
+                    <Button
+                      variant="primary"
+                      onClick={() => void progress.refetch()}
                     >
-                      Pathways
-                    </Link>
-                    <Link
-                      to="/$"
-                      params={{
-                        _splat: familyHref(
-                          family,
-                          `kids/${child.id}/inventory`,
-                        ),
-                      }}
-                      className={buttonClass("secondary")}
-                    >
-                      Inventory
-                    </Link>
-                  </span>
-                </div>
-                <RecordObjectives record={record} openSkills />
-              </section>
-              <section aria-labelledby="child-work" className={styles.section}>
-                <div className={styles.sectionHead}>
-                  <h2 id="child-work">Recent work</h2>
-                </div>
-                <RecordWork
-                  record={record}
-                  workPath={
-                    person
-                      ? (attempt) => ({
-                          kind: "work",
-                          id: `${person}.${attempt}`,
-                        })
-                      : undefined
+                      Try again
+                    </Button>
+                  }
+                >
+                  Check your connection, then try again.
+                </EmptyState>
+              ) : null}
+            </div>
+            <div className={styles.childSide}>
+              {record && (
+                <FirstWorkbookUntilMade
+                  learnerId={child.id}
+                  answered={record?.level?.overall.answered}
+                  canMake={
+                    child.capabilities.createWorkbook &&
+                    canMakeWorkbook(child.access)
                   }
                 />
-              </section>
-            </div>
-          ) : progress.isError ? (
-            <EmptyState
-              title={`${child.name}’s record didn’t load`}
-              action={
-                <Button
-                  variant="primary"
-                  onClick={() => void progress.refetch()}
-                >
-                  Try again
-                </Button>
-              }
-            >
-              Check your connection, then try again.
-            </EmptyState>
-          ) : null}
-          <FirstWorkbookUntilMade
-            learnerId={child.id}
-            answered={record?.level?.overall.answered}
-            canMake={
-              child.capabilities.createWorkbook && canMakeWorkbook(child.access)
-            }
-          />
-          <ChildWorkbooks place={place} child={child} />
-          {/* A progress report once there is progress to report, decided
+              )}
+              {record && (
+                <ChildActivity
+                  place={place}
+                  learner={child.id}
+                  record={record}
+                />
+              )}
+              <ChildWorkbooks place={place} child={child} />
+              {/* A progress report once there is progress to report, decided
               when the page opens: a first answer while it is open adds
               nothing above the settings. */}
-          <ChildReports
-            place={place}
-            child={child}
-            progress={
-              child.capabilities.readProgress &&
-              hasReport &&
-              openedUnmeasured.current === false
-            }
-          />
+              <ChildReports
+                place={place}
+                child={child}
+                progress={
+                  child.capabilities.readProgress &&
+                  hasReport &&
+                  openedUnmeasured.current === false
+                }
+              />
+            </div>
+          </div>
           <ChildSettings place={place} child={child} />
           <ChildWorkbookOverlay place={place} child={child} />
+          <NotAskedSheet
+            dashboard={dashboard}
+            children={[child]}
+            starting={starting}
+            onPractice={(id, filter) => void handOver(id, filter)}
+          />
+          <FocusSheet dashboard={dashboard} children={[child]} />
           {place.own && child.capabilities.manageDevices && (
             <DevicesSheet
               place={place}
@@ -681,7 +771,6 @@ function ChildSettingsRows({
   const [name, setName] = useState(child.name);
   const [nameError, setNameError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const reportFailure = (failure: unknown, fallback: string) => {
     console.error(fallback, failure);
@@ -704,7 +793,6 @@ function ChildSettingsRows({
       );
       await invalidateAccount(session.accountId);
       setNaming(false);
-      setNotice("Name saved.");
     } catch (failure) {
       reportFailure(failure, "The name didn’t save. Try again.");
     } finally {
@@ -721,7 +809,6 @@ function ChildSettingsRows({
         { token: session.token, body: { birthYear: Number(year) } },
       );
       await invalidateAccount(session.accountId);
-      setNotice(`${child.name}’s birth year is ${year}.`);
     } catch (failure) {
       reportFailure(
         failure,
@@ -873,7 +960,6 @@ function ChildSettingsRows({
         </Disclosure>
       )}
       <Toast message={error} onDismiss={() => setError("")} />
-      <Toast tone="status" message={notice} onDismiss={() => setNotice("")} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import type { AuthSession } from "../auth";
 import { meOptions, queryClient } from "../lib/query";
 import { classYearOptions, preload } from "../features/school/core-api";
-import { familyOptions } from "../features/family/api";
+import { childProgressOptions, familyOptions } from "../features/family/api";
 import { sessionReport } from "./class-live-loaders";
 import { ownClassOf } from "../features/spaces/resolve";
 import { logAhead } from "../lib/ahead";
@@ -60,10 +60,103 @@ export async function familySessions(session: AuthSession, familyId: string) {
 export async function todayLoader(session: AuthSession, id: string) {
   const { familyDashboardOptions } =
     await import("../features/family/dashboard-api");
+  const board = preload(familyDashboardOptions(session, id));
   await Promise.all([
-    preload(familyDashboardOptions(session, id)),
+    board,
     familySessions(session, id),
+    familyGames(session, id, board),
   ]);
+}
+
+/** A child's page: its record (levels, and whether there is anything to
+ * report yet), its workbooks and its report card's term arrive with it, once
+ * the family's own projection says this reader may read them. */
+export async function childLoader(
+  session: AuthSession,
+  id: string,
+  learner: string,
+) {
+  const data = await queryClient
+    .ensureQueryData(familyOptions(session, id))
+    .catch(orNull("The family"));
+  const child = data?.children.find((entry) => entry.id === learner);
+  if (!child) return;
+  // What AMP is working on with them, and what it has checked: the same
+  // read as Today's, there already when the page opens from it.
+  const board = child.capabilities.readProgress
+    ? import("../features/family/dashboard-api").then((m) =>
+        preload(m.familyDashboardOptions(session, id)),
+      )
+    : undefined;
+  // Its workbooks and report card arrive with it too, so no part
+  // lands late and pushes the page down.
+  const me = child.capabilities.readGrades
+    ? await queryClient
+        .ensureQueryData(meOptions(session))
+        .catch(orNull("Your account"))
+    : null;
+  const own = ownClassOf(me?.signedIn ? me : null, id, data);
+  const [{ workbookHistoryOptions }, { gradebookOptions }] = await Promise.all([
+    import("../features/workbooks/api"),
+    import("../features/school/classes/teacher-api"),
+  ]);
+  await Promise.all([
+    child.capabilities.readProgress
+      ? preload(childProgressOptions(session, id, learner))
+      : null,
+    child.capabilities.readWorkbooks
+      ? preload(workbookHistoryOptions(session, learner))
+      : null,
+    own
+      ? preload(
+          gradebookOptions(session, { org: own.org, class: own.id }, undefined),
+        )
+      : null,
+    board,
+    board && familyGames(session, id, board),
+  ]);
+}
+
+/** Today's games, so their lines paint with the children: asked only where
+ * the family's class says they are open to it (settings-rewards.ts), and the
+ * week's figures only where they are on. */
+export async function familyGames(
+  session: AuthSession,
+  id: string,
+  dashboard: Promise<unknown>,
+) {
+  const [data, me] = await Promise.all([
+    queryClient
+      .ensureQueryData(familyOptions(session, id))
+      .catch(orNull("The family")),
+    queryClient
+      .ensureQueryData(meOptions(session))
+      .catch(orNull("Your account")),
+  ]);
+  const own = ownClassOf(me?.signedIn ? me : null, id, data);
+  if (!own) return;
+  const { experienceOptions } =
+    await import("../features/school/classroom/api");
+  const experience = (await preload(
+    experienceOptions(session, { kind: "class", id: own.id }),
+  )) as { rewards?: unknown } | undefined;
+  if (experience?.rewards !== true) return;
+  const { rewardClassOptions, rewardGamesOptions, rewardReportOptions } =
+    await import("../features/rewards/api");
+  const [rewards, board, shelf] = (await Promise.all([
+    preload(rewardClassOptions(session, own.id)),
+    dashboard,
+    preload(rewardGamesOptions(session, own.id)),
+  ])) as [
+    { available: boolean; settings?: { enabled: boolean } } | undefined,
+    { week: { from: string; to: string } } | undefined,
+    { games?: { on: boolean; image: string }[] } | undefined,
+  ];
+  // The pictures Today shows start now, not once it has drawn.
+  for (const game of (shelf?.games ?? []).filter(({ on }) => on).slice(0, 4))
+    new Image().src = game.image;
+  if (rewards?.available && rewards.settings?.enabled && board)
+    await preload(rewardReportOptions(session, own.id, board.week));
 }
 
 /** A session's report, with the dashboard's per-child settings. */

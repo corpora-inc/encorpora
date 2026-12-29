@@ -205,10 +205,6 @@
 .dayZeroRows span:nth-child(3)::after {
   width: 70%;
 }
-.addMore {
-  justify-self: start;
-}
-
 /* Who teaches the class: a quiet line at the roster's foot. */
 .teachers {
   display: grid;

@@ -14,8 +14,9 @@ const standingApi = () => import("../features/school/standing/standing-api");
  * opens, so the route table in the app's entry carries none of it. */
 const guards = () => import("./school-guards");
 type Guards = Awaited<ReturnType<typeof guards>>;
+type Ahead = "licenseAhead" | "staffAhead" | "schoolsAhead";
 const guard =
-  <K extends Exclude<keyof Guards, "familyEquivalent" | "frameData">>(
+  <K extends Exclude<keyof Guards, "familyEquivalent" | "frameData" | Ahead>>(
     name: K,
   ) =>
   (context: unknown) =>
@@ -64,6 +65,14 @@ export function schoolRoutes(root: AnyRoute) {
       },
       component,
     });
+  // What a screen draws beside its own reads, asked for with them.
+  const ahead = (name: Ahead) => (session: AuthSession, orgId: string) =>
+    guards().then((m) => m[name](session, orgId));
+  const licenseAhead = ahead("licenseAhead");
+  // Who is only invited to a class shows in its row from the first paint.
+  const staffAhead = ahead("staffAhead");
+  // A district's lists name each class's school from the first paint.
+  const schoolsAhead = ahead("schoolsAhead");
   const orgPlace = createRoute({
     getParentRoute: () => root,
     path: "/school/$org",
@@ -84,7 +93,7 @@ export function schoolRoutes(root: AnyRoute) {
     standing: screen(standing, "StandingScreen"),
     classStanding: screen(standing, "ClassStandingScreen"),
     overview: screen(org, "OverviewScreen"),
-    schools: screen(org, "SchoolsScreen"),
+    practice: screen(org, "PracticeScreen"),
     rollover: screen(org, "RolloverScreen"),
     integrations: screen(org, "IntegrationsScreen"),
     privacy: screen(org, "PrivacyScreen"),
@@ -185,6 +194,15 @@ export function schoolRoutes(root: AnyRoute) {
         component: missing,
       }),
     ]),
+    // The Overview's second view: the term's practice, week by week.
+    orgScreen("/practice", screens.practice, (session, orgId) => [
+      orgApi().then((m) =>
+        Promise.all([
+          preload(m.overviewOptions(session, orgId)),
+          preload(m.practiceOptions(session, orgId)),
+        ]),
+      ),
+    ]),
     // Where students stand: the school's curves, then one class's students.
     orgScreen(
       "/standing",
@@ -220,9 +238,6 @@ export function schoolRoutes(root: AnyRoute) {
       },
       component: screens.classStanding,
     }),
-    orgScreen("/schools", screens.schools, (session, orgId) => [
-      orgApi().then((m) => preload(m.schoolsOptions(session, orgId))),
-    ]),
     // The new year's steps, each at its own address: `/year` (dates), then
     // `/year/classes`, `/year/grades` and `/year/review`.
     orgScreen("/year", screens.rollover, (session, orgId) => [
@@ -240,8 +255,18 @@ export function schoolRoutes(root: AnyRoute) {
     orgScreen("/activity", screens.activity),
     orgScreen("/classes", screens.classes, (session, orgId) => [
       orgApi().then((m) => preload(m.yearsOptions(session, orgId))),
+      staffAhead(session, orgId),
+      schoolsAhead(session, orgId),
     ]),
-    orgScreen("/students", screens.students, undefined, "roster"),
+    orgScreen(
+      "/students",
+      screens.students,
+      (session, orgId) => [
+        licenseAhead(session, orgId),
+        schoolsAhead(session, orgId),
+      ],
+      "roster",
+    ),
     // The school-level student page from before layers, and one of their
     // answers on it, are app/legacy-aliases.ts rows.
     orgScreen(
@@ -249,6 +274,7 @@ export function schoolRoutes(root: AnyRoute) {
       screens.staff,
       (session, orgId) => [
         api().then((m) => preload(m.staffOptions(session, orgId))),
+        schoolsAhead(session, orgId),
       ],
       "roster",
     ),
@@ -259,7 +285,13 @@ export function schoolRoutes(root: AnyRoute) {
       "/calendar",
       screens.calendar,
       (session, orgId) => [
-        api().then((m) => preload(m.calendarOptions(session, orgId))),
+        api().then((m) =>
+          Promise.all([
+            preload(m.calendarOptions(session, orgId)),
+            // How the school grades stands over its terms.
+            preload(m.schoolGradingOptions(session, orgId)),
+          ]),
+        ),
       ],
       "settings",
       // A one-class school's year is its class's Settings.
@@ -274,6 +306,7 @@ export function schoolRoutes(root: AnyRoute) {
         import("../features/school/classroom/api").then(
           ({ experienceOptions, weeklyTargetOptions }) =>
             Promise.all([
+              // What students see, and how many classes have games on.
               preload(experienceOptions(session, { kind: "org", id: orgId })),
               // The first section: arriving late, it pushed every one below.
               preload(weeklyTargetOptions(session, orgId)),
@@ -285,11 +318,7 @@ export function schoolRoutes(root: AnyRoute) {
     // Only a license this person can read: a teacher's own pilot school has
     // none to show, and asking would only be refused.
     orgScreen("/license", screens.license, (session, orgId) => [
-      preload(orgOptions(session, orgId)).then((org) =>
-        (org as { can?: string[] } | undefined)?.can?.includes("license.read")
-          ? api().then((m) => preload(m.licenseOptions(session, orgId)))
-          : undefined,
-      ),
+      licenseAhead(session, orgId),
     ]),
     orgScreen("/import", screens.importer),
     orgScreen("/import/$step", screens.importer),

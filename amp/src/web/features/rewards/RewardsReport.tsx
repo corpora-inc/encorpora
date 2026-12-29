@@ -25,7 +25,9 @@ const PERIODS: { value: RewardPeriod; label: string }[] = [
 const minutes = (value: number) =>
   value >= 60
     ? `${Math.floor(value / 60)} h ${Math.round(value % 60)} min`
-    : `${Math.round(value)} min`;
+    : value > 0 && value < 1
+      ? "under 1 min"
+      : `${Math.round(value)} min`;
 /** Banked seconds as minutes: the bank is time. */
 const banked = (seconds: number) => minutes(seconds / 60);
 const percent = (share: number) => `${Math.round(share * 100)}%`;
@@ -51,7 +53,7 @@ function Share({ row }: { row: Row }) {
         <Meter
           bare
           value={Math.round(row.rewardShare * 100)}
-          label={`${row.name}: share of time in rewards`}
+          label={`${row.name}: share of time spent playing`}
         />
       )}
       <span className={styles.sharePercent}>
@@ -77,7 +79,7 @@ const columns = (words: RewardWords): DataGridColumn<Row>[] => [
   },
   {
     id: "share",
-    header: "Time in rewards",
+    header: "Share playing",
     width: 170,
     compare: (a, b) => (a.rewardShare ?? -1) - (b.rewardShare ?? -1),
     firstSort: "descending",
@@ -96,8 +98,8 @@ const columns = (words: RewardWords): DataGridColumn<Row>[] => [
   },
   {
     id: "market",
-    // The visit's whole clock, games included: the figure above says so.
-    header: "Market",
+    // The visit's whole clock, avatar items and games together.
+    header: "Played",
     width: 96,
     align: "end",
     compare: (a, b) => a.marketMinutes - b.marketMinutes,
@@ -107,8 +109,8 @@ const columns = (words: RewardWords): DataGridColumn<Row>[] => [
   {
     id: "games",
     // Part of the market's minutes, not beside them.
-    header: "Games",
-    headerDetail: "in market",
+    header: "In games",
+    headerDetail: "of played",
     width: 96,
     align: "end",
     compare: (a, b) => a.gameMinutes - b.gameMinutes,
@@ -118,7 +120,6 @@ const columns = (words: RewardWords): DataGridColumn<Row>[] => [
   {
     id: "earned",
     header: "Earned",
-    headerDetail: "time",
     width: 84,
     align: "end",
     compare: (a, b) => a.earnedSeconds - b.earnedSeconds,
@@ -128,7 +129,6 @@ const columns = (words: RewardWords): DataGridColumn<Row>[] => [
   {
     id: "spent",
     header: "Spent",
-    headerDetail: "time",
     width: 84,
     align: "end",
     compare: (a, b) => a.spentSeconds - b.spentSeconds,
@@ -150,8 +150,8 @@ function Card({ row }: { row: Row }) {
         <Share row={row} />
       </span>
       <span className={styles.cardLine}>
-        {/* Games are inside the market's minutes, never a third part. */}
-        Practice {minutes(row.practiceMinutes)} · Market{" "}
+        {/* Games are inside the minutes played, never a third part. */}
+        Practiced {minutes(row.practiceMinutes)} · played{" "}
         {minutes(row.marketMinutes)} ({minutes(row.gameMinutes)} in games)
       </span>
       <span className={styles.cardLine}>
@@ -221,15 +221,15 @@ export function RewardsReport({
         >
           <StatRow label={`The whole ${words.place}`}>
             <StatTile
-              label="Time in rewards"
+              label="Share playing"
               value={total.share === null ? "–" : percent(total.share)}
             />
-            <StatTile label="Practice" value={minutes(total.practice)} />
-            <StatTile label="Market and games" value={minutes(total.market)} />
+            <StatTile label="Practiced" value={minutes(total.practice)} />
+            <StatTile label="Played" value={minutes(total.market)} />
           </StatRow>
           {data.students.length ? (
             <DataGrid
-              label={`Rewards by ${words.one}`}
+              label={`Games by ${words.one}`}
               columns={columns(words)}
               rows={data.students}
               rowKey={(row) => row.personId}
@@ -259,6 +259,91 @@ export function RewardsReport({
       ) : (
         <Skeleton count={expected} />
       )}
+    </div>
+  );
+}
+
+/**
+ * A family's children on their Games page: the time each has to play now,
+ * then what they practiced, earned and played in the period chosen. A few
+ * rows, never a table.
+ */
+export function FamilyGamesReport({
+  classId,
+  on,
+  entry,
+  order,
+}: {
+  classId: string;
+  /** Games are on for the family. */
+  on: boolean;
+  /** The children as Today lists them, by roster person. */
+  order: readonly (string | undefined)[];
+  /** Seconds a child must have saved before they can play. */
+  entry: number;
+}) {
+  const session = useSessionOrNull();
+  const [view, setView] = useScreenView<{ period: string }>();
+  const period = periodOf(view.period);
+  const report = useQuery({
+    ...rewardReportOptions(session, classId, rewardRange(period)),
+    placeholderData: keepPreviousData,
+  });
+  useEffect(() => {
+    if (report.isError)
+      console.error("What the kids played didn't load", report.error);
+  }, [report.isError, report.error]);
+  if (!report.data)
+    return report.isError ? (
+      <p>
+        What the kids played didn’t load.{" "}
+        <Button variant="quiet" onClick={() => void report.refetch()}>
+          Try again
+        </Button>
+      </p>
+    ) : (
+      <Skeleton count={3} />
+    );
+  const rows = [...report.data.students].sort(
+    (a, b) => order.indexOf(a.personId) - order.indexOf(b.personId),
+  );
+  return (
+    <div className={styles.report} data-family-games-report="">
+      <div className={styles.periods}>
+        <Segmented
+          label="Period"
+          options={PERIODS}
+          value={period}
+          compact
+          dense
+          onChange={(next) => setView({ period: next })}
+        />
+      </div>
+      <ul className={styles.kids} aria-label="Your kids">
+        {rows.map((row) => (
+          <li key={row.personId} className={styles.kid}>
+            <strong>{row.name}</strong>
+            <span className={styles.kidTime}>
+              {row.leftOff || !on
+                ? "Off"
+                : row.balanceSeconds > 0 && row.balanceSeconds >= entry
+                  ? `${Math.floor(row.balanceSeconds / 60)} min to play`
+                  : `${Math.floor(row.balanceSeconds / 60)} of ${Math.round(entry / 60)} min earned`}
+            </span>
+            <span className={styles.cardLine}>
+              {[
+                row.practiceMinutes > 0
+                  ? `Practiced ${minutes(row.practiceMinutes)}`
+                  : "No practice on a screen",
+                row.earnedSeconds > 0 && `earned ${banked(row.earnedSeconds)}`,
+                row.gameMinutes > 0 && `played ${minutes(row.gameMinutes)}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { accountProfile, cleverDisplay } from "./profile.js";
 import { readSetup } from "./first-run.js";
 import { readAccountProgram } from "./program.js";
+import { readTold } from "./told.js";
 import { accountAsks } from "./asks.js";
 import { dataUseState } from "../research/data-use.js";
 import { studyState } from "../research/join.js";
@@ -243,6 +244,13 @@ export async function accountSummary(
       throw error;
     },
   );
+  const gamesTold = await readTold(pool, accountId, "games").catch(
+    (error: { code?: string }) => {
+      // A fixture before migrations 0205 and 0206: no games start on there.
+      if (error.code === "42P01") return true;
+      throw error;
+    },
+  );
   const value = {
     signedIn: true as const,
     account: {
@@ -277,6 +285,7 @@ export async function accountSummary(
     ...(dataUse ? { dataUse } : {}),
     setup: await readSetup(pool, accountId),
     fundedProgram: await readAccountProgram(pool, accountId),
+    ...(gamesTold ? { gamesTold: true as const } : {}),
     ...(unassigned
       ? {
           unassignedPurchase: {

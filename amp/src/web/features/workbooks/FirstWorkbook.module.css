@@ -106,6 +106,19 @@
     width: auto;
   }
 }
+/* In a side column of a wide screen (a child's page): as on a phone. */
+@container (max-width: 400px) {
+  .card {
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-areas:
+      "mark text"
+      "action action";
+    gap: var(--space-3);
+  }
+  .card .download {
+    width: 100%;
+  }
+}
 .icon {
   width: 18px;
   height: 18px;

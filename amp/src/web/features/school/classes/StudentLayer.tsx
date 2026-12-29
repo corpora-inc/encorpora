@@ -15,7 +15,7 @@ import { ShareWithFamily } from "../../schools/ShareWithFamily";
 import { shareOptions } from "../../schools/share-api";
 import { TryAsStudent } from "../../profiles/TryAsStudent";
 import { useStaffSession } from "./api";
-import { StudentSections } from "./StudentSections";
+import { RecordNow, StudentSections } from "./StudentSections";
 import { studentRecordOptions } from "./teacher-api";
 import { LoadFailed } from "./teacher-shared";
 import styles from "./Teacher.module.css";
@@ -38,8 +38,8 @@ export function StudentLayer({
   onClose: () => void;
   /** The layer under this one, where X returns. */
   back?: string;
-  /** Over a school's page (not a class's): the admin's actions too,
-   * sharing with the family and moving to another school. */
+  /** Over a school's page (not a class's): the admin's move to another
+   * school too. */
   school?: boolean;
 }) {
   const session = useStaffSession();
@@ -58,12 +58,8 @@ export function StudentLayer({
   // The action row's "Share with family" depends on its own query. The record
   // waits for it, so the button is in the row when the row first paints and
   // nothing below it moves (the same query ShareWithFamily reads from cache).
-  const share = useQuery({
-    ...shareOptions(currentSession(), student),
-    enabled: school,
-  });
-  const sharePending =
-    school && share.isPending && share.fetchStatus !== "idle";
+  const share = useQuery(shareOptions(currentSession(), student));
+  const sharePending = share.isPending && share.fetchStatus !== "idle";
   const [moving, setMoving] = useState(false);
   const navigate = useNavigate();
   return (
@@ -95,14 +91,13 @@ export function StudentLayer({
         )
       ) : (
         <div className={styles.sheetRecord} data-map-student-record={student}>
+          <RecordNow data={data} />
           <div className={styles.recordAction}>
-            <TryAsStudent personId={data.student.id} />
-            {school && (
-              <ShareWithFamily
-                student={data.student.id}
-                first={data.student.first}
-              />
-            )}
+            {/* One parent's link, for whoever the server lets share it. */}
+            <ShareWithFamily
+              student={data.student.id}
+              first={data.student.first}
+            />
             {canMove && (
               <Button variant="quiet" onClick={() => setMoving(true)}>
                 Move to another school
@@ -130,6 +125,9 @@ export function StudentLayer({
             single
             workPath={(attempt) => work(data.student.id, attempt)}
           />
+          <div className={styles.recordAction}>
+            <TryAsStudent personId={data.student.id} />
+          </div>
         </div>
       )}
       {canMove && data && (

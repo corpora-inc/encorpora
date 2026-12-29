@@ -80,7 +80,7 @@ test("a teacher on no class is told who adds them", async () => {
 test("a teacher who can make a class is offered one", async () => {
   await classes(["classes.read", "classes.create"]);
   expect(
-    await screen.findByRole("heading", { name: "No classes yet" }),
+    await screen.findByRole("heading", { name: "Bring in your classes" }),
   ).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Add class" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Add one class" })).toBeTruthy();
 });

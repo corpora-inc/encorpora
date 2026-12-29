@@ -150,6 +150,10 @@ test("the ring fills with the bank toward the entry minimum, and is full at it",
   assert.equal(half.kind, "progress");
   assert.equal(ringOf(half), 0.5);
   assert.equal(entranceLabel(half, ENTRY), "300 points. 300 points more open the market");
+  assert.equal(
+    entranceLabel(half, 301),
+    "300 points. 1 point more opens the market",
+  );
   const met = entranceOf(stateFor({ classes, balance: ENTRY + 3, weekday: 4 }));
   assert.equal(ringOf(met), 1);
   assert.equal(entranceLabel(met, ENTRY), "603 points. The market is closed right now");

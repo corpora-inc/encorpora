@@ -2,6 +2,11 @@ import { reportError } from "../../lib/report-error";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "../../lib/query";
 import { pilotOptions } from "./pilots/api";
+import {
+  practiceWords,
+  StartSchoolPractice,
+  useSchoolPractice,
+} from "./pilots/SchoolPractice";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { FileButton } from "../../ui/FileButton";
 import { useScreenView } from "./view-store";
@@ -36,6 +41,7 @@ import {
 import type { OneRosterFiles } from "../../../schools/sources/oneroster";
 import type { RosterSheet } from "../../../schools/sources/excel";
 import { AppError } from "../../lib/AppError";
+import { PrintSchoolCards } from "./cards/SchoolCards";
 import { useLoggedError } from "../../feedback";
 import { Badge, type BadgeTone } from "../../ui/Badge";
 import { Button, buttonClass } from "../../ui/Button";
@@ -44,7 +50,6 @@ import { EmptyState } from "../../ui/EmptyState";
 import { FlowSteps } from "../../ui/FlowSteps";
 import { Segmented } from "../../ui/Segmented";
 import { Select } from "../../ui/Select";
-import { StatRow, StatTile } from "../../ui/StatTile";
 import { TextField } from "../../ui/TextField";
 import {
   classesOptions,
@@ -61,6 +66,7 @@ import type { ReactNode } from "react";
 import { GradePicker, PageHead, gradeLabel } from "./parts";
 import { classPath, orgPath } from "./paths";
 import { ClassroomImport } from "./ClassroomImport";
+import { readRosterFile } from "./roster-file";
 import styles from "./Import.module.css";
 import { Form } from "../../ui/Form";
 
@@ -180,56 +186,29 @@ function SourceStep({
     setError("");
     setWorkbook(null);
     try {
-      if (file.size > 10 * 1024 * 1024) {
-        setError("Choose a roster file smaller than 10 MB.");
-        return;
-      }
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      if (/\.xlsx$/i.test(file.name)) {
-        const { readExcelRoster } =
-          await import("../../../schools/sources/excel");
-        const sheets = await readExcelRoster(bytes);
-        if (!sheets.length) setError("That workbook has no roster rows.");
-        else if (sheets.length === 1) fromTable(sheets[0]!.table, file.name);
-        else {
-          setWorkbook({ fileName: file.name, sheets });
-          setSheetName(sheets[0]!.name);
-        }
-        return;
-      }
-      if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
-        const { isOneRoster, oneRosterSchools, readOneRosterZip } =
+      const read = await readRosterFile(file);
+      if (read.kind === "problem") setError(read.message);
+      else if (read.kind === "oneroster") {
+        const { oneRosterSchools } =
           await import("../../../schools/sources/oneroster");
-        const files = readOneRosterZip(bytes);
-        if (!isOneRoster(files)) {
-          setError(
-            "That ZIP isn’t a OneRoster export: it needs users.csv, classes.csv and enrollments.csv. A spreadsheet saved as CSV also works.",
-          );
-          return;
-        }
-        const schools = oneRosterSchools(files);
+        const schools = oneRosterSchools(read.files);
         onLoaded({
           orgId,
           fileName: file.name,
           source: "oneroster",
-          files,
+          files: read.files,
           schools,
           schoolId: schools.length === 1 ? schools[0]!.sourcedId : undefined,
           fallbackClass: null,
           plan: new Map(),
           resolutions: {},
         });
-        return;
+      } else if (read.sheets.length === 1)
+        fromTable(read.sheets[0]!.table, file.name);
+      else {
+        setWorkbook({ fileName: file.name, sheets: read.sheets });
+        setSheetName(read.sheets[0]!.name);
       }
-      const utf16 = bytes[0] === 0xff && bytes[1] === 0xfe;
-      const text = new TextDecoder(utf16 ? "utf-16le" : "utf-8").decode(bytes);
-      if (text.startsWith("{") || /\u0000/.test(text.slice(0, 500))) {
-        setError(
-          "That file can’t be read as a roster. In your spreadsheet, choose Save As, then CSV.",
-        );
-        return;
-      }
-      fromText(text, file.name);
     } catch (failure) {
       console.error("Roster file could not be read", failure);
       setError("That file can’t be read. Try Excel or CSV, or paste the rows.");
@@ -243,43 +222,79 @@ function SourceStep({
     const file = event.dataTransfer.files[0];
     if (file) void readFile(file);
   };
+  const file = (
+    <div
+      className={styles.drop}
+      data-second={classScope || undefined}
+      data-dragging={dragging || undefined}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={onDrop}
+    >
+      <svg viewBox="0 0 48 48" aria-hidden="true" className={styles.dropMark}>
+        <path d="M14 6h15l9 9v27H14V6Zm15 0v9h9M20 26h12M20 32h12M20 20h4" />
+      </svg>
+      {workbook ? (
+        <>
+          <h2>{workbook.fileName}</h2>
+          <p>{plural(workbook.sheets.length, "sheet")}</p>
+        </>
+      ) : (
+        <>
+          <h2>
+            {classScope ? "Or add a roster file" : "Drop your roster here"}
+          </h2>
+          <p>{classScope ? "Excel or CSV" : "Excel, CSV or OneRoster"}</p>
+        </>
+      )}
+      <FileButton
+        label="Choose a roster file"
+        accept=".xlsx,.csv,.tsv,.txt,.zip,text/csv,application/zip,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        onFile={(file) => void readFile(file)}
+        variant={workbook || classScope ? "secondary" : "primary"}
+        busy={busy}
+        disabled={busy || checking}
+      >
+        {workbook ? "Choose another file" : "Choose a file"}
+      </FileButton>
+    </div>
+  );
+  const names = !workbook && (
+    <div className={styles.paste}>
+      <label className={styles.pasteLabel} htmlFor="roster-paste">
+        {classScope ? "Names, one on each line" : "Or paste from a spreadsheet"}
+      </label>
+      <textarea
+        id="roster-paste"
+        className={styles.pasteBox}
+        rows={7}
+        value={paste}
+        placeholder={
+          classScope
+            ? "Ana Ruiz\nNoor Haddad\nKai Varga"
+            : "Name\tGrade\tClass\nAna Ruiz\t5\tPeriod 1\nNoor Haddad\t5\tPeriod 1"
+        }
+        onChange={(event) => setPaste(event.target.value)}
+      />
+      <Button
+        variant={classScope ? "primary" : "secondary"}
+        className={styles.pasteAction}
+        aria-busy={checking && !workbook}
+        disabled={!paste.trim() || checking}
+        onClick={() => fromText(paste, "Pasted rows")}
+      >
+        {classScope ? "Add these names" : "Use these rows"}
+      </Button>
+    </div>
+  );
   return (
     <div className={styles.source}>
-      <div
-        className={styles.drop}
-        data-dragging={dragging || undefined}
-        onDragOver={(event) => {
-          event.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
-      >
-        <svg viewBox="0 0 48 48" aria-hidden="true" className={styles.dropMark}>
-          <path d="M14 6h15l9 9v27H14V6Zm15 0v9h9M20 26h12M20 32h12M20 20h4" />
-        </svg>
-        {workbook ? (
-          <>
-            <h2>{workbook.fileName}</h2>
-            <p>{plural(workbook.sheets.length, "sheet")}</p>
-          </>
-        ) : (
-          <>
-            <h2>Drop your roster here</h2>
-            <p>{classScope ? "Excel or CSV" : "Excel, CSV or OneRoster"}</p>
-          </>
-        )}
-        <FileButton
-          label="Choose a roster file"
-          accept=".xlsx,.csv,.tsv,.txt,.zip,text/csv,application/zip,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          onFile={(file) => void readFile(file)}
-          variant={workbook ? "secondary" : "primary"}
-          busy={busy}
-          disabled={busy || checking}
-        >
-          {workbook ? "Choose another file" : "Choose a file"}
-        </FileButton>
-      </div>
+      {/* A class is mostly given a name or a list of them; a school, a file. */}
+      {classScope && names}
+      {file}
       {workbook && (
         <div className={styles.paste}>
           <span className={styles.pasteLabel} aria-hidden="true">
@@ -320,34 +335,7 @@ function SourceStep({
           </Button>
         </div>
       )}
-      {!workbook && (
-        <div className={styles.paste}>
-          <label className={styles.pasteLabel} htmlFor="roster-paste">
-            {classScope ? "Or paste names" : "Or paste from a spreadsheet"}
-          </label>
-          <textarea
-            id="roster-paste"
-            className={styles.pasteBox}
-            rows={7}
-            value={paste}
-            placeholder={
-              classScope
-                ? "Ana Ruiz\nNoor Haddad\nKai Varga"
-                : "Name\tGrade\tClass\nAna Ruiz\t5\tPeriod 1\nNoor Haddad\t5\tPeriod 1"
-            }
-            onChange={(event) => setPaste(event.target.value)}
-          />
-          <Button
-            variant="secondary"
-            className={styles.pasteAction}
-            aria-busy={checking && !workbook}
-            disabled={!paste.trim() || checking}
-            onClick={() => fromText(paste, "Pasted rows")}
-          >
-            {classScope ? "Add these names" : "Use these rows"}
-          </Button>
-        </div>
-      )}
+      {!classScope && names}
       <p
         className={styles.error}
         role={error ? "alert" : undefined}
@@ -633,7 +621,10 @@ function AttentionRow({
                 ? "Matches more than one student."
                 : plan.reason === "name_changed"
                   ? `This ID belongs to ${plan.existing} on your roster, under a different name.`
-                  : `${plan.existing} is already on your roster, without this ID.`
+                  : row?.sourcedId.startsWith("name:")
+                    ? // Matched by name alone: the file has no IDs to speak of.
+                      `${plan.existing} is already on your roster.`
+                    : `${plan.existing} is already on your roster, without this ID.`
             : issue
               ? issueText[issue.code](issue.value)
               : ""}
@@ -666,10 +657,7 @@ function AttentionRow({
             options={[
               {
                 value: "same",
-                label:
-                  plan.reason === "name_changed"
-                    ? "Same student"
-                    : "Same student",
+                label: "Same student",
               },
               { value: "new", label: "Different student" },
             ]}
@@ -976,14 +964,16 @@ function ReviewStep({
     show === "all"
       ? rows
       : rows.filter((row) => bucketOf(planFor(row)) === show);
+  // Filters only where the rows differ: all new needs no filter.
+  const filters = counts.changed + counts.unchanged + counts.attention > 0;
   const headline = classScope
     ? counts.new
       ? plural(counts.new, "new student")
       : "No new students"
     : [
         plural(students.length, "student"),
-        plural(classes.size, "class", "classes"),
-        plural(teachers.length, "teacher"),
+        ...(classes.size ? [plural(classes.size, "class", "classes")] : []),
+        ...(teachers.length ? [plural(teachers.length, "teacher")] : []),
       ].join(", ");
   const summary = (
     classScope
@@ -996,25 +986,34 @@ function ReviewStep({
             : []),
           // The rows to look at are counted once, in their own heading.
         ]
-      : [
-          `${counts.new.toLocaleString("en-US")} new`,
-          ...(counts.changed
-            ? [`${counts.changed.toLocaleString("en-US")} updated`]
-            : []),
-          `${counts.unchanged.toLocaleString("en-US")} unchanged`,
-          `${attention.toLocaleString("en-US")} ${attention === 1 ? "needs" : "need"} attention`,
-        ]
+      : !filters
+        ? // All of it is new: the headline has said so.
+          []
+        : [
+            `${counts.new.toLocaleString("en-US")} new`,
+            ...(counts.changed
+              ? [`${counts.changed.toLocaleString("en-US")} updated`]
+              : []),
+            ...(counts.unchanged
+              ? [`${counts.unchanged.toLocaleString("en-US")} unchanged`]
+              : []),
+          ]
   ).join(", ");
-  // Filters only where the rows differ: all new needs no filter.
-  const filters = counts.changed + counts.unchanged + counts.attention > 0;
+  const alreadyHere = held.filter((row) => {
+    const plan = planFor(row);
+    return (
+      plan?.status === "held" &&
+      !["outside_class", "ambiguous_match", "name_changed"].includes(
+        plan.reason ?? "",
+      )
+    );
+  });
   return (
     <div className={styles.review}>
       <header className={styles.diff}>
-        <h1 className={styles.diffHeadline}>
-          {classScope ? headline : `${headline}.`}
-        </h1>
+        <h1 className={styles.diffHeadline}>{headline}</h1>
         {summary && <p className={styles.diffSummary}>{summary}.</p>}
-        {(!classScope || filters) && (
+        {filters && (
           <div
             className={styles.diffBar}
             role="img"
@@ -1047,7 +1046,28 @@ function ReviewStep({
       </header>
       {attention > 0 && (
         <section className={styles.attentionList}>
-          <h2>{plural(attention, "row")} to look at</h2>
+          <div className={styles.attentionHead}>
+            <h2>{plural(attention, "row")} to look at</h2>
+            {/* A class list brought in again: one answer for every name
+                already here. */}
+            {alreadyHere.length > 1 && (
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  patch({
+                    resolutions: {
+                      ...draft.resolutions,
+                      ...Object.fromEntries(
+                        alreadyHere.map((row) => [row.line, "same" as const]),
+                      ),
+                    },
+                  })
+                }
+              >
+                All {alreadyHere.length} are the same students
+              </Button>
+            )}
+          </div>
           <ul>
             {[
               ...blocked.map((issue) => ({
@@ -1339,37 +1359,37 @@ function DoneStep({
   ).length;
   const addedStaff = count("created") - addedStudents;
   const headline = addedStudents
-    ? `${plural(addedStudents, "student")} added${addedStaff ? `, ${plural(addedStaff, "teacher")} invited` : ""}.`
-    : `${plural(count("updated"), "change")} saved.`;
+    ? `${plural(addedStudents, "student")} added${addedStaff ? `, ${plural(addedStaff, "teacher")} invited` : ""}`
+    : `${plural(count("updated"), "change")} saved`;
   const waiting = applied.filter((row) => row.seated === false).length;
   const failed = applied.filter((row) => row.status === "failed");
+  // A school with no license starts on its classes' free days: one press for
+  // every class in the file, right where the file ends.
+  const org = useQuery(orgOptions(session, orgId)).data;
+  const practice = useSchoolPractice(
+    draft.classId ? [] : classes.map((klass) => klass.id),
+    !draft.classId &&
+      !!license &&
+      !license.license &&
+      !license.pilot &&
+      org?.can?.includes("pilot.manage") === true,
+  );
+  const free = practice.kind !== "none" && practice.kind !== "ended";
   const firstClass = draft.classId
     ? classes.find((klass) => klass.id === draft.classId)
     : classes[0];
   return (
     <div className={styles.done}>
       <h1 className={styles.diffHeadline}>{headline}</h1>
-      <StatRow label="Result">
-        <StatTile
-          label="students added"
-          value={addedStudents.toLocaleString("en-US")}
-        />
-        <StatTile
-          label="updated"
-          value={count("updated").toLocaleString("en-US")}
-        />
-        <StatTile
-          label="invited"
-          value={(draft.invited ?? 0).toLocaleString("en-US")}
-        />
-        {license && (
-          <StatTile
-            label="seats left"
-            value={license.available.toLocaleString("en-US")}
-          />
-        )}
-      </StatRow>
-      {waiting > 0 && !draft.classId && (
+      {(practice.kind === "start" ||
+        practice.kind === "active" ||
+        practice.kind === "ending") && (
+        <p className={styles.doneNote}>
+          {practice.kind === "active" && "Practice is on. "}
+          {practiceWords(practice)}
+        </p>
+      )}
+      {waiting > 0 && !draft.classId && !free && (
         <p className={styles.doneNote}>
           <Badge tone="warning">
             {plural(waiting, "student")} {waiting === 1 ? "needs" : "need"} a
@@ -1389,9 +1409,27 @@ function DoneStep({
           only those.
         </p>
       )}
+      {/* Practice is on: what gets everyone in is their card. */}
+      {!draft.classId &&
+        (practice.kind === "active" ||
+          practice.kind === "ending" ||
+          !!license?.license ||
+          !!license?.pilot) && (
+          <PrintSchoolCards
+            orgId={orgId}
+            classIds={classes.map((klass) => klass.id)}
+          />
+        )}
       <div className={styles.doneActions}>
-        <StudentsLink orgId={orgId} classId={draft.classId} />
-        {firstClass && (
+        {practice.kind === "start" && (
+          <StartSchoolPractice classIds={practice.classIds} />
+        )}
+        <StudentsLink
+          orgId={orgId}
+          classId={draft.classId}
+          primary={!!draft.classId}
+        />
+        {draft.classId && firstClass && (
           <Link
             to="/$"
             params={{ _splat: classPath(orgId, firstClass.id) }}
@@ -1400,7 +1438,7 @@ function DoneStep({
             Open {firstClass.name}
           </Link>
         )}
-        {waiting > 0 && !draft.classId && (
+        {waiting > 0 && !draft.classId && !free && (
           <Link
             to="/$"
             params={{ _splat: orgPath(orgId, "license") }}
@@ -1540,12 +1578,18 @@ export function ImportScreen() {
   )
     return frame(
       <EmptyState
-        title="Your school’s admin handles imports"
+        title={
+          org.demo
+            ? "A demo school’s students are made up"
+            : "Your school’s admin handles imports"
+        }
         action={
           <StudentsLink orgId={orgId} classId={classId} primary={false} />
         }
       >
-        You can add students to your own classes one at a time.
+        {org.demo
+          ? "Your own school brings in its roster here, from a file or a pasted list."
+          : "You can add students to your own classes one at a time."}
       </EmptyState>,
     );
   /** A teacher's paste or file whose columns are plain goes straight to the

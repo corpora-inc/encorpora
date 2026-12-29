@@ -21,6 +21,10 @@ vi.mock("../../auth", () => ({
   notifyDeviceSessionChanged: publish,
 }));
 vi.mock("../api", () => ({ request }));
+const startMixed = vi.hoisted(() =>
+  vi.fn(async (_scope: unknown, _check?: () => void) => {}),
+);
+vi.mock("../../features/practice/start-mixed", () => ({ startMixed }));
 vi.mock("../../features/profiles/practice-mode", () => ({
   isLearningPath: (path: string) =>
     /^\/(practice|pathways|lessons)(\/|$)/.test(path),
@@ -105,6 +109,8 @@ test("Forward authorizes the named child once even when the session switch remou
   );
   expect(state.student.accountId).toBe("school:child");
   expect(publish.mock.calls.at(-1)?.[0]).toEqual(state.student);
+  // The visit they return to, as it was: not a new start.
+  expect(startMixed).not.toHaveBeenCalled();
 });
 test("a refused child never falls back to the adult; the same history entry can retry", async () => {
   request.mockRejectedValueOnce(new Error("Access refused"));
@@ -173,6 +179,15 @@ test("a child's practice opened by its address alone is handed over, as the butt
     token: "new-child-session",
   });
   expect(state.handed).toBe(true);
+  // Mixed practice, as the button starts it, in the child's own session.
+  expect(startMixed).toHaveBeenCalledExactlyOnceWith(
+    {
+      identity: "school:child",
+      learnerId: child,
+      token: "new-child-session",
+    },
+    expect.any(Function),
+  );
   // Its way back is the child's family.
   expect(state.returnTo).toBe(`/family/${FAMILY}`);
   // Nothing was taken back first: the tab was the adult's all along.
@@ -180,10 +195,32 @@ test("a child's practice opened by its address alone is handed over, as the butt
     handoff: true,
   });
 });
+for (const left of ["another screen", "a sign-out"] as const)
+  test(`${left} before the child's hold is let go: nothing is let go, nobody installed`, async () => {
+    const { changeSession } = await import("../session-generation");
+    let finish!: () => void;
+    let cleared = false;
+    // As start-mixed.ts does: it asks before it writes.
+    startMixed.mockImplementationOnce(async (_scope, check?: () => void) => {
+      await new Promise<void>((resolve) => (finish = resolve));
+      check?.();
+      cleared = true;
+    });
+    const moving = history.restoreFamilyPractice(address(`/practice/${child}`));
+    await vi.waitFor(() => expect(startMixed).toHaveBeenCalledTimes(1));
+    if (left === "a sign-out") changeSession(parent.token, null);
+    else await history.restoreFamilyPractice(address("/family/example"));
+    finish();
+    await expect(moving).rejects.toMatchObject({ name: "AbortError" });
+    expect(cleared).toBe(false);
+    expect(state.student).toBeNull();
+    expect(publish).not.toHaveBeenCalled();
+  });
 test("practice held to a skill, opened by address, is the child's too", async () => {
   await history.restoreFamilyPractice(
     address(`/practice/${child}/skills/add-within-20`),
   );
+  expect(startMixed).not.toHaveBeenCalled();
   expect(request).toHaveBeenCalledTimes(1);
   expect(state.student?.accountId).toBe("school:child");
 });

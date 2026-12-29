@@ -76,7 +76,8 @@ export async function startPersonaStack({
       .then((response) => response.ok)
       .catch(() => false);
     if (up) break;
-    if (i > 120 || api.exitCode !== null)
+    // A busy machine warms the API for minutes; one that died says so at once.
+    if (i > 300 || api.exitCode !== null)
       throw new Error(`The API did not start: ${out}/api.log`);
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
@@ -89,6 +90,8 @@ export async function startPersonaStack({
       host: "127.0.0.1",
       port: webPort,
       strictPort: true,
+      // Edits elsewhere in the tree never reload a page mid-check.
+      hmr: false,
       proxy: { "/api": `http://127.0.0.1:${apiPort}` },
     },
   });

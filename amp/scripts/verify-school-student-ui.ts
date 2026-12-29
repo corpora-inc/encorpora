@@ -17,7 +17,7 @@ const port = Number(process.env.AMP_WEB_PORT ?? 4393),
 const vite = await createServer({
   cacheDir:
     process.env.AMP_VITE_CACHE_DIR ?? "node_modules/.vite-school-student",
-  server: { host: "127.0.0.1", port, strictPort: true },
+  server: { hmr: false, host: "127.0.0.1", port, strictPort: true },
 });
 const shots = process.env.AMP_UI_ARTIFACTS ?? "artifacts/school-student";
 await mkdir(shots, { recursive: true });

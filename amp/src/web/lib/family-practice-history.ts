@@ -6,10 +6,17 @@ import { marketLearner } from "../features/navigation/shell-frame";
 import {
   addressedIdentity,
   namesLearnerByPath,
+  practiceFocus,
 } from "../features/spaces/identity";
 import { childFamily } from "../features/spaces/learner-urls";
 import { request } from "./api";
 import { AppError } from "./AppError";
+import {
+  addressedHandOver,
+  navigationEndsHandOver,
+  settleHandOver,
+} from "./hand-over";
+import { isRetired } from "./session-generation";
 import { meOptions, queryClient, sessionOptions } from "./query";
 import {
   clearStudentDevice,
@@ -65,8 +72,7 @@ export function carryFamilyPractice(
 /** Reconcile a committed navigation before any route reads account data.
  * Preloading a link must never change who's using the device. */
 let transition:
-  | { key: string; controller: AbortController; promise: Promise<void> }
-  | undefined;
+  { key: string; end: () => void; promise: Promise<void> } | undefined;
 export function restoreFamilyPractice(location: {
   href: string;
   pathname: string;
@@ -76,15 +82,32 @@ export function restoreFamilyPractice(location: {
   // Changing identity remounts the router. Both loads await the same switch;
   // the remount must not start a second grant or cancel its own session read.
   if (transition?.key === key) return transition.promise;
-  transition?.controller.abort();
+  // A hand-over pressed on the screen this leaves is over, unless this is
+  // the child's practice it was for (lib/hand-over.ts).
+  const learning = isLearningPath(location.pathname);
+  transition?.end();
+  navigationEndsHandOver(
+    location.pathname,
+    learning ? familyPracticeEntry(location.state)?.learnerId : undefined,
+  );
+  // This may hand the device over itself: then it is the tab's one.
+  const turn = learning ? addressedHandOver() : null;
   const controller = new AbortController();
   const promise = Promise.resolve()
-    .then(() => reconcile(location, controller.signal))
+    .then(() => reconcile(location, turn?.signal ?? controller.signal))
     .catch((error) => {
       if (transition?.promise === promise) transition = undefined;
       throw error;
+    })
+    .finally(() => {
+      if (turn) settleHandOver(turn);
     });
-  transition = { key, controller, promise };
+  const end = () => {
+    controller.abort();
+    turn?.end();
+    if (turn) settleHandOver(turn);
+  };
+  transition = { key, end, promise };
   return promise;
 }
 /** What the server says when this adult may not hand the device to this
@@ -225,8 +248,29 @@ async function reconcile(
     throw failure;
   });
   if (!grant) return;
-  signal.throwIfAborted();
+  // Still the navigation on its way, and still that parent's tab: asked
+  // before anything of the child's is let go or installed.
+  const check = () => {
+    signal.throwIfAborted();
+    if (isRetired(parent.token))
+      throw new DOMException("The parent's sign-in changed", "AbortError");
+  };
+  check();
   const session = { accountId: grant.accountId, token: grant.token };
+  // An address with no skill, type or area in it is the child's Practice
+  // button: mixed practice. (Back and Forward are the visit they return to.)
+  if (named && !Object.keys(practiceFocus(location.pathname)).length) {
+    const { startMixed } = await import("../features/practice/start-mixed");
+    await startMixed(
+      {
+        identity: session.accountId,
+        learnerId: named.learnerId,
+        token: session.token,
+      },
+      check,
+    );
+    check();
+  }
   rememberStudentSession(session, grant.mode, true, wanted.returnTo);
   notifyDeviceSessionChanged(session, { handoff: true });
   await queryClient.ensureQueryData(meOptions(session));

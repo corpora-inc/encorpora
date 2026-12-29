@@ -35,10 +35,11 @@ describe("the free problems' end on a child's sign-in", () => {
     expect(handedChildPage("k1")).toBeNull();
   });
 
-  it("the handed device reads as the parent's pause; the child's own keeps its words", () => {
-    expect(pauseWords("problems", "student", "Fox", true)).toEqual(
-      pauseWords("problems", "parent", "Fox"),
-    );
+  it("a child is told what to do next, on a grown-up's device and on their own", () => {
+    expect(pauseWords("problems", "student", "Fox", true)).toEqual({
+      fact: "You’ve finished the free problems.",
+      detail: "Hand this back to your grown-up to keep going.",
+    });
     expect(pauseWords("problems", "student", "Fox")).toEqual({
       fact: "You’ve finished the free problems.",
       detail: "Your grown-up can continue AMP.",

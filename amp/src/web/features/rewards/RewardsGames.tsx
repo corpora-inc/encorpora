@@ -9,6 +9,7 @@ import { Button } from "../../ui/Button";
 import { Chips } from "../../ui/Chips";
 import { Dialog } from "../../ui/Dialog";
 import { Reveal } from "../../ui/Reveal";
+import { Segmented } from "../../ui/Segmented";
 import { Switch } from "../../ui/Switch";
 import experience from "../school/classroom/Experience.module.css";
 import {
@@ -21,10 +22,15 @@ import type { GameTryProps } from "./GameTry";
 import type { RewardWords } from "./RewardsControls";
 import styles from "./Rewards.module.css";
 
-const howMany = (games: readonly RewardGame[]) => {
-  const on = games.filter((game) => game.on).length;
+/** Whether a game is on: for everyone, or for one child. */
+const onFor = (game: RewardGame, student: string) =>
+  game.on && !(student && game.leftOff.includes(student));
+const howMany = (games: readonly RewardGame[], student: string) => {
+  const on = games.filter((game) => onFor(game, student)).length;
   return on === games.length
-    ? "All on."
+    ? !student && games.some((game) => game.leftOff.length)
+      ? "All on, except where one says so."
+      : "All on."
     : on === 0
       ? "All off."
       : `${on} of ${games.length} on.`;
@@ -55,6 +61,8 @@ export function RewardsGames({
     onError(rewardsFailure(failure, "That change", words.rewards)),
   );
   const [shown, setShown] = useState<string | null>(null);
+  /** Whose games the switches are: "" is everyone. */
+  const [who, setWho] = useState("");
   const [opening, setOpening] = useState(false);
   const [trying, setTrying] = useState<{
     Try: ComponentType<GameTryProps>;
@@ -77,7 +85,7 @@ export function RewardsGames({
         data-setting="games"
       >
         <div className={experience.rowText}>
-          <h2 id={titleId}>Games</h2>
+          <h2 id={titleId}>{words.which}</h2>
           <p>The games didn’t load.</p>
         </div>
         <div>
@@ -98,6 +106,11 @@ export function RewardsGames({
   if (!games.length) return null;
   const { canEdit, students } = rewards;
   const game = games.find((entry) => entry.id === shown);
+  // A home's few children each have their own shelf, a tap away; a class's
+  // many are left off one game at a time, in its sheet.
+  const each =
+    words.place === "family" && students.length > 1 && students.length <= 4;
+  const student = each && students.some(({ id }) => id === who) ? who : "";
   /** The game's files and the code that plays them, then the game: it opens
    * whole, or says why it didn't. */
   const tryIt = async (id: string) => {
@@ -119,54 +132,86 @@ export function RewardsGames({
   };
   return (
     <section
-      className={experience.row}
+      className={`${experience.row} ${styles.gamesRow}`}
       aria-labelledby={titleId}
       data-setting="games"
     >
       <div className={experience.rowText}>
-        <h2 id={titleId}>Games</h2>
-        <p>{howMany(games)}</p>
+        <h2 id={titleId}>{words.which}</h2>
+        <p>{howMany(games, student)}</p>
       </div>
-      <ul className={styles.games} aria-label="Games">
-        {games.map((entry) => (
-          <li
-            key={entry.id}
-            className={styles.game}
-            data-reward-game={entry.id}
-          >
-            <button
-              type="button"
-              className={styles.about}
-              aria-haspopup="dialog"
-              onClick={() => setShown(entry.id)}
+      <div className={styles.shelf}>
+        {each && (
+          <Segmented
+            label="Whose games"
+            options={[
+              { value: "", label: "Everyone" },
+              ...students.map(({ id, name }) => ({ value: id, label: name })),
+            ]}
+            value={student}
+            compact
+            dense
+            onChange={setWho}
+          />
+        )}
+        <ul className={styles.games} aria-label="Games">
+          {games.map((entry) => (
+            <li
+              key={entry.id}
+              className={styles.game}
+              data-reward-game={entry.id}
             >
-              <img
-                className={styles.thumb}
-                src={entry.image}
-                alt=""
-                width={960}
-                height={540}
-                decoding="async"
+              <button
+                type="button"
+                className={styles.about}
+                aria-haspopup="dialog"
+                onClick={() => setShown(entry.id)}
+              >
+                <img
+                  className={styles.thumb}
+                  src={entry.image}
+                  alt=""
+                  width={960}
+                  height={540}
+                  decoding="async"
+                  loading="lazy"
+                />
+                <span className={styles.gameName}>
+                  {entry.title}
+                  {student && !entry.on && (
+                    <small className={styles.gameNote}>Off for everyone</small>
+                  )}
+                  {!student && entry.on && entry.leftOff.length > 0 && (
+                    <small className={styles.gameNote}>
+                      {`Off for ${
+                        each
+                          ? students
+                              .filter(({ id }) => entry.leftOff.includes(id))
+                              .map(({ name }) => name)
+                              .join(", ")
+                          : entry.leftOff.length
+                      }`}
+                    </small>
+                  )}
+                </span>
+              </button>
+              <Switch
+                bare
+                label={entry.title}
+                checked={onFor(entry, student)}
+                disabled={!canEdit || (!!student && !entry.on)}
+                onChange={(on) =>
+                  send(
+                    student
+                      ? { game: entry.id, student, leftOff: !on }
+                      : { game: entry.id, on },
+                  )
+                }
               />
-              <span className={styles.gameName}>
-                {entry.title}
-                {entry.on && entry.leftOff.length > 0 && (
-                  <small className={styles.gameNote}>
-                    Off for {entry.leftOff.length}
-                  </small>
-                )}
-              </span>
-            </button>
-            <Switch
-              bare
-              label={entry.title}
-              checked={entry.on}
-              disabled={!canEdit}
-              onChange={(on) => send({ game: entry.id, on })}
-            />
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
       {game && (
         <Dialog
           open={!trying}

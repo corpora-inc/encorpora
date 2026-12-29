@@ -52,6 +52,16 @@
     background-color var(--motion-fast),
     border-color var(--motion-fast);
 }
+/* After the names, a phone gives the file no more room than it needs. */
+@media (max-width: 719px) {
+  .drop[data-second] {
+    min-height: 0;
+    padding: var(--space-4);
+  }
+  .drop[data-second] .dropMark {
+    display: none;
+  }
+}
 .drop[data-dragging] {
   border-color: var(--color-primary);
   background: var(--color-secondary);
@@ -176,9 +186,6 @@
   gap: var(--space-3);
 }
 h1.diffHeadline {
-  font-size: clamp(30px, 4.8vw, 48px);
-  letter-spacing: -0.022em;
-  line-height: 1.06;
   font-variant-numeric: var(--numeric);
 }
 .diffSummary {
@@ -224,6 +231,13 @@ h1.diffHeadline {
 .attentionList {
   display: grid;
   gap: var(--space-2);
+}
+.attentionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 .attentionList ul {
   display: grid;

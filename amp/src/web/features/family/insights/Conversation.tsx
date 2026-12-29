@@ -54,7 +54,7 @@ export function Conversation({
   /** Before the first question, while one can be asked. */
   start: (ask: (question: string) => void) => ReactNode;
   /** The link to one thing an answer opens. */
-  open: (target: InsightTarget) => ReactNode;
+  open: (target: InsightTarget, answer: InsightAnswer) => ReactNode;
   /** Under an answer that is AMP's own records: the next place. */
   instead?: ReactNode;
   /** Why there is no question box now, and what to do instead. */
@@ -290,7 +290,7 @@ function Answer({
   retry,
 }: {
   exchange: InsightExchange;
-  open: (target: InsightTarget) => ReactNode;
+  open: (target: InsightTarget, answer: InsightAnswer) => ReactNode;
   retry: () => void;
 }) {
   if (state === "waiting")
@@ -314,7 +314,7 @@ function Answer({
       {answer.actions.length > 0 && (
         <ActionRow label="Open">
           {answer.actions.map((target) => (
-            <Fragment key={target.label}>{open(target)}</Fragment>
+            <Fragment key={target.label}>{open(target, answer)}</Fragment>
           ))}
         </ActionRow>
       )}

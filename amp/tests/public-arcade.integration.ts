@@ -201,6 +201,8 @@ test(
     };
     assert.equal((await family("pitch-arcade")).enabled, true);
     assert.equal((await family("pitch-try")).enabled, null, "anyone else's family starts with rewards off");
+    // Once starts are turned on (tests/rewards-start.integration.ts), its family
+    // starts on as every family does: nothing is stored for it.
     const after = await publicArcadeReport(db, { days: 1 });
     assert.equal(after.accounts, 1);
     assert.equal(after.practised, 0);

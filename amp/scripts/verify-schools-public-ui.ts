@@ -61,7 +61,7 @@ const widths = (argument("--widths") ?? "320,390,768,1280")
   .split(",")
   .map(Number);
 const themes = ["light", "dark"] as const;
-const REVIEW = "docs/reviews/schools-public";
+const REVIEW = process.env.AMP_UI_REVIEW ?? "docs/reviews/schools-public";
 const ARTIFACTS = "artifacts/schools-public";
 const webPort = Number(argument("--port") ?? 4406),
   apiPort = webPort + 1,
@@ -720,9 +720,9 @@ async function journeys(browser: Browser, engine: string) {
     for (const expected of [
       "Grade 5 Math",
       "Where Amara is",
-      "Active time",
-      "Skills shown on their own",
-      "Recently shown on their own",
+      "Time spent on math",
+      "Skills done without help",
+      "Latest skills done without help",
       "Final grades",
       "A-",
     ])
@@ -794,8 +794,7 @@ async function journeys(browser: Browser, engine: string) {
     await heading(teacher.page, "Workbooks").waitFor();
     // The skill chosen: the group's gap.
     await teacher.page
-      .getByText("Group sheet: each workbook leans on")
-      .getByText(fixture.gapSkill.title, { exact: true })
+      .getByText(`Group sheet: ${fixture.gapSkill.title}`, { exact: true })
       .waitFor();
     // The students chosen: Print says how many (the stack has no count
     // heading; the boxes show who).
@@ -812,11 +811,8 @@ async function journeys(browser: Browser, engine: string) {
     const devices = teacher.page.getByRole("radiogroup", { name: "Devices" });
     await devices.waitFor();
     await devices.getByRole("radio", { name: "Personal" }).click();
-    // Chosen here: a quiet way back to what it would follow, never a
-    // "Set by" naming this class itself (SettingMeta).
-    await teacher.page
-      .getByRole("button", { name: /^Use (?!Personal)/ })
-      .first()
+    await devices
+      .getByRole("radio", { name: "Personal", checked: true })
       .waitFor();
     const principal = await start({ account: fixture.orgAdmin });
     await principal.page.goto(`${origin}/school/${fixture.org.id}/experience`);
@@ -824,13 +820,12 @@ async function journeys(browser: Browser, engine: string) {
       name: "Devices",
     });
     await orgDevices.getByRole("radio", { name: "Shared" }).click();
-    await principal.page
-      .getByRole("button", { name: "Lock for everyone below" })
-      .last()
-      .click();
-    await principal.page
-      .getByRole("button", { name: "Locked for everyone below" })
-      .waitFor();
+    // Each lock says what it locks and for whom.
+    const lock = principal.page.getByRole("button", {
+      name: `Lock Devices for Cedar Hill School ${engine}’s classes`,
+    });
+    await lock.click();
+    await lock.and(principal.page.locator('[aria-pressed="true"]')).waitFor();
     await teacher.page.reload();
     await teacher.page.getByText(/^Locked by Cedar Hill School/).waitFor();
     check(

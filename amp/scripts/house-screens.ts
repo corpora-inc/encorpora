@@ -187,7 +187,7 @@ export function houseScreens({
       name: "class-settings",
       path: classroom,
       ready:
-        'main:has([aria-label="Students left off standings"]) [role=group][aria-label="Left off rewards"]',
+        'main:has([aria-label="Students left off standings"]) [role=group][aria-label="Left off games"]',
       overlays: [
         {
           name: "a game's settings",

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { AvatarStack } from "../../../../ui/Avatar";
 import { CheckboxControl } from "../../../../ui/Checkbox";
 import { RuleNote } from "../../RuleNote";
 import styles from "./Today.module.css";
@@ -18,15 +17,10 @@ export type FeedEntry = {
   /** `status`: a state, not a task (practice has ended): no box to tick. */
   mark: "check" | "plain" | "dismiss" | "status";
   actions: ReactNode;
-  /** Other people the item is about, to scan by face (a teacher's class). */
-  people?: readonly string[];
-  /** Links to what the item is about, under its reason (each student's
+  /** Links to who the item is about, under its reason (each student's
    * misses). */
   links?: ReactNode;
 };
-
-// Six faces leave room for the additional count beside them at 320 px.
-const PEOPLE_SHOWN = 6;
 
 function FeedItem({
   entry,
@@ -39,8 +33,6 @@ function FeedItem({
   onDone: (on: boolean) => void;
   onDismiss?: () => void;
 }) {
-  const people = entry.people ?? [];
-  const hidden = people.length - PEOPLE_SHOWN;
   return (
     <li
       className={styles.todo}
@@ -68,15 +60,6 @@ function FeedItem({
         {entry.detail && <p className={styles.todoDetail}>{entry.detail}</p>}
         {entry.links && <p className={styles.todoLinks}>{entry.links}</p>}
         {entry.rule && <RuleNote>{entry.rule}</RuleNote>}
-        {people.length > 0 && (
-          <div className={styles.todoPeople}>
-            <AvatarStack
-              names={people.slice(0, PEOPLE_SHOWN)}
-              label={people.join(", ")}
-            />
-            {hidden > 0 && <span className={styles.morePeople}>+{hidden}</span>}
-          </div>
-        )}
       </div>
       <div className={styles.todoActions}>{entry.actions}</div>
     </li>

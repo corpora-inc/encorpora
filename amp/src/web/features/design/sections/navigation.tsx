@@ -2,7 +2,13 @@ import type { MouseEvent, ReactNode } from "react";
 import { AppLogo } from "../../../ui/AppLogo";
 import { QrCode } from "../../../ui/QrCode";
 import { Tabs, type TabItem } from "../../../ui/Tabs";
-import { classroomTabs, familyTabs, meTabs } from "../../spaces/tabs";
+import {
+  classroomTabs,
+  familyPlaceTabs,
+  familyTabs,
+  meTabs,
+  schoolTabs,
+} from "../../spaces/tabs";
 import { WaveMark } from "../../../ui/WaveMark";
 import { Section, Specimen } from "../Gallery";
 import bar from "../../../ui/AppBar.module.css";
@@ -80,41 +86,31 @@ export function NavigationSections() {
 /** A group's tabs in the app bar's own row, alone in the viewport, for the
  * phone-width check (scripts/verify-tab-row-ui.ts): the longest label sets
  * each kind of place has, with the open tab shown or held under More. */
-const placeTabs = (labels: readonly (readonly [string, string])[]): TabItem[] =>
-  labels.map(([id, label]) => ({ id, label, path: `design/${id}` }));
+/** A school's or a district's tabs for someone who may read everything. */
+const everyTab = (kind: "school" | "district") =>
+  schoolTabs({
+    id: "org",
+    kind,
+    solo: false,
+    can: [
+      "overview.read",
+      "classes.read",
+      "students.read",
+      "staff.read",
+      "settings.read",
+    ],
+  });
 const tabRows = {
   teacher: { label: "Class", items: classroomTabs("org", "class") },
-  family: {
-    label: "Family",
-    items: familyTabs("org", "class", { learners: 3 }),
-  },
+  family: { label: "Family", items: familyPlaceTabs("family") },
   tutor: {
     label: "Family",
     items: familyTabs("org", "class", { learners: 12 }),
   },
   // An adult's own practice: five tabs, three of them a phone's.
   me: { label: "Your practice", items: meTabs("learner-fixture") },
-  admin: {
-    label: "School",
-    items: placeTabs([
-      ["overview", "Overview"],
-      ["classes", "Classes"],
-      ["staff", "Staff"],
-      ["activity", "Activity"],
-      ["settings", "Settings"],
-    ]),
-  },
-  district: {
-    label: "School",
-    items: placeTabs([
-      ["overview", "Overview"],
-      ["schools", "Schools"],
-      ["classes", "Classes"],
-      ["staff", "Staff"],
-      ["activity", "Activity"],
-      ["settings", "Settings"],
-    ]),
-  },
+  admin: { label: "School", items: everyTab("school") },
+  district: { label: "School", items: everyTab("district") },
 } as const;
 function TabRow({ kind, open }: { kind: keyof typeof tabRows; open: string }) {
   const row = tabRows[kind];

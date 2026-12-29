@@ -133,7 +133,9 @@ export function issueWorkbook(
 
 /** Saves the workbook in the chosen paper size: the PDF when the server
  * renders them, otherwise (or when rendering is unavailable right now) the
- * printable document, which prints from the browser. */
+ * printable document, which prints from the browser. `pdf` not
+ * yet known (nothing has read the list) asks for the PDF, which answers 503
+ * where none is made. */
 export function downloadWorkbook(
   session: AuthSession,
   learnerId: string,

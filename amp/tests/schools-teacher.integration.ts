@@ -506,6 +506,121 @@ test(
       await final(amara.personId, "B+");
     });
 
+    await t.test("a class's grades in one step, and back", async () => {
+      const url = `${CLASS}/gradebook/finals`;
+      const save = (changes: unknown[], account = teacher) =>
+        post(url, account, { term: sessions.first, changes });
+      const type = async (person: string, value: string) =>
+        (
+          await post(`${CLASS}/students/${person}/final`, teacher, {
+            term: sessions.first,
+            value,
+          })
+        ).json() as { final: string | null; revision: string | null };
+      const read = async () =>
+        new Map(
+          (await get(`${CLASS}/gradebook`, teacher))
+            .json()
+            .students.map(
+              (row: {
+                id: string;
+                final: string | null;
+                revision: string | null;
+              }) => [row.id, { final: row.final, revision: row.revision }],
+            ) as [string, { final: string | null; revision: string | null }][],
+        );
+      const accept = async () => {
+        const page = await read();
+        const saved = await save([
+          {
+            student: quiet.personId,
+            revision: page.get(quiet.personId)!.revision,
+            to: "C",
+          },
+        ]);
+        assert.equal(saved.statusCode, 200, saved.body);
+        const [set] = saved.json().changed;
+        assert.equal(set.student, quiet.personId);
+        assert.deepEqual((await read()).get(quiet.personId), {
+          final: "C",
+          revision: set.revision,
+        });
+        return set as { student: string; revision: string };
+      };
+      const undo = async ({
+        student,
+        revision,
+      }: Awaited<ReturnType<typeof accept>>) =>
+        (await save([{ student, revision, to: null }]))
+          .json()
+          .changed.map((row: { student: string }) => row.student);
+      const before = await read();
+      assert.equal(before.get(amara.personId)!.final, "B+");
+      assert.equal(before.get(quiet.personId)!.final, null);
+      // Amara's was typed after the page was read: it stays.
+      const typed = await type(amara.personId, "B+");
+      assert.notEqual(typed.revision, before.get(amara.personId)!.revision);
+      const mixed = await save(
+        [amara, quiet].map(({ personId }) => ({
+          student: personId,
+          revision: before.get(personId)!.revision,
+          to: "C",
+        })),
+      );
+      assert.equal(mixed.statusCode, 200, mixed.body);
+      assert.deepEqual(
+        mixed.json().changed.map((row: { student: string }) => row.student),
+        [quiet.personId],
+      );
+      assert.equal((await read()).get(amara.personId)!.final, "B+");
+      // Taking it back clears what the step set, once.
+      const [step] = mixed.json().changed;
+      assert.deepEqual(await undo(step), [quiet.personId]);
+      assert.equal((await read()).get(quiet.personId)!.final, null);
+      assert.deepEqual(await undo(step), []);
+      // Changed to B and back to C since: the same letter, a newer decision.
+      const changed = await accept();
+      await type(quiet.personId, "B");
+      const back = await type(quiet.personId, "C");
+      assert.notEqual(back.revision, changed.revision);
+      assert.deepEqual(await undo(changed), []);
+      assert.deepEqual((await read()).get(quiet.personId), back);
+      // C typed over the accepted C (a page that still showed it blank) is
+      // her decision too, and no change to log.
+      await type(quiet.personId, "");
+      const same = await accept();
+      const logged = async () =>
+        (
+          await db.query(
+            "SELECT count(*)::int AS n FROM amp_school_events WHERE action='grade.final-set' AND target_id=$1",
+            [quiet.personId],
+          )
+        ).rows[0].n;
+      const lines = await logged();
+      await type(quiet.personId, "C");
+      assert.equal(await logged(), lines);
+      assert.deepEqual(await undo(same), []);
+      assert.equal((await read()).get(quiet.personId)!.final, "C");
+      await type(quiet.personId, "");
+      // One person outside the class refuses the whole step.
+      const outside = await student(home, other.id, "Remy");
+      const here = await read();
+      assert.equal(
+        (
+          await save([
+            {
+              student: quiet.personId,
+              revision: here.get(quiet.personId)!.revision,
+              to: "C",
+            },
+            { student: outside.personId, revision: null, to: "C" },
+          ])
+        ).statusCode,
+        404,
+      );
+      assert.deepEqual(await read(), here);
+    });
+
     await t.test(
       "access: a teacher can't read another class, a viewer can't write",
       async () => {
@@ -535,6 +650,13 @@ test(
           [
             `${CLASS}/students/${amara.personId}/final`,
             { term: sessions.first, value: "F" },
+          ],
+          [
+            `${CLASS}/gradebook/finals`,
+            {
+              term: sessions.first,
+              changes: [{ student: amara.personId, revision: null, to: "F" }],
+            },
           ],
           [`${CLASS}/target`, { minutes: 90 }],
           [`${CLASS}/gradebook/close`, { term: sessions.first }],

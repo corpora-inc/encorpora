@@ -25,6 +25,7 @@ import {
 import { buildApp } from "../src/server/app.js";
 import { refuseStudentTokens } from "../src/server/auth.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
+import { testBothStarts, turnStarts } from "./helpers/rewards-start.js";
 
 /* The time bank (docs/rewards.md): off by default, a class's teacher or a
    family's parent turns it on, a right answer adds seconds once, the server
@@ -34,16 +35,16 @@ import { ApiError, PostgresRepository } from "../src/server/repository.js";
 
 /** Off until turned on, whatever the product's start is
  * (rewards/settings.ts): tests/rewards-own.integration.ts holds the starts. */
-const rewardsStart = { own: false, family: false };
+const rewardsStart = { own: false, family: false, school: false };
 
 // Games the server meters, for these tests: no real game is needed.
 listMeteredGame("test-sums", "math");
 listMeteredGame("test-balloons", "fun");
 
-test(
+testBothStarts(
   "rewards: the time bank, its meter, controls and privacy",
   { skip: !process.env.AMP_TEST_DATABASE_URL },
-  async (t) => {
+  async (t, starts) => {
     const url = process.env.AMP_TEST_DATABASE_URL!;
     const schema = `amp_rewards_${randomUUID().replaceAll("-", "")}`;
     const admin = new Pool({ connectionString: url, max: 1 });
@@ -51,6 +52,7 @@ test(
     scoped.searchParams.set("options", `-c search_path=${schema}`);
     await admin.query(`CREATE SCHEMA ${schema}`);
     await migrate(scoped.href);
+    await turnStarts(admin, starts, schema);
     const authenticate = refuseStudentTokens(async (request) => {
       const header = request.headers.authorization;
       if (header?.startsWith("Bearer amp|")) return header.slice(7);

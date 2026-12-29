@@ -31,7 +31,8 @@ import { classesOptions, currentSession, orgOptions } from "../api";
 import { ClassPeople } from "./people/ClassPeople";
 import { canAddStudents } from "../permissions";
 import { classUrl } from "./teacher-shared";
-import { ViewLink } from "../ViewLink";
+import { inviteSheet } from "../paths";
+import { sheetState } from "../../../nav/sheet";
 import { approvalsOptions } from "../../family-approval/api";
 import { secondParentOptions } from "../../second-parent/api";
 import styles from "./Roster.module.css";
@@ -62,11 +63,8 @@ function lastSeen(iso: string | null) {
 const time = (iso: string | null) => (iso ? new Date(iso).getTime() : 0);
 function PicturesBadge({ row }: { row: Row }) {
   if (row.locked) return <Badge tone="warning">Locked for now</Badge>;
-  return row.picturesSet ? (
-    <Badge tone="success">Set</Badge>
-  ) : (
-    <Badge>Not yet</Badge>
-  );
+  // Set is how it should be: only what isn't is marked.
+  return row.picturesSet ? <>Set</> : <Badge>Not yet</Badge>;
 }
 
 /** One made-up line of sign-in status, for an empty class. */
@@ -83,9 +81,7 @@ function ExampleSignIn() {
       </div>
       <div>
         <dt>Pictures</dt>
-        <dd>
-          <Badge tone="success">Set</Badge>
-        </dd>
+        <dd>Set</dd>
       </div>
       <div>
         <dt>Last seen</dt>
@@ -373,6 +369,15 @@ export function RosterScreen() {
               )}
             </div>
             <div className={styles.actions}>
+              {canAdd && !ended && data.students.length > 0 && (
+                <Link
+                  to="/school/$org/classes/$class/import"
+                  params={params}
+                  className={buttonClass("secondary")}
+                >
+                  Add students
+                </Link>
+              )}
               {/* One slot: Start practice before the pilot, the sign-in
                   board while it runs (the bar's Start class starts a
                   session), Request seats after. */}
@@ -475,7 +480,7 @@ export function RosterScreen() {
               defaultSort={{ column: "name", direction: "ascending" }}
               cardLayout="list"
               cardsSort={data.students.length > 6}
-              cardEstimate={demo && canManage ? 136 : 84}
+              cardEstimate={demo && canManage ? 122 : 70}
               card={(row) => (
                 <div className={styles.card}>
                   <EntityLink
@@ -493,18 +498,18 @@ export function RosterScreen() {
                   )}
                   <span className={styles.cardFacts}>
                     <span>
-                      {row.cardIssuedAt
-                        ? `Card ${shortDate.format(new Date(row.cardIssuedAt))}`
-                        : "No card"}
-                    </span>
-                    <span className={styles.cardPictures}>
-                      Pictures <PicturesBadge row={row} />
-                    </span>
-                    <span>
                       {row.lastSeenAt
-                        ? `Seen ${lastSeen(row.lastSeenAt)}`
+                        ? `Seen ${lastSeen(row.lastSeenAt).replace("Today", "today")}`
                         : "Not signed in yet"}
                     </span>
+                    {/* A card and pictures are how it should be: only what
+                        is missing is marked. */}
+                    {!row.cardIssuedAt && <Badge>No card</Badge>}
+                    {row.locked ? (
+                      <Badge tone="warning">Pictures locked for now</Badge>
+                    ) : (
+                      !row.picturesSet && <Badge>No pictures yet</Badge>
+                    )}
                   </span>
                   {/* A demo's student view, on a phone too: the table's
                       "Student view" column, on its own line. */}
@@ -532,15 +537,6 @@ export function RosterScreen() {
                 ) : undefined
               }
             />
-          )}
-          {!family && canAdd && !ended && data.students.length > 0 && (
-            <Link
-              to="/school/$org/classes/$class/import"
-              params={params}
-              className={buttonClass("quiet", styles.addMore, "start")}
-            >
-              Add students
-            </Link>
           )}
           {!group && <ClassTeachers org={params.org} classId={params.class} />}
           {group && holder && (
@@ -600,7 +596,27 @@ export function RosterScreen() {
         </div>
       </Dialog>
       <Toast message={status} tone="status" onDismiss={() => setStatus("")} />
-      <Toast message={flash} tone="status" onDismiss={clearFlash} />
+      {/* Someone was just added: their way in, at once. */}
+      <Toast
+        message={flash}
+        tone="status"
+        onDismiss={clearFlash}
+        action={
+          canManage && !closed && data?.students.some((s) => !s.cardIssuedAt)
+            ? {
+                label: "Print cards",
+                onClick: () => {
+                  clearFlash();
+                  void navigate({
+                    to: "/school/$org/classes/$class/cards",
+                    params,
+                    search: {},
+                  });
+                },
+              }
+            : undefined
+        }
+      />
       {!family && <AccessSheets place={place} />}
       <Toast message={error} onDismiss={() => setError("")} />
     </ClassFrame>
@@ -634,13 +650,14 @@ function ClassTeachers({ org, classId }: { org: string; classId: string }) {
         </ul>
       )}
       {invites && (
-        <ViewLink
-          to={`school/${org}/staff`}
-          view={{ class: classId }}
+        <Link
+          to="/$"
+          params={{ _splat: `school/${org}/staff` }}
+          state={sheetState(inviteSheet(classId)) as never}
           className={buttonClass("quiet", "", "start")}
         >
           Invite a co-teacher
-        </ViewLink>
+        </Link>
       )}
     </section>
   );

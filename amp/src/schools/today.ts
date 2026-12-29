@@ -6,7 +6,9 @@ import {
   type StudentLevel,
 } from "./grade-policy.js";
 import { minutesWords, PRACTICED, practiced } from "./practice-rules.js";
+import type { FirstDays } from "./today-contracts.js";
 import type { TodayTodo } from "./teacher-contracts.js";
+import type { MissedType, TodayLesson } from "./today-lesson.js";
 
 /** One answer as `amp_skill_evidence` keeps its last five. */
 export type RecentOutcome = {
@@ -33,6 +35,8 @@ export type TodayStudent = {
   usualWeeklyMinutes: number | null;
   /** The latest day with any activity, ever. */
   lastActive: string | null;
+  /** Days with any work, ever. */
+  daysEver?: number;
   /** Spaced review over the last few weeks. */
   review: number;
   reviewIndependent: number;
@@ -57,8 +61,13 @@ export type TodayInput = {
   weeklyTargetMinutes: number | null;
   /** What a teacher calls a skill. */
   skillTitle: (skillId: string) => string;
-  /** The lesson to open: the problem type they keep missing, if it has one. */
-  lessonFor: (skillId: string, templateIds: readonly string[]) => string | null;
+  /** The lesson to open: the problem type most of them miss, if it has one
+   * (`today-lesson.ts`). `grade`: where they work, null when not known. */
+  lessonFor: (
+    skillId: string,
+    misses: readonly MissedType[],
+    grade: number | null,
+  ) => TodayLesson | null;
 };
 
 const DAY = 86_400_000;
@@ -92,13 +101,14 @@ const PROPER = /^(?:Pythagorean|Cartesian|Venn|Euclid)/;
 const people = (students: readonly TodayStudent[]) =>
   students.map(({ id, name }) => ({ id, name }));
 
-/** Students who keep missing a skill on their own, right now. A miss counts
- * only unassisted and at full weight; a right answer since clears it. */
-function stuckOn(
+/** The misses that say a student is stuck on a skill right now. A miss
+ * counts only unassisted and at full weight; a right answer since clears
+ * them all. */
+function stuckMisses(
   recent: readonly RecentOutcome[],
   today: string,
   policy: GradePolicy,
-): number {
+): readonly RecentOutcome[] {
   const horizon = dayOf(today) - policy.today.recentDays * DAY;
   const fresh = recent.filter(
     (outcome) => Date.parse(outcome.createdAt) >= horizon,
@@ -106,14 +116,44 @@ function stuckOn(
   const last = fresh.at(-1);
   const independentRight = (outcome: RecentOutcome) =>
     outcome.correct && !outcome.assisted && (outcome.evidenceWeight ?? 1) >= 1;
-  if (!last || independentRight(last)) return 0;
+  if (!last || independentRight(last)) return [];
   return fresh.filter(
     (outcome) =>
       !outcome.correct &&
       !outcome.assisted &&
       (outcome.evidenceWeight ?? 1) >= 1,
-  ).length;
+  );
 }
+const stuckOn = (...of: Parameters<typeof stuckMisses>) =>
+  stuckMisses(...of).length;
+/** Those misses' problem types, for the lesson that answers them. */
+const missedTypes = (
+  studentId: string,
+  misses: readonly RecentOutcome[],
+): MissedType[] =>
+  misses.flatMap(({ templateId }) =>
+    templateId ? [{ studentId, templateId }] : [],
+  );
+/** The grade a lesson for these students should suit: the course's, else
+ * the middle of their own. */
+function gradeOf(students: readonly TodayStudent[], input: TodayInput) {
+  if (input.course) return (input.course.from + input.course.to) / 2;
+  const grades = students
+    .flatMap(({ gradeLevel }) => (gradeLevel === null ? [] : [gradeLevel]))
+    .sort((a, b) => a - b);
+  return grades[Math.floor((grades.length - 1) / 2)] ?? null;
+}
+/** The action that opens a lesson, saying which one it opens. */
+const openLesson = (
+  { templateId, title, missed }: TodayLesson,
+  skillId: string,
+): TodayTodo["action"] => ({
+  kind: "lesson",
+  templateId,
+  skillId,
+  label: "Open the lesson",
+  lesson: { title, missed },
+});
 
 /** Who keeps missing what, by Today's own rules: a skill enough students
  * share, or one a student is stuck on alone. The most shared first. */
@@ -122,11 +162,15 @@ export function keepMissing(
   today: string,
   policy: GradePolicy = DEFAULT_GRADE_POLICY,
 ): ReadonlyMap<string, readonly string[]> {
-  const { sharedGapMisses, sharedGapStudents, stuckMisses } = policy.today;
+  const {
+    sharedGapMisses,
+    sharedGapStudents,
+    stuckMisses: aloneMisses,
+  } = policy.today;
   const bySkill = new Map<string, { studentId: string; misses: number }[]>();
   for (const { studentId, skillId, recent } of rows) {
     const misses = stuckOn(recent, today, policy);
-    if (misses >= Math.min(sharedGapMisses, stuckMisses))
+    if (misses >= Math.min(sharedGapMisses, aloneMisses))
       bySkill.set(skillId, [
         ...(bySkill.get(skillId) ?? []),
         { studentId, misses },
@@ -140,13 +184,97 @@ export function keepMissing(
           skillId,
           (group.length >= sharedGapStudents
             ? group
-            : all.filter((s) => s.misses >= stuckMisses)
+            : all.filter((s) => s.misses >= aloneMisses)
           ).map((s) => s.studentId),
         ];
       })
       .filter(([, who]) => who.length)
       .sort(([a, x], [b, y]) => y.length - x.length || a.localeCompare(b)),
   );
+}
+
+/** Days of work a class is still new for. */
+const FIRST_DAYS = 2;
+/** A class in its first days: at least half of those who have practiced
+ * did so on one or two days. A family's class is never one. */
+export function inFirstDays({ family, students }: TodayInput): boolean {
+  const begun = students.filter(({ daysEver }) => daysEver);
+  return (
+    !family &&
+    begun.length > 0 &&
+    begun.filter(({ daysEver }) => daysEver! <= FIRST_DAYS).length * 2 >=
+      begun.length
+  );
+}
+
+/** What a new class has shown it can do, in one sentence: the skill most of
+ * its students got right without help, and only when nearly all who tried it
+ * did, those who needed help among them. Never a guess: with too few answers
+ * it says so, and when to look. */
+export function firstDays(
+  input: TodayInput,
+  todos: readonly TodayTodo[],
+  policy: GradePolicy = DEFAULT_GRADE_POLICY,
+): FirstDays | null {
+  if (!inFirstDays(input)) return null;
+  const { sharedGapStudents, readyReviewShare } = policy.today;
+  const known = new Set(input.students.map(({ id }) => id));
+  const horizon = dayOf(input.today) - policy.today.recentDays * DAY;
+  const skills = new Map<string, { tried: number; right: number }>();
+  for (const { studentId, skillId, recent } of input.skills) {
+    if (!known.has(studentId)) continue;
+    const lately = recent.filter(
+      ({ createdAt }) => Date.parse(createdAt) >= horizon,
+    );
+    if (!lately.length) continue;
+    const alone = lately.filter(
+      ({ assisted, evidenceWeight }) => !assisted && (evidenceWeight ?? 1) >= 1,
+    );
+    const entry = skills.get(skillId) ?? { tried: 0, right: 0 };
+    entry.tried++;
+    if (alone.length && alone.every(({ correct }) => correct)) entry.right++;
+    skills.set(skillId, entry);
+  }
+  const [best] = [...skills]
+    .filter(
+      ([, { tried, right }]) =>
+        right >= sharedGapStudents && right / tried >= readyReviewShare,
+    )
+    .sort(([a, x], [b, y]) => y.right - x.right || a.localeCompare(b));
+  const teach = todos.some(({ kind }) => kind === "shared-gap");
+  if (!best)
+    return {
+      title: "Too early to say what the class can do",
+      detail: `After a few more sessions, Today says what they know${teach ? "" : " and what to teach"}.`,
+    };
+  const [skillId, { tried, right }] = best;
+  const skill = inSentence(input.skillTitle(skillId));
+  return {
+    title:
+      right === tried
+        ? `All ${tried} students who tried ${skill} were right without help`
+        : `${right} of the ${tried} students who tried ${skill} were right without help`,
+    detail: teach
+      ? ""
+      : "No skill stands out to teach yet. A few more sessions will show one.",
+  };
+}
+
+/** The skills one student keeps missing right now, the most missed first:
+ * what counts toward a shared gap on Today. */
+export function missedSkills(
+  rows: readonly { skillId: string; recent: readonly RecentOutcome[] }[],
+  today: string,
+  policy: GradePolicy = DEFAULT_GRADE_POLICY,
+): readonly string[] {
+  return rows
+    .map(({ skillId, recent }) => ({
+      skillId,
+      misses: stuckOn(recent, today, policy),
+    }))
+    .filter(({ misses }) => misses >= policy.today.sharedGapMisses)
+    .sort((a, b) => b.misses - a.misses || a.skillId.localeCompare(b.skillId))
+    .map(({ skillId }) => skillId);
 }
 
 /** The latest miss without help, to replay from a "keeps missing" item. */
@@ -203,6 +331,16 @@ const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
  * a grade's "shown twice on their own" (`skillsShownWords`). */
 export const skillsEarnedWords = (count: number) =>
   `${count.toLocaleString("en-US")} ${count === 1 ? "skill" : "skills"} earned`;
+/** A child's week in a line. Under a minute, the problems are what they did:
+ * never "0 minutes" beside work done. */
+function weekSoFar(student: TodayStudent): string {
+  const { weekMinutes, weekProblems, todayMinutes } = student;
+  // The week's first day: its minutes are in the title already.
+  const said = todayMinutes >= 1 && todayMinutes === weekMinutes;
+  if ((weekMinutes >= 1 && !said) || !weekProblems)
+    return `${capital(minutesWords(weekMinutes))} so far this week.`;
+  return `${weekProblems} ${weekProblems === 1 ? "problem" : "problems"} so far this week${weekMinutes > 0 && weekMinutes < 1 ? ", in under a minute" : ""}.`;
+}
 /** A family's day, as a parent reads it: everyone worked, or each child who
  * did, by name. */
 function familyDay(
@@ -237,7 +375,7 @@ function familyDay(
           : `${student.first} practiced today`,
       detail: student.objectivesThisWeek
         ? `${skillsEarnedWords(student.objectivesThisWeek)} this week.`
-        : `${capital(minutesWords(student.weekMinutes))} so far this week.`,
+        : weekSoFar(student),
       students: people([student]),
       action: {
         kind: "student",
@@ -290,28 +428,30 @@ export function todayTodos(
   const covered = new Set<string>();
 
   // Shared gaps: the same skill, enough students, repeatedly on their own.
+  // In a class's first days each student has met a skill about once, so one
+  // miss each is what there is to teach from, and is said as that.
+  const early = inFirstDays(input);
+  const gapMisses = early ? 1 : rules.sharedGapMisses;
   const missing = new Map<
     string,
     {
       students: Set<string>;
-      templates: string[];
+      types: MissedType[];
       misses: ReturnType<typeof latestMiss>;
     }
   >();
   for (const row of input.skills) {
     if (!byId.has(row.studentId)) continue;
-    if (stuckOn(row.recent, input.today, policy) < rules.sharedGapMisses)
-      continue;
+    const counted = stuckMisses(row.recent, input.today, policy);
+    if (counted.length < gapMisses) continue;
     const entry = missing.get(row.skillId) ?? {
       students: new Set<string>(),
-      templates: [],
+      types: [],
       misses: [],
     };
     entry.students.add(row.studentId);
     entry.misses.push(...latestMiss(row.studentId, row.skillId, row.recent));
-    for (const outcome of row.recent)
-      if (!outcome.correct && outcome.templateId)
-        entry.templates.push(outcome.templateId);
+    entry.types.push(...missedTypes(row.studentId, counted));
     missing.set(row.skillId, entry);
   }
   const gaps = [...missing.entries()]
@@ -320,27 +460,28 @@ export function todayTodos(
       ([a, left], [b, right]) =>
         right.students.size - left.students.size || a.localeCompare(b),
     )
-    .slice(0, rules.maximumSharedGaps)
+    .slice(0, early ? 1 : rules.maximumSharedGaps)
     .map(([skillId, entry]): TodayTodo => {
       const group = [...entry.students].map((id) => byId.get(id)!);
       for (const student of group) covered.add(`${student.id}:${skillId}`);
       const skill = inSentence(input.skillTitle(skillId));
-      const lesson = input.lessonFor(skillId, entry.templates);
+      const lesson = input.lessonFor(
+        skillId,
+        entry.types,
+        gradeOf(group, input),
+      );
       return {
         id: `gap:${skillId}`,
         kind: "shared-gap",
-        title: `${group.length} ${plural} keep missing ${skill}`,
+        title: `${group.length} ${plural} ${early ? "missed" : "keep missing"} ${skill}`,
         // The faces and each one's misses below say who; the rule is a tap away.
         detail: "",
-        rule: `Each has ${rules.sharedGapMisses} or more misses without help in the last ${rules.recentDays} days, and no right answer since.`,
+        rule: early
+          ? "Each missed it without help, with no right answer since."
+          : `Each has ${rules.sharedGapMisses} or more misses without help in the last ${rules.recentDays} days, and no right answer since.`,
         students: people(group),
         action: lesson
-          ? {
-              kind: "lesson",
-              templateId: lesson,
-              skillId,
-              label: "Open the lesson",
-            }
+          ? openLesson(lesson, skillId)
           : { kind: "skill", skillId, label: "Open this skill" },
         groupSheet: { skillId, label: "Print a group sheet" },
         ...(entry.misses.length ? { misses: entry.misses } : {}),
@@ -374,9 +515,11 @@ export function todayTodos(
       if (input.family) {
         const lesson = input.lessonFor(
           row.skillId,
-          row.recent.flatMap((outcome) =>
-            !outcome.correct && outcome.templateId ? [outcome.templateId] : [],
+          missedTypes(
+            row.studentId,
+            stuckMisses(row.recent, input.today, policy),
           ),
+          gradeOf([student], input),
         );
         return {
           id: `stuck:${row.studentId}:${row.skillId}`,
@@ -385,12 +528,7 @@ export function todayTodos(
           detail,
           students: people([student]),
           action: lesson
-            ? {
-                kind: "lesson",
-                templateId: lesson,
-                skillId: row.skillId,
-                label: "Open the lesson",
-              }
+            ? openLesson(lesson, row.skillId)
             : {
                 kind: "student",
                 personId: student.id,

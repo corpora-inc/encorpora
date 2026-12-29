@@ -154,9 +154,13 @@ export function defineOrgRoutes(define: typeof defineSchoolRoute) {
     // (docs/architecture/spaces.md).
     handler: async ({ actor, target, db }) => {
       const past = await classIsPast(db, target.classId);
-      const named = await db.query("SELECT name FROM amp_classes WHERE id=$1", [
-        target.classId,
-      ]);
+      const named = await db.query(
+        `SELECT c.name,y.name AS year_name FROM amp_classes c
+         JOIN amp_academic_sessions cs ON cs.id=c.session_id
+         JOIN amp_academic_sessions y ON y.id=COALESCE(cs.parent_id,cs.id)
+         WHERE c.id=$1`,
+        [target.classId],
+      );
       const state = await readClassPractice(
         db,
         target.classId,
@@ -182,6 +186,7 @@ export function defineOrgRoutes(define: typeof defineSchoolRoute) {
         orgId: target.orgId,
         path: target.path,
         name: (named.rows[0]?.name as string | undefined) ?? null,
+        yearName: (named.rows[0]?.year_name as string | undefined) ?? null,
         can: schoolActions.filter((action) => can(actor, action, target)),
       };
     },

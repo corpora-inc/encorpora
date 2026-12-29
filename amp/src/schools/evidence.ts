@@ -292,9 +292,11 @@ export type ActivityTotals = {
   activeMinutes: number;
   daysActive: number;
   lastActive: string | null;
+  /** Days with any activity, ever. */
+  daysEver?: number;
 };
 /** Per-student totals over the range; students with no activity read zero.
- * `lastActive` is the latest day with any activity, in or out of the range. */
+ * `lastActive` and `daysEver` read every day, in or out of the range. */
 export async function totals(
   pool: Pool,
   roster: RosterMember[],
@@ -307,7 +309,7 @@ export async function totals(
          SELECT f.learner_id,${SUMS},count(DISTINCT f.day)::int AS days
          FROM ${FACTS} GROUP BY f.learner_id
        ), last AS (
-         SELECT learner_id,max(day)::text AS last_day FROM (
+         SELECT learner_id,max(day)::text AS last_day,count(DISTINCT day)::int AS days_ever FROM (
            SELECT learner_id,day FROM amp_skill_days WHERE learner_id=ANY($1::text[])
            UNION ALL SELECT learner_id,day FROM amp_active_days WHERE learner_id=ANY($1::text[])
              AND ${practiceSurfaceSql("surface")}
@@ -316,7 +318,8 @@ export async function totals(
        SELECT r.person_id AS "personId",COALESCE(s.problems,0) AS problems,COALESCE(s.correct,0) AS correct,
          COALESCE(s.independent,0) AS independent,COALESCE(s.assisted,0) AS assisted,COALESCE(s.review,0) AS review,
          COALESCE(s."reviewIndependent",0) AS "reviewIndependent",COALESCE(s."activeMinutes",0) AS "activeMinutes",
-         COALESCE(s.days,0) AS "daysActive",last.last_day AS "lastActive"
+         COALESCE(s.days,0) AS "daysActive",last.last_day AS "lastActive",
+         COALESCE(last.days_ever,0) AS "daysEver"
        FROM ${ROSTER}
        LEFT JOIN sums s ON s.learner_id=r.learner_id LEFT JOIN last ON last.learner_id=r.learner_id
        ORDER BY r.person_id`,
@@ -325,7 +328,10 @@ export async function totals(
   ).rows;
 }
 
-export type ActivityDay = Omit<ActivityTotals, "daysActive" | "lastActive"> & {
+export type ActivityDay = Omit<
+  ActivityTotals,
+  "daysActive" | "lastActive" | "daysEver"
+> & {
   day: string;
 };
 export async function perDay(

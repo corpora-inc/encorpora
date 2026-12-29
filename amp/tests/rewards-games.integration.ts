@@ -1,4 +1,3 @@
-import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
@@ -28,6 +27,7 @@ import {
   type SavedProblem,
 } from "../src/server/repository.js";
 import { testManifest, writeTestShelf } from "./fixtures/arcade-shelf.js";
+import { testBothStarts, turnStarts } from "./helpers/rewards-start.js";
 
 /* The arcade's games in AMP (docs/rewards.md, "Games"): a game on the shelf
    is played in a metered session at its manifest's rate; its skus are
@@ -39,12 +39,12 @@ import { testManifest, writeTestShelf } from "./fixtures/arcade-shelf.js";
 
 /** Off until turned on, whatever the product's start is
  * (rewards/settings.ts): tests/rewards-own.integration.ts holds the starts. */
-const rewardsStart = { own: false, family: false };
+const rewardsStart = { own: false, family: false, school: false };
 
-test(
+testBothStarts(
   "rewards: the arcade's games, served and metered by AMP",
   { skip: !process.env.AMP_TEST_DATABASE_URL },
-  async (t) => {
+  async (t, starts) => {
     const url = process.env.AMP_TEST_DATABASE_URL!;
     const schema = `amp_games_${randomUUID().replaceAll("-", "")}`;
     const admin = new Pool({ connectionString: url, max: 1 });
@@ -52,6 +52,7 @@ test(
     scoped.searchParams.set("options", `-c search_path=${schema}`);
     await admin.query(`CREATE SCHEMA ${schema}`);
     await migrate(scoped.href);
+    await turnStarts(admin, starts, schema);
     const files = writeTestShelf([
       testManifest("canyon-run"),
       testManifest("sum-garden", {
@@ -105,7 +106,10 @@ test(
       await registerSchoolRoutes(app, {
         pool: learning.pool,
         authenticate,
-        services: { ...approvals, ...(rewards ? { rewards, rewardsStart } : {}) },
+        services: {
+          ...approvals,
+          ...(rewards ? { rewards, rewardsStart } : {}),
+        },
       });
       await app.ready();
       servers.push({

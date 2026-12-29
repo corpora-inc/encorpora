@@ -149,8 +149,8 @@ export async function requireSignedIn(
   admit(admits);
   const session = await queryClient.ensureQueryData(sessionOptions);
   if (session) return session;
-  if (back === "here") {
-    // Account creation learns this person is on their way to a place.
+  if (back === "here" && location.pathname.startsWith("/school")) {
+    // Account creation learns this person is on their way into a school.
     const { markSchoolSignup } = await import("../features/school/paths");
     markSchoolSignup("1");
   }

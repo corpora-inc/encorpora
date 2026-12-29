@@ -108,6 +108,7 @@
     inset -1px 0 0 var(--color-border),
     inset 0 -1px 0 var(--color-border);
 }
+.card[data-activates],
 tr[data-activates] {
   cursor: pointer;
 }
