@@ -7,13 +7,14 @@ import type {
   RewardReport,
 } from "../../../rewards/class-contracts";
 import { useSession } from "../../lib/session";
-import { buttonClass } from "../../ui/Button";
+import { Button, buttonClass } from "../../ui/Button";
 import {
   rewardClassOptions,
   rewardGamesOptions,
   rewardReportOptions,
 } from "../rewards/api";
 import { GamesShelf } from "../rewards/GamesShelf";
+import { playing } from "../school/classes/today/use-hand-over";
 import { experienceOptions } from "../school/classroom/api";
 import type { FamilyChild } from "./api";
 import { familyHref } from "./redirects";
@@ -76,18 +77,24 @@ const entryOf = ({ settings, dialDefaults }: RewardClassOpen) =>
       0,
   );
 
-/** One child's games, under their row: what they have to play now, and what
- * they played this week. Nothing while games are off, or before the read. */
+/** One child's games, under their row: what they have to play now, what they
+ * played this week, and, with time to play, Play: this device in their hands,
+ * already in their games. Nothing while games are off, or before the read. */
 export function ChildGames({
   state,
   child,
   classId,
   family,
+  starting,
+  onPlay,
 }: {
   state: FamilyGamesState | null;
   child: FamilyChild;
   classId: string | undefined;
   family: string;
+  /** The hand-over on its way from this screen (`useHandOver`). */
+  starting: string | null;
+  onPlay: (learnerId: string) => void;
 }) {
   const person = child.classes.find((entry) => entry.id === classId)?.personId;
   const row = state?.report?.students.find(
@@ -100,7 +107,15 @@ export function ChildGames({
   if (on && row && !shown) setShown(true);
   if (!state || !shown || (on && !row)) return null;
   const entry = entryOf(state.rewards);
-  return (
+  const ready =
+    on &&
+    !!row &&
+    !row.leftOff &&
+    row.balanceSeconds >= entry &&
+    // A minute at least: less is said as 0.
+    row.balanceSeconds >= 60;
+  const mine = starting === playing(child.id);
+  const line = (
     <Link
       to="/$"
       params={{ _splat: familyGames(family) }}
@@ -113,7 +128,7 @@ export function ChildGames({
         <span>Off</span>
       ) : (
         <span>
-          {row.balanceSeconds >= entry && row.balanceSeconds > 0
+          {ready
             ? `${whole(row.balanceSeconds)} to play`
             : `${Math.floor(row.balanceSeconds / 60)} of ${whole(entry)} earned`}
           {row.gameMinutes >= 1 &&
@@ -124,6 +139,23 @@ export function ChildGames({
         <path d="m4.5 2.5 3.5 3.5-3.5 3.5" />
       </svg>
     </Link>
+  );
+  if (!ready || !child.capabilities.practiceHere || !child.access.canPractice)
+    return line;
+  return (
+    <div className={styles.play}>
+      {line}
+      <Button
+        variant="secondary"
+        aria-label={`Play games with ${child.name}`}
+        aria-busy={mine || undefined}
+        disabled={starting !== null && !mine}
+        data-play-here={child.id}
+        onClick={() => onPlay(child.id)}
+      >
+        Play
+      </Button>
+    </div>
   );
 }
 

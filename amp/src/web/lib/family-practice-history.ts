@@ -61,6 +61,11 @@ export function familyPracticeEntry(
 export function familyPracticeState(entry: FamilyPracticeEntry) {
   return { [KEY]: entry };
 }
+/** This child's own market: their games, their studio. */
+const marketOf = (pathname: string, learnerId: string | undefined) => {
+  const named = marketLearner(pathname);
+  return !!named && decodeURIComponent(named) === learnerId;
+};
 /** Lessons, films and filtered practice belong to the same child session.
  * An address that names someone else never does, nor, while the child's
  * practice is still loading, one the grown-up on screen opens instead. */
@@ -75,8 +80,14 @@ export function carryFamilyPractice(
     ? addressedIdentity(pathname)?.id
     : undefined;
   const theirs = named ? named === here?.learnerId : !deferredIdentity();
-  const entry = familyPracticeEntry(next) ?? (theirs ? here : null);
-  if (handedStudentDevice() && isLearningPath(pathname) && entry)
+  const own = familyPracticeEntry(next);
+  const entry = own ?? (theirs ? here : null);
+  if (
+    handedStudentDevice() &&
+    entry &&
+    // A hand-over straight into the child's games says whose it is.
+    (isLearningPath(pathname) || marketOf(pathname, own?.learnerId))
+  )
     result[KEY] = entry;
   else delete result[KEY];
   return result;
@@ -95,7 +106,8 @@ type Visit = { href: string; pathname: string; state: unknown };
 const visitKey = ({ href, state }: Visit) => JSON.stringify([href, state]);
 
 /** A navigation to `location`: a hand-over pressed on the screen it leaves
- * is over, unless this is the child's practice it was for (lib/hand-over.ts).
+ * is over, unless this is the child's practice, or their games, it was for
+ * (lib/hand-over.ts).
  * The first thing a load does, before anything reads whose device it is
  * (the student's guards, an old address, the router's own waits). */
 export function leaveHandOver(location: Visit) {
@@ -104,10 +116,11 @@ export function leaveHandOver(location: Visit) {
       ? transition
       : undefined;
   if (!again) transition?.end();
+  const arriving = familyPracticeEntry(location.state)?.learnerId;
   const ended = navigationEndsHandOver(
     location.pathname,
-    isLearningPath(location.pathname)
-      ? familyPracticeEntry(location.state)?.learnerId
+    isLearningPath(location.pathname) || marketOf(location.pathname, arriving)
+      ? arriving
       : undefined,
     again?.turn,
   );

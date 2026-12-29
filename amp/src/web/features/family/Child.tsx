@@ -227,6 +227,10 @@ export function ChildScreen() {
                   child={child}
                   classId={place.own?.id}
                   family={family}
+                  starting={starting}
+                  onPlay={(id) =>
+                    void handOver(id, undefined, undefined, "games")
+                  }
                 />
               </section>
               {checkpoint && (

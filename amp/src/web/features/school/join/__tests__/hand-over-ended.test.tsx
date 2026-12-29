@@ -35,6 +35,8 @@ const PARENT = { accountId: "amp|parent", token: "parent" };
 const fake = vi.hoisted(() => ({
   /** Practice's own load: the navigation settles when it does. */
   practice: null as null | Promise<void>,
+  /** The state the hand-over's own navigation carries. */
+  arrival: {} as object,
   signOut: vi.fn(async () => ({}) as { error?: { message: string } }),
   signedIn: true,
   /** The adult's session, its body still on the way. */
@@ -57,10 +59,12 @@ vi.mock("../../../../account-client", () => ({
 vi.mock("@tanstack/react-router", async (actual) => ({
   ...(await actual<typeof import("@tanstack/react-router")>()),
   useLocation: () => ({ href: FAMILY }),
-  useNavigate: () => async (to: { params: { _splat: string } }) => {
-    window.history.replaceState({}, "", `/${to.params._splat}`);
-    await fake.practice;
-  },
+  useNavigate:
+    () => async (to: { params: { _splat: string }; state?: object }) => {
+      window.history.replaceState({}, "", `/${to.params._splat}`);
+      fake.arrival = to.state ?? {};
+      await fake.practice;
+    },
 }));
 vi.mock("../../../live/RaiseHandSlot", () => ({
   preloadStudentHand: async () => undefined,
@@ -174,6 +178,94 @@ const forward = () =>
     `/practice/${WREN}`,
     familyPracticeState({ learnerId: WREN, returnTo: FAMILY }),
   );
+
+/** Wren's Play pressed: stored, and the games are loading, their own load
+ * past the check that asks whose device this is. */
+const GAMES = `/learners/${WREN}/arcade`;
+async function wrenPlaying() {
+  const hook = renderHook(() => useHandOver(PARENT)).result;
+  let pressed!: Promise<void>;
+  act(
+    () =>
+      void (pressed = hook.current.handOver(
+        WREN,
+        { skill: "x" },
+        undefined,
+        "games",
+      )),
+  );
+  await vi.waitFor(() => expect(studentSession()?.token).toBe("st_wren1"));
+  await settle();
+  expect(window.location.pathname).toBe(GAMES);
+  await load(visit(GAMES, carryFamilyPractice(GAMES, fake.arrival, undefined)));
+  // Still on its way: the child's, and nobody has seen them yet.
+  expect(deferredIdentity()?.token).toBe("st_wren1");
+  expect(studentSession()?.token).toBe("st_wren1");
+  expect(shown).toEqual([]);
+  return { hook, pressed };
+}
+
+test("Play opens the child's games as the child; Back to family is the parent again", async () => {
+  await wrenPlaying();
+  applyDeferredIdentity();
+  expect(shown).toEqual(["st_wren1"]);
+  // A game, and practice from the games, are still the child's.
+  await goTo(`${GAMES}/hopcrown`);
+  await goTo(`/practice/${WREN}`);
+  await goTo(GAMES);
+  expect(studentSession()?.token).toBe("st_wren1");
+  await goTo(FAMILY);
+  nobodyButTheParent();
+  expect(shown).toEqual(["st_wren1", "parent"]);
+  expect(fake.grants).toBe(1);
+});
+
+test("Sign out from the games is the child's: the parent still signed in", async () => {
+  await wrenPlaying();
+  applyDeferredIdentity();
+  await signOut();
+  await settle();
+  expect(fake.signOut).not.toHaveBeenCalled();
+  expect(studentSession()).toBeNull();
+  expect(shown).toEqual(["st_wren1", "parent"]);
+});
+
+test("Sign out while the child's games load signs the grown-up out", async () => {
+  const { pressed } = await wrenPlaying();
+  await signOut();
+  expect(fake.signOut).toHaveBeenCalledOnce();
+  expect(back).toHaveBeenCalledOnce();
+  nobodyButTheParent();
+  practiceLoaded();
+  await act(() => pressed);
+  await settle();
+  nobodyButTheParent();
+  expect(new Set(shown)).toEqual(new Set([undefined]));
+});
+
+for (const [name, to] of [
+  ["Settings", `${FAMILY}/settings`],
+  ["the family's Games page", `${FAMILY}/rewards`],
+  ["the grown-up's own practice", `/practice/${OWN}`],
+  ["another child's games", `/learners/${PIP}/arcade`],
+] as const)
+  test(`${name} opened while the child's games load: the grown-up's, throughout`, async () => {
+    const { pressed } = await wrenPlaying();
+    await goTo(to);
+    nobodyButTheParent();
+    practiceLoaded();
+    await act(() => pressed);
+    await settle();
+    nobodyButTheParent();
+    expect(shown).toEqual([]);
+    expect(queryClient.getQueryData(sessionOptions.queryKey)).toEqual(PARENT);
+  });
+
+test("the games' address without the hand-over's own mark ends it: it is not this arrival", async () => {
+  await wrenOpening();
+  leaveHandOver(visit(GAMES));
+  nobodyButTheParent();
+});
 
 test("Sign out while the child's practice loads signs the grown-up out", async () => {
   const { pressed } = await wrenOpening();

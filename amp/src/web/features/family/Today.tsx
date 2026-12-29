@@ -1026,6 +1026,10 @@ export function FamilyTodayScreen() {
                             child={child}
                             classId={own?.id}
                             family={family}
+                            starting={starting}
+                            onPlay={(id) =>
+                              void handOver(id, undefined, undefined, "games")
+                            }
                           />
                           {only && (
                             <FirstWorkbookUntilMade
