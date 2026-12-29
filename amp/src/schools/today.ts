@@ -108,8 +108,9 @@ const people = (students: readonly TodayStudent[]) =>
   students.map(({ id, name }) => ({ id, name }));
 
 /** The misses that say a student is stuck on a skill right now. A miss
- * counts only unassisted and at full weight; a right answer since clears
- * them all. */
+ * counts only unassisted and at full weight, and only after the last right
+ * answer without help: the line beside the count says "none right since",
+ * and a miss before that right answer would make it untrue. */
 function stuckMisses(
   recent: readonly RecentOutcome[],
   today: string,
@@ -119,11 +120,10 @@ function stuckMisses(
   const fresh = recent.filter(
     (outcome) => Date.parse(outcome.createdAt) >= horizon,
   );
-  const last = fresh.at(-1);
   const independentRight = (outcome: RecentOutcome) =>
     outcome.correct && !outcome.assisted && (outcome.evidenceWeight ?? 1) >= 1;
-  if (!last || independentRight(last)) return [];
-  return fresh.filter(
+  const since = fresh.slice(fresh.map(independentRight).lastIndexOf(true) + 1);
+  return since.filter(
     (outcome) =>
       !outcome.correct &&
       !outcome.assisted &&
