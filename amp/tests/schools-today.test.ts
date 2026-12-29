@@ -352,6 +352,20 @@ test("one student stuck, with the action on their work", () => {
   assert.doesNotMatch(stuck.detail, /\b(he|she|his|her|him)\b/i);
 });
 
+test("misses count only after the last right answer: 'none right since' is true", () => {
+  const stuckFor = (recent: RecentOutcome[]) =>
+    todayTodos(input({ skills: [gap("noor", recent)] })).find(
+      (todo) => todo.kind === "stuck",
+    );
+  // Three misses in the window, a right answer between them: one miss since.
+  assert.equal(stuckFor([miss(5), miss(4), right(3), miss(1)]), undefined);
+  // Right, then three misses: the three are counted, and no more.
+  assert.equal(
+    stuckFor([miss(9), miss(8), right(7), miss(3), miss(2), miss(1)])?.detail,
+    "3 misses without help in 14 days, none right since.",
+  );
+});
+
 test("a student in a shared gap isn't also listed as stuck on it", () => {
   const todos = todayTodos(
     input({ skills: [gap("amara"), gap("diego"), gap("lena")] }),
