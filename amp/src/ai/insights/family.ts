@@ -94,7 +94,11 @@ export function familySheet(
     ...asking,
     ...children
       .filter((_, i) => whole.has(people[i]!.label))
-      .flatMap((child) => latestSkills(child, working, strong)),
+      // What they keep missing first, however long ago the latest answer.
+      .flatMap((child) => [
+        ...mostMissed(child).slice(0, working),
+        ...latestSkills(child, working, strong),
+      ]),
   ]);
 
   children.forEach((child, i) => {
@@ -125,6 +129,26 @@ export function familySheet(
   };
 }
 
+/** Missed again and again, with no right answer among the latest: what Today
+ * says they keep missing. A question about what to work on starts there. */
+const MISSES = 3;
+const keepsMissing = ({ recent }: PersonRecords["evidence"][number]) =>
+  !!recent &&
+  recent.length >= MISSES &&
+  recent.every((answer) => !answer.correct);
+/** Those skills, the most missed first, then the latest. */
+const mostMissed = ({ evidence }: PersonRecords) =>
+  evidence
+    .filter(keepsMissing)
+    .sort(
+      (a, b) =>
+        b.recent!.length - a.recent!.length ||
+        (b.lastPracticed ?? "").localeCompare(a.lastPracticed ?? ""),
+    )
+    .map((e) => e.skillId);
+
+/** A count to say, or "none": a parent is never told "0 of the last 5". */
+const some = (right: number, all: string) => (right ? all : "none");
 /** All of one child's records. `about` are the skills the conversation is
  * about: each has a line even when it was never asked, so that can be said.
  * A row keeps its number for good: an open tab's earlier replies cite it. */
@@ -150,11 +174,21 @@ function childRows(
       add(
         start + 3,
         `right without help ${period}`,
-        outOf(independent, problems),
+        some(independent, outOf(independent, problems)),
         few,
       );
-      add(start + 4, `right with help ${period}`, outOf(helped, problems), few);
-      add(start + 5, `right in all ${period}`, outOf(correct, problems), few);
+      add(
+        start + 4,
+        `right with help ${period}`,
+        some(helped, outOf(helped, problems)),
+        few,
+      );
+      add(
+        start + 5,
+        `right in all ${period}`,
+        some(correct, outOf(correct, problems)),
+        few,
+      );
       if (paper.marked)
         add(
           start + 6,
@@ -203,15 +237,26 @@ function childRows(
     const evidence = evidenceOf.get(skill);
     if (!evidence?.attempts && !about.has(skill)) continue;
     const id = skillSheetId(skill);
-    add(1000 + at, `${id} state`, standing(evidence));
+    add(
+      1000 + at,
+      `${id} state`,
+      evidence && keepsMissing(evidence)
+        ? skill === mostMissed(records)[0]
+          ? "Keeps missing, most of all"
+          : "Keeps missing"
+        : standing(evidence),
+    );
     const recent = evidence?.recent ?? [];
-    if (recent.length)
+    if (recent.length) {
+      const lately = rightLately(recent);
       add(
         2000 + at,
         `${id} latest answers right without help`,
-        rightLately(recent),
+        // Of none right there is no count to give a parent: only how it is.
+        lately.startsWith("0 ") ? "none" : lately,
         recent.length < 5,
       );
+    }
     const onPaper = recent.filter((r) => (r.evidenceWeight ?? 1) < 1);
     if (onPaper.length)
       add(

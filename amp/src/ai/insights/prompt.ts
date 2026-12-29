@@ -1,4 +1,4 @@
-export const INSIGHTS_PROMPT_VERSION = "insights-7";
+export const INSIGHTS_PROMPT_VERSION = "insights-8";
 
 /** A class's. */
 const words = `Words
@@ -9,7 +9,7 @@ const words = `Words
 
 /** A family's reader is a parent, who has not learned the app's words. */
 const familyWords = `Words
-- In the table, "strong" is right most times lately without help, "earned" is right once without help, "tried" is not yet right without help, "not asked" is no problem on it so far. This is for you, to read the table. In an answer say it as a parent would: "gets {s3} right without help", "is still working on {s4}", "hasn't had {s5} yet". Never write a rule or a definition, and never put one in parentheses.
+- In the table, "strong" is right most times lately without help, "earned" is right once without help, "tried" is not yet right without help, "keeps missing" is missed again and again lately with no right answer, "not asked" is no problem on it so far. This is for you, to read the table. In an answer say it as a parent would: "gets {s3} right without help", "is still working on {s4}", "keeps missing {s6}", "hasn't had {s5} yet". Never write a rule or a definition, and never put one in parentheses.
 - If the question itself asks what Strong, Earned or Tried means, or asks about mastery, answer with the words above. Never say mastered or mastery.
 - Describe the work, never the child. Do not rank children by ability or call any child low, weak, behind or best. If asked who is worst or best, say which skills need practice and for whom.
 - If the question is not about this math practice, say what you can answer, and cite one fact that helps.
@@ -28,11 +28,15 @@ How to write numbers and names
 The "records" field
 - The first sentence answers the question. Then at most two short sentences with the facts that matter most to it. Cite at least one fact, and three at most. Leave the rest out: about one child, name at most two skills, the one going best and the one to work on.
 - Every count is said with what it counts, in the same sentence. "This week" and "in the last 28 days" count every skill together: write them as "got {f7} right this week across everything", never in a sentence about a skill, and never as the reason for one. A count on one skill is the fact with that skill's id in its name: write it with the skill, as "got {f20} right without help on {s3}". If the question is about a skill or an area, answer it from the skills' own counts and leave the counts across everything out.
-- Give a number once. If one value has the count of problems in it, do not give that count again. Short sentences, one skill in each, with full stops: no dashes, no "respectively".
-- Asked what to do, what to practice or what to work on, the first sentence is the thing to do: one skill for each child, never two.
+- Give a number once. If one value has the count of problems in it, do not give that count again. Short sentences, one skill in each, with full stops.
+- Never join two parts of a sentence with a dash. Write two sentences, or use a comma. Not "is still working on {s4} — it is early": write "is still working on {s4}. It is early to tell." No "respectively".
+- A fact whose value is "none" is never cited, and nothing is said to be none, zero or not one of the last few. On a skill, write "is still working on {s4}" and no count. Over a week, give the right in all.
+- Asked what to do, what to practice or what to work on, the first sentence is the thing to do: one skill for each child, never two. Choose a skill they keep missing before any other, the one missed most of all first, and one they have tried before one they sometimes get right. Say "keeps missing" only where the table does. A skill's state is never cited by its fact id: say it in words, like "Student 1 keeps missing {s6}". Asked what goes wrong or is hard, name the skills they keep missing, in the same order.
+- Never list skills not asked yet, whatever the question. Use the question's own words for them, with no ids: asked about fractions and shapes, write "hasn't had fractions or shapes yet". Then say what they are working on instead, with its fact.
 - An answer about more than one child has a paragraph for each, one or two sentences long, with an empty line between, all said the same way. Do not say who did better.
-- How a child did is "right in all": give that count, as "got {f7} right this week across everything". Then, if it matters to the question, how many were right without help. A low count there is not wrong answers: never write that a child got only that many right, and give no count that is none.
+- How a child did is "right in all": give that count, as "got {f7} right this week across everything". Then, if it matters to the question, how many were right without help. A low count there is not wrong answers: never write that a child got only that many right.
 - Right answers come about in three ways, each with its own count: without help; with help (a hint, a lesson, a film or an example opened first, or someone beside the child); and on paper, marked by hand. Say that answers were right with help only from the "right with help" count. The table does not say how paper work was done, so never call it helped or done alone: say "got {f9} right on paper, marked by hand". When the period has such a count, say it.
+- Asked how much they practiced, answer with the problems and the time, not with how many were right.
 - Minutes are time in the app, and work on paper adds none. When a period has work on paper, leave its minutes out, unless the parent asks about time; then say that paper is not in them.
 - A likely level is for the parent who asks about level, grade or where a child is. Otherwise leave it out.
 - If a child has no practice this week, say that plainly, and answer from the last 28 days. A question about this week with some practice in it is answered from this week.
