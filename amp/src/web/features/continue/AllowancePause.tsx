@@ -240,7 +240,9 @@ export function AllowancePause({
             void takeBackToPay(back, learner.id, (to) =>
               navigate({ to: to as never }),
             )
-              .then(() => {
+              .then((parent) => {
+                // They went elsewhere meanwhile: this is as it was.
+                if (parent === undefined) return setLeaving(null);
                 if (!continued.current) {
                   continued.current = true;
                   track("continue_click");

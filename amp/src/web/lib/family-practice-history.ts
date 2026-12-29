@@ -102,6 +102,9 @@ let transition:
       turn: HandOver | null;
     }
   | undefined;
+/** A control taking the device back (`takeDeviceBack`), its session on the
+ * way: the next navigation, wherever to, ends it. */
+let taking: AbortController | undefined;
 type Visit = { href: string; pathname: string; state: unknown };
 const visitKey = ({ href, state }: Visit) => JSON.stringify([href, state]);
 
@@ -115,7 +118,10 @@ export function leaveHandOver(location: Visit) {
     transition?.key === visitKey(location) && !transition.turn?.signal.aborted
       ? transition
       : undefined;
-  if (!again) transition?.end();
+  if (!again) {
+    transition?.end();
+    taking?.abort();
+  }
   const arriving = familyPracticeEntry(location.state)?.learnerId;
   const ended = navigationEndsHandOver(
     location.pathname,
@@ -215,13 +221,19 @@ async function addressedChild(
  * reload: what the way home does on its way (below), for a control that
  * opens one of the parent's own screens itself ("Continue with AMP" at the
  * free problems' end). Returns the parent's sign-in, or null if it ended.
- * `signal`: the navigation it is for. One left before the session answers
- * shows nobody: the tab may be the child's again by then.
+ * `signal`: the navigation it is for; a control's own is ended by the next
+ * navigation (`leaveHandOver`). One left before the session answers shows
+ * nobody: the tab may be the child's again by then.
  */
 export async function takeDeviceBack(signal?: AbortSignal) {
+  if (!signal) {
+    taking?.abort();
+    taking = new AbortController();
+    signal = taking.signal;
+  }
   clearStudentDevice();
   const parent = await accessSession();
-  signal?.throwIfAborted();
+  signal.throwIfAborted();
   notifyDeviceSessionChanged(parent, { handoff: true });
   return parent;
 }

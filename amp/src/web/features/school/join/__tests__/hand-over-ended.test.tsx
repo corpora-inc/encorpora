@@ -8,6 +8,7 @@ import {
   familyPracticeState,
   leaveHandOver,
   restoreFamilyPractice,
+  takeDeviceBack,
 } from "../../../../lib/family-practice-history";
 import {
   meOptions,
@@ -19,6 +20,7 @@ import {
   handedStudentDevice,
   studentSession,
 } from "../../../../lib/student-device";
+import { takeBackToPay } from "../../../pay/take-back";
 import { useHandOver } from "../../classes/today/use-hand-over";
 import { applyDeferredIdentity, deferredIdentity } from "../deferred-identity";
 
@@ -487,6 +489,55 @@ test("that way back left for the child's practice before the session answers: th
   expect(queryClient.getQueryData(sessionOptions.queryKey)?.token).toBe(
     "st_wren2",
   );
+});
+
+/** "Continue with AMP" where the free problems end, the parent's session
+ * slow to answer. */
+async function takingBack() {
+  await wrenOpening();
+  // The child's practice, then the pause: what Back leaves and returns to.
+  applyDeferredIdentity();
+  await goTo(`/practice/${WREN}/skills/y`);
+  let answer!: () => void;
+  fake.sessionBody = new Promise((resolve) => (answer = resolve));
+  const went = vi.fn(async (to: string) => {
+    await goTo(to);
+  });
+  const paid = takeBackToPay(
+    { childPage: `${FAMILY}/kids/${WREN}`, takeBack: takeDeviceBack },
+    WREN,
+    went,
+  );
+  await settle();
+  return { answer, went, paid };
+}
+
+test("Continue with AMP left for the child's practice before the session answers: the late answer never shows the parent over it", async () => {
+  const { answer, went, paid } = await takingBack();
+  fake.sessionBody = null;
+  await forward();
+  applyDeferredIdentity();
+  const before = [...shown];
+  expect(before.at(-1)).toBe("st_wren2");
+  answer();
+  expect(await paid).toBeUndefined();
+  await settle();
+  expect(went).not.toHaveBeenCalled();
+  expect(shown).toEqual(before);
+  expect(studentSession()?.token).toBe("st_wren2");
+  expect(queryClient.getQueryData(sessionOptions.queryKey)?.token).toBe(
+    "st_wren2",
+  );
+});
+
+test("Continue with AMP, nobody going anywhere: the parent, on the way to paying", async () => {
+  const { answer, went, paid } = await takingBack();
+  // The screen on view loading again is no other navigation.
+  answer();
+  expect(await paid).toMatchObject({ token: "parent" });
+  expect(went).toHaveBeenCalledOnce();
+  nobodyButTheParent();
+  expect(shown.at(-1)).toBe("parent");
 });
 
 test("Sign out while Forward's practice loads signs the grown-up out", async () => {
