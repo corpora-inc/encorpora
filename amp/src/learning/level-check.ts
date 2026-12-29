@@ -35,6 +35,12 @@ export function measured(
   );
 }
 
+/** What a screen says in place of a level for someone who has none: they have
+ * not started, or they have worked (time or answers on record) and no level
+ * is found yet. Two different things to a teacher, so never one word. */
+export const withoutLevel = (started: boolean | undefined) =>
+  started ? "No level yet" : "Not started";
+
 /** Whether a learner has progress to report (a printed progress report is
  * offered): a stored level with at least one answer behind it. Before that
  * there is nothing to report, and no report is offered. */

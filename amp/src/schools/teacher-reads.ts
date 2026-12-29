@@ -5,6 +5,7 @@ import { levelAndRange, levelRange } from "../learning/level-check.js";
 import { EARNED_AFTER } from "../learning/earned.js";
 import {
   classRoster,
+  haveWorked,
   levels,
   perDay,
   perSkill,
@@ -350,12 +351,14 @@ export async function readMap(
     namedRoster(pool, context.id),
     shownTeachers(pool, context.id, readerAccountId),
   ]);
-  const stored = new Map(
-    (await levels(pool, [...members(named), ...teachers])).map((row) => [
-      row.personId,
-      row,
-    ]),
-  );
+  const [levelRows, worked] = await Promise.all([
+    levels(pool, [...members(named), ...teachers]),
+    haveWorked(
+      pool,
+      members(named).map((member) => member.learnerId),
+    ),
+  ]);
+  const stored = new Map(levelRows.map((row) => [row.personId, row]));
   const course = courseBand(context.courseBands);
   const evidence = new Map<string, number>();
   for (const student of named)
@@ -374,6 +377,7 @@ export async function readMap(
       first: student.first,
       gradeLevel: student.gradeLevel,
       ...mapLevel(stored.get(student.id)),
+      started: worked.has(student.learnerId),
       reference: course
         ? { from: course.from, to: course.to }
         : student.gradeLevel === null

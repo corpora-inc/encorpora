@@ -94,6 +94,17 @@ test(
       // Nobody is left out, and nobody is "at grade level" on a guess.
       assert.equal(first.all.n, 12);
       assert.equal(first.all.settling, 12);
+      assert.equal(first.all.notStarted, 12);
+      // Time on a problem and no level yet is a start, not "not started".
+      await db.query(
+        `INSERT INTO amp_active_days(learner_id,day,surface,skill_id,active_ms)
+         VALUES($1,current_date,'practice','',1440000)`,
+        [students[0]!.learnerId],
+      );
+      const begun = await readOrgStanding(db, org.id);
+      assert.deepEqual([begun.all.settling, begun.all.notStarted], [12, 11]);
+      const beside = await readClassStanding(db, klass.id);
+      assert.equal(beside.students.filter((row) => row.started).length, 1);
       assert.ok(first.all.sd! >= 1.9, `sd ${first.all.sd}`);
       assert.ok(first.all.within < 0.4 * 12, `within ${first.all.within}`);
       // A flat curve on an honest axis: it reaches past ±5 grades.
@@ -245,7 +256,9 @@ test(
         view.groups.map((group) => group.curve.n).sort((a, b) => b - a),
         [251, ...Array(39).fill(250)],
       );
-      console.log(`10,001 students read and drawn in ${Math.round(elapsed)} ms`);
+      console.log(
+        `10,001 students read and drawn in ${Math.round(elapsed)} ms`,
+      );
       assert.ok(elapsed < 3000, `${Math.round(elapsed)} ms`);
     } finally {
       await db.end();

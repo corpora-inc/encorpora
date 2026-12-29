@@ -18,6 +18,7 @@ import {
   seedOf,
   type Normal,
 } from "./standing-math.js";
+import { hasWorkedSql } from "./evidence.js";
 import { curveOf, round, standingNormal } from "./standing-curve.js";
 import { levelSdSql } from "./student-sd.js";
 import { PERSON_NAME } from "./term-grades.js";
@@ -40,6 +41,8 @@ export type StandingRow = {
   level: number | null;
   sd: number | null;
   answered: number;
+  /** An answer or practice time is on record (`hasWorkedSql`). */
+  started: boolean;
   birthYear: number | null;
   classes: string[];
 };
@@ -56,6 +59,7 @@ async function standingRows(
      SELECT r.id,r.org_id AS org,r.grade_level AS grade,l.birth_year AS "birthYear",
        latest.overall_level::float8 AS level,latest.sd,
        COALESCE(latest.overall_answered,0)::int AS answered,
+       ${hasWorkedSql("r.learner_id")} AS started,
        ARRAY(SELECT e.class_id::text FROM amp_enrollments e JOIN amp_orgs eo ON eo.id=r.org_id
          WHERE e.person_id=r.id AND e.role='student'
            AND e.begin_on<=(now() AT TIME ZONE eo.timezone)::date
@@ -69,6 +73,8 @@ async function standingRows(
   );
   return rows;
 }
+
+const neverWorked = (row: StandingRow) => row.answered === 0 && !row.started;
 
 const gradesOf = (rows: readonly { grade: number | null }[]) =>
   [
@@ -124,6 +130,7 @@ export async function readOrgStanding(
       members.filter((entry) => entry.row.answered < PLACEMENT_ATTEMPTS).length,
       grid,
       seed,
+      members.filter((entry) => neverWorked(entry.row)).length,
     );
   return {
     org: { id: org.id, name: org.name, kind: org.kind },
@@ -166,6 +173,7 @@ export async function readClassStanding(
     `SELECT p.id,${PERSON_NAME} AS name,p.grade_level AS grade,l.birth_year AS "birthYear",
        latest.overall_level::float8 AS level,latest.sd,
        COALESCE(latest.overall_answered,0)::int AS answered,
+       ${hasWorkedSql("p.learner_id")} AS started,
        growth.mu AS "growthMu",growth.sd AS "growthSd"
      FROM amp_enrollments e JOIN amp_classes c ON c.id=e.class_id JOIN amp_orgs o ON o.id=c.org_id
      JOIN amp_people p ON p.id=e.person_id AND p.deleted_at IS NULL AND p.learner_id IS NOT NULL
@@ -239,6 +247,7 @@ export async function readClassStanding(
         .length,
       grid,
       classId,
+      students.filter((entry) => neverWorked(entry.row)).length,
     ),
     growth: growth && {
       median: round(growth.median, 2),
@@ -254,6 +263,7 @@ export async function readClassStanding(
         mu: round(normal.mu),
         sd: round(normal.sd),
         answered: row.answered,
+        started: !neverWorked(row),
         growth: gain && { mu: round(gain.mu, 2), sd: round(gain.sd, 2) },
       }))
       .sort((a, b) => a.mu - b.mu || a.name.localeCompare(b.name, "en")),

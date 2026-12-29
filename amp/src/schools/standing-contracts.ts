@@ -32,6 +32,8 @@ export const standingCurve = z.object({
   middle: interval.nullable(),
   /** Students whose curve stands on fewer than `settleAt` answers. */
   settling: count,
+  /** Of those, the ones who have never worked at all. */
+  notStarted: count.optional(),
   /** Expected students behind (below −½), within (−½ to +½) and ahead of
    * their own grade: each student's curve counted where its mass falls. */
   behind: z.number(),
@@ -78,6 +80,8 @@ export const standingStudent = z.object({
   sd: z.number(),
   /** Answers the estimate stands on; 0 is the starting guess. */
   answered: count,
+  /** They have worked, an answer or practice time. */
+  started: z.boolean().optional(),
   /** This term's change, Δμ with σ = √(σ_start² + σ_end²); null before a
    * placed start. */
   growth: z.object({ mu: z.number(), sd: z.number() }).nullable(),

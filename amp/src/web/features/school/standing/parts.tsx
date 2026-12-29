@@ -72,7 +72,8 @@ export function CurveFacts({
   );
 }
 
-/** How many students' curves are still wide, said once and quietly. */
+/** How many students' curves are still wide, said once and quietly: who has
+ * never started, then who has and has too few answers for a level. */
 export function SettlingNote({
   curve,
   settleAt,
@@ -80,15 +81,25 @@ export function SettlingNote({
   curve: StandingCurve;
   settleAt: number;
 }) {
-  if (!curve.settling) return null;
-  return (
-    <p className={styles.settling}>
-      {curve.settling === curve.n
-        ? `All ${curve.n.toLocaleString("en-US")}`
-        : `${curve.settling.toLocaleString("en-US")} of ${curve.n.toLocaleString("en-US")}`}{" "}
-      have fewer than {settleAt} answers.
-    </p>
-  );
+  const words = settlingWords(curve, settleAt);
+  return words ? <p className={styles.settling}>{words}</p> : null;
+}
+
+export function settlingWords(curve: StandingCurve, settleAt: number) {
+  const n = (value: number) => value.toLocaleString("en-US");
+  const none = curve.notStarted ?? 0;
+  const few = curve.settling - none;
+  if (none > 0 && none === curve.n) return "No one has started yet.";
+  const of = (count: number) => `${n(count)} of ${n(curve.n)} students`;
+  const lines = [
+    ...(none ? [`${of(none)} ${none === 1 ? "has" : "have"} not started`] : []),
+    ...(few > 0
+      ? [
+          `${none ? n(few) : of(few)} ${few === 1 ? "has" : "have"} started, with too few answers for a level yet (under ${settleAt})`,
+        ]
+      : []),
+  ];
+  return lines.length ? `${lines.join(". ")}.` : "";
 }
 
 /** The chart in words, for a screen reader: every fact it shows, and with
@@ -100,9 +111,7 @@ export const curveSentence = (curve: StandingCurve, settleAt?: number) => {
   return `${curve.n} students. Median ${signed(curve.median)} grades from their own${
     curve.middle ? `, 95% range ${intervalWords(curve.middle)}` : ""
   }; mean ${signed(curve.mean!)}, sd ${plain(curve.sd!)}. About ${share(curve.within)} within half a grade of their own, ${share(curve.behind)} more than half a grade behind and ${share(curve.ahead)} more than half a grade ahead.${
-    settleAt && curve.settling
-      ? ` ${curve.settling} with fewer than ${settleAt} answers.`
-      : ""
+    settleAt && curve.settling ? ` ${settlingWords(curve, settleAt)}` : ""
   }`;
 };
 

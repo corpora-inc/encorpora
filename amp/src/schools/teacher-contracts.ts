@@ -66,6 +66,9 @@ export const mapStudentResource = z.object({
   level: studentLevelResource.nullable(),
   /** So little work yet that the estimate is mostly a starting guess. */
   provisional: z.boolean(),
+  /** They have worked, an answer or practice time: with no level, it is not
+   * found yet, and they are not someone who has not started. */
+  started: z.boolean().optional(),
   /** The ground this student is graded against; null when there isn't any. */
   reference: z.object({ from: z.number(), to: z.number() }).nullable(),
 });

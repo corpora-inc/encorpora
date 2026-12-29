@@ -14,6 +14,7 @@ import {
   RecordWeeks,
   RecordWork,
 } from "./ProgressRecord";
+import { practiced } from "../../learners/week-words";
 import { classUrl, number } from "./teacher-shared";
 import { HelpUsed } from "./HelpUsed";
 import { useOpenView } from "../view-store";
@@ -30,7 +31,7 @@ const lastSeenWords = (iso: string) => {
  * the student keeps missing, each skill opening their answers on it. */
 export function RecordNow({ data }: { data: StudentRecordResponse }) {
   // Before any practice the record's own words say so.
-  if (!data.now || !data.weeks.some((week) => week.minutes > 0)) return null;
+  if (!data.now || !data.weeks.some(practiced)) return null;
   const { targetMinutes, missing } = data.now;
   const week = number(Math.round(data.weeks.at(-1)?.minutes ?? 0));
   return (
@@ -91,7 +92,12 @@ export function StudentSections({
         <h2>Where {first} is</h2>
         <RecordLevels
           record={data}
-          empty={`We’ll find ${first}’s level in a few minutes of practice.`}
+          // Worked, with no level yet, is not the same as never started.
+          empty={
+            data.work.length > 0 || data.weeks.some(practiced)
+              ? `${first} has started. A few more answers and we’ll know their level.`
+              : `${first} hasn’t started yet. A few minutes of practice finds their level.`
+          }
           openAreas
           crossCutting
           // Ranges in grade words, as the map and a parent's page say them.
