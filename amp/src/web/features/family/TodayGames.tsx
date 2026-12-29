@@ -14,6 +14,7 @@ import {
   rewardReportOptions,
 } from "../rewards/api";
 import { GamesShelf } from "../rewards/GamesShelf";
+import { useGamesNews } from "../rewards/told";
 import { savedWords } from "../market/units";
 import { playing } from "../school/classes/today/use-hand-over";
 import { experienceOptions } from "../school/classroom/api";
@@ -91,7 +92,10 @@ const entryOf = ({ settings, dialDefaults }: RewardClassOpen) =>
 
 /** One child's games, under their row: what they have to play now, what they
  * played this week, and, with time to play, Play: this device in their hands,
- * already in their games. Nothing while games are off, or before the read. */
+ * already in their games. Nothing while games are off, or before the read.
+ * `first`: a new family, whose own notice waits under everything, is told here
+ * instead, under the child it opened to see: that games are on, the most play
+ * in a day and the way to set it (rewards/told.ts, once an account). */
 export function ChildGames({
   state,
   child,
@@ -99,6 +103,7 @@ export function ChildGames({
   family,
   starting,
   onPlay,
+  first = false,
 }: {
   state: FamilyGamesState | null;
   child: FamilyChild;
@@ -107,7 +112,10 @@ export function ChildGames({
   /** The hand-over on its way from this screen (`useHandOver`). */
   starting: string | null;
   onPlay: (learnerId: string) => void;
+  /** Say here, this once, that games are on. */
+  first?: boolean;
 }) {
+  const { news, seen } = useGamesNews(useSession(), classId ?? "");
   const person = child.classes.find((entry) => entry.id === classId)?.personId;
   const row = state?.report?.students.find(
     (entry) => entry.personId === person,
@@ -127,24 +135,33 @@ export function ChildGames({
     // A minute at least: less is said as 0.
     row.balanceSeconds >= 60;
   const mine = starting === playing(child.id);
+  const told = first && news;
   const line = (
     <Link
+      ref={told ? seen : undefined}
       to="/$"
       params={{ _splat: familyGames(family) }}
       className={styles.line}
       aria-label={`${child.name}’s games`}
       data-child-games={child.id}
+      data-games-told={told ? "" : undefined}
     >
       <span className={styles.label}>Games</span>
       {!on || !row || row.leftOff ? (
         <span>Off</span>
       ) : (
         <span>
+          {told && "On. "}
           {ready
             ? `${whole(row.balanceSeconds)} to play`
             : `${savedWords(row.balanceSeconds, entry)} earned`}
           {row.gameMinutes >= 1 &&
             ` · played ${Math.round(row.gameMinutes)} min this week`}
+          {told && (
+            <span className={styles.limit}>
+              {dayLimitOf(state.rewards)}. <u>Set limits</u>
+            </span>
+          )}
         </span>
       )}
       <svg viewBox="0 0 12 12" aria-hidden="true">

@@ -1027,6 +1027,8 @@ export function FamilyTodayScreen() {
                             classId={own?.id}
                             family={family}
                             starting={starting}
+                            // The family's own notice waits under it all.
+                            first={isNew && child.id === firstChild}
                             onPlay={(id) =>
                               void handOver(id, undefined, undefined, "games")
                             }
