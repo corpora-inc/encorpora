@@ -1,5 +1,6 @@
 import {
   carryFamilyPractice,
+  leaveHandOver,
   restoreFamilyPractice,
 } from "../lib/family-practice-history";
 import { invoiceOffersOptions } from "../features/funding/invoice-offers";
@@ -211,7 +212,9 @@ const root = createRootRoute({
   // A tab already found to run an older release turns its next navigation
   // into a full page load of the same URL. The current screen stays painted
   // until the new page paints, so no loading screen shows in between.
-  beforeLoad: async ({ location, preload }) => {
+  beforeLoad: async ({ location, preload, abortController }) => {
+    // Whose device this is, first: everything below reads it.
+    if (!preload && !nativeRuntime) leaveHandOver(location);
     // An old address: one hop to its new one, before any screen's guard.
     // An ad's or a funding page's program and campaign, kept for the tab
     // (before an old address's hop, which carries no query).
@@ -221,7 +224,11 @@ const root = createRootRoute({
     if (nativeRuntime) return;
     // A Stripe return kept across a sign-in: its confirmation, once.
     if (!preload) await resumeStripeReturn();
-    if (!preload) await restoreFamilyPractice(location);
+    if (!preload)
+      await restoreFamilyPractice(location, {
+        onView: !!router.state.resolvedLocation,
+        signal: abortController.signal,
+      });
     if (
       knownStale() &&
       !preload &&

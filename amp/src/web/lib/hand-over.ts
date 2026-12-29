@@ -81,23 +81,31 @@ export async function handingOver(
 }
 
 /** The parent did something else (signed out, went to another screen): the
- * hand-over on its way is over. */
+ * hand-over on its way is over. True: its practice was already opening. */
 export function endHandOver() {
+  const opening = !!latest?.committed;
   latest?.end();
   latest = null;
+  return opening;
 }
 
 /**
  * A navigation in this tab to `pathname`: the hand-over on its way is over,
  * unless this is the same screen it began on, or its own arrival, which
- * names its child in history (`learnerId`).
+ * names its child in history (`learnerId`), or the very load that is handing
+ * the device over (`mine`, `addressedHandOver`). Whether it ended one.
  */
-export function navigationEndsHandOver(pathname: string, learnerId?: string) {
-  if (!latest) return;
-  if (
-    latest.committed ? latest.learnerId !== learnerId : latest.leftFor(pathname)
-  )
-    endHandOver();
+export function navigationEndsHandOver(
+  pathname: string,
+  learnerId?: string,
+  mine?: HandOver | null,
+) {
+  if (!latest || latest === mine) return false;
+  const ends = latest.committed
+    ? latest.learnerId !== learnerId
+    : latest.leftFor(pathname);
+  if (ends) endHandOver();
+  return ends;
 }
 
 /**
