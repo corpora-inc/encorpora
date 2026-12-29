@@ -33,7 +33,13 @@ import { FormNote, PageHead } from "./parts";
 import { orgPath } from "./paths";
 import { overSchools } from "./school-names";
 import { YearRibbon } from "./YearRibbon";
-import { gradingChoices, gradingWords } from "../school-year/model";
+import {
+  gradingChoices,
+  gradingWords,
+  todayIn,
+  yearAfter,
+  yearOf,
+} from "../school-year/model";
 import styles from "./School.module.css";
 
 /** The term choice of a small class: None is the whole year, no terms. */
@@ -137,7 +143,8 @@ export function YearCalendar({
   const org = useQuery(orgOptions(session, orgId)).data;
   const calendar = useQuery(calendarOptions(session, orgId));
   const sessions = calendar.data ?? [];
-  const year = sessions.find((entry) => entry.kind === "year");
+  const year = yearOf(sessions, todayIn(org?.timezone));
+  const next = yearAfter(sessions, year);
   const kinds = divisionKinds.filter((kind) =>
     sessions.some(
       (entry) => entry.kind === kind && entry.parentId === year?.id,
@@ -293,14 +300,14 @@ export function YearCalendar({
             {(year || !overSchools(org)) && (
               <p className={styles.quiet}>
                 {year
-                  ? `${formatDay(year.startsOn)} to ${formatDay(year.endsOn)}`
+                  ? `${year.name}, ${formatDay(year.startsOn)} to ${formatDay(year.endsOn)}`
                   : "\u00a0"}
               </p>
             )}
           </div>
           {canEdit && year && (
             <div className={styles.settingsActions}>
-              {org?.can?.includes("year.rollover") && (
+              {!next && org?.can?.includes("year.rollover") && (
                 <Link
                   to="/$"
                   params={{ _splat: orgPath(orgId, "year") }}
@@ -373,6 +380,35 @@ export function YearCalendar({
                 );
               })
             )}
+          </div>
+        )}
+        {/* Set up ahead of time: said to be next year's, never this one's. */}
+        {next && (
+          <div className={styles.settingsHead}>
+            <div>
+              <h3>Next year is set up</h3>
+              <p className={styles.quiet}>
+                {next.name}, {formatDay(next.startsOn)} to{" "}
+                {formatDay(next.endsOn)}
+              </p>
+            </div>
+            <div className={styles.settingsActions}>
+              <ViewLink
+                to={orgPath(orgId, "classes")}
+                view={{ year: next.id }}
+                className={buttonClass("quiet")}
+              >
+                See its classes
+              </ViewLink>
+              {canEdit && !next.inherited && (
+                <Button
+                  variant="secondary"
+                  onClick={() => sheets.show(`edit:${next.id}`)}
+                >
+                  Change its dates
+                </Button>
+              )}
+            </div>
           </div>
         )}
         {editing && (

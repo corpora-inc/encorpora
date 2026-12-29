@@ -5,6 +5,7 @@ import { unzipSync, strFromU8 } from "fflate";
 import { Pool } from "pg";
 import { migrate } from "../scripts/migrate.js";
 import { SchoolRepository } from "../src/schools/repository.js";
+import { addDivision } from "../src/schools/setup.js";
 import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { AGREEMENT_VERSION } from "../src/schools/agreement.js";
 import { ERASE_BATCH, schoolExport } from "../src/schools/privacy.js";
@@ -318,16 +319,17 @@ test(
       );
 
       await t.test(
-        "every rostered student is on the standing curves, unanswered ones wide",
+        "the standing curves count every student, and draw only those with a level",
         async () => {
           const response = await get(`/orgs/${alder.id}/standing`, HEAD);
           assert.equal(response.statusCode, 200, response.body);
           const view = response.json();
-          // Amara, Caleb, Gia's unanswered guess and Wen with no level: all four.
+          // Amara and Caleb have a level; Gia's unanswered guess and Wen's none
+          // are counted as not known, and never at a guess.
           assert.equal(view.all.n, 4);
           assert.equal(view.all.settling, 2);
           const total = view.all.behind + view.all.within + view.all.ahead;
-          assert.ok(Math.abs(total - 4) < 0.01, `${total}`);
+          assert.ok(Math.abs(total - 2) < 0.02, `${total}`);
           // The curve integrates to one over its axis.
           const area =
             view.all.density.reduce((sum: number, y: number) => sum + y, 0) *
@@ -844,6 +846,26 @@ test(
             await post(`/orgs/${alder.id}/year/apply`, HEAD, body)
           ).json();
           assert.equal(again.alreadyDone, true);
+          // Terms chosen now are for this year and for the one set up ahead.
+          const own = randomUUID();
+          await db.query(
+            `INSERT INTO amp_academic_sessions(id,org_id,kind,name,starts_on,ends_on)
+             VALUES($1,$2,'year','This year here',$3,$4)`,
+            [own, alder.id, iso(-120), iso(60)],
+          );
+          await addDivision(schools, alder.id, { kind: "trimester" });
+          const terms = await db.query(
+            `DELETE FROM amp_academic_sessions WHERE org_id=$1 AND kind='trimester' RETURNING parent_id`,
+            [alder.id],
+          );
+          assert.equal(terms.rowCount, 6);
+          assert.equal(
+            terms.rows.filter((row) => row.parent_id === own).length,
+            3,
+          );
+          await db.query("DELETE FROM amp_academic_sessions WHERE id=$1", [
+            own,
+          ]);
           assert.equal(
             (
               await db.query(
