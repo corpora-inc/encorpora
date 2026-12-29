@@ -671,7 +671,7 @@ function firstResult(
             },
           ]
         : []),
-      "Reply to this email with any question about the session. I read every reply.",
+      `How did ${content.own ? "your" : "the"} first session go? Reply and tell me, even in one line. I read every reply.`,
       SIGNATURE,
     ],
   };
@@ -1028,7 +1028,7 @@ function comeBack(
         lead: "Continue learning:",
       },
       { section: { kicker: "A note from Skylar" } },
-      `Reply to this email with any question about ${who.own ? "your" : who.their} math. I read every reply.`,
+      `What would make AMP better for ${who.own ? "you" : who.name}? Reply and tell me, even in one line. I read every reply.`,
       SIGNATURE,
     ],
   };
