@@ -562,8 +562,18 @@ h3.caption {
 /* Touch screens have no hover, and a phone's column is too narrow to hold
    the longest line in two: there the rows simply open. */
 @media (hover: none), (max-width: 599.98px) {
-  .readout {
+  .readout[data-at="bottom"] {
     display: none;
+  }
+}
+/* Over the rows it is the first thing read, on every screen. */
+.readout[data-at="top"] {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-table);
+}
+@media (min-width: 600px) {
+  .readout[data-at="top"] {
+    min-height: 1.45em;
   }
 }
 .rowName {

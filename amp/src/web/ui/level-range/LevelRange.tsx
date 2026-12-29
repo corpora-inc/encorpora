@@ -295,6 +295,7 @@ export function LevelRows({
   overallEstimated = false,
   axis = true,
   axisAt = "bottom",
+  readoutAt = "bottom",
   guesses = false,
   moving = false,
   rowLink,
@@ -321,6 +322,9 @@ export function LevelRows({
   /** Where the grade axis sits: over the rows, so a long stack shows its
    * scale on the first screen (the class map), or under them. */
   axisAt?: "top" | "bottom";
+  /** Where the level is in a sentence: under the rows, for a pointer only, or
+   * over them on every screen (a parent's), so the words come first. */
+  readoutAt?: "top" | "bottom";
   /** A starting guess's row says its likely range too, quieter, rather than
    * a word ("Starting", "Not yet"): the dashed bar already says it's a
    * guess. A row with no estimate says nothing at its end. */
@@ -378,8 +382,22 @@ export function LevelRows({
       <span />
     </div>
   );
+  const readout = interactive && numbers && readoutArea?.estimate && (
+    // Reserved for the pointer: the same two lines whatever it says.
+    <p
+      className={styles.readout}
+      data-level-readout=""
+      data-at={readoutAt}
+      // Each row says its own to a screen reader.
+      aria-hidden="true"
+    >
+      <span className={styles.readoutName}>{readoutArea.label}</span>{" "}
+      {plainLevel(readoutArea.estimate)}
+    </p>
+  );
   return (
     <>
+      {readoutAt === "top" && readout}
       {axisAt === "top" && axisRow}
       <ul className={rowClass} data-interactive={interactive ? "" : undefined}>
         <AreaRow
@@ -418,13 +436,7 @@ export function LevelRows({
         ))}
       </ul>
       {axisAt === "bottom" && axisRow}
-      {interactive && numbers && readoutArea?.estimate && (
-        // Reserved for the pointer: the same two lines whatever it says.
-        <p className={styles.readout} data-level-readout="" aria-hidden="true">
-          <span className={styles.readoutName}>{readoutArea.label}</span>{" "}
-          {plainLevel(readoutArea.estimate)}
-        </p>
-      )}
+      {readoutAt === "bottom" && readout}
     </>
   );
 }

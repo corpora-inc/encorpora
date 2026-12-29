@@ -116,6 +116,7 @@ export function RecordLevels({
       scale={scale}
       grade={grade}
       wordRanges={plain}
+      readoutAt={plain ? "top" : "bottom"}
       rowLink={openAreas ? areaRowLink : undefined}
     />
   );
