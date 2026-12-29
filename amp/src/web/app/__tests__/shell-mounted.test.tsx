@@ -39,6 +39,7 @@ import {
 } from "../../features/school/api";
 import { classYearOptions } from "../../features/school/org/org-api";
 import { pilotOptions } from "../../features/school/pilots/api";
+import type { StaffResource } from "../../../schools/setup-contracts";
 import { StaffScreen } from "../../features/school/StaffScreen";
 import { followResolvedLearner } from "../../features/profiles/practice-mode";
 
@@ -365,6 +366,46 @@ test("CP-2 r3 M1: a new session whose account didn't load shows nothing of the o
   expect(screen.queryByText(/OLD LATE RESPONSE/)).toBeNull();
 });
 
+/** A school with staff: an invitation opens on Teacher. (With nobody there
+ * yet it opens on Admin, the first person a school needs.) */
+const STAFF: StaffResource[] = [
+  {
+    id: "33333333-3333-4333-8333-333333333333",
+    name: "Principal",
+    email: "principal@example.test",
+    roles: ["admin"],
+    classIds: [],
+    status: "active",
+    self: true,
+  },
+];
+
+test("another person's sign-in clears the screen at once, while their account is asked for again", async () => {
+  seedSchool();
+  await mount(classPath, Content);
+  expect(screen.getByText(/old screen state/)).toBeTruthy();
+  h.request.mockImplementation((path: string) =>
+    path === "/me" ? Promise.reject(new Error("offline")) : never(),
+  );
+  await act(async () => {
+    h.changed!({ accountId: "amp|other", token: "other" });
+    await flushUpdates();
+  });
+  const gone = () => {
+    expect(screen.queryByText(/School/)).toBeNull();
+    expect(document.querySelector("[data-class-action]")).toBeNull();
+    expect(queryClient.getQueryData(orgOptions(auth, O).queryKey)).toBe(
+      undefined,
+    );
+  };
+  gone();
+  // Between its tries, and once they are over.
+  await act(() => vi.advanceTimersByTimeAsync(1500));
+  gone();
+  await act(() => vi.advanceTimersByTimeAsync(5000));
+  gone();
+});
+
 /** Inviting is a sheet over the staff list. */
 async function openInvite() {
   await act(async () => {
@@ -402,7 +443,7 @@ test("CP-2 r3 M1: the real staff screen's management form goes with the old sess
 
 test("CP-2 r4 N4: a routine renewal for the same account keeps the staff form's draft", async () => {
   seedSchool();
-  queryClient.setQueryData(staffOptions(auth, O).queryKey, [] as never);
+  queryClient.setQueryData(staffOptions(auth, O).queryKey, STAFF);
   const router = await mount(
     `/school/${O}/staff`,
     StaffScreen,
@@ -421,7 +462,7 @@ test("CP-2 r4 N4: a routine renewal for the same account keeps the staff form's 
         : url.includes("/classes")
           ? { classes: [] }
           : url.endsWith("/staff")
-            ? { staff: [] }
+            ? { staff: STAFF }
             : {},
   );
   await act(async () => {
@@ -444,9 +485,45 @@ test("CP-2 r4 N4: a routine renewal for the same account keeps the staff form's 
   });
 });
 
-test("a pending renewal refuses staff invitations while keeping the editable draft mounted", async () => {
+test("in a school with no staff the invitation opens on Admin, and the role chosen survives a renewal", async () => {
   seedSchool();
   queryClient.setQueryData(staffOptions(auth, O).queryKey, []);
+  await mount(
+    `/school/${O}/staff`,
+    StaffScreen,
+    undefined,
+    "/school/$org/staff",
+  );
+  await openInvite();
+  const chosen = (name: string) =>
+    (screen.getByRole("radio", { name }) as HTMLElement).getAttribute(
+      "aria-checked",
+    ) ??
+    String((screen.getByRole("radio", { name }) as HTMLInputElement).checked);
+  expect(chosen("Admin")).toBe("true");
+  await act(async () => {
+    fireEvent.click(screen.getByRole("radio", { name: "Teacher" }));
+    await flushUpdates();
+  });
+  h.request.mockImplementation(async (url: string) =>
+    url === "/me"
+      ? me
+      : url === `/school/orgs/${O}`
+        ? { org }
+        : url.includes("/classes")
+          ? { classes: [] }
+          : { staff: [] },
+  );
+  await act(async () => {
+    h.changed!({ ...auth, token: "new" });
+    await flushUpdates();
+  });
+  expect(chosen("Teacher")).toBe("true");
+});
+
+test("a pending renewal refuses staff invitations while keeping the editable draft mounted", async () => {
+  seedSchool();
+  queryClient.setQueryData(staffOptions(auth, O).queryKey, STAFF);
   await mount(
     `/school/${O}/staff`,
     StaffScreen,
@@ -490,7 +567,7 @@ test("a pending renewal refuses staff invitations while keeping the editable dra
 
 test("an edited draft survives refused submissions and submits after renewal confirms", async () => {
   seedSchool();
-  queryClient.setQueryData(staffOptions(auth, O).queryKey, []);
+  queryClient.setQueryData(staffOptions(auth, O).queryKey, STAFF);
   await mount(
     `/school/${O}/staff`,
     StaffScreen,
@@ -539,7 +616,7 @@ test("an edited draft survives refused submissions and submits after renewal con
         : url.includes("/classes")
           ? { classes: [] }
           : url.endsWith("/staff")
-            ? { staff: [] }
+            ? { staff: STAFF }
             : {},
   );
   await act(async () => {

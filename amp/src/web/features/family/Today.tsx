@@ -554,9 +554,10 @@ export function FamilyTodayScreen() {
               accountId={session.accountId}
               starting={starting}
               // What the card is about: the skill they keep missing.
-              onPracticeHere={(id) =>
-                void handOver(id, skillOf(todo) && { skill: skillOf(todo) })
-              }
+              onPracticeHere={(id) => {
+                const skill = skillOf(todo);
+                void handOver(id, skill ? { skill } : undefined);
+              }}
             />
           ) : null;
         },

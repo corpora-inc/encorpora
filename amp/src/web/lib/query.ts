@@ -60,6 +60,12 @@ export const ownPracticeKey = (identity: string) =>
 export const meOptions = (session: AuthSession) =>
   queryOptions({
     ...PATIENT,
+    // Only where nothing of this account is on screen yet. A renewed
+    // session's first failure is said at once: until its own account
+    // answers, nothing from before it may stay (features/spaces/useSpace.ts).
+    retry: (failures, error) =>
+      queryClient.getQueryData(meKey(session.accountId)) === undefined &&
+      PATIENT.retry(failures, error),
     queryKey: meKey(session.accountId),
     queryFn: async ({ signal }) => {
       const me = await request("/me", meSchema, {
