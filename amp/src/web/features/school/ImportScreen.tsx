@@ -584,11 +584,70 @@ function FixMissingName({
   );
 }
 
+/** One ID on two students' rows: each keeps it or is given their own. */
+function FixStudentId({
+  issue,
+  taken,
+  onFix,
+  onSkip,
+}: {
+  issue: RosterIssue;
+  /** Another row of the file comes in with this ID. */
+  taken: (id: string) => boolean;
+  onFix: (row: RosterRow) => void;
+  onSkip: () => void;
+}) {
+  const [id, setId] = useState(issue.value);
+  const [error, setError] = useState("");
+  return (
+    <Form
+      className={styles.fixInline}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const typed = id.trim();
+        if (!typed) return;
+        if (taken(typed)) {
+          setError("Another row has this ID.");
+          return;
+        }
+        onFix(
+          rosterRowSchema.parse({
+            // The parser's working keys aren't part of a row.
+            ...Object.fromEntries(
+              Object.entries(issue.row).filter(([key]) => key !== "classKeys"),
+            ),
+            sourcedId: typed,
+            identifier: typed,
+          }),
+        );
+      }}
+    >
+      <TextField
+        label={`Student ID for row ${issue.line}`}
+        value={id}
+        maxLength={64}
+        error={error}
+        onChange={(event) => {
+          setId(event.target.value);
+          setError("");
+        }}
+      />
+      <Button variant="secondary" type="submit" disabled={!id.trim()}>
+        Use this ID
+      </Button>
+      <Button variant="quiet" type="button" onClick={onSkip}>
+        Skip row
+      </Button>
+    </Form>
+  );
+}
+
 function AttentionRow({
   draft,
   issue,
   row,
   plan,
+  taken = () => false,
   onFixRow,
   onSkipIssue,
   onReplaceIssue,
@@ -597,6 +656,7 @@ function AttentionRow({
   issue?: RosterIssue;
   row?: RosterRow;
   plan?: PlanResult;
+  taken?: (id: string) => boolean;
   onFixRow: (row: RosterRow) => void;
   onSkipIssue: () => void;
   onReplaceIssue: (row: RosterRow) => void;
@@ -711,6 +771,13 @@ function AttentionRow({
         ) : issue &&
           (issue.code === "missing_name" || issue.code === "name_too_long") ? (
           <FixMissingName issue={issue} onFix={onFixRow} onSkip={onSkipIssue} />
+        ) : issue?.code === "conflicting_identity" ? (
+          <FixStudentId
+            issue={issue}
+            taken={taken}
+            onFix={onFixRow}
+            onSkip={onSkipIssue}
+          />
         ) : null}
       </div>
     </li>
@@ -809,7 +876,10 @@ function ReviewStep({
     patch({
       result: {
         ...result,
-        rows: [...rows.filter((row) => row.line !== next.line), next],
+        // In the file's order, wherever it was mended.
+        rows: [...rows.filter((row) => row.line !== next.line), next].sort(
+          (a, b) => a.line - b.line,
+        ),
         issues: issues.filter((issue) => issue !== dropIssue),
       },
     });
@@ -1077,6 +1147,7 @@ function ReviewStep({
                     key={`b${issue.line}`}
                     draft={draft}
                     issue={issue}
+                    taken={(id) => rows.some((row) => row.sourcedId === id)}
                     onFixRow={(row) => void replaceRow(row, issue)}
                     onSkipIssue={() =>
                       patch({
@@ -1257,7 +1328,16 @@ function ReviewStep({
                       `Applies ${plural(toWrite.length, "decision")}`}
                     .
                   </strong>
-                  {!classScope && <span> Importing never removes anyone.</span>}
+                  {blocked.length > 0 ? (
+                    <span>
+                      {" "}
+                      {plural(blocked.length, "row")} above{" "}
+                      {blocked.length === 1 ? "stays" : "stay"} out until
+                      mended.
+                    </span>
+                  ) : (
+                    !classScope && <span> Importing never removes anyone.</span>
+                  )}
                 </>
               ) : (
                 <strong>
