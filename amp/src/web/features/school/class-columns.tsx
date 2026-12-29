@@ -75,7 +75,7 @@ export function teacherColumn<
     compare: (a, b) =>
       (a.teachers[0] ?? "").localeCompare(b.teachers[0] ?? "", "en"),
     cell: (row) => (
-      <span className={list.cellText}>
+      <span className={list.teacherText}>
         <TeacherNames
           teachers={row.teachers}
           self={self}
