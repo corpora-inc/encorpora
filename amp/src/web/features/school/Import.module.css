@@ -100,7 +100,8 @@
   background: var(--field-surface);
   color: var(--field-on);
   font: inherit;
-  font-size: var(--field-text);
+  /* 16 px at least, or an iPhone zooms the page as the field takes focus. */
+  font-size: var(--ui-text-field);
   line-height: 1.5;
   resize: vertical;
 }

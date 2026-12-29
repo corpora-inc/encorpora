@@ -35,7 +35,8 @@
   border-radius: 0;
   background: transparent;
   color: inherit;
-  font-size: var(--field-text);
+  /* 16 px at least, or an iPhone zooms the page as the field takes focus. */
+  font-size: var(--ui-text-field);
   outline: none;
 }
 .field input.input:focus-visible {
