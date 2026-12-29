@@ -68,7 +68,7 @@ export function PracticeScreen() {
         >
           Check your connection, then try again.
         </EmptyState>
-      ) : view.week.students === 0 ? (
+      ) : view.trend.every((week) => !week.minutes && !week.problems) ? (
         <EmptyState title="No practice yet">
           Each week shows here once students practice.
         </EmptyState>
