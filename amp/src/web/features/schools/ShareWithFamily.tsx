@@ -80,7 +80,8 @@ export function ShareWithFamily({
             <div className={styles.noteToFamily}>
               <TextArea
                 label="Note to the family"
-                rows={12}
+                rows={6}
+                grows
                 maxLength={NOTE_MAX}
                 value={written}
                 onChange={(event) => setDraft(event.target.value)}
