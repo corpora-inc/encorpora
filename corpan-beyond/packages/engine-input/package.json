@@ -1,0 +1,21 @@
+{
+  "name": "@corpan-beyond/engine-input",
+  "private": true,
+  "version": "0.1.0",
+  "description": "E5 comprehensible-input selection: texts pass a token-coverage gate and a new-lexeme budget before they reach the learner",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "tsc": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@corpan-beyond/engine-fsrs": "0.1.0",
+    "@corpan-beyond/schema": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}
