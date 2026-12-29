@@ -140,6 +140,22 @@ test("an enrolled teacher without a name is not reported as an unstaffed class",
   assert.ok(!items.some((item) => item.id === "no-teacher"));
 });
 
+test("a district is told of a school with no classes, and sent there", () => {
+  const only = [klass("12", north, ["Ms. Okafor"], 10)];
+  const [item] = attentionFor({
+    ...rollup("district"),
+    classes: only,
+  } as never);
+  assert.equal(item?.id, "no-classes");
+  assert.equal(item?.title, "South High School has no classes yet");
+  assert.deepEqual([item?.action.org, item?.action.path], [south, ""]);
+  // A school with none is its own first screen's to say.
+  assert.deepEqual(
+    attentionFor({ ...rollup("school"), classes: [] } as never),
+    [],
+  );
+});
+
 test("the agreement line opens a page that can fix it", () => {
   const agreementItems = (
     kind: "district" | "school",
