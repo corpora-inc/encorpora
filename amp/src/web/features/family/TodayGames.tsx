@@ -68,6 +68,17 @@ export function useFamilyGames(
 
 const whole = (seconds: number) => `${Math.floor(seconds / 60)} min`;
 
+/** The most play in a day, as the first notice says it: the family's choice,
+ * else their policy's. 0 and none are both no limit (RewardsControls.tsx). */
+export const dayLimitOf = ({ settings, dialDefaults }: RewardClassOpen) => {
+  const chosen = settings.dials["limit.dailySeconds"];
+  const seconds =
+    chosen !== undefined ? chosen : dialDefaults["limit.dailySeconds"];
+  return typeof seconds === "number" && seconds >= 60
+    ? `At most ${whole(seconds)} a day`
+    : "No daily limit";
+};
+
 /** What the bank must hold before they can play: the family's choice, else
  * their policy's. */
 const entryOf = ({ settings, dialDefaults }: RewardClassOpen) =>
@@ -185,6 +196,7 @@ export function FamilyGames({
       games={games}
       whose="this family’s games"
       lead={lead}
+      limit={dayLimitOf(rewards)}
       link={(words) => (
         <Link
           to="/$"
