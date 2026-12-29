@@ -131,6 +131,7 @@ A parent opens it from the question mark at the end of the family's bar (`/famil
 
 - `src/ai/insights/family.ts` writes the records as one table from what the dashboard already reads: each child's week, last 28 days, level and its change, and the skills that matter to the question (their latest, those a question names by title or standard, those an earlier reply cited). Record IDs stay the same from question to question, so an earlier reply still reads right.
 - A right answer is counted by how it came about: without help, with help (the answer's own `assisted`) or on paper, marked by hand. What is not "without help" is not all help: a workbook's marks are neither, and are said as what they are.
+- Every count is said with what it counts: a week's or 28 days' "across everything", a skill's "on" that skill. A question about a skill or an area is answered from its skills' own counts, so a week's total never reads as the score on it.
 - The answer has two labeled parts, "From records" and "AI suggestion", and buttons to a child's progress or a skill.
 - What a question costs is bounded: at most 20 children with all their records (those asked about, then the most active; the rest have one line each) and 16 skills from the conversation.
 - A child removed between questions changes who "Student 2" is, so earlier turns from before that are left out.
