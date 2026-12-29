@@ -1033,8 +1033,8 @@ const arcade = createRoute({
   path: "/learners/$learnerId/arcade/{-$gameId}",
   staticData: { space: "learner" },
   beforeLoad: ({ location }) => requireSignedIn(location, { web: true }),
-  loader: async ({ params }) =>
-    (await gamesLoaders()).arcadeRouteLoader({ params }),
+  loader: async ({ params, location }) =>
+    (await gamesLoaders()).arcadeRouteLoader({ params, location }),
   component: lazyRouteComponent(
     () => gamesLoaders().then((games) => games.arcadeScreens()),
     "ArcadeRoute",

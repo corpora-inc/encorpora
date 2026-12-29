@@ -1,6 +1,6 @@
 import { reportError } from "../../../lib/report-error";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { ViewLink } from "../ViewLink";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -479,8 +479,13 @@ export function RolloverScreen() {
   const orgId = params.org;
   const navigate = useNavigate();
   const session = currentSession();
-  const options = useQuery(rolloverOptions(session, orgId));
-  const can = useQuery(orgOptions(session, orgId)).data?.can;
+  const org = useQuery(orgOptions(session, orgId)).data;
+  const can = org?.can;
+  const offered = !org || can?.includes("year.rollover") === true;
+  const options = useQuery({
+    ...rolloverOptions(session, orgId),
+    enabled: offered && !!org,
+  });
   const invited = useInvitedTeachers(orgId, can);
   const [draft, setDraft] = useState<Draft | null>(() => readDraft(orgId));
   const [busy, setBusy] = useState(false);
@@ -557,8 +562,29 @@ export function RolloverScreen() {
               : " "
         }
       />
-      {options.isPending ? (
+      {offered && options.isPending ? (
         <LoadingScreen overlay />
+      ) : !offered ? (
+        <EmptyState
+          title={
+            org.demo
+              ? "The demo stays in this year"
+              : "An admin starts the new year"
+          }
+          action={
+            <Link
+              to="/$"
+              params={{ _splat: orgPath(orgId, "calendar") }}
+              className={buttonClass("primary")}
+            >
+              See this year’s calendar
+            </Link>
+          }
+        >
+          {org.demo
+            ? "In a school of your own, this is where next year’s dates are set and its classes carry over."
+            : "It isn’t offered to your account. Whoever manages the school’s calendar can do it."}
+        </EmptyState>
       ) : !data || !current ? (
         <EmptyState
           title="This didn’t load"

@@ -227,6 +227,10 @@ export function ChildScreen() {
                   child={child}
                   classId={place.own?.id}
                   family={family}
+                  starting={starting}
+                  onPlay={(id) =>
+                    void handOver(id, undefined, undefined, "games")
+                  }
                 />
               </section>
               {checkpoint && (
@@ -365,6 +369,7 @@ export function ChildScreen() {
                   place={place}
                   learner={child.id}
                   record={record}
+                  last={child.week.lastPracticed}
                 />
               )}
               <ChildWorkbooks place={place} child={child} />

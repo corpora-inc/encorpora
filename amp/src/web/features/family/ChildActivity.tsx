@@ -6,6 +6,8 @@ import { Segmented } from "../../ui/Segmented";
 import { shortDay, tipRow, TipZone } from "../school/classes/teacher-shared";
 import {
   intervalDetail,
+  lastPracticedOn,
+  practiced,
   practiceTime,
   type Interval,
 } from "../learners/week-words";
@@ -28,19 +30,22 @@ export function ChildActivity({
   place,
   learner,
   record,
+  last,
 }: {
   place: FamilyPlace;
   learner: string;
   record: ProgressRecord;
+  /** The day they last answered anything, as the rest of the page says it. */
+  last: string | null;
 }) {
   const [unit, setUnit] = useState<"day" | "week">("day");
-  // Any practice on record: the daily chart has something to show.
-  // A minute has to pass before a week counts one, so an answer says it too.
-  const practiced =
-    record.weeks.some((week) => week.minutes > 0) ||
-    (record.level?.overall.answered ?? 0) > 0;
+  // "No practice" is only ever said of days with no answer in them, however
+  // short: the last answer's own day decides it, never minutes, which round
+  // to 0, and never the level, which takes a few answers to find.
+  const since = (day: string | undefined) => !!last && !!day && last >= day;
   const today = place.data!.today.date;
   const from = shift(today, -13);
+  const ever = !!last || record.weeks.some(practiced);
   const time = useQuery(
     childTimeOptions(place.session, place.family, learner, "month", from),
   );
@@ -59,10 +64,13 @@ export function ChildActivity({
       : record.weeks.map((week) => ({
           date: week.week,
           minutes: week.minutes,
+          problems: week.problems,
         }));
-  const first = intervals.findIndex(
-    (entry) => entry.minutes > 0 || (entry.problems ?? 0) > 0,
-  );
+  const first = intervals.findIndex(practiced);
+  const quiet =
+    unit === "day"
+      ? "No practice in the past two weeks."
+      : "No practice in the past twelve weeks.";
   const shown = first < 0 ? [] : intervals.slice(first);
   const label = (entry: Interval) =>
     unit === "week" ? `Week of ${shortDay(entry.date)}` : shortDay(entry.date);
@@ -88,8 +96,8 @@ export function ChildActivity({
           moves when the days arrive or the record refreshes. A child who
           has never practiced has nothing to wait for: their line shows at
           once. */}
-      {unit === "day" && !practiced ? (
-        <p className={styles.reserve}>No practice in the past two weeks.</p>
+      {unit === "day" && !ever ? (
+        <p className={styles.reserve}>{quiet}</p>
       ) : unit === "day" && time.isPending ? (
         <div className={styles.reserve} data-activity-reserve="">
           <Loading inline>Loading practice time…</Loading>
@@ -101,9 +109,10 @@ export function ChildActivity({
         </p>
       ) : shown.length === 0 ? (
         <p className={unit === "day" ? styles.reserve : undefined}>
-          {unit === "day"
-            ? "No practice in the past two weeks."
-            : "No practice in the past twelve weeks."}
+          {/* Days read a moment before the answer came: say when it was. */}
+          {since(intervals[0]?.date)
+            ? `Last practiced ${lastPracticedOn(last!, today)}.`
+            : quiet}
         </p>
       ) : shown.length === 1 ? (
         <p
@@ -176,7 +185,7 @@ export function DailyBars({
               <span
                 className={styles.bar}
                 style={{
-                  height: entry.minutes
+                  height: practiced(entry)
                     ? `${Math.max(4, (entry.minutes / largest) * 100)}%`
                     : 0,
                 }}

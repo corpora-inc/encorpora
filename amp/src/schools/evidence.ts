@@ -328,6 +328,25 @@ export async function totals(
   ).rows;
 }
 
+/** SQL: whether a learner has ever worked, an answer or practice time on
+ * record. `learner` is an internal column name, never request input. */
+export const hasWorkedSql = (learner: string) =>
+  `(EXISTS(SELECT 1 FROM amp_skill_days w WHERE w.learner_id=${learner} AND w.attempts>0)
+    OR EXISTS(SELECT 1 FROM amp_active_days w WHERE w.learner_id=${learner} AND w.active_ms>0
+      AND ${practiceSurfaceSql("w.surface")}))`;
+/** Which of these learners have ever worked (`hasWorkedSql`). */
+export async function haveWorked(
+  pool: Pool,
+  learnerIds: readonly string[],
+): Promise<Set<string>> {
+  if (!learnerIds.length) return new Set();
+  const { rows } = await pool.query(
+    `SELECT r.id FROM unnest($1::text[]) AS r(id) WHERE ${hasWorkedSql("r.id")}`,
+    [learnerIds],
+  );
+  return new Set(rows.map((row) => row.id as string));
+}
+
 export type ActivityDay = Omit<
   ActivityTotals,
   "daysActive" | "lastActive" | "daysEver"

@@ -551,9 +551,9 @@ function JoinStep(props: StepProps) {
             </svg>
             <h2 id="way-here">On this device</h2>
             <p>
-              Hand them your phone or tablet. On Today, tap “Let{" "}
-              {first ?? "your child"} practice here”. When they sign out, it’s
-              yours again.
+              Hand them your phone or tablet. On Today, tap Practice beside{" "}
+              {first ? `${first}’s name` : "their name"}. “Back to family” in
+              the AMP menu makes it yours again.
             </p>
           </section>
         )}
@@ -587,8 +587,8 @@ function JoinStep(props: StepProps) {
 }
 
 /** The last step: who practices first, each child a large choice that
- * starts their first problem on this device (the parent's view returns when
- * they sign out), or Today for later. A tutor's in-flight setup ends on its
+ * starts their first problem on this device (the parent's view returns with
+ * the menu's Back to family), or Today for later. A tutor's in-flight setup ends on its
  * class's Today. */
 function ReadyStep(props: StepProps) {
   const { me, kind, index, steps } = props;
@@ -650,7 +650,7 @@ function ReadyStep(props: StepProps) {
         kind={kind}
         index={index}
         title="Who’s practicing first?"
-        lede="Hand them this device. When they sign out, it’s yours again."
+        lede="Hand them this device. “Back to family” in the AMP menu makes it yours again."
         next={toToday}
       >
         <RowList label="Your kids">

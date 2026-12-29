@@ -787,6 +787,8 @@ test(
           (entry: { first: string }) => entry.first === "Noor",
         );
         assert.equal(row.level, null);
+        // Work on record and no level found yet: started, all the same.
+        assert.equal(row.started, true);
         assert.deepEqual(row.reference, { from: 4.5, to: 5.5 });
         const time = (await get(`${CLASS}/time?period=term`, teacher)).json();
         assert.equal(time.students.length, 4);

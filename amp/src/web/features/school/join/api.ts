@@ -26,6 +26,7 @@ import { practiceParams } from "../../spaces/identity";
 import { logAhead } from "../../../lib/ahead";
 import type { HandOver } from "../../../lib/hand-over";
 import { lookFirst } from "../../practice/look-ahead";
+import { arcadePath } from "../../market/paths";
 
 /** In a child's words: what happened, and what to do. */
 const messages: Record<string, string> = {
@@ -168,6 +169,8 @@ export const signInWithCard = (token: string) =>
  * replaces it, rather than starting over. */
 export { finishingSignIn } from "./finishing";
 
+export type HandOverTo = "practice" | "games";
+
 /** Straight to the first problem. A class sign-in replaces the pictures.
  * A parent handoff preserves the curriculum entry for browser Back; the
  * child hands the parent's account back by signing out. */
@@ -184,6 +187,9 @@ export function useFinishSignIn() {
       learnerId?: string,
       /** The place's name, for its way back ("Back to Grade 5 Math"). */
       returnName?: string,
+      /** Where a hand-over goes once the device is the child's: practice, or
+       * straight into their games. It changes nothing before that. */
+      to: HandOverTo = "practice",
     ) => {
       const session = { accountId: grant.accountId, token: grant.token };
       // What practice opens with, in hand first. The raised hand's code too,
@@ -265,9 +271,12 @@ export function useFinishSignIn() {
         await navigate({
           to: "/$",
           // Its filter is the practice address's own focus.
-          params: learner
-            ? practiceParams(learner, filter)
-            : { _splat: "practice" },
+          params:
+            to === "games" && learnerId
+              ? { _splat: arcadePath(learnerId).slice(1) }
+              : learner
+                ? practiceParams(learner, filter)
+                : { _splat: "practice" },
           // Only a hand-over (which always names its learner) has a filter.
           search: {},
           replace: !handed,

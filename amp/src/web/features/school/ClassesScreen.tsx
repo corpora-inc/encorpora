@@ -46,6 +46,7 @@ import { useRewardsSections } from "../rewards/sections-slot";
 import { FormNote, PageHead } from "./parts";
 import { yearsOptions } from "./org/org-api";
 import { classPath, orgPath } from "./paths";
+import { schoolSettingsHeld } from "./school-settings-words";
 import { overSchools, useSchoolNames } from "./school-names";
 import { SmallClassGrades } from "./classes/SmallClassGrades";
 import { AccessLine, AccessSheets } from "./pilots/ClassAccess";
@@ -660,13 +661,20 @@ export function ClassScreen() {
               <li>
                 <Link
                   to="/$"
-                  params={{ _splat: orgPath(orgId, "settings") }}
+                  params={{
+                    _splat: orgPath(
+                      orgId,
+                      org?.can?.includes("settings.read")
+                        ? "settings"
+                        : "calendar",
+                    ),
+                  }}
                   className={styles.settingsLink}
                 >
                   <span>
                     <strong>{org?.name ?? "School"} settings</strong>
                     <small>
-                      For every class: weekly target, privacy, license
+                      For every class: {schoolSettingsHeld(org?.can ?? [])}
                     </small>
                   </span>
                   <span aria-hidden="true">›</span>

@@ -133,8 +133,7 @@ export function PracticeScreen() {
                   {growthKnown(data) && (
                     <>
                       <p className={styles.growthLead}>
-                        Grade levels grown this term, by how much a student
-                        practices.
+                        Growth this term, by how much a student practices.
                       </p>
                       <GrowthByPractice data={data} />
                     </>

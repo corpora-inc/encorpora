@@ -324,7 +324,7 @@ testBothStarts(
     const sessionPath = (learnerId: string) => `${rewards(learnerId)}/session`;
     /** Each tab counts its check-ins; one count serves every tab here. */
     let said = 0;
-    const start = (
+    const open = (
       learnerId: string,
       credential: string,
       activity?: string,
@@ -349,6 +349,18 @@ testBothStarts(
         tab,
         seq,
       });
+    /** The market opened and on screen: its page checks in as it mounts. */
+    const start = async (
+      learnerId: string,
+      credential: string,
+      activity?: string,
+      tab?: string,
+    ) => {
+      const opened = await open(learnerId, credential, activity, tab);
+      if (opened.statusCode === 200 && opened.json().session)
+        await checkIn(learnerId, credential, activity ?? "hub", true, tab);
+      return opened;
+    };
     const save = (learnerId: string, credential: string) =>
       post(`${sessionPath(learnerId)}/end`, credential);
     /** The server's clock moves on `seconds`: every time the learner's
@@ -1141,6 +1153,57 @@ testBothStarts(
           (await sessions(fay.learnerId)).at(-1)!.end_reason,
           "midnight",
         );
+      },
+    );
+
+    await t.test(
+      "a visit begun and never checked in spends nothing, begun anew or gone on with",
+      async () => {
+        const una = await onFamily("Ugo Fixture", "Una");
+        await seed(una.learnerId, 1000);
+        const balance = async () =>
+          (await state(una.learnerId, una.parent)).balance as number;
+        const begin = (activity?: string, tab?: string) =>
+          open(una.learnerId, una.parent, activity, tab);
+        // Begun, and left before the market was on screen: no page ever said
+        // the learner was there.
+        for (const activity of ["hub", "game:test-sums"]) {
+          const begun = await begin(activity);
+          assert.equal(begun.statusCode, 200, begun.body);
+          // The page that opens counts from its first frame, as before.
+          assert.equal(begun.json().session.active, true);
+          await ago(una.learnerId, 600);
+          assert.equal(await balance(), 1000, activity);
+          assert.deepEqual((await sessions(una.learnerId)).at(-1), {
+            end_reason: "lapsed",
+            charged: 0,
+            day: (await sessions(una.learnerId)).at(-1)!.day,
+            activity,
+            ledger: null,
+          });
+        }
+        // Gone on with, by the tab that left it and by a page that never
+        // said another word: only the time it was there is spent.
+        assert.equal((await begin("hub")).statusCode, 200);
+        await checkIn(una.learnerId, una.parent, "hub");
+        await ago(una.learnerId, 40);
+        await checkIn(una.learnerId, una.parent, "hub", false);
+        for (const tab of ["tab-a", "tab-b"]) {
+          await ago(una.learnerId, 60);
+          const again = await begin("hub", tab);
+          assert.equal(again.statusCode, 200, again.body);
+          assert.equal(again.json().session.active, true);
+        }
+        await ago(una.learnerId, 600);
+        assert.equal(await balance(), 990);
+        // A page that is there keeps paying through a second start of its own.
+        assert.equal((await begin("hub")).statusCode, 200);
+        await checkIn(una.learnerId, una.parent, "hub");
+        assert.equal((await begin("hub")).statusCode, 200);
+        await ago(una.learnerId, 40);
+        await checkIn(una.learnerId, una.parent, "hub", false);
+        await ago(una.learnerId, 600);
+        assert.equal(await balance(), 980);
       },
     );
 

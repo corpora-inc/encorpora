@@ -5,6 +5,7 @@ import { levelAndRange, levelRange } from "../learning/level-check.js";
 import { EARNED_AFTER } from "../learning/earned.js";
 import {
   classRoster,
+  haveWorked,
   levels,
   perDay,
   perSkill,
@@ -350,12 +351,14 @@ export async function readMap(
     namedRoster(pool, context.id),
     shownTeachers(pool, context.id, readerAccountId),
   ]);
-  const stored = new Map(
-    (await levels(pool, [...members(named), ...teachers])).map((row) => [
-      row.personId,
-      row,
-    ]),
-  );
+  const [levelRows, worked] = await Promise.all([
+    levels(pool, [...members(named), ...teachers]),
+    haveWorked(
+      pool,
+      members(named).map((member) => member.learnerId),
+    ),
+  ]);
+  const stored = new Map(levelRows.map((row) => [row.personId, row]));
   const course = courseBand(context.courseBands);
   const evidence = new Map<string, number>();
   for (const student of named)
@@ -374,6 +377,7 @@ export async function readMap(
       first: student.first,
       gradeLevel: student.gradeLevel,
       ...mapLevel(stored.get(student.id)),
+      started: worked.has(student.learnerId),
       reference: course
         ? { from: course.from, to: course.to }
         : student.gradeLevel === null
@@ -839,9 +843,11 @@ export async function readProgress(
     level && !all ? level.overall.level - 1 : null,
   );
   const weekly = new Map<string, number>();
+  const answers = new Map<string, number>();
   for (const row of days) {
     const week = weekStart(row.day);
     weekly.set(week, (weekly.get(week) ?? 0) + row.activeMinutes);
+    answers.set(week, (answers.get(week) ?? 0) + row.problems);
   }
   return {
     level: level
@@ -874,6 +880,7 @@ export async function readProgress(
       minutes: all
         ? (weekly.get(week) ?? 0)
         : Math.round(weekly.get(week) ?? 0),
+      problems: answers.get(week) ?? 0,
     })),
     // Counted before the list below is cut to the latest.
     ...(all ? { earned: gained.length } : { gained: gained.length }),

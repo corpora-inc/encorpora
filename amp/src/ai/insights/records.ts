@@ -3,7 +3,13 @@ import { skills } from "../../curriculum/catalog";
 import { practiceCatalog } from "../../family/dashboard";
 import { isEarned } from "../../learning/earned";
 import { gradeNumber } from "../../curriculum/grade-number";
-import type { ActivityTotals } from "../../schools/evidence";
+import {
+  gradeSize,
+  levelRange,
+  RANGE_SD_MULTIPLIER,
+  SAID_CHANGE_SD,
+} from "../../learning/level-check";
+import type { ActivityTotals, LevelEstimate } from "../../schools/evidence";
 import type { InsightTurn } from "./answer";
 import type { InsightTarget } from "./contracts";
 import {
@@ -51,7 +57,7 @@ export type PersonRecords = {
   level: { level: number; low: number; high: number; answered: number } | null;
   /** The level 28 days ago; null when there was none, or it has been reset
    * since. */
-  before: number | null;
+  before: { level: number; low: number; high: number } | null;
   areas: readonly { title: string; level: number | null }[];
   evidence: readonly SkillRecord[];
 };
@@ -250,9 +256,51 @@ export function sheetRows() {
 }
 export type SheetRows = ReturnType<typeof sheetRows>;
 
-/** To a tenth of a grade; null with nothing to compare. */
-export const levelChange = (level: number, before: number | null) =>
-  before === null ? null : Math.round((level - before) * 10) / 10;
+/** The level as the teacher's screens show it, with its range. */
+export function levelOf(stored: LevelEstimate) {
+  const [low, high] = levelRange(stored);
+  return { level: stored.level, low, high, answered: stored.answered };
+}
+/** The level a month ago, unless practice was reset since. */
+export const beforeReset = (reset: boolean, stored?: LevelEstimate) =>
+  reset || !stored ? null : levelOf(stored);
+
+type Ranged = { level: number; low: number; high: number };
+/** An estimate's sd, from its likely range: the wider side, since a range
+ * stops at the ends of the scale. */
+const sdOf = ({ level, low, high }: Ranged) =>
+  Math.max(high - level, level - low) / RANGE_SD_MULTIPLIER;
+/** How a level moved over 28 days, as every screen says a level: in grade
+ * words to the nearest half grade ("up about half a grade"), and only where
+ * the two estimates themselves show it. `way` is 0 where it is about the
+ * same, and where it is too early to know. Null with nothing to compare. */
+export function levelMove(
+  now: Ranged,
+  before: Ranged | null,
+): { way: 1 | -1 | 0; by: number; words: string; early: boolean } | null {
+  if (!before) return null;
+  const change = now.level - before.level;
+  const by = Math.abs(change);
+  const sd = Math.hypot(sdOf(now), sdOf(before));
+  const size = gradeSize(change);
+  if (sd > SAID_CHANGE_SD || (size && by <= sd))
+    return {
+      way: 0,
+      by: 0,
+      words:
+        sd > SAID_CHANGE_SD
+          ? "too uncertain to say whether it has moved"
+          : "not clearly up or down",
+      early: true,
+    };
+  if (!size) return { way: 0, by: 0, words: "about the same", early: false };
+  return {
+    way: change > 0 ? 1 : -1,
+    by,
+    words: `${change > 0 ? "up" : "down"} about ${size}`,
+    early: false,
+  };
+}
 /** Of the last answers to a skill, how many were right without help. */
 export const rightLately = (recent: NonNullable<SkillRecord["recent"]>) =>
   `${recent.filter((r) => r.correct && !r.assisted && (r.evidenceWeight ?? 1) >= 1).length} of the last ${recent.length}`;

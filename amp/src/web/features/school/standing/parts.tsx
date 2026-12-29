@@ -3,7 +3,10 @@ import type { StandingCurve } from "../../../../schools/standing-contracts";
 import { StatRow, StatTile } from "../../../ui/StatTile";
 import { FigureTip, TipZone } from "../classes/teacher-shared";
 import { intervalWords, plain, signed } from "./format";
+import { splitOf } from "./split";
 import styles from "./Standing.module.css";
+
+export { splitOf };
 
 /** "Grades behind" and "Grades ahead" under an axis. */
 export function AxisEnds() {
@@ -72,7 +75,8 @@ export function CurveFacts({
   );
 }
 
-/** How many students' curves are still wide, said once and quietly. */
+/** How many students' curves are still wide, said once and quietly: who has
+ * never started, then who has and has too few answers for a level. */
 export function SettlingNote({
   curve,
   settleAt,
@@ -80,15 +84,30 @@ export function SettlingNote({
   curve: StandingCurve;
   settleAt: number;
 }) {
-  if (!curve.settling) return null;
-  return (
-    <p className={styles.settling}>
-      {curve.settling === curve.n
-        ? `All ${curve.n.toLocaleString("en-US")}`
-        : `${curve.settling.toLocaleString("en-US")} of ${curve.n.toLocaleString("en-US")}`}{" "}
-      have fewer than {settleAt} answers.
-    </p>
-  );
+  const words = settlingWords(curve, settleAt);
+  return words ? <p className={styles.settling}>{words}</p> : null;
+}
+
+export function settlingWords(curve: StandingCurve, settleAt: number) {
+  const n = (value: number) => value.toLocaleString("en-US");
+  const none = curve.notStarted ?? 0;
+  const few = curve.settling - none;
+  if (none > 0 && none === curve.n) return "No one has started yet.";
+  const of = (count: number) =>
+    count === curve.n
+      ? count === 1
+        ? "The one student"
+        : `All ${n(count)} students`
+      : `${n(count)} of ${n(curve.n)} students`;
+  const lines = [
+    ...(none ? [`${of(none)} ${none === 1 ? "has" : "have"} not started`] : []),
+    ...(few > 0
+      ? [
+          `${none ? n(few) : of(few)} ${few === 1 ? "has" : "have"} started, with too few answers to be sure of a level yet (under ${settleAt})`,
+        ]
+      : []),
+  ];
+  return lines.length ? `${lines.join(". ")}.` : "";
 }
 
 /** The chart in words, for a screen reader: every fact it shows, and with
@@ -100,29 +119,10 @@ export const curveSentence = (curve: StandingCurve, settleAt?: number) => {
   return `${curve.n} students. Median ${signed(curve.median)} grades from their own${
     curve.middle ? `, 95% range ${intervalWords(curve.middle)}` : ""
   }; mean ${signed(curve.mean!)}, sd ${plain(curve.sd!)}. About ${share(curve.within)} within half a grade of their own, ${share(curve.behind)} more than half a grade behind and ${share(curve.ahead)} more than half a grade ahead.${
-    settleAt && curve.settling
-      ? ` ${curve.settling} with fewer than ${settleAt} answers.`
-      : ""
+    settleAt && curve.settling ? ` ${settlingWords(curve, settleAt)}` : ""
   }`;
 };
 
-/** Whole students behind, at and ahead of their own grade, adding up to the
- * group: each estimate counts where its chances fall, so the counts are
- * expected ones, rounded so none is lost. */
-export function splitOf(curve: StandingCurve) {
-  const exact = [curve.behind, curve.within, curve.ahead];
-  const whole = exact.map(Math.floor);
-  let left = curve.n - whole.reduce((sum, value) => sum + value, 0);
-  const order = [0, 1, 2].sort(
-    (a, b) => exact[b]! - whole[b]! - (exact[a]! - whole[a]!),
-  );
-  for (const index of order) {
-    if (left <= 0) break;
-    whole[index]! += 1;
-    left -= 1;
-  }
-  return { behind: whole[0]!, within: whole[1]!, ahead: whole[2]! };
-}
 const SPLIT = [
   { key: "behind", label: "Behind" },
   { key: "within", label: "At grade level" },

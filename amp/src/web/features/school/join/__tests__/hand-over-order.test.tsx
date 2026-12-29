@@ -9,7 +9,10 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { changeSession } from "../../../../lib/session-generation";
 import { restoreFamilyPractice } from "../../../../lib/family-practice-history";
 import { queryClient, sessionOptions } from "../../../../lib/query";
-import { studentSession } from "../../../../lib/student-device";
+import {
+  clearStudentDevice,
+  studentSession,
+} from "../../../../lib/student-device";
 import {
   openProblem,
   rememberAreaProblem,
@@ -18,7 +21,7 @@ import {
 import { usePracticeStarting } from "../../../../lib/practice-starting";
 import type { FamilyChild } from "../../../family/api";
 import { ChildAction } from "../../../family/Today";
-import { useHandOver } from "../../classes/today/use-hand-over";
+import { playing, useHandOver } from "../../classes/today/use-hand-over";
 import { deferredIdentity } from "../deferred-identity";
 
 /** One tab is one person: of the hand-overs begun in this tab only the
@@ -68,7 +71,9 @@ vi.mock("@tanstack/react-router", async (actual) => ({
   ...(await actual<typeof import("@tanstack/react-router")>()),
   useLocation: () => ({ href: "/family/f" }),
   useNavigate: () => async (to: { params: { _splat: string } }) => {
-    server.log.push(`open ${nameOf(to.params._splat)}`);
+    server.log.push(
+      `open ${nameOf(to.params._splat)}${to.params._splat.endsWith("/arcade") ? " games" : ""}`,
+    );
     await server.arriving;
   },
 }));
@@ -161,6 +166,43 @@ for (const late of ["grant wren", "read wren", "clear wren", "open wren"])
     ]);
     expect(hook.current.error).toBe("");
   });
+
+test("Play is one hand-over with Practice: the first press wins, whichever it is", async () => {
+  for (const [first, second, opened] of [
+    ["games", undefined, "open wren games"],
+    [undefined, "games", "open wren"],
+  ] as const) {
+    server.log = [];
+    const release = hold("read wren");
+    const hook = family();
+    let pressed!: Promise<void>;
+    act(
+      () =>
+        void (pressed = hook.current.handOver(
+          WREN,
+          undefined,
+          undefined,
+          first,
+        )),
+    );
+    await settle();
+    // Only the button pressed says it is on its way.
+    expect(hook.current.starting).toBe(first ? playing(WREN) : WREN);
+    await act(() => hook.current.handOver(WREN, undefined, undefined, second));
+    await act(() => hook.current.handOver(PIP, undefined, undefined, second));
+    release();
+    await act(() => pressed);
+    await settle();
+    expect(studentSession()?.token).toBe("st_wren");
+    expect(server.log).toEqual([
+      "grant wren",
+      "read wren",
+      "clear wren",
+      opened,
+    ]);
+    clearStudentDevice();
+  }
+});
 
 test("a second child pressed on another part of the screen: nothing happens either", async () => {
   const release = hold("read wren");

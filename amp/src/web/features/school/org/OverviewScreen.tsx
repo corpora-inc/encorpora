@@ -33,8 +33,10 @@ import {
 import { OrgFrame } from "../OrgFrame";
 import { PageHead } from "../parts";
 import { classPath, orgPath } from "../paths";
+import { LeaderNote } from "./LeaderNote";
+import { growthLine, hasLeaderNote } from "./leader-note";
 import { TrendChart } from "./charts";
-import { intervalWords } from "../standing/format";
+import { growthRangeWords, growthShort, growthWords } from "./growth-words";
 import { compareClassNames } from "../sort";
 import { useInvitedTeachers, type InvitedTeachers } from "../invited-teachers";
 import { PrintSchoolCards } from "../cards/SchoolCards";
@@ -46,7 +48,7 @@ import {
 } from "../pilots/SchoolPractice";
 import { AddSchool } from "./AddSchool";
 import { overviewOptions, practiceOptions, unlicensed } from "./org-api";
-import { doingWell, halfHaveGrown, quietRows, type Quiet } from "./quiet";
+import { doingWell, quietRows, type Quiet } from "./quiet";
 import { institutionPilotView, pilotLeft } from "../pilots/presentation";
 import styles from "./Org.module.css";
 
@@ -70,15 +72,6 @@ function termLine(view: OverviewResponse) {
       ? term.name
       : `${term.name}, week ${week} of ${weeks}`;
 }
-const growthWords = (growth: number | null) =>
-  growth === null
-    ? "—"
-    : growth >= 0.05
-      ? `+${growth.toFixed(1)}`
-      : growth <= -0.05
-        ? `−${Math.abs(growth).toFixed(1)}`
-        : "0.0";
-
 /** Practiced this week: the share of the roster as a bar, then the count.
  * `compact`, on a phone: the count, the bar a hairline under it. */
 function ActiveCell({
@@ -114,39 +107,37 @@ type Usage = {
   growthHigh: number | null;
   placed: number;
 };
-/** Growth as its median, "+0.3"; its 95% range and n are a tap away. */
-function GrowthCell({ row }: { row: Usage }) {
-  if (row.growth === null || !row.placed)
-    return <span title="Not settled yet">{growthWords(row.growth)}</span>;
-  return <FigureTip tip={growthTip(row)}>{growthWords(row.growth)}</FigureTip>;
+/** Growth as its median, in grade words; where it likely sits and how many
+ * students it is from are a tap away. */
+function GrowthCell({ row, short = false }: { row: Usage; short?: boolean }) {
+  // No one there to grow, as the column beside it says.
+  if (!row.students) return <span>—</span>;
+  const words = short ? growthShort(row) : growthWords(row);
+  // Nobody settled yet: there is no more to open.
+  if (row.growth === null || !row.placed) return <span>{words}</span>;
+  return <FigureTip tip={growthTip(row)}>{words}</FigureTip>;
 }
-const growthTip = (row: Usage): TipCard => ({
-  title: `${row.name}, growth this term`,
-  figure: growthWords(row.growth),
-  unit: "grades, median",
-  stats: [
-    ...(row.growthLow !== null && row.growthHigh !== null
-      ? [
-          {
-            label: "95% range",
-            value: intervalWords({ low: row.growthLow, high: row.growthHigh }),
-          },
-        ]
-      : []),
-    {
-      label: "Settled",
-      value: `${number(row.placed)} of ${number(row.students)}`,
-    },
-  ],
-});
+const growthTip = (row: Usage): TipCard => {
+  const range = growthRangeWords(row);
+  return {
+    title: `${row.name}, growth this term`,
+    figure: growthWords(row),
+    unit: "median student",
+    stats: [
+      ...(range ? [{ label: "Likely", value: range }] : []),
+      {
+        label: "Settled",
+        value: `${number(row.placed)} of ${number(row.students)}`,
+      },
+    ],
+  };
+};
 const growthLabel = (row: Usage) =>
-  row.growth === null || !row.placed
-    ? "Not settled yet"
-    : `${growthWords(row.growth)} grades${
-        row.growthLow !== null && row.growthHigh !== null
-          ? `, 95% range ${intervalWords({ low: row.growthLow, high: row.growthHigh })}`
-          : ""
-      }, from ${number(row.placed)} settled ${row.placed === 1 ? "student" : "students"}`;
+  !row.students
+    ? "No students yet"
+    : row.growth === null || !row.placed
+      ? growthWords(row)
+      : `${growthWords(row)}, from ${number(row.placed)} settled ${row.placed === 1 ? "student" : "students"}`;
 const usageColumns = <Row extends Usage>(): DataGridColumn<Row>[] => [
   {
     id: "students",
@@ -179,7 +170,7 @@ const usageColumns = <Row extends Usage>(): DataGridColumn<Row>[] => [
   {
     id: "growth",
     header: "Growth this term",
-    width: 132,
+    width: 156,
     align: "end",
     firstSort: "descending",
     compare: (a, b) => (a.growth ?? -99) - (b.growth ?? -99),
@@ -198,7 +189,12 @@ const usageFigures = <Row extends Usage>(): ListFigure<Row>[] => [
     ),
   },
   { column: "minutes", label: "Minutes", width: 52 },
-  { column: "growth", label: "Growth", width: 46 },
+  {
+    column: "growth",
+    label: "Growth",
+    width: 68,
+    cell: (row) => <GrowthCell row={row} short />,
+  },
 ];
 
 function ClassTable({
@@ -422,7 +418,7 @@ export function OverviewScreen() {
     const well = doingWell(practice);
     return [...quietRows(practice), ...(well ? [well] : [])];
   }, [practice]);
-  const grown = practice ? halfHaveGrown(practice) : null;
+  const grown = view && practice ? growthLine(view, practice) : "";
   const placed = [...(view?.classes ?? []), ...(view?.schools ?? [])].reduce(
     (sum, row) => sum + row.placed,
     0,
@@ -580,17 +576,25 @@ export function OverviewScreen() {
                         />
                       </div>
                     )}
-                  {(view.week.lastActive > 0 || grown !== null) && (
+                  {(view.week.lastActive > 0 || grown) && (
                     <p className={styles.ledeMore}>
                       {[
                         view.week.lastActive > 0 &&
                           `Last week, ${number(view.week.lastActive)} did.`,
-                        grown !== null &&
-                          `Half of students have grown ${grown.toFixed(1)} grade levels or more this term.`,
+                        grown,
                       ]
                         .filter(Boolean)
                         .join(" ")}
                     </p>
+                  )}
+                  {hasLeaderNote(view) && (
+                    <div className={styles.ledeAction}>
+                      <LeaderNote
+                        view={view}
+                        practice={practice}
+                        demo={org?.demo === true}
+                      />
+                    </div>
                   )}
                 </div>
                 <WhereToLook
@@ -627,9 +631,9 @@ export function OverviewScreen() {
                         pace of level on the days its uncertainty was at most
                         0.6 grades, across the days the term has run, from{" "}
                         {number(placed)} {placed === 1 ? "student" : "students"}
-                        . Each growth figure opens its 95% range; — is not
-                        settled yet. Practiced means at least 5 active minutes
-                        or 5 problems this week.
+                        . It is said to the nearest half grade, and opens where
+                        it likely sits (95%). Practiced means at least 5 active
+                        minutes or 5 problems this week.
                       </p>
                     }
                   >

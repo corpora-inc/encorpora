@@ -61,6 +61,10 @@ export function familyPracticeEntry(
 export function familyPracticeState(entry: FamilyPracticeEntry) {
   return { [KEY]: entry };
 }
+/** A screen of this child's: a learning one, or their own market (their
+ * games, their studio). */
+const childs = (pathname: string, learnerId: string | undefined) =>
+  isLearningPath(pathname) || marketLearner(pathname) === learnerId;
 /** Lessons, films and filtered practice belong to the same child session.
  * An address that names someone else never does, nor, while the child's
  * practice is still loading, one the grown-up on screen opens instead. */
@@ -76,7 +80,7 @@ export function carryFamilyPractice(
     : undefined;
   const theirs = named ? named === here?.learnerId : !deferredIdentity();
   const entry = familyPracticeEntry(next) ?? (theirs ? here : null);
-  if (handedStudentDevice() && isLearningPath(pathname) && entry)
+  if (handedStudentDevice() && entry && childs(pathname, entry.learnerId))
     result[KEY] = entry;
   else delete result[KEY];
   return result;
@@ -91,11 +95,15 @@ let transition:
       turn: HandOver | null;
     }
   | undefined;
+/** A control taking the device back (`takeDeviceBack`), its session on the
+ * way: the next navigation, wherever to, ends it. */
+let taking: AbortController | undefined;
 type Visit = { href: string; pathname: string; state: unknown };
 const visitKey = ({ href, state }: Visit) => JSON.stringify([href, state]);
 
 /** A navigation to `location`: a hand-over pressed on the screen it leaves
- * is over, unless this is the child's practice it was for (lib/hand-over.ts).
+ * is over, unless this is the child's practice, or their games, it was for
+ * (lib/hand-over.ts).
  * The first thing a load does, before anything reads whose device it is
  * (the student's guards, an old address, the router's own waits). */
 export function leaveHandOver(location: Visit) {
@@ -103,12 +111,14 @@ export function leaveHandOver(location: Visit) {
     transition?.key === visitKey(location) && !transition.turn?.signal.aborted
       ? transition
       : undefined;
-  if (!again) transition?.end();
+  if (!again) {
+    transition?.end();
+    taking?.abort();
+  }
+  const arriving = familyPracticeEntry(location.state)?.learnerId;
   const ended = navigationEndsHandOver(
     location.pathname,
-    isLearningPath(location.pathname)
-      ? familyPracticeEntry(location.state)?.learnerId
-      : undefined,
+    childs(location.pathname, arriving) ? arriving : undefined,
     again?.turn,
   );
   // The same visit loading again shares its switch. Any other starts anew,
@@ -202,13 +212,19 @@ async function addressedChild(
  * reload: what the way home does on its way (below), for a control that
  * opens one of the parent's own screens itself ("Continue with AMP" at the
  * free problems' end). Returns the parent's sign-in, or null if it ended.
- * `signal`: the navigation it is for. One left before the session answers
- * shows nobody: the tab may be the child's again by then.
+ * `signal`: the navigation it is for; a control's own is ended by the next
+ * navigation (`leaveHandOver`). One left before the session answers shows
+ * nobody: the tab may be the child's again by then.
  */
 export async function takeDeviceBack(signal?: AbortSignal) {
+  if (!signal) {
+    taking?.abort();
+    taking = new AbortController();
+    signal = taking.signal;
+  }
   clearStudentDevice();
   const parent = await accessSession();
-  signal?.throwIfAborted();
+  signal.throwIfAborted();
   notifyDeviceSessionChanged(parent, { handoff: true });
   return parent;
 }

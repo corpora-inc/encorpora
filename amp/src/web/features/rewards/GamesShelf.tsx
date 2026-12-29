@@ -25,6 +25,7 @@ export function GamesShelf({
   games,
   whose,
   lead = false,
+  limit,
   link,
 }: {
   classId: string;
@@ -37,6 +38,9 @@ export function GamesShelf({
   whose: string;
   /** The first time, it comes before what the screen is about. */
   lead?: boolean;
+  /** The most play in a day, in words ("No daily limit"): said the first
+   * time, beside the way to set one. */
+  limit?: string;
   /** The way to every control. The first time it is named for what a
    * grown-up wants then, beside "Turn off". */
   link: (words: string) => ReactNode;
@@ -108,7 +112,10 @@ export function GamesShelf({
           </li>
         ))}
       </ul>
-      <p className={styles.words}>{count}. Practice earns the time to play.</p>
+      <p className={styles.words}>
+        {count}. Practice earns the time to play.
+        {news && enabled && limit ? ` ${limit}.` : ""}
+      </p>
       <div className={styles.actions}>
         {enabled ? (
           <>

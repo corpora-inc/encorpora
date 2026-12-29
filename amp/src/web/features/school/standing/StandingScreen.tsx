@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useMemo } from "react";
-import type { StandingCurve } from "../../../../schools/standing-contracts";
 import { Button } from "../../../ui/Button";
 import { Disclosure } from "../../../ui/Disclosure";
 import { EmptyState } from "../../../ui/EmptyState";
@@ -22,13 +21,9 @@ import {
   SplitKey,
   splitOf,
 } from "./parts";
+import { early } from "./split";
 import { orgStandingOptions } from "./standing-api";
 import styles from "./Standing.module.css";
-
-/** Most of a group's levels are still the starting guess: counts of them
- * would say something nobody has shown. */
-const early = (curve: StandingCurve) =>
-  curve.n > 0 && curve.settling > curve.n / 2;
 
 /**
  * The Overview's third view: how many students work behind, at and ahead of

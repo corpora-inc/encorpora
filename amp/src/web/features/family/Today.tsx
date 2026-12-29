@@ -10,7 +10,7 @@ import { Button, buttonClass } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
 import { Toast } from "../../ui/Toast";
 import { rememberContinuation } from "../continue/memory";
-import { lastPracticed } from "../learners/week-words";
+import { lastPracticed, lastPracticedOn } from "../learners/week-words";
 import { AskCard, useCheckpointAskDecision } from "../ask/AskCard";
 import { DataUseAsk } from "../research/DataUseAsk";
 import { LearnerRow } from "../learners/LearnerRow";
@@ -182,7 +182,7 @@ export function WeekFactsOf({
       <span className={`${styles.fact} ${styles.factWide}`} data-week-quiet="">
         <span className={styles.factLabel}>
           No practice yet this week. Last practiced{" "}
-          {lastPracticed(child.week.lastPracticed, today)}.
+          {lastPracticedOn(child.week.lastPracticed, today)}.
         </span>
       </span>
     );
@@ -1026,6 +1026,10 @@ export function FamilyTodayScreen() {
                             child={child}
                             classId={own?.id}
                             family={family}
+                            starting={starting}
+                            onPlay={(id) =>
+                              void handOver(id, undefined, undefined, "games")
+                            }
                           />
                           {only && (
                             <FirstWorkbookUntilMade

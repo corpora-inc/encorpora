@@ -312,7 +312,7 @@ test("no level change is given across a reset", { skip }, async (t) => {
   await day(40, 5);
   const before = async () =>
     (await familyRecords(f.db, f.account, f.family)).children[0]!.before;
-  assert.equal(await before(), 5);
+  assert.equal((await before())?.level, 5);
   await f.db.query(
     `INSERT INTO amp_practice_changes(learner_id,request_id,change,result,created_at) VALUES($1,gen_random_uuid(),'{"kind":"reset"}','{}',now()-interval '10 days')`,
     [f.learner],

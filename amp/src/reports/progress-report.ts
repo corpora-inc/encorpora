@@ -7,6 +7,7 @@ import type {
   StudentTimeResponse,
 } from "../schools/teacher-contracts";
 import { learnerWhere } from "../web/lib/learner-where";
+import { practiceMinutes } from "../web/lib/practice-minutes";
 import {
   likelyRange,
   rangeWords,
@@ -113,21 +114,28 @@ function weeks(exact: ProgressRecord) {
   // Whole minutes on paper (a record may carry exact ones).
   const record = {
     ...exact,
-    weeks: exact.weeks.map((w) => ({ ...w, minutes: Math.round(w.minutes) })),
+    weeks: exact.weeks.map((w) => ({
+      ...w,
+      minutes: Math.round(w.minutes),
+      // A week of a few quick answers is a week with practice.
+      practiced: w.minutes > 0 || (w.problems ?? 0) > 0,
+      figure: practiceMinutes(w.minutes, w.problems ?? 0),
+    })),
   };
   const largest = Math.max(1, ...record.weeks.map((w) => w.minutes));
   const total = record.weeks.reduce((sum, w) => sum + w.minutes, 0);
-  const active = record.weeks.filter((w) => w.minutes > 0).length;
-  if (!total)
+  const active = record.weeks.filter((w) => w.practiced).length;
+  const all = total ? count(total) : "&lt;1";
+  if (!active)
     return `<p class="quiet">No practice time in the last ${plural(record.weeks.length, "week")}.</p>`;
   const bars = record.weeks
     .map(
       (w) =>
-        `<span class="weekCol"><span class="weekValue">${w.minutes ? count(w.minutes) : ""}</span><span class="weekBar" style="height:${w.minutes ? Math.max(0.04, (w.minutes / largest) * WEEK_BAR).toFixed(3) : 0}in"></span><span class="weekDay">${dayWords(w.week, "month")}</span></span>`,
+        `<span class="weekCol"><span class="weekValue">${w.figure ? esc(w.figure.replace(/ min$/, "")) : ""}</span><span class="weekBar" style="height:${w.practiced ? Math.max(0.04, (w.minutes / largest) * WEEK_BAR).toFixed(3) : 0}in"></span><span class="weekDay">${dayWords(w.week, "month")}</span></span>`,
     )
     .join("");
-  return `<dl class="stats"><div><dd class="display">${count(total)}</dd><dt class="label">Active minutes</dt></div><div><dd class="display">${active}<span class="of"> of ${record.weeks.length}</span></dd><dt class="label">Weeks with practice</dt></div><div><dd class="display">${active ? count(total / active) : "0"}</dd><dt class="label">Minutes per active week</dt></div></dl>
-<div class="weeks" role="img" aria-label="${count(total)} active minutes over ${record.weeks.length} weeks">${bars}</div>`;
+  return `<dl class="stats"><div><dd class="display">${all}</dd><dt class="label">Active minutes</dt></div><div><dd class="display">${active}<span class="of"> of ${record.weeks.length}</span></dd><dt class="label">Weeks with practice</dt></div><div><dd class="display">${total / active < 1 ? "&lt;1" : count(total / active)}</dd><dt class="label">Minutes per active week</dt></div></dl>
+<div class="weeks" role="img" aria-label="${total ? count(total) : "Under 1"} active minutes over ${record.weeks.length} weeks">${bars}</div>`;
 }
 
 function skills(time: NonNullable<ProgressReportInput["time"]>) {

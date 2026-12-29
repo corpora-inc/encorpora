@@ -219,6 +219,26 @@ test("a label spelled in words is still the child's name", () => {
   );
 });
 
+test("a dash between clauses is a comma, and a title keeps its own", () => {
+  const sheet = {
+    people: [{ label: "Student 1", name: "Pip" }],
+    facts: [],
+    skills: [
+      {
+        id: "s1",
+        title: "Teen numbers 11–19: ten-and-ones",
+        standards: [],
+        grade: "K",
+      },
+    ],
+  };
+  for (const dash of [" — ", "—", " – ", " - "])
+    assert.equal(
+      fillIn(sheet, `Student 1 is still working on {s1}${dash}it is early.`),
+      "Pip is still working on teen numbers 11–19: ten-and-ones, it is early.",
+    );
+});
+
 test("the instructions never infer help from a low count without help", () => {
   assert.doesNotMatch(
     insightsSystem,

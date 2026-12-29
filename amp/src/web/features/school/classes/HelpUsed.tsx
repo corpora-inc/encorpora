@@ -27,8 +27,10 @@ const minutesText = (minutes: number) =>
 /**
  * Help a learner or a class used, a week to a row, newest first: how many
  * lessons, hints, videos and worked examples ("See why") were opened, the active
- * minutes on each, then how many answers came after help. Weeks with no help
- * are left out; with none at all it renders nothing.
+ * minutes on each, then how many answers came after help. The two are counts
+ * of different things (a hint on a problem that was skipped was opened, and has
+ * no answer), so where they differ the line under them says why. Weeks with no
+ * help are left out; with none at all it renders nothing.
  */
 export function HelpUsed({
   weeks,
@@ -51,6 +53,8 @@ export function HelpUsed({
         shown.reduce((sum, week) => sum + week.answersWith[kind], 0),
       ] as const,
   ).filter(([, count]) => count > 0);
+  const hints = shown.reduce((sum, week) => sum + week.hints.count, 0);
+  const hinted = shown.reduce((sum, week) => sum + week.answersWith.hint, 0);
   // A kind no one has opened has no column.
   const kinds = KINDS.filter(([kind]) =>
     shown.some((week) => week[kind].count > 0 || week[kind].minutes > 0),
@@ -99,13 +103,19 @@ export function HelpUsed({
       {answers > 0 && (
         <p className={styles.answers}>
           <span>
-            Answers with help: {number(assisted)} of {number(answers)}
+            {assisted ? number(assisted) : "None"} of {number(answers)}{" "}
+            {answers === 1 ? "answer" : "answers"} came after help
           </span>
           {byKind.map(([label, count]) => (
             <span key={label}>
               {label} {number(count)}
             </span>
           ))}
+        </p>
+      )}
+      {answers > 0 && hints > hinted && (
+        <p className={styles.why}>
+          A hint on a problem that was skipped or left has no answer to count.
         </p>
       )}
     </section>

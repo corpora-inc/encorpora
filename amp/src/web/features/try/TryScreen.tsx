@@ -34,6 +34,7 @@ import { TilePicker } from "../../ui/TileChoice";
 import { Toast } from "../../ui/Toast";
 import { LevelDots } from "../level/LevelDots";
 import { AnswerFeedback } from "../practice/AnswerFeedback";
+import { canListen } from "../practice/Listen";
 import {
   answer,
   lessonFor,
@@ -326,6 +327,7 @@ export function TryScreen() {
               entry.templateIds.includes(problem.templateId),
             ) ?? served.lesson
           }
+          listen={canListen(skill?.gradeBand)}
           calculator={calculatorAllowed(
             { id: problem.templateId },
             skill?.strand,

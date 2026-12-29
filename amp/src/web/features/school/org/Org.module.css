@@ -44,6 +44,16 @@
 .ledeAction {
   margin-top: var(--space-4);
 }
+.note {
+  display: grid;
+  gap: var(--space-4);
+}
+.noteActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
 .look {
   min-width: 0;
 }
@@ -1235,7 +1245,7 @@ button.danger:disabled {
 }
 .growthBars > li {
   display: grid;
-  grid-template-columns: 12.5em minmax(0, 1fr) 3em;
+  grid-template-columns: 12.5em minmax(0, 1fr) 10em;
   align-items: center;
   gap: var(--space-2) var(--space-4);
 }
@@ -1252,11 +1262,10 @@ button.danger:disabled {
 }
 .growthFigure {
   font-weight: 600;
-  text-align: end;
 }
 @media (max-width: 599px) {
   .growthBars > li {
-    grid-template-columns: minmax(0, 1fr) 3em;
+    grid-template-columns: minmax(0, 1fr) 10em;
   }
   .growthWho {
     grid-column: 1 / -1;

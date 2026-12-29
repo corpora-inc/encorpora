@@ -5,7 +5,7 @@ import type { AuthSession } from "../../../../auth";
 import { request } from "../../../../lib/api";
 import { AppError } from "../../../../lib/AppError";
 import { handingOver, type HandOver } from "../../../../lib/hand-over";
-import { useFinishSignIn } from "../../join/api";
+import { useFinishSignIn, type HandOverTo } from "../../join/api";
 import type { PracticeFilter } from "../../../practice/curriculum-filter";
 
 const failures: Record<string, string> = {
@@ -16,6 +16,10 @@ const failures: Record<string, string> = {
   learner_not_found:
     "That child isn’t in your class now. Refresh and try again.",
 };
+
+/** `starting` for a child on their way into their games: no Practice button's
+ * own child, so each of those waits disabled and only Play is busy. */
+export const playing = (learnerId: string) => `play:${learnerId}`;
 
 /** "Let Fox practice here": starts that child's own session on this device
  * and goes straight to practice; the parent's view returns when they sign
@@ -32,6 +36,7 @@ export function useHandOver(session: AuthSession) {
     learnerId: string,
     filter?: PracticeFilter,
     returnTo?: string,
+    to: HandOverTo = "practice",
   ) => {
     setError("");
     let mine: HandOver | undefined;
@@ -44,13 +49,21 @@ export function useHandOver(session: AuthSession) {
       // screen asks nothing more meanwhile (lib/practice-starting.ts).
       const opened = await handingOver(async (turn) => {
         newest.current = mine = turn;
-        setStarting(learnerId);
+        setStarting(to === "games" ? playing(learnerId) : learnerId);
         const grant = await request(
           `/family/learners/${learnerId}/practice-here`,
           studentGrantResource,
           { token: session.token, body: {}, signal: turn.signal },
         );
-        await finish(grant, turn, returnTo ?? location.href, filter, learnerId);
+        await finish(
+          grant,
+          turn,
+          returnTo ?? location.href,
+          filter,
+          learnerId,
+          undefined,
+          to,
+        );
       });
       if (!opened) stop();
     } catch (failure) {

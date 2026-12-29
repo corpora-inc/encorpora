@@ -72,6 +72,9 @@ export function fillIn(
     ),
   ]);
   const written = text
+    // A dash between clauses is a comma here, whatever the model writes: a
+    // title's own hyphens and ranges come from AMP, below.
+    .replace(/\s*—\s*|\s+[–-]\s+/g, ", ")
     .replace(BRACED, "$1")
     // "Student Three": the prompt asks for no digits, so a label is spelled.
     .replace(

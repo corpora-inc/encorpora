@@ -52,6 +52,7 @@ export function curveOf(
   settling: number,
   grid: Grid,
   seed: string,
+  notStarted = 0,
 ): StandingCurve {
   const stats = mixtureStats(students);
   const middle = medianInterval(students, { seed: seedOf(seed) });
@@ -74,6 +75,7 @@ export function curveOf(
       high: round(middle.high),
     },
     settling,
+    notStarted,
     behind: round(expectedBetween(students, -Infinity, -0.5), 2),
     within: round(expectedBetween(students, -0.5, 0.5), 2),
     ahead: round(expectedBetween(students, 0.5, Infinity), 2),

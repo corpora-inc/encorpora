@@ -26,8 +26,11 @@ export function familyNote(
   const [last = 0, now = 0] = [data.weeks.at(-2), data.weeks.at(-1)].map(
     (week) => Math.round(week?.minutes ?? 0),
   );
-  const time =
-    now && last
+  // A few quick answers round to 0 minutes: they are still practice.
+  const quick = now ? 0 : (data.weeks.at(-1)?.problems ?? 0);
+  const time = quick
+    ? `${first} has done ${quick} ${quick === 1 ? "problem" : "problems"} of math in AMP this week${last ? `, and did ${minutes(last)} last week` : ""}.`
+    : now && last
       ? `${first} has done ${minutes(now)} of math in AMP this week, and did ${minutes(last)} last week.`
       : now
         ? `${first} has done ${minutes(now)} of math in AMP this week.`

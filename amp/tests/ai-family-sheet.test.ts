@@ -30,7 +30,7 @@ const child = (
   month: activity(90, 60),
   daily: [{ day: "2026-12-14", problems: 30, minutes: 22 }],
   level: { level: 4.2, low: 3.4, high: 5, answered: 120 },
-  before: 3.9,
+  before: { level: 3.1, low: 2.6, high: 3.6 },
   areas: [{ title: "Number", level: 4 }],
   evidence: [
     {
@@ -80,7 +80,7 @@ test("the sheet names no child, and every figure is AMP's", () => {
   assert.equal(fact("Student 1", "right in all this week")!.value, "24 of 30");
   assert.equal(
     fact("Student 1", "level change in 28 days")!.value,
-    "up 0.3 of a grade",
+    "up about a grade",
   );
   const state = (id: string) => {
     const skill = sheet.skills.find((s) => s.title === id)!;
@@ -162,6 +162,33 @@ test("a question brings in the skills it names, by code or by words", () => {
   );
 });
 
+test("what a child keeps missing is on the sheet, by that name, before their latest skills", () => {
+  const miss = { correct: false, assisted: false };
+  const evidence = practiceCatalog.slice(0, 14).map((skill, i) => ({
+    ...child("Ava").evidence[1]!,
+    skillId: skill.id,
+    recent: i === 9 ? [miss, miss, miss] : [miss],
+    lastPracticed: `2026-12-${String(24 - i).padStart(2, "0")}T10:00:00Z`,
+  }));
+  const { sheet } = familySheet(
+    "2026-12-25",
+    [
+      child("Ava", { evidence }),
+      ...["Ben", "Cy", "Di"].map((name) => child(name)),
+    ],
+    none,
+  );
+  const stuck = sheet.skills.find(
+    (skill) => skill.title === practiceCatalog[9]!.title,
+  );
+  assert.ok(stuck, "it is on the sheet though nine skills are later");
+  const states = sheet.facts.filter((f) => f.value.startsWith("Keeps missing"));
+  assert.deepEqual(
+    states.map((f) => f.what),
+    [`${stuck.id} state`],
+  );
+});
+
 test("without an AI answer, the week in AMP's words", () => {
   assert.equal(
     weekInWords([child("Ava"), child("Will", { week: activity(0, 0) })]),
@@ -222,7 +249,14 @@ test("work marked from paper is never said to be done with help", () => {
   const { sheet } = familySheet("2026-12-15", [pip], none);
   const value = (what: string) =>
     sheet.facts.find((f) => f.what === what)?.value;
-  assert.equal(value("right with help this week"), "0 of 6");
+  // A parent is never told "0 of 6": there is no such count to cite.
+  assert.equal(value("right with help this week"), "none");
+  assert.equal(value("right without help this week"), "none");
+  assert.equal(
+    value(`${sheet.skills[0]!.id} latest answers right without help`),
+    "none",
+  );
+  assert.ok(!sheet.facts.some((f) => /^0 of /.test(f.value)));
   assert.equal(value("right in all this week"), "5 of 6");
   assert.equal(value("right on paper, marked by hand, this week"), "5 of 6");
   const { id } = sheet.skills[0]!;

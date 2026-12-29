@@ -5,6 +5,7 @@ import type {
   ClassStandingResponse,
   StandingGrid,
 } from "../../../../schools/standing-contracts";
+import { withoutLevel } from "../../../../learning/level-check";
 import { AppError } from "../../../lib/AppError";
 import { Button, buttonClass } from "../../../ui/Button";
 import { DataGrid, type DataGridColumn } from "../../../ui/DataGrid";
@@ -33,6 +34,11 @@ import styles from "./Standing.module.css";
 
 type Student = ClassStandingResponse["students"][number];
 
+/** Why a student has no level of their own here: never started, or started
+ * with no answer that finds one yet. Null: answers stand behind it. */
+const noLevel = (student: Student) =>
+  student.answered > 0 ? null : withoutLevel(student.started);
+
 /** A student's 95% range on the axis. */
 const rangeOf = (student: Student) => ({
   low: student.mu - 1.96 * student.sd,
@@ -54,11 +60,14 @@ function StudentBand({
 }) {
   const { low, high } = rangeOf(student);
   const settling = student.answered < settleAt;
-  const words = `${student.name}: ${signed(student.mu)} grades from their own, 95% range ${signed(low)} to ${signed(high)}, from ${student.answered} ${student.answered === 1 ? "answer" : "answers"}${
-    student.growth
-      ? `. Growth this term ${signed(student.growth.mu)} (${signed(student.growth.mu - 1.96 * student.growth.sd)} to ${signed(student.growth.mu + 1.96 * student.growth.sd)})`
-      : ". Not settled yet"
-  }.`;
+  const none = noLevel(student);
+  const words = none
+    ? `${student.name}: ${none.toLowerCase()}. The band is where students of this grade usually are.`
+    : `${student.name}: ${signed(student.mu)} grades from their own, 95% range ${signed(low)} to ${signed(high)}, from ${student.answered} ${student.answered === 1 ? "answer" : "answers"}${
+        student.growth
+          ? `. Growth this term ${signed(student.growth.mu)} (${signed(student.growth.mu - 1.96 * student.growth.sd)} to ${signed(student.growth.mu + 1.96 * student.growth.sd)})`
+          : ". Not settled yet"
+      }.`;
   return (
     <li>
       <EntityLink
@@ -72,6 +81,7 @@ function StudentBand({
           {showGrade && student.grade !== null && (
             <small>Gr {gradeName(student.grade)}</small>
           )}
+          {none && <small>{none}</small>}
         </span>
         <span className={styles.bandTrack} aria-hidden="true">
           <span
@@ -135,6 +145,8 @@ function StudentNumbers({
     </EntityLink>
   );
   const estimate = (student: Student) => {
+    const none = noLevel(student);
+    if (none) return <span className={styles.numbersRange}>{none}</span>;
     const { low, high } = rangeOf(student);
     return (
       <>
@@ -170,7 +182,7 @@ function StudentNumbers({
       header: "sd",
       width: 56,
       align: "end",
-      cell: (student) => plain(student.sd),
+      cell: (student) => (noLevel(student) ? "—" : plain(student.sd)),
     },
     {
       id: "answers",
@@ -211,9 +223,9 @@ function StudentNumbers({
             <span className={styles.numbersEstimate}>{estimate(student)}</span>
           </span>
           <span className={styles.numbersMeta}>
-            sd {plain(student.sd)} · {student.answered.toLocaleString("en-US")}{" "}
-            {student.answered === 1 ? "answer" : "answers"} · growth{" "}
-            {growthWords(student) ?? "not settled yet"}
+            {noLevel(student)
+              ? "0 answers"
+              : `sd ${plain(student.sd)} · ${student.answered.toLocaleString("en-US")} ${student.answered === 1 ? "answer" : "answers"} · growth ${growthWords(student) ?? "not settled yet"}`}
           </span>
         </div>
       )}

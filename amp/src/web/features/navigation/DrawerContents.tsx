@@ -271,7 +271,8 @@ export default function DrawerContents({
               {kind === "student" ? "Signed in as" : "Child"}
             </span>
             <strong>{chosen.name}</strong>
-            {student && account?.school && (
+            {/* A family has no class to name, and is where they are. */}
+            {student && account?.school && !account.school.family && (
               <span className={styles.context}>
                 {account.school.orgName}
                 {account.school.className && ` · ${account.school.className}`}

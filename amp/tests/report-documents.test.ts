@@ -16,6 +16,11 @@ const record = {
   objectives: [],
   work: [],
 };
+type ProgressRecordWeeks = {
+  week: string;
+  minutes: number;
+  problems?: number;
+}[];
 /** Printed documents carry everything they show: no request leaves the
  * renderer, and every name is text, never markup. */
 function selfContained(html: string) {
@@ -173,6 +178,31 @@ test("a week's bar is its share of the longest week", () => {
       Number(m[1]),
     ),
     [0.41, 0.82],
+  );
+});
+
+test("a week of a few quick answers is a week with practice, never none", () => {
+  const print = (weeks: ProgressRecordWeeks) =>
+    words(
+      progressReportHtml({
+        paper: "Letter",
+        name: "Ana",
+        first: "Ana",
+        subtitle: "",
+        facts: [],
+        today: "2026-11-10",
+        record: { ...record, weeks },
+      }).html,
+    );
+  const quick = print([
+    { week: "2026-11-02", minutes: 0, problems: 0 },
+    { week: "2026-11-09", minutes: 0, problems: 3 },
+  ]);
+  assert.doesNotMatch(quick, /No practice time/);
+  assert.match(quick, /&lt;1 Active minutes 1 of 2 Weeks with practice/);
+  assert.match(
+    print([{ week: "2026-11-09", minutes: 0, problems: 0 }]),
+    /No practice time in the last 1 week\./,
   );
 });
 

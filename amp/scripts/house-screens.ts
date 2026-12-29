@@ -138,11 +138,11 @@ export function houseScreens({
     screen("paid", {
       name: "child-page",
       path: "/overview",
-      // The page as it opens for the fixture's child, whose level is not
-      // found yet: where they start, with the level's section drawn. The
-      // practice-time chart is drawn only once a level has an answer behind
-      // it (Child.tsx, `starts`), so it is not waited for here.
-      ready: '[data-child-page] section[aria-labelledby="child-levels"]',
+      // The page, with its practice-time chart drawn (the run puts a week
+      // of practice and a level on record first, lib/house-family.ts): the
+      // chart's box holds a loading line until its days arrive
+      // (ChildActivity.tsx).
+      ready: '[data-child-page] [role=group][aria-label$="practice time"]',
       overlays: [
         // The menu, open. It was left out while a finger that began a
         // scroll on its place switcher opened the switcher (ui/Menu.tsx

@@ -1376,6 +1376,12 @@ export class RewardStore {
    * accident never costs the entry minimum again. The tab that opens it
    * holds it. A place that spends time opens only on a bank with time in
    * it, whatever the entry minimum.
+   *
+   * Opening it is not being there: the page that asked may never show it (the
+   * person goes elsewhere first), and then no word would ever stop the meter.
+   * So nothing is charged until a page on screen checks in that the learner
+   * is here, which it does as it mounts. The answer still says the learner
+   * is here: that page counts from its first frame.
    */
   async startSession(word: Omit<CheckInWord, "active">) {
     const context = await this.onOrOff();
@@ -1384,11 +1390,13 @@ export class RewardStore {
     const clock = await this.clock();
     const open = await this.settle(clock.now);
     if (open)
-      return this.checkInWith(context, open, clock, {
-        ...word,
-        activity: where,
-        active: true,
-      });
+      return this.checkInWith(
+        context,
+        open,
+        clock,
+        { ...word, activity: where, active: true },
+        true,
+      );
     await this.enter(context, where);
     const balance = await this.balance();
     const gate = await this.gate(context, clock, balance);
@@ -1400,9 +1408,9 @@ export class RewardStore {
       day: clock.day,
       at: clock.now,
       activity: where,
-      active: true,
+      active: false,
     });
-    return this.view(session, "running", clock.now);
+    return this.view({ ...session, active: true }, "running", clock.now);
   }
   /** The page's check-in: what it is doing, and whether the learner is
    * there. Charges the time since the last one at what the page said then. */
@@ -1420,6 +1428,8 @@ export class RewardStore {
     open: { session: OpenSession; standing: Standing },
     clock: { now: number; day: string; weekday: number },
     word: CheckInWord,
+    /** The market being opened, not a page on screen (`startSession`). */
+    opening = false,
   ) {
     const held = open.session;
     // A word from the holding tab older than one already counted: nothing
@@ -1515,7 +1525,10 @@ export class RewardStore {
     const next: OpenSession = {
       ...session,
       activity: word.activity,
-      active: word.active,
+      // Opened again by the page that is there, it goes on being there.
+      active: opening
+        ? session.active && word.tab === session.tabId
+        : word.active,
       tabId: word.tab,
       tabSeq: word.seq,
       // A takeover: from now, a word from a page that has not seen it is
@@ -1534,7 +1547,11 @@ export class RewardStore {
           : session.lastActiveAt,
     };
     await this.persist(next);
-    return this.view(next, standingOf(next, clock.now, next.values), clock.now);
+    return this.view(
+      { ...next, active: word.active },
+      standingOf(next, clock.now, next.values),
+      clock.now,
+    );
   }
   /** The session that goes on from `before` (split at midnight, or by an
    * adult's change) as this word reaches it. A word that the learner is not

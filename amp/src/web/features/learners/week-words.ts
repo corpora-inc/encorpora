@@ -27,6 +27,12 @@ export function lastPracticed(day: string, today: string) {
   return DAY.format(new Date(`${day}T12:00:00Z`));
 }
 
+/** The same, inside a sentence: "today", "yesterday", "Nov 3". */
+export const lastPracticedOn = (day: string, today: string) =>
+  lastPracticed(day, today).replace(/^(Today|Yesterday)$/, (word) =>
+    word.toLowerCase(),
+  );
+
 /** A practiced learner's week with nothing in it yet: one quiet line, never
  * "None" (the same words on a family's Today and a child's page). */
 export const QUIET_WEEK = "No practice yet this week";
@@ -120,9 +126,10 @@ export function weekDays(
   });
 }
 
-/** Whether a day had any practice. */
-export const practiced = (day: { minutes: number; problems: number }) =>
-  day.minutes > 0 || day.problems > 0;
+/** Whether a day or a week had any practice: any time at all, or any answer
+ * (a few quick ones round to 0 minutes). */
+export const practiced = (day: { minutes: number; problems?: number }) =>
+  day.minutes > 0 || (day.problems ?? 0) > 0;
 
 /** "Mon", "Tue"… for a day. */
 export const weekdayName = (day: string) =>
