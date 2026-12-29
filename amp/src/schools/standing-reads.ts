@@ -24,10 +24,14 @@ import { levelSdSql } from "./student-sd.js";
 import { PERSON_NAME } from "./term-grades.js";
 
 /**
- * Where students stand against their own grade, as curves: each student with
- * enough answers for a level at their estimate N(μ, σ²). The rest are counted
- * as not known yet, never at a guess. Before anyone has a level the curve is
- * everyone's starting guess: a new school is flat and wide.
+ * Where students stand against their own grade, as curves. Every rostered
+ * student is on them: a student with answers at their estimate N(μ, σ²); one
+ * whose practice has opened but who hasn't answered yet at the stored starting
+ * guess and its wide sd; one who has never opened practice at the age-expected
+ * grade with the typical national spread for their grade. A new school is a
+ * flat, wide curve that narrows as answers come in.
+ * What the screens say is `known`, the same over only the students whose
+ * level is found.
  */
 type Database = Pick<PoolClient, "query">;
 
@@ -133,25 +137,27 @@ export async function readOrgStanding(
     ),
     ungraded: everyone.length - members.length,
   });
+  const all = groups.map((group) => {
+    const members = onAxis.filter((entry) => group.has(entry.row));
+    return {
+      id: group.id,
+      name: group.name,
+      kind: group.kind,
+      grades: gradesOf(members.map((entry) => entry.row)),
+      curve: curveFor(members, group.id, rows.filter(group.has)),
+    };
+  });
   return {
     org: { id: org.id, name: org.name, kind: org.kind },
     settleAt: PLACEMENT_ATTEMPTS,
     grid,
     all: curveFor(onAxis, org.id, rows),
     grades: gradesOf(rows),
-    groups: groups
-      .map((group) => {
-        const members = onAxis.filter((entry) => group.has(entry.row));
-        return {
-          id: group.id,
-          name: group.name,
-          kind: group.kind,
-          grades: gradesOf(members.map((entry) => entry.row)),
-          curve: curveFor(members, group.id, rows.filter(group.has)),
-        };
-      })
-      // An empty group has nothing to show.
-      .filter((group) => group.curve.n + group.curve.ungraded > 0),
+    // An empty group has no curve to show.
+    groups: all.filter((group) => group.curve.n > 0),
+    ungradedGroups: all.filter(
+      (group) => group.curve.n === 0 && group.curve.ungraded > 0,
+    ),
   };
 }
 

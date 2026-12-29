@@ -3,15 +3,21 @@ import type { StandingCurve } from "../../../../../schools/standing-contracts";
 import { settlingWords, splitWords } from "../parts";
 import { splitOf } from "../split";
 
-const curve = (over: object) =>
-  ({
+const curve = (over: object) => {
+  const all = {
     n: 139,
     settling: 0,
     behind: 39.2,
     within: 45.3,
     ahead: 54.5,
     ...over,
-  }) as unknown as StandingCurve;
+  };
+  const { settling, behind, within, ahead } = all;
+  return {
+    ...all,
+    known: { n: all.n - settling, behind, within, ahead },
+  } as unknown as StandingCurve;
+};
 
 test("a title counts the students whose level is found, and says so", () => {
   expect(splitWords(curve({}))).toBe(

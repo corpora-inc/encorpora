@@ -63,6 +63,10 @@ export function splitWords(curve: StandingCurve) {
   const { found, unknown, within, ahead } = splitOf(curve);
   const there = within + ahead;
   const n = (value: number) => value.toLocaleString("en-US");
+  // An older server's counts, over everyone: said as they were, with the line
+  // under them for who has too few answers.
+  if (found === null)
+    return `About ${n(there)} of ${n(curve.n)} ${curve.n === 1 ? "student works" : "students work"} at grade level or ahead`;
   const known = unknown ? " with a level so far" : "";
   if (found === 1)
     return `The one student${known} likely works ${there ? "at grade level or ahead" : "below grade level"}`;
@@ -164,8 +168,9 @@ export function StandingSplit({
                 </p>
                 <p>
                   A level is an estimate, so each student counts toward a part
-                  by how likely they are to be in it. A student with fewer than{" "}
-                  {settleAt} answers has no level yet and counts toward none.
+                  by how likely they are to be in it.
+                  {curve.known &&
+                    ` A student with fewer than ${settleAt} answers has no level yet and counts toward none.`}
                 </p>
               </div>
             }

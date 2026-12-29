@@ -128,7 +128,8 @@ export function growthLine(
  * level: the Levels view's own count (standing/split.ts). */
 function levelsLine(curve: StandingCurve) {
   const { found, unknown, within, ahead } = splitOf(curve);
-  if (early(curve) || found < NOTE_STUDENTS) return "";
+  // Null: an older server's counts, starting guesses in them.
+  if (found === null || early(curve) || found < NOTE_STUDENTS) return "";
   const there = within + ahead;
   // Never a count that could be one child, in either group: "1 of 10 work at
   // grade level" tells whoever knows the other nine about the tenth.

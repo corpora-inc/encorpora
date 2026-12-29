@@ -126,15 +126,32 @@ test(
       assert.deepEqual([without.all.n, without.all.ungraded], [11, 1]);
       assert.equal(without.groups[0]!.curve.ungraded, 1);
       assert.equal((await readClassStanding(db, klass.id)).curve.ungraded, 1);
-      await ungrade(5);
+      // A class with no grades at all is beside the groups, never among them:
+      // an open page would give it a row that counts no one.
+      const ungraded = students.map((student) => student.personId);
+      const allGrades = (grade: number | null) =>
+        db.query("UPDATE amp_people SET grade_level=$2 WHERE id=ANY($1)", [
+          ungraded,
+          grade,
+        ]);
+      await allGrades(null);
+      const none = await readOrgStanding(db, org.id);
+      assert.deepEqual(none.groups, []);
+      assert.equal(none.ungradedGroups![0]!.curve.ungraded, 12);
+      await allGrades(5);
 
       // Two have a level: they alone are counted, the rest never at a guess.
       for (const student of students.slice(0, 2))
         await level(student.learnerId, -16, 8, 0.2, 25);
       const two = await readOrgStanding(db, org.id);
       assert.deepEqual([two.all.n, two.all.settling], [12, 10]);
-      assert.ok(Math.abs(two.all.ahead - 2) < 0.02, `ahead ${two.all.ahead}`);
-      assert.ok(two.all.behind + two.all.within < 0.02);
+      const known = two.all.known!;
+      assert.equal(known.n, 2);
+      assert.ok(Math.abs(known.ahead - 2) < 0.02, `ahead ${known.ahead}`);
+      assert.ok(known.behind + known.within < 0.02);
+      // The older fields hold everyone still, as an open page reads them.
+      const { behind, within, ahead } = two.all;
+      assert.ok(Math.abs(behind + within + ahead - 12) < 0.02);
       await db.query(
         "DELETE FROM amp_level_days WHERE learner_id=ANY($1::text[]) AND day=$2",
         [students.slice(0, 2).map((s) => s.learnerId), day(-16)],

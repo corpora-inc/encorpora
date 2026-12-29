@@ -28,12 +28,14 @@ export function StandingScreen() {
   const data = standing.data;
   const groups = useMemo(
     () =>
-      [...(data?.groups ?? [])].sort((a, b) =>
+      [...(data?.groups ?? []), ...(data?.ungradedGroups ?? [])].sort((a, b) =>
         compareClassNames(a.name, b.name),
       ),
     [data],
   );
   const district = data ? data.org.kind !== "school" : false;
+  // The curve of the known levels, as the counts are.
+  const drawn = data && { ...data.all, ...data.all.known };
   return (
     <OrgFrame orgId={orgId} nav="standing" title="Where students stand">
       {standing.isPending ? (
@@ -108,8 +110,8 @@ export function StandingScreen() {
               <figure className={styles.figure}>
                 <CurvePlot
                   grid={data.grid}
-                  curve={data.all}
-                  top={peakOf([data.all])}
+                  curve={drawn!}
+                  top={peakOf([drawn!])}
                   bandLabel="Their grade"
                   label={splitWords(data.all)}
                   name={data.org.name}

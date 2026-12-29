@@ -44,15 +44,21 @@ const practice = (rLow = 0.2) =>
       ],
     },
   }) as unknown as PracticeResponse;
-const levels = (over: object = {}) =>
-  ({
+const levels = (over: object = {}) => {
+  const curve = {
     n: 139,
     settling: 3,
     behind: 39,
     within: 45,
     ahead: 55,
     ...over,
-  }) as unknown as StandingCurve;
+  };
+  const { settling, behind, within, ahead } = curve;
+  return {
+    ...curve,
+    known: { n: curve.n - settling, behind, within, ahead },
+  } as unknown as StandingCurve;
+};
 
 const growths = (points: [number, number][], over: object = {}) => {
   const at = practice();
@@ -214,6 +220,10 @@ test("levels count only students whose level is found, never a starting guess", 
   expect(leaderNote(view(), undefined, levels({ settling: 100 }))).not.toMatch(
     /grade level/,
   );
+  // An older server's counts have the guesses in them: nothing is said.
+  expect(
+    leaderNote(view(), undefined, { ...curve, known: undefined }),
+  ).not.toMatch(/grade level/);
 });
 
 test("a demo is said to be one", () => {

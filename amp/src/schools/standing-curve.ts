@@ -45,33 +45,25 @@ export const round = (value: number, places = 3) => {
 const compact = (values: Float64Array) =>
   Array.from(values, (value) => (value ? Number(value.toPrecision(4)) : 0));
 
-/** A group's curve and the numbers it is read by. `found` says whose level
- * answers stand behind: only they are counted and drawn, since a starting
- * guess sits at the student's own grade and would say something nobody has
- * shown. Before anyone has a level, everyone's guess: a flat, wide curve. */
-export function curveOf(
-  everyone: readonly Normal[],
-  everyGrade: readonly (number | null)[],
-  found: readonly boolean[],
+/** Some students' curve and its numbers: the even mixture of their own. */
+function mixtureOf(
+  students: readonly Normal[],
+  grades: readonly (number | null)[],
   grid: Grid,
   seed: string,
-  notStarted = 0,
-): StandingCurve {
-  const some = found.includes(true);
-  const students = some ? everyone.filter((_, at) => found[at]) : everyone;
-  const grades = some ? everyGrade.filter((_, at) => found[at]) : everyGrade;
+) {
   const stats = mixtureStats(students);
   const middle = medianInterval(students, { seed: seedOf(seed) });
-  const known = grades.filter((grade): grade is number => grade !== null);
+  const graded = grades.filter((grade): grade is number => grade !== null);
   const byGrade = new Map<number, number>();
-  for (const grade of known) byGrade.set(grade, (byGrade.get(grade) ?? 0) + 1);
+  for (const grade of graded) byGrade.set(grade, (byGrade.get(grade) ?? 0) + 1);
   const typical = [...byGrade].map(([grade, count]) => ({
     mu: 0,
     sd: withinGradeSd(grade),
-    weight: count / known.length,
+    weight: count / graded.length,
   }));
   return {
-    n: everyone.length,
+    n: stats.n,
     median: middle && round(middle.median),
     mean: stats.mean === null ? null : round(stats.mean),
     sd: stats.sd === null ? null : round(stats.sd),
@@ -80,12 +72,36 @@ export function curveOf(
       low: round(middle.low),
       high: round(middle.high),
     },
-    settling: found.filter((level) => !level).length,
-    notStarted,
     behind: round(expectedBetween(students, -Infinity, -0.5), 2),
     within: round(expectedBetween(students, -0.5, 0.5), 2),
     ahead: round(expectedBetween(students, 0.5, Infinity), 2),
     density: compact(mixtureDensity(students, grid)),
     typical: compact(weightedDensity(typical, grid)),
+  };
+}
+
+/** A group's curve and the numbers it is read by, over every student, those
+ * on a starting guess too; and `known`, the same over those whose level
+ * answers stand behind (`found`), which the screens read. A page left open
+ * from an older release reads the first, so its meaning never changes. */
+export function curveOf(
+  students: readonly Normal[],
+  grades: readonly (number | null)[],
+  found: readonly boolean[],
+  grid: Grid,
+  seed: string,
+  notStarted = 0,
+): StandingCurve {
+  const { n, behind, within, ahead, middle, density, typical } = mixtureOf(
+    students.filter((_, at) => found[at]),
+    grades.filter((_, at) => found[at]),
+    grid,
+    seed,
+  );
+  return {
+    ...mixtureOf(students, grades, grid, seed),
+    settling: found.filter((level) => !level).length,
+    notStarted,
+    known: { n, behind, within, ahead, middle, density, typical },
   };
 }

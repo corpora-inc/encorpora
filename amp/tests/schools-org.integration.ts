@@ -319,17 +319,18 @@ test(
       );
 
       await t.test(
-        "the standing curves count every student, and draw only those with a level",
+        "the standing curves hold every student, and beside them only those with a level",
         async () => {
           const response = await get(`/orgs/${alder.id}/standing`, HEAD);
           assert.equal(response.statusCode, 200, response.body);
           const view = response.json();
-          // Amara and Caleb have a level; Gia's unanswered guess and Wen's none
-          // are counted as not known, and never at a guess.
+          // Amara, Caleb, Gia's unanswered guess and Wen with no level: all four.
           assert.equal(view.all.n, 4);
           assert.equal(view.all.settling, 2);
           const total = view.all.behind + view.all.within + view.all.ahead;
-          assert.ok(Math.abs(total - 2) < 0.02, `${total}`);
+          assert.ok(Math.abs(total - 4) < 0.01, `${total}`);
+          // Amara and Caleb alone have a level.
+          assert.equal(view.all.known.n, 2);
           // The curve integrates to one over its axis.
           const area =
             view.all.density.reduce((sum: number, y: number) => sum + y, 0) *
