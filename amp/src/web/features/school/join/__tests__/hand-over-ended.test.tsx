@@ -37,16 +37,21 @@ const fake = vi.hoisted(() => ({
   practice: null as null | Promise<void>,
   signOut: vi.fn(async () => ({}) as { error?: { message: string } }),
   signedIn: true,
+  /** The adult's session, its body still on the way. */
+  sessionBody: null as null | Promise<void>,
   grants: 0,
 }));
 vi.mock("../../../../account-client", () => ({
   accountClient: {
     signOut: fake.signOut,
-    getSession: async () => ({
-      data: fake.signedIn
-        ? { session: { token: "parent" }, user: { id: "parent" } }
-        : null,
-    }),
+    getSession: async () => {
+      await fake.sessionBody;
+      return {
+        data: fake.signedIn
+          ? { session: { token: "parent" }, user: { id: "parent" } }
+          : null,
+      };
+    },
   },
 }));
 vi.mock("@tanstack/react-router", async (actual) => ({
@@ -90,7 +95,7 @@ beforeEach(() => {
   sessionStorage.clear();
   localStorage.clear();
   window.history.replaceState({}, "", FAMILY);
-  Object.assign(fake, { signedIn: true, grants: 0 });
+  Object.assign(fake, { signedIn: true, sessionBody: null, grants: 0 });
   fake.practice = new Promise((resolve) => (practiceLoaded = resolve));
   fake.signOut.mockReset().mockImplementation(async () => {
     fake.signedIn = false;
@@ -364,6 +369,32 @@ test("from the child's practice, two Back to the grown-up's own: it is the grown
   nobodyButTheParent();
   expect(shown).toEqual(["st_wren1", "parent"]);
   expect(fake.grants).toBe(1);
+});
+
+test("that way back left for the child's practice before the session answers: the late answer never shows the parent over it", async () => {
+  await wrenOpening();
+  applyDeferredIdentity();
+  let answer!: () => void;
+  fake.sessionBody = new Promise((resolve) => (answer = resolve));
+  const own = goTo(`/practice/${OWN}`).then(
+    () => "opened",
+    (error: Error) => error.name,
+  );
+  await settle();
+  // Forward asks for itself, is answered, and practice is the child's.
+  fake.sessionBody = null;
+  await forward();
+  applyDeferredIdentity();
+  const before = [...shown];
+  expect(before.at(-1)).toBe("st_wren2");
+  answer();
+  expect(await own).toBe("AbortError");
+  await settle();
+  expect(shown).toEqual(before);
+  expect(studentSession()?.token).toBe("st_wren2");
+  expect(queryClient.getQueryData(sessionOptions.queryKey)?.token).toBe(
+    "st_wren2",
+  );
 });
 
 test("Sign out while Forward's practice loads signs the grown-up out", async () => {

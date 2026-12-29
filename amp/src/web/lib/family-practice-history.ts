@@ -202,10 +202,13 @@ async function addressedChild(
  * reload: what the way home does on its way (below), for a control that
  * opens one of the parent's own screens itself ("Continue with AMP" at the
  * free problems' end). Returns the parent's sign-in, or null if it ended.
+ * `signal`: the navigation it is for. One left before the session answers
+ * shows nobody: the tab may be the child's again by then.
  */
-export async function takeDeviceBack() {
+export async function takeDeviceBack(signal?: AbortSignal) {
   clearStudentDevice();
   const parent = await accessSession();
+  signal?.throwIfAborted();
   notifyDeviceSessionChanged(parent, { handoff: true });
   return parent;
 }
@@ -245,8 +248,7 @@ async function reconcile(
     (await namesAnother(location.pathname, student))
   ) {
     signal.throwIfAborted();
-    await takeDeviceBack();
-    signal.throwIfAborted();
+    await takeDeviceBack(signal);
     return reconcile(location, signal, onView, turn);
   }
   // No hand-over recorded and nobody's sign-in in this tab but the adult's:
