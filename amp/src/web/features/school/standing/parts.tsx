@@ -3,7 +3,10 @@ import type { StandingCurve } from "../../../../schools/standing-contracts";
 import { StatRow, StatTile } from "../../../ui/StatTile";
 import { FigureTip, TipZone } from "../classes/teacher-shared";
 import { intervalWords, plain, signed } from "./format";
+import { splitOf } from "./split";
 import styles from "./Standing.module.css";
+
+export { splitOf };
 
 /** "Grades behind" and "Grades ahead" under an axis. */
 export function AxisEnds() {
@@ -90,7 +93,12 @@ export function settlingWords(curve: StandingCurve, settleAt: number) {
   const none = curve.notStarted ?? 0;
   const few = curve.settling - none;
   if (none > 0 && none === curve.n) return "No one has started yet.";
-  const of = (count: number) => `${n(count)} of ${n(curve.n)} students`;
+  const of = (count: number) =>
+    count === curve.n
+      ? count === 1
+        ? "The one student"
+        : `All ${n(count)} students`
+      : `${n(count)} of ${n(curve.n)} students`;
   const lines = [
     ...(none ? [`${of(none)} ${none === 1 ? "has" : "have"} not started`] : []),
     ...(few > 0
@@ -115,23 +123,6 @@ export const curveSentence = (curve: StandingCurve, settleAt?: number) => {
   }`;
 };
 
-/** Whole students behind, at and ahead of their own grade, adding up to the
- * group: each estimate counts where its chances fall, so the counts are
- * expected ones, rounded so none is lost. */
-export function splitOf(curve: StandingCurve) {
-  const exact = [curve.behind, curve.within, curve.ahead];
-  const whole = exact.map(Math.floor);
-  let left = curve.n - whole.reduce((sum, value) => sum + value, 0);
-  const order = [0, 1, 2].sort(
-    (a, b) => exact[b]! - whole[b]! - (exact[a]! - whole[a]!),
-  );
-  for (const index of order) {
-    if (left <= 0) break;
-    whole[index]! += 1;
-    left -= 1;
-  }
-  return { behind: whole[0]!, within: whole[1]!, ahead: whole[2]! };
-}
 const SPLIT = [
   { key: "behind", label: "Behind" },
   { key: "within", label: "At grade level" },

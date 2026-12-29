@@ -14,6 +14,9 @@ test("a school's levels tell who has not started from who has no level yet", () 
     "1 of 24 students has started, with too few answers for a level yet (under 8).",
   );
   expect(settlingWords(curve(24, 24, 24), 8)).toBe("No one has started yet.");
+  expect(settlingWords(curve(14, 14, 0), 20)).toBe(
+    "All 14 students have started, with too few answers for a level yet (under 20).",
+  );
   expect(settlingWords(curve(24, 0, 0), 8)).toBe("");
 });
 

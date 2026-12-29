@@ -44,6 +44,16 @@
 .ledeAction {
   margin-top: var(--space-4);
 }
+.note {
+  display: grid;
+  gap: var(--space-4);
+}
+.noteActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
 .look {
   min-width: 0;
 }

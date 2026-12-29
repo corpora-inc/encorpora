@@ -33,6 +33,8 @@ import {
 import { OrgFrame } from "../OrgFrame";
 import { PageHead } from "../parts";
 import { classPath, orgPath } from "../paths";
+import { LeaderNote } from "./LeaderNote";
+import { hasLeaderNote } from "./leader-note";
 import { TrendChart } from "./charts";
 import { gradeSize } from "../../../../learning/level-check";
 import { growthRangeWords, growthShort, growthWords } from "./growth-words";
@@ -109,6 +111,8 @@ type Usage = {
 /** Growth as its median, in grade words; where it likely sits and how many
  * students it is from are a tap away. */
 function GrowthCell({ row, short = false }: { row: Usage; short?: boolean }) {
+  // No one there to grow, as the column beside it says.
+  if (!row.students) return <span>—</span>;
   const words = short ? growthShort(row) : growthWords(row);
   // Nobody settled yet: there is no more to open.
   if (row.growth === null || !row.placed) return <span>{words}</span>;
@@ -130,9 +134,11 @@ const growthTip = (row: Usage): TipCard => {
   };
 };
 const growthLabel = (row: Usage) =>
-  row.growth === null || !row.placed
-    ? growthWords(row)
-    : `${growthWords(row)}, from ${number(row.placed)} settled ${row.placed === 1 ? "student" : "students"}`;
+  !row.students
+    ? "No students yet"
+    : row.growth === null || !row.placed
+      ? growthWords(row)
+      : `${growthWords(row)}, from ${number(row.placed)} settled ${row.placed === 1 ? "student" : "students"}`;
 const usageColumns = <Row extends Usage>(): DataGridColumn<Row>[] => [
   {
     id: "students",
@@ -582,6 +588,15 @@ export function OverviewScreen() {
                         .filter(Boolean)
                         .join(" ")}
                     </p>
+                  )}
+                  {hasLeaderNote(view) && (
+                    <div className={styles.ledeAction}>
+                      <LeaderNote
+                        view={view}
+                        practice={practice}
+                        demo={org?.demo === true}
+                      />
+                    </div>
                   )}
                 </div>
                 <WhereToLook
