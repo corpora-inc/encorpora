@@ -366,6 +366,16 @@ nav button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+/* It has no word to give it a width: a full target wherever the row's word
+   buttons share or shrink (the phone's row, the feedback sheet's five). */
+.practice-tools button[data-listen],
+.shell.immersive .practice-tools button[data-listen],
+.shell.immersive
+  .feedback
+  .practice-tools:has(> :nth-child(1))
+  button[data-listen] {
+  flex: none;
   min-width: 44px;
 }
 [data-listen] svg {
