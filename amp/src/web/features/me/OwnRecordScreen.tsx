@@ -40,6 +40,7 @@ import { useHeroAction } from "../../lib/shell-slots";
 import { OwnGamesNews } from "./OwnGamesNews";
 import styles from "./Own.module.css";
 import { practiceParams } from "../spaces/identity";
+import { PlayGlyph } from "../../ui/PlayGlyph";
 
 /** The adult's own place, under the app frame's bar (logo, the Progress tabs
  * and Practice). The record reads in the teacher's dense styles, whose
@@ -192,9 +193,7 @@ export function OwnRecordScreen() {
                   params={practiceParams(data.learner.id)}
                   className={buttonClass("primary", styles.start)}
                 >
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M4.5 2.8v10.4L13 8 4.5 2.8Z" />
-                  </svg>
+                  <PlayGlyph />
                   {started ? "Keep practicing" : "Start practicing"}
                 </Link>
               ) : undefined

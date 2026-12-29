@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import styles from "./FocusMix.module.css";
+import { PlayGlyph } from "../../ui/PlayGlyph";
 
 /** Why AMP chose a problem, as a dashboard groups them. */
 export type FocusKey =
@@ -91,9 +92,7 @@ export function FocusLine({
             onClick={() => onPractice(skill.id)}
           >
             {words}
-            <svg className={styles.play} viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M4.5 2.8v10.4L13 8 4.5 2.8Z" />
-            </svg>
+            <PlayGlyph className={styles.play} />
           </button>
         ) : (
           <p key={key} className={styles.line} data-focus={key}>

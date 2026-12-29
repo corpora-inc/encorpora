@@ -13,6 +13,7 @@ import {
   type PitchVideoFraming,
 } from "./video";
 import styles from "./Pitch.module.css";
+import { PlayGlyph } from "../../ui/PlayGlyph";
 
 function localStorageOrNull() {
   try {
@@ -163,9 +164,7 @@ export function PitchVideo({ video }: { video: Video }) {
             aria-label={`Play video ${duration}: ${video.title}, with sound`}
           >
             <span className={styles.playMark} aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M8 5.5v13l10.5-6.5z" />
-              </svg>
+              <PlayGlyph />
             </span>
             <span className={styles.playLabel}>
               Play video <span className={styles.duration}>{duration}</span>

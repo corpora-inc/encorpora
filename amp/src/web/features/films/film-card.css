@@ -1,0 +1,146 @@
+/* A film, wherever one is offered (features/films/FilmCard.tsx): a skill's
+   sheet, a lesson's head, the lesson opened from a problem. The poster is a
+   picture of the film, on the film's own paper in either theme; without
+   one, the dark board lit in the skill's area hue. Its 16:9 box is
+   reserved, so nothing moves while a sheet fills. A plain stylesheet, in
+   the app's first cascade (app/styles.ts): a lesson is drawn under Node
+   too, where a module's stylesheet cannot be loaded. */
+.film-card {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  border-radius: var(--radius-small);
+  color: inherit;
+  text-decoration: none;
+}
+.film-card:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+.film-card-poster {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--radius-small);
+  background:
+    radial-gradient(
+      circle at 30% 20%,
+      color-mix(in srgb, var(--area, var(--atlas-area-0)) 42%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--area, var(--atlas-area-0)) 18%, var(--atlas-panel)),
+      var(--atlas-surface)
+    );
+}
+/* The picture: the paper it is drawn on is there before it, so it arrives
+   without a flash. Its edge is drawn over it. */
+.film-card-poster:is([data-film-poster="picture"], [data-film-poster="wait"]) {
+  border: 0;
+  background: var(--film-paper);
+}
+.film-card-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.film-card-poster:is(
+    [data-film-poster="picture"],
+    [data-film-poster="wait"]
+  )::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-border);
+  border-radius: inherit;
+  transition: border-color var(--motion-fast) var(--ease-standard);
+}
+.film-card:hover .film-card-poster[data-film-poster="picture"]::after {
+  border-color: var(--color-primary);
+}
+/* The board's faint squares. */
+.film-card-poster[data-film-poster="board"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--atlas-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--atlas-border) 1px, transparent 1px);
+  background-size: 16px 16px;
+  opacity: 0.35;
+}
+.film-card-play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--atlas-light) 92%, transparent);
+  color: var(--atlas-surface);
+  box-shadow: 0 2px 12px
+    color-mix(in srgb, var(--atlas-surface) 60%, transparent);
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.film-card-play svg {
+  width: 15px;
+  height: 15px;
+  margin-left: 1px;
+}
+.film-card:hover .film-card-play {
+  transform: scale(1.08);
+}
+.film-card-words {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+/* Its length under its words, as a problem type's row says it has a film:
+   never over the picture, which is small on a phone. */
+.film-card-length {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-primary);
+  font-size: var(--text-label);
+  font-weight: 600;
+  font-variant-numeric: var(--numeric);
+}
+/* (The mark's own space: its edge on the words'.) */
+.film-card-length svg {
+  width: 10px;
+  height: 10px;
+  margin-left: -3px;
+}
+.film-card-title {
+  font-size: var(--text-table-small);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.film-card:hover .film-card-title {
+  color: var(--color-primary);
+}
+/* A row: its words beside its picture. */
+.film-card[data-row] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--space-3);
+}
+.film-card[data-row] .film-card-title {
+  font-size: inherit;
+}
+/* The lesson's own film: a small picture, the lesson under it. */
+.film-card[data-film-link] {
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-card-play {
+    transition: none;
+  }
+}
