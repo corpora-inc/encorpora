@@ -6,6 +6,7 @@ import { Link, useParams } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import type { TodayResponse } from "../../../../schools/teacher-contracts";
 import { Button, buttonClass } from "../../../ui/Button";
+import { Toast } from "../../../ui/Toast";
 import { EmptyState } from "../../../ui/EmptyState";
 import { meOptions } from "../../../lib/query";
 import { currentSession, orgOptions } from "../api";
@@ -183,6 +184,7 @@ function ClassToday({
   if (games.offer && !closed && mostPracticed(data)) entries.push(games.offer);
   return (
     <>
+      <Toast message={games.error} onDismiss={games.clearError} />
       {/* A new class: what it showed it can do, or that it is too early. */}
       {data.firstDays && !closed && (
         <div className={todayStyles.firstDays} data-first-days="">
