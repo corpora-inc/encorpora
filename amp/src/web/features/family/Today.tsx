@@ -582,11 +582,12 @@ export function FamilyTodayScreen() {
       <ChildLinks
         child={child}
         workbooks={readsWorkbooks(child)}
-        // What their page's Reports holds: a progress report once there is
-        // an answer to report, or the family's grades to decide.
+        // What their page's Reports holds, once there is an answer to report:
+        // a progress report, or the family's grades to decide.
         reports={
-          (child.capabilities.readProgress && (level?.answered ?? 0) > 0) ||
-          (!!own && child.capabilities.editGrades)
+          (level?.answered ?? 0) > 0 &&
+          (child.capabilities.readProgress ||
+            (!!own && child.capabilities.editGrades))
         }
         // Beside the skills it is one step past; a new family's first look
         // is where the child starts, and nothing else yet.
