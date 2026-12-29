@@ -1384,10 +1384,17 @@ function familyPlaceSpace(
               icon: "class",
               current: frame.leaf === "",
             },
-            ...learners.map((child) => ({
+            // Across to another child keeps the screen: from one's
+            // Pathways to the other's Pathways, where this reader may read
+            // them (else their page).
+            ...children.map((child) => ({
               id: `child:${child.id}`,
               label: child.name,
-              path: `${home}/kids/${child.id}`,
+              path: `${home}/kids/${child.id}${
+                theirs && onRecord && child.capabilities.readProgress
+                  ? `/${record.screen}`
+                  : ""
+              }`,
               icon: "child" as const,
               current: kid === child.id,
             })),
