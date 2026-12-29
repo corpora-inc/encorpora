@@ -60,7 +60,7 @@ test("every figure on the Command page comes from the configured list", () => {
     "counted once",
     "named on the",
     "2027 list prices",
-    "February 2027",
+    "Early access.",
     "No agency has reviewed or endorsed these modules",
 
     "a price list, not a contract",
@@ -68,6 +68,8 @@ test("every figure on the Command page comes from the configured list", () => {
     "hosting and a hosted model",
   ])
     assert.ok(html.includes(shown), shown);
+  // The page gives no delivery date: a date goes stale.
+  assert.ok(!html.includes("February 2027") && !html.includes("First deliveries"));
   // A year at the minimum, and only the pages beyond those the first year includes:
   // 200 of 1,000 public pages, and 200 of 300 pages of the buyer's own.
   assert.equal(firstOrder(withList.command!, 1000, "open"), 1_040_000);
