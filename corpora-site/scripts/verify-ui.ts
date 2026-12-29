@@ -252,7 +252,7 @@ try {
           headline: [style("h1").fontFamily, style("h1").fontWeight, style("h1").color],
           button: [style(".site-header .button").backgroundColor, style(".site-header .button").color, Math.round(action.height)],
           links: [style(".site-header .brand").color, style(".site-header nav a").color],
-          header: [Math.round(header.top), Math.round(header.height), Math.round(brand.left), Math.round(brand.top), Math.round(innerWidth - action.right), Math.round(action.top)],
+          header: [Math.round(header.top), Math.round(header.height), Math.round(brand.left), Math.round(brand.top), Math.round(innerWidth - action.right), Math.round(action.top), Math.round(action.width), Math.round(box(".site-header nav").left)],
         });
       })()`)) as string;
     }

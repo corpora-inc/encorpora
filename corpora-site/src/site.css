@@ -1283,6 +1283,20 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
    would crowd it, the menu, which holds them all, stands for them. */
 .site-header .button {
   white-space: nowrap;
+  display: inline-grid;
+  place-items: center;
+}
+/* The longest label any page gives the action, unseen, in the same cell as the
+   label shown: the button is one width on every page, so nothing beside it moves. */
+.site-header .button > span,
+.site-header .button::after {
+  grid-area: 1 / 1;
+}
+.site-header .button::after {
+  content: attr(data-reserve);
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
 }
 @media (max-width: 900px) {
   .site-header .nav-secondary {
@@ -1419,7 +1433,6 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 680px) {
   .coverage-levels { columns: 1; }
-  .site-header .button span { display: none; }
 }
 
 /* The header: the same links on every page. Where they do not fit, the menu holds them. */

@@ -244,7 +244,9 @@ test("every page wears one look, and its header's action fits the page", () => {
     // No page is marked for a look of its own: the stylesheet has one.
     assert.ok(!html.includes("data-site-theme"), route);
     for (const other of actions)
-      assert.equal(header(html).includes(other), other === action, `${other} on ${route}`);
+      assert.equal(header(html).includes(`<span>${other}</span>`), other === action, `${other} on ${route}`);
+    // The button keeps the width of the longest label, so the links never move.
+    assert.ok(header(html).includes('data-reserve="Ask about an order"'), route);
   }
   assert.ok(companyThemeCss.startsWith(":root {"));
 });

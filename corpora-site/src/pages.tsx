@@ -770,6 +770,19 @@ export function Page({
   const order = onCommand ? commandOrder(config) : undefined;
   const onCompany = companyRoute(route);
   const surface = companyTheme["--color-surface"];
+  const actions = {
+    order: commandOrderLabel,
+    company: "Work with us",
+    product: "Try AMP free",
+  };
+  const action: [string, string] = order
+    ? [order, actions.order]
+    : onCompany
+      ? ["/#work-with-us", actions.company]
+      : [tryUrl(config), actions.product];
+  const widestAction = Object.values(actions)
+    .filter((label) => config.command || label !== actions.order)
+    .reduce((widest, label) => (label.length > widest.length ? label : widest));
   const links: [string, string][] = [
     ["/amp/", "AMP"],
     ...(config.command ? [[commandPath, "Corpora Command"] as [string, string]] : []),
@@ -883,13 +896,11 @@ export function Page({
               <a href="/esa/">Education funds</a>
               <a href="/support/">Support</a>
             </div></details>
-            {order ? (
-              <a className="button" href={order}>{commandOrderLabel}</a>
-            ) : onCompany ? (
-              <a className="button" href="/#work-with-us">Work with us</a>
-            ) : (
-              <Try config={config} label="Try AMP free" />
-            )}
+            {/* The action holds the width of the longest label any page gives
+                it, so the links beside it sit in one place on every page. */}
+            <a className="button" href={action[0]} data-reserve={widestAction}>
+              <span>{action[1]}</span>
+            </a>
           </nav>
         </header>
         <main id="main" className={route === "/" ? "home" : onCommand ? "command" : undefined}>{content}</main>
