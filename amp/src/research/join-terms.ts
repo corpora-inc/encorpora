@@ -18,6 +18,23 @@ import {
  * (`--study rr3`, docs/research-export.md). */
 export const JOIN_STUDY = "rr3";
 
+/** How many accounts hold a place in the study at once (docs/research-join.md,
+ * "Places"). A place is one account: one family, one adult learning for
+ * themselves, or one educator with their class. The founder, 2026-12-29: "I
+ * think we maybe have 1000 slots ... We want 1000 active participants not
+ * just unlimited dead licenses ... have ~1000 groups (we could count each
+ * family or educator or classroom as a group) that are actually active."
+ * The server counts and refuses (`src/research/places.ts`); the page's words
+ * say the number (`pilotPage.places`, `src/research/report.ts`). */
+export const STUDY_PLACES = 1000;
+
+/** A place is kept by practice: someone on the account answers at least one
+ * problem in this many days (the founder, 2026-12-29: "if you don't use it
+ * every 30 days you lose your license"). Stated in the words from this
+ * release; nothing ends anyone's access yet (docs/research-join.md,
+ * "Keeping a place"). */
+export const STUDY_PRACTICE_DAYS = 30;
+
 /** Who is applying. An adult answers for the learners on their account; a
  * learner answers only for themselves, and only as an adult. */
 export const joinRoles = {
@@ -77,17 +94,25 @@ export const joinApplicationSchema = z
 export type JoinApplication = z.input<typeof joinApplicationSchema>;
 
 /**
- * The data-sharing words, as shown and as recorded, approved by the founder
- * 2026-12-13. A change to any word is a new `version`: a choice records the
- * version it was made to, and the server refuses an agreement to any other.
+ * The data-sharing words, as shown and as recorded. A change to any word is
+ * a new `version`: a choice records the version it was made to, and the
+ * server refuses a new agreement to any other. A choice already in force
+ * keeps the version it was made to and stays in force: nothing reads a
+ * version to decide whether a choice counts.
+ *
+ * - `rr3-share-2026-12-v1` (founder, 2026-12-13): these words without the
+ *   paragraph on how long free study access lasts.
+ * - `rr3-share-2026-12-v2` (founder, 2026-12-29): that paragraph added,
+ *   every other word kept.
  */
 export const researchConsent = {
-  version: "rr3-share-2026-12-v1",
+  version: "rr3-share-2026-12-v2",
   heading: "Share practice records with the study",
   paragraphs: [
     "AMP’s study looks at how practice in AMP helps learners grow in math. University researchers who study how AMP works use the records.",
     "If you agree, AMP shares the practice records of the learners on this account: their answers, time spent, help used and workbooks. This includes learners you add later.",
     "Shared records carry a study ID, never a name, email or other contact details.",
+    "Free study access lasts while the account takes part: someone practices at least once every 30 days. We write before access lapses.",
     "Taking part is voluntary. You can stop sharing at any time in Account, Privacy. Records shared before you stop stay with the researchers.",
   ],
   agree:

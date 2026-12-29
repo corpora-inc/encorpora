@@ -1,0 +1,133 @@
+/**
+ * The study's places and the words that state them (docs/research-join.md,
+ * "Places" and "Keeping a place"): one number for the places and one for
+ * the days, said the same on the study page, in the words a person agrees
+ * to and in the member's welcome; the first words kept, with one paragraph
+ * added; and the count taken under the study's lock, only for an account
+ * that holds no place.
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import type { PoolClient } from "pg";
+import {
+  STUDY_PLACES,
+  STUDY_PRACTICE_DAYS,
+  researchConsent,
+} from "../src/research/join-terms.js";
+import { mayTakePlace } from "../src/research/places.js";
+import { pilotPage } from "../src/research/report.js";
+import { followupPreviews } from "../scripts/followup-previews.js";
+
+const places = STUDY_PLACES.toLocaleString("en-US");
+
+test("the page, the choice and the welcome state one number of places and one of days", () => {
+  assert.equal(STUDY_PLACES, 1000);
+  assert.equal(STUDY_PRACTICE_DAYS, 30);
+  assert.deepEqual(pilotPage.places, {
+    heading: "Keeping your place",
+    paragraphs: [
+      `The study has ${places} places. A place is one family, one adult learner, or one educator with their class.`,
+      `To keep a place, practice at least once every ${STUDY_PRACTICE_DAYS} days. One answered problem counts.`,
+      "We write before a place lapses. A lapsed place can be taken back while places remain, and progress stays.",
+    ],
+  });
+  assert.deepEqual(pilotPage.form.full, {
+    heading: `All ${places} places are taken.`,
+    body: "You can still start AMP free, and we’ll write when a place opens.",
+    action: "Start AMP free",
+  });
+  const welcome = followupPreviews().find(
+    (preview) => preview.id === "followup-study-member-named",
+  )!.email.text;
+  for (const words of [
+    researchConsent.paragraphs.join("\n"),
+    pilotPage.places.paragraphs.join("\n"),
+    welcome,
+  ])
+    assert.match(
+      words,
+      new RegExp(`at least once every ${STUDY_PRACTICE_DAYS} days`),
+    );
+  // Nobody is told a child is theirs: a family, an adult, an educator.
+  for (const words of [
+    ...pilotPage.places.paragraphs,
+    pilotPage.form.full.body,
+  ])
+    assert.doesNotMatch(words, /your child|your kid|!/i);
+});
+
+test("the words a person agrees to: the first version, one paragraph added, nothing else changed", () => {
+  assert.equal(researchConsent.version, "rr3-share-2026-12-v2");
+  const added =
+    "Free study access lasts while the account takes part: someone practices at least once every 30 days. We write before access lapses.";
+  assert.deepEqual(
+    researchConsent.paragraphs.filter((paragraph) => paragraph !== added),
+    // rr3-share-2026-12-v1, word for word.
+    [
+      "AMP’s study looks at how practice in AMP helps learners grow in math. University researchers who study how AMP works use the records.",
+      "If you agree, AMP shares the practice records of the learners on this account: their answers, time spent, help used and workbooks. This includes learners you add later.",
+      "Shared records carry a study ID, never a name, email or other contact details.",
+      "Taking part is voluntary. You can stop sharing at any time in Account, Privacy. Records shared before you stop stay with the researchers.",
+    ],
+  );
+  assert.equal(
+    researchConsent.paragraphs.filter((paragraph) => paragraph === added)
+      .length,
+    1,
+  );
+  // Stopping stays the last thing read before the box.
+  assert.match(researchConsent.paragraphs.at(-1)!, /^Taking part is voluntary/);
+  assert.equal(
+    researchConsent.heading,
+    "Share practice records with the study",
+  );
+  assert.equal(
+    researchConsent.agree,
+    "I’m 18 or older, and I agree to share the practice records of the learners on this account with the study.",
+  );
+  assert.equal(researchConsent.action, "Join the study");
+});
+
+/** A client that answers each statement in turn and keeps what was asked. */
+function client(answers: { rowCount?: number; rows?: unknown[] }[]) {
+  const asked: { sql: string; values: unknown[] }[] = [];
+  return {
+    asked,
+    db: {
+      query: async (sql: string, values: unknown[]) => {
+        asked.push({ sql, values });
+        return { rowCount: 0, rows: [], ...answers[asked.length - 1] };
+      },
+    } as unknown as PoolClient,
+  };
+}
+
+test("an account that holds a place is let through without the lock or a count", async () => {
+  const holder = client([{ rowCount: 1 }]);
+  assert.equal(await mayTakePlace(holder.db, "amp|a", "rr3", 1000), true);
+  assert.equal(holder.asked.length, 1);
+  assert.deepEqual(holder.asked[0]!.values, ["amp|a", "rr3"]);
+  assert.match(holder.asked[0]!.sql, /withdrawn_at IS NULL/);
+  assert.match(
+    holder.asked[0]!.sql,
+    /revoked_at IS NULL AND pg\.ends_at>now\(\)/,
+  );
+});
+
+test("any other account takes the study's lock, then counts: one under the cap gets in, at the cap not", async () => {
+  for (const [taken, may] of [
+    [0, true],
+    [999, true],
+    [1000, false],
+    [1001, false],
+  ] as const) {
+    const other = client([{ rowCount: 0 }, {}, { rows: [{ taken }] }]);
+    assert.equal(await mayTakePlace(other.db, "amp|b", "rr3", 1000), may);
+    assert.equal(other.asked.length, 3);
+    // The lock is the study's, taken before the count.
+    assert.match(other.asked[1]!.sql, /pg_advisory_xact_lock/);
+    assert.deepEqual(other.asked[1]!.values, ["study-places:rr3"]);
+    assert.match(other.asked[2]!.sql, /count\(\*\)/);
+    assert.deepEqual(other.asked[2]!.values, ["rr3"]);
+  }
+});

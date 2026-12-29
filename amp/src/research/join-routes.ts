@@ -11,7 +11,7 @@ import { fixedWindow } from "../server/rate-limits.js";
 import { INQUIRY_MAILBOX } from "../schools/share-routes.js";
 import { acceptShownTerms, setDataUse } from "./data-use.js";
 import { JoinError, joinStudy, stopSharing } from "./join.js";
-import { joinRoles, type JoinApplication } from "./join-terms.js";
+import { JOIN_STUDY, joinRoles, type JoinApplication } from "./join-terms.js";
 import { pilotBands, pilotPlaces, pilotSettings, pilotTests } from "./pilot.js";
 
 /** Notices to the mailbox per hour, from everyone. Past it, joining still
@@ -54,7 +54,8 @@ export function joinNotice(
 }
 
 /** Signed in: join the study (`/research/pilot`), or stop sharing (Account,
- * Privacy). */
+ * Privacy). Joining answers with the account's place in the study, or,
+ * with every place taken, `{ study, full: true, places }`. */
 export async function registerResearchJoinRoutes(
   app: FastifyInstance,
   options: {
@@ -111,6 +112,11 @@ export async function registerResearchJoinRoutes(
             ? null
             : acquisitionToken(request.headers),
         );
+        // Every place taken (docs/research-join.md, "Places"): an answer the
+        // page words, not an error. Nothing was granted or recorded as a
+        // choice, and nobody is told.
+        if (joined.full)
+          return { study: JOIN_STUDY, full: true, places: joined.places };
         if (
           joined.joined &&
           options.mail &&

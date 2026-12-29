@@ -4,7 +4,8 @@
  * (`amp_research_participants`, which the export reads); study access is an
  * access gift that keeps practice free while the account shares. Stopping
  * sharing ends enrolment and, minutes later, study access (an answer in
- * flight is never refused); agreeing again restores both. */
+ * flight is never refused); agreeing again restores both, while the study
+ * has a place free (`places.ts`). */
 import type { Pool, PoolClient } from "pg";
 import {
   endStudyAccess,
@@ -18,10 +19,13 @@ import { barDataUse } from "./data-use.js";
 import { endConsent, enrollParticipant, ownLearners } from "./participants.js";
 import {
   JOIN_STUDY,
+  STUDY_PLACES,
   joinRequestSchema,
   mayAgree,
   researchConsent,
+  type JoinApplication,
 } from "./join-terms.js";
+import { mayTakePlace } from "./places.js";
 
 type Database = Pick<Pool | PoolClient, "query">;
 
@@ -65,6 +69,20 @@ export async function studyState(
   };
 }
 
+/** What joining comes to. `full: true` when every place is taken and the
+ * account holds none: an answer, not a failure. Nothing is granted and no
+ * choice is recorded; the application is kept with the time it first
+ * waited. Otherwise the account is in the study: `joined` is false when it
+ * already was. */
+export type JoinOutcome =
+  | { full: true; places: number }
+  | {
+      full: false;
+      joined: boolean;
+      application: JoinApplication;
+      state: StudyState;
+    };
+
 /**
  * Records the application and the choice, enrols the account's learners and
  * grants study access, in one transaction under the account's lock. Joining
@@ -72,6 +90,12 @@ export async function studyState(
  * Refused: a learner under 18 or of unknown age (`adult_required`), words
  * other than those in force (`consent_version_stale`), a school or trial
  * account (`join_unavailable`).
+ *
+ * The study has `STUDY_PLACES` places (docs/research-join.md, "Places"). An
+ * account that holds one is never turned away. Any other is counted in
+ * under the study's lock (`mayTakePlace`); with every place taken it gets
+ * `full: true`, and its application is kept as its place in the line
+ * (`waiting_since`), cleared when it joins.
  *
  * A new join also binds the Google ad click it came from, if any
  * (`bindAdClickToStudyJoin`): `adClick` is the browser's acquisition
@@ -83,7 +107,7 @@ export async function joinStudy(
   accountId: string,
   raw: unknown,
   adClick: string | null | undefined = null,
-) {
+): Promise<JoinOutcome> {
   if (!accountId.startsWith("amp|"))
     throw new JoinError(403, "join_unavailable");
   const { application, consent } = joinRequestSchema.parse(raw);
@@ -98,12 +122,15 @@ export async function joinStudy(
     throw new JoinError(409, "consent_version_stale");
   const study = JOIN_STUDY;
   return families.transaction(accountId, async (client) => {
+    const full = !(await mayTakePlace(client, accountId, study, STUDY_PLACES));
+    // Waiting keeps the time it first waited; joining clears it.
     await client.query(
-      `INSERT INTO amp_research_applications(account_id,study,role,learners,bands,setting,place,tests,source)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      `INSERT INTO amp_research_applications(account_id,study,role,learners,bands,setting,place,tests,source,waiting_since)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,CASE WHEN $10::boolean THEN now() END)
        ON CONFLICT(account_id,study) DO UPDATE SET role=EXCLUDED.role,learners=EXCLUDED.learners,
          bands=EXCLUDED.bands,setting=EXCLUDED.setting,place=EXCLUDED.place,tests=EXCLUDED.tests,
-         source=COALESCE(EXCLUDED.source,amp_research_applications.source),updated_at=now()`,
+         source=COALESCE(EXCLUDED.source,amp_research_applications.source),updated_at=now(),
+         waiting_since=CASE WHEN $10::boolean THEN COALESCE(amp_research_applications.waiting_since,now()) END`,
       [
         accountId,
         study,
@@ -114,8 +141,10 @@ export async function joinStudy(
         application.place,
         application.tests,
         application.source ?? null,
+        full,
       ],
     );
+    if (full) return { full: true, places: STUDY_PLACES };
     const existing = (
       await client.query<{ id: string }>(
         "SELECT id FROM amp_research_consents WHERE account_id=$1 AND study=$2 AND withdrawn_at IS NULL",
@@ -151,6 +180,7 @@ export async function joinStudy(
       });
     await grantStudyAccess(client, accountId, study);
     return {
+      full: false,
       joined: !existing,
       application,
       state: (await studyState(client, accountId, study))!,

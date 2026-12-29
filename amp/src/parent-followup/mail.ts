@@ -1035,8 +1035,9 @@ function comeBack(
 }
 
 /** The study member's welcome. What the study gives is the study page's own
- * offer (web features/try/offer-words.ts `studyOffer`); where to stop is the
- * row's own title (web features/account/AccountSections.tsx). */
+ * offer (web features/try/offer-words.ts `studyOffer`); how a place is kept
+ * is the study page's too (research/report.ts `pilotPage.places`); where to
+ * stop is the row's own title (web features/account/AccountSections.tsx). */
 function welcomeStudy(
   origin: string,
   content: { firstName?: string | null },
@@ -1048,7 +1049,11 @@ function welcomeStudy(
     hero: {
       kicker: "Welcome to AMP",
       title: "You’re in the AMP study",
-      body: [greeting(content.firstName), opening],
+      body: [
+        greeting(content.firstName),
+        opening,
+        "To keep your place, practice at least once every 30 days. We’ll write before a place lapses.",
+      ],
       button: { label: "Open AMP", url: home(origin) },
     },
     body: [

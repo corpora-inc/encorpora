@@ -20,7 +20,8 @@ const DAY = new Intl.DateTimeFormat(undefined, {
  * time (45 CFR 46.116(b)(8) where the Common Rule applies). Stopping ends
  * sharing and the free study access that comes with it; a problem already
  * open can still be answered. Agreeing again on /research/pilot restores
- * both.
+ * both while the study has a place free; with every place taken, that page
+ * says so.
  */
 export function ResearchPanel({
   research,

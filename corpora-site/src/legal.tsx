@@ -611,7 +611,10 @@ export function Legal({
             only with verifiable parental consent. Joining is voluntary. Sharing
             with the study can be stopped at any time in Account, Privacy;
             stopping also ends free study access and does not change the
-            research use described above. Records shared before then stay with the
+            research use described above. Free study access also lapses when no
+            one on the account has practiced for 30 days. We write first, and a
+            lapse ends free access only: sharing continues until it is stopped.
+            Records shared before then stay with the
             researchers. Advertisers receive no study records; see Ad clicks,
             signups and purchases for what a join from a Google ad shares.
           </p>

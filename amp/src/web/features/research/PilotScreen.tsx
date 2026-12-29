@@ -56,7 +56,8 @@ import styles from "./Pilot.module.css";
  * The application starts on the first screen: the title, one line, then one
  * card that holds the step the person is at: the application; once signed
  * in (the existing sign-up and confirmation), the data-sharing choice; once
- * joined, the way to practice. What the study is and what taking part means
+ * joined, the way to practice; with every place taken, that, and the free
+ * start any account has. What the study is and what taking part means
  * follow the card, under it on a phone and a tablet, beside it on a wide
  * screen, and in that order for a keyboard and a screen reader. The words
  * live in `src/research/report.ts` (`pilotPage`) and the sharing words in
@@ -89,6 +90,12 @@ export function PilotScreen() {
               </ul>
             </div>
           ))}
+          <div className={styles.side}>
+            <h3>{page.places.heading}</h3>
+            {page.places.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
           <p className={styles.status}>
             For a whole school or district,{" "}
             <Link to="/schools/study">join the study</Link>.
@@ -118,8 +125,9 @@ function trackJoin(
 }
 
 /** Which step the card shows: the application, the sharing choice (signed
- * in, with an application in hand), or joined (sharing now). While a signed
- * in account is still being read, the card keeps its place, empty. */
+ * in, with an application in hand), joined (sharing now), or full (the
+ * choice was sent and every place is taken). While a signed in account is
+ * still being read, the card keeps its place, empty. */
 function JoinCard() {
   // A screen anyone may open: signed out, nothing is asked of the API.
   const sessionQuery = useSessionQuery();
@@ -132,6 +140,8 @@ function JoinCard() {
   // Joined here: the sharing step stays until the page has moved on, so
   // "You're in the study" never flashes on the way to practice.
   const [joining, setJoining] = useState(false);
+  // The server's answer to this visit's join: every place is taken.
+  const [full, setFull] = useState(false);
   const reading =
     sessionQuery.isPending || (!!session && !account && !me.error);
   const step = reading
@@ -140,9 +150,11 @@ function JoinCard() {
       ? "agree"
       : account?.research?.sharing
         ? "joined"
-        : account && application
-          ? "agree"
-          : "apply";
+        : full && account && application
+          ? "full"
+          : account && application
+            ? "agree"
+            : "apply";
   const card = useRef<HTMLElement>(null);
   // Arriving back from sign-up, or sending the application while signed in:
   // the choice is where the person is looking, its heading at the top.
@@ -165,11 +177,14 @@ function JoinCard() {
         <div className={`amp-skeleton ${styles.reading}`} />
       ) : step === "joined" ? (
         <Joined account={account!} />
+      ) : step === "full" ? (
+        <Full account={account!} role={application!.role} />
       ) : step === "agree" ? (
         <Agree
           account={account!}
           application={application!}
           onJoining={setJoining}
+          onFull={() => setFull(true)}
         />
       ) : (
         <>
@@ -218,6 +233,46 @@ function Joined({ account }: { account: SignedInMe }) {
   );
 }
 
+/** Every place is taken (docs/research-join.md, "Places"): said once, with
+ * the one action that works, the free start any account has: the same place
+ * a joined account goes on to. The application stays in this browser, so
+ * the choice can be sent again another day. The choice's card was taller
+ * and its button was at its foot: the answer takes the top of the screen and
+ * the focus, so it is seen and read where the button was pressed. */
+function Full({ account, role }: { account: SignedInMe; role: JoinRole }) {
+  const session = useSession();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const shown = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    shown.current?.closest("section")?.scrollIntoView({ block: "start" });
+    shown.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <div ref={shown} tabIndex={-1} className={styles.sent} data-join-full="">
+      <h2 id="pilot-join">{page.form.full.heading}</h2>
+      <p>{page.form.full.body}</p>
+      <div className={styles.send}>
+        <Button
+          variant="primary"
+          aria-busy={busy || undefined}
+          onClick={() => {
+            setBusy(true);
+            void joinedDestination(session, account, role)
+              .then((href) => navigate({ href }))
+              .catch((error: unknown) => {
+                console.error("AMP didn’t open from the study page", error);
+                setBusy(false);
+              });
+          }}
+        >
+          {page.form.full.action}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /** The data-sharing choice: the words, one unticked box, one button. The
  * box is the choice; nothing is shared or granted until it is ticked and
  * sent. */
@@ -225,10 +280,13 @@ function Agree({
   account,
   application,
   onJoining,
+  onFull,
 }: {
   account: SignedInMe;
   application: JoinApplication;
   onJoining: (joining: boolean) => void;
+  /** Sent, and every place is taken. */
+  onFull: () => void;
 }) {
   const session = useSession();
   const navigate = useNavigate();
@@ -241,10 +299,16 @@ function Agree({
     setFailure("");
     onJoining(true);
     try {
-      await joinStudy(session, {
+      const answer = await joinStudy(session, {
         application,
         consent: { version: researchConsent.version, agreed: true },
       });
+      if ("full" in answer) {
+        // Not joined: the card says so, with the free start.
+        onFull();
+        onJoining(false);
+        return;
+      }
       trackJoin("agree");
       dropApplication();
       const fresh = await import("../../lib/query").then(({ queryClient }) =>

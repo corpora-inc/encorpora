@@ -27,9 +27,12 @@ import {
   studyState,
 } from "../src/research/join.js";
 import {
+  JOIN_STUDY,
+  STUDY_PLACES,
   researchConsent,
   type JoinApplication,
 } from "../src/research/join-terms.js";
+import { holdsPlace, placesTaken } from "../src/research/places.js";
 import { studyIdKeyFrom } from "../src/research/study-id.js";
 import {
   LEARNER_LAST_ACTIVE,
@@ -39,8 +42,9 @@ import {
 /* Joining the study (docs/research-join.md) over a real database: the
    data-sharing choice recorded with its words' version, the age rule for
    who may agree, study access granted as a license that does not lapse,
-   stopping sharing without losing access, and the export's rule for
-   children who may be under 13. */
+   stopping sharing without losing access, the export's rule for
+   children who may be under 13, and the study's places: the cap, who
+   holds a place, and what frees one. */
 
 const parent: JoinApplication = {
   role: "parent",
@@ -80,6 +84,35 @@ async function refreshAccount(pool: Pool, account: string) {
     )
   ).rows[0];
   if (adult) await refreshAdultAccess(pool, account, adult.id);
+}
+
+/** A join that got a place: the outcome, narrowed. */
+async function placed(...args: Parameters<typeof joinStudy>) {
+  const outcome = await joinStudy(...args);
+  if (outcome.full) throw new Error("The study had no place");
+  return outcome;
+}
+
+/** Accounts that hold a place, made as rows: each a choice in force (made
+ * to `version`) and a running research gift, as a join leaves them. */
+async function seedHolders(
+  pool: Pool,
+  count: number,
+  version: string = researchConsent.version,
+) {
+  const tag = randomUUID();
+  await pool.query(
+    `INSERT INTO amp_research_consents(account_id,study,version,role)
+     SELECT 'amp|'||$1||'-'||n,'rr3',$2,'parent' FROM generate_series(1,$3::int) n`,
+    [tag, version, count],
+  );
+  await pool.query(
+    `INSERT INTO amp_access_gifts(id,recipient_email,months,source,reference,campaign,covers,account_id,activated_at,ends_at)
+     SELECT gen_random_uuid(),NULL,NULL,'research','rr3:amp|'||$1||'-'||n,'rr3','family','amp|'||$1||'-'||n,now(),$2
+     FROM generate_series(1,$3::int) n`,
+    [tag, STUDY_ACCESS_ENDS, count],
+  );
+  return (n: number) => `amp|${tag}-${n}`;
 }
 
 const refused = (code: string, status: number) => (error: unknown) =>
@@ -145,7 +178,7 @@ test(
     assert.equal(none.rows[0].n, 0, "no refused attempt records a choice");
 
     const before = Date.now();
-    const joined = await joinStudy(families, account, {
+    const joined = await placed(families, account, {
       application: parent,
       consent: agree,
     });
@@ -164,7 +197,7 @@ test(
     assert.ok(rows[0].consented_at.getTime() >= before - 1000);
 
     // Joining again while sharing changes nothing.
-    const again = await joinStudy(families, account, {
+    const again = await placed(families, account, {
       application: { ...parent, learners: 3 },
       consent: agree,
     });
@@ -190,7 +223,7 @@ test(
 
     // An adult learner agrees for themselves.
     const adult = `amp|${randomUUID()}`;
-    const own = await joinStudy(families, adult, {
+    const own = await placed(families, adult, {
       application: {
         ...parent,
         role: "learner",
@@ -636,5 +669,232 @@ test(
       birthYear: thisYear - 19,
     });
     assert.equal((await studyState(families.pool, grown))?.sharing, true);
+  },
+);
+
+test(
+  "the first words' choices stay in force; a new choice is made only to the current words",
+  { skip: !process.env.AMP_TEST_DATABASE_URL },
+  async (t) => {
+    const { pool, families } = await fixture(t);
+    const first = "rr3-share-2026-12-v1";
+    assert.notEqual(researchConsent.version, first);
+    // A new choice to the first words is refused, and records nothing.
+    const late = `amp|${randomUUID()}`;
+    await assert.rejects(
+      joinStudy(families, late, {
+        application: parent,
+        consent: { version: first, agreed: true },
+      }),
+      refused("consent_version_stale", 409),
+    );
+    assert.equal(await studyState(pool, late), null);
+    // A member who agreed to the first words: a child, their own practice,
+    // a join, and the row as it was written then.
+    const member = `amp|${randomUUID()}`;
+    await startPlace(families, member, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 15 }],
+    });
+    await placed(families, member, { application: parent, consent: agree });
+    await pool.query(
+      "UPDATE amp_research_consents SET version=$2 WHERE account_id=$1",
+      [member, first],
+    );
+    // In force as before: sharing, with access, holding a place, exported.
+    const state = await studyState(pool, member);
+    assert.equal(state?.sharing, true);
+    assert.equal(state?.access, true);
+    assert.equal(await holdsPlace(pool, member, JOIN_STUDY), true);
+    assert.equal(await placesTaken(pool, JOIN_STUDY), 1);
+    assert.equal(await accountAsks(pool, member), "none");
+    const exported = await runResearchExport({
+      pool,
+      study: "rr3",
+      key: studyIdKeyFrom({ AMP_RESEARCH_ID_KEY: "fixture-key-".repeat(4) }),
+      recipients: [await identityToRecipient(await generateIdentity())],
+      sink: async (ciphertext) => {
+        for await (const _chunk of ciphertext);
+      },
+    });
+    assert.equal(exported.manifest.participants, 1);
+    // Sending the choice again, to today's words, changes nothing: no new
+    // row, and the choice in force is still the one made to the first.
+    const again = await placed(families, member, {
+      application: parent,
+      consent: agree,
+    });
+    assert.equal(again.joined, false);
+    const rows = await pool.query(
+      "SELECT version,withdrawn_at FROM amp_research_consents WHERE account_id=$1",
+      [member],
+    );
+    assert.deepEqual(rows.rows, [{ version: first, withdrawn_at: null }]);
+    // A child added now is enrolled and covered under it.
+    await startPlace(families, member, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 15 }, { birthYear: thisYear - 14 }],
+    });
+    assert.equal(
+      (
+        await pool.query(
+          "SELECT count(*)::int AS n FROM amp_research_participants WHERE account_id=$1 AND withdrawn_at IS NULL",
+          [member],
+        )
+      ).rows[0].n,
+      2,
+    );
+    // It stops like any other, and the family's export names its version.
+    const stopped = await stopSharing(families, member);
+    assert.equal(stopped.sharing, false);
+    // Agreeing again is a new choice, to the current words.
+    await placed(families, member, { application: parent, consent: agree });
+    const versions = await pool.query(
+      "SELECT version FROM amp_research_consents WHERE account_id=$1 ORDER BY consented_at,id",
+      [member],
+    );
+    assert.deepEqual(
+      versions.rows.map((row) => row.version),
+      [first, researchConsent.version],
+    );
+  },
+);
+
+test(
+  "the study's places: the last is taken, the next account waits, a holder is never turned away, and a stop frees a place",
+  { skip: !process.env.AMP_TEST_DATABASE_URL },
+  async (t) => {
+    const { pool, families } = await fixture(t);
+    assert.equal(STUDY_PLACES, 1000);
+    // All but one place held, half of them by choices made to the first
+    // words: a place is a place whatever words it was agreed to.
+    const old = await seedHolders(pool, 500, "rr3-share-2026-12-v1");
+    await seedHolders(pool, STUDY_PLACES - 501);
+    assert.equal(await placesTaken(pool, JOIN_STUDY), STUDY_PLACES - 1);
+
+    // The 1,000th account takes the last place.
+    const last = `amp|${randomUUID()}`;
+    await startPlace(families, last, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 9 }],
+    });
+    const taken = await placed(families, last, {
+      application: parent,
+      consent: agree,
+    });
+    assert.equal(taken.joined, true);
+    assert.equal(taken.state.access, true);
+    assert.equal(await placesTaken(pool, JOIN_STUDY), STUDY_PLACES);
+
+    // The 1,001st is not joined: an answer, not an error. No choice, no
+    // enrolment, no gift; its application is kept, with when it first waited.
+    const next = `amp|${randomUUID()}`;
+    await startPlace(families, next, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 9 }],
+    });
+    const full = await joinStudy(families, next, {
+      application: parent,
+      consent: agree,
+    });
+    assert.deepEqual(full, { full: true, places: STUDY_PLACES });
+    assert.equal(await studyState(pool, next), null);
+    assert.equal(await holdsPlace(pool, next, JOIN_STUDY), false);
+    const nothing = await pool.query(
+      `SELECT (SELECT count(*)::int FROM amp_research_consents WHERE account_id=$1) AS choices,
+         (SELECT count(*)::int FROM amp_research_participants WHERE account_id=$1) AS enrolled,
+         (SELECT count(*)::int FROM amp_access_gifts WHERE account_id=$1) AS gifts`,
+      [next],
+    );
+    assert.deepEqual(nothing.rows[0], { choices: 0, enrolled: 0, gifts: 0 });
+    assert.notEqual(await accountAsks(pool, next), "none");
+    const waiting = async () =>
+      (
+        await pool.query<{ learners: number; waiting_since: Date | null }>(
+          "SELECT learners,waiting_since FROM amp_research_applications WHERE account_id=$1",
+          [next],
+        )
+      ).rows[0]!;
+    const since = (await waiting()).waiting_since;
+    assert.ok(since, "the application waits for a place");
+    // Asking again keeps its place in the line and the newest answers.
+    assert.deepEqual(
+      await joinStudy(families, next, {
+        application: { ...parent, learners: 4 },
+        consent: agree,
+      }),
+      { full: true, places: STUDY_PLACES },
+    );
+    assert.equal((await waiting()).learners, 4);
+    assert.equal((await waiting()).waiting_since!.getTime(), since.getTime());
+    assert.equal(await placesTaken(pool, JOIN_STUDY), STUDY_PLACES);
+
+    // An account that holds a place is never turned away: sending the
+    // choice again, and adding a learner, with every place taken.
+    const again = await placed(families, last, {
+      application: parent,
+      consent: agree,
+    });
+    assert.equal(again.joined, false);
+    assert.equal(again.state.access, true);
+    await startPlace(families, last, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 9 }, { birthYear: thisYear - 7 }],
+    });
+    const covered = await pool.query(
+      `SELECT count(*)::int AS n FROM amp_grants g JOIN amp_learners l ON l.id=g.learner_id
+       WHERE l.account_id=$1 AND g.status='active' AND g.ends_at>now()`,
+      [last],
+    );
+    assert.equal(covered.rows[0].n, 2, "the later child is covered too");
+    assert.equal(await placesTaken(pool, JOIN_STUDY), STUDY_PLACES);
+
+    // A holder stops sharing: the place is free at once, though the access
+    // it had runs a few minutes more.
+    await stopSharing(families, last);
+    assert.equal((await studyState(pool, last))?.access, true);
+    assert.equal(await holdsPlace(pool, last, JOIN_STUDY), false);
+    assert.equal(await placesTaken(pool, JOIN_STUDY), STUDY_PLACES - 1);
+    // The account that waited takes it, and waits no longer.
+    const joined = await placed(families, next, {
+      application: parent,
+      consent: agree,
+    });
+    assert.equal(joined.joined, true);
+    assert.equal(joined.state.access, true);
+    assert.equal((await waiting()).waiting_since, null);
+    assert.equal(await placesTaken(pool, JOIN_STUDY), STUDY_PLACES);
+    // The one that stopped can't come back while every place is taken.
+    assert.deepEqual(
+      await joinStudy(families, last, { application: parent, consent: agree }),
+      { full: true, places: STUDY_PLACES },
+    );
+    assert.equal((await studyState(pool, last))?.sharing, false);
+
+    // Study access that ended, or was revoked, holds no place either: a
+    // choice in force alone is not one.
+    await pool.query(
+      "UPDATE amp_access_gifts SET ends_at=now()-interval '1 second' WHERE account_id=$1",
+      [old(1)],
+    );
+    await pool.query(
+      "UPDATE amp_access_gifts SET revoked_at=now() WHERE account_id=$1",
+      [old(2)],
+    );
+    assert.equal(await holdsPlace(pool, old(1), JOIN_STUDY), false);
+    assert.equal(await holdsPlace(pool, old(2), JOIN_STUDY), false);
+    assert.equal(await holdsPlace(pool, old(3), JOIN_STUDY), true);
+    assert.equal(await placesTaken(pool, JOIN_STUDY), STUDY_PLACES - 2);
+
+    // Two accounts ask for the last two places and a third with them: the
+    // count is taken under the study's lock, so exactly two get one.
+    const rivals = [0, 1, 2].map(() => `amp|${randomUUID()}`);
+    const outcomes = await Promise.all(
+      rivals.map((account) =>
+        joinStudy(families, account, { application: parent, consent: agree }),
+      ),
+    );
+    assert.equal(outcomes.filter((outcome) => outcome.full).length, 1);
+    assert.equal(await placesTaken(pool, JOIN_STUDY), STUDY_PLACES);
   },
 );

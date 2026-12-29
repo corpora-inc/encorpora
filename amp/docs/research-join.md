@@ -6,7 +6,7 @@ This is the pilot. The standing research use of practice records, study code `am
 
 ## The page
 
-The application starts on the first screen (founder, 2026-12-18): the title, one line ("Learners in the study use AMP free, starting today."), then the card with the application's first question, "I am", in full view at 320 × 568 and wider. What the study measures, when testing begins, what taking part means and the way in for a whole school follow the card: under it on a phone and a tablet, beside it from 1100 px. The card comes first in the markup too, so a keyboard and a screen reader meet it in the order it is seen. The words are `pilotPage` in `src/research/report.ts`; `features/research/__tests__/pilot-first-screen.test.tsx` checks the order on the prerendered first paint.
+The application starts on the first screen (founder, 2026-12-18): the title, one line ("Learners in the study use AMP free, starting today."), then the card with the application's first question, "I am", in full view at 320 × 568 and wider. What the study measures, when testing begins, what taking part means, how a place is kept ("Keeping your place", below) and the way in for a whole school follow the card: under it on a phone and a tablet, beside it from 1100 px. The card comes first in the markup too, so a keyboard and a screen reader meet it in the order it is seen. The words are `pilotPage` in `src/research/report.ts`; `features/research/__tests__/pilot-first-screen.test.tsx` checks the order on the prerendered first paint.
 
 The application asks one thing at a time, in one card on one page (founder, 2026-12-18). Until "I am" is answered it is the only question. The answer opens, under it, only what that role is asked, in its words:
 
@@ -21,15 +21,45 @@ A question not asked yet, or no longer asked, is folded away with its answer kep
 1. **Apply.** The application (`src/research/join-terms.ts`, `joinApplicationSchema`): who they are (parent or guardian, teacher or tutor, or the learner), how many children or students, their grades, where they learn, the state, any normed tests, and how they heard. No name or address: the account holds those. A learner gives their age instead of a count and grades. Sent, it is held in this browser (`features/research/join-draft.ts`, 14 days) and the person goes on.
 2. **Account.** Signed out, the existing sign-up with `return=research` (`lib/funded-entry.ts`), its confirmation included; it comes back to `/research/pilot`. The sign-up says "Joining the study continues right after this." Signed in, this step is skipped.
 3. **Share.** The data-sharing words (`researchConsent`) and one unticked box. Nothing is recorded or granted until the box is ticked and sent.
-4. **Access and practice.** `POST /api/v1/research/join` records the application and the choice, enrols the account's learners and grants study access, in one transaction. The page then opens where a new account starts for who they said they are (`/start/parent`, `/start/myself`, `/start`), or an existing account's own place. A new account whose browser holds a visit's answers (`/try-it`, whose result offers the study) goes to `/start/keep` first, "Who answered these?", so the answers become the learner's and study access covers them (`features/research/destination.ts`; docs/parent-signup.md, "Answering before an account").
+4. **Access and practice.** `POST /api/v1/research/join` records the application and the choice, enrols the account's learners and grants study access, in one transaction, when the study has a place for the account ([Places](#places)). The page then opens where a new account starts for who they said they are (`/start/parent`, `/start/myself`, `/start`), or an existing account's own place. A new account whose browser holds a visit's answers (`/try-it`, whose result offers the study) goes to `/start/keep` first, "Who answered these?", so the answers become the learner's and study access covers them (`features/research/destination.ts`; docs/parent-signup.md, "Answering before an account").
 
 ## The choice
 
-`amp_research_consents` (migration 0177): one row per choice, with the account, the study, the words' `version`, the applicant's role, `consented_at` and `withdrawn_at`. A choice is never edited; joining again after stopping is a new row, and at most one is in force per account and study. The server refuses any version but the one in force (`consent_version_stale`).
+`amp_research_consents` (migration 0177): one row per choice, with the account, the study, the words' `version`, the applicant's role, `consented_at` and `withdrawn_at`. A choice is never edited; joining again after stopping is a new row, and at most one is in force per account and study. The server refuses a new choice made to any version but the current one (`consent_version_stale`). A choice already in force keeps the version it was made to and stays in force; nothing reads a version to decide whether a choice counts, and nobody is asked to agree again.
+
+The words are `rr3-share-2026-12-v2` since 2026-12-29: the first version (`rr3-share-2026-12-v1`, 2026-12-13) with one paragraph added, "Free study access lasts while the account takes part: someone practices at least once every 30 days. We write before access lapses." Every other word is the same.
 
 The choice covers the account's own learners, now and later: its children and the adult's own practice, never a practice profile. A learner added while it is in force is enrolled as they are added, whatever route adds them (migration 0177's trigger on `amp_learners`). A tutor's or a school's students belong to other accounts (`school:`), so their own families decide for them.
 
-**Stopping sharing** is in Account, Privacy, "Research study" (`features/privacy/ResearchPanel.tsx`, `POST /api/v1/research/join/stop`). It records `withdrawn_at` and withdraws every enrolled learner (`withdrawParticipant`), so no later extract holds them; extracts already made stay with the researchers. Free study access is part of taking part, so it ends too (founder, 2026-12-13): `endStudyAccess` ends the research gift and every grant it made, the children's and the adult's own practice, `STUDY_STOP_GRACE_MS` (10 minutes) from the stop, so a problem already open can still be answered. The gift is ended, not revoked. The account then has what any account without a license has: the free allowance it has left, and the ask to buy. Agreeing again restores sharing and study access with no end (`grantStudyAccess`). The confirmation says "Stop sharing? Free study access ends too. Records shared before today stay with the researchers." The under-18 stop below is the same stop: on a parent's account it ends study access for every learner on it.
+**Stopping sharing** is in Account, Privacy, "Research study" (`features/privacy/ResearchPanel.tsx`, `POST /api/v1/research/join/stop`). It records `withdrawn_at` and withdraws every enrolled learner (`withdrawParticipant`), so no later extract holds them; extracts already made stay with the researchers. Free study access is part of taking part, so it ends too (founder, 2026-12-13): `endStudyAccess` ends the research gift and every grant it made, the children's and the adult's own practice, `STUDY_STOP_GRACE_MS` (10 minutes) from the stop, so a problem already open can still be answered. The gift is ended, not revoked. The account then has what any account without a license has: the free allowance it has left, and the ask to buy. Agreeing again restores sharing and study access (`grantStudyAccess`) while the study has a place free; stopping gave the place up. The confirmation says "Stop sharing? Free study access ends too. Records shared before today stay with the researchers." The under-18 stop below is the same stop: on a parent's account it ends study access for every learner on it.
+
+## Places
+
+The study has 1,000 places (`STUDY_PLACES`, `src/research/join-terms.ts`). The founder, 2026-12-29: "I think we maybe have 1000 slots ... We want 1000 active participants not just unlimited dead licenses ... have ~1000 groups (we could count each family or educator or classroom as a group) that are actually active."
+
+**A place is one account:** one family, one adult learning for themselves, or one educator with their class, however many learners. An account holds a place while its choice is in force and its study access is running (`src/research/places.ts`). Stopping sharing frees the place at once; so does study access ending or being revoked.
+
+An educator's account is one place whatever it teaches. A class lives in the school model: its students are on accounts of their own (`school:`), so the educator's choice does not enrol them and the educator's study access does not cover them; a class has its teacher's pilot or its school's seats (docs/product-model.md, "Schools"). Reading a class's practice as the educator's, for keeping the place, is part of the second change.
+
+**The cap is in the join** (`joinStudy`, `mayTakePlace`), in the transaction that makes the choice and the gift:
+
+- An account that holds a place is never turned away: joining again changes nothing, and a learner added later is covered without asking.
+- Any other account takes the study's advisory lock (`study-places:rr3`, after its own account lock, held to commit) and counts the places taken, a count over the choices in force (their partial index) with one probe each for the gift. Two accounts can't take the last place between them.
+- With every place taken the join answers `{ full: true }`: no choice is recorded, nothing is enrolled or granted, no ad click is bound and no notice goes to the company mailbox. The application is kept, with the time the account first waited (`amp_research_applications.waiting_since`, migration 0209), which is the line for a place; a join clears it. The route answers 200 with `{ study, full: true, places }`, not an error, and the page says "All 1,000 places are taken. You can still start AMP free, and we’ll write when a place opens." with one button, "Start AMP free", to where any new account starts. The application stays in the browser, so the choice can be sent again another day.
+
+The page does not show how many places are open: it is prerendered and public and asks the server nothing for a signed-out visitor, and a count there would be a query on every visit or a number that is out of date.
+
+## Keeping a place
+
+The rule (founder, 2026-12-29: "if you don't use it every 30 days you lose your license ... we wouldn't end them now, we would just nag and remind .. give some grace period .. let them know up front going forward ... start the 30 day clock from the first nag"):
+
+- To keep a place, someone on the account practices at least once every 30 days (`STUDY_PRACTICE_DAYS`); for an educator, someone in their class counts too. One answered problem counts: the product's existing last activity (`LAST_ACTIVITY`, `src/parent-followup/audience.ts`).
+- We write before a place lapses: a notice at least 14 days before, and nobody lapses without a sent notice.
+- An account that joined before the release that enforces this is not ended by it: its 30 days start from its first notice.
+- A lapse ends free study access only. Learners, answers and progress stay, and so does the choice to share until the account stops it. The account then has what any account without access has.
+- A lapsed place can be taken back with one click while places remain.
+
+**What is built.** Since 2026-12-29 the rule is stated wherever the offer is: the study page ("Keeping your place", `pilotPage.places`), the words a person agrees to (`rr3-share-2026-12-v2`), the study member's welcome (`welcome-study-v2`, docs/parent-signup.md) and the privacy notice. The cap above is enforced. **Nothing ends anyone's access yet:** the notice, the lapse and the way to take a place back arrive in a second change, and until it ships no place lapses.
 
 ## Who may agree
 
@@ -43,7 +73,7 @@ Every existing gate stays. The choice is not COPPA consent and changes nothing a
 
 ## Study access
 
-Study access is an access gift (docs/complimentary-access.md) made out to the account, not an address: `source` `research`, `reference` `rr3:<account>`, `campaign` `rr3`, `covers` `family`, activated when it is made, with no `months` and no recipient (`grantStudyAccess`, `src/access-grants/repository.ts`). Its end is stored as `STUDY_ACCESS_ENDS` (2100-01-01) and no screen shows it: Billing, the plan sheet, Account's plan lines, a family's Today, a class's other-family rows and the approval page say "Study access" or show no date (`access-grants/study-end.ts`). No copy promises an end date.
+Study access is an access gift (docs/complimentary-access.md) made out to the account, not an address: `source` `research`, `reference` `rr3:<account>`, `campaign` `rr3`, `covers` `family`, activated when it is made, with no `months` and no recipient (`grantStudyAccess`, `src/access-grants/repository.ts`). Its end is stored as `STUDY_ACCESS_ENDS` (2100-01-01) and no screen shows it: Billing, the plan sheet, Account's plan lines, a family's Today, a class's other-family rows and the approval page say "Study access" or show no date (`access-grants/study-end.ts`). No copy promises an end date; it lasts while the account keeps its place ([Keeping a place](#keeping-a-place)).
 
 - Every live child gets a grant now, and a child added later gets one as they are added (`familyCover`; the starter now covers new children like every other route).
 - The adult's own practice is covered directly (`adultPracticeEnd`).
@@ -74,4 +104,4 @@ A Google ad click that lands on `/research/pilot` is kept like one on the home p
 
 ## Export and deletion
 
-The family export includes the application (`research-application`) and every choice (`research-sharing`), and a join's Google conversion with the other milestones (`milestone-ad-measurement`). Deleting the account deletes all of them and the join's click binding; enrolment goes with the learners.
+The family export includes the application (`research-application`, with `waitingSince` when the account is waiting for a place) and every choice (`research-sharing`), and a join's Google conversion with the other milestones (`milestone-ad-measurement`). Deleting the account deletes all of them and the join's click binding; enrolment goes with the learners.

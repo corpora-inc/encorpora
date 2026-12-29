@@ -211,7 +211,7 @@ export const TEMPLATE_VERSIONS = {
  * and the ledger files it under that stage's intent. The row's template
  * version tells them apart. */
 export const VARIANT_TEMPLATES = {
-  welcome_study: { stage: "welcome", version: "welcome-study-v1" },
+  welcome_study: { stage: "welcome", version: "welcome-study-v2" },
   next_day: { stage: "nudge", version: "next-day-v1" },
 } as const satisfies Partial<
   Record<StageVariant, { stage: AutomaticStage; version: string }>

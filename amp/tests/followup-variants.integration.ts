@@ -168,16 +168,21 @@ test(
       assert.equal(sent.length, 3);
       assert.equal(
         await stageOf(pool, "joined", "welcome"),
-        "welcome-study-v1 sent",
+        "welcome-study-v2 sent",
       );
       assert.equal(
         await stageOf(pool, "left", "welcome"),
-        "welcome-study-v1 not-in-study",
+        "welcome-study-v2 not-in-study",
       );
       assert.equal(await stageOf(pool, "plain", "welcome"), "welcome-v2 sent");
       assert.equal(await stageOf(pool, "bought", "welcome"), "welcome-v2 sent");
       const mail = sent.find((m) => m.to === "joined@example.com")!;
       assert.equal(mail.subject, "You’re in the AMP study");
+      // What taking part gives, then how the place is kept.
+      assert.match(
+        mail.text,
+        /AMP is free while you take part\.\s+To keep your place, practice at least once every 30 days\. We’ll write before a place lapses\./,
+      );
       assert.match(mail.text, /Hi Reader,/);
       // A welcome in the ledger, so a hand welcome never follows.
       const { rows } = await pool.query(
