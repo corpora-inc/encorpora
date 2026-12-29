@@ -44,7 +44,7 @@ export function useSessionOrNull(): AuthSession | null {
  * address (features/spaces/useAddressed.ts). The same account's renewal is
  * taken at once. This is the one place a session is held in state.
  */
-export function useShownSession(): AuthSession | null {
+export function useShownSessionOrNull(): AuthSession | null {
   const live = useSessionOrNull();
   const idle = useRouterState({ select: (state) => state.status === "idle" });
   const [shown, setShown] = useState(live);
@@ -52,6 +52,13 @@ export function useShownSession(): AuthSession | null {
     idle || (live?.accountId ?? null) === (shown?.accountId ?? null);
   if (theirs && shown !== live) setShown(live);
   return theirs ? live : shown;
+}
+
+/** The same on a part that is only up with a session (as `useSession`):
+ * never null. */
+export function useShownSession(): AuthSession {
+  const session = useShownSessionOrNull();
+  return session ?? use(signedOut());
 }
 
 /** This session's signed-in `/me` as the cache has it, for a mark that
