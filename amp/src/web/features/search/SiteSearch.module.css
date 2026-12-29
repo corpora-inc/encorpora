@@ -3,6 +3,5 @@
 .field {
   --search-field-max: none;
   --search-field-height: var(--target-size);
-  --search-field-text: 16px;
   box-sizing: border-box;
 }

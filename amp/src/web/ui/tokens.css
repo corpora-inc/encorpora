@@ -795,6 +795,9 @@
   /* One field style for every input-like control: a text field, a picker's
      trigger, a stepper, a code field (docs/design/ia.md, element finish). */
   --field-height: 48px;
+  /* What a person types: 16 px at least, or an iPhone zooms the whole page
+     when the field takes the focus. Dense screens keep it too. */
+  --field-text: 16px;
   /* A field's label to its control, the same in every field wrapper (a text
      field, a select's, a form's group of segments or chips), so two fields
      side by side start their controls on one line. */
