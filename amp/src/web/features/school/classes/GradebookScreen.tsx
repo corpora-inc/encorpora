@@ -30,6 +30,7 @@ import { useStaffSession } from "./api";
 import {
   keptPerson,
   offersWholeClass,
+  peopleShown,
   useClassHost,
   wholeClass,
   type ClassHost,
@@ -367,9 +368,7 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
   // Only a person this page shows ever opens, whatever the address says.
   const open = keptPerson(host, uuidOr(evidence.id));
   const editable = !!data?.canEdit && term?.state === "open";
-  const rows = (data?.students ?? []).filter(
-    (row) => !host.keep || host.keep(row.id),
-  );
+  const rows = peopleShown(host, data?.students ?? []);
   // Whatever acts on the whole class (export, closing the term, the curve)
   // is offered only where this page shows the whole class, so what it says
   // it will change is exactly what the server changes.
@@ -714,10 +713,11 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
                 rows={rows}
                 rowKey={(row) => row.id}
                 sort={
-                  parseSort(search.sort) ?? {
-                    column: "student",
-                    direction: "ascending",
-                  }
+                  parseSort(search.sort) ??
+                  // A host's own order (a family's children) until sorted.
+                  (host.order
+                    ? undefined
+                    : { column: "student", direction: "ascending" })
                 }
                 onSortChange={(next) =>
                   set({ sort: `${next.column}:${next.direction}` })
