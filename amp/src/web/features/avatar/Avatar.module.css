@@ -30,3 +30,15 @@
   border-radius: var(--radius-control);
   background: var(--color-brand-arcade-night);
 }
+/* An item's picture comes in once, softly, when it is drawn
+   (ItemThumb.tsx): until then the tile is the market's night. */
+@media (prefers-reduced-motion: no-preference) {
+  .thumb[data-thumb] {
+    animation: thumb-in 160ms ease-out;
+  }
+}
+@keyframes thumb-in {
+  from {
+    opacity: 0.35;
+  }
+}

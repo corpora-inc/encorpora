@@ -178,6 +178,11 @@ export function shellFrame(
           reports: "today",
           workbooks: "today",
           ask: "today",
+          // The family's games: what is on, the limits, who played. It is
+          // settings (Settings → Games), wherever it was opened from; with
+          // no tab of its own the bar marked its first, Today (founder,
+          // 2026-12-29: "games is under 'today' instead of settings?").
+          rewards: "settings",
         } as Record<string, string>
       )[first] ?? first;
     return {

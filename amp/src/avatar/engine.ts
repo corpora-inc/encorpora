@@ -801,6 +801,8 @@ export class AvatarEngine {
   private slowSince = 0;
   private readonly thumbs = new Map<string, Promise<HTMLCanvasElement>>();
   private readonly queue: Thumb[] = [];
+  /** The frame before this one drew tiles' items. */
+  private tiledLast = false;
   private readonly thumbCamera = new THREE.PerspectiveCamera(28, 1, 0.05, 140);
   /** Driven by `renderAt` instead of the display (contact sheets). */
   manual = false;
@@ -902,15 +904,25 @@ export class AvatarEngine {
       }
     }
     this.time.value = t;
-    // Tiles' items, a few each frame, within a budget.
+    const viewsMs = performance.now() - drawStart;
+    // Tiles' items: one each frame whatever the frame cost, and more while
+    // it has time left. A machine whose stage alone takes the budget (a
+    // laptop drawing in software) drew none, ever; a tile waits for its
+    // item (ItemThumb.tsx), so that left the studio's tiles empty.
+    const tiled = this.queue.length > 0;
+    if (tiled) this.drawThumb(this.queue.shift()!);
     while (this.queue.length && performance.now() - drawStart < 10) this.drawThumb(this.queue.shift()!);
     if (drew && !this.manual) {
-      this.draws.push(performance.now() - drawStart);
-      if (animating && interval < 1000) this.intervals.push(interval);
+      this.draws.push(viewsMs);
+      // A frame after tiles were drawn was late for them, not for the
+      // views: it says nothing about the pace this tier can hold.
+      const paced = !this.tiledLast;
+      if (paced && animating && interval < 1000) this.intervals.push(interval);
       if (this.intervals.length > 240) this.intervals.splice(0, 120);
       if (this.draws.length > 240) this.draws.splice(0, 120);
-      this.watchPace(interval, animating, performance.now());
+      if (paced) this.watchPace(interval, animating, performance.now());
     }
+    this.tiledLast = tiled;
   }
 
   private tick(now: number) {

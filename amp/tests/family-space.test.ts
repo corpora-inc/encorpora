@@ -269,6 +269,12 @@ test("a family's address is its own frame, Today at its root and a child's page 
     (shellFrame(`/family/${A}/reports/grades`) as { active: string }).active,
     "today",
   );
+  // The family's games (what is on, the limits, who played) are settings,
+  // from Today's games or from Settings: never marked Today.
+  assert.equal(
+    (shellFrame(`/family/${A}/rewards`) as { active: string }).active,
+    "settings",
+  );
   assert.equal(shellFrame("/family")?.kind, "plain");
 });
 
