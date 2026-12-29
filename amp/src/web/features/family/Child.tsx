@@ -49,6 +49,7 @@ import { childProgressOptions, type FamilyChild } from "./api";
 import {
   ChildDashboard,
   ChildFocus,
+  ChildRecordLinks,
   LastProblems,
   FocusSheet,
   NotAskedSheet,
@@ -181,14 +182,22 @@ export function ChildScreen() {
     >
       {data && child && (
         <div className={styles.page} data-child-page={child.id}>
-          <ChildActions
-            place={place}
-            child={child}
-            starting={starting}
-            onPracticeHere={(id) => void handOver(id)}
-            onDevices={devices.show}
-            offered={!!checkpoint}
-          />
+          {/* What a parent does with a child, then where their skills are:
+              one block under their name. */}
+          <div className={styles.childTop}>
+            <ChildActions
+              place={place}
+              child={child}
+              starting={starting}
+              onPracticeHere={(id) => void handOver(id)}
+              onDevices={devices.show}
+              offered={!!checkpoint}
+            />
+            {/* Their Pathways and Inventory: the first thing under their name,
+                never a hunt down the page (founder, 2026-12-29). Once there
+                is something to report. */}
+            {!starts && <ChildRecordLinks family={family} child={child} />}
+          </div>
           {data.capabilities.askInsights && (
             <AskLine
               key={child.id}

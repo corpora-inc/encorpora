@@ -268,10 +268,67 @@ const Chevron = () => (
   </svg>
 );
 
+/** The way to a child's Pathways: every skill by grade, and which they have
+ * earned. One tap from their block on Today and from the top of their own
+ * page (founder, 2026-12-29: "a parent specifically wanted to be able to
+ * get here easily", "you sort of have to hunt for this nice simple list"). */
+function PathwaysLink({
+  family,
+  child,
+}: {
+  family: string;
+  child: FamilyChild;
+}) {
+  return (
+    <Link
+      to="/$"
+      params={{ _splat: childPath(family, child.id, "pathways").slice(1) }}
+      className={`${styles.notAsked} ${styles.more}`}
+      aria-label={`${child.name}’s Pathways: every skill, and the ones earned`}
+      data-child-pathways-link={child.id}
+    >
+      Pathways
+      <Chevron />
+    </Link>
+  );
+}
+
+/** A child's other two screens, first under their name on their own page:
+ * their Pathways and their Inventory, at their own addresses. */
+export function ChildRecordLinks({
+  family,
+  child,
+}: {
+  family: string;
+  child: FamilyChild;
+}) {
+  if (!child.capabilities.readProgress) return null;
+  return (
+    <nav
+      className={styles.links}
+      aria-label={`${child.name}’s skills`}
+      data-child-record-links={child.id}
+    >
+      <PathwaysLink family={family} child={child} />
+      <Link
+        to="/$"
+        params={{ _splat: childPath(family, child.id, "inventory").slice(1) }}
+        className={`${styles.notAsked} ${styles.more}`}
+        aria-label={`${child.name}’s Inventory`}
+        data-child-inventory-link={child.id}
+      >
+        Inventory
+        <Chevron />
+      </Link>
+    </nav>
+  );
+}
+
 /**
  * What else is a child's, the last line of their block on Today, each only
  * where this reader has it: their workbooks and their reports (parts of
- * their page), the skills behind their last problems (`FocusSheet`), every
+ * their page), their Pathways (every skill, and the ones earned), the
+ * skills behind their last problems (`FocusSheet`), every
  * skill of their own grade with where they stand on each
  * (their Inventory, by grade), and practice on another device (a sheet over
  * Today). Practice on this device is their row's button. Nothing when none.
@@ -281,6 +338,7 @@ export function ChildLinks({
   workbooks,
   reports,
   recent = 0,
+  pathways = false,
   skills,
   onDevice,
 }: {
@@ -291,6 +349,8 @@ export function ChildLinks({
   reports: boolean;
   /** How many of their last problems there are skills to list for. */
   recent?: number;
+  /** They have a level: every skill and which they have earned (Pathways). */
+  pathways?: boolean;
   /** They have a level, so a grade of their own to open on. */
   skills: boolean;
   /** Opens practice on another device, where this reader may. */
@@ -301,7 +361,9 @@ export function ChildLinks({
   const page = childPath(family, child.id).slice(1);
   const inventory = childPath(family, child.id, "inventory");
   const byGrade = skills && child.capabilities.readProgress;
-  if (!workbooks && !reports && !recent && !byGrade && !onDevice) return null;
+  const map = pathways && child.capabilities.readProgress;
+  if (!map && !workbooks && !reports && !recent && !byGrade && !onDevice)
+    return null;
   const link = `${styles.notAsked} ${styles.more}`;
   return (
     <nav
@@ -309,6 +371,7 @@ export function ChildLinks({
       aria-label={`More for ${child.name}`}
       data-child-links={child.id}
     >
+      {map && <PathwaysLink family={family} child={child} />}
       {workbooks && (
         <Link
           to="/$"

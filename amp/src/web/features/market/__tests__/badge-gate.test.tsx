@@ -20,19 +20,31 @@ import type { RewardsOn, SessionReply } from "../api";
  * quietly, with no toast.
  */
 
+// The router's own word for whether another screen is loading.
+let routerStatus: "idle" | "pending" = "idle";
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<object>()),
   useRouter: () => ({
     state: { location: { href: "/practice/l" } },
     navigate: vi.fn(),
   }),
+  useRouterState: ({
+    select,
+  }: {
+    select: (state: { status: string }) => unknown;
+  }) => select({ status: routerStatus }),
 }));
 // A read again never lands in these tests: the cache is what the badge shows.
 vi.mock("../../../lib/api", () => ({
   request: vi.fn(() => new Promise(() => {})),
 }));
-// The avatar's drawing is the studio's; here the badge's words are what matter.
-vi.mock("../../avatar/AvatarFigure", () => ({ AvatarFigure: () => null }));
+// The avatar's drawing is the studio's; here the badge's words are what
+// matter, and whose outfit it wears.
+vi.mock("../../avatar/AvatarFigure", () => ({
+  AvatarFigure: ({ outfit }: { outfit: unknown }) => (
+    <i data-outfit={JSON.stringify(outfit)} />
+  ),
+}));
 const startSession = vi.fn();
 vi.mock("../api", async (original) => ({
   ...(await original<object>()),
@@ -89,6 +101,7 @@ beforeEach(() => {
   tools = document.createElement("div");
   document.body.append(tools);
   startSession.mockReset();
+  routerStatus = "idle";
 });
 afterEach(() => {
   cleanup();
@@ -172,4 +185,50 @@ test("a stale tap refused as market-locked corrects the badge quietly: no toast 
       String(first).includes("couldn’t open the market"),
     ),
   ).toBe(false);
+});
+
+/*
+ * Back from a child's practice on a parent's device (founder, 2026-12-29:
+ * "the avatar switches for a second before it goes back to the family
+ * page"). The device goes back to the parent as the parent's screen loads
+ * (lib/family-practice-history.ts), so the session in the cache is the
+ * parent's while practice is still up. The badge read again under it, had
+ * nothing yet, and drew nobody's avatar until the screen changed.
+ */
+/** The session in the cache changes, and every reader of it has drawn. */
+const become = (next: typeof session) =>
+  act(async () => {
+    queryClient.setQueryData(sessionOptions.queryKey, next);
+    await new Promise((done) => setTimeout(done, 0));
+  });
+
+test("the device going back to a parent: the badge stays the child's while the parent's screen loads", async () => {
+  const { request } = await import("../../../lib/api");
+  const parent = { accountId: "family:grown-up", token: "parent-token" };
+  queryClient.setQueryData(rewardsKey(session, "l"), {
+    ...opened(969),
+    session: null,
+    inventory: ["hair-sky-coils"],
+    equipped: { hair: "hair-sky-coils" },
+  });
+  badge();
+  const outfit = () =>
+    tools.querySelector("[data-outfit]")?.getAttribute("data-outfit");
+  const worn = outfit();
+  expect(worn).toContain("hair-sky-coils");
+  expect(
+    screen.getByRole("button", { name: "Open the market. 969 points" }),
+  ).toBeTruthy();
+  vi.mocked(request).mockClear();
+
+  // Back: the parent's screen is loading, and the session is already theirs.
+  routerStatus = "pending";
+  await become(parent);
+  expect(outfit()).toBe(worn);
+  expect(
+    screen.getByRole("button", { name: "Open the market. 969 points" }),
+  ).toBeTruthy();
+  // Nothing of the child's is asked for under the parent's sign-in.
+  expect(queryClient.getQueryState(rewardsKey(parent, "l"))).toBeUndefined();
+  expect(request).not.toHaveBeenCalled();
 });

@@ -75,6 +75,7 @@ export function PathwayPlan({
   levelLoading = false,
   area = null,
   record = true,
+  whose,
 }: {
   skills: MapSkill[];
   evidence: Evidence[];
@@ -91,6 +92,10 @@ export function PathwayPlan({
   /** Whose record the bands count (false for a visitor, who has none):
    * each band then says how many skills it holds, with no bar. */
   record?: boolean;
+  /** The learner's name, when someone else reads their map (a parent on a
+   * child's Pathways): their band says "Where Pip is", never "Where you
+   * are" to the grown-up reading it. */
+  whose?: string;
 }) {
   // The grades view names its grades, unless the child's grown-up or school
   // has chosen not to show them: then the same bands, in the same order,
@@ -249,7 +254,9 @@ export function PathwayPlan({
                       <span className="sr-only">{`${earned} of ${all.length} earned`}</span>
                     )}
                     {current && (
-                      <span className={styles.here}>Where you are</span>
+                      <span className={styles.here}>
+                        {whose ? `Where ${whose} is` : "Where you are"}
+                      </span>
                     )}
                     {record ? (
                       <>
