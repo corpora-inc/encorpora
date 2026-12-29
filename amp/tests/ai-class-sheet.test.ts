@@ -557,3 +557,62 @@ test("a level change is said in half grades, and only where the two levels show 
   );
   assert.ok(!sheet.facts.some((fact) => /\d\.\d of a grade/.test(fact.value)));
 });
+
+test("a time is said once in a sentence", () => {
+  const fact = (id: string, value: string) => ({
+    id,
+    who: "Class",
+    what: "",
+    value,
+  });
+  const sheet = {
+    people: [{ label: "Student 1", name: "Ana Poe" }],
+    skills: [],
+    facts: [
+      fact("f1", "the class did 40 problems in 90 minutes in the last 28 days"),
+      fact("f2", "1 of 9 students went up in level in the last 28 days"),
+      fact(
+        "f4",
+        "1 of 9 students went up in level in the last 28 days: Student 1",
+      ),
+      fact("f3", "did 12 problems in 20 minutes on 5 of the last 28 days"),
+    ],
+  };
+  for (const [written, read] of [
+    [
+      "In the last 28 days, {f1}. {f2}.",
+      "The class did 40 problems in 90 minutes in the last 28 days. 1 of 9 students went up in level in the last 28 days.",
+    ],
+    [
+      "{f1}, and {f2}.",
+      "The class did 40 problems in 90 minutes in the last 28 days, and 1 of 9 students went up in level.",
+    ],
+    [
+      "Over the last 28 days Student 1 {f3}.",
+      "Ana Poe did 12 problems in 20 minutes on 5 of the last 28 days.",
+    ],
+    [
+      "In the last 28 days, no one kept missing it.",
+      "In the last 28 days, no one kept missing it.",
+    ],
+    // The time alone, said before, is not the fact said before.
+    [
+      "Levels moved in the last 28 days: {f4}.",
+      "Levels moved in the last 28 days: 1 of 9 students went up in level: Ana Poe.",
+    ],
+  ])
+    assert.equal(fillIn(sheet, written!), read);
+});
+
+test("a level in each part of math is given only where levels or a part are asked about", () => {
+  const ana = student("Ana Poe", {
+    areas: [{ title: "Geometry", level: 4 }],
+  } as Partial<StudentRecords>);
+  const has = (question: string) =>
+    classSheet(klass([ana]), { question, earlier: [] }).sheet.facts.some(
+      (fact) => /in Geometry$/.test(fact.value) && fact.who === "Student 1",
+    );
+  assert.equal(has("How is Ana Poe doing?"), false);
+  assert.equal(has("How is Ana Poe doing in geometry?"), true);
+  assert.equal(has("What level is Ana Poe at in each area?"), true);
+});

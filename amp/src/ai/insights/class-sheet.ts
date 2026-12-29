@@ -241,6 +241,7 @@ export function classSheet(
       .filter((_, i) => whole.has(people[i]!.label))
       .flatMap((student) => latestSkills(student, working, strong)),
   ]);
+  const byArea = areasAskedAbout(conversation, students);
   students.forEach((student, i) => {
     const person = i + 1;
     const who = people[i]!.label;
@@ -251,7 +252,7 @@ export function classSheet(
     if (!shown.has(who)) return;
     studentRows(rows, person, student);
     if (whole.has(who))
-      moreRows(rows, person, student, listed, asking, missing, today);
+      moreRows(rows, person, student, listed, asking, missing, today, byArea);
   });
   return {
     targets: rows.targets,
@@ -264,6 +265,24 @@ export function classSheet(
       actions: rows.actions,
     },
   };
+}
+
+/** Whether any question here is about levels, or about parts of math. */
+function areasAskedAbout(
+  { question, earlier }: Conversation,
+  students: readonly StudentRecords[],
+) {
+  const asked = [question, ...earlier.map((turn) => turn.question)]
+    .join(" ")
+    .toLowerCase();
+  return (
+    /\b(?:levels?|grades?|areas?|strands?|parts?|topics?|subjects?|strong\w*|weak\w*|ahead|behind)\b/.test(
+      asked,
+    ) ||
+    students.some(({ areas }) =>
+      areas.some(({ title }) => asked.includes(title.toLowerCase())),
+    )
+  );
 }
 
 type Group = (
@@ -378,6 +397,7 @@ function moreRows(
   about: ReadonlySet<string>,
   gaps: Gaps,
   today: string,
+  byArea: boolean,
 ) {
   const add = (row: number, what: string, value: string, thin = false) =>
     rows.fact(person, row, what, value, thin);
@@ -410,8 +430,10 @@ function moreRows(
         "level change, 28 days",
         `has a level that is ${move.words} in 28 days`,
       );
+    // Eleven levels in a row answered "How is Ana doing?": each part of math
+    // only where the conversation is about levels or parts.
     areas.forEach((area, at) => {
-      if (area.level !== null)
+      if (area.level !== null && byArea)
         add(
           60 + at,
           area.title,

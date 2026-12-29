@@ -117,10 +117,7 @@ export function fillIn(
     // "Two students have tried it: 2 of 24 students have tried it: Ana and
     // Ben": the names are all that is left to say.
     const [head, tail] = value.split(/: (.*)/s, 2) as [string, string?];
-    if (
-      tail &&
-      wordsOf(head).slice(-4).join(" ") === wordsOf(said).slice(-4).join(" ")
-    ) {
+    if (tail && lastWords(head) === lastWords(said)) {
       out = `${said}: ${tail}`;
       continue;
     }
@@ -145,14 +142,17 @@ export function fillIn(
       .replace(/[^\S\n]+(?=[.,;:!?)])/g, "")
       .replace(/[^\S\n]{2,}/g, " ");
   const said = new Set<string>();
-  return oneLevelList(out.trim()).replace(/Student \d+/g, (label) => {
-    const name = names.get(label);
-    if (!name) return "a student";
-    // Their whole name once; from then on the first, as a person writes.
-    const short = said.has(label) ? firstName(name, sheet.people) : name;
-    said.add(label);
-    return short;
-  });
+  return onePeriod(oneLevelList(out.trim())).replace(
+    /Student \d+/g,
+    (label) => {
+      const name = names.get(label);
+      if (!name) return "a student";
+      // Their whole name once; from then on the first, as a person writes.
+      const short = said.has(label) ? firstName(name, sheet.people) : name;
+      said.add(label);
+      return short;
+    },
+  );
 }
 
 /** Someone's first name, where it can be no one else's here: any part of
@@ -188,9 +188,35 @@ function oneLevelList(text: string): string {
     );
 }
 
+/** "In the last 28 days, the class did 40 problems in the last 28 days": the
+ * time once in a sentence. The model's own opening goes, since the value says
+ * it; then every one after the first. */
+function onePeriod(text: string): string {
+  return text.replace(/[^.!?\n]+/g, (sentence) => {
+    if ((sentence.match(/\bthe last 28 days\b/gi)?.length ?? 0) < 2)
+      return sentence;
+    const said = sentence.replace(
+      /^(\s*)(?:in|over|during) the last 28 days,?\s+(\S)/i,
+      (_, space: string, first: string) => space + first.toUpperCase(),
+    );
+    const once = said.search(/\bthe last 28 days\b/i) + 1;
+    return (
+      said.slice(0, once) +
+      said.slice(once).replace(/\s+(?:in|over|during) the last 28 days\b/gi, "")
+    );
+  });
+}
+
 const VERB = /^(?:did|has|is|got|spent|keeps|last practiced|could) /;
 const wordsOf = (text: string) =>
   text.toLowerCase().match(/[\p{L}\p{N}’'-]+/gu) ?? [];
+
+/** The last four words, apart from the time: "levels moved in the last 28
+ * days" has not said "2 of 24 students went up in the last 28 days". */
+const lastWords = (text: string) =>
+  wordsOf(text.replace(/\s+(?:in|over|during) the last 28 days\W*$/i, ""))
+    .slice(-4)
+    .join(" ");
 
 /** A value has no full stop of its own, and the model can leave it off. */
 export const closed = (text: string) => text.replace(/[\p{L}\p{N})]$/u, "$&.");
