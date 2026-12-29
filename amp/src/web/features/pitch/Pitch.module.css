@@ -237,9 +237,9 @@
   transition: transform var(--motion-fast) var(--ease-standard);
 }
 .playMark svg {
-  width: 25px;
-  height: 25px;
-  margin-left: 3px;
+  width: 30px;
+  height: 30px;
+  margin-left: 4px;
   fill: var(--color-on-primary);
 }
 .play:hover .playMark {
