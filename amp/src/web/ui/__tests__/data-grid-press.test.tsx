@@ -22,10 +22,11 @@ function grid(open: (row: { id: string }) => void) {
     <DataGrid
       label="Practice by week"
       columns={[
-        { id: "name", header: "Class", cell: () => "Grade 5 Math" },
+        { id: "name", header: "Class", width: 200, cell: () => "Grade 5 Math" },
         {
           id: "week",
           header: "Week",
+          width: 80,
           cell: () => <span data-tip="35 minutes">35</span>,
         },
       ]}
