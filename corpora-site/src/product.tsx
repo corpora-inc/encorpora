@@ -42,7 +42,7 @@ export function Sample({
       {sample.public.figure && <Figure figure={sample.public.figure} />}
       <details className="solution">
         <summary>
-          See the reasoning <span aria-hidden="true">↗</span>
+          See the reasoning <span aria-hidden="true">+</span>
         </summary>
         <div className="solution-body">
           <ol>

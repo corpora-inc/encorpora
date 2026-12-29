@@ -16,8 +16,7 @@ import { apps } from "./apps.js";
 import { writeIcons } from "./icons.js";
 import { parseTokens, renderCard } from "./social-card.js";
 import { commandPath } from "./command.js";
-import { commandTheme, commandThemeCss } from "./command-theme.js";
-import { companyThemeCss } from "./company-theme.js";
+import { companyTheme, companyThemeCss } from "./company-theme.js";
 import arcade from "../../amp/src/public-arcade/games.json";
 const standing = (page: Parameters<typeof renderToStaticMarkup>[0]) => markLoneLinks(renderToStaticMarkup(page));
 /** The company's typeface, from its package: the files this site's languages
@@ -53,7 +52,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
   if (!tokens) throw new Error("AMP theme token block not found");
   await writeFile(
     `${output}/assets/site.css`,
-    [await readFile("../ui/parts/src/styles/tokens.css", "utf8"), tokens, commandThemeCss, companyThemeCss, await companyFaces(output), await readFile("src/site.css", "utf8")].join("\n"),
+    [await readFile("../ui/parts/src/styles/tokens.css", "utf8"), tokens, companyThemeCss, await companyFaces(output), await readFile("src/site.css", "utf8")].join("\n"),
   );
   await cp("src/home.css", `${output}/assets/home.css`);
   await cp("src/library.css", `${output}/assets/library.css`);
@@ -85,10 +84,10 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
   // Every page gets its own share card, named by content hash so a changed
   // card is never served from a social network's stale image cache.
   await mkdir(`${output}/assets/social`, { recursive: true });
-  const themeTokens = parseTokens(theme);
-  const commandTokens = new Map([...themeTokens, ...Object.entries(commandTheme)]);
+  // A card wears the site's one look; a product's own colours stay in its picture.
+  const themeTokens = new Map([...parseTokens(theme), ...Object.entries(companyTheme)]);
   for (const route of routes) {
-    const card = renderCard(route, config, route === commandPath ? commandTokens : themeTokens);
+    const card = renderCard(route, config, themeTokens);
     await writeFile(`${output}/assets/social/${card.name}`, card.png);
     const dir = `${output}${route}`;
     await mkdir(dir, { recursive: true });

@@ -19,7 +19,7 @@ import {
   screenSizes,
   type ScreenId,
 } from "../src/command-screens.js";
-import { commandTheme, commandThemeCss } from "../src/command-theme.js";
+import { companyTheme, companyThemeCss } from "../src/company-theme.js";
 import { commandFixture } from "./command-fixture.js";
 
 const withList = configSchema.parse({
@@ -226,32 +226,27 @@ test("a Command list needs a contact address and coherent bands", () => {
   );
 });
 
-test("only the Command page wears Command's look and asks for an order in its header", () => {
+test("every page wears one look, and its header's action fits the page", () => {
   const page = (route: string) =>
     renderToStaticMarkup(createElement(Page, { route, config: withList }));
   const header = (html: string) =>
     html.slice(html.indexOf("<header"), html.indexOf("</header>"));
-  const command = page(commandPath);
-  assert.match(command, /<html[^>]* data-site-theme="command"/);
-  assert.ok(header(command).includes("Ask about an order"));
-  assert.ok(!header(command).includes("Try AMP free"));
-  // The company's own pages wear the company's look and ask for work.
-  for (const route of ["/", "/support/"]) {
-    const other = page(route);
-    assert.match(other, /<html[^>]* data-site-theme="company"/, route);
-    assert.ok(!other.includes('data-site-theme="command"'), route);
-    assert.ok(header(other).includes("Work with us"), route);
-    assert.ok(!header(other).includes("Ask about an order"), route);
-    assert.ok(!header(other).includes("Try AMP free"), route);
+  const actions = ["Ask about an order", "Work with us", "Try AMP free"];
+  const cases: [string, string][] = [
+    [commandPath, "Ask about an order"],
+    ["/", "Work with us"],
+    ["/support/", "Work with us"],
+    ["/amp/", "Try AMP free"],
+    ["/esa/", "Try AMP free"],
+  ];
+  for (const [route, action] of cases) {
+    const html = page(route);
+    // No page is marked for a look of its own: the stylesheet has one.
+    assert.ok(!html.includes("data-site-theme"), route);
+    for (const other of actions)
+      assert.equal(header(html).includes(other), other === action, `${other} on ${route}`);
   }
-  // AMP's pages wear no theme and keep AMP's own action.
-  for (const route of ["/amp/", "/esa/"]) {
-    const other = page(route);
-    assert.ok(!other.includes("data-site-theme"), route);
-    assert.ok(header(other).includes("Try AMP free"), route);
-    assert.ok(!header(other).includes("Ask about an order"), route);
-  }
-  assert.ok(commandThemeCss.startsWith(':root[data-site-theme="command"] {'));
+  assert.ok(companyThemeCss.startsWith(":root {"));
 });
 
 test("a reader sees Corpora Command by its whole name, on every page", () => {
@@ -271,7 +266,7 @@ test("a reader sees Corpora Command by its whole name, on every page", () => {
   }
 });
 
-test("Command's text and controls keep the contrast WCAG 2.2 asks for", () => {
+test("the site's text and controls keep the contrast WCAG 2.2 asks for", () => {
   const luminance = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map((i) => {
       const c = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -280,7 +275,7 @@ test("Command's text and controls keep the contrast WCAG 2.2 asks for", () => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const contrast = (one: string, two: string) => {
-    const [dark, light] = [commandTheme[one]!, commandTheme[two]!]
+    const [dark, light] = [companyTheme[one]!, companyTheme[two]!]
       .map(luminance)
       .sort((x, y) => x - y) as [number, number];
     return (light + 0.05) / (dark + 0.05);

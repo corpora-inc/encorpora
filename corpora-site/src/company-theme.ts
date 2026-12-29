@@ -1,7 +1,6 @@
-/** Corpora's own look, on the company's pages: ink on white, in one typeface.
- * A product's pages wear that product's look (AMP's green, Corpora Command's
- * navy); the company's ground is neutral so each product's colours read as
- * that product's. The values replace AMP's colour roles on these pages only. */
+/** Corpora's look, on every page of the site: ink on white, in one typeface.
+ * The ground is neutral so each product's colours, in its pictures and in its
+ * band, read as that product's. The values replace AMP's colour roles. */
 export const companyTheme: Readonly<Record<string, string>> = {
   "--color-surface": "#ffffff",
   "--color-on-surface": "#0e1014",
@@ -23,15 +22,18 @@ export const companyTheme: Readonly<Record<string, string>> = {
   "--color-border-strong": "#8a909a",
   "--color-focus-ring": "#0e1014",
   "--color-figure-grid": "#dcdfe4",
+  "--color-shadow": "#0e101424",
+  "--color-scrim": "#0e101499",
 };
 
-export const companyThemeCss = `:root[data-site-theme="company"] {\n${Object.entries(
+export const companyThemeCss = `:root {\n${Object.entries(
   companyTheme,
 )
   .map(([name, value]) => `  ${name}: ${value};`)
   .join("\n")}\n}\n`;
 
-/** The pages that speak for the company and not for one product. */
+/** The pages that speak for the company and not for one product: their
+ * header asks for work with us, where a product's page offers the product. */
 export const companyRoute = (route: string) =>
   route === "/" ||
   route === "/apps/" ||
