@@ -18,9 +18,9 @@ import {
   startSession,
   type RewardsState,
 } from "./api";
-import { entranceLabel, entranceOf, ringOf } from "./entrance";
+import { badgeWords, entranceLabel, entranceOf, ringOf } from "./entrance";
 import { marketPath, PRACTICE_FROM } from "./paths";
-import { shownAmount, shownGain, shownWords } from "./units";
+import { shownGain } from "./units";
 import styles from "./PracticePoints.module.css";
 
 /** What a graded answer paid, as the server says (docs/rewards.md,
@@ -50,7 +50,7 @@ function RootMark() {
 /**
  * Practice's badge (docs/rewards.md, "What a child sees"): the learner's
  * avatar, small, in a ring that fills toward the market's entry minimum,
- * and their bank in its display unit. It sits at the end of the bar, in a
+ * and the minutes of games they have saved, with what they are for. It sits at the end of the bar, in a
  * box of one size for every state, so nothing beside it ever moves.
  *
  * Every number is the server's: a graded answer carries what it paid, and
@@ -202,13 +202,11 @@ function Badge({
   // next problem settles the bar (practice/RewardsSeam.tsx).
   if (entrance.kind === "off" && state)
     return <span className={styles.slot} aria-hidden="true" />;
-  const display = entrance.kind === "off" ? null : entrance.display;
   // A picture only (over a paused game): the bank, never an invitation or
   // the market's hours.
   const still = !way && entrance.kind !== "off";
-  const label = still
-    ? shownWords(entrance.balance, entrance.display)
-    : entranceLabel(entrance, state?.enabled ? state.entrySeconds : 0);
+  const label = entranceLabel(entrance, still);
+  const words = badgeWords(entrance, still);
   const fraction = ringOf(entrance);
   const body = (
     <>
@@ -235,33 +233,28 @@ function Badge({
         />
       </span>
       <span className={styles.count} aria-hidden="true">
-        {/* The box's width: the widest balance it can draw, in this
-            device's own font, so no balance is ever cut off. */}
-        {WIDEST.map((text) => (
-          <span key={text} className={styles.widest}>
-            {text}
-          </span>
-        ))}
+        {/* The box's width: the widest amount it can draw, in this
+            device's own font, so none is ever cut off. */}
+        <span className={styles.widest}>{WIDEST}</span>
         <span
           key={shown.run}
           className={styles.number}
           data-run={shown.run > 0 ? "" : undefined}
         >
-          {balance === null || !display
-            ? ""
-            : compact(shownAmount(balance, display))}
+          {words.amount}
         </span>
+        <span className={styles.use}>{words.use}</span>
       </span>
       <svg viewBox="0 0 16 16" className={styles.go} aria-hidden="true">
         <path d="M6 3.5 10.5 8 6 12.5" />
       </svg>
-      {shown.run > 0 && shown.gain > 0 && display && (
+      {shown.run > 0 && shown.gain > 0 && (
         <span
           key={`gain-${shown.run}`}
           className={styles.gain}
           aria-hidden="true"
         >
-          {shownGain(shown.gain, display)}
+          {shownGain(shown.gain)}
         </span>
       )}
     </>
@@ -288,7 +281,7 @@ function Badge({
           {body}
         </button>
       ) : (
-        <span {...common} role="img" aria-label={label || "Your bank"}>
+        <span {...common} role="img" aria-label={label || "Your time for games"}>
           {body}
         </span>
       )}
@@ -302,13 +295,6 @@ function Badge({
 const here = (router: { state: { location: { href: string } } }) =>
   router.state.location.href;
 
-/** A balance in the badge's fixed box: 9,999, then 12k, then 3M. */
-const compact = (n: number) =>
-  n < 10_000
-    ? n.toLocaleString("en-US")
-    : n < 1_000_000
-      ? `${Math.floor(n / 1000)}k`
-      : `${Math.floor(n / 1_000_000)}M`;
-
-/** The widest each of compact's forms draws: the count's box holds them. */
-const WIDEST = ["9,999", "999k", "999M"];
+/** The widest amount: an hour is the most a visit can ask for
+ * (`bank.entrySeconds`). The count's box holds it. */
+const WIDEST = "60 of 60 min";

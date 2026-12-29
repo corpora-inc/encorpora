@@ -14,6 +14,7 @@ import {
   rewardReportOptions,
 } from "../rewards/api";
 import { GamesShelf } from "../rewards/GamesShelf";
+import { savedWords } from "../market/units";
 import { playing } from "../school/classes/today/use-hand-over";
 import { experienceOptions } from "../school/classroom/api";
 import type { FamilyChild } from "./api";
@@ -141,7 +142,7 @@ export function ChildGames({
         <span>
           {ready
             ? `${whole(row.balanceSeconds)} to play`
-            : `${Math.floor(row.balanceSeconds / 60)} of ${whole(entry)} earned`}
+            : `${savedWords(row.balanceSeconds, entry)} earned`}
           {row.gameMinutes >= 1 &&
             ` · played ${Math.round(row.gameMinutes)} min this week`}
         </span>

@@ -435,6 +435,24 @@ testBothStarts(
       return made;
     };
 
+    await t.test(
+      "any answer is practice in the report: a wrong one, too quick to make a minute",
+      async () => {
+        const { parent, learnerId, classId } = await onFamily(
+          "Quick Fixture",
+          "Quinn",
+        );
+        const read = async () =>
+          (await get(`${settings(classId)}/students?${recent}`, parent)).json()
+            .students[0];
+        assert.equal((await read()).practiceMinutes, 0);
+        await answer(parent, learnerId, { correct: false });
+        const row = await read();
+        assert.equal(row.earnedSeconds, 0);
+        assert.equal(row.practiceMinutes, 0.1);
+      },
+    );
+
     const maya = await family("Marisol Fixture", "Maya");
     const kai = await family("Kofi Fixture", "Kai");
 

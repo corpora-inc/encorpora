@@ -98,37 +98,33 @@ a.badge[data-state="return"]:hover {
   border-radius: 50%;
 }
 
-/* The number's box: every widest form stacked, unseen, in one cell, so
-   the box is the widest of them in the device's own font, and the number
-   drawn over them centered. It clips only the roll's rise. */
+/* The words' box: the widest amount, unseen, so the box is that wide in the
+   device's own font, with the amount drawn over it and what it is for on
+   the line under. It clips only the roll's rise. */
 .count {
   position: relative;
   flex: none;
   display: grid;
-  height: 22px;
   overflow: hidden;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 800;
-  line-height: 22px;
+  line-height: 17px;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
-@media (max-width: 419px) {
-  .count {
-    font-size: 16px;
-  }
+.widest,
+.number {
+  grid-area: 1 / 1;
 }
 .widest {
-  grid-area: 1 / 1;
   visibility: hidden;
 }
-.number {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  line-height: 1;
+.use {
+  grid-area: 2 / 1;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
 }
 
 .go {
@@ -223,5 +219,13 @@ a.badge[data-state="return"]:hover {
 @keyframes points-arrive {
   50% {
     transform: scale(1.12);
+  }
+}
+
+/* The narrowest phones give the way-in mark's place to the calculator
+   beside the badge; the filled badge is the way in there. */
+@media (max-width: 359px) {
+  .go {
+    display: none;
   }
 }
