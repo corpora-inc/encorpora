@@ -319,9 +319,15 @@ test(
       // A second day two days ago: before the notice named it.
       await signupFromAd(pool, "early", 10);
       await milestoneAt(pool, "early", "second_day", ago(2));
-      // A 25th learner an hour ago, 32 days after signing up.
+      // Every step an hour ago, 32 days after signing up.
       await signupFromAd(pool, "late", 32);
-      await milestoneAt(pool, "late", "learners_25", ago(0.04));
+      for (const step of [
+        "second_day",
+        "learners_5",
+        "learners_25",
+        "learners_100",
+      ])
+        await milestoneAt(pool, "late", step, ago(0.04));
       // A 25th learner 12 hours ago, 20 days after signing up.
       await signupFromAd(pool, "class", 20);
       await milestoneAt(pool, "class", "learners_25", ago(0.5));
@@ -330,8 +336,8 @@ test(
       await milestoneAt(pool, "organic", "second_day", ago(0.5));
 
       assert.deepEqual(await milestoneDryRun(pool, named()), {
-        second_day: { reached: 2, eligible: 1 },
-        learners_5: { reached: 1, eligible: 1 },
+        second_day: { reached: 3, eligible: 1 },
+        learners_5: { reached: 2, eligible: 1 },
         learners_25: { reached: 2, eligible: 1 },
       });
       // The step with no entry is passed over: not counted, queued or sent.
@@ -430,6 +436,9 @@ test(
       });
       assert.equal(sentByRun.length, 1);
       assert.match(sentByRun[0]!, /^amp_learners_100_[a-f0-9]{32}$/);
+      assert.deepEqual(await rows(pool, "learners_100"), [
+        { user_id: "returning", occurrence: "", stopped_reason: null },
+      ]);
     }),
 );
 

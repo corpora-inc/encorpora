@@ -304,6 +304,12 @@ const localTime = async (db: Pool, zone: string, days: number, time: string) =>
     )
   ).rows[0]!.at;
 const utcDate = (at: Date) => at.toISOString().slice(0, 10);
+/** The account was made `days` ago: answers count from then. */
+const madeAgo = (db: Pool, account: string, days: number) =>
+  db.query(
+    `UPDATE amp_auth_users SET "createdAt"=now()-$2::int*interval '1 day' WHERE id=$1`,
+    [account.slice(4), days],
+  );
 
 test(
   "a second day: one date where the learner is, however many answers, is one day; the first answer on another date is the step, at that answer's time",
@@ -312,6 +318,7 @@ test(
     const { db, user, post, answer } = await fixture(t);
     const zone = "America/Los_Angeles";
     const parent = await user();
+    await madeAgo(db, parent, 10);
     await post(parent, "/api/v1/start", {
       as: "parent",
       children: [{ birthYear: year - 8 }, { birthYear: year - 10 }],
@@ -328,19 +335,23 @@ test(
       "UPDATE amp_orgs SET timezone=$2 WHERE id=(SELECT org_id FROM amp_families WHERE account_id=$1)",
       [parent, zone],
     );
-    await db.query(
-      "UPDATE amp_people SET timezone=$2 WHERE learner_id=ANY($1)",
-      [children, zone],
-    );
-    await db.query(
-      "UPDATE amp_learners SET timezone=$2 WHERE id=ANY($1) AND timezone IS NOT NULL",
-      [children, zone],
-    );
-    for (const child of children)
+    /** Where a child is, as the roster has it. */
+    const lives = async (child: string, where: string) => {
+      await db.query("UPDATE amp_people SET timezone=$2 WHERE learner_id=$1", [
+        child,
+        where,
+      ]);
+      await db.query(
+        "UPDATE amp_learners SET timezone=$2 WHERE id=$1 AND timezone IS NOT NULL",
+        [child, where],
+      );
       assert.equal(
         (await db.query("SELECT amp_learner_zone($1) AS z", [child])).rows[0].z,
-        zone,
+        where,
       );
+    };
+    await lives(one, zone);
+    await lives(two, zone);
     const second = () => stepAt(db, parent, "second_day");
     const local = (days: number, time: string) =>
       localTime(db, zone, days, time);
@@ -361,6 +372,19 @@ test(
     await moveAttempt(db, b1, await local(3, "18:00"));
     await recordLearnerActivation(db, one, "answer");
     assert.equal(await second(), undefined, "two UTC dates, one date there");
+
+    // Two children in two zones, minutes apart on one evening: one day,
+    // whichever of them answered first, though it is tomorrow for one.
+    await lives(two, "America/New_York");
+    await moveAttempt(db, a1, await local(3, "21:30"));
+    await moveAttempt(db, a2, await local(3, "21:40"));
+    await moveAttempt(db, b1, await local(3, "21:35"));
+    await recordLearnerActivation(db, one, "answer");
+    assert.equal(await second(), undefined, "the first to answer is behind");
+    await moveAttempt(db, b1, await local(3, "21:25"));
+    await recordLearnerActivation(db, one, "answer");
+    assert.equal(await second(), undefined, "the first to answer is ahead");
+    await moveAttempt(db, a1, await local(3, "15:45"));
 
     // Two dates where they are, inside one UTC date: the second day, at the
     // other child's answer just after their midnight.
@@ -387,6 +411,14 @@ test(
     await answer(parent, one, 1);
     assert.equal(await second(), afterMidnight.getTime());
 
+    // An answer counts from when the account was made: with the account made
+    // a day ago, its first day is today, and there is no second.
+    await forget();
+    await madeAgo(db, parent, 1);
+    await answer(parent, one, 1);
+    assert.equal(await second(), undefined);
+    await madeAgo(db, parent, 10);
+
     // Past the days a milestone row lives, nothing is counted, so a row the
     // retention run removed is never written again.
     await forget();
@@ -406,6 +438,7 @@ test(
     const { db, user, post, answer } = await fixture(t);
     const schools = new SchoolRepository(db);
     const teacher = await user();
+    await madeAgo(db, teacher, 20);
     const letters = (n: number) =>
       [...String(n).padStart(3, "0")]
         .map((digit) => "abcdefghij"[Number(digit)])
@@ -428,7 +461,7 @@ test(
     // school's people, and none is a learner of the teacher's account.
     const created = await room(
       "Room 1",
-      Array.from({ length: 101 }, (_, i) => `Pupil ${letters(i)}`),
+      Array.from({ length: 100 }, (_, i) => `Pupil ${letters(i)}`),
     );
     assert.equal(
       (
@@ -446,7 +479,7 @@ test(
         [created.classId],
       )
     ).rows;
-    assert.equal(students.length, 101);
+    assert.equal(students.length, 100);
     const says = (i: number) =>
       answer(schoolAccountId(students[i]!.id), students[i]!.learner_id, 1);
     const step = (name: string) => stepAt(db, teacher, name);
@@ -492,24 +525,47 @@ test(
     );
     await says(0);
     assert.equal(await step("learners_5"), undefined);
-    // The fifth learner's first answer is the step, and its time.
+    // The teacher's own practice is a learner of the account: the fifth,
+    // with the four students. While it is a simulation it counts for nobody.
+    const own = (
+      await post(teacher, "/api/v1/start", {
+        as: "myself",
+        timezone: "America/New_York",
+        birthYear: year - 30,
+      })
+    ).learnerId as string;
+    const simulated = (on: boolean) =>
+      db.query("UPDATE amp_learners SET simulation=$2 WHERE id=$1", [own, on]);
+    await simulated(true);
+    await answer(teacher, own, 1);
+    await says(0);
+    assert.equal(await step("learners_5"), undefined, "four real learners");
+    await simulated(false);
+    await says(0);
+    const ownFirst = (
+      await db.query<{ at: Date }>(
+        "SELECT min(created_at) AS at FROM amp_attempts WHERE learner_id=$1",
+        [own],
+      )
+    ).rows[0]!.at.getTime();
+    assert.equal(await step("learners_5"), ownFirst);
     await says(4);
-    assert.equal(await step("learners_5"), await firstAnswer(4));
     await says(5);
-    await says(4);
-    assert.equal(await step("learners_5"), await firstAnswer(4), "once");
+    assert.equal(await step("learners_5"), ownFirst, "once");
 
-    for (let i = 6; i < 24; i++) await says(i);
+    // With the teacher's own practice, the 25th learner is student 23 and the
+    // 100th is student 98.
+    for (let i = 6; i < 23; i++) await says(i);
     assert.equal(await step("learners_25"), undefined, "24 learners");
-    await says(24);
-    assert.equal(await step("learners_25"), await firstAnswer(24));
-    for (let i = 25; i < 99; i++) await says(i);
+    await says(23);
+    assert.equal(await step("learners_25"), await firstAnswer(23));
+    for (let i = 24; i < 98; i++) await says(i);
     assert.equal(await step("learners_100"), undefined, "99 learners");
+    await says(98);
+    assert.equal(await step("learners_100"), await firstAnswer(98));
     await says(99);
-    assert.equal(await step("learners_100"), await firstAnswer(99));
-    await says(100);
-    assert.equal(await step("learners_100"), await firstAnswer(99), "once");
-    assert.equal(await step("learners_25"), await firstAnswer(24), "once");
+    assert.equal(await step("learners_100"), await firstAnswer(98), "once");
+    assert.equal(await step("learners_25"), await firstAnswer(23), "once");
     // The steps hold no learner: a time and the account's persona only.
     assert.deepEqual(
       (
@@ -530,14 +586,14 @@ test(
       as: "parent",
       children: [8, 9, 10, 11].map((age) => ({ birthYear: year - age })),
     });
-    const own = (
+    const children = (
       await db.query<{ id: string }>(
         "SELECT id FROM amp_learners WHERE account_id=$1 ORDER BY id",
         [tutor],
       )
     ).rows.map((row) => row.id);
-    assert.equal(own.length, 4);
-    for (const child of own) await answer(tutor, child, 1);
+    assert.equal(children.length, 4);
+    for (const child of children) await answer(tutor, child, 1);
     assert.equal(
       await stepAt(db, tutor, "learners_5"),
       undefined,
