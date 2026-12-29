@@ -540,7 +540,7 @@ test("a level that went down shows as it is, and scores as no gain", () => {
   assert.equal(growth.id === "growth" && growth.levelsGained, -0.4);
   assert.match(
     componentSentence(growth),
-    /a level 0\.4 grades lower than at the start/,
+    /a level about half a grade lower than at the start/,
   );
   // The overview shows the same sign (org-reads.ts usageOf), and a level that
   // went down never scores below one that stayed put.
@@ -557,7 +557,7 @@ test("the sentences state their numbers and never gender a student", () => {
   );
   assert.match(
     sentences[1]!,
-    /10 skills shown twice on their own, and 0\.5 grades gained/,
+    /10 skills shown twice on their own, and a level about half a grade higher than at the start/,
   );
   assert.match(
     sentences[2]!,

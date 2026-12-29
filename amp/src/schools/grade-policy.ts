@@ -881,12 +881,22 @@ export function skillsShownWords(
 ): string {
   return `${plural(count, "skill")} shown ${timesWords(policy.growth.demonstratedSuccesses)} on ${count === 1 ? "its" : "their"} own`;
 }
-/** A signed change of level: "0.3 grades gained", "0.2 grades lower". */
+/** A change of level in grade words, to the nearest half grade: "a level about
+ * half a grade higher than at the start". A tenth of a grade is finer than an
+ * estimate of a level can say, and no screen says a level that way. */
 export function levelChangeWords(change: number): string {
-  const size = Math.abs(change).toFixed(1);
-  return change <= -0.05
-    ? `a level ${size} grades lower than at the start`
-    : `${size} grades gained`;
+  const halves = Math.round(Math.abs(change) * 2);
+  if (halves === 0) return "a level about the same as at the start";
+  const whole = Math.floor(halves / 2);
+  const size =
+    halves === 1
+      ? "half a grade"
+      : halves === 2
+        ? "a grade"
+        : halves === 3
+          ? "a grade and a half"
+          : `${whole}${halves % 2 ? " and a half" : ""} grades`;
+  return `a level about ${size} ${change < 0 ? "lower" : "higher"} than at the start`;
 }
 
 /** Each component in one sentence, for the evidence sheet and report cards. */
