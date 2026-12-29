@@ -326,7 +326,8 @@ export function LevelRows({
   /** Where the level is in a sentence: under the rows, for a pointer only, or
    * over them on every screen (a parent's), so the words come first. */
   readoutAt?: "top" | "bottom";
-  /** One more sentence about the rows, under the one over them. */
+  /** One more sentence about the rows, under the one over them; empty, its
+   * line is kept. */
   note?: string | null;
   /** A starting guess's row says its likely range too, quieter, rather than
    * a word ("Starting", "Not yet"): the dashed bar already says it's a
@@ -401,7 +402,7 @@ export function LevelRows({
   return (
     <>
       {readoutAt === "top" && readout}
-      {note && (
+      {note != null && (
         <p className={styles.note} data-level-note="">
           {note}
         </p>

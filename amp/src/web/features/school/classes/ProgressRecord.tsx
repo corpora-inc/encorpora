@@ -80,10 +80,11 @@ export function RecordLevels({
   holdFirst?: boolean;
 }) {
   const { level, reference } = record;
-  // As the page opened: a sentence never comes or goes over the bars.
-  const [gap] = useState(() =>
-    plain ? areaGap(areasOf(record, crossCutting)) : null,
-  );
+  // Always read from the bars below it. Only its room is decided as the page
+  // opens: nothing moves when an answer comes in and it stops being true, or
+  // starts to be (then it waits for the next visit).
+  const gap = plain ? areaGap(areasOf(record, crossCutting)) : null;
+  const [hasRoom] = useState(gap !== null);
   const isMeasured = !!level && measured(level.overall);
   if (!isMeasured || holdFirst) {
     return (
@@ -126,7 +127,7 @@ export function RecordLevels({
       grade={grade}
       wordRanges={plain}
       readoutAt={plain ? "top" : "bottom"}
-      note={gap}
+      note={hasRoom ? (gap ?? "") : null}
       rowLink={openAreas ? areaRowLink : undefined}
     />
   );

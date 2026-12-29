@@ -581,6 +581,7 @@ h3.caption {
   margin-bottom: 0;
 }
 .note {
+  min-height: 1.45em;
   margin: 0 0 var(--space-3);
   color: var(--color-on-surface);
   font-size: var(--text-table);
