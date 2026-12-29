@@ -79,8 +79,13 @@ test("the home page and navigation show every product", () => {
 test("the home page counts for Corpora Command what its own page counts", () => {
   const config = configSchema.parse({ supportEmail: "support@example.test", command: commandFixture });
   const page = (route: string) => renderToStaticMarkup(createElement(Page, { route, config }));
-  for (const figure of [String(commandFigures.chapters), commandFigures.items.replace("+", "")])
-    for (const route of ["/", "/command/"]) assert.ok(page(route).includes(figure), `${figure} on ${route}`);
+  for (const figure of [commandFigures.chapters, commandFigures.items])
+    for (const route of ["/", "/command/"]) {
+      assert.ok(page(route).includes(route === "/" ? figure : `more than ${figure.replace("+", "")}`), `${figure} on ${route}`);
+    }
+  const command = page("/command/");
+  assert.ok(command.includes("more than ten modules"));
+  for (const exact of ["Eleven modules", "151 chapters"]) assert.ok(!command.includes(exact), exact);
 });
 
 test("the apps page links each app to the stores it ships in", () => {
