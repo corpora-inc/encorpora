@@ -828,7 +828,7 @@ test("a new class with skills that tie: the one nearest its grade first, the oth
   assert.equal(gap!.title, "3 students missed volume");
   assert.equal(
     gap!.detail,
-    "As many missed angles. This one is closest to the class’s grade.",
+    "As many missed one other: angles. This one is closest to the class’s grade.",
   );
 });
 test("a new class with thin evidence: too early, and when to look", () => {

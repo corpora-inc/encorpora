@@ -492,11 +492,11 @@ export function todayTodos(
         )
         .map(([skillId]) => skillId)
     : [];
+  // Titles hold "and" and commas of their own, so they part at semicolons.
+  const others = tied.slice(0, 2).map((id) => inSentence(input.skillTitle(id)));
+  if (tied.length > 2) others.push(`${tied.length - 2} more`);
   const tiedLine = tied.length
-    ? `As many missed ${joinNames(
-        tied.map((id) => inSentence(input.skillTitle(id))),
-        2,
-      )}.${away(shared[0]![0]) < away(tied[0]!) ? " This one is closest to the class’s grade." : ""}`
+    ? `As many missed ${tied.length === 1 ? "one other" : `${tied.length} others`}: ${others.join("; ")}.${away(shared[0]![0]) < away(tied[0]!) ? " This one is closest to the class’s grade." : ""}`
     : "";
   const gaps = shared
     .slice(0, early ? 1 : rules.maximumSharedGaps)
