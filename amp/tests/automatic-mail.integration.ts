@@ -720,7 +720,7 @@ test(
 );
 
 test(
-  "a version change moves never-dispatched first-result and come-back rows forward, and no other row",
+  "a version change moves never-dispatched first-result, come-back and study-welcome rows forward, and no other row",
   options,
   () =>
     withSchema(async (pool) => {
@@ -759,6 +759,18 @@ test(
       );
       await queue("welcome", "welcome", "welcome-v2");
       await queue("study", "welcome", "welcome-study-v1");
+      await queue(
+        "study-leased",
+        "welcome",
+        "welcome-study-v1",
+        `attempts=1,payload='{}'`,
+      );
+      await queue(
+        "study-stopped",
+        "welcome",
+        "welcome-study-v1",
+        "stopped_at=now(),stopped_reason='not-in-study'",
+      );
       await queue("next", "nudge", "next-day-v1");
       // The seeded rows carry a moment; the welcomes planDue queues do not.
       const versions = async () =>
@@ -775,6 +787,8 @@ test(
                   "leased",
                   "welcome",
                   "study",
+                  "study-leased",
+                  "study-stopped",
                   "next",
                 ],
               ],
@@ -789,7 +803,9 @@ test(
         accepted: "come-back-v1",
         leased: "first-result-v2",
         welcome: "welcome-v2",
-        study: "welcome-study-v1",
+        study: "welcome-study-v2",
+        "study-leased": "welcome-study-v1",
+        "study-stopped": "welcome-study-v1",
         next: "next-day-v1",
       });
       // Only the moved first result is left to deliver: it sends under v3.

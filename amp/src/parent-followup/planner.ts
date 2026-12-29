@@ -446,30 +446,33 @@ export async function planReminders(
   };
 }
 
-/** The versions the closing-line change replaced (first-result-v3,
- * come-back-v2: the old words and one new line). `carryForward` moves their
- * queued rows on. Delete both once no such row can exist: a week after the
- * release that carries this. */
-const CARRIED_FORWARD = {
-  first_result: "first-result-v2",
-  come_back: "come-back-v1",
-} as const;
+/** Versions a change of words replaced, each under the stage its rows are
+ * queued as. `carryForward` moves their queued rows on. Delete an entry once
+ * no such row can exist, a week after the release that carried it:
+ * `first_result` and `come_back` came with the closing line (first-result-v3,
+ * come-back-v2: the old words and one new line; #3303, 2026-12-29);
+ * `welcome`, the study member's welcome, with how a place is kept
+ * (welcome-study-v2: the old words and two new sentences). */
+const CARRIED_FORWARD = [
+  ["first_result", "first-result-v2", TEMPLATE_VERSIONS.first_result],
+  ["come_back", "come-back-v1", TEMPLATE_VERSIONS.come_back],
+  ["welcome", "welcome-study-v1", VARIANT_TEMPLATES.welcome_study.version],
+] as const;
 
-/** A row nothing was composed or dispatched for takes its stage's current
- * version; left under the old one it would stop `retired`, and one row per
- * account and stage means the note would never go. A leased row keeps its
- * version: its words are stored in `payload`. */
+/** A row nothing was composed or dispatched for takes the version that
+ * replaced its own; left under the old one it would stop `retired`, and one
+ * row per account and stage means the note would never go. A leased row
+ * keeps its version: its words are stored in `payload`. */
 const carryForward = (pool: Pool) =>
   pool.query(
-    `UPDATE amp_parent_followup_outbox
-     SET template_version=CASE stage WHEN 'first_result' THEN $1 ELSE $2 END
-     WHERE (stage,template_version) IN (('first_result',$3),('come_back',$4))
-       AND payload IS NULL AND attempts=0 AND accepted_at IS NULL AND stopped_at IS NULL`,
+    `UPDATE amp_parent_followup_outbox o SET template_version=moved.to_version
+     FROM unnest($1::text[],$2::text[],$3::text[]) AS moved(stage,from_version,to_version)
+     WHERE o.stage=moved.stage AND o.template_version=moved.from_version
+       AND o.payload IS NULL AND o.attempts=0 AND o.accepted_at IS NULL AND o.stopped_at IS NULL`,
     [
-      TEMPLATE_VERSIONS.first_result,
-      TEMPLATE_VERSIONS.come_back,
-      CARRIED_FORWARD.first_result,
-      CARRIED_FORWARD.come_back,
+      CARRIED_FORWARD.map(([stage]) => stage),
+      CARRIED_FORWARD.map(([, from]) => from),
+      CARRIED_FORWARD.map(([, , to]) => to),
     ],
   );
 

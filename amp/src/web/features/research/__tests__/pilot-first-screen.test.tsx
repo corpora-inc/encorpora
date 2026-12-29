@@ -61,6 +61,7 @@ test("what taking part means, and every word of it, follows the application", as
     pilotPage.exchange.heading,
     pilotPage.exchange.receive.label,
     pilotPage.exchange.provide.label,
+    pilotPage.places.heading,
   ]);
   const question = main.querySelector('[role="radiogroup"]')!;
   const text = main.textContent!;
@@ -69,6 +70,7 @@ test("what taking part means, and every word of it, follows the application", as
     pilotPage.status,
     ...pilotPage.exchange.receive.items,
     ...pilotPage.exchange.provide.items,
+    ...pilotPage.places.paragraphs,
   ]) {
     expect(text.split(words).length - 1, words).toBe(1);
   }

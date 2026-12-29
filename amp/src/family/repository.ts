@@ -1077,7 +1077,7 @@ export class FamilyRepository {
         datasets.push(
           [
             "research-application",
-            "SELECT jsonb_build_object('study',study,'role',role,'learners',learners,'bands',bands,'setting',setting,'place',place,'tests',tests,'source',source,'createdAt',created_at,'updatedAt',updated_at) AS value FROM amp_research_applications WHERE account_id=$1 ORDER BY study",
+            "SELECT jsonb_build_object('study',study,'role',role,'learners',learners,'bands',bands,'setting',setting,'place',place,'tests',tests,'source',source,'waitingSince',waiting_since,'createdAt',created_at,'updatedAt',updated_at) AS value FROM amp_research_applications WHERE account_id=$1 ORDER BY study",
           ],
           [
             "research-sharing",

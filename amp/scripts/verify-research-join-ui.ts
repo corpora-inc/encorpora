@@ -18,6 +18,14 @@
  *      about their students.
  *   3. An adult learner, signed out: the application, sign-up, sharing,
  *      their birth year, their first problem.
+ *   4. A parent when every place is taken: the application, sign-up and
+ *      sharing as before; Join the study answers in the card, "All 1,000
+ *      places are taken", with Open AMP as its one action. The database
+ *      holds no choice and no access for them, and their application,
+ *      waiting. Open AMP leads to the account's own AMP: for a new account,
+ *      where it starts.
+ *
+ * What taking part means, under the card, says how a place is kept.
  *
  * The application asks one thing at a time: "I am" alone, then the
  * questions that answer needs opening under it, with nothing above them
@@ -38,7 +46,8 @@ import { registerAnalyticsRoutes } from "../src/analytics/routes";
 import { registerFamilyRoutes } from "../src/family/routes";
 import { dataUse, effectiveAt } from "../src/policy/data-use";
 import { registerParentFollowupRoutes } from "../src/parent-followup/routes";
-import { researchConsent } from "../src/research/join-terms";
+import { STUDY_PLACES, researchConsent } from "../src/research/join-terms";
+import { pilotPage } from "../src/research/report";
 import { registerResearchJoinRoutes } from "../src/research/join-routes";
 import { registerSchoolRoutes } from "../src/schools/routes";
 import {
@@ -202,6 +211,21 @@ async function application(page: Page, as: "parent" | "learner", tag: string) {
   await page.getByRole("heading", { name: "Apply to join" }).waitFor();
   await measured(page, `${tag} application`);
   await shot(page, `${tag}-1-page`);
+  // How a place is kept, with what taking part means, outside the card.
+  const kept = page
+    .locator("section", {
+      has: page.getByRole("heading", { name: pilotPage.exchange.heading }),
+    })
+    .last();
+  const keptWords = await kept.innerText();
+  check(
+    `${tag} the page says how a place is kept`,
+    (await kept
+      .getByRole("heading", { name: pilotPage.places.heading })
+      .isVisible()) &&
+      pilotPage.places.paragraphs.every((words) => keptWords.includes(words)),
+    keptWords,
+  );
   const card = page.locator("[data-join-step=apply]");
   // The application starts on the first screen: its first question's
   // answers are in full view before any scroll (docs/research-join.md).
@@ -551,7 +575,10 @@ try {
           exact: true,
         })
         .click();
-      await page.getByRole("button", { name: "Next", exact: true }).click();
+      // One child on a new account: the kids step's button starts practice.
+      await page
+        .getByRole("button", { name: "Start practice", exact: true })
+        .click();
       await firstProblem(page, account, tag);
 
       // Account, Privacy: the study's panel, and stopping. The device goes
@@ -673,6 +700,88 @@ try {
       await page.getByRole("button", { name: "Start practicing" }).click();
       await firstProblem(page, account, tag);
       await page.context().close();
+    }
+    // 4. Every place taken: accounts that hold one, made as rows, up to the
+    // study's number; taken away again for the next width.
+    {
+      const tag = `full-${width}`;
+      const held = await db.query(
+        `SELECT count(*)::int AS n FROM amp_research_consents c WHERE c.study='rr3' AND c.withdrawn_at IS NULL
+           AND EXISTS(SELECT 1 FROM amp_access_gifts g WHERE g.source='research'
+             AND g.reference='rr3:'||c.account_id AND g.revoked_at IS NULL AND g.ends_at>now())`,
+      );
+      const fill = STUDY_PLACES - held.rows[0].n;
+      await db.query(
+        `INSERT INTO amp_research_consents(account_id,study,version,role)
+         SELECT 'amp|place-holder-'||n,'rr3',$1,'parent' FROM generate_series(1,$2::int) n`,
+        [researchConsent.version, fill],
+      );
+      await db.query(
+        `INSERT INTO amp_access_gifts(id,recipient_email,months,source,reference,campaign,covers,account_id,activated_at,ends_at)
+         SELECT gen_random_uuid(),NULL,NULL,'research','rr3:amp|place-holder-'||n,'rr3','family','amp|place-holder-'||n,now(),'2100-01-01T00:00:00Z'
+         FROM generate_series(1,$1::int) n`,
+        [fill],
+      );
+      const page = await newPage(browser, width);
+      await application(page, "parent", tag);
+      const account = await signUp(page, tag);
+      await agree(page, tag);
+      const card = page.locator("[data-join-full]");
+      await card.waitFor();
+      check(
+        `${tag} the card says every place is taken, once, with one action`,
+        (await card.getByRole("heading").innerText()) ===
+          pilotPage.form.full.heading &&
+          (await card.innerText()).includes(pilotPage.form.full.body) &&
+          (await card.getByRole("button").count()) === 1 &&
+          (await page.getByRole("alert").count()) === 0,
+        await card.innerText(),
+      );
+      // The choice's card was taller: the answer is on screen, from its
+      // heading to its button, not scrolled away above.
+      const seen = await card.evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        return { top: box.top, bottom: box.bottom, height: innerHeight };
+      });
+      check(
+        `${tag} the answer is on screen`,
+        seen.top >= 0 && seen.bottom <= seen.height,
+        seen,
+      );
+      await measured(page, `${tag} full`);
+      await shot(page, `${tag}-6-every-place-taken`);
+      const waits = await db.query(
+        `SELECT (SELECT count(*)::int FROM amp_research_consents WHERE account_id=$1 AND study='rr3') AS choices,
+           (SELECT count(*)::int FROM amp_access_gifts WHERE account_id=$1) AS gifts,
+           (SELECT waiting_since IS NOT NULL FROM amp_research_applications WHERE account_id=$1) AS waiting`,
+        [account],
+      );
+      check(
+        `${tag} nothing granted or recorded as a choice; the application waits`,
+        waits.rows[0].choices === 0 &&
+          waits.rows[0].gifts === 0 &&
+          waits.rows[0].waiting === true,
+        waits.rows,
+      );
+      await card
+        .getByRole("button", { name: pilotPage.form.full.action })
+        .click();
+      await page.waitForURL(
+        (address) => address.pathname !== "/research/pilot",
+      );
+      check(
+        `${tag} Open AMP leads where a new account starts`,
+        new URL(page.url()).pathname.startsWith("/start"),
+        page.url(),
+      );
+      await shot(page, `${tag}-7-open-amp`);
+      await page.context().close();
+      await db.query(
+        "DELETE FROM amp_access_gifts WHERE account_id LIKE 'amp|place-holder-%'",
+      );
+      await db.query(
+        "DELETE FROM amp_research_consents WHERE account_id LIKE 'amp|place-holder-%'",
+      );
     }
   }
 } catch (error) {
