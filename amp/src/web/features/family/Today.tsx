@@ -264,7 +264,7 @@ export function ChildAction({
         aria-label={`Practice with ${child.name}`}
         data-practice-here={child.id}
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true">
+        <svg className={styles.play} viewBox="0 0 16 16" aria-hidden="true">
           <path d="M4.5 2.8v10.4L13 8 4.5 2.8Z" />
         </svg>
         Practice
