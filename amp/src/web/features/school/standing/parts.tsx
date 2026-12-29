@@ -103,7 +103,7 @@ export function settlingWords(curve: StandingCurve, settleAt: number) {
     ...(none ? [`${of(none)} ${none === 1 ? "has" : "have"} not started`] : []),
     ...(few > 0
       ? [
-          `${none ? n(few) : of(few)} ${few === 1 ? "has" : "have"} started, with too few answers for a level yet (under ${settleAt})`,
+          `${none ? n(few) : of(few)} ${few === 1 ? "has" : "have"} started, with too few answers to be sure of a level yet (under ${settleAt})`,
         ]
       : []),
   ];

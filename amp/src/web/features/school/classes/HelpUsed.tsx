@@ -111,12 +111,11 @@ export function HelpUsed({
               {label} {number(count)}
             </span>
           ))}
-          {hints > hinted && (
-            <span>
-              A hint on a problem that was skipped or left has no answer to
-              count
-            </span>
-          )}
+        </p>
+      )}
+      {answers > 0 && hints > hinted && (
+        <p className={styles.why}>
+          A hint on a problem that was skipped or left has no answer to count.
         </p>
       )}
     </section>

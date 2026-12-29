@@ -8,14 +8,14 @@ const curve = (n: number, settling: number, notStarted?: number) =>
 
 test("a school's levels tell who has not started from who has no level yet", () => {
   expect(settlingWords(curve(24, 5, 2), 8)).toBe(
-    "2 of 24 students have not started. 3 have started, with too few answers for a level yet (under 8).",
+    "2 of 24 students have not started. 3 have started, with too few answers to be sure of a level yet (under 8).",
   );
   expect(settlingWords(curve(24, 1, 0), 8)).toBe(
-    "1 of 24 students has started, with too few answers for a level yet (under 8).",
+    "1 of 24 students has started, with too few answers to be sure of a level yet (under 8).",
   );
   expect(settlingWords(curve(24, 24, 24), 8)).toBe("No one has started yet.");
   expect(settlingWords(curve(14, 14, 0), 20)).toBe(
-    "All 14 students have started, with too few answers for a level yet (under 20).",
+    "All 14 students have started, with too few answers to be sure of a level yet (under 20).",
   );
   expect(settlingWords(curve(24, 0, 0), 8)).toBe("");
 });
