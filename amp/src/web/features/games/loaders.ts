@@ -1,4 +1,5 @@
-import { notFound, redirect } from "@tanstack/react-router";
+import { notFound } from "@tanstack/react-router";
+import { elsewhere } from "../../app/sign-in-gate";
 import { queryClient, sessionOptions } from "../../lib/query";
 import { ifNotFound } from "../../lib/report-error";
 import {
@@ -69,8 +70,7 @@ export async function arcadeRouteLoader({
   // parent's again: Forward to it is never the child's games played on the
   // parent's sign-in. It stays with the parent, where they handed it over.
   const handed = familyPracticeEntry(location.state);
-  if (handed && !session.token.startsWith("st_"))
-    throw redirect({ to: handed.returnTo as never, replace: true });
+  if (handed && !session.token.startsWith("st_")) elsewhere(handed.returnTo);
   if (params.gameId === undefined) {
     await queryClient.ensureQueryData(
       arcadeShelfOptions(session, params.learnerId),

@@ -102,7 +102,7 @@ test("a parent who has moved on begins no visit", async () => {
 
 test("Forward to it once the device is the parent's: they stay where they handed it over", async () => {
   await expect(open()).rejects.toMatchObject({
-    options: { to: FAMILY, replace: true },
+    options: { href: FAMILY, replace: true },
   });
   // The parent's own way to their child's games is unchanged.
   await expect(open({})).resolves.toBeUndefined();
