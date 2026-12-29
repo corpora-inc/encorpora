@@ -8,6 +8,10 @@ import {
   type ClassQuestion,
 } from "../../../../../ai/insights/class-contracts";
 import {
+  readyWords,
+  type ReadyQuestion,
+} from "../../../../../ai/insights/ready";
+import {
   minutesWords,
   PRACTICED_WORDS,
 } from "../../../../../schools/practice-rules";
@@ -27,6 +31,8 @@ import {
   insightStatusOptions,
   useInsightThreads,
   type InsightPlace,
+  type Prepared,
+  type Question,
 } from "../../../family/insights/api";
 import {
   Conversation,
@@ -186,8 +192,8 @@ function Choices({
   children,
 }: {
   asked: Asked;
-  about?: readonly string[];
-  ask?: (question: string) => void;
+  about?: readonly Question[];
+  ask?: (question: Question) => void;
   /** What is sent, or what would open the question box. */
   children: ReactNode;
 }) {
@@ -205,8 +211,8 @@ function Choices({
       <div className={styles.choices} data-two={!!ask || undefined}>
         <Questions
           questions={tasks.map((choice) => choice.label)}
-          ask={(label) => {
-            const choice = tasks.find((entry) => entry.label === label);
+          ask={(asked) => {
+            const choice = tasks.find((entry) => entry.label === asked);
             if (choice && !reply.isPending) reply.mutate(choice.question);
           }}
         />
@@ -268,17 +274,23 @@ const classQuestions = (
   status: classKey(session, { org: orgId, class: id }, "questions"),
 });
 
-const howIs = (name: string) => `How is ${name} doing?`;
+/** A question AMP wrote, sent as which one and whose (a student's id), never
+ * as its words: they hold a name, which may have changed or left the class
+ * since the page opened (ai/insights/ready.ts). */
+const prepared = (ask: ReadyQuestion, name = ""): Prepared => ({
+  words: readyWords(ask, name),
+  ask,
+});
+const howIs = ({ id, name }: { id: string; name: string }) =>
+  prepared({ ready: "how", learner: id }, name);
 
 /** What a teacher asks that the ready-made tasks don't: about one student,
  * by name, and about the class. */
-function firstQuestions({ todos, students }: TodayResponse): string[] {
+function firstQuestions({ todos, students }: TodayResponse): Question[] {
   const one = todos.find((todo) => todo.kind === "stuck") ?? { students };
   return [
-    ...(students.length > 3
-      ? ["Which three students should I pull aside, and why?"]
-      : []),
-    ...one.students.slice(0, 1).map(({ name }) => howIs(name)),
+    ...(students.length > 3 ? [prepared({ ready: "pull-aside" })] : []),
+    ...one.students.slice(0, 1).map(howIs),
     "Who is ready for more?",
     "Whose level went up this month?",
   ];
@@ -369,10 +381,10 @@ export function ClassInsights({
     sheet.show();
     if (!student) return;
     const place = classQuestions(session, today.class);
-    const question = howIs(student.name);
+    const question = howIs(student);
     const last = useInsightThreads.getState().threads[place.id]?.at(-1);
     // Opened again with the answer still there: it is read again, not asked.
-    if (last?.state !== "waiting" && last?.question !== question)
+    if (last?.state !== "waiting" && last?.question !== question.words)
       void askInsight(session, place, question);
   };
   return (

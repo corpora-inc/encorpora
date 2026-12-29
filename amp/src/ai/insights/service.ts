@@ -46,6 +46,8 @@ export type AskedClass = { classId: string; demo?: boolean };
 const classSurface = ({ demo }: AskedClass) => (demo ? "demo" : "class");
 /** What a question is asked over: a family's records, or a class's. */
 type Records = Asked & {
+  /** A class's students as its screens know them, in the sheet's order. */
+  people?: readonly string[];
   sheet: (conversation: Conversation) => RecordsSheet;
   /** AMP's own words, when there is no AI answer. */
   inWords: () => string;
@@ -62,7 +64,8 @@ export function questionInWords(
   if (typeof question === "string") return question;
   if ("follow" in question)
     return earlier.at(-1)?.reply.next[question.follow] ?? null;
-  if (question.ready === "everyone") return readyWords(question, "");
+  if (question.ready === "everyone" || question.ready === "pull-aside")
+    return readyWords(question, "");
   const at = learners.indexOf(question.learner);
   if (at < 0 || (question.ready === "help" && !order.has(question.skill)))
     throw new FamilyError(404, "not_found");
@@ -71,6 +74,21 @@ export function questionInWords(
     `Student ${at + 1}`,
     question.ready === "help" ? inSentence(skillTitle(question.skill)) : "",
   );
+}
+
+/** A question AMP wrote about a student: a class's screens name them by
+ * person, the sheet by learner. Refused for anyone not in the class now,
+ * whatever a page left open still shows. */
+function ofStudentHere(
+  input: InsightAsk,
+  { people = [], learners }: Records,
+): InsightAsk {
+  const { question } = input;
+  if (typeof question === "string" || !("learner" in question)) return input;
+  const learner = learners[people.indexOf(question.learner)];
+  if (!learner || (question.ready === "help" && !order.has(question.skill)))
+    throw new SchoolError(404, "not_found");
+  return { ...input, question: { ...question, learner } };
 }
 
 /** The people an answer numbered, in order: how many, and a hash of their
@@ -110,6 +128,7 @@ export function insightService(options: {
     return {
       surface: classSurface(asked),
       learners: records.students.map((student) => student.learnerId),
+      people: records.students.map((student) => student.personId),
       sheet: (conversation) => classSheet(records, conversation),
       inWords: () => classInWords(records),
     };
@@ -299,6 +318,9 @@ export function insightService(options: {
       input: InsightAsk,
       show?: (part: InsightPart) => void,
       now?: Date,
-    ) => askOf(account, await ofClass(asked, now), input, show),
+    ) => {
+      const records = await ofClass(asked, now);
+      return askOf(account, records, ofStudentHere(input, records), show);
+    },
   };
 }
