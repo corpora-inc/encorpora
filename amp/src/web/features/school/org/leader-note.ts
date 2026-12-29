@@ -136,24 +136,29 @@ function levelsLine(curve: StandingCurve) {
     ? Math.floor(curve.within + curve.ahead + 1e-6 - curve.settling)
     : whole.within + whole.ahead;
   if (there <= 0) return "";
+  // Never a count that could be one child, in either group: "1 of 10 work at
+  // grade level" tells whoever knows the other nine about the tenth.
+  const rest = found - there;
+  if (there < NOTE_STUDENTS || (rest > 0 && rest < NOTE_STUDENTS)) return "";
   return `By AMP’s estimate, ${curve.settling ? "at least " : ""}about ${number(there)} of ${curve.settling ? `the ${number(found)} students with enough answers for a level` : `${number(found)} students`} work at grade level (within half a grade) or ahead.`;
 }
 
 /** The quarter who practiced most beside the quarter who practiced least,
- * among students with a growth estimate: only where these two groups, read at
- * the same week, themselves show more growth with more practice, by more than
+ * among students with a growth estimate: only where these two groups, read
+ * this week, themselves show more growth with more practice, by more than
  * their own scatter. A link over all students can hold while they do not. */
 function moreGrewMore({ dose, weeks, current }: PracticeResponse) {
   const [least, most] = [dose.quartiles?.[0], dose.quartiles?.at(-1)];
   if (!least || !most || least === most) return "";
   if (!dose.studentFit || dose.studentFit.rLow <= 0) return "";
-  const last = weeks.indexOf(current);
-  const at = [last, last - 1].find(
-    (week) => least.weeks[week] && most.weeks[week],
-  );
-  if (at === undefined) return "";
-  const [low, high] = [least.weeks[at]!, most.weeks[at]!];
+  // This week's reading of both groups, covering at least half of each, or
+  // nothing: last week's few are not the students the sentence would be read
+  // as describing today.
+  const at = weeks.indexOf(current);
+  const [low, high] = [least.weeks[at], most.weeks[at]];
+  if (!low || !high) return "";
   if (low.n < NOTE_STUDENTS || high.n < NOTE_STUDENTS) return "";
+  if (low.n * 2 < least.n || high.n * 2 < most.n) return "";
   const error = Math.hypot(
     low.sd / Math.sqrt(low.n),
     high.sd / Math.sqrt(high.n),

@@ -128,7 +128,7 @@ test("more practice is set beside more growth only where the groups cited show i
   expect(note).not.toMatch(/practiced (more|most|least)/);
 });
 
-test("the groups cited are read at the same week, and a clear way apart", () => {
+test("the groups cited are read this week, and a clear way apart", () => {
   const cited = (least: unknown[], most: unknown[]) =>
     /practiced most/.test(
       leaderNote(
@@ -145,8 +145,8 @@ test("the groups cited are read at the same week, and a clear way apart", () => 
   expect(cited([null, mean(0.2)], [null, mean(0.9)])).toBe(true);
   // One read this week, the other last week: not the same term so far.
   expect(cited([mean(0.2), null], [null, mean(0.9)])).toBe(false);
-  // Both at last week.
-  expect(cited([mean(0.2), null], [mean(0.9), mean(1)])).toBe(true);
+  // Both at last week only: those are not today's groups.
+  expect(cited([mean(0.2), null], [mean(0.9), mean(1)])).toBe(false);
   // Too few read, too scattered to tell, or a group that went down.
   expect(cited([null, mean(0.2, 9)], [null, mean(0.9)])).toBe(false);
   expect(cited([null, mean(0.2, 10, 2)], [null, mean(0.9, 10, 2)])).toBe(false);
@@ -230,4 +230,71 @@ test("no summary for a handful of students, or before two weeks have finished", 
       view({ trend: [{ week: "2026-12-28", minutes: 300, students: 40 }] }),
     ),
   ).toBe(false);
+});
+
+test("a count that could be one child is not said, of those at grade level or of the rest", () => {
+  const ten = view({ week: { students: 10, active: 10 } });
+  // One of ten at grade level: whoever knows the nine knows the tenth.
+  expect(
+    leaderNote(
+      ten,
+      undefined,
+      levels({ n: 10, settling: 0, behind: 8.99, within: 1, ahead: 0.01 }),
+    ),
+  ).not.toMatch(/grade level/);
+  // Seven of 139 behind: the same, from the other side.
+  expect(
+    leaderNote(
+      view(),
+      undefined,
+      levels({ n: 139, settling: 0, behind: 7, within: 60, ahead: 72 }),
+    ),
+  ).not.toMatch(/grade level/);
+  // Everyone there: no smaller group is left to tell apart.
+  expect(
+    leaderNote(
+      view(),
+      undefined,
+      levels({ n: 139, settling: 0, behind: 0, within: 60, ahead: 79 }),
+    ),
+  ).toContain("about 139 of 139 students work at grade level");
+});
+
+test("last week's few are never today's groups: practice and growth are set side by side from this week's reading only", () => {
+  const at = practice(0.5);
+  const quarters = (low: unknown[], high: unknown[]) =>
+    ({
+      ...at,
+      dose: {
+        ...at.dose,
+        quartiles: [
+          { n: 100, from: 10, to: 11, weeks: low },
+          { n: 100, from: 99, to: 100, weeks: high },
+        ],
+      },
+    }) as unknown as PracticeResponse;
+  // Ten of each hundred, read last week; nothing this week.
+  expect(
+    leaderNote(
+      view(),
+      quarters([mean(0.2, 10, 0), null], [mean(1, 10, 0), null]),
+      undefined,
+    ),
+  ).not.toMatch(/practiced most/);
+  // This week, but ten of each hundred: not the groups the words name.
+  expect(
+    leaderNote(
+      view(),
+      quarters([null, mean(0.2, 10, 0)], [null, mean(1, 10, 0)]),
+      undefined,
+    ),
+  ).not.toMatch(/practiced most/);
+  // This week, most of each group: said.
+  expect(
+    leaderNote(
+      view(),
+      quarters([null, mean(0.2, 80, 0.1)], [null, mean(1, 80, 0.1)]),
+      undefined,
+    ),
+  ).toMatch(/practiced most \(99 to 100 minutes a week\) have grown about a grade/);
 });
