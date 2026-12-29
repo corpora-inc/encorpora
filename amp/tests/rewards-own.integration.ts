@@ -429,6 +429,13 @@ test(
           gia.account,
           { activity: "game:canyon-run", ...tab() },
         );
+        // On screen: its page checks in as it mounts.
+        await ok(
+          "POST",
+          `/learners/${gia.learnerId}/rewards/session/check-in`,
+          gia.account,
+          { ...tab(), activity: "game:canyon-run", active: true },
+        );
         await ok("POST", "/me/rewards/games/canyon-run", gia.account, {
           on: false,
         });
