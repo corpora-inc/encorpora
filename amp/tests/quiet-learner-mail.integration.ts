@@ -339,13 +339,13 @@ test(
             "adult",
             "sent",
             "app",
-            "template:come-back-v1:founder read the rendered previews, test",
+            "template:come-back-v2:founder read the rendered previews, test",
           ],
           [
             "maya",
             "sent",
             "app",
-            "template:come-back-v1:founder read the rendered previews, test",
+            "template:come-back-v2:founder read the rendered previews, test",
           ],
         ],
       );

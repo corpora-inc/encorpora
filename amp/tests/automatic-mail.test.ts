@@ -124,10 +124,10 @@ test("the v2 templates are the ones the approval names", () => {
   assert.deepEqual(TEMPLATE_VERSIONS, {
     welcome: "welcome-v2",
     nudge: "nudge-v2",
-    first_result: "first-result-v2",
+    first_result: "first-result-v3",
     progress: "progress-v1",
     trial_end: "trial-end-v1",
-    come_back: "come-back-v1",
+    come_back: "come-back-v2",
     quiet_workbook: "quiet-workbook-v1",
     after_trial: "after-trial-v1",
   });
