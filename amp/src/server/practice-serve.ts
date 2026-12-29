@@ -602,9 +602,15 @@ export async function recordAttempt(
   )
     throw new ApiError(409, "This problem was not offered in this game");
   // Persist locally revealed help with the answer, in this transaction.
-  // A false or missing client flag can never clear server-recorded help.
-  const claimedHint = input.hintViewed || !!input.help?.includes("hint");
-  const claimedLesson = !!input.help?.includes("lesson");
+  // A false or missing client flag can never clear server-recorded help: a
+  // page loaded again, or another device, has forgotten the hint it opened,
+  // and the heartbeat that counted it has not.
+  const opened = [
+    ...(input.help ?? []),
+    ...((await tx.helpOpened?.(input.problemId)) ?? []),
+  ];
+  const claimedHint = input.hintViewed || opened.includes("hint");
+  const claimedLesson = opened.includes("lesson");
   if (
     (claimedHint && !problem.hintViewed) ||
     (claimedLesson && !problem.lessonViewed)
@@ -650,7 +656,7 @@ export async function recordAttempt(
   // let a report tell a hint from a lesson from working with someone.
   const togetherNow =
     !!problem.workingTogether || (await tx.practiceSettings()).workingTogether;
-  const help = answerHelp(problem, input.help, togetherNow);
+  const help = answerHelp(problem, opened, togetherNow);
   const outcome: Outcome = {
     id: randomUUID(),
     problemId: input.problemId,

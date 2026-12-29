@@ -28,7 +28,11 @@ import {
 import { skills } from "../curriculum/catalog";
 import { templates } from "../math/engine";
 import { historicalTemplates } from "../math/historical-templates";
-import { recordPrint } from "../schools/help-events.js";
+import {
+  answerHelpKinds,
+  recordPrint,
+  type AnswerHelp,
+} from "../schools/help-events.js";
 import type { CurriculumGoal } from "../curriculum/alignment/contracts.js";
 import { learnerCurriculumGoals } from "../schools/curriculum.js";
 import { learnerClassLooks } from "../schools/learner-class-settings.js";
@@ -287,6 +291,10 @@ export interface LearnerTransaction {
    * counts and their latest answers on it, as a teacher reads a student's. */
   skillWork(skillId: string): Promise<StudentSkillResponse>;
   problem(id: string): Promise<SavedProblem | undefined>;
+  /** Help this learner's devices said was opened on a problem
+   * (`amp_help_events`), whichever device or page load it was. Absent where
+   * nothing is recorded (a visit before an account). */
+  helpOpened?(problemId: string): Promise<AnswerHelp[]>;
   saveProblem(problem: SavedProblem): Promise<void>;
   saveProblems(problems: readonly SavedProblem[]): Promise<void>;
   saveAttempt(outcome: Outcome): Promise<void>;
@@ -1458,6 +1466,16 @@ export class PgTransaction implements LearnerTransaction {
       [id, this.learnerId],
     );
     return result.rows[0]?.content as SavedProblem | undefined;
+  }
+  async helpOpened(problemId: string) {
+    const { rows } = await this.db.query(
+      `SELECT DISTINCT e.kind::text AS kind FROM amp_help_events e
+        JOIN amp_instances i ON i.id=e.problem_id AND i.learner_id=e.learner_id
+       WHERE e.learner_id=$1 AND e.problem_id=$2 AND e."at">=i.created_at-interval '1 day'
+         AND e.kind::text=ANY($3::text[])`,
+      [this.learnerId, problemId, answerHelpKinds],
+    );
+    return rows.map((row) => row.kind as AnswerHelp);
   }
   async saveProblem(problem: SavedProblem) {
     await this.db.query(
