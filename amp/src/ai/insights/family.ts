@@ -14,7 +14,8 @@ import {
   FEW,
   inOrder,
   latestSkills,
-  levelChange,
+  beforeReset,
+  levelMove,
   minutes,
   order,
   outOf,
@@ -181,16 +182,8 @@ function childRows(
     const range = [gradeName(low), gradeName(high)];
     if (range[0] !== range[1])
       add(31, "level could be anywhere in", range.join(" to "), few);
-    const change = levelChange(level, records.before);
-    if (change !== null)
-      add(
-        32,
-        "level change in 28 days",
-        change
-          ? `${change > 0 ? "up" : "down"} ${Math.abs(change)} of a grade`
-          : "no change",
-        few,
-      );
+    const move = levelMove(records.level, records.before);
+    if (move) add(32, "level change in 28 days", move.words, few);
     records.areas.forEach((area, at) => {
       if (area.level !== null)
         add(40 + at, `level in ${area.title}`, gradeName(area.level));
@@ -350,9 +343,10 @@ export async function familyRecords(
       },
       daily: child.daily,
       level: child.level,
-      before: reset.has(child.id)
-        ? null
-        : (rowOf(before, child.id)?.overall.level ?? null),
+      before: beforeReset(
+        reset.has(child.id),
+        rowOf(before, child.id)?.overall,
+      ),
       areas: child.areas.map((area) => ({
         title: area.title,
         level: area.level?.level ?? null,

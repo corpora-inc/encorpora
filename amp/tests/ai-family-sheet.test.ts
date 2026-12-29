@@ -30,7 +30,7 @@ const child = (
   month: activity(90, 60),
   daily: [{ day: "2026-12-14", problems: 30, minutes: 22 }],
   level: { level: 4.2, low: 3.4, high: 5, answered: 120 },
-  before: 3.9,
+  before: { level: 3.1, low: 2.6, high: 3.6 },
   areas: [{ title: "Number", level: 4 }],
   evidence: [
     {
@@ -80,7 +80,7 @@ test("the sheet names no child, and every figure is AMP's", () => {
   assert.equal(fact("Student 1", "right in all this week")!.value, "24 of 30");
   assert.equal(
     fact("Student 1", "level change in 28 days")!.value,
-    "up 0.3 of a grade",
+    "up about a grade",
   );
   const state = (id: string) => {
     const skill = sheet.skills.find((s) => s.title === id)!;

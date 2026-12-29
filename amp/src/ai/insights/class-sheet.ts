@@ -10,7 +10,6 @@ import {
 import { fillIn } from "./answer";
 import {
   gapGroups,
-  gradesMoved,
   groupsAskedFor,
   levelGroups,
   practiceEnds,
@@ -25,7 +24,7 @@ import {
   FEW,
   inOrder,
   latestSkills,
-  levelChange,
+  levelMove,
   minutes,
   number,
   order,
@@ -344,16 +343,16 @@ function studentRows(rows: SheetRows, person: number, student: StudentRecords) {
     month.problems > 0 && month.problems < FEW,
   );
   if (level && gradeShown) {
-    const change = levelChange(level.level, before);
+    const move = levelMove(level, before);
     add(
       4,
       "likely level",
       `has a likely level of ${gradeName(level.level)}${
-        change === null
+        !move || move.early
           ? ""
-          : change
-            ? ` (${gradesMoved(change)} in 28 days)`
-            : " (the same as 28 days ago)"
+          : move.way
+            ? ` (${move.words} in 28 days)`
+            : " (about the same as 28 days ago)"
       }`,
       level.answered < FEW,
     );
@@ -402,6 +401,13 @@ function moreRows(
         "how sure the level is",
         `could be anywhere from ${low} to ${high}`,
         level.answered < FEW,
+      );
+    // Said where it is asked about, never beside every level.
+    if (levelMove(level, student.before)?.early)
+      add(
+        9,
+        "level change, 28 days",
+        "has answered too little to know whether the level has moved in 28 days",
       );
     areas.forEach((area, at) => {
       if (area.level !== null)
@@ -633,8 +639,10 @@ function classRows(
   });
   // The largest change first.
   const moved = (way: 1 | -1) => {
-    const by = (s: StudentRecords) =>
-      (levelChange(s.level!.level, s.before) ?? 0) * way;
+    const by = (s: StudentRecords) => {
+      const move = levelMove(s.level!, s.before);
+      return move?.way === way ? move.by : 0;
+    };
     return placed.filter((s) => by(s) > 0).sort((a, b) => by(b) - by(a));
   };
   group(61, "level up in 28 days, the most first", moved(1), [

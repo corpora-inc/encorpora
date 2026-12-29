@@ -7,6 +7,7 @@ import {
   type ClassRecords,
   type StudentRecords,
 } from "../src/ai/insights/class-sheet.js";
+import { levelMove } from "../src/ai/insights/records.js";
 import { hideNames } from "../src/ai/insights/sheet.js";
 import { practiceCatalog } from "../src/family/dashboard.js";
 import { inSentence, keepMissing, todayTodos } from "../src/schools/today.js";
@@ -56,7 +57,7 @@ const student = (
   month: activity(90, 60),
   daily: [{ day: "2026-12-14", problems: 30, minutes: 22 }],
   level: { level: 5.2, low: 4.6, high: 5.8, answered: 120 },
-  before: 4.9,
+  before: { level: 4.4, low: 4, high: 4.8 },
   areas: [{ title: "Fractions", level: 5 }],
   evidence: [strong(first!.id), missing(second!.id)],
   practicedToday: true,
@@ -149,7 +150,7 @@ test("the sheet names no one, and every figure is AMP's", () => {
     ],
     [
       "likely level",
-      "has a likely level of Grade 5 (up 0.3 of a grade in 28 days)",
+      "has a likely level of Grade 5 (up about a grade in 28 days)",
     ],
     ["skills", "has 1 skill Strong, 0 Earned and 1 Tried"],
   ] as const)
@@ -496,18 +497,63 @@ test("a student with no level yet is listed too", () => {
 test("who to see first has a reason each, and one reason is not enough", () => {
   const { sheet } = classSheet(
     klass([
-      student("Ana Poe", { ...quiet, before: 5.6, evidence: [] }),
+      student("Ana Poe", {
+        ...quiet,
+        before: { level: 6.1, low: 5.8, high: 6.4 },
+        evidence: [],
+      }),
       student("Ben Low", { evidence: [] }),
-      student("Cal Dow", { ...quiet, before: 5.2 }),
+      student("Cal Dow", {
+        ...quiet,
+        before: { level: 5.2, low: 4.8, high: 5.6 },
+      }),
     ]),
     nothing,
   );
   assert.equal(
     sheet.facts.find((f) => f.what.startsWith("to check in with first"))?.value,
-    "Student 1: no answers yet this week; level down 0.4 of a grade in 28 days.",
+    "Student 1: no answers yet this week; level down about a grade in 28 days.",
   );
   assert.equal(
     sheet.facts.find((f) => f.what.startsWith("who practiced little"))?.value,
     "No answers yet (2 students): Student 1 and Student 3.\nThe least of the others: Student 2 (30 problems in 30 minutes).",
   );
+});
+
+test("a level change is said in half grades, and only where the two levels show it", () => {
+  const at = (level: number, half: number) => ({
+    level,
+    low: level - half,
+    high: level + half,
+  });
+  const said = (now: number, then: number, half = 0.3) =>
+    levelMove(at(now, half), at(then, half))!;
+  assert.equal(said(5.6, 5).words, "up about half a grade");
+  assert.equal(said(4, 5.4).words, "down about a grade and a half");
+  assert.equal(said(5.1, 5).words, "about the same");
+  // Within the two estimates' own uncertainty: nobody knows yet.
+  assert.deepEqual([said(5.6, 5, 0.8).early, said(5.6, 5, 0.8).way], [true, 0]);
+  // Uncertain by more than a grade: nothing is said, however far apart.
+  assert.equal(said(8, 5, 1.6).early, true);
+  assert.equal(levelMove(at(5, 0.3), null), null);
+
+  const { sheet } = classSheet(
+    klass([
+      student("Ana Poe", {
+        level: { ...at(5.6, 0.8), answered: 60 },
+        before: at(5, 0.8),
+      }),
+    ]),
+    { question: "How is Ana Poe doing?", earlier: [] },
+  );
+  const facts = sheet.facts.filter((fact) => fact.who === "Student 1");
+  assert.equal(
+    facts.find((fact) => fact.what === "likely level")!.value,
+    "has a likely level of Grade 6",
+  );
+  assert.match(
+    facts.find((fact) => fact.what === "level change, 28 days")!.value,
+    /too little to know/,
+  );
+  assert.ok(!sheet.facts.some((fact) => /\d\.\d of a grade/.test(fact.value)));
 });

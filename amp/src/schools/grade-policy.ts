@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { levelAndRange } from "../learning/level-check.js";
+import {
+  gradeSize,
+  levelAndRange,
+  SAID_CHANGE_SD,
+} from "../learning/level-check.js";
 import { proseGrade } from "../learning/range-words.js";
 import type { Allocation, GradeCurve } from "./grade-curve.js";
 
@@ -507,16 +511,13 @@ function growthScore(input: GradeInput, policy: GradePolicy) {
   return score;
 }
 
-/** The widest the growth pace's own uncertainty may be, in grades. Past it
- * the settled days lie too close together to speak for the term. */
-const SAID_CHANGE_SD = 1;
-
 /** The change a sentence may call "than at the start": from the first settled
  * level to the latest one, and only where the two differ by more than their
  * own uncertainty. The growth figure the score reads is a pace fitted through
  * every settled day and drawn out over the term, not that difference: it can
  * fall for a student who ends above where they started. Where the two point
- * different ways, or the pace is a guess, nothing is said. Null: too early. */
+ * different ways, or the pace is a guess (settled days too close together to
+ * speak for the term), nothing is said. Null: too early. */
 function saidChange({ start, end, termGrowth }: GradeInput): number | null {
   if (!start || !end || termGrowth === null) return null;
   const change = end.overall.level - start.overall.level;
@@ -904,22 +905,13 @@ export function skillsShownWords(
 ): string {
   return `${plural(count, "skill")} shown ${timesWords(policy.growth.demonstratedSuccesses)} on ${count === 1 ? "its" : "their"} own`;
 }
-/** A change of level in grade words, to the nearest half grade: "a level about
- * half a grade higher than at the start". A tenth of a grade is finer than an
- * estimate of a level can say, and no screen says a level that way. */
+/** A change of level over the term, in grade words (`gradeSize`): "a level
+ * about half a grade higher than at the start". */
 export function levelChangeWords(change: number): string {
-  const halves = Math.round(Math.abs(change) * 2);
-  if (halves === 0) return "a level about the same as at the start";
-  const whole = Math.floor(halves / 2);
-  const size =
-    halves === 1
-      ? "half a grade"
-      : halves === 2
-        ? "a grade"
-        : halves === 3
-          ? "a grade and a half"
-          : `${whole}${halves % 2 ? " and a half" : ""} grades`;
-  return `a level about ${size} ${change < 0 ? "lower" : "higher"} than at the start`;
+  const size = gradeSize(change);
+  return size
+    ? `a level about ${size} ${change < 0 ? "lower" : "higher"} than at the start`
+    : "a level about the same as at the start";
 }
 
 /** Each component in one sentence, for the evidence sheet and report cards. */

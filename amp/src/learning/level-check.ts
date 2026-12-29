@@ -76,6 +76,22 @@ function rangeWithin(
   ] as const;
 }
 
+/** How much a level moved, in grade words, to the nearest half grade: "half a
+ * grade", "a grade and a half", "2 grades". A tenth of a grade is finer than
+ * an estimate of a level can say, so no screen or answer says one that way.
+ * Null: under a quarter of a grade, about the same. */
+export function gradeSize(change: number): string | null {
+  const halves = Math.round(Math.abs(change) * 2);
+  if (halves === 0) return null;
+  if (halves === 1) return "half a grade";
+  if (halves === 2) return "a grade";
+  if (halves === 3) return "a grade and a half";
+  return `${Math.floor(halves / 2)}${halves % 2 ? " and a half" : ""} grades`;
+}
+/** The widest a change's own uncertainty may be, in grades, for the change to
+ * be said at all: past it, it is too early to know. */
+export const SAID_CHANGE_SD = 1;
+
 /** An estimate's level, width and likely range, as a payload carries it: the
  * range only where the estimate has one. */
 export function levelAndRange({
