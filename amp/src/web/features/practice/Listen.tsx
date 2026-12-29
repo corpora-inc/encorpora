@@ -17,31 +17,60 @@ export const canListen = (grade: string | undefined) =>
 /** A little slower than talk, as a grown-up reads to a child. */
 const RATE = 0.9;
 
+type Voices = ReturnType<SpeechSynthesis["getVoices"]>;
+
+const sameVoices = (a: Voices, b: Voices) =>
+  a.length === b.length &&
+  a.every(
+    (voice, i) =>
+      voice.name === b[i]!.name &&
+      voice.lang === b[i]!.lang &&
+      voice.default === b[i]!.default &&
+      voice.localService === b[i]!.localService,
+  );
+
+/**
+ * Word that the device's voices changed, for every Listen button on the
+ * page through one listener: an older Safari's speechSynthesis takes no
+ * listeners, only one `onvoiceschanged`, which two buttons would take from
+ * each other.
+ */
+const told = new Set<() => void>();
+let wired: SpeechSynthesis | undefined;
+function hearOfVoices(listener: () => void) {
+  const speech = window.speechSynthesis;
+  if (wired !== speech) {
+    wired = speech;
+    const tell = () => {
+      for (const each of told) each();
+    };
+    if (speech.addEventListener) speech.addEventListener("voiceschanged", tell);
+    else speech.onvoiceschanged = tell;
+  }
+  told.add(listener);
+  return () => void told.delete(listener);
+}
+
 /**
  * The device's voices. A browser may list them a moment after the page opens
- * (Chrome says when; an older Safari says nothing), so the list is read again
- * when it changes and a few times besides.
+ * (Chrome says when; an older Safari may say nothing), so the list is read
+ * again when it changes and a few times besides.
  */
 function useVoices() {
   const [voices, setVoices] = useState(() =>
     window.speechSynthesis.getVoices(),
   );
   useEffect(() => {
-    const speech = window.speechSynthesis;
     const read = () => {
-      const now = speech.getVoices();
-      setVoices((before) => (before.length === now.length ? before : now));
+      const now = window.speechSynthesis.getVoices();
+      setVoices((before) => (sameVoices(before, now) ? before : now));
     };
     read();
     const again = [250, 1000, 3000].map((ms) => window.setTimeout(read, ms));
-    // An older Safari's speechSynthesis takes no listeners, only this.
-    if (speech.addEventListener) speech.addEventListener("voiceschanged", read);
-    else speech.onvoiceschanged = read;
+    const stop = hearOfVoices(read);
     return () => {
       for (const timer of again) window.clearTimeout(timer);
-      if (speech.removeEventListener)
-        speech.removeEventListener("voiceschanged", read);
-      else speech.onvoiceschanged = null;
+      stop();
     };
   }, []);
   return voices;

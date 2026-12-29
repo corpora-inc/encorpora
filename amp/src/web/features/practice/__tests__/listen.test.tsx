@@ -234,3 +234,24 @@ test("voices that arrive with none fit stop the reading with the button; a brows
   act(() => speech.onvoiceschanged?.());
   expect(screen.getByRole("button", { name: "Listen" })).toBeTruthy();
 });
+
+test("two buttons hear of the voices through one listener, and a list of the same length with another voice in it counts", () => {
+  let voices = [voice("Milena", "ru-RU"), voice("Bells")];
+  const speech = {
+    cancel,
+    getVoices: () => voices,
+    onvoiceschanged: null as null | (() => void),
+    speak: (line: (typeof said)[number]) => said.push(line),
+  };
+  vi.stubGlobal("speechSynthesis", speech);
+  const first = render(
+    <ListenButton title="Hear this problem" lines={() => ["How many?"]} />,
+  );
+  render(<ListenButton title="Hear why" lines={() => ["Because."]} />);
+  expect(screen.queryByRole("button")).toBeNull();
+  // One goes: the other still hears of the voices.
+  first.unmount();
+  voices = [voice("Milena", "ru-RU"), voice("Samantha")];
+  act(() => speech.onvoiceschanged?.());
+  expect(screen.getAllByRole("button", { name: "Listen" })).toHaveLength(1);
+});
