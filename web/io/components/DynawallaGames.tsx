@@ -12,7 +12,7 @@ import "@/app/(site)/dynawalla/dynawalla.css";
  * `.dw-page`; only the tile wears that class, so the page stays white.
  */
 const DynawallaGames = () => (
-  <section id="games" className="py-20 px-4 bg-gray-50 scroll-mt-24">
+  <section id="games" className="py-20 px-4 bg-gray-50">
     <div className="max-w-5xl mx-auto">
       <div className="text-center mb-14">
         <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900 mb-4">

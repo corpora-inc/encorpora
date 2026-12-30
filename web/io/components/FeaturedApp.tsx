@@ -27,7 +27,7 @@ const FeaturedApps = () => {
   return (
     <section
       id="apps"
-      className="mt-2 sm:mt-6 px-2 sm:px-6 lg:px-8 bg-white relative overflow-hidden scroll-mt-24"
+      className="mt-2 sm:mt-6 px-2 sm:px-6 lg:px-8 bg-white relative overflow-hidden"
     >
       <div className="max-w-6xl mx-auto relative z-10">
         <div className="text-center mb-16">
@@ -195,7 +195,7 @@ const FeaturedApps = () => {
         </motion.div>
 
         {/* Corpan Packs */}
-        <div id="packs" className="mt-20 text-center scroll-mt-24">
+        <div id="packs" className="mt-20 text-center">
           <motion.h3
             className="text-2xl sm:text-3xl font-bold mb-3 tracking-tight"
             initial={{ opacity: 0, y: 20 }}

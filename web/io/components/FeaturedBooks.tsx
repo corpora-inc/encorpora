@@ -29,7 +29,7 @@ const FeaturedBooks = () => {
   return (
     <section
       id="books"
-      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden scroll-mt-24"
+      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden"
     >
       <div className="max-w-5xl mx-auto relative z-10">
         <motion.div

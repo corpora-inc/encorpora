@@ -8,9 +8,10 @@ const SECTIONS = [
   ["build", "Build"],
 ] as const;
 
-/** The home page's bar: where each section is, and the way to corpora.inc. */
+/** The home page's bar: where each section is, and the way to corpora.inc.
+ * It sits at the top of the page and scrolls away with it. */
 const SiteHeader = () => (
-  <header className="sticky top-0 z-30 border-b border-gray-100 bg-white/95 backdrop-blur">
+  <header className="border-b border-gray-100 bg-white">
     <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center gap-x-8 md:h-14">
       <Link
         href="/"

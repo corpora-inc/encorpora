@@ -25,7 +25,7 @@ const PRODUCTS = [
 
 /** The company's own site: the full products, and where to write about work. */
 const FromCorpora: FC = () => (
-  <section id="corpora" className="py-20 px-4 bg-white scroll-mt-24">
+  <section id="corpora" className="py-20 px-4 bg-white">
     <div className="max-w-5xl xl:max-w-6xl mx-auto">
       <div className="text-center mb-14">
         <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900 mb-4">
