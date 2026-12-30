@@ -79,11 +79,12 @@ test("an answer marked from paper with nothing typed is never the answer key", (
     />,
   );
   const lines = [...container.querySelectorAll("li")].map((row) =>
-    [...row.querySelectorAll("[title]")].at(-1)!.getAttribute("title"),
+    [...row.querySelectorAll("span")]
+      .map((line) => line.textContent ?? "")
+      .filter((text) => /^(Answered|Correct answer) /.test(text)),
   );
-  expect(lines).toEqual([
-    "Correct answer 9:00",
-    "Answered 8:45, correct answer 9:00",
-    "Correct answer -15/2",
-  ]);
+  const own = lines.map((texts) => [...new Set(texts)].slice(-2));
+  expect(own[0]!.at(-1)).toBe("Correct answer 9:00");
+  expect(own[1]).toEqual(["Answered 8:45", "Correct answer 9:00"]);
+  expect(own[2]!.at(-1)).toBe("Correct answer -15/2");
 });

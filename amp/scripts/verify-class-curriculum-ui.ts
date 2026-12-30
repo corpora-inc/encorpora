@@ -194,7 +194,7 @@ try {
   const principal = await device(768, "light", "development-household");
   await principal.goto(origin + "/school/" + school.id + "/settings");
   const setDefault = async (edition: RegExp) => {
-    await region(principal, "Curriculum default").getByRole("button").click();
+    await region(principal, "Curriculum").getByRole("button").click();
     await choose(principal, "Curriculum", edition);
     await dialog(principal)
       .getByText(/Teachers choose the focus/)
@@ -203,7 +203,7 @@ try {
       .getByText(/Suggested matches are under review/)
       .waitFor();
     await save(principal);
-    await region(principal, "Curriculum default")
+    await region(principal, "Curriculum")
       .getByRole("button", { name: edition })
       .waitFor();
   };

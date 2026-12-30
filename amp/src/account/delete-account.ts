@@ -74,6 +74,7 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_activation_milestones: "account",
   amp_first_runs: "account",
   amp_account_programs: "account",
+  amp_account_told: "account",
   amp_funded_pending_eligibility: "account",
   amp_account_classification_events: "sign-in",
   amp_account_classifications: "sign-in",
@@ -140,6 +141,7 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_consent_outbox: "consent-evidence",
   amp_consent_policy: "none",
   amp_course_placement: "none",
+  amp_rewards_start: "none",
   amp_consent_requests: "consent-evidence",
   amp_content_releases: "none",
   amp_data_agreements: "place",
@@ -234,6 +236,10 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   // data-sharing choices go with the account.
   amp_research_applications: "account",
   amp_research_consents: "account",
+  // The place rule's stop and its lane's clock: about no one.
+  amp_study_place_holds: "none",
+  amp_study_place_lane: "none",
+  amp_study_place_notices: "account",
   // Study enrolment (migration 0156): with the account, because a learner
   // kept as a payment's tombstone doesn't cascade.
   amp_research_participants: "account",
@@ -798,6 +804,7 @@ export async function deleteAccount(
         "DELETE FROM amp_activation_milestones WHERE account_id=$1",
         "DELETE FROM amp_first_runs WHERE account_id=$1",
         "DELETE FROM amp_account_programs WHERE account_id=$1",
+        "DELETE FROM amp_account_told WHERE account_id=$1",
         "DELETE FROM amp_reward_own_settings WHERE account_id=$1",
         "DELETE FROM amp_ad_click_journeys WHERE account_id=$1",
         "DELETE FROM amp_ad_collection_withdrawals WHERE account_id=$1",
@@ -834,6 +841,11 @@ export async function deleteAccount(
       );
       await client.query(
         "DELETE FROM amp_research_consents WHERE account_id=$1",
+        [accountId],
+      );
+      // What the place rule recorded of it (migration 0212).
+      await client.query(
+        "DELETE FROM amp_study_place_notices WHERE account_id=$1",
         [accountId],
       );
       await client.query(

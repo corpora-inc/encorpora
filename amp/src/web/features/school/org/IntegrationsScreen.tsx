@@ -24,6 +24,7 @@ import { number } from "../classes/teacher-shared";
 import { OrgFrame } from "../OrgFrame";
 import { PageHead } from "../parts";
 import { orgPath } from "../paths";
+import { overSchools } from "../school-names";
 import {
   integrationsOptions,
   requestIntegration,
@@ -134,7 +135,9 @@ export function IntegrationsScreen() {
   const data = view.data;
   const canManage = org?.can?.includes("integrations.manage") === true;
   const clever = cleverEnabled(useQuery(authConfigOptions).data);
-  const canImport = org?.can?.includes("roster.import") === true;
+  // A roster lives in a school: a district imports at each of its own.
+  const canImport =
+    org?.can?.includes("roster.import") === true && !overSchools(org);
   const [saving, setSaving] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -143,18 +146,7 @@ export function IntegrationsScreen() {
   const names = { google: "Google", microsoft: "Microsoft" } as const;
   return (
     <OrgFrame orgId={orgId} nav="integrations" title="Integrations">
-      <PageHead
-        title="Integrations"
-        action={
-          <Link
-            to="/$"
-            params={{ _splat: orgPath(orgId, "sign-in-help") }}
-            className={buttonClass("secondary")}
-          >
-            Sign-in help for IT
-          </Link>
-        }
-      />
+      <PageHead title="Integrations" />
       {view.isPending ? (
         <LoadingScreen overlay />
       ) : !data ? (
@@ -175,7 +167,7 @@ export function IntegrationsScreen() {
             <ul className={styles.integrationList}>
               <Row
                 title="Spreadsheet or OneRoster file"
-                detail={`${number(data.rostered)} ${data.rostered === 1 ? "student" : "students"} on the roster. Bring in a file any time: it adds and updates, and never removes anyone.`}
+                detail={`${number(data.rostered)} ${data.rostered === 1 ? "student" : "students"} on the roster. ${overSchools(org) ? "Each school brings in its own file, under its Classes." : "Bring in a file any time: it adds and updates, and never removes anyone."}`}
               >
                 {canImport && (
                   <Link
@@ -186,23 +178,27 @@ export function IntegrationsScreen() {
                     Import a roster
                   </Link>
                 )}
+                {overSchools(org) && (
+                  <Link
+                    to="/$"
+                    params={{ _splat: orgPath(orgId) }}
+                    className={buttonClass("secondary")}
+                  >
+                    Choose a school
+                  </Link>
+                )}
               </Row>
               <Row
-                title="Gradebook export"
-                detail="A spreadsheet or OneRoster results, from each class’s gradebook."
+                title="Send grades to your gradebook"
+                detail="Each class’s Grades exports a spreadsheet or OneRoster results."
               >
                 {data.firstClass && (
                   <Link
                     to="/$"
-                    params={{
-                      _splat: orgPath(
-                        orgId,
-                        `classes/${data.firstClass}/gradebook`,
-                      ),
-                    }}
+                    params={{ _splat: orgPath(orgId, "classes") }}
                     className={buttonClass("secondary")}
                   >
-                    Open a gradebook
+                    Choose a class
                   </Link>
                 )}
               </Row>
@@ -214,7 +210,10 @@ export function IntegrationsScreen() {
             </h2>
             <p className={styles.sectionLead}>
               Cards and class codes always work. A school account adds a sign-in
-              button to your class join pages.
+              button to your class join pages.{" "}
+              <Link to="/$" params={{ _splat: orgPath(orgId, "sign-in-help") }}>
+                What your IT team allows
+              </Link>
             </p>
             <ul className={styles.integrationList}>
               {data.providers.map((provider) => (

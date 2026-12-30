@@ -22,6 +22,7 @@ import {
   type LearningApi,
   type ShownHint,
 } from "./problem-requests";
+import { canListen } from "./Listen";
 import { ProblemGrade } from "./ProblemGrade";
 import { RewardsSeam } from "./RewardsSeam";
 
@@ -141,6 +142,7 @@ export function PracticeProblem(props: Props) {
           skill?.strand,
           gradeNumber[skill?.gradeBand as GradeBand] ?? 0,
         )}
+        listen={canListen(skill?.gradeBand)}
         lesson={
           catalog?.lessons.find((entry) =>
             entry.templateIds.includes(problem.templateId),

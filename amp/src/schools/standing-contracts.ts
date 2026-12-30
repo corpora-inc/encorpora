@@ -18,6 +18,17 @@ export const interval = z.object({
   high: z.number(),
 });
 
+/** The same numbers over only the students whose level is found. */
+const knownCurve = z.object({
+  n: count,
+  behind: z.number(),
+  within: z.number(),
+  ahead: z.number(),
+  middle: interval.nullable(),
+  density: z.array(z.number()),
+  typical: z.array(z.number()),
+});
+
 /** A group's curve: the even mixture of its students' N(μ, σ²), in grades from
  * their own, with the numbers it's read by. */
 export const standingCurve = z.object({
@@ -32,6 +43,8 @@ export const standingCurve = z.object({
   middle: interval.nullable(),
   /** Students whose curve stands on fewer than `settleAt` answers. */
   settling: count,
+  /** Of those, the ones who have never worked at all. */
+  notStarted: count.optional(),
   /** Expected students behind (below −½), within (−½ to +½) and ahead of
    * their own grade: each student's curve counted where its mass falls. */
   behind: z.number(),
@@ -42,6 +55,13 @@ export const standingCurve = z.object({
   /** The same students' grades drawn at the typical national within-grade
    * spread (`norms-prior.ts`), centred on their own grade: a reference. */
   typical: z.array(z.number()),
+  /** Over the students whose level is found, never a starting guess: what the
+   * screens say. Every field above counts everyone, as pages of an older
+   * release read it. Absent from an older server, whose counts must then
+   * never be read as known ones. */
+  known: knownCurve.optional(),
+  /** Students beside `n` with no grade on file: nothing to stand against. */
+  ungraded: count.optional(),
 });
 
 export const standingGroup = z.object({
@@ -62,6 +82,9 @@ export const orgStandingResponse = z.object({
   all: standingCurve,
   grades: z.array(z.number().int()),
   groups: z.array(standingGroup),
+  /** Groups where nobody has a grade on file. Apart from `groups`, which an
+   * older page draws a row and a count for. */
+  ungradedGroups: z.array(standingGroup).optional(),
 });
 export type OrgStandingResponse = z.infer<typeof orgStandingResponse>;
 export type StandingCurve = z.infer<typeof standingCurve>;
@@ -78,6 +101,8 @@ export const standingStudent = z.object({
   sd: z.number(),
   /** Answers the estimate stands on; 0 is the starting guess. */
   answered: count,
+  /** They have worked, an answer or practice time. */
+  started: z.boolean().optional(),
   /** This term's change, Δμ with σ = √(σ_start² + σ_end²); null before a
    * placed start. */
   growth: z.object({ mu: z.number(), sd: z.number() }).nullable(),

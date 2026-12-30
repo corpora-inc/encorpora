@@ -446,7 +446,7 @@ export default function Curriculum(scope: Scope) {
     (item) => item.id === view?.effectiveEdition,
   );
   const course = useCourse(current?.id ?? null, focus?.course);
-  const title = scope.kind === "class" ? "Current math" : "Curriculum default";
+  const title = scope.kind === "class" ? "Current math" : "Curriculum";
   if (read.isError || manifest.isError)
     return (
       <Retry
@@ -498,7 +498,11 @@ export default function Curriculum(scope: Scope) {
   };
   return (
     <>
-      <section className={styles.bar} aria-label={title}>
+      <section
+        className={styles.bar}
+        aria-label={title}
+        data-scope={scope.kind}
+      >
         <h2>{title}</h2>
         <Button
           variant="secondary"

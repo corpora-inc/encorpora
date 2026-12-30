@@ -105,6 +105,9 @@ export type LiveClass = {
   /** A family's own name ("Achterberg family"); null outside a family. */
   family_name: string | null;
   is_family: boolean;
+  /** A family's class that also teaches other families' children: a tutor's
+   * group, whose name is the class's. */
+  is_group: boolean;
   org_id: string;
   path: string[];
   locked_for: number;
@@ -131,6 +134,11 @@ export class SchoolSignIn {
         `SELECT c.id,c.name,c.org_id,o.path,o.sign_in_providers,o.kind='family' AS is_family,
            CASE WHEN o.kind='family' THEN (SELECT ${familyDisplayNameSql("f.account_id")}
              FROM amp_families f WHERE f.org_id=o.id LIMIT 1) END AS family_name,
+           (o.kind='family' AND EXISTS(SELECT 1 FROM amp_families f JOIN amp_enrollments e ON e.class_id=f.class_id
+             JOIN amp_people p ON p.id=e.person_id AND p.deleted_at IS NULL
+             JOIN amp_learners l ON l.id=p.learner_id AND l.deleted_at IS NULL AND NOT l.adult
+             WHERE f.class_id=c.id AND e.role='student' AND ${activeToday("e", "o")}
+               AND l.account_id<>f.account_id)) AS is_group,
            GREATEST(0,CEIL(EXTRACT(EPOCH FROM c.join_locked_until-now())))::int AS locked_for
          FROM amp_classes c JOIN amp_orgs o ON o.id=c.org_id
          WHERE c.join_code=$1 AND ${classLiveSql("c", "o")}`,
@@ -168,10 +176,12 @@ export class SchoolSignIn {
 
   async lookup({ code }: { code: string }): Promise<JoinRoster> {
     const found = await this.prepareClass(code);
-    // A family is its family, never a class: "Achterberg family".
-    const place: JoinRoster["class"] = found.is_family
-      ? { name: found.family_name ?? "Your family", kind: "family" }
-      : { name: found.name, kind: "class" };
+    // A family is its family, never a class: "Achterberg family". A tutor's
+    // group is no child's family: it goes by the group's own name.
+    const place: JoinRoster["class"] =
+      found.is_family && !found.is_group
+        ? { name: found.family_name ?? "Your family", kind: "family" }
+        : { name: found.name, kind: "class" };
     // Practice isn't open for this class: say so before anyone picks a name
     // and three pictures for nothing.
     const practice = await classPracticeGate(this.pool, found.id);

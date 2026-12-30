@@ -1,3 +1,4 @@
+import { ANSWER_KEY_ID } from "./answer-key";
 import React, { type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import QRCode from "qrcode";
@@ -12,6 +13,7 @@ import {
   publicationCss,
   sharedOptionBank,
 } from "../content/print-exercise";
+import { examplePartsTexts, type ExampleParts } from "../content/example-parts";
 import type { Lesson } from "../content/lessons";
 import type { GeneratedProblem } from "../math/contracts";
 import { figureChoiceName } from "../math/figure-choice";
@@ -22,6 +24,7 @@ import {
   workbookCode,
   workbookMinutes,
   workbookProblems,
+  workbookSections,
   type SectionKind,
   type WorkbookItem,
   type WorkbookSpec,
@@ -81,16 +84,17 @@ export const pageGeometry: Record<
 
 /** Each section's printed heading and note: the worksheet pages' samples
  * (library/search-page.tsx) name them the same way. */
-export const sectionCopy: Record<SectionKind, { title: string; note: string }> = {
-  "warm-up": { title: "Warm-up", note: "Quick problems to start." },
-  lesson: { title: "Today's idea", note: "Read the card, then try these." },
-  practice: { title: "Practice", note: "Show your work in the space." },
-  review: { title: "Review", note: "Ideas from earlier." },
-  challenge: {
-    title: "Challenge",
-    note: "Take your time. A picture, a table or a simpler case can help.",
-  },
-};
+export const sectionCopy: Record<SectionKind, { title: string; note: string }> =
+  {
+    "warm-up": { title: "Warm-up", note: "Quick problems to start." },
+    lesson: { title: "Today's idea", note: "Read the card, then try these." },
+    practice: { title: "Practice", note: "Show your work in the space." },
+    review: { title: "Review", note: "Ideas from earlier." },
+    challenge: {
+      title: "Challenge",
+      note: "Take your time. A picture, a table or a simpler case can help.",
+    },
+  };
 
 /** Responses answered in a box; the others are marked on the problem. */
 const boxed = (problem: GeneratedProblem) =>
@@ -259,6 +263,7 @@ export function cardWords(lesson: Lesson): GlossaryEntry[] {
     lesson.summary,
     ...(section ? cardParagraphs(section) : []),
     example.prompt,
+    ...examplePartsTexts(example.parts),
     ...example.steps,
     example.answer,
     lesson.pitfalls[0] ?? "",
@@ -268,7 +273,11 @@ export function cardWords(lesson: Lesson): GlossaryEntry[] {
   for (const text of texts)
     for (const id of termsIn(text, context))
       if (!ids.includes(id)) ids.push(id);
-  return ids.slice(0, 6).map(glossaryEntry);
+  // "The point" on a decimals card is the decimal point, never a location.
+  const kept = ids.includes("decimal-point")
+    ? ids.filter((id) => id !== "point")
+    : ids;
+  return kept.slice(0, 6).map(glossaryEntry);
 }
 
 /** Words whose full stop does not end a sentence. */
@@ -311,7 +320,8 @@ export function sentences(text: string): string[] {
  * no less than 75%): extra paragraphs, last first; the pitfall; the first
  * paragraph's later sentences, last first; the diagram; words to know, last
  * first; the worked example's later steps, last first (the full example then
- * prints in the answer key); the example's figure. Deterministic: the same
+ * prints in the answer key); the example's figure, unless its question has
+ * parts. Deterministic: the same
  * lesson trims the same way at the same print scale.
  */
 export function cardTrimRanks(parts: {
@@ -340,6 +350,69 @@ export function cardTrimRanks(parts: {
   return { paragraphs, pitfall, sentences, visual, words, steps, figure };
 }
 
+/** A multi-part example's question, as the lesson on screen shows it: the
+ * sentence with its blanks numbered, what each blank is and its options, or
+ * once the options they share. The question can't be answered without them,
+ * so a card never gives them up. */
+function ExampleQuestion({ parts }: { parts: ExampleParts }) {
+  // In boxes, as the problems' own choices are: a dot between them would
+  // read as "times" beside mathematics.
+  const options = (list: readonly string[]) =>
+    list.map((option, i) => (
+      <span key={i} className="wb-example-option">
+        <PrintMathText text={option} />
+      </span>
+    ));
+  return (
+    <div className="wb-example-parts">
+      {parts.sentence && (
+        <p className="wb-example-sentence">
+          {parts.sentence.map((part, i) =>
+            "text" in part ? (
+              part.text.split(/\s*\n\s*/).map((line, j) => (
+                <span key={`${i}-${j}`}>
+                  {j > 0 && <br />}
+                  {line && <PrintMathText text={line} />}
+                </span>
+              ))
+            ) : (
+              <span key={i} className="wb-example-blank">
+                ({part.blank})
+              </span>
+            ),
+          )}
+        </p>
+      )}
+      <ul
+        className={`wb-example-blanks${parts.options ? " wb-example-blanks--shared" : ""}`}
+      >
+        {parts.blanks.map((blank, i) => (
+          <li key={i}>
+            <span className="wb-example-blank">({i + 1})</span>
+            <span>
+              <PrintMathText
+                text={
+                  blank.label.charAt(0).toUpperCase() + blank.label.slice(1)
+                }
+              />
+              {blank.options && (
+                <span className="wb-example-options">
+                  {options(blank.options)}
+                </span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {parts.options && (
+        <p className="wb-example-shared">
+          <strong>Choices</strong> {options(parts.options)}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function LessonCard({ lesson }: { lesson: Lesson }) {
   const section = cardSection(lesson);
   const example = lesson.workedExample;
@@ -354,7 +427,9 @@ function LessonCard({ lesson }: { lesson: Lesson }) {
     visual: !!visual,
     words: words.length,
     steps: example.steps.length,
-    figure: !!example.figure,
+    // A multi-part question is about its picture: the steps go first, then
+    // the card prints smaller.
+    figure: !!example.figure && !example.parts,
   });
   const idea = section && (
     <div className="wb-lesson-idea">
@@ -376,7 +451,7 @@ function LessonCard({ lesson }: { lesson: Lesson }) {
     </div>
   );
   const worked = (
-    <div className="wb-example">
+    <div className={`wb-example${example.parts ? " wb-example--parts" : ""}`}>
       <h4 className="wb-lesson-label">Worked example</h4>
       <p className="wb-example-prompt">
         <PrintMathText text={example.prompt} />
@@ -395,6 +470,7 @@ function LessonCard({ lesson }: { lesson: Lesson }) {
           ))}
         </ol>
       )}
+      {example.parts && <ExampleQuestion parts={example.parts} />}
       <ol className="wb-example-steps">
         {example.steps.map((s, i) => (
           <li key={i} data-trim={trim.steps[i]}>
@@ -463,17 +539,34 @@ function LessonCard({ lesson }: { lesson: Lesson }) {
 }
 
 /** The whole worked example, printed in the answer key only when the card
- * had to leave out some of its steps (layout-script.ts reveals it). */
-function KeyWorkedExample({ lesson }: { lesson: Lesson }) {
+ * had to leave out some of its steps (layout-script.ts reveals it). A
+ * multi-part one is two blocks, its question and its steps: in one, a long
+ * question and its picture are taller than a column and print too small. */
+function keyWorkedExample(lesson: Lesson): ReactNode[] {
   const example = lesson.workedExample;
-  return (
-    <div className="wb-key-example wb-sec--lesson" data-key-example="" hidden>
+  const block = (key: string, children: ReactNode) => (
+    <div
+      key={key}
+      className={`wb-key-example wb-sec--lesson${example.parts ? " wb-key-example--parts" : ""}`}
+      data-key-example=""
+      hidden
+    >
+      {children}
+    </div>
+  );
+  const question = (
+    <>
       <p className="wb-key-answer">
         <span className="wb-key-answer-text">
           Today's idea, worked example: <PrintMathText text={example.prompt} />
         </span>
       </p>
       {example.figure && <Figure figure={example.figure} />}
+      {example.parts && <ExampleQuestion parts={example.parts} />}
+    </>
+  );
+  const solution = (
+    <>
       <ol className="wb-key-steps">
         {example.steps.map((step, j) => (
           <li key={j}>
@@ -482,12 +575,25 @@ function KeyWorkedExample({ lesson }: { lesson: Lesson }) {
         ))}
       </ol>
       <p className="wb-key-answer">
-        <PrintMathText
-          text={`Answer: ${[example.answer, example.answerUnit].filter(Boolean).join(" ")}`}
-        />
+        <span className="wb-key-answer-text">
+          <PrintMathText
+            text={`Answer: ${[example.answer, example.answerUnit].filter(Boolean).join(" ")}`}
+          />
+        </span>
       </p>
-    </div>
+    </>
   );
+  return example.parts
+    ? [block("key-example", question), block("key-example-steps", solution)]
+    : [
+        block(
+          "key-example",
+          <>
+            {question}
+            {solution}
+          </>,
+        ),
+      ];
 }
 
 const range = (numbers: number[]) =>
@@ -592,7 +698,7 @@ function ResultsPage({
   url?: string;
 }) {
   let n = 0;
-  const sections = spec.sections.map((section) => ({
+  const sections = workbookSections(spec).map((section) => ({
     kind: section.kind,
     entries: section.items.map((item) => ({ n: ++n, item })),
   }));
@@ -610,7 +716,13 @@ function ResultsPage({
       </div>
       <div className="wb-results-intro">
         <ol className="wb-results-steps">
-          <li>Check each problem with the answer key.</li>
+          <li>
+            Check each problem with the{" "}
+            <a className="wb-key-link" href={`#${ANSWER_KEY_ID}`}>
+              answer key
+            </a>
+            .
+          </li>
           <li>
             Tick <strong>Right</strong> or <strong>Not yet</strong> for each
             one.
@@ -673,6 +785,8 @@ function ResultsPage({
 
 export interface WorkbookHtmlOptions {
   lessons: readonly Lesson[];
+  /** One problem type's own lesson, as a card (`type-lesson.ts`). */
+  typeLesson?: (templateId: string) => Lesson;
   skillTitle: (skillId: string) => string;
   learnerName?: string;
   paper?: PaperSize;
@@ -692,6 +806,7 @@ export function workbookHtml(
   options: WorkbookHtmlOptions,
 ): string {
   const problems = workbookProblems(spec);
+  const sections = workbookSections(spec);
   const code = workbookCode(spec);
   const band = workbookBand(spec.level);
   const early = band === "early";
@@ -710,7 +825,7 @@ export function workbookHtml(
     problem: GeneratedProblem;
   }[] = [];
   let n = 0;
-  for (const section of spec.sections)
+  for (const section of sections)
     for (const item of section.items)
       numbered.push({
         n: n + 1,
@@ -718,13 +833,17 @@ export function workbookHtml(
         item,
         problem: problems[n++]!,
       });
-  const lessonSection = spec.sections.find((s) => s.kind === "lesson");
-  const lesson = lessonSection?.lessonId
-    ? lessonById.get(lessonSection.lessonId)
-    : undefined;
+  const lessonSection = sections.find((s) => s.kind === "lesson");
+  const lesson =
+    (lessonSection?.lessonTemplateId
+      ? options.typeLesson?.(lessonSection.lessonTemplateId)
+      : undefined) ??
+    (lessonSection?.lessonId
+      ? lessonById.get(lessonSection.lessonId)
+      : undefined);
   const totalMinutes = Math.round(workbookMinutes(spec) / 5) * 5;
   const sectionMinutes = (kind: SectionKind) => {
-    const s = spec.sections.find((x) => x.kind === kind)!;
+    const s = sections.find((x) => x.kind === kind)!;
     return (
       s.items.reduce((m, i) => m + i.minutes, 0) + (kind === "lesson" ? 5 : 0)
     );
@@ -793,7 +912,7 @@ export function workbookHtml(
         </dl>
       </div>
       <ol className="wb-plan" aria-label="Today's plan">
-        {spec.sections.map((s, i) => (
+        {sections.map((s, i) => (
           <li key={s.kind} className={`wb-sec--${s.kind}`}>
             <span className="wb-plan-top">
               <span className="wb-plan-number" aria-hidden="true">
@@ -824,7 +943,7 @@ export function workbookHtml(
       {masthead}
     </div>,
   ];
-  spec.sections.forEach((section, si) => {
+  sections.forEach((section, si) => {
     const entries = numbered.filter((e) => section.items.includes(e.item));
     const group = section.kind === "lesson" ? "lesson" : undefined;
     studentBlocks.push(
@@ -882,7 +1001,7 @@ export function workbookHtml(
   const keyBlocks: ReactNode[] = [
     <div key="key-head" className="wb-key-head" data-key-head="">
       <div className="wb-page-title">
-        <h2>Answer key</h2>
+        <h2 id={ANSWER_KEY_ID}>Answer key</h2>
         <p>
           {dateLabel(spec.date)} · No. {spec.number} · {code}
         </p>
@@ -904,9 +1023,8 @@ export function workbookHtml(
       </div>
     </div>,
   ];
-  if (lesson)
-    keyBlocks.push(<KeyWorkedExample key="key-example" lesson={lesson} />);
-  for (const section of spec.sections) {
+  if (lesson) keyBlocks.push(...keyWorkedExample(lesson));
+  for (const section of sections) {
     const entries = numbered.filter((e) => section.items.includes(e.item));
     entries.forEach((e, i) => {
       if (i === 0)
@@ -1306,6 +1424,21 @@ background-image:${gridLines};background-size:var(--grid) var(--grid);background
 .wb-example .figure{max-height:1.8in;margin:4px auto}
 /* Fit the column while keeping each scene's own inline maximum width. */
 .wb-example-figure .scene-figure,.wb-key-example .scene-figure{width:100%}
+.wb-example-parts{margin:4px 0 6px}
+.wb-example-sentence{line-height:1.6}
+.wb-example-blank{font-weight:700}
+.wb-example-blanks{list-style:none;margin:0;padding:0}
+.wb-example-blanks li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:7px;margin:0 0 3px;line-height:1.42}
+/* Blanks that share their options are names alone: side by side while they fit. */
+.wb-example-blanks--shared{display:flex;flex-wrap:wrap;column-gap:0.26in}
+.wb-example-options{display:block}
+.wb-example-option{display:inline-block;max-width:100%;box-sizing:border-box;margin:2px 6px 2px 0;padding:0 7px;border:1px solid var(--rule-strong);border-radius:4px;vertical-align:middle}
+.wb-example-option:has(.mfrac){padding-block:4px}
+/* The picture is part of the question: kept small enough to stay on the card. */
+.wb-example--parts .wb-example-figure svg{max-height:3.2in}
+/* Mathematics in a label, an option or an answer that lists them stays on its line. */
+.wb-example-parts .math-display,.wb-example--parts .wb-example-answer .math-display,.wb-key-example--parts .wb-key-answer .math-display{display:inline-block;margin:0;vertical-align:middle;font-size:inherit!important}
+.wb-example .wb-example-shared{margin:4px 0 0}
 .wb-example-steps{list-style:none;counter-reset:step;margin:4px 0 6px;padding:0}
 .wb-example-steps li{counter-increment:step;position:relative;margin:0 0 3px;padding-left:0.3in;line-height:1.42}
 .wb-example-steps li::before{content:counter(step);position:absolute;left:0;top:0.02in;display:inline-grid;place-items:center;width:0.2in;height:0.2in;border-radius:50%;border:1.3px solid var(--accent);color:var(--accent);font-size:8pt;font-weight:800;line-height:1;box-sizing:border-box}
@@ -1346,6 +1479,7 @@ background-image:${gridLines};background-size:var(--grid) var(--grid);background
 .wb-parent p{margin:0 0 3px}
 .wb-parent p:last-child{margin:0}
 .wb-parent-label{font-size:8pt!important;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent)}
+.wb-key-link{color:inherit;text-decoration:none}
 .wb-key-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0.3in;align-items:start}
 .wb-flow--key{font-size:9.5pt}
 .wb-key-col,.wb-flow--key{font-size:9.5pt;line-height:1.42}

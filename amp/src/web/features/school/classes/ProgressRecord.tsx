@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { EntityLink } from "../../../nav/links";
 import { measured } from "../../../../learning/level-check";
 import type { Entity } from "../../../nav/entities";
@@ -14,6 +15,7 @@ import {
   WHOLE_SCALE,
   type RowLink,
 } from "../../../ui/level-range";
+import { areaGap } from "../../../ui/level-range/area-gap";
 import { StatRow, StatTile } from "../../../ui/StatTile";
 import {
   fullDay,
@@ -23,6 +25,8 @@ import {
   WorkList,
   type RecordReader,
 } from "./teacher-shared";
+import { minutesWords } from "../../../../schools/practice-rules";
+import { practiced } from "../../learners/week-words";
 import styles from "./Teacher.module.css";
 
 /* One learner's progress, as a record shows it. A teacher's student record and
@@ -37,6 +41,16 @@ export const areaRowLink: RowLink = (area, { children, ...props }) => (
     {children}
   </EntityLink>
 );
+
+/** Every strand under its area of math, in the five areas' order. */
+const areasOf = ({ level, strands }: ProgressRecord, crossCutting: boolean) =>
+  byArea(
+    strands.flatMap((strand) => {
+      const estimate = level?.strands[strand.id];
+      return estimate ? [{ id: strand.id, label: strand.label, estimate }] : [];
+    }),
+    { crossCutting },
+  );
 
 /** Levels on every strand: overall first, then each strand under its area
  * of math, the five in order, as error bars on one fitted scale (ui/level-range), over the
@@ -68,6 +82,11 @@ export function RecordLevels({
   holdFirst?: boolean;
 }) {
   const { level, reference } = record;
+  // Always read from the bars below it. Only its room is decided as the page
+  // opens: nothing moves when an answer comes in and it stops being true, or
+  // starts to be (then it waits for the next visit).
+  const gap = plain ? areaGap(areasOf(record, crossCutting)) : null;
+  const [hasRoom] = useState(gap !== null);
   const isMeasured = !!level && measured(level.overall);
   if (!isMeasured || holdFirst) {
     return (
@@ -96,14 +115,7 @@ export function RecordLevels({
       </div>
     );
   }
-  // Every strand under its area of math, in the five areas' order.
-  const areas = byArea(
-    record.strands.flatMap((strand) => {
-      const estimate = level!.strands[strand.id];
-      return estimate ? [{ id: strand.id, label: strand.label, estimate }] : [];
-    }),
-    { crossCutting },
-  );
+  const areas = areasOf(record, crossCutting);
   const grade = reference ? ([reference.from, reference.to] as const) : null;
   const scale = fitScale(
     [level!.overall, ...areas.map((area) => area.estimate)],
@@ -116,6 +128,8 @@ export function RecordLevels({
       scale={scale}
       grade={grade}
       wordRanges={plain}
+      readoutAt={plain ? "top" : "bottom"}
+      note={hasRoom ? (gap ?? "") : null}
       rowLink={openAreas ? areaRowLink : undefined}
     />
   );
@@ -129,7 +143,7 @@ export function RecordWeeks({ record }: { record: ProgressRecord }) {
     record.weeks.reduce((sum, week) => sum + week.minutes, 0),
   );
   // No practice in these weeks: say so, never an empty chart.
-  if (record.weeks.every((week) => week.minutes === 0))
+  if (!record.weeks.some(practiced))
     return (
       <p className={styles.quietLine}>
         No active minutes in the last {record.weeks.length} weeks.
@@ -140,18 +154,18 @@ export function RecordWeeks({ record }: { record: ProgressRecord }) {
       <div
         className={styles.dayChart}
         role="img"
-        aria-label={`${number(total)} active minutes over the last ${record.weeks.length} weeks`}
+        aria-label={`${total ? `${number(total)} active minutes` : "Under 1 active minute"} over the last ${record.weeks.length} weeks`}
       >
         {record.weeks.map((week) => (
           <span
             key={week.week}
             className={styles.dayColumn}
-            data-tip={`Week of ${shortDay(week.week)}: ${number(Math.round(week.minutes))} active minutes`}
+            data-tip={`Week of ${shortDay(week.week)}: ${practiced(week) ? minutesWords(Math.max(week.minutes, 0.1), "active minute") : "0 active minutes"}`}
           >
             <span
               className={styles.dayBar}
               style={{
-                height: week.minutes
+                height: practiced(week)
                   ? `${Math.max(6, (week.minutes / largest) * 100)}%`
                   : 0,
               }}

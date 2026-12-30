@@ -6,6 +6,8 @@ import { annualSaving, formatUsd } from "./payment-url";
 import styles from "./Billing.module.css";
 
 const names = { year: "Annual", month: "Monthly" } as const;
+/** "$599", as every other price line says it; cents only when there are any. */
+const whole = (amount: string) => amount.replace(/\.00$/, "");
 /**
  * "Each additional child: $399 a year", from the server's additional-child
  * offer for the plan shown (or its other plan). Undefined when none is sold.
@@ -63,7 +65,7 @@ export function PlanChoice({
                 : undefined,
             detail: (
               <>
-                <span className={styles.amount}>{offer.formattedAmount}</span>{" "}
+                <span className={styles.amount}>{whole(offer.formattedAmount)}</span>{" "}
                 <span>per {offer.interval}</span>
               </>
             ),
@@ -71,7 +73,7 @@ export function PlanChoice({
         />
       ) : (
         <p className={styles.single}>
-          <span className={styles.amount}>{selected.formattedAmount}</span>{" "}
+          <span className={styles.amount}>{whole(selected.formattedAmount)}</span>{" "}
           <span>USD per {selected.interval}</span>
         </p>
       )}

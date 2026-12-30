@@ -57,7 +57,7 @@ export function WorkbookList({
         learnerId,
         workbook,
         workbook.paper,
-        query.data?.pdf ?? false,
+        query.data?.pdf ?? true,
       );
     } catch (error) {
       console.error("A workbook didn't download", error);

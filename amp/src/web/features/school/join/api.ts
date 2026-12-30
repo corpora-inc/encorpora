@@ -24,6 +24,9 @@ import { meOptions, queryClient } from "../../../lib/query";
 import { rememberStudentSession } from "../../../lib/student-device";
 import { practiceParams } from "../../spaces/identity";
 import { logAhead } from "../../../lib/ahead";
+import type { HandOver } from "../../../lib/hand-over";
+import { lookFirst } from "../../practice/look-ahead";
+import { arcadePath } from "../../market/paths";
 
 /** In a child's words: what happened, and what to do. */
 const messages: Record<string, string> = {
@@ -166,6 +169,8 @@ export const signInWithCard = (token: string) =>
  * replaces it, rather than starting over. */
 export { finishingSignIn } from "./finishing";
 
+export type HandOverTo = "practice" | "games";
+
 /** Straight to the first problem. A class sign-in replaces the pictures.
  * A parent handoff preserves the curriculum entry for browser Back; the
  * child hands the parent's account back by signing out. */
@@ -174,53 +179,104 @@ export function useFinishSignIn() {
   return useCallback(
     async (
       grant: StudentGrant,
-      handed = false,
+      /** The hand-over this finishes (lib/hand-over.ts `handingOver`); none
+       * for a student's own sign-in. */
+      handed: HandOver | null = null,
       returnTo?: string,
       filter?: PracticeFilter,
       learnerId?: string,
       /** The place's name, for its way back ("Back to Grade 5 Math"). */
       returnName?: string,
+      /** Where a hand-over goes once the device is the child's: practice, or
+       * straight into their games. It changes nothing before that. */
+      to: HandOverTo = "practice",
     ) => {
       const session = { accountId: grant.accountId, token: grant.token };
+      // What practice opens with, in hand first. The raised hand's code too,
+      // and whether a session runs (the hand is in the bar only then): a
+      // student's practice bar is whole from its first frame, and fetched
+      // here they never slow the route's loader (app/router.tsx, `/$`) past
+      // the moment practice mounts.
+      const ahead = async () => {
+        const [me] = await Promise.all([
+          queryClient.fetchQuery(meOptions(session)).catch((error) => {
+            logAhead("Practice will load `/me` itself", error);
+            return null;
+          }),
+          import("../../live/RaiseHandSlot")
+            .then((slot) => slot.preloadStudentHand(queryClient, session))
+            .catch((error: unknown) =>
+              logAhead("The raised hand will load with practice", error),
+            ),
+        ]);
+        return learnerId ?? (me?.signedIn ? me.learners[0]?.id : undefined);
+      };
+      let learner: string | undefined;
+      // A device handed to a child: everything that waits comes before
+      // anything changes hands, so a failure leaves the grown-up's screen as
+      // it was, and one they have moved on from changes nothing.
+      if (handed) {
+        handed.check();
+        [learner] = await Promise.all([
+          ahead(),
+          // A family's plain Practice is mixed practice, whatever the child
+          // was held to last (practice/start-mixed.ts).
+          learnerId && !Object.values(filter ?? {}).some(Boolean)
+            ? import("../../practice/start-mixed").then(({ startMixed }) =>
+                startMixed(
+                  {
+                    identity: session.accountId,
+                    learnerId,
+                    token: session.token,
+                  },
+                  handed.check,
+                ),
+              )
+            : null,
+        ]);
+        // The child's look and points badge, as the child reads them.
+        if (learner)
+          await lookFirst({
+            identity: session.accountId,
+            learnerId: learner,
+            token: session.token,
+          });
+        handed.commit(learnerId);
+      }
       setFinishingSignIn(true);
-      rememberStudentSession(session, grant.mode, handed, returnTo, returnName);
+      rememberStudentSession(
+        session,
+        grant.mode,
+        !!handed,
+        returnTo,
+        returnName,
+      );
       // A parent's device handed to their child from a screen of theirs
       // (Practice on a skill): the screen holds, its button busy, until
       // practice replaces it. The child's identity arrives in the same
       // render as practice (app/router.tsx, `onBeforeRouteMount`), never on
       // the parent's screen first, which would redraw it for the child and
       // jerk it around. The route guards read the child's sign-in from this
-      // device's storage, so practice loads for them.
-      const deferred = handed && !!learnerId && !!returnTo;
-      if (deferred) deferIdentity(session);
-      else notifyDeviceSessionChanged(session, { handoff: handed });
-      // The app remounts for a new identity, and that would cancel a `/me`
-      // started during the move. Wait here, so practice opens with it in hand.
-      // The raised hand's code too, and whether a session runs (the hand
-      // is in the bar only then): a student's practice bar is whole from
-      // its first frame, and fetched here they never slow the route's
-      // loader (app/router.tsx, `/$`) past the moment practice mounts.
-      const [me] = await Promise.all([
-        queryClient.fetchQuery(meOptions(session)).catch((error) => {
-          logAhead("Practice will load `/me` itself", error);
-          return null;
-        }),
-        import("../../live/RaiseHandSlot")
-          .then((slot) => slot.preloadStudentHand(queryClient, session))
-          .catch((error: unknown) =>
-            logAhead("The raised hand will load with practice", error),
-          ),
-      ]);
+      // device's storage, so practice loads for them. A parent who goes
+      // elsewhere first stays the parent there.
+      const deferred = !!handed && !!learnerId && !!returnTo;
+      if (deferred) deferIdentity(session, handed);
+      else notifyDeviceSessionChanged(session, { handoff: !!handed });
+      // The app remounts for a class sign-in's new identity, and that would
+      // cancel a `/me` started during the move. Wait here, so practice opens
+      // with it in hand.
+      if (!handed) learner = await ahead();
       // Straight to the student's practice, at its own address: one entry.
-      const learner =
-        learnerId ?? (me?.signedIn ? me.learners[0]?.id : undefined);
       try {
         await navigate({
           to: "/$",
           // Its filter is the practice address's own focus.
-          params: learner
-            ? practiceParams(learner, filter)
-            : { _splat: "practice" },
+          params:
+            to === "games" && learnerId
+              ? { _splat: arcadePath(learnerId).slice(1) }
+              : learner
+                ? practiceParams(learner, filter)
+                : { _splat: "practice" },
           // Only a hand-over (which always names its learner) has a filter.
           search: {},
           replace: !handed,

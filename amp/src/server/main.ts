@@ -78,6 +78,7 @@ import { registerVisitRoutes } from "./visit/routes.js";
 import { visitKeys } from "./visit/seal.js";
 import { registerSchoolApplicationRoutes } from "../research/school-application-routes.js";
 import { rewardsAvailability } from "../rewards/availability.js";
+import { REWARDS_START } from "../rewards/settings.js";
 import { arcadeShelf } from "../rewards/shelf.js";
 import { publicArcadeOn } from "../public-arcade/switch.js";
 import {
@@ -204,7 +205,8 @@ const app = buildApp({
         publicArcade: {
           shelf,
           origins: gameOrigins,
-          earns: rewards === "all",
+          // Promised only where any account made now starts on.
+          earns: rewards === "all" && REWARDS_START.own && REWARDS_START.family,
           pool: repository.pool,
         },
       }

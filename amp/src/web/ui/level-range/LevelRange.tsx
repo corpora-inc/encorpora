@@ -6,6 +6,7 @@ import {
   shownGrades,
   type ShownRange,
 } from "../../../learning/level-check";
+import { proseGrade, rangeInWords } from "../../../learning/range-words";
 import { LevelAxis, LevelBar, LevelNotStarted } from "./LevelBar";
 import { LevelPath, type PathPoint } from "./LevelPath";
 import {
@@ -46,9 +47,6 @@ export type RowLinkProps = {
 /** An area's row as a link: `area` is the strand's id, or `overall`. */
 export type RowLink = (area: string, props: RowLinkProps) => ReactNode;
 
-/** A grade in a sentence: kindergarten by name. */
-const proseGrade = (level: number) =>
-  Math.round(level) <= 0 ? "Kindergarten" : gradeName(level);
 /** A likely range's grades by name, as the bar draws them (`shownRange`): an
  * open top is "and above", never a grade the answers have not reached. */
 type Named = { from: string; to: string; range: ShownRange };
@@ -82,7 +80,7 @@ export { rangeWords };
 /** A likely range as the Overall sentence says it: "Likely Kindergarten
  * to Grade 1". */
 export function likelyInWords(range: readonly [number, number]) {
-  return words.likely(named(shownGrades(range), proseGrade));
+  return `Likely ${rangeInWords(shownGrades(range))}`;
 }
 
 /** "Likely …" inside a sentence. */
@@ -94,14 +92,7 @@ const lower = (sentence: string) =>
 const problems = (n: number) => `${n} ${n === 1 ? "problem" : "problems"}`;
 const words = {
   /** "Likely Grade 5 to Geometry", "Likely Grade 6 and above". */
-  likely: ({ from, to, range }: Named) =>
-    range.openLow && range.openHigh
-      ? `Likely anywhere from ${from} to ${to}`
-      : range.openHigh
-        ? `Likely ${from} and above`
-        : from === to
-          ? `Likely ${from}`
-          : `Likely ${from} to ${to}`,
+  likely: ({ range }: Named) => `Likely ${rangeInWords(range, gradeName)}`,
   /** What the estimate rests on; the likely range above already says where. */
   summary: (answered: number) => `${problems(answered)} answered.`,
   /** With grade numbers hidden: what the bands mean, without a grade. */
@@ -304,6 +295,8 @@ export function LevelRows({
   overallEstimated = false,
   axis = true,
   axisAt = "bottom",
+  readoutAt = "bottom",
+  note,
   guesses = false,
   moving = false,
   rowLink,
@@ -330,6 +323,12 @@ export function LevelRows({
   /** Where the grade axis sits: over the rows, so a long stack shows its
    * scale on the first screen (the class map), or under them. */
   axisAt?: "top" | "bottom";
+  /** Where the level is in a sentence: under the rows, for a pointer only, or
+   * over them on every screen (a parent's), so the words come first. */
+  readoutAt?: "top" | "bottom";
+  /** One more sentence about the rows, under the one over them; empty, its
+   * line is kept. */
+  note?: string | null;
   /** A starting guess's row says its likely range too, quieter, rather than
    * a word ("Starting", "Not yet"): the dashed bar already says it's a
    * guess. A row with no estimate says nothing at its end. */
@@ -387,8 +386,27 @@ export function LevelRows({
       <span />
     </div>
   );
+  const readout = interactive && numbers && readoutArea?.estimate && (
+    // Reserved for the pointer: the same two lines whatever it says.
+    <p
+      className={styles.readout}
+      data-level-readout=""
+      data-at={readoutAt}
+      // Each row says its own to a screen reader.
+      aria-hidden="true"
+    >
+      <span className={styles.readoutName}>{readoutArea.label}</span>{" "}
+      {plainLevel(readoutArea.estimate)}
+    </p>
+  );
   return (
     <>
+      {readoutAt === "top" && readout}
+      {note != null && (
+        <p className={styles.note} data-level-note="">
+          {note}
+        </p>
+      )}
       {axisAt === "top" && axisRow}
       <ul className={rowClass} data-interactive={interactive ? "" : undefined}>
         <AreaRow
@@ -427,13 +445,7 @@ export function LevelRows({
         ))}
       </ul>
       {axisAt === "bottom" && axisRow}
-      {interactive && numbers && readoutArea?.estimate && (
-        // Reserved for the pointer: the same two lines whatever it says.
-        <p className={styles.readout} data-level-readout="" aria-hidden="true">
-          <span className={styles.readoutName}>{readoutArea.label}</span>{" "}
-          {plainLevel(readoutArea.estimate)}
-        </p>
-      )}
+      {readoutAt === "bottom" && readout}
     </>
   );
 }

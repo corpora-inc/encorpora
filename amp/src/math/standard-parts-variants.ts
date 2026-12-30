@@ -49,7 +49,7 @@ export function withStandardPartsMetadata(
   if (!entry) return meta;
   return {
     ...meta,
-    version: entry.since,
+    version: Math.max(meta.version, entry.since),
     reprintsFrom: meta.reprintsFrom ?? meta.version,
     // Typed-entry templates retain admission for clients with no optional
     // responses. The task declaration above and generateProblemFor enforce

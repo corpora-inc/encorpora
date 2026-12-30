@@ -657,7 +657,7 @@ try {
       return route.fallback();
     });
     // Continuing is the parent's confirmation (the line above the button).
-    const retry = page.getByRole("button", { name: "Continue to Stripe" });
+    const retry = page.getByRole("button", { name: "Continue to payment" });
     await retry.click();
     await page
       .getByRole("alert")

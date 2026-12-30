@@ -232,7 +232,7 @@ function Today({ learner, date }: DayProps) {
     client.setQueryData(
       workbookHistoryOptions(session, learner.id, date).queryKey,
       (prior: { workbooks: WorkbookSummary[]; pdf: boolean } | undefined) => ({
-        pdf: prior?.pdf ?? false,
+        pdf: prior?.pdf ?? true,
         workbooks: [
           made,
           ...(prior?.workbooks ?? []).filter((book) => book.id !== made.id),
@@ -268,7 +268,7 @@ function Today({ learner, date }: DayProps) {
           learner.id,
           made,
           paper,
-          history.data?.pdf ?? false,
+          history.data?.pdf ?? true,
         );
       } else {
         await navigate({
@@ -587,6 +587,11 @@ function Contents({
   failure?: { text: string; retry: () => void };
 }) {
   const paths = useWorkbookPaths();
+  // As the list of past workbooks says it (WorkbookList).
+  const results =
+    !draft && workbook && (workbook.entered ?? 0) >= workbook.problems
+      ? "See results"
+      : "Enter results";
   return (
     <article
       className={`${styles.contents} ${stale && !failure && !used ? styles.stale : ""}`}
@@ -648,7 +653,7 @@ function Contents({
                 aria-busy={busy}
                 onClick={onResults}
               >
-                Enter results
+                {results}
               </Button>
             ) : (
               <Link
@@ -656,7 +661,7 @@ function Contents({
                 params={{ _splat: paths.results(learnerId, workbook.id) }}
                 className={buttonClass("quiet", styles.resultsButton, "start")}
               >
-                Enter results
+                {results}
               </Link>
             )}
           </div>

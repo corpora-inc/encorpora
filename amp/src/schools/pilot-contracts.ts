@@ -64,6 +64,11 @@ export const pilotStateSchema = z.object({
   graceEndsAt: z.string().nullable(),
   eligible: z.boolean().default(true),
   authorized: z.boolean().default(false),
+  /** The study holds the class's practice open: its educator's account has
+   * study access, so the pilot's dates decide nothing while it runs
+   * (docs/research-join.md, "An educator's class"). A page loaded before
+   * this field reads the dates as before. */
+  study: z.boolean().optional(),
   coverage: z
     .object({
       students: z.number().int(),

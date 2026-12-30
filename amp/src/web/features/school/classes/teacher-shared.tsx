@@ -33,7 +33,7 @@ import styles from "./Teacher.module.css";
 export const classUrl = (
   org: string,
   id: string,
-  tab: ClassTabId | "start" | "report-cards",
+  tab: ClassTabId | "start" | "report-cards" | "import",
 ) => `school/${org}/classes/${id}/${tab}`;
 export { buttonClass };
 
@@ -84,9 +84,11 @@ export const fullDay = (iso: string) => WEEKDAY.format(dayAt(iso));
 const YEAR_DAY = inUtc({ month: "long", day: "numeric", year: "numeric" });
 /** "July 1 to November 14"; a range across a new year names both years. */
 export const dayRange = (from: string, to: string) =>
-  from.slice(0, 4) === to.slice(0, 4)
-    ? `${longDay(from)} to ${longDay(to)}`
-    : `${YEAR_DAY.format(dayAt(from))} to ${YEAR_DAY.format(dayAt(to))}`;
+  from === to
+    ? longDay(from)
+    : from.slice(0, 4) === to.slice(0, 4)
+      ? `${longDay(from)} to ${longDay(to)}`
+      : `${YEAR_DAY.format(dayAt(from))} to ${YEAR_DAY.format(dayAt(to))}`;
 export const number = (value: number) => value.toLocaleString("en-US");
 /** A tip that is a small designed card rather than a line of text: a title,
  * one large figure, the distribution behind it, and a share with its bar.
@@ -538,20 +540,24 @@ export function WorkList({
   return (
     <ul className={styles.problems}>
       {work.map((item) => {
+        // What they wrote, then the key where it differs, a line each.
+        // Marked from paper with nothing typed: what they wrote isn't known
+        // here, so the key is only ever called the key.
         const answered =
           item.answer === null
-            ? null
-            : `${
-                // Marked from paper with nothing typed: what they wrote isn't
-                // known here, so the key is only ever called the key.
-                item.response === null
-                  ? `Correct answer ${promptLine(item.answer)}`
-                  : `Answered ${promptLine(
-                      item.result === "missed"
-                        ? `${item.response}, correct answer ${item.answer}`
-                        : item.answer,
-                    )}`
-              }${item.review ? ", spaced review" : ""}`;
+            ? []
+            : [
+                ...(item.response !== null
+                  ? [
+                      `Answered ${promptLine(item.result === "missed" ? item.response : item.answer)}`,
+                    ]
+                  : []),
+                ...(item.response === null || item.result === "missed"
+                  ? [`Correct answer ${promptLine(item.answer)}`]
+                  : []),
+              ].map((line) => line.replace(/\.$/, ""));
+        if (answered.length && item.review)
+          answered[answered.length - 1] += " · spaced review";
         const body = (
           <>
             <span className={styles.when}>
@@ -582,9 +588,11 @@ export function WorkList({
                 Problem text not stored
               </span>
             )}
-            {answered && (
-              <span className={styles.answered} title={answered}>
-                {answered}
+            {answered.length > 0 && (
+              <span className={styles.answered}>
+                {answered.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
               </span>
             )}
           </>

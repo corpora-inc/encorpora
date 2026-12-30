@@ -44,7 +44,7 @@ const agents = {
 };
 // Any of these on screen means a visitor is stuck.
 const stuck =
-  /This screen could not be loaded|This page didn’t finish loading|AMP didn’t finish loading|Something went wrong|This browser can’t run AMP/;
+  /This screen could not be loaded|AMP couldn’t be reached|This page didn’t finish loading|AMP didn’t finish loading|Something went wrong|This browser can’t run AMP/;
 const pages = [
   {
     path: "/",

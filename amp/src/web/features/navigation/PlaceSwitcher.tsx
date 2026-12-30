@@ -1,10 +1,7 @@
-import { familyPlacesOptions } from "../family/api";
-import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import type { SignedInMe } from "../../../account/contracts";
 import { currentLearner, selectLearner } from "../../learner-store";
-import { useSessionOrNull } from "../../lib/session";
 import { Menu, MenuItem, MenuLabel } from "../../ui/Menu";
 import { rememberPlace } from "../onboarding/place-memory";
 import { setHome } from "../../lib/home-place";
@@ -13,55 +10,13 @@ import {
   currentPlace,
   FIRST_PAGE,
   placeGroups,
-  placesOptions,
   type PlaceEntry,
   type PlaceGroup,
 } from "../spaces/places";
 import styles from "./PlaceSwitcher.module.css";
 
 export type { PlaceEntry } from "../spaces/places";
-
-/** Every place this account can open, grouped by space, from one bounded
- * request (no request per school or class). */
-export function usePlaces(me: SignedInMe | null) {
-  const session = useSessionOrNull();
-  const staff =
-    !!me &&
-    me.account.kind !== "student" &&
-    !!session &&
-    !session.accountId.startsWith("school:") &&
-    !!me.staffOf?.length;
-  const places = useQuery({
-    ...placesOptions(session ?? { accountId: "", token: "" }),
-    enabled: staff,
-    refetchOnMount: false,
-  });
-  const adult =
-    !!me &&
-    me.account.kind !== "student" &&
-    !!session &&
-    !session.accountId.startsWith("school:");
-  const families = useQuery({
-    ...familyPlacesOptions(session ?? { accountId: "", token: "" }),
-    enabled: adult,
-    refetchOnMount: false,
-  });
-  if (places.isError) console.warn("Your places did not load", places.error);
-  if (families.isError)
-    console.warn("Your families did not load", families.error);
-  return {
-    groups:
-      me && me.account.kind !== "student"
-        ? placeGroups(
-            me,
-            staff ? (places.data ?? null) : null,
-            adult ? (families.data ?? null) : null,
-          )
-        : [],
-    more: places.data?.more === true,
-    loading: (staff && places.isLoading) || (adult && families.isLoading),
-  };
-}
+export { usePlaces } from "./use-places";
 
 /** Opening a place: its learner is chosen, and it is remembered as the one
  * `/` offers first (starting or trying a level is a step, not a place). */

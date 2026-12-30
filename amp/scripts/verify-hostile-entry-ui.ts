@@ -77,7 +77,10 @@ await mkdir(shots, { recursive: true });
 // this build (package.json `build:public-pathways` runs them in this order).
 const dist = await mkdtemp(join(tmpdir(), "amp-hostile-entry-"));
 await build({ logLevel: "error", build: { outDir: dist, emptyOutDir: true } });
-for (const script of ["scripts/build-prerender.ts", "scripts/build-home-document.ts"])
+for (const script of [
+  "scripts/build-prerender.ts",
+  "scripts/build-home-document.ts",
+])
   execFileSync("npx", ["tsx", script], {
     env: { ...process.env, AMP_DIST_DIR: dist },
     stdio: "inherit",
@@ -511,7 +514,9 @@ async function run(
     await page.screenshot({ path: `${shots}/${tag}.png` });
     assert.equal(
       await page
-        .getByText(/This screen could not be loaded|Something went wrong/)
+        .getByText(
+          /This screen could not be loaded|AMP couldn’t be reached|Something went wrong/,
+        )
         .count(),
       0,
       `${tag}: no error screen`,

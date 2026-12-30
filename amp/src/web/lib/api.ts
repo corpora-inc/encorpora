@@ -13,7 +13,8 @@ import { observeLearningRequest } from "./learning-analytics";
 import { observePurchaseRequest } from "./purchase-analytics";
 import type { z } from "zod";
 import { AppError } from "./AppError";
-import { isRetired } from "./session-generation";
+import { currentSessionToken, isRetired } from "./session-generation";
+import { studentSession } from "./student-device";
 import { validationPaths } from "./batch-capability-fallback";
 import {
   buildIsStale,
@@ -379,8 +380,14 @@ async function send<T>(
       return new Promise<never>(() => {});
     }
   }
-  // The server ended this parent's sign-in: go to sign-in instead of failing.
-  if (response.status === 401 && signedOut()) {
+  // The server ended this tab's sign-in: go to sign-in instead of failing. A
+  // child's sign-in this tab doesn't hold (a hand-over still being prepared,
+  // or one the parent left) says nothing about the parent's: it only fails.
+  const another =
+    options.token?.startsWith("st_") &&
+    options.token !== currentSessionToken() &&
+    studentSession()?.token !== options.token;
+  if (response.status === 401 && !another && signedOut()) {
     observe("cancelled");
     return new Promise<never>(() => {});
   }

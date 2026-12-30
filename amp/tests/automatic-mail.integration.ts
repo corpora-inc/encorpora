@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { runPipelineCommand } from "../src/acquisition/pipeline.js";
 import { unsubscribe } from "../src/parent-followup/repository.js";
-import { planFollowups } from "../src/parent-followup/planner.js";
+import { planDue, planFollowups } from "../src/parent-followup/planner.js";
 import {
   deliverDue,
   deliverParentFollowup,
@@ -610,7 +610,7 @@ test(
       await planFollowups(pool);
       await answer(pool, own, 8);
       await pool.query(
-        "INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by,learner_id) VALUES ($1,'stop','first_result','first-result-v2',now(),now()+interval '1 day',$2)",
+        "INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by,learner_id) VALUES ($1,'stop','first_result','first-result-v3',now(),now()+interval '1 day',$2)",
         [randomUUID(), own],
       );
       const token = (
@@ -716,5 +716,116 @@ test(
       } finally {
         globalThis.fetch = realFetch;
       }
+    }),
+);
+
+test(
+  "a version change moves never-dispatched first-result, come-back and study-welcome rows forward, and no other row",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      const queue = async (
+        id: string,
+        stage: string,
+        version: string,
+        state = "attempts=0",
+      ) => {
+        await signup(pool, id);
+        await persona(pool, id, "parent");
+        await pool.query(
+          "INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by,moment_at) VALUES ($1,$2,$3,$4,now(),now()+interval '1 day',now())",
+          [randomUUID(), id, stage, version],
+        );
+        await pool.query(
+          `UPDATE amp_parent_followup_outbox SET ${state} WHERE user_id=$1`,
+          [id],
+        );
+      };
+      await queue("first", "first_result", "first-result-v2");
+      await queue("quiet", "come_back", "come-back-v1");
+      await queue(
+        "stopped",
+        "first_result",
+        "first-result-v2",
+        "stopped_at=now(),stopped_reason='retired'",
+      );
+      await queue("accepted", "come_back", "come-back-v1", "accepted_at=now()");
+      await queue(
+        "leased",
+        "first_result",
+        "first-result-v2",
+        `attempts=1,payload='{}'`,
+      );
+      await queue("welcome", "welcome", "welcome-v2");
+      await queue("study", "welcome", "welcome-study-v1");
+      await queue(
+        "study-leased",
+        "welcome",
+        "welcome-study-v1",
+        `attempts=1,payload='{}'`,
+      );
+      await queue(
+        "study-stopped",
+        "welcome",
+        "welcome-study-v1",
+        "stopped_at=now(),stopped_reason='not-in-study'",
+      );
+      await queue("next", "nudge", "next-day-v1");
+      // The seeded rows carry a moment; the welcomes planDue queues do not.
+      const versions = async () =>
+        Object.fromEntries(
+          (
+            await pool.query(
+              "SELECT user_id,template_version FROM amp_parent_followup_outbox WHERE user_id=ANY($1::text[]) AND moment_at IS NOT NULL",
+              [
+                [
+                  "first",
+                  "quiet",
+                  "stopped",
+                  "accepted",
+                  "leased",
+                  "welcome",
+                  "study",
+                  "study-leased",
+                  "study-stopped",
+                  "next",
+                ],
+              ],
+            )
+          ).rows.map((row) => [row.user_id, row.template_version]),
+        );
+      await planDue(pool);
+      assert.deepEqual(await versions(), {
+        first: "first-result-v3",
+        quiet: "come-back-v2",
+        stopped: "first-result-v2",
+        accepted: "come-back-v1",
+        leased: "first-result-v2",
+        welcome: "welcome-v2",
+        study: "welcome-study-v2",
+        "study-leased": "welcome-study-v1",
+        "study-stopped": "welcome-study-v1",
+        next: "next-day-v1",
+      });
+      // Only the moved first result is left to deliver: it sends under v3.
+      await pool.query(
+        "DELETE FROM amp_parent_followup_outbox WHERE user_id<>'first' OR stage<>'first_result'",
+      );
+      const child = await learner(pool, "first");
+      await answer(pool, child, 8);
+      await pool.query(
+        "UPDATE amp_parent_followup_outbox SET learner_id=$1 WHERE user_id='first'",
+        [child],
+      );
+      assert.equal((await drain(pool)).length, 1);
+      assert.deepEqual(await outbox(pool, "first"), [
+        {
+          stage: "first_result",
+          stopped_reason: null,
+          sent: true,
+          template_version: "first-result-v3",
+        },
+      ]);
     }),
 );

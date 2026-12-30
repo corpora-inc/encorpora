@@ -16,11 +16,10 @@ import styles from "./Launcher.module.css";
 /**
  * `/` signed in: only reached by typing the bare address or an old
  * bookmark (every way in opens its destination itself). An account with
- * exactly one place never sees it: the route opens that place
- * (app/sign-in-gate.ts `toOnlyPlace`). An account that hasn't started is
+ * one place, or one school and its classes, never sees it: the route opens
+ * it (app/sign-in-gate.ts `toOnlyPlace`). An account that hasn't started is
  * welcomed, with one way on: its first question at /start. Anyone with
- * several places sees them, the one last used first, each with what it is
- * and Open.
+ * several places sees them, the one last used first, each with what it is.
  */
 export function Launcher() {
   const me = useQuery(forSession(useSessionOrNull(), meOptions)).data;
@@ -67,23 +66,31 @@ export function Launcher() {
     <Page width="narrow" data-launcher="">
       <PageHeader title="Welcome back" />
       <ul className={styles.places} aria-label="Your places">
-        {all.map((launch, index) => (
-          <li key={launch.id} className={styles.place}>
-            <div className={styles.text}>
-              <h2 className={styles.name}>{launch.name}</h2>
-              {launch.detail && (
-                <p className={styles.detail}>{launch.detail}</p>
-              )}
-            </div>
+        {all.map((launch) => (
+          <li key={launch.id}>
+            {/* The whole row opens it. */}
             <Link
               to="/$"
               params={{ _splat: launch.path }}
-              className={buttonClass(index === 0 ? "primary" : "secondary")}
+              className={styles.place}
+
               aria-label={launch.label}
               onClick={() => open(launch)}
               data-launch={launch.id}
             >
-              {launch.action}
+              <span className={styles.text}>
+                <span className={styles.name}>{launch.name}</span>
+                {launch.detail && (
+                  <span className={styles.detail}>{launch.detail}</span>
+                )}
+              </span>
+              <svg
+                viewBox="0 0 24 24"
+                className={styles.chevron}
+                aria-hidden="true"
+              >
+                <path d="m9 6 6 6-6 6" />
+              </svg>
             </Link>
           </li>
         ))}

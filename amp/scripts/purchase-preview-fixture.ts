@@ -484,6 +484,8 @@ export async function purchasePreview(
       host: "127.0.0.1",
       port,
       strictPort: true,
+      // Edits elsewhere in the tree never reload a page mid-check.
+      hmr: false,
       proxy: { "/api": `http://127.0.0.1:${port + 1}` },
     },
   });

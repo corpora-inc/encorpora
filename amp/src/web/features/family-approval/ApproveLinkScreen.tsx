@@ -13,6 +13,7 @@ import { authReturn } from "../../app/auth-links";
 import { withQuery } from "../../app/sign-in-gate";
 import { Button, buttonClass } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
+import { Page } from "../../ui/Page";
 import { Toast } from "../../ui/Toast";
 import { Brand } from "../school/SchoolFrame";
 import school from "../school/School.module.css";
@@ -118,7 +119,7 @@ export function ApproveLinkScreen() {
   const email = me?.signedIn ? me.account.email : null;
   const child = view?.childName ?? "your child";
   return (
-    <main className={school.inviteCard} data-dense>
+    <Page width="narrow" className={school.inviteCard} data-dense>
       <Brand for={null} />
       {!parsed ? (
         <>
@@ -231,6 +232,6 @@ export function ApproveLinkScreen() {
         </>
       )}
       <Toast message={error} onDismiss={() => setError("")} />
-    </main>
+    </Page>
   );
 }

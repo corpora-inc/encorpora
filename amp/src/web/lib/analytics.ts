@@ -241,10 +241,14 @@ export function initializeAnalyticsContext(): void {
   const { browser: _browser, ...landing } = landingProps();
   entryContext ??= currentIdentity().context(landing);
 }
+/** A child's device is not measured (`isStudentDevice`), and a handed one is
+ * the child's until the grown-up's session is back on screen: their sign-in
+ * has already left the device then, and what is on screen is still theirs. */
 export function analyticsAllowed(): boolean {
   return (
     !nativeRuntime &&
     !isStudentDevice() &&
+    !account?.accountId.startsWith("school:") &&
     !cleanArrival() &&
     !(navigator as Navigator & { globalPrivacyControl?: boolean })
       .globalPrivacyControl

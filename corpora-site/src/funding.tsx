@@ -187,7 +187,7 @@ export function FundingPage({
                 data-campaign-action="invoice"
                 data-invoice-form={invoiceForm ? "open" : undefined}
               >
-                {actionLabel} <span aria-hidden="true">↗</span>
+                {actionLabel}
               </a>
               <a
                 className="funding-explore"
@@ -195,7 +195,6 @@ export function FundingPage({
                 href={trialHref}
               >
                 {appUrl ? "Start your free math assessment" : "Explore AMP Math"}{" "}
-                <span aria-hidden="true">→</span>
               </a>
             </div>
           )}
@@ -222,15 +221,15 @@ export function FundingPage({
             <p>Start with up to {FREE_ONLINE_PROBLEMS} free problems. AMP adjusts practice with every answer.</p>
             <div className="funding-actions">
               <a className="button" href={trialHref} data-campaign-action={appUrl ? "try" : undefined}>
-                {appUrl ? "Start your free assessment" : "Explore AMP Math"} <span aria-hidden="true">→</span>
+                {appUrl ? "Start your free assessment" : "Explore AMP Math"}
               </a>
             </div>
             {appUrl && <p className="fine">No card required. Ready to buy? You can create your invoice without taking the assessment.</p>}
             <ul className="funding-proof-links">
-              {appUrl && <li><a href={new URL("/pathways", appUrl).href}>Explore the live curriculum map ↗</a></li>}
-              <li><a href="/amp/#sample-lesson">Read a lesson excerpt →</a></li>
-              <li><a href="/samples/">View printable practice →</a></li>
-              <li><a href="/amp/#coverage">See the full curriculum →</a></li>
+              {appUrl && <li><a href={new URL("/pathways", appUrl).href}>Explore the live curriculum map</a></li>}
+              <li><a href="/amp/#sample-lesson">Read a lesson excerpt</a></li>
+              <li><a href="/samples/">View printable practice</a></li>
+              <li><a href="/amp/#coverage">See the full curriculum</a></li>
             </ul>
             {supportEmail && <p>Need help choosing or paying? <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.</p>}
           </div>
@@ -246,7 +245,7 @@ export function FundingPage({
           <h2 id="amp-program-status">AMP and this program</h2>
           <p>{page.ampStatus}</p>
           <a href={presentation ? actionHref : "/support/"} data-campaign-action={presentation ? "invoice" : undefined} data-invoice-form={invoiceForm ? "open" : undefined}>
-            {actionLabel ?? "Ask about your purchase"} ↗
+            {actionLabel ?? "Ask about your purchase"}
           </a>
           <div className="funding-product-links">
             <a href="/amp/#examples">Explore the mathematics</a>
@@ -313,7 +312,7 @@ export function FundingPage({
             <ul>
               {page.sources.map((source, i) => (
                 <li key={i}>
-                  <a href={source.url}>{source.title} ↗</a>
+                  <a href={source.url}>{source.title}</a>
                 </li>
               ))}
             </ul>

@@ -30,12 +30,13 @@ export async function ownLearnerOf(
 const SIGN_UP = "amp|";
 
 /** An account made at a game's ask, whose sign-up said right answers earn
- * play (docs/public-arcade.md), starts with rewards on. Once an account, for
- * the first place it makes: its own practice here, called as the own learner
- * is made, or its family (family/family-class.ts), which has one start of its
- * own. An account with a family has had its start, and its owner may have
- * turned it off since; one with a row here has had it too, or has chosen. It
- * is stored as a choice: the owner changes it in Settings as anyone does. */
+ * play (docs/public-arcade.md), has rewards on from the start. Once starts are
+ * turned on (start-switch.ts) every account does, and nothing is stored for
+ * it. Until then its "on" is stored, as the release before stores it: once an
+ * account, for the first place it makes, its own practice here or its family
+ * (family/family-class.ts). An account with a family, or with a row here, has
+ * had its start or has chosen. The switch's row is locked with it, so turning
+ * starts on waits for a store under way, and none comes after. */
 export async function startOwnRewards(
   db: Database,
   accountId: string,
@@ -43,9 +44,11 @@ export async function startOwnRewards(
   if (!accountId.startsWith(SIGN_UP)) return;
   await db.query(
     `INSERT INTO amp_reward_own_settings(account_id,enabled)
-     SELECT $1,true FROM amp_parent_followups
-     WHERE user_id=$2 AND entry_label='pitch-arcade'
+     SELECT $1,true FROM amp_parent_followups p
+     JOIN amp_rewards_start w ON w.singleton AND NOT w.enabled
+     WHERE p.user_id=$2 AND p.entry_label='pitch-arcade'
        AND NOT EXISTS(SELECT 1 FROM amp_families WHERE account_id=$1)
+     FOR SHARE OF w
      ON CONFLICT(account_id) DO NOTHING`,
     [accountId, accountId.slice(SIGN_UP.length)],
   );

@@ -28,7 +28,7 @@ export function DevicesSection({ place }: { place: FamilyPlace }) {
   const code = presence.data?.class.joinCode;
   return (
     <PageSection
-      title="Devices"
+      title="Your kids’ devices"
       titleId="family-practice"
       data-settings-devices=""
     >

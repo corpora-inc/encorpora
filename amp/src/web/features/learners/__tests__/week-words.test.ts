@@ -4,6 +4,7 @@ import {
   lastPracticed,
   percentRight,
   QUIET_WEEK,
+  quietWeekWords,
   weekDays,
   weekFigure,
 } from "../week-words";
@@ -54,5 +55,26 @@ test("the seven days of a week, the missing ones quiet, the later ones ahead", (
   expect(daysInWords(days)).toBe("Practiced 2 days this week: Mon, Wed");
   expect(daysInWords(weekDays("2026-11-16", "2026-11-18", []))).toBe(
     QUIET_WEEK,
+  );
+});
+
+test("a quiet week names the day they last practiced only when it was before this week", () => {
+  // Tuesday 2026-12-29; its week began Monday the 28th.
+  expect(quietWeekWords("2026-12-20", "2026-12-29")).toBe(
+    "No practice yet this week. Last practiced Dec 20.",
+  );
+  expect(quietWeekWords("2026-12-27", "2026-12-29")).toBe(
+    "No practice yet this week. Last practiced Dec 27.",
+  );
+  // Practice opened today or yesterday and nothing done: never both at once.
+  expect(quietWeekWords("2026-12-29", "2026-12-29")).toBe(
+    "No practice yet this week.",
+  );
+  expect(quietWeekWords("2026-12-28", "2026-12-29")).toBe(
+    "No practice yet this week.",
+  );
+  // A Monday: yesterday was last week.
+  expect(quietWeekWords("2026-12-27", "2026-12-28")).toBe(
+    "No practice yet this week. Last practiced yesterday.",
   );
 });

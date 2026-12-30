@@ -11,6 +11,7 @@ The session lives in one place, the Query cache (`sessionOptions`). Components r
 | `useSession(): AuthSession` | A screen behind a signed-in route. Never null. |
 | `useSessionOrNull(): AuthSession \| null` | A screen anyone may open. |
 | `forSession(session, options)` | A session-scoped query on a screen that may be signed out. |
+| `useShownSessionOrNull(): AuthSession \| null`, `useShownSession(): AuthSession` | What is the screen on view's own while the next screen loads: practice's scope and its badge. A parent's device handed to a child goes back as the parent's screen loads, so the cache's session is the parent's while the child's practice is still up. This keeps the session the screen had until the next one shows. |
 
 A signed-in route's `beforeLoad` makes sure of the session before its screen renders. If the session ends while a screen is on view (sign-out, or an expired sign-in), the page is already leaving for sign-in. `useSession()` suspends, so the screen holds under its pending screen and never renders without a session. If the page hasn't left after 10 s, the screen was opened without its guard. That failure goes to the route's error screen, which logs it.
 

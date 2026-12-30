@@ -70,12 +70,12 @@ export function ArticlePage({ article, config }: { article: Article; config: Sit
     <nav className="breadcrumbs" aria-label="Breadcrumb">{breadcrumbs.map((item, i) => <React.Fragment key={item.path}>{i > 0 && <span aria-hidden="true">/</span>}{i === breadcrumbs.length - 1 ? <span aria-current="page">{item.label}</span> : <a href={item.path}>{item.label}</a>}</React.Fragment>)}</nav>
     <header className="article-hero">
       <div><p className="eyebrow">{article.label}</p><h1>{article.title}</h1><p className="article-deck">{article.introduction}</p>
-        <div className="actions"><a className="button" href={config.appUrl ?? "/try/"}>Try AMP free <span aria-hidden="true">↗</span></a><a className="text-link" href="#read">Read on <span aria-hidden="true">↓</span></a></div>
+        <div className="actions"><a className="button" href={config.appUrl ?? "/try/"}>Try AMP free</a><a className="text-link" href="#read">Read on</a></div>
       </div>
       <div className="article-visual">{article.image ? <figure className="product-shot"><img src={article.image.src} alt={article.image.alt} width={article.image.width} height={article.image.height} fetchPriority="high" /><figcaption>{article.image.caption}</figcaption></figure> : <LearningDiagram kind={heroDiagram} />}</div>
     </header>
     <div className="article-layout" id="read">
-      <aside className="article-contents"><p className="eyebrow">In this guide</p><nav aria-label="On this page">{article.sections.map(section => <a key={section.id} href={`#${section.id}`}>{section.title}</a>)}{article.questions && <a href="#questions">Questions</a>}</nav><a className="contents-science" href="/science/">Read the science <span aria-hidden="true">↗</span></a></aside>
+      <aside className="article-contents"><p className="eyebrow">In this guide</p><nav aria-label="On this page">{article.sections.map(section => <a key={section.id} href={`#${section.id}`}>{section.title}</a>)}{article.questions && <a href="#questions">Questions</a>}</nav>{article.path !== "/science/" && <a className="contents-science" href="/science/">Read the science</a>}</aside>
       <div className="article-body">{article.sections.map((section, i) => <section className="article-section" id={section.id} key={section.id}>
         <p className="section-index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</p><h2>{section.title}</h2>
         {section.paragraphs.map((text, j) => <p key={j}>{text}</p>)}
@@ -87,8 +87,8 @@ export function ArticlePage({ article, config }: { article: Article; config: Sit
           <a href={picture.src} target="_blank" rel="noopener" aria-label={`Open full-size image: ${picture.alt}`}><img src={picture.src} alt={picture.alt} width={picture.width} height={picture.height} loading="lazy" decoding="async" /></a>
           <figcaption>{picture.caption}</figcaption>
         </figure>)}</div>}
-        {section.links && <nav className="section-links" aria-label={`Explore: ${section.title}`}>{section.links.map(link => <a key={link.href} href={link.href}>{link.label}<span aria-hidden="true"> →</span></a>)}</nav>}
-        {section.sources && <div className="source-notes"><span>Research</span><ul>{section.sources.map(source => <li key={source.url}><a href={source.url}>{source.title} ↗</a></li>)}</ul></div>}
+        {section.links && <nav className="section-links" aria-label={`Explore: ${section.title}`}>{section.links.map(link => <a key={link.href} href={link.href}>{link.label}</a>)}</nav>}
+        {section.sources && <div className="source-notes"><span>Research</span><ul>{section.sources.map(source => <li key={source.url}><a href={source.url}>{source.title}</a></li>)}</ul></div>}
       </section>)}
       {article.sample !== undefined && <section className="article-section"><h2>Try a real AMP problem.</h2><Sample index={article.sample} heading="h3" /></section>}
       {article.questions && <section className="article-section article-faq" id="questions"><h2>Questions, answered.</h2>{article.questions.map(q => <details key={q.question}><summary>{q.question}</summary><p>{q.answer}</p></details>)}</section>}
@@ -96,9 +96,9 @@ export function ArticlePage({ article, config }: { article: Article; config: Sit
     </div>
     <section className="next-reading"><div><h2>Read next.</h2></div><div className="reading-links">{article.related.map(path => {
       const related = articleByPath.get(path) ?? resourceByPath.get(path) ?? (path===plansMeta.path?plansMeta:undefined);
-      return related ? <a href={path} key={path}><span>{related.label}</span><strong>{related.title}</strong><span aria-hidden="true">↗</span></a> : null;
+      return related ? <a href={path} key={path}><span>{related.label}</span><strong>{related.title}</strong></a> : null;
     })}</div></section>
-    <section className="library-cta"><div><h2>Try AMP free.</h2><p>Adaptive practice and printable workbooks. No credit card.</p></div><a className="button" href={config.appUrl ?? "/try/"}>Start <span aria-hidden="true">↗</span></a></section>
+    <section className="library-cta"><div><h2>Try AMP free.</h2><p>Adaptive practice and printable workbooks. No credit card.</p></div><a className="button" href={config.appUrl ?? "/try/"}>Start</a></section>
   </article>;
 }
 

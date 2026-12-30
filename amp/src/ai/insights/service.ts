@@ -10,6 +10,7 @@ import type { AiClient } from "../client";
 import type { AiConfiguration } from "../config";
 import { soFar } from "../so-far";
 import { budgetSpent, settleCall, takeCall, type AiSurface } from "../usage";
+import { inSentence } from "../../schools/today";
 import { closed, fillIn, insightMessages, insightReplySchema } from "./answer";
 import {
   FAMILY_QUESTIONS_A_DAY,
@@ -18,13 +19,17 @@ import {
   type InsightAnswer,
   type InsightAsk,
   type InsightPart,
+  type InsightQuestion,
   type InsightStatus,
 } from "./contracts";
 import { classRecords } from "./class-records";
 import { classInWords, classSheet } from "./class-sheet";
 import { familyRecords, familySheet, weekInWords } from "./family";
 import { insightsSystemFor } from "./prompt";
+import { readyWords } from "./ready";
+import { order, skillTitle } from "./records";
 import type { Conversation, RecordsSheet } from "./records";
+import { hideNames } from "./sheet";
 
 /** Thinking counts toward the first. */
 const MAX_TOKENS = 4000;
@@ -41,10 +46,49 @@ export type AskedClass = { classId: string; demo?: boolean };
 const classSurface = ({ demo }: AskedClass) => (demo ? "demo" : "class");
 /** What a question is asked over: a family's records, or a class's. */
 type Records = Asked & {
+  /** A class's students as its screens know them, in the sheet's order. */
+  people?: readonly string[];
   sheet: (conversation: Conversation) => RecordsSheet;
   /** AMP's own words, when there is no AI answer. */
   inWords: () => string;
 };
+
+/** The question in words, written here unless someone typed it. Who it is
+ * about must be among `learners`, the ones this adult may read, and is said
+ * by label. Null: it follows an answer that is no longer whole. */
+export function questionInWords(
+  question: InsightQuestion,
+  earlier: InsightAsk["earlier"],
+  learners: readonly string[],
+): string | null {
+  if (typeof question === "string") return question;
+  if ("follow" in question)
+    return earlier.at(-1)?.reply.next[question.follow] ?? null;
+  if (!("learner" in question)) return readyWords(question, "");
+  const at = learners.indexOf(question.learner);
+  if (at < 0 || (question.ready === "help" && !order.has(question.skill)))
+    throw new FamilyError(404, "not_found");
+  return readyWords(
+    question,
+    `Student ${at + 1}`,
+    question.ready === "help" ? inSentence(skillTitle(question.skill)) : "",
+  );
+}
+
+/** A question AMP wrote about a student: a class's screens name them by
+ * person, the sheet by learner. Refused for anyone not in the class now,
+ * whatever a page left open still shows. */
+function ofStudentHere(
+  input: InsightAsk,
+  { people = [], learners }: Records,
+): InsightAsk {
+  const { question } = input;
+  if (typeof question === "string" || !("learner" in question)) return input;
+  const learner = learners[people.indexOf(question.learner)];
+  if (!learner || (question.ready === "help" && !order.has(question.skill)))
+    throw new SchoolError(404, "not_found");
+  return { ...input, question: { ...question, learner } };
+}
 
 /** The people an answer numbered, in order: how many, and a hash of their
  * ids. A child added later comes last, so the numbers still hold. */
@@ -83,6 +127,7 @@ export function insightService(options: {
     return {
       surface: classSurface(asked),
       learners: records.students.map((student) => student.learnerId),
+      people: records.students.map((student) => student.personId),
       sheet: (conversation) => classSheet(records, conversation),
       inWords: () => classInWords(records),
     };
@@ -156,7 +201,6 @@ export function insightService(options: {
     input: InsightAsk,
     show?: (part: InsightPart) => void,
   ): Promise<InsightAnswer> {
-    const { question } = input;
     const { daily, total } = await limits(account, records);
     const ids = records.learners;
     /** What to show, with what is left once this question is counted. */
@@ -166,6 +210,7 @@ export function insightService(options: {
       const { left, none } = await limits(account, records);
       return {
         reply: null,
+        asked: null,
         records: records.inWords(),
         suggestion: null,
         actions: [],
@@ -181,8 +226,20 @@ export function insightService(options: {
     const earlier = input.earlier.filter((turn) =>
       samePeople(turn.people, ids),
     );
-    if (!ids.length) return answer();
-    const { sheet, targets } = records.sheet({ question, earlier });
+    const dropped = input.earlier.at(-1) !== earlier.at(-1);
+    const words = questionInWords(input.question, dropped ? [] : earlier, ids);
+    if (!ids.length || words === null) return answer();
+    const { sheet, targets } = records.sheet({ question: words, earlier });
+    // One of an answer's own questions names a skill by its id.
+    const question =
+      typeof input.question === "string"
+        ? words
+        : words.replace(
+            /\{(s\d+)\}/gi,
+            (_, id: string) =>
+              sheet.skills.find((skill) => skill.id === id.toLowerCase())
+                ?.title ?? "",
+          );
     const owner = { surface: records.surface, owner: account } as const;
     const taken = await takeCall(pool, {
       ...owner,
@@ -224,8 +281,10 @@ export function insightService(options: {
     else console.error(log);
     if (!result.ok) return answer();
     const reply = result.value;
+    const read = hideNames(question, sheet.people);
     return answer({
       reply,
+      asked: read === input.question ? null : read,
       records: closed(fill(reply.records)),
       suggestion: reply.suggestion && closed(fill(reply.suggestion)),
       actions: reply.actions.flatMap((id) => targets.get(id) ?? []).slice(0, 3),
@@ -258,6 +317,9 @@ export function insightService(options: {
       input: InsightAsk,
       show?: (part: InsightPart) => void,
       now?: Date,
-    ) => askOf(account, await ofClass(asked, now), input, show),
+    ) => {
+      const records = await ofClass(asked, now);
+      return askOf(account, records, ofStudentHere(input, records), show);
+    },
   };
 }

@@ -31,12 +31,14 @@ import {
   classesOptions,
   currentSession,
   fetchStudents,
+  licenseOptions,
   orgOptions,
   refreshSchool,
   school,
   studentsKey,
   type StudentStatus,
 } from "./api";
+import { PrintSchoolCards } from "./cards/SchoolCards";
 import { TransferSheet, useCanMove } from "./org/TransferSheet";
 import { displayName } from "./ClassesScreen";
 import { OrgFrame } from "./OrgFrame";
@@ -49,6 +51,7 @@ import {
   gradeLabel,
 } from "./parts";
 import { orgPath } from "./paths";
+import { classAt, overSchools, useSchoolNames } from "./school-names";
 import styles from "./School.module.css";
 import { Form } from "../../ui/Form";
 
@@ -398,6 +401,7 @@ export function StudentsScreen() {
   const session = currentSession();
   const org = useQuery(orgOptions(session, orgId)).data;
   const classes = useQuery(classesOptions(session, orgId)).data ?? [];
+  const schools = useSchoolNames(orgId, org);
   const typed = typeof search.q === "string" ? search.q.slice(0, 80) : "";
   const [needle, setNeedle] = useState(typed.trim());
   useEffect(() => {
@@ -416,6 +420,13 @@ export function StudentsScreen() {
     getNextPageParam: (last) => last.nextOffset,
     placeholderData: keepPreviousData,
   });
+  // Seats are a license's: with none, nobody has one and nobody waits for
+  // one here, so the list says nothing about them.
+  const license = useQuery({
+    ...licenseOptions(session, orgId),
+    enabled: org?.can?.includes("license.read") === true,
+  }).data;
+  const seats = !license || license.license !== null || license.seats > 0;
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
   useEffect(() => {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
@@ -425,10 +436,14 @@ export function StudentsScreen() {
     [query.data],
   );
   const total = query.data?.pages[0]?.total ?? 0;
-  const seated = rows.filter((row) => row.seated).length;
+  // Nobody here at all: nothing to count or to search.
+  const bare = !!query.data && !total && !needle && !typed && !status;
+  const waiting = seats
+    ? rows.filter((row) => !row.seated && !row.pilotCovered).length
+    : 0;
   const classNames = useMemo(
-    () => new Map(classes.map((klass) => [klass.id, klass.name])),
-    [classes],
+    () => new Map(classes.map((klass) => [klass.id, classAt(klass, schools)])),
+    [classes, schools],
   );
   const columns: DataGridColumn<StudentResource>[] = useMemo(
     () => [
@@ -471,18 +486,25 @@ export function StudentsScreen() {
             },
           ]
         : []),
-      {
-        id: "seat",
-        header: "Seat",
-        width: 130,
-        compare: (a, b) => Number(a.seated) - Number(b.seated),
-        cell: (row) => <SeatBadge student={row} />,
-      },
+      // Said only while someone waits: a seat everyone has is no news.
+      ...(waiting
+        ? [
+            {
+              id: "seat",
+              header: "Seat",
+              width: 130,
+              compare: (a: StudentResource, b: StudentResource) =>
+                Number(a.seated) - Number(b.seated),
+              cell: (row: StudentResource) => <SeatBadge student={row} />,
+            },
+          ]
+        : []),
     ],
-    [classNames, rows],
+    [classNames, rows, waiting],
   );
   const can = org?.can ?? [];
-  const canAdd = canAddStudents(org);
+  // A district's students are added at their school.
+  const canAdd = canAddStudents(org) && !overSchools(org);
   // A family's class adds a child (or a tutor's student) its own way.
   const familyAdd = useFamilyAdd(session, org);
   const open = rows.find((row) => openSheet === `student:${row.id}`);
@@ -491,35 +513,51 @@ export function StudentsScreen() {
   const echoed = needle.length > 24 ? `${needle.slice(0, 24)}…` : needle;
   return (
     <OrgFrame orgId={orgId} nav="students" title="Students">
-      <PageHead
-        title="Students"
-        detail={
-          query.isPending
-            ? " "
-            : status
-              ? `${total.toLocaleString("en-US")} ${total === 1 ? "student" : "students"} ${statusWords[status]}`
-              : needle
-                ? `${total} ${total === 1 ? "match" : "matches"}`
-                : `${total} ${total === 1 ? "student" : "students"}${total ? `, ${total - seated === 0 ? "all" : seated} with seats` : ""}`
-        }
-      />
-      <div className={styles.toolbar} ref={opener}>
+      <PageHead title="Students" />
+      <div className={styles.toolbar} ref={opener} hidden={bare}>
         <SearchField
           label="Search students"
           placeholder="Name or student ID"
           value={typed}
           onChange={(value) => setSearch({ q: value || undefined })}
         />
+        {/* Who the list holds, on the search's own line. */}
+        <p className={styles.toolbarCount} role="status">
+          {query.isPending
+            ? " "
+            : status
+              ? `${total.toLocaleString("en-US")} ${total === 1 ? "student" : "students"} ${statusWords[status]}`
+              : needle
+                ? `${total.toLocaleString("en-US")} ${total === 1 ? "match" : "matches"}`
+                : `${total.toLocaleString("en-US")} ${total === 1 ? "student" : "students"}${waiting ? `, ${waiting.toLocaleString("en-US")} without a seat` : ""}`}
+        </p>
         {status && (
           <Button
             variant="quiet"
-            align="start"
             onClick={() => setSearch({ status: undefined })}
           >
             Show everyone
           </Button>
         )}
+        {(canAdd || familyAdd) && !status && (
+          <span className={styles.toolbarAction}>
+            <Button variant="primary" onClick={() => sheets.show("add")}>
+              {familyAdd ? familyAddLabel(familyAdd) : "Add student"}
+            </Button>
+          </span>
+        )}
       </div>
+      {status === "never-signed-in" && rows.length > 0 && !hasNextPage && (
+        <div className={styles.belowTools}>
+          <PrintSchoolCards
+            orgId={orgId}
+            classIds={classes
+              .map((klass) => klass.id)
+              .filter((id) => rows.some((row) => row.classIds.includes(id)))}
+            only={new Set(rows.map((row) => row.id))}
+          />
+        </div>
+      )}
       {query.isError && !rows.length ? (
         <EmptyState
           title="The roster didn’t load"
@@ -539,13 +577,6 @@ export function StudentsScreen() {
           rowKey={(row) => row.id}
           defaultSort={{ column: "name", direction: "ascending" }}
           onRowActivate={(row) => sheets.show(`student:${row.id}`)}
-          action={
-            canAdd || familyAdd ? (
-              <Button variant="primary" onClick={() => sheets.show("add")}>
-                {familyAdd ? familyAddLabel(familyAdd) : "Add student"}
-              </Button>
-            ) : undefined
-          }
           cardLayout="row"
           cardEstimate={72}
           card={(row) => (
@@ -571,7 +602,7 @@ export function StudentsScreen() {
                     .join(", ") || "No class yet"}
                 </span>
               </span>
-              <SeatBadge student={row} />
+              {waiting > 0 && <SeatBadge student={row} />}
             </button>
           )}
         />
@@ -593,7 +624,16 @@ export function StudentsScreen() {
           title="No students yet"
           action={
             <span className={styles.emptyActions}>
-              {can.includes("roster.import") && (
+              {overSchools(org) && (
+                <Link
+                  to="/$"
+                  params={{ _splat: orgPath(orgId, "schools") }}
+                  className={buttonClass("primary")}
+                >
+                  See schools
+                </Link>
+              )}
+              {can.includes("roster.import") && !overSchools(org) && (
                 <Link
                   to="/$"
                   params={{ _splat: orgPath(orgId, "import") }}
@@ -609,7 +649,9 @@ export function StudentsScreen() {
               )}
             </span>
           }
-        />
+        >
+          {overSchools(org) && "Each school brings in its own."}
+        </EmptyState>
       )}
       {open && (
         <StudentSheet

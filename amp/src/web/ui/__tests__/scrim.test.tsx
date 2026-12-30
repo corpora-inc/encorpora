@@ -47,6 +47,8 @@ const PAINTERS: Record<string, string> = {
   // Not a backdrop: the dimmed frame around a camera's aiming square,
   // inside the camera's own box.
   "features/school/join/Join.module.css": "a camera's aiming frame",
+  // Not a backdrop: the round play mark on a game's own picture.
+  "features/rewards/GamesShelf.module.css": "a picture's play mark",
 };
 
 test("only ui/scrim.css paints a backdrop", () => {

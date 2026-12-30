@@ -74,8 +74,8 @@ const resultsTitle = (
     : "Workbook results";
 const resultsLede = (learner: WorkbookLearner) =>
   whose(learner).own
-    ? "Type each answer, or mark it right or not yet."
-    : `Type each of ${learner.name}’s answers, or mark it right or not yet.`;
+    ? "Type each answer, or mark it."
+    : `Type ${learner.name}’s answers, or mark each one.`;
 
 function Results({
   learner,
@@ -143,6 +143,20 @@ function Results({
   };
   const data = results.data;
   const open = data?.rows.filter((row) => !row.recorded).length ?? 0;
+  // The problems nothing is said about yet: mark the few missed, then these.
+  const rest =
+    data?.rows.filter(
+      (row) =>
+        !row.recorded && !drafts[row.n]?.answer?.trim() && !drafts[row.n]?.mark,
+    ) ?? [];
+  const restRight = () => {
+    setSaved("");
+    setMessage("");
+    setDrafts((current) => ({
+      ...current,
+      ...Object.fromEntries(rest.map(({ n }) => [n, { mark: "right" }])),
+    }));
+  };
   return (
     <>
       {header && (
@@ -192,7 +206,15 @@ function Results({
           {/* The save bar stays one button tall while pinned; a failed save
               says so in the shared toast, and a problem it names is also
               marked on that problem's row. */}
-          <div className={styles.saveBar}>
+          <div className={`${styles.saveBar} ${styles.saveBoth}`}>
+            <Button
+              variant="secondary"
+              disabled={!rest.length || save.isPending}
+              data-rest-right=""
+              onClick={restRight}
+            >
+              Mark the rest right
+            </Button>
             <Button
               variant="primary"
               className={styles.download}
@@ -205,8 +227,8 @@ function Results({
                 : entries.length
                   ? `Save ${entries.length} ${entries.length === 1 ? "result" : "results"}`
                   : open
-                    ? "Enter a result to save"
-                    : "All results saved"}
+                    ? "Save results"
+                    : "All saved"}
             </Button>
           </div>
         </>

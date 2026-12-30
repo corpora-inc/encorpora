@@ -77,10 +77,10 @@ test("follow up first: each student once, in the first group that fits", () => {
       group.members.map((member) => group.fact(member, CLASS_REPORT_WORDS)),
     ]),
   ).toEqual([
-    ["Didn’t sign in", ["Ana"], [""]],
-    ["Signed in, no answers", ["Ben"], [expect.stringMatching(/^Signed in /)]],
     ["Needed help at the end", ["Cal"], ["2 of 6 right"]],
     ["Used help on most answers", ["Dee"], ["4 of 6 with help"]],
+    ["Signed in, no answers", ["Ben"], [expect.stringMatching(/^Signed in /)]],
+    ["Didn’t sign in", ["Ana"], [""]],
   ]);
   expect(followUp([rows[4]!])).toEqual([]);
 });
@@ -151,8 +151,8 @@ test("didn’t sign in and signed in, no answers: told apart as the cockpit show
       group.members.map((member) => group.fact(member, CLASS_REPORT_WORDS)),
     ]),
   ).toEqual([
-    ["not-signed-in", ["Elin", "Finn"], ["", ""]],
     ["no-answers", ["Jory", "Kay"], [expect.stringMatching(/^Signed in /), ""]],
+    ["not-signed-in", ["Elin", "Finn"], ["", ""]],
   ]);
 });
 

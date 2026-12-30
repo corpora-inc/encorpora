@@ -114,6 +114,7 @@ export function LoadingScreen({
             {retry && (
               <button
                 className={buttonClass("primary")}
+                aria-busy={busy || undefined}
                 disabled={busy}
                 onClick={retry}
               >
@@ -132,6 +133,7 @@ export function RouteError({
   reset,
   map,
   home = "/",
+  busy = false,
 }: {
   error: unknown;
   reset: () => void;
@@ -140,6 +142,8 @@ export function RouteError({
   /** The map this failed screen is (a family's child's, at its own
    * address), which "Back to map" opens closed; your own is `/pathways`. */
   map?: string | null;
+  /** The screen is being tried again now. */
+  busy?: boolean;
 }) {
   const path = window.location.pathname;
   const pathways =
@@ -167,6 +171,7 @@ export function RouteError({
             : "This screen could not be loaded."
       }
       retryLabel={chunk ? "Reload" : "Try again"}
+      busy={busy}
       // A file that failed to load is not fetched again in place: reload.
       retry={
         pathways ? undefined : chunk ? () => reloadWithFreshFiles(error) : reset

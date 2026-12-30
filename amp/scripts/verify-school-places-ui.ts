@@ -345,7 +345,9 @@ async function familyThenSchool(
   await page
     .getByRole("button", { name: "Birth year, Child 1: 2016", exact: true })
     .waitFor();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Start practice", exact: true })
+    .click();
   // One child practices first: their first problem opens on this device,
   // and signing out gives it back to the parent, on Today.
   await page.locator("[data-problem-id]").first().waitFor();
@@ -683,7 +685,6 @@ async function whereSchoolsOpen(
       // the school as well.
       lands: room(birch.twelve),
       switcher: ["Room 12 Math Teacher"],
-      rows: [`Room 12 Math, Birch Lane School → ${room(birch.twelve)}`],
     },
     {
       slug: "two-class-teacher",
@@ -695,7 +696,6 @@ async function whereSchoolsOpen(
         "Room 12 Math Teacher",
         "Room 14 Math Teacher",
       ],
-      rows: [`Birch Lane School → ${school}/classes`],
     },
     {
       slug: "head",
@@ -703,7 +703,6 @@ async function whereSchoolsOpen(
       classes: [],
       lands: school,
       switcher: ["Birch Lane School Admin"],
-      rows: [`Birch Lane School → ${school}`],
     },
   ];
   for (const person of people) {
@@ -736,30 +735,16 @@ async function whereSchoolsOpen(
     await page.waitForURL(`${origin}${person.lands}`);
     await page.getByRole("heading", { level: 1 }).first().waitFor();
     await settle(page, 300);
-    // The drawer's rows, each with where it leads.
+    // The place on screen is the drawer's switcher, said once: no row of
+    // its own beside it.
     await menuButton(page).click();
     const drawer = page.getByRole("dialog");
     await drawer.waitFor();
     const rows = await drawer
       .getByRole("navigation", { name: "AMP navigation" })
       .getByRole("link")
-      .evaluateAll((links) =>
-        links.map(
-          (link) =>
-            `${link.getAttribute("aria-label")} → ${new URL((link as HTMLAnchorElement).href).pathname}`,
-        ),
-      );
-    check(
-      `${label} the drawer's rows`,
-      rows.join("|") === person.rows.join("|"),
-      rows,
-    );
-    check(
-      `${label} no row leads to the address that opened this screen`,
-      !rows.some((row) => row.endsWith(`→ ${school}`)) ||
-        person.lands === school,
-      rows,
-    );
+      .allInnerTexts();
+    check(`${label} the drawer says the place once`, rows.length === 0, rows);
     await settle(page, 250);
     await page.screenshot({
       path: `${landingShots}/${person.slug}-drawer-${width}.png`,

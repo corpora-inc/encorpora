@@ -29,6 +29,11 @@
 .frame[data-resting] .control {
   position: static;
 }
+.frame[data-resting] .strip {
+  position: static;
+  margin: 0;
+  box-shadow: none;
+}
 
 @container live-frame (min-width: 960px) {
   .frame {

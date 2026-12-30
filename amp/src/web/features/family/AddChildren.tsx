@@ -295,7 +295,7 @@ export function AddChildren({
         nameNote={editor.hint}
         missingYear={asked}
         field={{
-          label: "Name",
+          label: "Name (optional)",
           placeholder: "First name or nickname",
           max: CHILD_NAME_MAX,
         }}

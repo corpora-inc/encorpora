@@ -85,6 +85,13 @@ export const experienceResource = z.object({
     look: experienceSetting(z.enum(looks)),
     aiHelp: experienceSetting(z.enum(aiHelps)),
   }),
+  /** Games for every class of a school or district, where rewards are open
+   * to it (`AMP_REWARDS`). `classes`: how its classes stand now. */
+  games: experienceSetting(z.enum(["on", "off"]))
+    .extend({
+      classes: z.object({ on: z.number().int(), off: z.number().int() }),
+    })
+    .optional(),
   /** A class's roster, with who the teacher left off standings. */
   students: z
     .array(z.object({ id: z.uuid(), name: z.string(), leftOff: z.boolean() }))
@@ -116,7 +123,9 @@ export const classExperienceWriteSchema = z.strictObject({
   locks: z.strictObject({ look: z.boolean().optional() }).optional(),
 });
 export const orgExperienceWriteSchema = z.strictObject({
-  values: writableValues.optional(),
+  values: writableValues
+    .extend({ games: z.enum(["on", "off"]).nullable().optional() })
+    .optional(),
   locks: z
     .strictObject({
       levels: z.boolean().optional(),
@@ -125,6 +134,7 @@ export const orgExperienceWriteSchema = z.strictObject({
       deviceMode: z.boolean().optional(),
       look: z.boolean().optional(),
       aiHelp: z.boolean().optional(),
+      games: z.boolean().optional(),
     })
     .optional(),
 });
@@ -196,6 +206,8 @@ export const stackWorkbookSchema = z.strictObject({
   number: z.number().int().min(1).max(999),
   /** Lean on this skill: a teacher's group sheet. */
   skill: z.string().trim().min(1).max(120).optional(),
+  /** Teach this problem type's lesson: the one Today named for the group. */
+  lesson: z.string().trim().min(1).max(120).optional(),
 });
 export type StackWorkbookInput = z.infer<typeof stackWorkbookSchema>;
 export const stackWorkbookResource = z.object({
@@ -216,6 +228,8 @@ const stackSet = z.object({
   marked: z.number().int(),
   /** The skill a group sheet leaned on. Printing again never reuses one. */
   focus: z.string().nullable(),
+  /** The problem type whose lesson it taught, where one was named. */
+  lesson: z.string().nullable().optional(),
 });
 export type StackSet = z.infer<typeof stackSet>;
 export const stackResource = z.object({
@@ -239,7 +253,14 @@ export const stackResource = z.object({
   /** Sets made lately, newest first. */
   recent: z.array(stackSet),
   /** The skill a group sheet leans on, when the link named a real one. */
-  focus: z.object({ id: z.string(), title: z.string() }).nullable(),
+  focus: z
+    .object({
+      id: z.string(),
+      title: z.string(),
+      /** The lesson the sheet teaches, when the link named one that prints. */
+      lesson: z.object({ id: z.string(), title: z.string() }).optional(),
+    })
+    .nullable(),
 });
 export type StackView = z.infer<typeof stackResource>;
 
@@ -284,6 +305,7 @@ export const marksQuerySchema = z.strictObject({
 });
 export const stackQuerySchema = z.strictObject({
   skill: z.string().trim().max(120).optional(),
+  lesson: z.string().trim().max(120).optional(),
 });
 export const saveMarksSchema = z.strictObject({
   entries: z

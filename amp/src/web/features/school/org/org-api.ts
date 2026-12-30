@@ -16,6 +16,7 @@ import {
   transferResponse,
   yearsResponse,
   type ActivityKind,
+  type OverviewResponse,
   type RolloverInput,
 } from "../../../../schools/org-contracts";
 import type { AuthSession } from "../../../auth";
@@ -28,6 +29,10 @@ export const overviewOptions = (session: AuthSession, orgId: string) =>
     queryFn: ({ signal }) =>
       call(`/orgs/${orgId}/overview`, overviewResponse, session, { signal }),
   });
+/** No license here, ever, and no pilot from a district: each class's own free
+ * days decide its practice. */
+export const unlicensed = (view: OverviewResponse) =>
+  !view.seats.endsAt && !view.seats.pilot;
 /** The heat map and dose-response, beside the overview: its own read, so the
  * overview never waits on the term's weeks. */
 export const practiceOptions = (session: AuthSession, orgId: string) =>

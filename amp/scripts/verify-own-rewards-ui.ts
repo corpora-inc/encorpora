@@ -159,7 +159,7 @@ try {
       watch(page, tag, faults);
       await page.goto(`${origin}/account`);
       const section = page.locator("[data-own-rewards-section]");
-      const toggle = section.getByRole("switch", { name: "Rewards" });
+      const toggle = section.getByRole("switch", { name: "On for you" });
       await toggle.waitFor();
       await settle(page);
       await steady(page, `${tag} load`);
@@ -255,10 +255,10 @@ try {
   await settle(page);
   await steady(page, "parent load");
   for (const section of [children, own])
-    await section.getByRole("switch", { name: "Rewards" }).click();
+    await section.getByRole("switch", { name: "On for you" }).click();
   await settle(page);
   await children.getByText("Once a child’s bank holds enough.").waitFor();
-  await own.getByText("Once your bank holds enough.").waitFor();
+  await own.getByText("Whenever you have enough time saved.").waitFor();
   const repeated = await page
     .locator(":is([data-rewards-section], [data-own-rewards-section]) [id]")
     .evaluateAll((nodes) => {

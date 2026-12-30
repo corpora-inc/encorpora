@@ -8,7 +8,7 @@
  * "New user", at the top, is a brand-new account on every click, made by the
  * real sign-up, so first-run testing never needs a reseed.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { accountClient } from "../../account-client";
 import { accessSession } from "../../auth";
 import { homeDestination } from "../home/destination";
@@ -135,6 +135,52 @@ async function signInAs(persona: PreviewPersona) {
   await openFresh(persona.home);
 }
 
+/** What this preview has that production has not yet, newest first, in each
+ * change's own words (scripts/dev-changes.ts). After everything else on the
+ * page, so arriving moves nothing. */
+function LatestChanges() {
+  const [changes, setChanges] = useState<
+    readonly { at: string; what: string }[]
+  >([]);
+  useEffect(() => {
+    let live = true;
+    const read = () =>
+      fetch("/__amp-dev/changes")
+        .then((response) => (response.ok ? response.json() : { changes: [] }))
+        .then((body: { changes?: { at: string; what: string }[] }) => {
+          if (live) setChanges(body.changes ?? []);
+        })
+        .catch((failure: unknown) =>
+          console.error("Latest changes didn’t load", failure),
+        );
+    void read();
+    const timer = setInterval(read, 30_000);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, []);
+  if (!changes.length) return null;
+  const when = new Intl.DateTimeFormat(undefined, {
+    weekday: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  return (
+    <section className={styles.changes} aria-labelledby="latest-changes">
+      <h2 id="latest-changes">Latest changes</h2>
+      <ol>
+        {changes.map((change) => (
+          <li key={change.at + change.what}>
+            <time dateTime={change.at}>{when.format(new Date(change.at))}</time>
+            <span>{change.what}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 export function PersonaSwitcher() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -215,6 +261,7 @@ export function PersonaSwitcher() {
         </a>
         <a href="/schools">The school page</a>
       </footer>
+      <LatestChanges />
     </main>
   );
 }

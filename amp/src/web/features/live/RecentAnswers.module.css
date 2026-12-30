@@ -7,6 +7,9 @@
   width: calc(5 * 12px + 4 * 4px);
   height: 12px;
 }
+.strip[data-waiting] .slot {
+  visibility: hidden;
+}
 .cell,
 .strip .newest {
   display: block;

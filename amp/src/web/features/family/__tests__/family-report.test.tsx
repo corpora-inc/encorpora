@@ -216,7 +216,7 @@ test("levels: grade words for a child whose setting is on, a blank for the rest"
   expect(document.body.textContent).not.toContain("Gr 4");
 });
 
-test("under the table's width each child is a row of one shape: how they ended, the figures to scan, the first skills, and their sheet with the rest", async () => {
+test("under the table's width each child is a row: how they ended, the figures to scan, the first skills if they answered, and their sheet with the rest", async () => {
   const long = {
     id: "s2",
     title: "Equations for addition and subtraction stories",
@@ -236,8 +236,13 @@ test("under the table's width each child is a row of one shape: how they ended, 
   const child = (n: number) =>
     document.querySelector<HTMLElement>(`[data-report-card="${person(n)}"]`)!;
   expect(document.querySelectorAll("[data-report-card]").length).toBe(3);
-  // Every row has the same parts, whatever the child did.
-  for (const n of [1, 2, 3]) expect(child(n).children.length).toBe(3);
+  // A child who answered has a line of skills; one who gave none has no
+  // empty line in its place, and the row says so.
+  expect(child(1).children.length).toBe(3);
+  for (const n of [2, 3]) {
+    expect(child(n).children.length).toBe(2);
+    expect(child(n).textContent).toContain("0 problems");
+  }
   // The name opens the child's page; how they ended is said beside it.
   expect(
     child(1).querySelector("a[data-child-link]")?.getAttribute("href"),

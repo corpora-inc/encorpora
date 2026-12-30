@@ -157,6 +157,8 @@ export function TextArea({
   maxLength,
   value,
   hint,
+  action,
+  grows = false,
   ...props
 }: TextareaHTMLAttributes<HTMLTextAreaElement> & {
   label: string;
@@ -164,26 +166,42 @@ export function TextArea({
   value: string;
   /** One quiet line under the field: who reads it, what to leave out. */
   hint?: string;
+  /** On the label's line, at its right edge: another way to fill it. */
+  action?: ReactNode;
+  /** As tall as what is written, from `rows` up: the page scrolls, never a
+   * box inside it. */
+  grows?: boolean;
 }) {
   const id = useId();
+  const field = (
+    <textarea
+      {...props}
+      {...(action ? { "aria-labelledby": `${id}-label` } : {})}
+      id={id}
+      value={value}
+      maxLength={maxLength}
+      className={`${styles.input} ${styles.textarea}`}
+      aria-describedby={hint ? `${id}-hint` : undefined}
+    />
+  );
   return (
     <label className={styles.field} htmlFor={id}>
       <span className={styles.fieldHeading}>
-        <span>{label}</span>
+        <span id={`${id}-label`}>{label}</span>
         <span className={styles.count} aria-hidden="true">
           {value.length >= maxLength * 0.8
             ? `${value.length}/${maxLength}`
             : ""}
         </span>
+        {action}
       </span>
-      <textarea
-        {...props}
-        id={id}
-        value={value}
-        maxLength={maxLength}
-        className={`${styles.input} ${styles.textarea}`}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-      />
+      {grows ? (
+        <span className={styles.grows} data-value={value}>
+          {field}
+        </span>
+      ) : (
+        field
+      )}
       {hint && (
         <span id={`${id}-hint`} className={styles.fieldHint}>
           {hint}

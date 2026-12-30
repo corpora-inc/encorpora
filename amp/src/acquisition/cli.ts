@@ -1,7 +1,9 @@
 /** The acquisition pipeline's operator command: `report`, `apply` and
  * `apply-batch`, with private JSON on stdin and stdout, and `weekly-count
  * <date>`: how many people an issue of AMP Weekly would go to now, and why the
- * others are held. Numbers only; it reads and sends nothing.
+ * others are held, and `study-places`: what the place rule would do if the
+ * job ran now (docs/research-join.md, "Keeping a place"). Numbers only; they
+ * read and send nothing.
  *
  * The server build bundles this file to `src/acquisition/cli.mjs`
  * (`scripts/build-server.ts`), so production runs it on plain node:
@@ -18,10 +20,18 @@ import { createDatabasePool } from "../server/database.js";
 import { runPipelineCommand } from "./pipeline.js";
 import { acquisitionPipelineReport } from "./report.js";
 import { weeklyCount } from "../parent-followup/weekly/audience.js";
+import { JOIN_STUDY } from "../research/join-terms.js";
+import { placeReport } from "../research/place-rule.js";
 
 export const USAGE =
-  "Usage: acquisition pipeline report | apply < private-command.json | apply-batch < private-commands.json | weekly-count <date>";
-const ACTIONS = ["report", "apply", "apply-batch", "weekly-count"] as const;
+  "Usage: acquisition pipeline report | apply < private-command.json | apply-batch < private-commands.json | weekly-count <date> | study-places";
+const ACTIONS = [
+  "report",
+  "apply",
+  "apply-batch",
+  "weekly-count",
+  "study-places",
+] as const;
 type Action = (typeof ACTIONS)[number];
 /** One command stays small; a batch holds a whole mailing. */
 const LIMIT: Record<"apply" | "apply-batch", number> = {
@@ -137,6 +147,8 @@ export async function runCli(argv = process.argv.slice(2)) {
       );
     } else if (action === "weekly-count") {
       console.log(JSON.stringify(await weeklyCount(pool, argv[1]!), null, 2));
+    } else if (action === "study-places") {
+      console.log(JSON.stringify(await placeReport(pool, JOIN_STUDY), null, 2));
     } else if (action === "apply") {
       console.log(
         JSON.stringify(

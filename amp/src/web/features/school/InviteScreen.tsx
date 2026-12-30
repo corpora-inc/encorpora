@@ -40,6 +40,11 @@ const roleWord = (role: string) =>
   ({ admin: "an admin", aide: "an aide", viewer: "a viewer" })[role] ??
   "a teacher";
 
+/** A family nobody has named is "Our family" to itself (family/family-class.ts):
+ * to the parent it invites, it is theirs. */
+const joinFamily = (name: string) =>
+  name === "Our family" ? "Join your family" : `Join ${name}`;
+
 /** An invitation, opened from mail or a copied link. The token lives only in the
  * URL's fragment, which no server or report ever sees, this page's memory,
  * and the carry its holder starts by leaving to sign in from it
@@ -289,7 +294,7 @@ export function InviteScreen() {
         >
           <h1>
             {family
-              ? `Join ${family.name}`
+              ? joinFamily(family.name)
               : view.setup
                 ? `Set up ${view.orgName}`
                 : `Join ${view.orgName}`}
@@ -353,7 +358,7 @@ export function InviteScreen() {
         <>
           <h1>
             {family
-              ? `Join ${family.name}`
+              ? joinFamily(family.name)
               : view.setup
                 ? `Set up ${view.orgName}`
                 : `Join ${view.orgName}`}

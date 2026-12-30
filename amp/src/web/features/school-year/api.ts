@@ -36,7 +36,8 @@ export function useSchoolYear({ org: orgId, classId }: YearPlace) {
     enabled: readable,
   });
   const klass = classes.data?.find((entry) => entry.id === classId);
-  const year = calendar.data ? yearOf(calendar.data) : undefined;
+  const today = todayIn(org.data?.timezone);
+  const year = calendar.data ? yearOf(calendar.data, today) : undefined;
   const saved: Saved | null =
     year && klass && calendar.data
       ? { year, sessions: calendar.data, kind: klass.gradingKind }
@@ -50,7 +51,7 @@ export function useSchoolYear({ org: orgId, classId }: YearPlace) {
     /** The class's grading periods may be chosen here. */
     canChooseKind:
       can.includes("classes.update") || !!org.data?.teaches?.includes(classId),
-    today: todayIn(org.data?.timezone),
+    today,
     failed: org.isError || calendar.isError || classes.isError,
     pending:
       !org.data ||
@@ -89,7 +90,10 @@ export async function saveSchoolYear(
       else {
         // The grading step has just made these periods in equal parts.
         const sessions = await freshCalendar(session, orgId);
-        const year = yearOf(sessions);
+        const place = await queryClient.ensureQueryData(
+          orgOptions(session, orgId),
+        );
+        const year = yearOf(sessions, todayIn(place.timezone));
         const made = year ? periodsOf(sessions, year.id, step.division) : [];
         for (const [index, period] of made.entries()) {
           const dates = step.dates[index];

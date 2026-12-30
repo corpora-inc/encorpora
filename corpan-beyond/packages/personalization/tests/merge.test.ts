@@ -36,7 +36,10 @@ describe("mergeProfile", () => {
     expect(ta.actions.length).toBeGreaterThan(0);
     for (const action of ta.actions) {
       expect(action.shipMode).toBe("experiment-flag");
-      expect(ta.experimentFlags).toContain(action.propertyId);
+      expect(ta.experimentFlags).toContainEqual({
+        flagId: action.propertyId,
+        cell: action.donorGroup,
+      });
     }
     const ja = plan({ native: "ja", known: [], target: "en" });
     const decay = ja.actions.find((a) => a.propertyId === "article-gains-decay");
