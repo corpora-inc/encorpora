@@ -47,6 +47,15 @@ export const DEFAULT_MERGE_CONFIG: MergeConfig = {
 
 export type ShipMode = "default" | "experiment-flag";
 
+/** A served experiment flag paired with the donor cell that raised it, so
+ * the governance audit can match a registered experiment cell-exactly
+ * instead of falling back to flag-id-only matching. */
+export interface ServedExperimentFlag {
+  flagId: string;
+  /** The donor cell's key (its l1). */
+  cell: string;
+}
+
 export interface MergedAction {
   kind: "exploit" | "contrast";
   propertyId: string;
@@ -85,8 +94,9 @@ export interface MergedPlan {
   /** Scoped false-friend inventories from every donor above the noise
    * floor; strong languages intrude most, so weight follows the donor. */
   falseFriends: MergedFalseFriendSet[];
-  /** Ids of actions gated behind experiment flags (C / C* grades). */
-  experimentFlags: string[];
+  /** Actions gated behind experiment flags (C / C* grades), each paired
+   * with the donor cell that raised it. */
+  experimentFlags: ServedExperimentFlag[];
   /** From the native language's cell; expectation copy only, never gating. */
   paceModifier: number;
 }
@@ -231,7 +241,7 @@ export function mergeProfile(
     falseFriends: mergedFalseFriends,
     experimentFlags: actions
       .filter((a) => a.shipMode === "experiment-flag")
-      .map((a) => a.propertyId),
+      .map((a) => ({ flagId: a.propertyId, cell: a.donorGroup })),
     paceModifier,
   };
 }
