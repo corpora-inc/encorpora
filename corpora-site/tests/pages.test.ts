@@ -134,6 +134,9 @@ test("the apps page links each app to the stores it ships in", () => {
     for (const { link } of app.platforms)
       assert.ok(html.includes(link.replaceAll("&", "&amp;")), link);
   assert.deepEqual(corpan.platforms.map((p) => p.name), ["iOS", "Android"]);
+  // The experiments are listed at the workshop, which this page ends on.
+  assert.ok(html.includes('href="https://encorpora.io/"'));
+  for (const elsewhere of ["Yìjīng", "PaKO"]) assert.ok(!html.includes(elsewhere), elsewhere);
 });
 
 test("Corpán's language claim holds for the locales it ships", () => {

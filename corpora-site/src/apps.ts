@@ -1,7 +1,8 @@
 import listed from "../../web/io/data/apps.json";
 
-/** Corpora's shipped apps. Platforms and store links come from the list
- * encorpora.io publishes; the words are this site's. */
+/** The apps this site lists. Platforms and store links come from the list
+ * encorpora.io publishes; the words are this site's. encorpora.io lists every
+ * app, this site the ones a family, a school or an organization would use. */
 const words = [
   {
     id: "amp",
@@ -24,16 +25,6 @@ const words = [
     id: "homeschool-offline",
     name: "Homeschool Offline",
     line: "A homeschool journal of days, notes and photos, kept on your device.",
-  },
-  {
-    id: "yijing",
-    name: "Yìjīng",
-    line: "The I Ching in Chinese, English and Spanish, with a private reading journal.",
-  },
-  {
-    id: "pako",
-    name: "PaKO A1",
-    line: "First sentences in Korean and English, spoken aloud, offline.",
   },
 ];
 export type App = (typeof words)[number] & {
