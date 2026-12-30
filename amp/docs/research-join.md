@@ -39,7 +39,7 @@ The study has 1,000 places (`STUDY_PLACES`, `src/research/join-terms.ts`). The f
 
 **A place is one account:** one family, one adult learning for themselves, or one educator with their class, however many learners. An account holds a place while its choice is in force and its study access is running (`src/research/places.ts`). Stopping sharing frees the place at once; so does study access ending or being revoked.
 
-An educator's account is one place whatever it teaches. A class lives in the school model: its students are on accounts of their own (`school:`), so the educator's choice does not enrol them and the educator's study access does not cover them; a class has its teacher's pilot or its school's seats (docs/product-model.md, "Schools"). Reading a class's practice as the educator's, for keeping the place, is part of the second change.
+An educator's account is one place whatever it teaches. A class lives in the school model: its students are on accounts of their own (`school:`), so the educator's choice does not enrol them, and their access is the class's, not the educator's gift ([An educator's class](#an-educators-class)). Reading a class's practice as the educator's, for keeping the place, is part of the second change.
 
 **The cap is in the join** (`joinStudy`, `mayTakePlace`), in the transaction that makes the choice and the gift:
 
@@ -60,6 +60,18 @@ The rule (founder, 2026-12-29: a place is for an account that is using it; nobod
 - A lapsed place can be taken back with one click while places remain.
 
 **What is built.** Since 2026-12-29 the rule is stated where a person joins: the study page ("Keeping your place", `pilotPage.places`), the words a person agrees to (`rr3-share-2026-12-v2`) and the study member's welcome (`welcome-study-v2`, docs/parent-signup.md). The cap above is enforced. **Nothing ends anyone's access yet:** the notice, the lapse and the way to take a place back arrive in a second change, and until it ships no place lapses. The privacy notice says a lapse ends free study access when that change ships, not before: until then it would not be true.
+
+## An educator's class
+
+A class is free while its educator has a place (founder, 2026-12-29: the page says "one educator with their class", and the class is free during the study). Since migration 0211 this is how:
+
+- **Which classes.** Every class in a school the educator's account started as "Just my class" (`amp_orgs.solo`, a school, not a demo; started by the account: `amp_school_starts.created_school`), a co-teacher's class there included. A school with several teachers (not `solo`) is not read at all: its classes have their pilot or their seats, in the study or not, at the cost they had before. A school that stops being `solo` stops being held at once, with no days after.
+- **What holds them.** Such a class runs on its teacher's pilot: 30 days and 14 of grace (docs/schools.md). While the educator's study access runs, the pilot does not run out for these classes. Nothing is written when an educator joins or a class is made: the hold is read from the study access itself (`amp_class_study_end`), so a class made after joining, or before, is held the same way. A class that came without a pilot (a new school year's, an import's) is offered Start as any such class is, past the pilot's own days too, and is held once started.
+- **One place decides a pilot's end for a class:** `amp_class_pilot_until(class, pilot)`, the latest of the pilot's grace, an operator's extension and the study's hold. The access check (`amp_school_pilot_until`), the teacher's screens (`classPilotState`), the teacher's own practice (`adultPracticeEnd`) and the next moment a class's practice can change (`classRecheckAt`) all read it (`classPilotUntilSql`, `src/schools/pilot-access.ts`).
+- **When study access ends** (sharing stops, the place lapses, an operator revokes it), the class has the later of two dates: where its pilot, grace and extensions would have ended anyway, and 14 days after study access ended (`STUDY_CLASS_GRACE_DAYS`). So a class is never cut off the day its educator's place ends, and the study never shortens what a pilot gave. Joining again, or taking the place back, holds the class again from that moment.
+- **What the teacher sees.** While the study holds a class, its screens show no pilot date, no days left and no ask for seats: "Free in the AMP study" under the class's name and where Start says what it runs to, and "Practice is free while this class is in the AMP study." in the class's settings (`PilotState.study`, `web/features/school/pilots/presentation.ts`). After study access ends the class reads as any class in its last days, with the date above. A buyer's page (the seats request link) is never told a class is in the study.
+
+Tests: `tests/study-class-hold.integration.ts`.
 
 ## Who may agree
 

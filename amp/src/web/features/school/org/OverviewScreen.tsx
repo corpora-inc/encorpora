@@ -442,6 +442,7 @@ export function OverviewScreen() {
   const free =
     practiceDays.kind === "start" ||
     practiceDays.kind === "active" ||
+    practiceDays.kind === "study" ||
     practiceDays.kind === "ending"
       ? practiceDays
       : null;

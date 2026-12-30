@@ -1463,9 +1463,11 @@ function DoneStep({
       <h1 className={styles.diffHeadline}>{headline}</h1>
       {(practice.kind === "start" ||
         practice.kind === "active" ||
+        practice.kind === "study" ||
         practice.kind === "ending") && (
         <p className={styles.doneNote}>
-          {practice.kind === "active" && "Practice is on. "}
+          {(practice.kind === "active" || practice.kind === "study") &&
+            "Practice is on. "}
           {practiceWords(practice)}
         </p>
       )}
@@ -1492,6 +1494,7 @@ function DoneStep({
       {/* Practice is on: what gets everyone in is their card. */}
       {!draft.classId &&
         (practice.kind === "active" ||
+          practice.kind === "study" ||
           practice.kind === "ending" ||
           !!license?.license ||
           !!license?.pilot) && (
