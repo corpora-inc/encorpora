@@ -245,9 +245,7 @@ test("a signed-in parent at / sees the launcher, never a redirect", async () => 
   const { analytics, router } = await open("/");
   expect(await screen.findByRole("heading", { name: "Launcher" })).toBeTruthy();
   expect(router.state.location.pathname).toBe("/");
-  expect(
-    screen.queryByText("AMP + effort = mastery."),
-  ).toBeNull();
+  expect(screen.queryByText("AMP + effort = mastery.")).toBeNull();
   expect(analytics.screenOf("/")).toBe("home");
 });
 
@@ -273,7 +271,7 @@ test("an unreadable session at / is the pitch unless an account was known", asyn
       { timeout: 10_000 },
     ),
   ).toBeTruthy();
-  expect(screen.queryByText("This screen could not be loaded.")).toBeNull();
+  expect(screen.queryByText(/AMP couldn’t be reached/)).toBeNull();
   await act(async () =>
     fireEvent.click(screen.getAllByRole("button", { name: "Try it free" })[0]!),
   );
@@ -292,15 +290,13 @@ test("an unreadable session for a known account keeps the error, not the pitch",
   await open("/");
   expect(
     await screen.findByText(
-      "This screen could not be loaded.",
+      "AMP couldn’t be reached. This page opens as soon as it can.",
       {},
       { timeout: 10_000 },
     ),
   ).toBeTruthy();
   expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
-  expect(
-    screen.queryByText("AMP + effort = mastery."),
-  ).toBeNull();
+  expect(screen.queryByText("AMP + effort = mastery.")).toBeNull();
 }, 30_000);
 
 test("an unreadable session just after a provider's sign-in is never the pitch", async () => {
@@ -308,14 +304,12 @@ test("an unreadable session just after a provider's sign-in is never the pitch",
   await open("/?signed-in");
   expect(
     await screen.findByText(
-      "This screen could not be loaded.",
+      "AMP couldn’t be reached. This page opens as soon as it can.",
       {},
       { timeout: 10_000 },
     ),
   ).toBeTruthy();
-  expect(
-    screen.queryByText("AMP + effort = mastery."),
-  ).toBeNull();
+  expect(screen.queryByText("AMP + effort = mastery.")).toBeNull();
 }, 30_000);
 
 test("sign-up keeps the error for an account known here when the session can't be read", async () => {
@@ -325,7 +319,7 @@ test("sign-up keeps the error for an account known here when the session can't b
   await open("/sign-up");
   expect(
     await screen.findByText(
-      "This screen could not be loaded.",
+      "AMP couldn’t be reached. This page opens as soon as it can.",
       {},
       { timeout: 10_000 },
     ),

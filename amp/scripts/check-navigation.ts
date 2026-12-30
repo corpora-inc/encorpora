@@ -67,7 +67,10 @@ const ALLOWED: Record<string, [count: number, reason: string]> = {
     2,
     "an open library page runs no app: Enter on a result, or on the words, is a full load of that page or `/find/<words>`",
   ],
-  "auth.ts": [3, "sign-in and sign-out hand off with a full load"],
+  "auth.ts": [
+    4,
+    "sign-in and sign-out hand off with a full load, and a sign-out takes back the practice a hand-over had begun to open, so one that fails leaves the adult on their screen",
+  ],
   "lib/api.ts": [1, "an ended session reloads into sign-in"],
   "features/school/clever/ConnectionScreen.tsx": [
     1,

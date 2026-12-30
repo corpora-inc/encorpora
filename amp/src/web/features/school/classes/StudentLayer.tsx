@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { reportable } from "../../../../learning/level-check";
 import { Button } from "../../../ui/Button";
 import { PrintButton } from "../../../ui/PrintButton";
+import { nativeRuntime } from "../../../native-runtime";
 import { downloadPdf, paperFormat } from "../../../lib/pdf-download";
 import { LayerWait } from "../../../nav/LayerWait";
 import { Sheet } from "../../../ui/Sheet";
@@ -15,8 +16,10 @@ import { ShareWithFamily } from "../../schools/ShareWithFamily";
 import { shareOptions } from "../../schools/share-api";
 import { TryAsStudent } from "../../profiles/TryAsStudent";
 import { useStaffSession } from "./api";
-import { StudentSections } from "./StudentSections";
-import { studentRecordOptions } from "./teacher-api";
+import { familyNote } from "./family-note";
+import { RecordNow, StudentSections } from "./StudentSections";
+import { studentRecordOptions, todayOptions } from "./teacher-api";
+import { ClassInsights } from "./today/ClassInsights";
 import { LoadFailed } from "./teacher-shared";
 import styles from "./Teacher.module.css";
 
@@ -38,8 +41,8 @@ export function StudentLayer({
   onClose: () => void;
   /** The layer under this one, where X returns. */
   back?: string;
-  /** Over a school's page (not a class's): the admin's actions too,
-   * sharing with the family and moving to another school. */
+  /** Over a school's page (not a class's): the admin's move to another
+   * school too. */
   school?: boolean;
 }) {
   const session = useStaffSession();
@@ -58,12 +61,20 @@ export function StudentLayer({
   // The action row's "Share with family" depends on its own query. The record
   // waits for it, so the button is in the row when the row first paints and
   // nothing below it moves (the same query ShareWithFamily reads from cache).
-  const share = useQuery({
-    ...shareOptions(currentSession(), student),
-    enabled: school,
+  const share = useQuery(shareOptions(currentSession(), student));
+  const sharePending = share.isPending && share.fetchStatus !== "idle";
+  // On a class's own screens, its teacher can ask AMP about this student: the
+  // class's Today says who may. The row waits for it as for the share above.
+  const { class: classId } = useParams({ strict: false }) as {
+    class?: string;
+  };
+  const today = useQuery({
+    ...todayOptions(session, { org, class: classId ?? "" }),
+    enabled: !school && !!classId && !nativeRuntime,
+    refetchOnMount: false,
   });
-  const sharePending =
-    school && share.isPending && share.fetchStatus !== "idle";
+  const askPending = today.isPending && today.fetchStatus !== "idle";
+  const asks = today.data?.canAskRecords ? today.data : null;
   const [moving, setMoving] = useState(false);
   const navigate = useNavigate();
   return (
@@ -84,7 +95,7 @@ export function StudentLayer({
         )
       }
     >
-      {!data || sharePending ? (
+      {!data || sharePending || askPending ? (
         !data && record.isError ? (
           <LoadFailed
             what="This record"
@@ -95,14 +106,15 @@ export function StudentLayer({
         )
       ) : (
         <div className={styles.sheetRecord} data-map-student-record={student}>
+          <RecordNow data={data} />
           <div className={styles.recordAction}>
-            <TryAsStudent personId={data.student.id} />
-            {school && (
-              <ShareWithFamily
-                student={data.student.id}
-                first={data.student.first}
-              />
-            )}
+            {/* One parent's link, for whoever the server lets share it. */}
+            <ShareWithFamily
+              student={data.student.id}
+              first={data.student.first}
+              note={(link) => familyNote(data, link)}
+            />
+            {asks && <ClassInsights today={asks} student={data.student} />}
             {canMove && (
               <Button variant="quiet" onClick={() => setMoving(true)}>
                 Move to another school
@@ -130,6 +142,9 @@ export function StudentLayer({
             single
             workPath={(attempt) => work(data.student.id, attempt)}
           />
+          <div className={styles.recordAction}>
+            <TryAsStudent personId={data.student.id} />
+          </div>
         </div>
       )}
       {canMove && data && (

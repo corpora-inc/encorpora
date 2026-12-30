@@ -110,12 +110,13 @@ export async function schoolShellReview(page: Page, shot?: string) {
     [390, 1280].includes(page.viewportSize()!.width) &&
     page.context().browser()!.browserType().name() === "chromium"
   ) {
-    await mkdir("docs/reviews/school-shell", { recursive: true });
+    const review = process.env.AMP_UI_REVIEW ?? "docs/reviews/school-shell";
+    await mkdir(review, { recursive: true });
     const theme = await page.evaluate(() =>
       matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
     );
     await page.screenshot({
-      path: `docs/reviews/school-shell/${shot}-${page.viewportSize()!.width}-${theme}.png`,
+      path: `${review}/${shot}-${page.viewportSize()!.width}-${theme}.png`,
       fullPage: false,
     });
   }

@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   keptPerson,
   offersWholeClass,
+  peopleShown,
   wholeClass,
 } from "../src/web/features/school/classes/host-scope.js";
 
@@ -44,6 +45,16 @@ test("a family's own class offers them only when every row is shown", () => {
   assert.equal(wholeClass(own, 1, 2), false);
   // The class at its own address.
   assert.equal(wholeClass({}, 20, 20), true);
+});
+
+test("a family's children come in its own order, a class's as they are", () => {
+  const people = [{ id: "ann" }, { id: "bo" }, { id: "cy" }];
+  const order = ["cy", "ann"];
+  assert.deepEqual(
+    peopleShown({ keep: (id) => order.includes(id), order }, people),
+    [{ id: "cy" }, { id: "ann" }],
+  );
+  assert.deepEqual(peopleShown({}, people), people);
 });
 
 test("the gradebook and report cards gate on these rules", () => {

@@ -83,7 +83,7 @@ export function useFirstWorkbook(
           (
             prior: { workbooks: WorkbookSummary[]; pdf: boolean } | undefined,
           ) => ({
-            pdf: prior?.pdf ?? false,
+            pdf: prior?.pdf ?? true,
             workbooks: [book, ...(prior?.workbooks ?? [])],
           }),
         );
@@ -99,7 +99,7 @@ export function useFirstWorkbook(
         learnerId,
         book,
         paper,
-        history.data?.pdf ?? false,
+        history.data?.pdf ?? true,
       );
       return book;
     },

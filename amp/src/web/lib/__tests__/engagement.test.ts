@@ -131,3 +131,36 @@ test("account changes reset the page clock before recording the next account", a
     5000,
   );
 });
+test("a device back from a child: the child's screen is never the parent's time", async () => {
+  const parent = { accountId: "amp|parent", token: "parent-token" };
+  const child = { accountId: "school:child", token: "st_child" };
+  window.history.replaceState({}, "", "/family/one");
+  setAnalyticsSession(parent);
+  const tracker = startEngagement();
+  await vi.advanceTimersByTimeAsync(3000);
+  sessionStorage.setItem("amp.student", JSON.stringify(child));
+  setAnalyticsSession(child);
+  window.history.pushState({}, "", "/practice/child");
+  tracker.navigate("/practice/child");
+  await vi.advanceTimersByTimeAsync(60000);
+  // Back to family: the child's sign-in goes, the parent's session comes, the
+  // screen changes a moment after.
+  window.history.pushState({}, "", "/family/one");
+  sessionStorage.removeItem("amp.student");
+  await vi.advanceTimersByTimeAsync(1000);
+  setAnalyticsSession(parent);
+  await vi.advanceTimersByTimeAsync(1000);
+  tracker.navigate("/family/one");
+  await vi.advanceTimersByTimeAsync(5000);
+  tracker.stop();
+  flush();
+  const all = await events();
+  expect(all.filter((event) => event.props.screen === "practice")).toHaveLength(
+    0,
+  );
+  const visibleMs = all
+    .filter((event) => event.event === "page_engagement")
+    .map((event) => event.props.visibleMs);
+  expect(visibleMs.length).toBeGreaterThan(0);
+  expect(Math.max(...visibleMs)).toBeLessThan(10000);
+});

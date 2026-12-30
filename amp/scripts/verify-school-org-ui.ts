@@ -433,6 +433,8 @@ const settled = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready);
   await settle(page, 450);
 };
+/** The overview's title: how many practiced this week. */
+const WEEK = /^[\d,]+ of [\d,]+ students have practiced this week$/;
 async function viewScreen(
   page: Page,
   engine: string,
@@ -505,8 +507,8 @@ async function sweep(
       width,
       theme,
       `/school/${school}`,
-      // An overview's heading is the school's own name.
-      /^Alder Street School$/,
+      // An overview's title is its answer; the bar says whose it is.
+      WEEK,
     );
     const logoBefore = await boxes(page, "[data-app-bar] [data-app-logo]");
     await page.getByRole("button", { name: "Open AMP menu" }).click();
@@ -533,10 +535,9 @@ async function sweep(
     releasePlaces!();
     const readyDrawer = page.getByRole("dialog");
     await readyDrawer.waitFor();
-    // The drawer names the place on screen: a school's own destination,
-    // named by the school (features/spaces/resolve.ts), never a class.
+    // The drawer names the place on screen: the school, never a class.
     await readyDrawer
-      .locator(`a[href="/school/${school}"][aria-current="page"]`)
+      .getByRole("button", { name: /^Alder Street School.*: switch place$/ })
       .waitFor();
     await readyDrawer.getByRole("button", { name: /switch place$/ }).click();
     await settled(page);
@@ -559,7 +560,7 @@ async function sweep(
       width,
       theme,
       `/school/${district}`,
-      /^Juniper Valley Schools$/,
+      WEEK,
     );
     await viewScreen(
       page,
@@ -569,17 +570,15 @@ async function sweep(
       width,
       theme,
       `/school/${districtSchool}`,
-      / (Elementary|Middle School|High School)$/,
+      WEEK,
     );
     await page.getByRole("button", { name: "Open AMP menu" }).click();
     const drawer = page.getByRole("dialog");
-    check(
-      `${label} inherited school keeps its group destination`,
-      (await drawer
-        .locator('a[aria-current="page"]')
-        .first()
-        .getAttribute("href")) === `/school/${districtSchool}`,
-    );
+    await drawer
+      .getByRole("button", {
+        name: /^Aspen Ridge Elementary.*: switch place$/,
+      })
+      .waitFor();
     await drawer.getByRole("button", { name: /switch place$/ }).click();
     const placeMenu = page.getByRole("menu");
     await placeMenu
@@ -600,16 +599,51 @@ async function sweep(
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
     await drawer.waitFor({ state: "hidden" });
-    await viewScreen(
-      page,
-      engine,
-      label,
-      "schools",
-      width,
-      theme,
-      `/school/${district}/schools`,
-      "Schools",
+    // The charts behind the overview are views beside it.
+    for (const [name, leaf, ready] of [
+      ["school-practice", "practice", /^Practice, /],
+      ["school-levels", "standing", /work at grade level or ahead$/],
+    ] as const)
+      await viewScreen(
+        page,
+        engine,
+        label,
+        name,
+        width,
+        theme,
+        `/school/${school}/${leaf}`,
+        ready,
+      );
+    // A district's schools are a list on its Overview: their old address
+    // opens it, with Overview marked as the open tab and view.
+    await page.goto(`${origin}/school/${district}/schools`);
+    await heading(page, WEEK).waitFor();
+    await page.getByRole("heading", { name: "Schools", level: 2 }).waitFor();
+    check(
+      `${label} the old Schools address opens the Overview, marked`,
+      new URL(page.url()).pathname === `/school/${district}` &&
+        (await page
+          .locator('[data-app-bar] [data-tab="overview"][aria-current="page"]')
+          .count()) === 1 &&
+        (
+          await page
+            .getByRole("navigation", { name: "In this section" })
+            .locator('[aria-current="page"]')
+            .allTextContents()
+        ).join() === "Summary",
+      page.url(),
     );
+    // What wants a look is a row that leads there, already narrowed.
+    if (width === widths[0] && theme === themes[0]) {
+      await page.goto(`${origin}/school/${school}`);
+      await page
+        .getByRole("link", { name: /students haven’t signed in yet/ })
+        .click();
+      await page.waitForURL(`**/school/${school}/students`);
+      await page.getByText("who haven’t signed in yet").waitFor();
+      await page.goBack();
+      await heading(page, WEEK).waitFor();
+    }
     await viewScreen(
       page,
       engine,
@@ -815,19 +849,24 @@ async function journey(browser: Browser, engine: string) {
 
     // The overview: a head's morning read, with one action on each item.
     await page.goto(`${origin}/school/${north.id}`);
-    await heading(page, /^North Campus$/).waitFor();
-    await page.getByText(/students practiced this week/).waitFor();
-    await page.getByRole("heading", { name: "Needs attention" }).waitFor();
-    await page.getByRole("link", { name: "See who" }).click();
-    await page.waitForURL(/status=never-signed-in/);
-    await page.getByText("who haven’t signed in yet").waitFor();
+    // Nobody has practiced yet: the title says practice is on, and the
+    // cards that get them in are the one action.
+    const overview = heading(page, "Practice is on for 4 students");
+    await overview.waitFor();
+    await page.getByRole("button", { name: /^Print .*cards/ }).waitFor();
+    await page.getByRole("heading", { name: "Where to look" }).waitFor();
+    await page.getByRole("link", { name: /2 classes have no teacher/ }).click();
+    await page.waitForURL(`**/school/${north.id}/staff`);
     await page.goBack();
-    await heading(page, /^North Campus$/).waitFor();
+    await overview.waitFor();
     // The class row opens the class.
-    await page.getByRole("link", { name: "Grade 5 Math" }).first().click();
+    await page
+      .getByRole("link", { name: "Grade 5 Math", exact: true })
+      .first()
+      .click();
     await page.waitForURL(`**/classes/${math.id}/today`);
     await page.goBack();
-    await heading(page, /^North Campus$/).waitFor();
+    await overview.waitFor();
     // A one-class solo school never sees any of it.
     const solo = await schools.createOrg(
       { kind: "school", name: "Just One Class", timezone: "UTC" },
@@ -853,9 +892,8 @@ async function journey(browser: Browser, engine: string) {
       );
 
     // Campus transfer, from the Students screen at district scope.
-    await page.goto(
-      `${origin}/school/${district.id}/students?student=${amara.personId}`,
-    );
+    await page.goto(`${origin}/school/${district.id}/students`);
+    await page.getByText("Amara Osei", { exact: true }).click();
     await page.getByRole("button", { name: "Move to another school" }).click();
     await page.getByRole("button", { name: /^Move Amara/ }).waitFor();
     await page.getByText(/seat stays/).waitFor();

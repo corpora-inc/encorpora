@@ -11,90 +11,57 @@ const mix: FocusEntry[] = [
   { key: "checking-earlier", count: 2, skills: [skill("f"), skill("g")] },
 ];
 const reasons = () =>
-  [...document.querySelectorAll("[data-focus-line] [data-focus]")].map(
-    (reason) => `${reason.getAttribute("data-focus")}: ${reason.textContent}`,
+  [...document.querySelectorAll("[data-focus-mix] [data-focus]")].map(
+    (reason) => reason.textContent,
   );
+const line = (
+  entries: FocusEntry[],
+  onPractice?: (skill: string) => void,
+  disabled = false,
+) => (
+  <FocusLine
+    answered={20}
+    name="Pip"
+    mix={entries}
+    onPractice={onPractice}
+    disabled={disabled}
+  />
+);
+const withNew: FocusEntry[] = [
+  ...mix,
+  { key: "new-ground", count: 1, skills: [skill("n")] },
+];
 
-test("one line: what is counted, the four reasons each with its count, no skill names", () => {
-  const open = vi.fn();
-  render(
-    <FocusLine
-      answered={20}
-      label="Last 20 problems"
-      openLabel="Pip’s last 20 problems"
-      mix={mix}
-      onOpen={open}
-    />,
+test("what a learner is catching up on and what is new, by name, each its own practice", () => {
+  const practice = vi.fn();
+  const { rerender } = render(line(withNew, practice));
+  // Catching up and new ground speak first; reviewing waits for the sheet.
+  expect(reasons()).toEqual(["Catching up Skill a", "New Skill n"]);
+  fireEvent.click(
+    screen.getByRole("button", { name: "New: practice Skill n with Pip" }),
   );
-  // All four reasons, in one order, whatever their counts: a 0 is a 0.
-  expect(reasons()).toEqual([
-    "catching-up: Catching up 7",
-    "reviewing: Reviewing 11",
-    "checking-earlier: Checking earlier 2",
-    "new-ground: New ground 0",
-  ]);
-  expect(
-    document
-      .querySelector('[data-focus="new-ground"]')!
-      .hasAttribute("data-zero"),
-  ).toBe(true);
-  const line = screen.getByRole("button");
-  expect(line.textContent).toContain("Last 20 problems");
-  expect(line.textContent).not.toContain("Skill");
-  // One control, named in full for a screen reader, opening the skills.
-  expect(line.getAttribute("aria-label")).toBe(
-    "Pip’s last 20 problems: Catching up 7, Reviewing 11, Checking earlier 2, New ground 0. See the skills",
-  );
-  fireEvent.click(line);
-  expect(open).toHaveBeenCalledTimes(1);
+  expect(practice.mock.calls).toEqual([["n"]]);
+  // One practice starts at a time.
+  rerender(line(withNew, practice, true));
+  fireEvent.click(screen.getAllByRole("button")[0]!);
+  expect(practice).toHaveBeenCalledTimes(1);
 });
 
-test("the line is the same shape for every mix; chosen practice joins what is counted", () => {
-  const shape = () =>
-    [...document.querySelectorAll("[data-focus-line] [data-focus]")].map(
-      (reason) => reason.getAttribute("data-focus"),
-    );
-  const four = ["catching-up", "reviewing", "checking-earlier", "new-ground"];
-  const { rerender } = render(
-    <FocusLine
-      answered={1}
-      label="Last problem"
-      openLabel="Pip’s last problem"
-      mix={[{ key: "new-ground", count: 1, skills: [skill("a")] }]}
-      onOpen={() => undefined}
-    />,
-  );
-  expect(shape()).toEqual(four);
-  expect(reasons().at(-1)).toBe("new-ground: New ground 1");
-  rerender(
-    <FocusLine
-      answered={20}
-      label="Last 20 problems"
-      openLabel="Pip’s last 20 problems"
-      mix={[...mix, { key: "chosen", count: 3, skills: [skill("h")] }]}
-      onOpen={() => undefined}
-    />,
-  );
-  // Someone's choice is not one of AMP's reasons: it is said with the label.
-  expect(shape()).toEqual(["chosen", ...four]);
-  expect(screen.getByRole("button").textContent).toContain(
-    "Last 20 problems · 3 chosen",
-  );
-  expect(screen.getByRole("button").getAttribute("aria-label")).toContain(
-    "last 20 problems, 3 chosen: Catching up 7, Reviewing 11, Checking earlier 2, New ground 0",
-  );
+test("who can't practice now has the words, and nothing to press", () => {
+  render(line(withNew));
+  expect(reasons()).toEqual(["Catching up Skill a", "New Skill n"]);
+  expect(screen.queryByRole("button")).toBeNull();
+});
+
+test("never more than two, and never a count of nothing", () => {
+  const { rerender } = render(line(mix));
+  expect(reasons()).toEqual(["Catching up Skill a", "Reviewing Skill e"]);
+  rerender(line([{ key: "chosen", count: 3, skills: [skill("h")] }]));
+  expect(reasons()).toEqual(["Chosen Skill h"]);
 });
 
 test("nothing before an answer", () => {
-  const { container } = render(
-    <FocusLine
-      answered={0}
-      label="Last problems"
-      openLabel="Pip’s last problems"
-      mix={[]}
-      onOpen={() => undefined}
-    />,
-  );
+  const { container } = render(<FocusLine answered={0} name="Pip" mix={[]} />);
   expect(container.innerHTML).toBe("");
 });
 

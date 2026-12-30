@@ -48,6 +48,12 @@
   grid-area: level;
   min-width: 0;
 }
+/* No grade names and nothing checked: which way the bars run. */
+.ends {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 400;
+}
 /* One line, in the grade axis's own line box (LevelRange.module.css
    `.axisLabel`: 13 px on 20), so the two heads share a baseline. */
 .checkedHead {
@@ -161,8 +167,31 @@
   .areas:not([data-checking]) .head {
     grid-template-areas: ". level .";
   }
+  /* No row has an action: the level takes its column too. */
+  .areas:not([data-checking]):not(:has(.action > *)) .head,
+  .areas:not([data-checking]):not(:has(.action > *)) .row {
+    grid-template-columns: minmax(8rem, 10.5rem) minmax(0, 1fr);
+    grid-template-areas: "title level";
+  }
+  .areas:not([data-checking]):not(:has(.action > *)) .head {
+    grid-template-areas: ". level";
+  }
   .row {
     grid-template-rows: 44px;
     height: 44px;
+  }
+}
+
+/* The checked bars alone, where the screen already shows the levels. */
+.areas[data-levels="none"] .row {
+  grid-template-areas: "title title action" "checked checked checked";
+}
+@container area-rows (min-width: 600px) {
+  .areas[data-levels="none"] .row {
+    grid-template-columns: minmax(8rem, 10.5rem) minmax(0, 1fr) var(
+        --area-action,
+        9rem
+      );
+    grid-template-areas: "title checked action";
   }
 }

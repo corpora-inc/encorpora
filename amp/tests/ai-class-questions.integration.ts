@@ -298,6 +298,66 @@ test(
         assert.equal(asked.length, 1);
         assert.doesNotMatch(JSON.stringify(asked), /Zebulon|Quillfeather/);
         asked.length = 0;
+
+        // A question AMP wrote goes by its kind and the student's id; the
+        // server writes it, so a screen left open can't send an old name.
+        const prepared = (question: object, earlier: object[] = []) =>
+          call("POST", `classes/${period.id}/questions`, teacher, {
+            question,
+            earlier,
+          });
+        const { rows } = await db.query<{ id: string }>(
+          "SELECT id FROM amp_people WHERE given_name='Zebulon'",
+        );
+        const zebulon = { ready: "how", learner: rows[0]!.id };
+        const sent: readonly AiRequest<unknown>[] = asked;
+        const words = () => sent.at(-1)!.messages.at(-1)!.content;
+        const how = await prepared(zebulon);
+        assert.equal(how.statusCode, 200, how.body);
+        assert.match(words(), /Question: How is Student 1 doing\?$/);
+        const aside = await prepared({ ready: "pull-aside" });
+        assert.equal(aside.statusCode, 200, aside.body);
+        assert.match(
+          words(),
+          /Question: Which three students should I pull aside, and why\?$/,
+        );
+
+        // Renamed since the page opened: the old name is nowhere in it, nor
+        // in a later question over the same conversation.
+        await db.query(
+          "UPDATE amp_people SET given_name='Marigold',family_name='Thistledown' WHERE id=$1",
+          [zebulon.learner],
+        );
+        const { reply, people, asked: read } = how.json();
+        const turn = { question: read, reply, people };
+        for (const [question, earlier] of [
+          [zebulon, []],
+          [{ follow: 0 }, [turn]],
+        ] as const)
+          assert.equal(
+            (await prepared(question, [...earlier])).statusCode,
+            200,
+          );
+        const old = /Zebulon|Quillfeather|Marigold|Thistledown/;
+        assert.doesNotMatch(JSON.stringify(asked), old);
+
+        // No longer in the class: refused, and nothing is sent. So is
+        // someone who never was, and a question a class doesn't have.
+        const before = asked.length;
+        await db.query(
+          "UPDATE amp_enrollments SET begin_on=CURRENT_DATE-3,end_on=CURRENT_DATE-2 WHERE person_id=$1",
+          [zebulon.learner],
+        );
+        for (const question of [
+          zebulon,
+          { ready: "how", learner: randomUUID() },
+          { ready: "help", learner: zebulon.learner, skill: "x" },
+        ]) {
+          const refused = await prepared(question);
+          assert.equal(refused.statusCode, 404, refused.body);
+        }
+        assert.equal(asked.length, before);
+        asked.length = 0;
       },
     );
 

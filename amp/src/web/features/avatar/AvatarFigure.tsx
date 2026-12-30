@@ -28,8 +28,12 @@ const MAX_RATIO = 2;
  * A learner's avatar at any size: a 48 px badge to the studio's stage. It
  * fills its box (the caller sizes it, so nothing moves when it paints).
  *
- * The flat drawing paints first and stays where WebGL can't run; the 3D
- * view fades in over it. Every avatar on a page shares one renderer
+ * Where the 3D view is on its way the box waits in the market's night, and
+ * the view fades in: one picture, never the flat drawing first and another
+ * figure in its place a moment later (founder, 2026-12-29: "starts unstyled
+ * and then changes ... it should probably wait"). The flat drawing is for a
+ * figure that asks for it (`flat`) and where WebGL can't run, or is lost.
+ * Every avatar on a page shares one renderer
  * (src/avatar/engine.ts), which draws only views on screen, only while the
  * tab is visible, and holds still under reduced motion.
  */
@@ -82,16 +86,19 @@ export function AvatarFigure({
     if (forceReduced !== undefined) view.current?.setReducedMotion(forceReduced);
   }, [forceReduced]);
 
-  // The flat drawing: first paint, and the fallback.
+  // The flat drawing: a flat figure's own picture, and the stand-in once
+  // the 3D view is known not to come. Never a first paint before 3D.
+  const standIn = useRef(flat);
   const drawFlat = useRef(() => {});
   drawFlat.current = () => {
     const element = canvas.current;
-    if (!element || view.current?.painted) return;
+    if (!element || !standIn.current || view.current?.painted) return;
     void look
       .loadFlat()
       .then((flat) => {
         const context = element.getContext("2d");
-        if (!context || view.current?.painted) return;
+        // Asked for before the figure went back to waiting for 3D: stale.
+        if (!context || !standIn.current || view.current?.painted) return;
         flat.drawAvatar(context, latest.current, {
           width: element.width,
           height: element.height,
@@ -108,6 +115,9 @@ export function AvatarFigure({
     const holder = box.current;
     if (!element || !holder) return;
     let cancelled = false;
+    // Before the first size(): a figure that fell back, then asks again
+    // (another look, another kind), waits for 3D again.
+    standIn.current = flat;
     const reduced = window.matchMedia(REDUCED);
     const size = () => {
       const { width, height } = holder.getBoundingClientRect();
@@ -131,19 +141,25 @@ export function AvatarFigure({
     const motion = () => view.current?.setReducedMotion(forced.current ?? reduced.matches);
     reduced.addEventListener("change", motion);
 
+    /** No 3D view here (no WebGL, its code didn't load, the context was
+     * lost): the flat drawing stands in. */
+    const fallBack = () => {
+      if (cancelled) return;
+      view.current = null;
+      standIn.current = true;
+      element.dataset.avatar = "flat";
+      drawFlat.current();
+    };
     if (!flat)
       void loadEngine(look)
         .then((engine) => {
-          if (cancelled || !engine) return;
+          if (cancelled) return;
+          if (!engine) return fallBack();
           const created = engine.createView(
             element,
             kind,
             latest.current,
-            () => {
-              view.current = null;
-              element.dataset.avatar = "flat";
-              drawFlat.current();
-            },
+            fallBack,
             seed,
           );
           created.onSound = (cue, reaction) => sound.current?.(cue, reaction.cue);
@@ -153,7 +169,10 @@ export function AvatarFigure({
           created.setReducedMotion(forced.current ?? reduced.matches);
           created.setVisible(visible.current);
         })
-        .catch((error) => console.error("The avatar's 3D view failed to load", error));
+        .catch((error) => {
+          console.error("The avatar's 3D view failed to load", error);
+          fallBack();
+        });
 
     return () => {
       cancelled = true;

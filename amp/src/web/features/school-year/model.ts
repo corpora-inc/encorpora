@@ -49,9 +49,24 @@ export const choiceOf = (kind: GradingKind): Choice =>
 export const isDivision = (choice: Choice): choice is DivisionKind =>
   choice !== "year";
 
-/** The year in use: the calendar lists the latest year first. */
-export const yearOf = (sessions: readonly SessionResource[]) =>
-  sessions.find((entry) => entry.kind === "year");
+/** The year in use, by the server's own rule (schools/years.ts): the one
+ * running today, else the next one coming, else the last that ran. Next year
+ * is set up months ahead, and is never shown as this one. */
+export function yearOf(sessions: readonly SessionResource[], today: string) {
+  const years = sessions
+    .filter((entry) => entry.kind === "year")
+    .sort((a, b) => a.startsOn.localeCompare(b.startsOn));
+  return years.find((year) => year.endsOn >= today) ?? years.at(-1);
+}
+/** The year set up after this one. */
+export const yearAfter = (
+  sessions: readonly SessionResource[],
+  year: SessionResource | undefined,
+) =>
+  year &&
+  sessions
+    .filter((entry) => entry.kind === "year" && entry.startsOn > year.startsOn)
+    .sort((a, b) => a.startsOn.localeCompare(b.startsOn))[0];
 
 /** A year's periods of one kind, in order. */
 export function periodsOf(

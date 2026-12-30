@@ -4,15 +4,15 @@ import { AppError } from "../../lib/AppError";
 import { request } from "../../lib/api";
 import { dataUse } from "../../../policy/data-use";
 import { invalidateAccount, refreshMe } from "../../lib/query";
-import type { JoinRequest } from "../../../research/join-terms";
+import {
+  joinAnswerSchema,
+  restoreAnswerSchema,
+  studyStateSchema,
+  type JoinRequest,
+} from "../../../research/join-terms";
 
-const studyState = z.object({
-  study: z.string(),
-  sharing: z.boolean(),
-  since: z.string(),
-  stoppedAt: z.string().nullable(),
-  access: z.boolean(),
-});
+// The join's answers are the server's own schemas, so the two can't drift.
+const studyState = studyStateSchema;
 
 const dataUseState = z.object({
   on: z.boolean(),
@@ -41,13 +41,16 @@ function joinFailure(error: unknown, fallback: string) {
 
 /** Joins the study: the application and the data-sharing choice, as one
  * request (src/research/join.ts). `/me` is read again before this returns,
- * so the next screen already knows the account's study access. */
+ * so the next screen already knows the account's study access. With every
+ * place taken the answer says so (`full`) and nothing about the account
+ * changed. */
 export async function joinStudy(session: AuthSession, body: JoinRequest) {
   try {
-    const state = await request("/research/join", studyState, {
+    const state = await request("/research/join", joinAnswerSchema, {
       token: session.token,
       body,
     });
+    if ("full" in state) return state;
     await refreshMe(session);
     return state;
   } catch (error) {
@@ -67,6 +70,39 @@ export async function stopSharing(session: AuthSession) {
   } catch (error) {
     throw joinFailure(error, "Sharing didn’t stop. Try again.");
   }
+}
+
+/** Takes a lapsed study place back (src/research/place.ts): one request,
+ * nothing agreed again. `/me` is read again before this returns, so the
+ * card that asked is gone. With every place taken the answer says so
+ * (`full`) and nothing about the account changed. */
+export async function restorePlace(session: AuthSession) {
+  try {
+    const state = await request(
+      "/research/place/restore",
+      restoreAnswerSchema,
+      {
+        token: session.token,
+        body: {},
+      },
+    );
+    if ("full" in state) return state;
+    await refreshMe(session);
+    return state;
+  } catch (error) {
+    throw joinFailure(error, "That didn’t go through. Try again.");
+  }
+}
+
+/** Says the place card is on the screen (src/research/place.ts
+ * `placeShown`): for an account with no confirmed address, the notice's
+ * days run from this. `/me` is read again, so the card asks once. */
+export async function placeShown(session: AuthSession) {
+  await request("/research/place/shown", studyState, {
+    token: session.token,
+    body: {},
+  });
+  await refreshMe(session);
 }
 
 /** Turns research use of the account's practice records on or off

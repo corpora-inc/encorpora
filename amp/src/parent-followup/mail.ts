@@ -671,7 +671,7 @@ function firstResult(
             },
           ]
         : []),
-      "Reply to this email with any question about the session. I read every reply.",
+      `How did ${content.own ? "your" : "the"} first session go? Reply and tell me, even in one line. I read every reply.`,
       SIGNATURE,
     ],
   };
@@ -1028,15 +1028,16 @@ function comeBack(
         lead: "Continue learning:",
       },
       { section: { kicker: "A note from Skylar" } },
-      `Reply to this email with any question about ${who.own ? "your" : who.their} math. I read every reply.`,
+      `What would make AMP better for ${who.own ? "you" : who.name}? Reply and tell me, even in one line. I read every reply.`,
       SIGNATURE,
     ],
   };
 }
 
 /** The study member's welcome. What the study gives is the study page's own
- * offer (web features/try/offer-words.ts `studyOffer`); where to stop is the
- * row's own title (web features/account/AccountSections.tsx). */
+ * offer (web features/try/offer-words.ts `studyOffer`); how a place is kept
+ * is the study page's too (research/report.ts `pilotPage.places`); where to
+ * stop is the row's own title (web features/account/AccountSections.tsx). */
 function welcomeStudy(
   origin: string,
   content: { firstName?: string | null },
@@ -1048,7 +1049,11 @@ function welcomeStudy(
     hero: {
       kicker: "Welcome to AMP",
       title: "You’re in the AMP study",
-      body: [greeting(content.firstName), opening],
+      body: [
+        greeting(content.firstName),
+        opening,
+        "To keep your place, someone on your account practices at least once every 30 days. We’ll write before a place lapses.",
+      ],
       button: { label: "Open AMP", url: home(origin) },
     },
     body: [

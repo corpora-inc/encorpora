@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { classSwitchSql, gamesValue } from "../rewards/school-switch.js";
 import type { Actor, SchoolTarget } from "./authz.js";
 import { can } from "./authz.js";
 import {
@@ -33,6 +34,7 @@ import {
 import { STUDENT_LABEL, STUDENT_NAME } from "./sign-in.js";
 import { clearStandingsCache } from "./standings.js";
 import { classTeachers, TEACHERS_HIDDEN_KEY } from "./teacher-line.js";
+import { YEAR_IN_USE } from "./years.js";
 
 type Database = Pick<PoolClient, "query">;
 type Target = Extract<SchoolTarget, { kind: "org" | "class" }>;
@@ -73,6 +75,79 @@ export async function classAiEnabled(
 ) {
   const { above, here } = await chainFor(db, target);
   return resolveSettings(here ? [...above, here] : above).aiHelp.value === "on";
+}
+
+/** Games as they stand at a scope: the switch (null: no one has chosen), and
+ * who set or locked it. A class's own choice (`own`) is with its other rewards
+ * settings, so it joins the chain here. */
+export async function gamesAt(
+  db: Database,
+  target: Target,
+  own: boolean | null = null,
+) {
+  const { above, here } = await chainFor(db, target);
+  const chain =
+    target.kind === "class"
+      ? [
+          ...above,
+          {
+            kind: "class",
+            id: target.classId,
+            values: own === null ? {} : { games: gamesValue(own) },
+            locked: [],
+          } as SettingsScope,
+        ]
+      : here
+        ? [...above, here]
+        : above;
+  const names = await scopeNames(db, target);
+  const named = (ref: ScopeRef | null): NamedScope | null =>
+    ref && { kind: ref.kind, id: ref.id, name: names.get(ref.id) ?? "" };
+  const read = (from: readonly SettingsScope[]) => {
+    const { value, setBy, lockedBy } = resolveSettings(from).games;
+    return {
+      on: value === undefined ? null : value === "on",
+      setBy: named(setBy),
+      lockedBy: named(lockedBy),
+    };
+  };
+  return {
+    ...read(chain),
+    inherited: read(above),
+    own: target.kind === "org" && here?.values.games !== undefined,
+  };
+}
+
+/** A school's or district's games, for its Settings: its choice, its lock and
+ * how this year's classes stand. `startsOn`: where a class starts with nothing chosen
+ * (rewards/settings.ts). */
+export async function orgGamesView(
+  db: Database,
+  target: Extract<Target, { kind: "org" }>,
+  startsOn: boolean,
+): Promise<Experience["games"]> {
+  const games = await gamesAt(db, target);
+  const { on, total } = (
+    await db.query(
+      `SELECT count(*)::int AS total,count(*) FILTER (WHERE COALESCE(${classSwitchSql("o.path", "s.enabled")},$2))::int AS on
+       FROM amp_classes c JOIN amp_orgs o ON o.id=c.org_id
+       JOIN amp_academic_sessions cs ON cs.id=c.session_id
+       LEFT JOIN amp_reward_class_settings s ON s.class_id=c.id
+       WHERE o.path @> ARRAY[$1]::uuid[] AND c.archived_at IS NULL AND ${YEAR_IN_USE}`,
+      [target.orgId, startsOn],
+    )
+  ).rows[0] as { on: number; total: number };
+  return {
+    value: gamesValue(games.on ?? startsOn),
+    setBy: games.setBy,
+    lockedBy: games.lockedBy,
+    own: games.own,
+    inherited: {
+      value: gamesValue(games.inherited.on ?? startsOn),
+      from: games.inherited.setBy,
+    },
+    classes: { on, off: total - on },
+  };
 }
 
 async function scopeNames(db: Database, target: Target) {
@@ -236,9 +311,10 @@ export async function writeExperience(
     target.kind === "org"
       ? orgExperienceWriteSchema.parse(raw)
       : classExperienceWriteSchema.parse(raw);
-  const values = input.values ?? {};
-  const locks: Partial<Record<ExperienceKey, boolean>> = input.locks ?? {};
-  const touched = experienceKeys.filter(
+  type Key = ExperienceKey | "games";
+  const values: Partial<Record<Key, unknown>> = input.values ?? {};
+  const locks: Partial<Record<Key, boolean>> = input.locks ?? {};
+  const touched = ([...experienceKeys, "games"] as const).filter(
     (key) => values[key] !== undefined || locks[key] !== undefined,
   );
   return repository.transaction(async (client) => {

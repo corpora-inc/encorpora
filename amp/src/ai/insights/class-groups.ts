@@ -5,7 +5,7 @@ import type { StudentRecords } from "./class-sheet";
 import {
   count,
   FEW,
-  levelChange,
+  levelMove,
   minutes,
   skillLevel,
   skillTitle,
@@ -196,18 +196,14 @@ export function toCheckIn(
 ): string {
   return students
     .map((s) => {
-      const change =
-        (s.level?.answered ?? 0) >= FEW
-          ? levelChange(s.level!.level, s.before)
-          : null;
+      const move =
+        (s.level?.answered ?? 0) >= FEW ? levelMove(s.level!, s.before) : null;
       const [first, ...more] = [...gaps]
         .filter(([, who]) => who.includes(s.personId))
         .map(([skill]) => inSentence(skillTitle(skill)));
       const why = [
         ...(s.week.problems ? [] : ["no answers yet this week"]),
-        ...(change !== null && change < 0
-          ? [`level ${gradesMoved(change)} in 28 days`]
-          : []),
+        ...(move?.way === -1 ? [`level ${move.words} in 28 days`] : []),
         ...(first
           ? [
               `keeps missing ${first}${more.length ? ` and ${count(more.length, "more skill")}` : ""}`,
@@ -221,10 +217,4 @@ export function toCheckIn(
     .slice(0, SHOWN)
     .map(({ s, why }) => `${name(s)}: ${why.join("; ")}.`)
     .join("\n");
-}
-
-/** "up 0.3 of a grade", "down 1 grade", "up 1.2 grades". */
-export function gradesMoved(change: number): string {
-  const by = Math.abs(change);
-  return `${change > 0 ? "up" : "down"} ${by < 1 ? `${by} of a grade` : count(by, "grade")}`;
 }

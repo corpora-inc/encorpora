@@ -6,7 +6,11 @@ import { queryClient } from "../../lib/query-client";
 import { familyOptions } from "../family/api";
 import { useViewStore, viewScope } from "../school/view-store";
 import { ownClassOf } from "../spaces/resolve";
-import { rewardClassOptions, rewardReportOptions } from "./api";
+import {
+  rewardClassOptions,
+  rewardGamesOptions,
+  rewardReportOptions,
+} from "./api";
 import { periodOf, rewardRange } from "./period";
 
 /*
@@ -63,5 +67,11 @@ export async function loadFamilyRewardsReport(
       .catch(ahead("Your account")),
   ]);
   const own = ownClassOf(me?.signedIn ? me : null, familyId, data);
-  if (own) await loadRewardsReport(session, own.id, pathname);
+  if (own)
+    await Promise.all([
+      loadRewardsReport(session, own.id, pathname),
+      queryClient
+        .ensureQueryData(rewardGamesOptions(session, own.id))
+        .catch(ahead("The games")),
+    ]);
 }

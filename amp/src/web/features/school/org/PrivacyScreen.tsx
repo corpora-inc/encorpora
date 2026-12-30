@@ -15,6 +15,7 @@ import { AppError } from "../../../lib/AppError";
 import { useLoggedError } from "../../../feedback";
 import { Button, buttonClass } from "../../../ui/Button";
 import { CheckboxControl } from "../../../ui/Checkbox";
+import { Disclosure } from "../../../ui/Disclosure";
 import { EmptyState } from "../../../ui/EmptyState";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { SearchField } from "../../../ui/SearchField";
@@ -30,7 +31,7 @@ import {
 import { displayName } from "../ClassesScreen";
 import { number } from "../classes/teacher-shared";
 import { OrgFrame } from "../OrgFrame";
-import { FormNote, PageHead } from "../parts";
+import { FormNote, gradeLabel, PageHead } from "../parts";
 import { orgPath } from "../paths";
 import { AgreementText } from "../SetupScreen";
 import {
@@ -212,7 +213,6 @@ function ExportSection({ orgId, orgName }: { orgId: string; orgName: string }) {
         enrollments, grades, skills by day, time by day and levels by day. The
         activity log records who exported it.
       </p>
-      <FormNote error={error} status={status} />
       <Button
         variant="secondary"
         aria-busy={busy}
@@ -236,6 +236,7 @@ function ExportSection({ orgId, orgName }: { orgId: string; orgName: string }) {
       >
         Export all student data
       </Button>
+      <FormNote error={error} status={status} />
     </section>
   );
 }
@@ -264,9 +265,11 @@ function ProgressLine({
             ? `Stopped after ${number(progress.done)} of ${number(progress.total)}. Everyone else is untouched, and it picks up where it left off.`
             : `Deleting ${number(progress.done)} of ${number(progress.total)} students.`}
       </p>
-      <span className={styles.seatTrack} aria-hidden="true">
-        <span className={styles.seatFill} style={{ width: `${share}%` }} />
-      </span>
+      {progress.state !== "finished" && (
+        <span className={styles.seatTrack} aria-hidden="true">
+          <span className={styles.seatFill} style={{ width: `${share}%` }} />
+        </span>
+      )}
       {progress.state === "failed" && (
         <Button variant="secondary" onClick={onResume}>
           Try again
@@ -335,7 +338,7 @@ function DeleteSome({ orgId }: { orgId: string }) {
   ];
   return (
     <div className={styles.deleteBlock}>
-      <h3>One student, or a few</h3>
+      <h3>Students</h3>
       <p>
         Removes their learning data and frees their seat. Final grades stay with
         your records.
@@ -363,7 +366,16 @@ function DeleteSome({ orgId }: { orgId: string }) {
                 />
                 <span className={styles.classWords}>
                   <strong>{displayName(row)}</strong>
-                  {row.identifier && <span>ID {row.identifier}</span>}
+                  <span>
+                    {[
+                      row.gradeLevel === null
+                        ? ""
+                        : `Grade ${gradeLabel(row.gradeLevel)}`,
+                      row.identifier ? `ID ${row.identifier}` : "",
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </span>
                 </span>
               </label>
             </li>
@@ -446,14 +458,12 @@ function DeleteAll({
   if (progress)
     return (
       <div className={styles.deleteBlock}>
-        <h3>All of {orgName}’s student data</h3>
         <ProgressLine progress={progress} onResume={() => void run()} />
         <FormNote error={error} />
       </div>
     );
   return (
     <div className={styles.deleteBlock}>
-      <h3>All of {orgName}’s student data</h3>
       <p>
         Permanently deletes every student’s learning data, final grades and
         school ID here. Students who moved to another school in your district
@@ -497,14 +507,7 @@ export function PrivacyScreen() {
   const isSchool = org?.kind === "school";
   return (
     <OrgFrame orgId={orgId} nav="privacy" title="Privacy">
-      <PageHead
-        title="Privacy"
-        detail={
-          data
-            ? `${number(data.students)} ${data.students === 1 ? "student" : "students"} here today`
-            : " "
-        }
-      />
+      <PageHead title="Privacy" />
       {privacy.isPending ? (
         <LoadingScreen overlay />
       ) : !data || !org ? (
@@ -556,7 +559,12 @@ export function PrivacyScreen() {
                   </h2>
                   <DeleteSome orgId={orgId} />
                   {isSchool ? (
-                    <DeleteAll orgId={orgId} orgName={org.name} data={data} />
+                    <Disclosure
+                      summary={`All of ${org.name}’s student data`}
+                      defaultOpen={!!data.erasing}
+                    >
+                      <DeleteAll orgId={orgId} orgName={org.name} data={data} />
+                    </Disclosure>
                   ) : (
                     <div className={styles.deleteBlock}>
                       <h3>A whole school</h3>

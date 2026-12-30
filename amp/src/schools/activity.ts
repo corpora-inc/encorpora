@@ -22,7 +22,7 @@ const KIND_PREFIXES: Record<ActivityKind, readonly string[]> = {
     "student.moved-school",
     "seat.",
   ],
-  classes: ["class.", "settings.", "standings."],
+  classes: ["class.", "settings.", "standings.", "games."],
   staff: ["staff."],
   "sign-in": [
     "student.pictures",
@@ -69,6 +69,73 @@ const roleWord: Record<string, string> = {
   aide: "an aide",
   viewer: "a viewer",
 };
+const SETTING_WORDS: Record<string, string> = {
+  levels: "levels",
+  standings: "standings",
+  measure: "what boards count",
+  deviceMode: "devices",
+  aiHelp: "AI help",
+  look: "Colorful",
+  games: "games",
+};
+/** What a settings event changed, from what it recorded: the values that
+ * differ, then the locks. */
+function settingWords(
+  before: Record<string, unknown>,
+  after: Record<string, unknown>,
+) {
+  if ("weeklyTargetMinutes" in after)
+    return has(after.weeklyTargetMinutes)
+      ? `set the weekly target to ${after.weeklyTargetMinutes} minutes`
+      : "cleared the weekly target";
+  const side = (value: unknown) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : {};
+  const list = (value: unknown) =>
+    Array.isArray(value) ? (value as string[]) : [];
+  const [was, now] = [side(before.values), side(after.values)];
+  const [held, holds] = [list(before.locked), list(after.locked)];
+  const parts = Object.keys(SETTING_WORDS).flatMap((key) => {
+    const name = SETTING_WORDS[key]!;
+    const locked = holds.includes(key) && !held.includes(key);
+    const freed = held.includes(key) && !holds.includes(key);
+    // Colorful is one switch: held to Calm is off, anything else is on.
+    if (key === "look")
+      return locked
+        ? [`turned ${name} off`]
+        : freed
+          ? [`turned ${name} on`]
+          : [];
+    if (key === "games") {
+      const set =
+        (was.games ?? null) === (now.games ?? null)
+          ? null
+          : has(now.games)
+            ? `to ${now.games}${holds.includes("games") ? " for every class" : "; a class can still choose"}`
+            : "";
+      if (set === null)
+        return locked ? ["locked games"] : freed ? ["unlocked games"] : [];
+      // One press can do both, and is one line that says so.
+      if (freed)
+        return [
+          `unlocked games and ${set ? `set them ${set}` : "stopped setting them"}`,
+        ];
+      return [
+        `${set ? `set games ${set}` : "stopped setting games"}${locked ? " and locked it" : ""}`,
+      ];
+    }
+    return [
+      ...((was[key] ?? null) === (now[key] ?? null)
+        ? []
+        : has(now[key])
+          ? [`set ${name} to ${now[key]}`]
+          : [`reset ${name}`]),
+      ...(locked ? [`locked ${name}`] : freed ? [`unlocked ${name}`] : []),
+    ];
+  });
+  return parts.length ? parts.join(", ") : "changed what students see";
+}
 const dateWords = (iso: unknown) =>
   typeof iso === "string"
     ? new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", {
@@ -111,7 +178,7 @@ export function describeEvent({
     case "term.closed":
       return `${who} closed ${nameOf(after.sessionId) ?? "a term"} for ${klass}, freezing ${words(after.students as number, "grade", "grades")}`;
     case "student.added":
-      return `${who} added ${student}${after.seated === false ? ", who needs a seat" : ""}`;
+      return `${who} added ${student}`;
     case "student.updated":
       return has(after.gradeLevel)
         ? `${who} moved ${student} to ${grade(after.gradeLevel)}`
@@ -163,11 +230,34 @@ export function describeEvent({
     case "class.join-locked":
       return `Sign-in to ${klass} paused after too many wrong tries`;
     case "settings.changed":
-      return `${who} changed student experience settings`;
+      return `${who} ${settingWords(before, after)}${className ? ` in ${className}` : ""}`;
+    case "games.switched":
+      return `${who} turned games ${after.on ? "on" : "off"} in ${klass}`;
+    case "games.limits":
+      return `${who} changed the time and limits for games in ${klass}`;
+    case "games.game":
+      return `${who} turned ${String(after.game ?? "a game")} ${after.on ? "on" : "off"} in ${klass}`;
+    case "games.student": {
+      const where = nameOf(after.classId) ? ` in ${nameOf(after.classId)}` : "";
+      const what = has(after.game) ? String(after.game) : "games";
+      return after.leftOff
+        ? `${who} left ${student} out of ${what}${where}`
+        : `${who} let ${student} back into ${what}${where}`;
+    }
+    case "pilot.class-activated":
+      return `${who} started practice in ${klass}`;
+    case "class.authorized":
+      return `${who} accepted the data agreement for ${klass}`;
+    case "class.authorization-revoked":
+      return `${who} withdrew the data agreement for ${klass}`;
+    case "curriculum.changed":
+      return `${who} changed the curriculum${className ? ` in ${className}` : ""}`;
     case "staff.added":
       return `${person ?? "Someone"} joined${has(after.role) ? ` as ${roleWord[after.role] ?? "staff"}` : ""}`;
     case "staff.invited":
-      return `${who} invited ${person ?? "someone"}${has(after.role) ? ` as ${roleWord[after.role] ?? "staff"}` : ""}`;
+      return person
+        ? `${who} invited ${person}${has(after.role) ? ` as ${roleWord[after.role] ?? "staff"}` : ""}`
+        : `${who} invited ${(has(after.role) && roleWord[after.role]) || "someone"}`;
     case "staff.accepted":
       return `${person ?? "Someone"} accepted their invitation`;
     case "staff.ended":
@@ -217,6 +307,62 @@ export function describeEvent({
     default:
       return `${who} made a change`;
   }
+}
+
+/** One press that changed many people or classes (a print of every card, games
+ * on in every class) is one line, once there are this many. Fewer keep their
+ * names. */
+export const RUN = 4;
+type RunRow = {
+  action: string;
+  actor_person_id: string | null;
+  day: string;
+  time: string;
+  detail?: Detail | null;
+};
+/** The line for a run of `count`, or null for an action that never runs. */
+export function describeRun(
+  action: string,
+  actor: string | null,
+  count: number,
+  detail: Detail,
+): string | null {
+  const who = actor ?? "AMP";
+  const many = count.toLocaleString("en-US");
+  switch (action) {
+    case "student.card-issued":
+      return `${who} made ${many} sign-in cards`;
+    case "student.card-reissued":
+      return `${who} made ${many} new sign-in cards`;
+    case "student.added":
+      return `${who} added ${many} students`;
+    case "pilot.class-activated":
+      return `${who} started practice in ${many} classes`;
+    case "games.switched":
+      return `${who} turned games ${detail.after?.on ? "on" : "off"} in ${many} classes`;
+    default:
+      return null;
+  }
+}
+/** Neighbouring rows of one action by one person in one minute, together;
+ * every other row on its own. */
+export function runsOf<Row extends RunRow>(rows: readonly Row[]): Row[][] {
+  const runs: Row[][] = [];
+  const same = (a: Row, b: Row) =>
+    a.action === b.action &&
+    a.actor_person_id === b.actor_person_id &&
+    a.day === b.day &&
+    a.time === b.time &&
+    a.detail?.after?.on === b.detail?.after?.on &&
+    describeRun(a.action, null, RUN, a.detail ?? {}) !== null;
+  for (const row of rows) {
+    const run = runs.at(-1);
+    if (run && same(run[0]!, row)) run.push(row);
+    else runs.push([row]);
+  }
+  return runs.flatMap((run) =>
+    run.length >= RUN ? [run] : run.map((row) => [row]),
+  );
 }
 
 const CLOCK = `to_char(e."at" AT TIME ZONE $2::text,'FMHH12:MI AM')`;
@@ -305,33 +451,43 @@ export async function readActivity(
   );
   const last = page.at(-1);
   return {
-    events: page.map((row) => ({
-      id: row.id,
-      at: row.cursor,
-      day: row.day,
-      time: row.time,
-      sentence: describeEvent({
-        action: row.action,
-        actor: row.actor_person_id
-          ? (personName.get(row.actor_person_id) ?? null)
-          : null,
-        person:
-          row.target_kind === "person"
-            ? (personName.get(row.target_id) ?? null)
-            : null,
-        className:
-          row.target_kind === "class"
-            ? (names.get(row.target_id) ?? null)
-            : null,
-        orgName: names.get(row.org_id) ?? null,
-        sessionName:
-          row.target_kind === "session"
-            ? (names.get(row.target_id) ?? null)
-            : null,
-        detail: row.detail ?? {},
-        names,
-      }),
-    })),
+    events: runsOf(page).map((run) => {
+      const row = run[0]!;
+      const actor = row.actor_person_id
+        ? (personName.get(row.actor_person_id) ?? null)
+        : null;
+      const together =
+        run.length > 1 &&
+        describeRun(row.action, actor, run.length, row.detail ?? {});
+      const sentence =
+        together ||
+        describeEvent({
+          action: row.action,
+          actor,
+          person:
+            row.target_kind === "person"
+              ? (personName.get(row.target_id) ?? null)
+              : null,
+          className:
+            row.target_kind === "class"
+              ? (names.get(row.target_id) ?? null)
+              : null,
+          orgName: names.get(row.org_id) ?? null,
+          sessionName:
+            row.target_kind === "session"
+              ? (names.get(row.target_id) ?? null)
+              : null,
+          detail: row.detail ?? {},
+          names,
+        });
+      return {
+        id: row.id as string,
+        at: row.cursor as string,
+        day: row.day as string,
+        time: row.time as string,
+        sentence,
+      };
+    }),
     next:
       rows.length > ACTIVITY_PAGE && last ? `${last.cursor}_${last.id}` : null,
     person:

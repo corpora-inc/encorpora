@@ -1,4 +1,4 @@
-import { recordActivation } from "../analytics/activation.js";
+import { recordActivation, recordClassMade } from "../analytics/activation.js";
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { AGREEMENT_VERSION } from "./agreement.js";
@@ -92,6 +92,21 @@ export async function updateSetupSchool(
 }
 
 /* Calendar. */
+/** The years a place has that aren't over: this one, and next year's once it
+ * is set up. Else the last that ran. */
+async function openYears(client: PoolClient, orgId: string, today: string) {
+  const { rows } = await client.query(
+    `SELECT id,starts_on::text AS starts_on,ends_on::text AS ends_on FROM amp_academic_sessions
+     WHERE org_id=$1 AND kind='year' AND ends_on>=$2::date ORDER BY starts_on,id`,
+    [orgId, today],
+  );
+  const last = rows.length ? undefined : await ownYear(client, orgId);
+  return (last ? [last] : rows) as {
+    id: string;
+    starts_on: string;
+    ends_on: string;
+  }[];
+}
 async function ownYear(client: PoolClient, orgId: string) {
   return (
     await client.query(
@@ -219,8 +234,9 @@ export async function ensureDivision(
   if (!(kind in divisionLabels)) return;
   const org = await repo.org(client, orgId);
   await repo.yearSession(client, org);
-  const year = await ownYear(client, orgId);
-  if (year) await insertDivision(client, orgId, year, kind as DivisionKind);
+  const today = await repo.today(client, org.timezone);
+  for (const year of await openYears(client, orgId, today))
+    await insertDivision(client, orgId, year, kind as DivisionKind);
 }
 export async function calendar(
   repo: SchoolRepository,
@@ -398,6 +414,7 @@ export async function finishSetup(
           (await repo.org(client, orgId)).timezone,
         );
         await repo.enroll(client, created.id, actorPersonId, "teacher", today);
+        await recordClassMade(client, created.id, actorPersonId);
       }
     }
     // With the rest of this step, so trying again can't add anyone twice.

@@ -69,7 +69,7 @@ describe("buildContrastDrills", () => {
         },
       ],
       falseFriends: [],
-      experimentFlags: ["inferred-contrast"],
+      experimentFlags: [{ flagId: "inferred-contrast", cell: "aus" }],
       paceModifier: 1,
     };
     const drills = buildContrastDrills(synthetic);

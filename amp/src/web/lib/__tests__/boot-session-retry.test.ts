@@ -44,7 +44,7 @@ test("the sign-in configuration asks once more after a lost request", async () =
 test("a second failure still reaches the screen's error state", async () => {
   auth.accessSession.mockRejectedValue(new TypeError("Failed to fetch"));
   await expect(client().ensureQueryData(sessionOptions)).rejects.toThrow(
-    "Failed to fetch",
+    "AMP couldn’t be reached. This page opens as soon as it can.",
   );
   expect(auth.accessSession).toHaveBeenCalledTimes(2);
 });

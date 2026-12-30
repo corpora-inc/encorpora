@@ -22,7 +22,18 @@ export type TabItem = {
   path: string;
   /** One of the tabs a phone shows; the first four when none says. */
   phone?: boolean;
+  /** A tab that is several views of one thing (a class's students: their
+   * levels, grades, time…): the tab opens the first, and the screen's frame
+   * shows them as one row under the bar. Two or more, or absent. */
+  views?: readonly TabItem[];
 };
+
+/** The tab a screen is under: its own, or the one that holds its view. */
+export const tabOf = (items: readonly TabItem[], active: string | null) =>
+  items.find(
+    (item) =>
+      item.id === active || item.views?.some((view) => view.id === active),
+  );
 
 /** The tabs a phone shows, in their order. */
 export function phoneTabs(items: readonly TabItem[]): readonly TabItem[] {

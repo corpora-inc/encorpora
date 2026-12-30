@@ -74,6 +74,7 @@ function Request({
   inSheet?: boolean;
 }) {
   const words = SIGNAL_WORDS[signal.kind];
+  const label = inSheet ? words.action : words.short;
   const busy = actions.pending?.has(signal.id) ?? false;
   const act =
     signal.kind === "hand" ? actions.onAcknowledge : actions.onResetPictures;
@@ -107,12 +108,13 @@ function Request({
         <Button
           variant="secondary"
           className={styles.action}
+          data-kind={signal.kind}
           aria-busy={busy || undefined}
           disabled={busy}
-          aria-label={`${inSheet ? words.action : words.short}: ${signal.name}, ${words.what.toLowerCase()}`}
+          aria-label={`${label}: ${signal.name}, ${words.what.toLowerCase()}`}
           onClick={() => act(signal)}
         >
-          <span>{inSheet ? words.action : words.short}</span>
+          <span>{label}</span>
         </Button>
       )}
     </li>
@@ -134,12 +136,16 @@ export function SignalStrip({
   signals,
   now,
   label = "Needs you",
+  resting = false,
   ...actions
 }: {
   /** Open requests, any order (shown oldest first). */
   signals: readonly LiveSignal[];
   now: number;
   label?: string;
+  /** No session runs: with nothing open the line is kept, and says
+   * nothing. */
+  resting?: boolean;
 } & SignalActions) {
   const root = useRef<HTMLElement>(null);
   const [width, setWidth] = useState(() =>
@@ -170,6 +176,7 @@ export function SignalStrip({
       data-live-strip=""
       data-roomy={roomy || undefined}
       data-empty={count === 0 || undefined}
+      data-resting={resting || undefined}
     >
       <h2 className={styles.label}>
         {label}

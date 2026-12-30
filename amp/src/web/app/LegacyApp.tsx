@@ -106,6 +106,7 @@ import {
 } from "../features/practice/problem-requests";
 import {
   openProblem,
+  rememberAreaProblem,
   rememberOpenProblem,
 } from "../features/practice/open-problem";
 import {
@@ -1114,7 +1115,10 @@ function LegacyScreen({ owner }: { owner: string | null }) {
   }
   function showProblem(p: HintedProblem) {
     noteActiveProblem(p.id);
-    if (learner) rememberOpenProblem(learner.id, p.id);
+    if (learner) {
+      rememberOpenProblem(learner.id, p.id);
+      if (practiceFilter.current.strand) rememberAreaProblem(learner.id, p.id);
+    }
     setProblem(p);
     setResponse("");
     setOutcome(null);

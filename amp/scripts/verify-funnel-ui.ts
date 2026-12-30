@@ -363,7 +363,7 @@ try {
   await page.getByRole("radio", { name: /Monthly/ }).click();
   await page.getByRole("radio", { name: /Annual/ }).click();
   // No parent checkbox before paying (#2402); the card pays at Stripe.
-  await page.getByRole("button", { name: "Continue to Stripe" }).click();
+  await page.getByRole("button", { name: "Continue to payment" }).click();
   await page
     .getByRole("heading", { name: "Stripe Checkout fixture" })
     .waitFor();

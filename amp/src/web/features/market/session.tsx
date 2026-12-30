@@ -31,7 +31,7 @@ import {
   PRACTICE_FROM,
   practiceReturn,
 } from "./paths";
-import { shownWords } from "./units";
+import { shownWords, wordsToOpen } from "./units";
 import { Countdown } from "./Countdown";
 import styles from "./Visit.module.css";
 
@@ -656,7 +656,6 @@ export function TimeLeft({ view }: { view: MarketView }) {
   );
 }
 
-
 /** No session: open one, or what opens one. Each with a step that works. */
 function GateLine({
   state,
@@ -689,7 +688,7 @@ function GateLine({
     return (
       <div className={styles.statusRow}>
         <div className={styles.statusText}>
-          <p>{shownWords(short, state.display)} more open the market.</p>
+          <p>{wordsToOpen(short, state.display)}.</p>
           <Meter
             value={Math.min(state.balance, state.entrySeconds)}
             max={Math.max(1, state.entrySeconds)}

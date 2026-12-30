@@ -14,6 +14,7 @@ import { classYearOptions } from "../org/org-api";
 import type { ClassSessionActionProps } from "./session-action-slot";
 import { useLiveLength } from "./today/live-sort";
 import styles from "./ClassSessionAction.module.css";
+import { PlayGlyph } from "../../../ui/PlayGlyph";
 
 /**
  * The bar's action in a class (#2465). Start class starts a live session
@@ -108,9 +109,7 @@ function Words({ live, clock = "0:00" }: { live: boolean; clock?: string }) {
   return (
     <span className={styles.words}>
       <span className={styles.word} data-shown={!live || undefined}>
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M4.5 2.8v10.4L13 8 4.5 2.8Z" />
-        </svg>
+        <PlayGlyph />
         <span className={bar.actionLabel}>Start class</span>
       </span>
       <span className={styles.word} data-shown={live || undefined}>

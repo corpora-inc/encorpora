@@ -149,8 +149,10 @@ test("the server build ships the command as one file that runs on plain node", a
   // Light enough for a pod near its limit: the pipeline's own modules, not
   // the server, the curriculum or the engine.
   const inputs = Object.keys(result.metafile.inputs);
+  // (`study-places` added three small ones: the study's terms, the audience
+  // expressions and the place rule.)
   assert.ok(
-    inputs.length < 20,
+    inputs.length < 24,
     `${inputs.length} modules: ${inputs.join(", ")}`,
   );
   assert.ok(

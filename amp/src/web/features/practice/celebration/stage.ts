@@ -589,8 +589,11 @@ export function createStage(host: HTMLElement = document.body) {
     const x = sheet
       ? Math.min(sheet.right - 84, window.innerWidth - 84)
       : origin.x;
-    // Level with the sheet's head, clear of the bar and its chip.
-    const y = sheet ? Math.max(sheet.top + 34, 104) : origin.y;
+    // Level with the sheet's head, clear of the bar and its chip. On a narrow
+    // sheet the head's words run to its edge: it lands on the upper edge
+    // instead, and covers none of them.
+    const inset = sheet && sheet.width < 480 ? -14 : 34;
+    const y = sheet ? Math.max(sheet.top + inset, 104) : origin.y;
     stamp.style.setProperty("--x", `${Math.round(x)}px`);
     stamp.style.setProperty("--y", `${Math.round(y)}px`);
   }

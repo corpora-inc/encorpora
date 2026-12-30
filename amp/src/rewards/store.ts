@@ -46,6 +46,7 @@ import {
   learnerRewardSettings,
   marketGateOf,
   marketScheduleOpen,
+  REWARDS_BROUGHT_IN_KEY,
   REWARDS_LEFT_OFF_KEY,
   REWARDS_START,
   settingsInForce,
@@ -62,6 +63,9 @@ import {
   termIds,
   type RewardValues,
 } from "./variables.js";
+
+import { classSwitchSql } from "./school-switch.js";
+import { REWARDS_START_ON_SQL } from "./start-switch.js";
 
 type Database = Pick<PoolClient, "query">;
 
@@ -108,11 +112,12 @@ export type RewardCredit = {
  * SQL: whether rewards could matter to a learner now, for the read of the
  * learner's own row that every practice request makes anyway
  * (`PostgresRepository.transaction`): a class they are enrolled in has its
- * switch on, their own switch is on, or a visit is open; and, only for a kind
- * of account that starts on (`RewardsStart`), no one has chosen yet. It is
- * wider than `RewardStore.load` (no dates, no archived class, no
- * `AMP_REWARDS` list), never narrower: false means rewards are off for them
- * with nothing to close, so a request by a learner with rewards off makes no
+ * switch on (its own choice, or its school's: `classSwitchSql`), their own
+ * switch is on, or a visit is open; and, only for a kind of account that
+ * starts on (`RewardsStart`, and only while starts are turned on:
+ * start-switch.ts), no one has chosen yet. It is wider than
+ * `RewardStore.load` (no dates, no `AMP_REWARDS` list), never narrower: false
+ * means rewards are off for them with nothing to close, so a request by a learner with rewards off makes no
  * query about them (docs/rewards.md, "What rewards cost practice"). It is
  * read as the request takes the learner's lock: a switch or a visit another
  * request changes in that moment is the next request's.
@@ -122,24 +127,21 @@ export const rewardsPossibleSql = (
   start: RewardsStart = REWARDS_START,
 ) =>
   `(EXISTS(SELECT 1 FROM amp_people rp JOIN amp_enrollments re ON re.person_id=rp.id AND re.role='student'
-      JOIN amp_reward_class_settings rs ON rs.class_id=re.class_id AND rs.enabled WHERE rp.learner_id=${learner})
-    OR EXISTS(SELECT 1 FROM amp_learners rl JOIN amp_reward_own_settings rw ON rw.account_id=rl.account_id AND rw.enabled
-      WHERE rl.id=${learner} AND rl.adult AND NOT rl.simulation)
-    OR EXISTS(SELECT 1 FROM amp_reward_sessions ro WHERE ro.learner_id=${learner} AND ro.ended_at IS NULL)${
-      start.family
-        ? `
-    OR EXISTS(SELECT 1 FROM amp_people rp JOIN amp_enrollments re ON re.person_id=rp.id AND re.role='student'
-      JOIN amp_learners rl ON rl.id=rp.learner_id JOIN amp_families rf ON rf.account_id=rl.account_id AND rf.class_id=re.class_id
+      JOIN amp_classes rc ON rc.id=re.class_id AND rc.archived_at IS NULL JOIN amp_orgs rg ON rg.id=rc.org_id
       LEFT JOIN amp_reward_class_settings rs ON rs.class_id=re.class_id
-      WHERE rp.learner_id=${learner} AND rs.class_id IS NULL)`
-        : ""
-    }${
-      start.own
-        ? `
+      WHERE rp.learner_id=${learner} AND COALESCE(${classSwitchSql("rg.path", "rs.enabled")},${REWARDS_START_ON_SQL} AND (${
+        start.school ? "rg.kind<>'family'" : "false"
+      }${
+        start.family
+          ? ` OR re.class_id=(SELECT rf.class_id FROM amp_learners rl JOIN amp_families rf ON rf.account_id=rl.account_id
+          WHERE rl.id=${learner})
+        OR EXISTS(SELECT 1 FROM amp_scope_settings rb WHERE rb.scope_kind='class' AND rb.scope_id=re.class_id
+          AND rb."values"->'${REWARDS_BROUGHT_IN_KEY}' ? rp.id::text)`
+          : ""
+      })))
     OR EXISTS(SELECT 1 FROM amp_learners rl LEFT JOIN amp_reward_own_settings rw ON rw.account_id=rl.account_id
-      WHERE rl.id=${learner} AND rl.adult AND NOT rl.simulation AND rw.enabled IS NULL)`
-        : ""
-    })`;
+      WHERE rl.id=${learner} AND rl.adult AND NOT rl.simulation AND COALESCE(rw.enabled,${REWARDS_START_ON_SQL} AND ${start.own}))
+    OR EXISTS(SELECT 1 FROM amp_reward_sessions ro WHERE ro.learner_id=${learner} AND ro.ended_at IS NULL))`;
 
 /** The policy for a learner: their own latest assignment, else the latest
  * of their classes', else the default. A version this code doesn't know
@@ -338,6 +340,13 @@ export type CheckInWord = {
 };
 
 /**
+ * A visit opened that no page on screen has checked in to yet: outside the
+ * hub, not there. That costs nothing. Never "away in a game", which spends
+ * the day's free away time and, past it, the bank (meter.ts `charge`).
+ */
+const DOOR = { activity: "hub", active: false } as const;
+
+/**
  * One learner's bank, its sessions and their items. Every method runs
  * inside a transaction that holds the learner's row lock
  * (`PostgresRepository.transaction`, `OfflineRepository`), so two requests
@@ -377,11 +386,16 @@ export class RewardStore {
     // practice profile) the account's own row, stored or not: one read. A
     // class is `family` only for a child the family's own account holds: one
     // from another family, in a tutor's class, has a parent with no switch
-    // here, so their class starts off as a school's does.
+    // here, so their class starts off, unless its adult brought them in by
+    // name. A school's class reads its switch with its school's and its
+    // district's (`classSwitchSql`). `starting`: whether a start holds at all
+    // (start-switch.ts).
     const rows = (
       await this.db.query(
-        `SELECT false AS own,c.id::text AS id,c.org_id,o.path::text[] AS path,f.class_id IS NOT NULL AS family,
-           s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,
+        `SELECT ${REWARDS_START_ON_SQL} AS starting,false AS own,c.id::text AS id,c.org_id,o.path::text[] AS path,
+           (f.class_id IS NOT NULL OR COALESCE(ss."values"->$3::text ? p.id::text,false)) AS family,
+           o.kind<>'family' AS school,${classSwitchSql("o.path", "s.enabled")} AS enabled,
+           s.market_opens,s.market_days,s.practice_answers,s.dials,
            COALESCE(ss."values"->$2::text ? p.id::text,false) AS left_off,NULL::jsonb AS games
          FROM amp_people p JOIN amp_enrollments e ON e.person_id=p.id
          JOIN amp_classes c ON c.id=e.class_id AND c.archived_at IS NULL
@@ -392,11 +406,11 @@ export class RewardStore {
          LEFT JOIN amp_scope_settings ss ON ss.scope_kind='class' AND ss.scope_id=c.id
          WHERE p.learner_id=$1 AND ${studentInClassSql("e", "p", "c", "o")}
          UNION ALL
-         SELECT true,l.id,NULL,NULL,false,
+         SELECT ${REWARDS_START_ON_SQL},true,l.id,NULL,NULL,false,false,
            s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,false,s.games
          FROM amp_learners l LEFT JOIN amp_reward_own_settings s ON s.account_id=l.account_id
          WHERE l.id=$1 AND l.adult AND NOT l.simulation`,
-        [this.learnerId, REWARDS_LEFT_OFF_KEY],
+        [this.learnerId, REWARDS_LEFT_OFF_KEY, REWARDS_BROUGHT_IN_KEY],
       )
     ).rows as (StoredSettings &
       (
@@ -404,7 +418,9 @@ export class RewardStore {
         | { own: true; org_id: null; path: null }
       ) & {
         id: string;
+        starting: boolean;
         family: boolean;
+        school: boolean;
         left_off: boolean;
         games: OwnGames | null;
       })[];
@@ -412,7 +428,11 @@ export class RewardStore {
       row,
       settings: settingsInForce(
         row,
-        row.own ? this.start.own : row.family && this.start.family,
+        row.starting &&
+          (row.own
+            ? this.start.own
+            : (row.family && this.start.family) ||
+              (row.school && this.start.school)),
       ),
       available: row.own
         ? rewardsAvailableForOwn(availability, row.id)
@@ -1363,6 +1383,13 @@ export class RewardStore {
    * accident never costs the entry minimum again. The tab that opens it
    * holds it. A place that spends time opens only on a bank with time in
    * it, whatever the entry minimum.
+   *
+   * Opening it is not being there: the page that asked may never show it (the
+   * person goes elsewhere first), and then no word would ever stop the meter.
+   * So nothing is charged until a page on screen checks in that the learner
+   * is here, which it does as it mounts. Until then the visit waits at the
+   * door (`DOOR`). The answer still says the learner is here, in the place
+   * they asked for: that page counts from its first frame.
    */
   async startSession(word: Omit<CheckInWord, "active">) {
     const context = await this.onOrOff();
@@ -1371,11 +1398,13 @@ export class RewardStore {
     const clock = await this.clock();
     const open = await this.settle(clock.now);
     if (open)
-      return this.checkInWith(context, open, clock, {
-        ...word,
-        activity: where,
-        active: true,
-      });
+      return this.checkInWith(
+        context,
+        open,
+        clock,
+        { ...word, activity: where, active: true },
+        true,
+      );
     await this.enter(context, where);
     const balance = await this.balance();
     const gate = await this.gate(context, clock, balance);
@@ -1386,10 +1415,13 @@ export class RewardStore {
       ...word,
       day: clock.day,
       at: clock.now,
-      activity: where,
-      active: true,
+      ...DOOR,
     });
-    return this.view(session, "running", clock.now);
+    return this.view(
+      { ...session, activity: where, active: true },
+      "running",
+      clock.now,
+    );
   }
   /** The page's check-in: what it is doing, and whether the learner is
    * there. Charges the time since the last one at what the page said then. */
@@ -1407,6 +1439,8 @@ export class RewardStore {
     open: { session: OpenSession; standing: Standing },
     clock: { now: number; day: string; weekday: number },
     word: CheckInWord,
+    /** The market being opened, not a page on screen (`startSession`). */
+    opening = false,
   ) {
     const held = open.session;
     // A word from the holding tab older than one already counted: nothing
@@ -1499,10 +1533,18 @@ export class RewardStore {
       (word.active || word.activity !== session.activity)
     )
       session = await this.endProblem(session);
+    // Opened again: the page that is there goes on being where it is, and any
+    // other waits at the door. Out of time, a round's grace is its game's.
+    const there = session.active && word.tab === session.tabId;
+    const place =
+      !opening || session.ranOutAt !== null
+        ? { activity: word.activity, active: opening ? there : word.active }
+        : there
+          ? { activity: session.activity, active: true }
+          : DOOR;
     const next: OpenSession = {
       ...session,
-      activity: word.activity,
-      active: word.active,
+      ...place,
       tabId: word.tab,
       tabSeq: word.seq,
       // A takeover: from now, a word from a page that has not seen it is
@@ -1521,7 +1563,11 @@ export class RewardStore {
           : session.lastActiveAt,
     };
     await this.persist(next);
-    return this.view(next, standingOf(next, clock.now, next.values), clock.now);
+    return this.view(
+      { ...next, activity: word.activity, active: word.active },
+      standingOf(next, clock.now, next.values),
+      clock.now,
+    );
   }
   /** The session that goes on from `before` (split at midnight, or by an
    * adult's change) as this word reaches it. A word that the learner is not

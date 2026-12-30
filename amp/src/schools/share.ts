@@ -23,6 +23,13 @@ import {
 } from "./term-grades.js";
 import { strandLabel } from "./teacher-reads.js";
 
+/** A term's active minutes: whole ones, or, for real work in under a minute,
+ * the part of one, which a screen says as "<1 min" and never as none. */
+const termMinutes = (minutes: number, answered: boolean) =>
+  minutes >= 1 || !(minutes > 0 || answered)
+    ? Math.round(minutes)
+    : Math.max(0.1, Math.round(minutes * 10) / 10);
+
 /** A link lasts about a school year, as a printed card does. */
 const SHARE_LIFETIME_DAYS = 366;
 const ROSTER_LIMIT = 1000;
@@ -327,8 +334,9 @@ export async function parentView(
       ? {
           name: term.name,
           startsOn: term.startsOn,
-          activeMinutes: Math.round(
+          activeMinutes: termMinutes(
             days.reduce((sum, day) => sum + day.activeMinutes, 0),
+            days.some((day) => day.problems > 0),
           ),
           objectives: gained.filter(({ day }) => day >= term.startsOn).length,
         }

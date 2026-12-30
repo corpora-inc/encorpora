@@ -13,6 +13,9 @@
 }
 /* The header (or a host's toolbar), then the cards, a page's gap apart. */
 .set {
+  width: 100%;
+  max-width: var(--page-standard);
+  margin-inline: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--page-gap);

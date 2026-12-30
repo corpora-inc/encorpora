@@ -40,6 +40,7 @@ import {
   accountProgramInput,
   chooseAccountProgram,
 } from "../account/program.js";
+import { recordTold, toldInput } from "../account/told.js";
 import { timeQuerySchema } from "../schools/teacher-contracts.js";
 import { timeCsv, fileSlug } from "../schools/exports.js";
 import { HEARTBEAT_BODY_LIMIT } from "../schools/evidence.js";
@@ -323,7 +324,7 @@ export async function registerFamilyRoutes(
           paper: format,
           name: record.name,
           first: record.name,
-          subtitle: record.familyDisplayName ?? "Your family",
+          subtitle: record.familyDisplayName ?? "",
           facts: [],
           today: record.today,
           record,
@@ -379,6 +380,15 @@ export async function registerFamilyRoutes(
         };
       },
     );
+    // What the account has now been told, once (account/told.ts).
+    scope.post("/api/v1/me/told", { bodyLimit: 1024 }, async (request) => {
+      const account = await options.authenticate(request);
+      if (isSchoolAccount(account))
+        throw new FamilyError(403, "adult_account_required");
+      const { notice } = toldInput.parse(request.body);
+      await recordTold(options.pool, account, notice);
+      return { told: notice };
+    });
     // The adult's own practice: their record, starting it, and their time.
     scope.get("/api/v1/me/practice", async (request) => {
       const account = await options.authenticate(request);

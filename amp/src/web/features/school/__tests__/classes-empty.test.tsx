@@ -21,7 +21,8 @@ vi.mock("../OrgFrame", () => ({
   OrgFrame: ({ children }: { children: ReactNode }) => <main>{children}</main>,
 }));
 
-const { queryClient, sessionOptions } = await import("../../../lib/query");
+const { meOptions, queryClient, sessionOptions } =
+  await import("../../../lib/query");
 const { orgOptions, classesOptions } = await import("../core-api");
 const { yearsOptions } = await import("../org/org-api");
 const { ClassesScreen } = await import("../ClassesScreen");
@@ -80,7 +81,47 @@ test("a teacher on no class is told who adds them", async () => {
 test("a teacher who can make a class is offered one", async () => {
   await classes(["classes.read", "classes.create"]);
   expect(
-    await screen.findByRole("heading", { name: "No classes yet" }),
+    await screen.findByRole("heading", { name: "Bring in your classes" }),
   ).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Add class" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Add one class" })).toBeTruthy();
+});
+
+/* The study's word on the teacher's place is on the class list too
+   (docs/research-join.md, "Keeping a place"): held, with what keeps it;
+   nothing for a teacher who was not told. */
+test("a teacher told their study place is held reads it on the class list", async () => {
+  queryClient.setQueryData(meOptions(SESSION).queryKey, {
+    signedIn: true,
+    research: {
+      study: "rr3",
+      sharing: true,
+      since: "2026-12-13T15:00:00Z",
+      stoppedAt: null,
+      access: true,
+      place: { held: "2027-01-28" },
+    },
+  } as never);
+  await classes(["classes.read"]);
+  expect(
+    await screen.findByRole("heading", {
+      name: "Your study place is held until January 28.",
+    }),
+  ).toBeTruthy();
+  expect(screen.getByText("One answered problem keeps it.")).toBeTruthy();
+});
+
+test("a teacher who was not told sees no word about a place", async () => {
+  queryClient.setQueryData(meOptions(SESSION).queryKey, {
+    signedIn: true,
+    research: {
+      study: "rr3",
+      sharing: true,
+      since: "2026-12-13T15:00:00Z",
+      stoppedAt: null,
+      access: true,
+    },
+  } as never);
+  await classes(["classes.read"]);
+  await screen.findByRole("heading", { name: "You’re not on a class yet" });
+  expect(document.querySelector("[data-study-place]")).toBeNull();
 });

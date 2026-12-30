@@ -56,7 +56,7 @@ test("each request names the student, how long ago, and its one action", () => {
   );
   expect(acknowledge).toHaveBeenCalledWith(hand);
   const busy = screen.getByRole("button", {
-    name: "Reset: Hugo Bell, forgot picture",
+    name: "New pictures: Hugo Bell, forgot picture",
   });
   expect(busy.getAttribute("aria-busy")).toBe("true");
   expect(busy).toHaveProperty("disabled", true);
