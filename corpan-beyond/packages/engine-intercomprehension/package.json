@@ -1,0 +1,22 @@
+{
+  "name": "@corpan-beyond/engine-intercomprehension",
+  "private": true,
+  "version": "0.1.0",
+  "description": "E9 intercomprehension: receptive-first fast-tracks between sibling languages, eligible only where the cell data says so and gated by the cell's evidence grade",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "tsc": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@corpan-beyond/engine-fsrs": "0.1.0",
+    "@corpan-beyond/personalization": "0.1.0",
+    "@corpan-beyond/schema": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}
