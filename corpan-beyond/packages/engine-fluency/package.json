@@ -1,0 +1,21 @@
+{
+  "name": "@corpan-beyond/engine-fluency",
+  "private": true,
+  "version": "0.1.0",
+  "description": "E6 fluency sprints: timed retrieval on well-known material only, with feedback deferred to a session-end recap",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "tsc": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@corpan-beyond/engine-fsrs": "0.1.0",
+    "@corpan-beyond/schema": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}
