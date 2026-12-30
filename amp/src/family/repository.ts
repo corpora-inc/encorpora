@@ -26,6 +26,10 @@ import {
 import { allocateLabel } from "../server/learner-label.js";
 import { pastCoppaAge } from "../privacy/coppa-age.js";
 import { removableChildren } from "./setup-child.js";
+import {
+  keepPlaceDeletion,
+  keepPlacePractice,
+} from "../research/place-practice.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import {
@@ -658,6 +662,10 @@ export class FamilyRepository {
           : false,
       deleted = 0;
     for (const row of rows) {
+      // The place rule counts this learner's answers, and they are about to
+      // go: only the time of the newest is kept, for a study account it
+      // kept a place for (research/place-practice.ts).
+      await keepPlacePractice(client, accountId, row.id);
       const subscription = stripe
         ? await client.query(
             "SELECT 1 FROM amp_stripe_checkouts WHERE learner_id=$1 AND account_id=$2 LIMIT 1",
@@ -774,7 +782,11 @@ export class FamilyRepository {
       } else
         await client.query("DELETE FROM amp_learners WHERE id=$1", [row.id]);
     }
-    if (!learnerId) await this.withdrawInside(client, accountId);
+    if (!learnerId) {
+      await this.withdrawInside(client, accountId);
+      // All of the family's learning data: no answer's time stays either.
+      await keepPlaceDeletion(client, accountId);
+    }
     const requestId = await this.audit(
       client,
       accountId,
@@ -1096,6 +1108,19 @@ export class FamilyRepository {
         datasets.push([
           "research-place-notices",
           "SELECT jsonb_build_object('study',study,'quietSince',quiet_since,'toldBy',channel,'timeZone',zone,'createdAt',created_at,'toldAt',noticed_at,'remindedAt',reminded_at,'lapsedAt',lapsed_at,'takenBackAt',restored_at,'closedAt',closed_at,'closedBecause',closed_reason) AS value FROM amp_study_place_notices WHERE account_id=$1 ORDER BY created_at,id",
+        ]);
+      // What is kept of practice whose learner was removed (migration
+      // 0213): a time, and nothing else.
+      if (
+        (
+          await client.query(
+            "SELECT to_regclass('amp_study_place_practice') AS relation",
+          )
+        ).rows[0]?.relation
+      )
+        datasets.push([
+          "research-place-practice",
+          "SELECT jsonb_build_object('lastPracticeKeptAt',practiced_at) AS value FROM amp_study_place_practice WHERE account_id=$1",
         ]);
       if (
         (

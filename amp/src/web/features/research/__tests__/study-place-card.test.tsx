@@ -112,6 +112,67 @@ test("after the notice: held until the day, and what keeps it; nothing to press"
   expect(screen.queryByRole("button")).toBeNull();
 });
 
+const unseen = research({ place: { held: "2027-01-28", unseen: true } });
+const visibility = (state: "visible" | "hidden") => {
+  Object.defineProperty(document, "visibilityState", {
+    configurable: true,
+    get: () => state,
+  });
+  document.dispatchEvent(new Event("visibilitychange"));
+};
+
+test("a notice no screen has shown: the card on the screen says so, once, and /me is read again; no other card asks", async () => {
+  server.answer = joined;
+  wrap(<StudyPlaceCard me={me(unseen)} />);
+  expect(screen.getByRole("heading").textContent).toBe(
+    "Your study place is held until January 28.",
+  );
+  await waitFor(() =>
+    expect(server.calls).toEqual(["/research/place/shown", "refresh /me"]),
+  );
+  cleanup();
+  server.calls = [];
+  // Shown before, lapsed, or on a student's device: nothing is said.
+  for (const [value, student] of [
+    [me(held), false],
+    [me(lapsed), false],
+    [me(unseen), true],
+  ] as const) {
+    server.student = student;
+    wrap(<StudyPlaceCard me={value} />);
+    await Promise.resolve();
+    expect(server.calls).toEqual([]);
+    cleanup();
+  }
+});
+
+test("a card in a tab nobody is looking at has not been shown: it says so when the tab is", async () => {
+  server.answer = joined;
+  visibility("hidden");
+  try {
+    wrap(<StudyPlaceCard me={me(unseen)} />);
+    await Promise.resolve();
+    expect(server.calls).toEqual([]);
+    visibility("visible");
+    await waitFor(() =>
+      expect(server.calls).toEqual(["/research/place/shown", "refresh /me"]),
+    );
+  } finally {
+    visibility("visible");
+  }
+});
+
+test("Account, Privacy shows the same notice, and says so too", async () => {
+  server.answer = joined;
+  wrap(<ResearchPanel research={unseen} />);
+  expect(document.body.textContent).toContain(
+    "Your study place is held until January 28.",
+  );
+  await waitFor(() =>
+    expect(server.calls).toEqual(["/research/place/shown", "refresh /me"]),
+  );
+});
+
 test("after a lapse: the day, that progress is kept, and one button that takes the place back", async () => {
   server.answer = joined;
   wrap(<StudyPlaceCard me={me(lapsed)} />);

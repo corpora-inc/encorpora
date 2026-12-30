@@ -45,12 +45,14 @@ export const PLACE_NOTICE_DAYS = 14;
 export const PLACE_NOTICE_DAYS_FIRST_WORDS = 30;
 /** The last reminder goes this long before the lapse date. */
 export const PLACE_REMINDER_DAYS = 3;
-/** An account that can't be written to (its address was never confirmed) lapses this long after its last activity, on the notice in the app alone. */
+/** An account that can't be written to (its address was never confirmed) lapses no sooner than this long after its last activity, on the notice in the app alone, and no sooner than the notice's own days after that notice was first shown to it. */
 export const PLACE_UNWRITTEN_LAPSE_DAYS = 44;
 /** A notice whose mail could not be sent is made again at most this many times in 30 days; after that the account waits, and never lapses. */
 export const PLACE_NOTICE_TRIES = 3;
 /** A lapse happens only inside this many days after the day a mail named is over; missed (the rule was off, the job down, a mail held), the notice is void and the account gets a fresh one. */
 export const PLACE_LAPSE_WINDOW_DAYS = 7;
+/** After this many notices in a row that ran out without a lapse, in one quiet period, no more are written: the place stays held and a person looks. */
+export const PLACE_EXPIRED_NOTICES = 2;
 /** Where a last reminder is due, no lapse until the provider accepted it at least this long before. */
 export const PLACE_REMINDER_AHEAD_DAYS = 2;
 /** At most this many places lapse in any 24 hours, across all runs; the rest wait. */
@@ -163,7 +165,13 @@ export const ACCEPTED_CONSENT_VERSIONS: readonly string[] = [
 /** What the place rule says to the account (src/research/place.ts), as
  * calendar days, `YYYY-MM-DD`: held through one, or lapsed on one. */
 export const placeStandingSchema = z.union([
-  z.object({ held: z.string() }),
+  z.object({
+    held: z.string(),
+    /** A notice in the app that no screen has shown yet: the card that
+     * shows it says so (`POST /api/v1/research/place/shown`), and the
+     * notice's days run from then. */
+    unseen: z.literal(true).optional(),
+  }),
   z.object({ lapsed: z.string() }),
 ]);
 export const studyStateSchema = z.object({

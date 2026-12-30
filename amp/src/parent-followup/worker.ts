@@ -516,7 +516,10 @@ export interface LeasedRow {
 /** Claims a row for one send: its lease and its immutable payload, and the
  * send in the founder's record as a claimed draft
  * (`amp_acquisition_messages`, channel `app`). A send the provider refused
- * outright, so its record was given back, takes the same record again. */
+ * outright, so its record was given back, takes the same record again, with
+ * the words that go this time: the notes and the weekly send what they
+ * wrote the first time, the place rule writes its words at each send
+ * (study-place/run.ts), and the record is what went. */
 export async function leaseRow(
   db: PoolClient,
   row: { id: string; user_id: string },
@@ -534,7 +537,9 @@ export async function leaseRow(
     `INSERT INTO amp_acquisition_messages(id,user_id,purpose,intent_key,sender,recipient,subject,body,content_hash,draft_id,
        status,approved_at,approval_reference,claimed_at,claim_id,channel,outbox_id)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'sending',$11,$12,now(),$13,'app',$14)
-     ON CONFLICT(outbox_id) DO UPDATE SET status='sending',claimed_at=now(),claim_id=excluded.claim_id
+     ON CONFLICT(outbox_id) DO UPDATE SET status='sending',claimed_at=now(),claim_id=excluded.claim_id,
+         sender=excluded.sender,recipient=excluded.recipient,subject=excluded.subject,body=excluded.body,
+         content_hash=excluded.content_hash
        WHERE amp_acquisition_messages.status='cancelled'`,
     [
       randomUUID(),

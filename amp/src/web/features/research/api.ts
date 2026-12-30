@@ -94,6 +94,17 @@ export async function restorePlace(session: AuthSession) {
   }
 }
 
+/** Says the place card is on the screen (src/research/place.ts
+ * `placeShown`): for an account with no confirmed address, the notice's
+ * days run from this. `/me` is read again, so the card asks once. */
+export async function placeShown(session: AuthSession) {
+  await request("/research/place/shown", studyState, {
+    token: session.token,
+    body: {},
+  });
+  await refreshMe(session);
+}
+
 /** Turns research use of the account's practice records on or off
  * (docs/data-use.md). A yes names the words it was given to. The pilot is
  * its own choice and doesn't change. */

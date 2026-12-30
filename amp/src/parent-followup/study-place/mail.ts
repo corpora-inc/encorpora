@@ -41,9 +41,10 @@ export function placeDate(day: string) {
 
 export interface PlaceMailContent {
   firstName: string | null;
-  /** The account teaches a class, whose practice keeps the place: "in your
-   * class". */
-  educator: boolean;
+  /** The member joined the study as an educator and teaches a class:
+   * "in your class". Anyone else, a parent above all (who is the teacher of
+   * the family's own class in the roster): "on your account". */
+  inClass: boolean;
   /** Study access holds a class of the account open: after a lapse that
    * class has 14 more days (migration 0211), and the mail says so. */
   classHeld: boolean;
@@ -65,7 +66,7 @@ const CLASS_AFTER_A_LAPSE =
   "Your class can keep practicing for 14 days after a lapse.";
 
 function notice(origin: string, content: PlaceMailContent): Composed {
-  const who = content.educator ? "in your class" : "on your account";
+  const who = content.inClass ? "in your class" : "on your account";
   return {
     subject: "Keep your place in the AMP study",
     body: [
@@ -100,7 +101,7 @@ function reminder(origin: string, content: PlaceMailContent): Composed {
 }
 
 function lapsed(origin: string, content: PlaceMailContent): Composed {
-  const who = content.educator ? "in your class" : "on your account";
+  const who = content.inClass ? "in your class" : "on your account";
   return {
     subject: "Your study place has lapsed",
     body: [

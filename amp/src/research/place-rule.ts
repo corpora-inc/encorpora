@@ -19,6 +19,7 @@ import {
 import { HOLDS } from "./places.js";
 import {
   FIRST_CONSENT_VERSION,
+  PLACE_EXPIRED_NOTICES,
   PLACE_NOTICE_AFTER_DAYS,
   PLACE_NOTICE_DAYS,
   PLACE_NOTICE_DAYS_FIRST_WORDS,
@@ -50,9 +51,13 @@ export interface PlaceRow {
    * the notice was made, else the account's when the product knows one
    * (`PLACE_ZONE`). */
   zone: string | null;
-  /** It teaches a class: one whose students' practice keeps the place
-   * (`TEACHES_A_CLASS`). */
+  /** It joined the study as an educator: the role on the choice it made.
+   * Never read from enrollments: every parent is enrolled as the teacher of
+   * the family's own class (family/family-class.ts). */
   educator: boolean;
+  /** An educator who teaches a class now: the words say "in your class".
+   * Any other member's say "on your account". */
+  in_class: boolean;
   /** Study access holds a class of its open: a "Just my class" school it
    * started (migration 0211). Narrower than `educator`. */
   class_held: boolean;
@@ -88,6 +93,11 @@ export interface PlaceRow {
   notice_delivery: string | null;
   /** Notices of its that closed `unsent` in the last 30 days. */
   unsent: number;
+  /** When each of its newest notices that closed `expired` was made, at
+   * most `PLACE_EXPIRED_NOTICES` of them. */
+  expired: Date[];
+  /** Why the newest of those ran out without a lapse (`PLACE_EXPIRED_WHY`). */
+  expired_why: string | null;
   now: Date;
 }
 
@@ -118,17 +128,24 @@ export type PlaceDecision =
   | { action: "notice"; channel: "mail" | "app"; days: number; since: Date }
   /** No notice of its counts: the mail has not been accepted yet (queued,
    * or held back by another message), stopped unsent for `stopped`, was
-   * accepted and then failed at the provider (`delivery-failed`), or could
-   * not be sent `PLACE_NOTICE_TRIES` times (`unsent`). It can't lapse. */
+   * accepted and then failed at the provider (`delivery-failed`), could
+   * not be sent `PLACE_NOTICE_TRIES` times (`unsent`), or, for a notice in
+   * the app, its card has not been shown to the signed-in account yet
+   * (`not-shown`). It can't lapse. */
   | { action: "waiting"; stopped: string | null }
+  /** `PLACE_EXPIRED_NOTICES` notices in a row ran out without a lapse in
+   * this quiet period, for `reason`: no more are written, the place stays
+   * held, and a person looks (the report lists it). Practice ends it. */
+  | { action: "stuck"; reason: string }
   /** Told, and not to lapse now. `until` is the instant the rule's days
    * are up, and `day` the calendar day a mail and the screens name
-   * (`dayIn`, in the notice's zone): the place is held through it. */
-  | { action: "held"; until: Date; day: string }
-  | { action: "remind"; until: Date; day: string }
+   * (`dayIn`, in the notice's zone): the place is held through it. `ends`
+   * is when the notice is void if the place has not lapsed by then. */
+  | { action: "held"; until: Date; day: string; ends: Date }
+  | { action: "remind"; until: Date; day: string; ends: Date }
   /** The named day is over everywhere, within the last
    * `PLACE_LAPSE_WINDOW_DAYS`, and any reminder due was accepted in time. */
-  | { action: "lapse"; until: Date; day: string };
+  | { action: "lapse"; until: Date; day: string; ends: Date };
 
 /** Since when the account has been quiet: its last activity, or the day it
  * took its place (joined, or took a lapsed place back) when that is later.
@@ -186,7 +203,8 @@ export const noticeDays = (version: string) =>
 
 /** When a noticed place lapses: 30 days after the last activity, and the
  * notice's own days after the notice, whichever is later. An account told
- * only in the app has 44 days from its last activity. */
+ * only in the app has 44 days from its last activity, and its notice's days
+ * run from when its card was first shown to it. */
 export function lapseAt(input: {
   since: Date;
   noticedAt: Date;
@@ -227,7 +245,13 @@ export function placeSkip(row: PlaceRow): PlaceSkip | null {
  * job acts on the answer, the report counts it. */
 /** Why a notice mail stopped unsent when the fault was the provider's or
  * the network's, not the reader's (worker.ts): the account is told again. */
-const RETRIED_STOPS = ["retry-window-ended", "attempts-exhausted"];
+const RETRIED_STOPS = [
+  "retry-window-ended",
+  "attempts-exhausted",
+  // Its words went out of date while an earlier attempt's outcome was
+  // unknown (run.ts `deliverOne`): only fresh words go, on a fresh notice.
+  "words-changed",
+];
 
 export function decidePlace(row: PlaceRow): PlaceDecision {
   const skip = placeSkip(row);
@@ -239,12 +263,18 @@ export function decidePlace(row: PlaceRow): PlaceDecision {
     // it starts a new quiet period, which needs a new notice.
     if (row.notice_created_at!.getTime() <= since.getTime())
       return { action: "close", reason: "practiced" };
-    if (!row.noticed_at)
+    if (!row.noticed_at) {
+      // A notice in the app counts from when its card is first shown to
+      // the signed-in account (place.ts `placeShown`): until then nobody
+      // was told, and nothing runs.
+      if (row.notice_channel === "app")
+        return { action: "waiting", stopped: "not-shown" };
       // A mail the provider could not be reached for is tried again as a
       // new notice. Any other stop holds the place until someone looks.
       return row.notice_stopped && RETRIED_STOPS.includes(row.notice_stopped)
         ? { action: "close", reason: "unsent" }
         : { action: "waiting", stopped: row.notice_stopped };
+    }
     // Accepted, and then it never left the provider: nobody was told.
     if (row.notice_delivery === "failed")
       return { action: "waiting", stopped: "delivery-failed" };
@@ -259,12 +289,11 @@ export function decidePlace(row: PlaceRow): PlaceDecision {
     // within `PLACE_LAPSE_WINDOW_DAYS` after the day its notice named, or
     // not on that notice at all: it is void, and the account gets a fresh
     // one with a fresh date.
-    if (
-      now >=
+    const ends = new Date(
       dayOverEverywhere(dayIn(first, row.zone)).getTime() +
-        PLACE_LAPSE_WINDOW_DAYS * DAY
-    )
-      return { action: "close", reason: "expired" };
+        PLACE_LAPSE_WINDOW_DAYS * DAY,
+    );
+    if (now >= ends.getTime()) return { action: "close", reason: "expired" };
     // A last reminder is due to an account that can be written to and has
     // not stopped the optional mail. One that went late names a later day
     // (run.ts `compose`), and the place is held through that one.
@@ -281,19 +310,28 @@ export function decidePlace(row: PlaceRow): PlaceDecision {
     // The place lapses once the day a mail named is over everywhere, and
     // never without the reminder that was due, accepted in time.
     if (now >= over && (!reminderDue || reminded))
-      return { action: "lapse", until, day };
+      return { action: "lapse", until, day, ends };
     if (
       reminderDue &&
       !row.reminded_at &&
       now >= first.getTime() - PLACE_REMINDER_DAYS * DAY
     )
-      return { action: "remind", until, day };
-    return { action: "held", until, day };
+      return { action: "remind", until, day, ends };
+    return { action: "held", until, day, ends };
   }
   if (now - since.getTime() < PLACE_NOTICE_AFTER_DAYS * DAY)
     return { action: "active" };
   if (row.unsent >= PLACE_NOTICE_TRIES)
     return { action: "waiting", stopped: "unsent" };
+  // Fresh notices are bounded. A notice that ran out without a lapse (the
+  // reminder never went, the day's lapses were spent, the rule was off) is
+  // followed by one more; when that one runs out too, in the same quiet
+  // period, writing again would go on without end. The place stays held.
+  if (
+    row.expired.filter((made) => made.getTime() > since.getTime()).length >=
+    PLACE_EXPIRED_NOTICES
+  )
+    return { action: "stuck", reason: row.expired_why ?? "not-lapsed-in-time" };
   return {
     action: "notice",
     channel: row.verified ? "mail" : "app",
@@ -327,6 +365,31 @@ export const PLACE_ZONE = (account: string) =>
 export const PLACE_CLASS_HELD = (account: string) =>
   `EXISTS(SELECT 1 FROM amp_school_starts es JOIN amp_orgs eo ON eo.id=es.org_id AND eo.kind='school' AND eo.solo AND NOT eo.demo
      WHERE es.account_id=${account} AND es.created_school)`;
+
+/** SQL, an `amp_research_consents` alias: why the account's newest notice
+ * that closed `expired` ran out without a lapse, or NULL when none did.
+ * `reminder-not-queued`: no run had the rule on in the days its reminder
+ * was due. `reminder-not-sent`: the reminder waited (other mail first, the
+ * provider's day spent) until the notice was void. `reminder-<why>`: the
+ * reminder stopped unsent (the provider refused it, `provider-422`; its
+ * own days ran out, `window-ended`). `not-lapsed-in-time`: the reminder
+ * went, or none was due, and the place still did not lapse in its
+ * `PLACE_LAPSE_WINDOW_DAYS`: the day's lapses were spent, the rule was off
+ * or held, the job was down. */
+export const PLACE_EXPIRED_WHY = (c: string) =>
+  `(SELECT CASE
+       WHEN x.channel='app' OR xp.unsubscribed_at IS NOT NULL THEN 'not-lapsed-in-time'
+       WHEN xo.id IS NULL THEN 'reminder-not-queued'
+       WHEN xo.accepted_at IS NOT NULL AND xo.delivery_status IS DISTINCT FROM 'failed' THEN 'not-lapsed-in-time'
+       WHEN xo.accepted_at IS NOT NULL THEN 'reminder-delivery-failed'
+       WHEN xo.stopped_reason IS NULL OR xo.stopped_reason='notice-closed' THEN 'reminder-not-sent'
+       ELSE 'reminder-'||xo.stopped_reason END
+     FROM amp_study_place_notices x
+     LEFT JOIN amp_parent_followup_outbox xo ON xo.user_id=substr(x.account_id,5)
+       AND xo.stage='study-place-reminder-'||replace(x.id::text,'-','')
+     LEFT JOIN amp_parent_followups xp ON xp.user_id=substr(x.account_id,5)
+     WHERE x.account_id=${c}.account_id AND x.study=${c}.study AND x.closed_reason='expired'
+     ORDER BY x.created_at DESC LIMIT 1)`;
 
 /** SQL, a study expression: how many places lapsed in the last 24 hours,
  * what the brake counts (`PLACE_LAPSES_PER_DAY`). */
@@ -365,7 +428,8 @@ export async function readPlaces(
            WHERE r.account_id=c.account_id AND r.study=c.study) AS restored_at,
          ${PLACE_ACTIVITY("c.account_id")} AS last_at,
          COALESCE(n.zone,${PLACE_ZONE("c.account_id")}) AS zone,
-         ${TEACHES_A_CLASS("c.account_id")} AS educator,
+         c.role='educator' AS educator,
+         (c.role='educator' AND ${TEACHES_A_CLASS("c.account_id")}) AS in_class,
          ${PLACE_CLASS_HELD("c.account_id")} AS class_held,
          ${STUDY_ONLY("c.account_id")} AS study_only,
          ${POSSIBLY_A_CHILD("c.account_id")} AS possibly_child,
@@ -388,6 +452,9 @@ export async function readPlaces(
              AND o.delivery_status IS DISTINCT FROM 'failed') AS reminder_accepted_at,
          (SELECT count(*)::int FROM amp_study_place_notices t WHERE t.account_id=c.account_id AND t.study=c.study
            AND t.closed_reason='unsent' AND t.closed_at>now()-interval '30 days') AS unsent,
+         ARRAY(SELECT t.created_at FROM amp_study_place_notices t WHERE t.account_id=c.account_id AND t.study=c.study
+           AND t.closed_reason='expired' ORDER BY t.created_at DESC LIMIT ${PLACE_EXPIRED_NOTICES}) AS expired,
+         ${PLACE_EXPIRED_WHY("c")} AS expired_why,
          now() AS now
        FROM amp_research_consents c
        JOIN amp_access_gifts g ON g.source='research' AND g.reference=c.study||':'||c.account_id
@@ -456,7 +523,9 @@ export interface PlaceReport {
   /** Would get the first notice today: by mail, or only in the app (no
    * confirmed address). Of those, `firstWords` joined before the rule was
    * in the words (30 days from the notice, not 14), `neverPracticed` have
-   * no answer at all, and `educators` have a class the place covers. */
+   * no answer at all, and `educators` joined the study as an educator
+   * (their own study role: a parent, who teaches the family's own class in
+   * the roster, is not one). */
   notice: {
     mail: number;
     app: number;
@@ -470,15 +539,37 @@ export interface PlaceReport {
    * everywhere and any reminder due was accepted in time. */
   lapse: number;
   /** The brake: at most `perDay` places lapse in any 24 hours. `last24h`
-   * have; `waiting` of `lapse` are over what is left of it today. */
-  lapseCap: { perDay: number; last24h: number; waiting: number };
+   * have; `waiting` of `lapse` are over what is left of it today.
+   * `secondNotice`: if nobody practices, how many accounts the brake alone
+   * would keep from lapsing inside their notice's
+   * `PLACE_LAPSE_WINDOW_DAYS`, so that they get a second notice with a new
+   * date (and, should that one run out too, are `stuck`). Counted over
+   * every account told by mail or to be told by mail today, each lapsing
+   * as soon as it may, oldest first, `perDay` in any 24 hours. Above zero,
+   * more places come due at once than the brake lets through in a week. */
+  lapseCap: {
+    perDay: number;
+    last24h: number;
+    waiting: number;
+    secondNotice: number;
+  };
   /** Told, and not to lapse today. */
   told: number;
   /** Not told in a way that counts, by why: `queued` (the mail is still to
    * go), a reason the mail stopped unsent, `delivery-failed` (accepted,
    * then it never left the provider), `unsent` (tried
-   * `PLACE_NOTICE_TRIES` times). None of these can lapse. */
+   * `PLACE_NOTICE_TRIES` times), `not-shown` (a notice in the app whose
+   * card no screen has shown yet). None of these can lapse. */
   waiting: Record<string, number>;
+  /** Accounts with no confirmed address, told only in the app, whose notice
+   * is open: `shown` have seen its card (their days run from then),
+   * `notYetShown` have not, and can't lapse until they do. */
+  appOnly: { shown: number; notYetShown: number };
+  /** For a person to look at, by why (`PLACE_EXPIRED_WHY`):
+   * `PLACE_EXPIRED_NOTICES` notices in a row ran out without a lapse.
+   * Nothing more is written to these accounts and their places stay held
+   * until someone practices, or someone looks. */
+  stuck: Record<string, number>;
   /** Their notice is void (its mail could not be sent, or the days in
    * which it could lapse passed): it would close today and a later run
    * tells them again, with a fresh date. */
@@ -489,9 +580,10 @@ export interface PlaceReport {
   skipped: Record<string, number>;
   /** If nobody practices: the last day each place is held, counted by
    * calendar day where the account is, soonest first. Every account told,
-   * and every account that would be told today (as if its notice went
-   * now). A place lapses the day after its last day, so this is how many
-   * places the rule can end, and when at the earliest. */
+   * and every account that would be told by mail today (as if its notice
+   * went now). Not an account to be told in the app, whose days start when
+   * it sees the card. A place lapses the day after its last day, so this
+   * is how many places the rule can end, and when at the earliest. */
   lastDay: Record<string, number>;
   /** Lapsed earlier and not taken back (they hold no place now, so they
    * are not in `holding`). */
@@ -500,6 +592,29 @@ export interface PlaceReport {
    * to `holding`, and `holding` is `taken` (counted by its own query, the
    * one joining uses) less the places lapsing now. */
   accountedFor: boolean;
+}
+
+/** How many places the brake alone would keep from lapsing inside their
+ * notice's days, if nobody practices: each of `due` lapses as soon as it
+ * may (`opens`), oldest first, never more than `perDay` in any 24 hours
+ * (`lapsed`: when the last day's went), and one that cannot before its
+ * notice is void (`ends`) is counted. Pure. */
+export function capForecast(
+  due: { opens: number; ends: number }[],
+  lapsed: number[],
+  now: number,
+  perDay = PLACE_LAPSES_PER_DAY,
+) {
+  const times = [...lapsed].sort((a, b) => a - b);
+  let late = 0;
+  for (const place of [...due].sort((a, b) => a.opens - b.opens)) {
+    const free =
+      times.length >= perDay ? times[times.length - perDay]! + DAY : -Infinity;
+    const at = Math.max(place.opens, now, free);
+    if (at >= place.ends) late++;
+    else times.push(at);
+  }
+  return late;
 }
 
 export async function placeReport(
@@ -523,9 +638,16 @@ export async function placeReport(
     notice: { mail: 0, app: 0, firstWords: 0, neverPracticed: 0, educators: 0 },
     reminder: 0,
     lapse: 0,
-    lapseCap: { perDay: PLACE_LAPSES_PER_DAY, last24h: 0, waiting: 0 },
+    lapseCap: {
+      perDay: PLACE_LAPSES_PER_DAY,
+      last24h: 0,
+      waiting: 0,
+      secondNotice: 0,
+    },
     told: 0,
     waiting: {},
+    appOnly: { shown: 0, notYetShown: 0 },
+    stuck: {},
     toTellAgain: 0,
     practicedSinceNotice: 0,
     skipped: {},
@@ -541,6 +663,9 @@ export async function placeReport(
   const bump = (counts: Record<string, number>, key: string) => {
     counts[key] = (counts[key] ?? 0) + 1;
   };
+  /** When each place may lapse at the earliest and when its notice is
+   * void, for the brake's forecast (`capForecast`). */
+  const due: { opens: number; ends: number }[] = [];
   for (const row of rows) {
     const decision = decidePlace(row);
     if (decision.action === "skip") bump(report.skipped, decision.reason);
@@ -554,17 +679,30 @@ export async function placeReport(
         report.notice.firstWords++;
       if (!row.last_at) report.notice.neverPracticed++;
       if (row.educator) report.notice.educators++;
-      const until = lapseAt({
-        since: decision.since,
-        noticedAt: row.now,
-        days: decision.days,
-        channel: decision.channel,
-      });
-      bump(report.lastDay, dayIn(until, row.zone));
-    } else if (decision.action === "waiting")
+      // A notice in the app has no day until its card is shown.
+      if (decision.channel === "mail") {
+        const until = lapseAt({
+          since: decision.since,
+          noticedAt: row.now,
+          days: decision.days,
+          channel: decision.channel,
+        });
+        const day = dayIn(until, row.zone);
+        bump(report.lastDay, day);
+        const opens = dayOverEverywhere(day).getTime();
+        due.push({ opens, ends: opens + PLACE_LAPSE_WINDOW_DAYS * DAY });
+      }
+    } else if (decision.action === "waiting") {
       bump(report.waiting, decision.stopped ?? "queued");
+      if (decision.stopped === "not-shown") report.appOnly.notYetShown++;
+    } else if (decision.action === "stuck") bump(report.stuck, decision.reason);
     else {
       bump(report.lastDay, decision.day);
+      if (row.notice_channel === "app") report.appOnly.shown++;
+      due.push({
+        opens: dayOverEverywhere(decision.day).getTime(),
+        ends: decision.ends.getTime(),
+      });
       if (decision.action === "held") report.told++;
       else if (decision.action === "remind") report.reminder++;
       else report.lapse++;
@@ -592,21 +730,29 @@ export async function placeReport(
     await db.query<{
       held_at: Date | null;
       ran_at: Date | null;
-      lapsed: number;
+      lapsed: Date[];
+      now: Date;
     }>(
       `SELECT (SELECT h.held_at FROM amp_study_place_holds h WHERE h.released_at IS NULL) AS held_at,
          (SELECT l.ran_at FROM amp_study_place_lane l WHERE l.study=$1) AS ran_at,
-         ${LAPSED_TODAY("$1")} AS lapsed`,
+         ARRAY(SELECT ld.lapsed_at FROM amp_study_place_notices ld WHERE ld.study=$1
+           AND ld.lapsed_at>now()-interval '24 hours' ORDER BY ld.lapsed_at) AS lapsed,
+         now() AS now`,
       [study],
     )
   ).rows[0]!;
   report.held = lane.held_at !== null;
   report.heldSince = lane.held_at?.toISOString() ?? null;
   report.lastRun = lane.ran_at?.toISOString() ?? null;
-  report.lapseCap.last24h = lane.lapsed;
+  report.lapseCap.last24h = lane.lapsed.length;
   report.lapseCap.waiting = Math.max(
     0,
-    report.lapse - Math.max(0, PLACE_LAPSES_PER_DAY - lane.lapsed),
+    report.lapse - Math.max(0, PLACE_LAPSES_PER_DAY - lane.lapsed.length),
+  );
+  report.lapseCap.secondNotice = capForecast(
+    due,
+    lane.lapsed.map((at) => at.getTime()),
+    lane.now.getTime(),
   );
   report.accountedFor =
     report.active +
@@ -618,6 +764,7 @@ export async function placeReport(
       report.practicedSinceNotice +
       report.toTellAgain +
       sum(report.waiting) +
+      sum(report.stuck) +
       sum(report.skipped) ===
       report.holding && report.holding === counted.taken - counted.lapsing;
   return report;

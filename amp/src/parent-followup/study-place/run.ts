@@ -9,8 +9,9 @@
  * Like the weekly it is a lane of its own beside the automatic notes
  * (weekly/delivery.ts): the notes' worker never claims its rows, and a send
  * is the worker's own (one row per notice and kind, the address's lock, one
- * immutable payload, one provider key per row, one record in the founder's
- * ledger). What differs is who may be written to. The first notice and the
+ * provider key per row, one record in the founder's ledger). Its words are
+ * written when it goes, never before: a mail names a day, and a mail kept
+ * from an earlier try would name the wrong one (`deliverOne`). What differs is who may be written to. The first notice and the
  * lapse note are about the account's access, so they go to an account that
  * stopped the optional mail too (mail.ts cites the law); the last reminder
  * does not.
@@ -119,8 +120,13 @@ export interface PlaceRun {
   /** The lane's mail waits for the provider's next day: the day's quota is
    * short (`PLACE_PLAN_SHARE`) or spent. */
   mailPaused: boolean;
-  /** Told, with the mail not accepted yet: none of these can lapse. */
+  /** Told, with the mail not accepted yet or the card in the app not
+   * shown yet: none of these can lapse. */
   waiting: number;
+  /** Two notices in a row ran out without a lapse: nothing more is written
+   * to these, their places stay held, and a person looks (the report says
+   * why). */
+  stuck: number;
   /** A notice closed: the account practiced, or the rule no longer reads it. */
   closed: number;
   /** Mails the provider accepted. */
@@ -217,7 +223,9 @@ async function locked<T>(
 }
 
 /** Tells an account: the notice row, and its mail when it has a confirmed
- * address. An account without one is told in the app alone, from now. */
+ * address. An account without one is told in the app alone, and its notice
+ * counts from when its card is first shown to it (place.ts `placeShown`),
+ * not from now. */
 async function tell(pool: Pool, study: string, accountId: string) {
   return locked(pool, accountId, async (client) => {
     // Decided again under the lock: an answer, a plan bought or sharing
@@ -228,8 +236,8 @@ async function tell(pool: Pool, study: string, accountId: string) {
     if (!row || decision?.action !== "notice") return false;
     const id = randomUUID();
     const made = await client.query(
-      `INSERT INTO amp_study_place_notices(id,account_id,study,quiet_since,channel,notice_days,zone,noticed_at)
-       VALUES($1,$2,$3,$4,$5,$6,$7,CASE WHEN $5='app' THEN now() END)
+      `INSERT INTO amp_study_place_notices(id,account_id,study,quiet_since,channel,notice_days,zone)
+       VALUES($1,$2,$3,$4,$5,$6,$7)
        ON CONFLICT(account_id,study) WHERE closed_at IS NULL DO NOTHING`,
       [
         id,
@@ -365,7 +373,9 @@ const ROW = `SELECT o.id,o.user_id,o.stage,o.payload,o.attempts,o.first_dispatch
     (SELECT max(r.restored_at) FROM amp_study_place_notices r WHERE r.account_id=n.account_id AND r.study=n.study) AS restored_at,
     ${PLACE_ACTIVITY("'amp|'||o.user_id")} AS last_at,
     COALESCE(n.zone,${PLACE_ZONE("'amp|'||o.user_id")}) AS zone,
-    ${TEACHES_A_CLASS("'amp|'||o.user_id")} AS educator,
+    ((SELECT sc.role FROM amp_research_consents sc WHERE sc.account_id=n.account_id AND sc.study=n.study
+        ORDER BY sc.consented_at DESC,sc.id DESC LIMIT 1)='educator'
+      AND ${TEACHES_A_CLASS("'amp|'||o.user_id")}) IS TRUE AS in_class,
     ${PLACE_CLASS_HELD("'amp|'||o.user_id")} AS class_held,
     ${STUDY_ONLY("'amp|'||o.user_id")} AS study_only,
     (SELECT count(*)::int FROM amp_acquisition_messages hm WHERE hm.user_id=o.user_id
@@ -411,7 +421,7 @@ interface MailRow {
   restored_at: Date | null;
   last_at: Date | null;
   zone: string | null;
-  educator: boolean;
+  in_class: boolean;
   class_held: boolean;
   study_only: boolean;
   recent_hand: number;
@@ -494,7 +504,8 @@ export function placeMailStop(
 
 /** The words of one mail, from the row as of now. The day the place is
  * held through is counted from this send for the notice (its time runs
- * from when it goes), and from the notice's own for the reminder. */
+ * from when it goes), and from the notice's own for the reminder. Always a
+ * day ahead: 14 or 30 days on for a notice, two or more for a reminder. */
 function compose(config: MailConfig, row: MailRow): FollowupMail {
   const kind = kindOf(row.stage);
   const since = quietSince({
@@ -525,7 +536,7 @@ function compose(config: MailConfig, row: MailRow): FollowupMail {
     token: row.unsubscribe_token!,
     content: {
       firstName: clearFirstName(row.account_name),
-      educator: row.educator,
+      inClass: row.in_class,
       classHeld: row.class_held,
       practiced: row.last_at ? dayIn(row.last_at, row.zone) : null,
       until: dayIn(until, row.zone),
@@ -533,6 +544,10 @@ function compose(config: MailConfig, row: MailRow): FollowupMail {
     },
   });
 }
+
+/** The same mail to the same reader, word for word. */
+const sameWords = (a: FollowupMail, b: FollowupMail) =>
+  a.to === b.to && a.subject === b.subject && a.text === b.text;
 
 type Step = {
   delivery: Delivery;
@@ -625,7 +640,21 @@ async function deliverOne(
       await db.query("COMMIT");
       return { delivery: { deferred: crowded } };
     }
-    job = await leaseRow(db, row, row.payload ?? compose(config, row), {
+    // The words are written now, from the notice as it stands: a mail names
+    // a day, and words kept from an earlier try (the provider's limit, the
+    // rule off or held since) would name a day the rule no longer holds the
+    // place through, or one already past.
+    const mail = compose(config, row);
+    // While an earlier try's outcome is unknown, only the same words may go
+    // again (one provider key per row, worker.ts). Words that have changed
+    // since are not sent: the row stops, and the rule tells the account
+    // afresh, with a notice and a date of its own (`decidePlace`).
+    if (row.payload && row.attempts > 0 && !sameWords(row.payload, mail)) {
+      await stopRow(db, row.id, "words-changed");
+      await db.query("COMMIT");
+      return { delivery: { stopped: "words-changed" } };
+    }
+    job = await leaseRow(db, row, mail, {
       purpose: "followup",
       intentKey: row.stage,
       approvedAt: ledger.now,
@@ -648,6 +677,13 @@ async function deliverOne(
   ).rows[0];
   if (!fresh || placeMailStop({ ...fresh, attempts: fresh.attempts - 1 }, live))
     return { delivery: await abandonRow(pool, job) };
+  // Only the words of this moment leave: no place mail names a day other
+  // than its notice's. A mail written the minute before midnight where its
+  // reader is, or before an answer came in, goes back and is written again.
+  if (!sameWords(job.mail, compose(config, fresh))) {
+    await returnRow(pool, job);
+    return { delivery: { deferred: "words-changed" } };
+  }
   const answer = await dispatchRow(send, job);
   if (answer && "limited" in answer) {
     await returnRow(pool, job);
@@ -693,6 +729,7 @@ export async function runStudyPlaces(
     capped: 0,
     mailPaused: false,
     waiting: 0,
+    stuck: 0,
     closed: 0,
     sent: 0,
     unclear: 0,
@@ -758,6 +795,7 @@ export async function runStudyPlaces(
       decision.action === "close" ||
       (decision.action === "skip" && row.notice_id !== null);
     if (decision.action === "waiting") run.waiting++;
+    if (decision.action === "stuck") run.stuck++;
     if (!act) continue;
     // The day's lapses are spent: the rest are not tried.
     if (decision.action === "lapse" && capped) continue;
