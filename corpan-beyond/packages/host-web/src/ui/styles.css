@@ -1,0 +1,124 @@
+/* The house style first: tokens plus every shared part's look. Type sizes,
+   spacing, radii and colours below all come from its tokens. */
+@import "../../../../../ui/parts/src/styles/index.css";
+
+/* The reset the parts expect (ui/parts/demo/demo.css does the same). */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font: var(--ui-text-label) / var(--ui-leading) var(--ui-font);
+}
+button, textarea { font: inherit; }
+
+/* Shell column. */
+.shell-main {
+  --ui-measure: 46rem;
+  --ui-gutter-left: var(--ui-space-4);
+  --ui-gutter-right: var(--ui-space-4);
+}
+.shell-scroll { padding-block: var(--ui-space-4) var(--ui-space-7); }
+
+/* Header. */
+header.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  flex-wrap: wrap;
+  max-width: var(--ui-measure);
+  margin: 0 auto;
+  padding: var(--ui-space-3) var(--ui-space-4);
+}
+header.top h1 { font-size: var(--ui-text-body); margin: 0; }
+header.top .sub { color: var(--ui-ink-2); font-size: var(--ui-text-small); margin-left: var(--ui-space-2); }
+nav.tabs { display: flex; gap: var(--ui-space-2); flex-wrap: wrap; }
+nav.tabs a {
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  padding: var(--ui-space-1) var(--ui-space-3);
+  color: var(--ui-ink);
+  text-decoration: none;
+  font-size: var(--ui-text-small);
+}
+nav.tabs a.active { background: var(--ui-ink); color: var(--ui-surface); border-color: var(--ui-ink); }
+
+/* Cards. */
+.card {
+  background: var(--ui-raised);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-panel);
+  padding: var(--ui-space-5);
+  margin-block-end: var(--ui-space-4);
+}
+.card h2 { margin: 0 0 var(--ui-space-2); font-size: var(--ui-text-title); }
+.card h3 { margin: var(--ui-space-4) 0 var(--ui-space-2); font-size: var(--ui-text-label); font-weight: 650; }
+.card p { margin: var(--ui-space-2) 0; }
+.hint { color: var(--ui-ink-2); font-size: var(--ui-text-small); }
+.error { color: var(--ui-danger); font-size: var(--ui-text-small); }
+.meta { color: var(--ui-ink-2); font-size: var(--ui-text-small); margin-top: var(--ui-space-3); word-break: break-all; }
+.progress { color: var(--ui-ink-2); font-size: var(--ui-text-small); margin-bottom: var(--ui-space-2); }
+.prompt { font-size: var(--ui-text-read); line-height: var(--ui-leading); margin: var(--ui-space-3) 0; }
+
+/* Badges: the exception marks (grades, flags, pending banks). */
+.badge {
+  display: inline-block;
+  font-size: var(--ui-text-small);
+  font-weight: 600;
+  padding: 1px var(--ui-space-2);
+  border-radius: 999px;
+  border: 1px solid var(--ui-line);
+  color: var(--ui-ink-2);
+  vertical-align: middle;
+  margin-left: var(--ui-space-1);
+}
+.badge.grade-A, .badge.grade-B { color: var(--ui-accent); border-color: var(--ui-accent); }
+.badge.grade-C, .badge.grade-Cstar, .badge.flag, .badge.pending { color: var(--ui-warning); border-color: var(--ui-warning); }
+
+/* Layout bits. */
+.row { display: flex; gap: var(--ui-space-3); align-items: center; flex-wrap: wrap; margin: var(--ui-space-2) 0; }
+.grow { flex: 1; }
+.list { margin: var(--ui-space-2) 0; padding-left: var(--ui-space-5); }
+.list li { margin: var(--ui-space-1) 0; line-height: var(--ui-leading); }
+
+/* The plan's weight bars. */
+.weightbar { height: 6px; background: var(--ui-line); border-radius: 3px; overflow: hidden; }
+.weightbar span { display: block; height: 100%; background: var(--ui-accent); }
+
+/* Answer rows after answering. */
+li:has(> .answer-correct), .answer-correct { background: var(--ui-wash); border-radius: var(--ui-radius-small); }
+li:has(> .answer-wrong), .answer-wrong { background: color-mix(in srgb, var(--ui-danger) 10%, transparent); border-radius: var(--ui-radius-small); }
+
+/* Trial answers and ratings. */
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ui-space-2); margin: var(--ui-space-3) 0; }
+.ratings { display: flex; gap: var(--ui-space-2); margin-top: var(--ui-space-4); }
+.ratings > * { flex: 1; }
+
+/* Danger actions. */
+button.danger { color: var(--ui-danger); border-color: var(--ui-danger); }
+button.danger[data-ui~="button"][data-kind="main"] { background: var(--ui-danger); color: var(--ui-on-accent); }
+
+/* Decision record table. */
+table.traces { width: 100%; border-collapse: collapse; font-size: var(--ui-text-small); }
+table.traces th, table.traces td {
+  text-align: left;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-bottom: 1px solid var(--ui-line);
+  vertical-align: top;
+  word-break: break-all;
+}
+table.traces th { color: var(--ui-ink-2); font-weight: 600; }
+
+/* Sync preview. */
+pre.sync {
+  background: var(--ui-ink);
+  color: var(--ui-surface);
+  border-radius: var(--ui-radius-small);
+  padding: var(--ui-space-3);
+  font-size: var(--ui-text-small);
+  overflow-x: auto;
+  max-height: 300px;
+}
+
+audio { width: 100%; margin: var(--ui-space-3) 0; }
