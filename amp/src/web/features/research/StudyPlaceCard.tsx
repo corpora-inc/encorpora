@@ -80,7 +80,10 @@ export function usePlaceShown(unseen: boolean) {
     const tell = () => {
       if (told || document.visibilityState !== "visible") return;
       told = true;
-      placeShown(current.current).catch(() => {
+      // Nothing here is the person's to do or to read: the failure is
+      // logged, and the card says so again the next time it is shown.
+      placeShown(current.current).catch((failure: unknown) => {
+        reportError(failure, "record that the study place card was shown");
         told = false;
       });
     };
