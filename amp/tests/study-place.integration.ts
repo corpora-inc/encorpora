@@ -5,15 +5,27 @@
  * held back by other mail; the lapse and what it leaves; taking a place
  * back, through the cap; an educator's class; and the counts report. */
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import test from "node:test";
 import Fastify from "fastify";
 import type { Pool } from "pg";
 import { STUDY_ACCESS_ENDS } from "../src/access-grants/contracts.js";
 import { runPipelineCommand } from "../src/acquisition/pipeline.js";
 import { deleteAccount } from "../src/account/delete-account.js";
+import {
+  approve,
+  createApproval,
+  mailedApprovalUrl,
+  openApproval,
+  removeApproval,
+} from "../src/family/approvals.js";
 import { ensureFamilyClass } from "../src/family/family-class.js";
 import { FamilyRepository } from "../src/family/repository.js";
+import { purgeExpiredPrivacyRecords } from "../src/family/retention.js";
+import {
+  inviteSecondParent,
+  removeSecondParent,
+} from "../src/family/second-parent.js";
 import { STUDY_PLACE_TEMPLATES } from "../src/parent-followup/contracts.js";
 import type { FollowupMail } from "../src/parent-followup/mail.js";
 import { unsubscribe } from "../src/parent-followup/repository.js";
@@ -25,11 +37,14 @@ import {
   type PlaceOptions,
 } from "../src/parent-followup/study-place/run.js";
 import type { Transport } from "../src/parent-followup/worker.js";
+import { purgeInactiveLearners } from "../src/privacy/retention.js";
 import { joinStudy, stopSharing, studyState } from "../src/research/join.js";
 import { registerResearchJoinRoutes } from "../src/research/join-routes.js";
 import {
   FIRST_CONSENT_VERSION,
+  PLACE_EXPIRED_NOTICES,
   PLACE_LAPSES_PER_DAY,
+  PLACE_LAPSE_WINDOW_DAYS,
   PLACE_NOTICE_TRIES,
   STUDY_PLACES,
   researchConsent,
@@ -37,9 +52,10 @@ import {
   studyStateSchema,
   type JoinApplication,
 } from "../src/research/join-terms.js";
-import { restorePlace } from "../src/research/place.js";
+import { placeShown, restorePlace } from "../src/research/place.js";
 import {
   dayIn,
+  dayOverEverywhere,
   decidePlace,
   placeReport,
   readPlaces,
@@ -56,7 +72,16 @@ import {
   classPilotState,
   startSchoolClass,
 } from "../src/schools/pilots.js";
-import { SchoolRepository, generateHandle } from "../src/schools/repository.js";
+import { SchoolRepository } from "../src/schools/repository.js";
+import { removeDemoOrg } from "../src/schools/demo/remove.js";
+import { eraseBatch } from "../src/schools/privacy.js";
+import { removeStudent, setStudentClasses } from "../src/schools/roster.js";
+import {
+  acceptInvite,
+  endStaff,
+  mailedInviteUrl,
+  setStaffClasses,
+} from "../src/schools/staff.js";
 import {
   answer,
   approveAll,
@@ -81,19 +106,21 @@ const agree = { version: researchConsent.version, agreed: true as const };
 const account = (id: string) => `amp|${id}`;
 
 /** A family account through the pitch, in the study since `days` ago, on
- * the words named. */
+ * the words named, as the applicant named: a parent, unless it says an
+ * educator. */
 async function member(
   pool: Pool,
   id: string,
   days: number,
   version: string = researchConsent.version,
+  role: JoinApplication["role"] = "parent",
 ) {
   await signup(pool, id);
   const joined = await joinStudy(
     new FamilyRepository(pool, false),
     account(id),
     {
-      application: parent,
+      application: { ...parent, role },
       consent: agree,
     },
   );
@@ -121,9 +148,25 @@ async function pass(pool: Pool, days: number) {
     `UPDATE amp_parent_followup_outbox SET accepted_at=accepted_at-$1::interval,available_at=available_at-$1::interval,
        send_by=send_by-$1::interval,first_dispatch_at=first_dispatch_at-$1::interval,moment_at=moment_at-$1::interval`,
     "UPDATE amp_acquisition_messages SET sent_at=sent_at-$1::interval,claimed_at=claimed_at-$1::interval",
+    // A removal happened that long ago too: the privacy log's line and the
+    // roster's tombstone.
+    "UPDATE amp_privacy_events SET occurred_at=occurred_at-$1::interval,expires_at=expires_at-$1::interval",
+    "UPDATE amp_people SET deleted_at=deleted_at-$1::interval WHERE deleted_at IS NOT NULL",
+    "UPDATE amp_study_place_lane SET mail_paused_until=mail_paused_until-$1::interval",
   ])
     await pool.query(statement, by);
+  // A teaching that ended, ended that many whole days longer ago.
+  if (days >= 1)
+    await pool.query(
+      "UPDATE amp_enrollments SET begin_on=begin_on-$1::int,end_on=end_on-$1::int WHERE end_on IS NOT NULL",
+      [Math.floor(days)],
+    );
 }
+
+/** The account's place card was on its screen: what the card itself tells
+ * the server (place.ts `placeShown`). */
+const shown = (pool: Pool, id: string) =>
+  placeShown(new FamilyRepository(pool, false), account(id));
 
 /** One run of the rule: every holder read, no pause, and what it sent. */
 async function run(
@@ -178,6 +221,10 @@ const stages = async (pool: Pool, id: string) =>
     )
   ).rows.map(({ kind, state }) => `${kind}:${state}`);
 const holds = (pool: Pool, id: string) => holdsPlace(pool, account(id), STUDY);
+/** What the rule would do about the account now. */
+const due = async (pool: Pool, id: string) =>
+  decidePlace((await readPlaces(pool, STUDY, { accountId: account(id) }))[0]!)
+    .action;
 const sharing = async (pool: Pool, id: string) =>
   (await studyState(pool, account(id)))?.sharing;
 
@@ -270,7 +317,7 @@ test(
         }).format(new Date(`${day}T12:00:00Z`));
       assert.ok(
         first.mail[0]!.text.includes(
-          `Nobody on your account has practiced since ${month(last)}.`,
+          `Nobody on your account has practiced in AMP since ${month(last)}.`,
         ),
       );
       assert.ok(
@@ -449,11 +496,14 @@ test(
         ),
       );
       assert.ok(!to("now@example.com").text.includes("start today"));
+      // Never practiced: since the day it took its place, 60 days ago.
       assert.ok(
         to("now@example.com").text.includes(
-          "Nobody on your account has practiced yet.",
+          `Nobody on your account has practiced in AMP since ${placeDate(dayIn(new Date(Date.now() - 60 * DAY), null))}.`,
         ),
       );
+      for (const mail of told.mail)
+        assert.doesNotMatch(mail.text, /practiced yet|last practiced/);
       assert.equal((await notices(pool, "first"))[0]!.notice_days, 30);
       assert.equal((await notices(pool, "now"))[0]!.notice_days, 14);
       // Sixteen days on, reminded on the twelfth: the current words' member
@@ -605,7 +655,103 @@ test(
 );
 
 test(
-  "an account with no confirmed address gets no mail: told in the app, it lapses 44 days after its last activity",
+  "an account with no confirmed address gets no mail: its notice counts from when its card is first shown, and it never lapses unseen",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      for (const id of ["a", "away"]) {
+        await member(pool, id, 20);
+        await pool.query(
+          `UPDATE amp_auth_users SET "emailVerified"=false WHERE id=$1`,
+          [id],
+        );
+      }
+      const told = await run(pool);
+      assert.deepEqual([told.noticed, told.sent], [2, 0]);
+      assert.equal(told.mail.length, 0);
+      // The notice is made, and counts from nothing yet: nobody saw it.
+      assert.deepEqual(await notices(pool, "a"), [
+        {
+          id: (await notices(pool, "a"))[0]!.id,
+          channel: "app",
+          notice_days: 14,
+          noticed: false,
+          reminded: false,
+          lapsed: false,
+          closed_reason: null,
+        },
+      ]);
+      assert.deepEqual(await stages(pool, "a"), []);
+      assert.equal(await due(pool, "a"), "waiting");
+      const unseen = await placeReport(pool, STUDY);
+      assert.deepEqual(unseen.appOnly, { shown: 0, notYetShown: 2 });
+      assert.deepEqual(unseen.waiting, { "not-shown": 2 });
+      assert.deepEqual(unseen.lastDay, {});
+      assert.equal(unseen.accountedFor, true);
+      // Nobody signs in for 80 days: day 100 of quiet, far past 44. Not
+      // lapsed, not closed, not told again.
+      await pass(pool, 80);
+      const quiet = await run(pool);
+      assert.deepEqual(
+        [quiet.lapsed, quiet.noticed, quiet.closed, quiet.waiting],
+        [0, 0, 0, 2],
+      );
+      assert.equal(await holds(pool, "a"), true);
+      // The account's screens carry the notice: the day it names if shown
+      // today, marked as not shown yet. Reading `/me` is not being shown.
+      const day = dayIn(new Date(Date.now() + 14 * DAY), null);
+      assert.deepEqual((await studyState(pool, account("a")))?.place, {
+        held: day,
+        unseen: true,
+      });
+      assert.equal((await notices(pool, "a"))[0]!.noticed, false);
+      // The card is on the screen and says so: told, from now.
+      await shown(pool, "a");
+      assert.equal((await notices(pool, "a"))[0]!.noticed, true);
+      assert.deepEqual((await studyState(pool, account("a")))?.place, {
+        held: day,
+      });
+      // Shown again: nothing moves.
+      const first = (
+        await pool.query(
+          "SELECT noticed_at FROM amp_study_place_notices WHERE account_id=$1",
+          [account("a")],
+        )
+      ).rows[0].noticed_at;
+      await shown(pool, "a");
+      assert.deepEqual(
+        (
+          await pool.query(
+            "SELECT noticed_at FROM amp_study_place_notices WHERE account_id=$1",
+            [account("a")],
+          )
+        ).rows[0].noticed_at,
+        first,
+      );
+      const seen = await placeReport(pool, STUDY);
+      assert.deepEqual(seen.appOnly, { shown: 1, notYetShown: 1 });
+      assert.deepEqual(seen.lastDay, { [day]: 1 });
+      // Thirteen days after it was shown: held, whatever its 100 quiet days.
+      await pass(pool, 13);
+      const waiting = await run(pool);
+      assert.deepEqual([waiting.lapsed, waiting.reminded], [0, 0]);
+      // Sixteen days after: the day it named is over everywhere. Lapsed,
+      // and still no mail. The account that never saw its card keeps its
+      // place.
+      await pass(pool, 3);
+      const lapsed = await run(pool);
+      assert.deepEqual([lapsed.lapsed, lapsed.sent], [1, 0]);
+      assert.deepEqual(await stages(pool, "a"), []);
+      assert.equal(await sharing(pool, "a"), true);
+      assert.equal((await notices(pool, "a"))[0]!.lapsed, true);
+      assert.equal((await notices(pool, "away"))[0]!.noticed, false);
+      assert.equal(await due(pool, "away"), "waiting");
+    }),
+);
+
+test(
+  "a card shown early gives no less than 44 quiet days; shown while the rule is off or held, or to an account told by mail, it changes nothing",
   options,
   () =>
     withSchema(async (pool) => {
@@ -614,36 +760,53 @@ test(
       await pool.query(
         `UPDATE amp_auth_users SET "emailVerified"=false WHERE id='a'`,
       );
-      const told = await run(pool);
-      assert.deepEqual([told.noticed, told.sent], [1, 0]);
-      assert.equal(told.mail.length, 0);
-      assert.deepEqual(await notices(pool, "a"), [
-        {
-          id: (await notices(pool, "a"))[0]!.id,
-          channel: "app",
-          notice_days: 14,
-          noticed: true,
-          reminded: false,
-          lapsed: false,
-          closed_reason: null,
-        },
-      ]);
-      assert.deepEqual(await stages(pool, "a"), []);
-      // Its screens carry the notice: held through day 44.
-      const until = dayIn(new Date(Date.now() + 24 * DAY), null);
-      assert.deepEqual((await studyState(pool, account("a")))?.place, {
-        held: until,
+      await member(pool, "mail", 20);
+      assert.equal((await run(pool)).noticed, 2);
+      // The rule held: no screen names a day, and a card that asks anyway
+      // tells nobody.
+      await runPipelineCommand(pool, {
+        action: "hold-study-places",
+        reason: "a count looks wrong",
       });
-      // Day 40 of quiet: past 30, and past the notice's 14 days; not lapsed.
+      assert.equal((await studyState(pool, account("a")))?.place, undefined);
+      await shown(pool, "a");
+      assert.equal((await notices(pool, "a"))[0]!.noticed, false);
+      await runPipelineCommand(pool, {
+        action: "release-study-places",
+        reason: "counted again",
+      });
+      // Off: the same.
+      await run(pool, { on: false });
+      await shown(pool, "a");
+      assert.equal((await notices(pool, "a"))[0]!.noticed, false);
+      await run(pool);
+      // An account told by mail: its notice counts from the mail alone.
+      const mailed = (
+        await pool.query(
+          "SELECT noticed_at FROM amp_study_place_notices WHERE account_id=$1",
+          [account("mail")],
+        )
+      ).rows[0].noticed_at;
+      await shown(pool, "mail");
+      assert.deepEqual(
+        (
+          await pool.query(
+            "SELECT noticed_at FROM amp_study_place_notices WHERE account_id=$1",
+            [account("mail")],
+          )
+        ).rows[0].noticed_at,
+        mailed,
+      );
+      // Shown on day 20 of quiet: held through day 44, not day 34.
+      await shown(pool, "a");
+      assert.deepEqual((await studyState(pool, account("a")))?.place, {
+        held: dayIn(new Date(Date.now() + 24 * DAY), null),
+      });
       await pass(pool, 20);
-      const waiting = await run(pool);
-      assert.deepEqual([waiting.lapsed, waiting.reminded], [0, 0]);
-      // Day 46: lapsed, and still no mail.
+      assert.equal((await run(pool)).lapsed, 0);
       await pass(pool, 6);
-      const lapsed = await run(pool);
-      assert.deepEqual([lapsed.lapsed, lapsed.sent], [1, 0]);
-      assert.deepEqual(await stages(pool, "a"), []);
-      assert.equal(await sharing(pool, "a"), true);
+      assert.equal((await run(pool)).lapsed, 1);
+      assert.equal((await notices(pool, "a"))[0]!.lapsed, true);
     }),
 );
 
@@ -1051,6 +1214,63 @@ test(
     }),
 );
 
+test(
+  "the route: the card says it was shown with one POST, which answers the account's state; an account not in the study is refused",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      const families = new FamilyRepository(pool, false);
+      let signedIn = "";
+      const app = Fastify();
+      await registerResearchJoinRoutes(app, {
+        pool,
+        families,
+        authenticate: async () => signedIn,
+        origin: "https://amp.example",
+      });
+      try {
+        const post = () =>
+          app.inject({
+            method: "POST",
+            url: "/api/v1/research/place/shown",
+            payload: {},
+          });
+        await signup(pool, "never");
+        signedIn = account("never");
+        const stranger = await post();
+        assert.equal(stranger.statusCode, 404);
+        assert.deepEqual(stranger.json(), { error: "not_in_study" });
+        // A member with nothing to be shown: its state, nothing changed.
+        await member(pool, "a", 20);
+        await pool.query(
+          `UPDATE amp_auth_users SET "emailVerified"=false WHERE id='a'`,
+        );
+        signedIn = account("a");
+        const nothing = await post();
+        assert.equal(nothing.statusCode, 200);
+        assert.equal(nothing.json().place, undefined);
+        assert.deepEqual(await notices(pool, "a"), []);
+        // Told in the app: `/me` carries the notice as not yet shown; the
+        // POST is when it was, and answers the state without the mark.
+        assert.equal((await run(pool)).noticed, 1);
+        const day = dayIn(new Date(Date.now() + 24 * DAY), null);
+        const before = (await studyState(pool, signedIn))!;
+        assert.deepEqual(before.place, { held: day, unseen: true });
+        assert.deepEqual(studyStateSchema.parse(before), before);
+        const told = await post();
+        assert.equal(told.statusCode, 200);
+        assert.equal(told.headers["cache-control"], "no-store");
+        const body = told.json();
+        assert.deepEqual(studyStateSchema.parse(body), body);
+        assert.deepEqual(body.place, { held: day });
+        assert.equal((await notices(pool, "a"))[0]!.noticed, true);
+      } finally {
+        await app.close();
+      }
+    }),
+);
+
 const classInput = () => ({
   requestId: randomUUID(),
   schoolName: "Fixture School",
@@ -1069,7 +1289,7 @@ test(
       await approveAll(pool);
       const schools = new SchoolRepository(pool);
       const classroom = async (id: string) => {
-        await member(pool, id, 60);
+        await member(pool, id, 60, researchConsent.version, "educator");
         const created = await startSchoolClass(
           schools,
           account(id),
@@ -1101,7 +1321,9 @@ test(
       assert.deepEqual([told.noticed, told.sent], [1, 1]);
       assert.equal(told.mail[0]!.to, "quiet@example.com");
       assert.ok(
-        told.mail[0]!.text.includes("Nobody in your class has practiced yet."),
+        told.mail[0]!.text.includes(
+          `Nobody in your class has practiced in AMP since ${placeDate(dayIn(new Date(Date.now() - 60 * DAY), null))}.`,
+        ),
       );
       assert.deepEqual(await notices(pool, "busy"), []);
       // A student's answer after the notice keeps the place.
@@ -1133,32 +1355,14 @@ test(
       // A tutor: a group in the family org, with a student of another
       // family, who answered an hour ago. The tutor has no child and
       // never practices.
-      await member(pool, "tutor", 60);
-      const client = await pool.connect();
-      const group = (await ensureFamilyClass(client, pool, account("tutor"), {
-        converting: false,
-        withoutChildren: true,
-      }).finally(() => client.release()))!;
-      // Another family's child, taken into the tutor's group.
-      const pupil = { learnerId: await learner(pool, "elsewhere") };
-      const person = randomUUID();
-      await pool.query(
-        `INSERT INTO amp_people(id,tenant_id,given_name,handle,learner_id,timezone)
-         VALUES($1,$2,'Ada',$3,$4,'America/New_York')`,
-        [person, group.orgId, generateHandle(), pupil.learnerId],
-      );
-      await pool.query(
-        `INSERT INTO amp_org_roles(id,person_id,org_id,role,begin_on) VALUES($1,$2,$3,'student',current_date)`,
-        [randomUUID(), person, group.orgId],
-      );
-      await pool.query(
-        `INSERT INTO amp_enrollments(id,class_id,person_id,role,begin_on) VALUES($1,$2,$3,'student',current_date)`,
-        [randomUUID(), group.classId, person],
-      );
+      await member(pool, "tutor", 60, researchConsent.version, "educator");
+      // Another family's child, taken into the tutor's group the way the
+      // product does it: the tutor's link, the parent's approval.
+      const pupil = await approved(pool, "tutor", "elsewhere");
       await answer(pool, pupil.learnerId, 1, "1 hour");
       // A teacher in a school with other teachers: neither a "Just my
       // class" school nor one this account started.
-      await member(pool, "owner", 60);
+      await member(pool, "owner", 60, researchConsent.version, "educator");
       const school = await startSchoolClass(
         schools,
         account("owner"),
@@ -1167,7 +1371,7 @@ test(
       await pool.query("UPDATE amp_orgs SET solo=false WHERE id=$1", [
         school.orgId,
       ]);
-      await member(pool, "second", 60);
+      await member(pool, "second", 60, researchConsent.version, "educator");
       await schools.addStaff({
         orgId: school.orgId,
         role: "teacher",
@@ -1186,14 +1390,17 @@ test(
       const by = (id: string) =>
         rows.find((row) => row.account_id === account(id))!;
       for (const id of ["tutor", "owner", "second"]) {
-        assert.equal(by(id).educator, true, id);
+        assert.deepEqual([by(id).educator, by(id).in_class], [true, true], id);
         assert.ok(by(id).last_at, id);
       }
       // Only the school this account started alone is a class study
       // access holds open; the three all count for the place.
       assert.equal(by("tutor").class_held, false);
       assert.equal(by("second").class_held, false);
-      assert.equal(by("idle").educator, false);
+      assert.deepEqual(
+        [by("idle").educator, by("idle").in_class],
+        [false, false],
+      );
       const report = await placeReport(pool, STUDY);
       assert.equal(report.active, 3);
       assert.deepEqual([report.notice.mail, report.notice.educators], [1, 0]);
@@ -1220,11 +1427,13 @@ test(
       // told the class has 14 more days: a family's class has no hold.
       await pass(pool, 17);
       await answer(pool, student.learnerId, 1);
-      // The report's educators are the accounts that teach a class.
+      // The report's educators are the members who joined as educators.
       assert.equal((await placeReport(pool, STUDY)).notice.educators, 1);
       const quiet = await run(pool);
       const mail = quiet.mail.find((sent) => sent.to === "tutor@example.com")!;
-      assert.ok(mail.text.includes("Nobody in your class has practiced since"));
+      assert.ok(
+        mail.text.includes("Nobody in your class has practiced in AMP since"),
+      );
       assert.ok(!mail.text.includes("Your class can keep practicing"));
     }),
 );
@@ -1340,12 +1549,13 @@ test(
       const before = await snapshot();
       const report = await placeReport(pool, STUDY);
       assert.deepEqual(await snapshot(), before);
-      // Told today, each place is held 14 days (30 for the first words'
-      // member), and every one is past 30 quiet days already.
+      // Told by mail today, each place is held 14 days (30 for the first
+      // words' member), and every one is past 30 quiet days already. The
+      // account to be told in the app has no day until it sees the card.
       const days = Object.entries(report.lastDay);
       assert.deepEqual(
         days.map(([, n]) => n),
-        [2, 1],
+        [1, 1],
       );
       const inDays = (n: number) =>
         dayIn(new Date(Date.parse(report.asOf!) + n * DAY), null);
@@ -1380,9 +1590,16 @@ test(
           lastRun: null,
           reminder: 0,
           lapse: 0,
-          lapseCap: { perDay: PLACE_LAPSES_PER_DAY, last24h: 0, waiting: 0 },
+          lapseCap: {
+            perDay: PLACE_LAPSES_PER_DAY,
+            last24h: 0,
+            waiting: 0,
+            secondNotice: 0,
+          },
           told: 0,
           waiting: {},
+          appOnly: { shown: 0, notYetShown: 0 },
+          stuck: {},
           toTellAgain: 0,
           practicedSinceNotice: 0,
           skipped: {},
@@ -1395,8 +1612,18 @@ test(
         JSON.stringify(report),
         /example\.com|amp\||quiet|unwritten/,
       );
-      // After the job has told them, and their days have passed.
+      // After the job has told them, the account with no address has seen
+      // its card, and their days have passed.
       assert.equal((await run(pool)).noticed, 3);
+      assert.deepEqual((await placeReport(pool, STUDY)).appOnly, {
+        shown: 0,
+        notYetShown: 1,
+      });
+      await shown(pool, "unwritten");
+      assert.deepEqual((await placeReport(pool, STUDY)).appOnly, {
+        shown: 1,
+        notYetShown: 0,
+      });
       await pass(pool, 12);
       const lastDays = await placeReport(pool, STUDY);
       assert.deepEqual(
@@ -1408,12 +1635,14 @@ test(
       await pass(pool, 4);
       const due = await placeReport(pool, STUDY);
       // The current words' member is due; the first words' member has 30
-      // days; the unwritten account has until day 44 of quiet (it is at 76).
+      // days; the unwritten account saw its card 16 days ago, on day 60 of
+      // quiet.
       assert.deepEqual([due.lapse, due.told], [2, 1]);
       assert.deepEqual(due.lapseCap, {
         perDay: PLACE_LAPSES_PER_DAY,
         last24h: 0,
         waiting: 0,
+        secondNotice: 0,
       });
       assert.equal(due.accountedFor, true);
       // The two due, on the day their notices named; the first words'
@@ -1475,8 +1704,15 @@ test(
           "retry-window-ended": 1,
         });
         // Not waiting for good: the notice closes, and the next run tells
-        // the account again.
-        assert.equal((await placeReport(pool, STUDY)).toTellAgain, 1);
+        // the account again. After the third it waits, and the report
+        // says so before the run closes it.
+        const next = await placeReport(pool, STUDY);
+        assert.deepEqual(
+          [next.toTellAgain, next.waiting],
+          attempt < PLACE_NOTICE_TRIES ? [1, {}] : [0, { unsent: 1 }],
+          `try ${attempt}`,
+        );
+        assert.equal(next.accountedFor, true);
         const closed = await run(pool, { mails: 0 }, silent);
         assert.deepEqual([closed.closed, closed.lapsed], [1, 0]);
       }
@@ -1575,9 +1811,6 @@ async function atItsLastInstant(pool: Pool, id: string) {
   assert.equal((await run(pool)).reminded, 1);
   await pass(pool, 2);
 }
-const due = async (pool: Pool, id: string) =>
-  decidePlace((await readPlaces(pool, STUDY, { accountId: account(id) }))[0]!)
-    .action;
 /** As if the last run of the rule was `hours` ago. */
 const sinceLastRun = (pool: Pool, hours: number) =>
   pool.query(
@@ -1608,34 +1841,1347 @@ test(
     }),
 );
 
+/** Every table of this schema and how many rows each holds: what a deletion
+ * leaves is compared whole, so a table or a row the rule might add shows. */
+const tables = async (pool: Pool) =>
+  Object.fromEntries(
+    (
+      await pool.query<{ name: string; n: number }>(
+        `SELECT c.relname AS name,(xpath('/row/n/text()',query_to_xml(format('SELECT count(*) AS n FROM %I',c.relname),false,true,'')))[1]::text::int AS n
+         FROM pg_class c WHERE c.relnamespace=current_schema()::regnamespace AND c.relkind='r' ORDER BY 1`,
+      )
+    ).rows.map(({ name, n }) => [name, n]),
+  );
+const lastAt = async (pool: Pool, id: string) =>
+  (await readPlaces(pool, STUDY, { accountId: account(id) }))[0]!.last_at;
+const answers = async (pool: Pool, learnerId: string) =>
+  (
+    await pool.query(
+      "SELECT (SELECT count(*) FROM amp_attempts WHERE learner_id=$1)::int+(SELECT count(*) FROM amp_instances WHERE learner_id=$1)::int AS n",
+      [learnerId],
+    )
+  ).rows[0].n as number;
+const hoursAgo = (at: Date | null) => (Date.now() - at!.getTime()) / 3600_000;
+/** The mail's one sentence about practice. */
+const nobody = (mail?: FollowupMail) =>
+  mail?.text.match(/Nobody [^.]*\./g)?.join(" ");
+const since = (who: string, at: Date | number = Date.now()) =>
+  `Nobody ${who} has practiced in AMP since ${placeDate(dayIn(new Date(at), null))}.`;
+/** Every export line of the account. */
+async function exported(pool: Pool, id: string) {
+  let out = "";
+  for await (const line of new FamilyRepository(pool, false).export(
+    account(id),
+  ))
+    out += line;
+  return out;
+}
+/** Every time the product still holds anywhere, as text, after a deletion:
+ * none of them may be an answer's. */
+const everyTime = async (pool: Pool) =>
+  (
+    await pool.query<{ found: string }>(
+      `SELECT string_agg((xpath('/table',query_to_xml(format('SELECT * FROM %I',c.relname),false,false,'')))[1]::text,' ') AS found
+       FROM pg_class c WHERE c.relnamespace=current_schema()::regnamespace AND c.relkind='r'
+         AND c.relname NOT IN ('amp_attempts','amp_instances')`,
+    )
+  ).rows[0]!.found;
+/** An instant as the database writes it in XML, to the millisecond. */
+const stamp = (at: Date) => at.toISOString().slice(0, 23);
+const approvalKeys = {
+  secret: randomBytes(32).toString("base64url"),
+  origin: "https://amp.example.com",
+};
+/** The family's class, made the way the product makes it. */
+const familyClass = (pool: Pool, id: string, withoutChildren = true) =>
+  new FamilyRepository(pool, false).transaction(account(id), (client) =>
+    ensureFamilyClass(client, pool, account(id), {
+      converting: false,
+      withoutChildren,
+    }),
+  );
+/** Another family's child in tutor `tutor`'s class, the product's way: the
+ * tutor's link, the parent opening it, the parent's approval. */
+async function approved(pool: Pool, tutor: string, family: string) {
+  await familyClass(pool, tutor);
+  await signup(pool, family);
+  const link = await createApproval(pool, approvalKeys, account(tutor), {
+    parentEmail: `${family}@example.com`,
+  });
+  await openApproval(pool, approvalKeys, account(family), {
+    token: new URL(mailedApprovalUrl(approvalKeys, link.id)).hash
+      .slice(1)
+      .split(/[.~&:]/)[0],
+  });
+  const child = await approve(pool, account(family), link.id, {
+    name: "Rosa",
+    birthYear: 2008,
+  });
+  return { approvalId: link.id, learnerId: child.learnerId };
+}
+/** A school class the account started, with one student. */
+async function classroom(pool: Pool, id: string) {
+  const schools = new SchoolRepository(pool);
+  const school = await startSchoolClass(schools, account(id), classInput());
+  const student = await schools.provisionStudent(school.orgId, {
+    givenName: "Ada",
+    classId: school.classId,
+  });
+  return { schools, ...school, student };
+}
+const answeredAt = async (pool: Pool, learnerId: string) =>
+  (
+    await pool.query<{ at: Date }>(
+      "SELECT max(created_at) AS at FROM amp_attempts WHERE learner_id=$1",
+      [learnerId],
+    )
+  ).rows[0]!.at;
+
 test(
-  "a removed child's practice still counts: the account is not told that nobody practiced",
+  "a parent removes a child who practiced: the removal itself counts, on its own day, and nothing of an answer is kept anywhere",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      const families = new FamilyRepository(pool, false);
+      await member(pool, "a", 60);
+      const child = await learner(pool, "a");
+      await answer(pool, child, 3, "5 days");
+      const answered = await answeredAt(pool, child);
+      assert.ok(Math.abs(hoursAgo(await lastAt(pool, "a")) - 120) < 1);
+      // The parent removes the profile, the way the product does it: the
+      // child's problems and answers go.
+      await families.deleteLearning(account("a"), child);
+      assert.equal(await answers(pool, child), 0);
+      // The rule reads the removal, as the product already records it for
+      // the account: now, not the answer's time, which is nowhere.
+      assert.ok(hoursAgo(await lastAt(pool, "a")) < 0.1);
+      assert.doesNotMatch(await everyTime(pool), new RegExp(stamp(answered)));
+      assert.doesNotMatch(await exported(pool, "a"), /place-practice/);
+      assert.equal(await due(pool, "a"), "active");
+      const result = await run(pool);
+      assert.deepEqual([result.noticed, result.sent], [0, 0]);
+      // Sixteen days after the removal the account is told. The mail says
+      // nobody has practiced since that day, which is true; it does not
+      // say when anyone practiced, or that nobody has.
+      await pass(pool, 16);
+      const removed = (await lastAt(pool, "a"))!;
+      const told = await run(pool);
+      assert.equal(told.noticed, 1);
+      assert.equal(nobody(told.mail[0]), since("on your account", removed));
+      assert.doesNotMatch(told.mail[0]!.text, /practiced yet|last practiced/);
+      assert.ok(
+        told.mail[0]!.text.includes(
+          `held until ${placeDate(dayIn(new Date(Date.now() + 14 * DAY), null))}.`,
+        ),
+      );
+      // The record of a removal is the privacy log's, and goes with it
+      // after 90 days: nothing about a removed child is kept without end.
+      await pass(pool, 75);
+      await purgeExpiredPrivacyRecords(pool);
+      assert.equal(await lastAt(pool, "a"), null);
+    }),
+);
+
+test(
+  "practiced, removed, stopped sharing and joined again, or removed before joining: the mail says since the day the place was taken, never that nobody has practiced",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      const families = new FamilyRepository(pool, false);
+      await member(pool, "a", 60);
+      const child = await learner(pool, "a");
+      await answer(pool, child, 5, "40 days");
+      await pass(pool, 3);
+      await families.deleteLearning(account("a"), child);
+      // One who practiced and removed the learner before ever joining.
+      await signup(pool, "b");
+      const early = await learner(pool, "b");
+      await answer(pool, early, 2, "9 days");
+      await families.deleteLearning(account("b"), early);
+      await pass(pool, 3);
+      await stopSharing(families, account("a"));
+      for (const id of ["a", "b"]) {
+        const joined = await joinStudy(families, account(id), {
+          application: parent,
+          consent: agree,
+        });
+        assert.equal(joined.full, false);
+      }
+      await pass(pool, 17);
+      const told = await run(pool);
+      assert.equal(told.noticed, 2);
+      for (const mail of told.mail) {
+        assert.equal(
+          nobody(mail),
+          since("on your account", Date.now() - 17 * DAY),
+        );
+        assert.doesNotMatch(mail.text, /practiced yet|last practiced/);
+      }
+    }),
+);
+
+test(
+  "merged while off, a deletion does what it did before: the same rows for an account in the study as for one outside it, no new table, and the rule off reads nothing",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      const families = new FamilyRepository(pool, false);
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT to_regclass('amp_study_place_practice') AS t",
+          )
+        ).rows[0].t,
+        null,
+      );
+      await member(pool, "in", 60);
+      await signup(pool, "out");
+      const made: Record<string, Record<string, number>> = {};
+      for (const id of ["in", "out"]) {
+        const child = await learner(pool, id);
+        await answer(pool, child, 1, "1 day");
+        const before = await tables(pool);
+        await families.deleteLearning(account(id), child);
+        const after = await tables(pool);
+        made[id] = Object.fromEntries(
+          Object.keys(after)
+            .filter((name) => after[name] !== before[name])
+            .map((name) => [name, after[name]! - before[name]!]),
+        );
+      }
+      // One line in the privacy log each, as on main, and what went.
+      // The member's child also had a line among the study's
+      // participants, which goes with the child, as it did.
+      assert.equal(made.in!.amp_privacy_events, 1);
+      assert.deepEqual(made.in, {
+        ...made.out,
+        amp_research_participants: -1,
+      });
+      assert.deepEqual(
+        (
+          await pool.query(
+            `SELECT account_id,action,learner_id IS NOT NULL AS learner,affected_learners
+             FROM amp_privacy_events WHERE action LIKE '%deleted' ORDER BY account_id`,
+          )
+        ).rows,
+        ["in", "out"].map((id) => ({
+          account_id: account(id),
+          action: "learner.learning-deleted",
+          learner: true,
+          affected_learners: 1,
+        })),
+      );
+      // Off: nothing of the rule's is read or written.
+      const off = await run(pool, { on: false });
+      assert.equal(off.state, "off");
+      assert.equal(off.mail.length, 0);
+      for (const table of ["amp_study_place_notices", "amp_study_place_lane"])
+        assert.equal(
+          (await pool.query(`SELECT 1 FROM ${table}`)).rowCount,
+          0,
+          table,
+        );
+    }),
+);
+
+test(
+  "a family deletes all of its learning data: its own place and its tutor's count the deletion's day, and neither the tutor's records nor the export hold the child's answer time",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      const families = new FamilyRepository(pool, false);
+      await member(pool, "t", 60, researchConsent.version, "educator");
+      const { learnerId } = await approved(pool, "t", "f");
+      await member(pool, "own", 60);
+      const child = await learner(pool, "own");
+      await answer(pool, learnerId, 1, "9 days");
+      await answer(pool, child, 1, "9 days");
+      const times = [
+        await answeredAt(pool, learnerId),
+        await answeredAt(pool, child),
+      ];
+      await pass(pool, 0.5);
+      await families.deleteLearning(account("f"));
+      await families.deleteLearning(account("own"));
+      for (const id of ["t", "own"]) {
+        assert.ok(hoursAgo(await lastAt(pool, id)) < 0.1, id);
+        assert.equal(await due(pool, id), "active");
+      }
+      const left = `${await everyTime(pool)} ${await exported(pool, "t")} ${await exported(pool, "own")}`;
+      for (const at of times)
+        assert.doesNotMatch(
+          left,
+          new RegExp(stamp(new Date(at.getTime() - DAY / 2))),
+        );
+      assert.doesNotMatch(left, /place-practice/);
+      // Seventeen days on, the mail dates nothing to the practice: it
+      // says since the deletion's day. The tutor still has the class.
+      await pass(pool, 17);
+      const told = await run(pool);
+      assert.equal(told.noticed, 2);
+      const to = (id: string) =>
+        told.mail.find((mail) => mail.to === `${id}@example.com`);
+      assert.equal(
+        nobody(to("own")),
+        since("on your account", Date.now() - 17 * DAY),
+      );
+      assert.equal(
+        nobody(to("t")),
+        since("on your account", Date.now() - 17 * DAY),
+      );
+    }),
+);
+
+test(
+  "a school removes a student, and a school deletes everything: the class's practice still keeps the educator's place from the removal's day, and no time of the student's stays",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      // Remove student.
+      await member(pool, "t", 60, researchConsent.version, "educator");
+      const one = await classroom(pool, "t");
+      await answer(pool, one.student.learnerId, 2, "3 days");
+      // The whole school's deletion.
+      await member(pool, "w", 60, researchConsent.version, "educator");
+      const all = await classroom(pool, "w");
+      await answer(pool, all.student.learnerId, 2, "3 days");
+      const times = [
+        await answeredAt(pool, one.student.learnerId),
+        await answeredAt(pool, all.student.learnerId),
+      ];
+      await removeStudent(one.schools, one.orgId, one.student.personId, null);
+      const org = (
+        await pool.query<{ id: string; path: string[]; name: string }>(
+          "SELECT id,path,name FROM amp_orgs WHERE id=$1",
+          [all.orgId],
+        )
+      ).rows[0]!;
+      const erased = await eraseBatch(
+        all.schools,
+        { orgId: org.id, path: org.path },
+        { confirm: org.name },
+        null,
+      );
+      assert.equal(erased.remaining, 0);
+      for (const learnerId of [one.student.learnerId, all.student.learnerId])
+        assert.equal(await answers(pool, learnerId), 0);
+      const left = `${await everyTime(pool)} ${await exported(pool, "t")} ${await exported(pool, "w")}`;
+      for (const at of times) assert.doesNotMatch(left, new RegExp(stamp(at)));
+      for (const id of ["t", "w"]) {
+        assert.ok(hoursAgo(await lastAt(pool, id)) < 0.1, id);
+        assert.equal(await due(pool, id), "active");
+      }
+      assert.equal((await run(pool)).noticed, 0);
+      // Told 16 days after the removal, about the class, by its day.
+      await pass(pool, 16);
+      const removed = (await lastAt(pool, "t"))!;
+      const told = await run(pool);
+      assert.equal(told.noticed, 2);
+      for (const mail of told.mail)
+        assert.equal(nobody(mail), since("in your class", removed));
+    }),
+);
+
+test(
+  "the retention job's purge of a learner quiet for two years leaves no time of an answer: only its own, for 90 days",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      await member(pool, "a", 900);
+      const child = await learner(pool, "a");
+      await answer(pool, child, 1, "800 days");
+      await pool.query(
+        "UPDATE amp_learners SET created_at=now()-interval '900 days' WHERE id=$1",
+        [child],
+      );
+      await pool.query(
+        "UPDATE amp_instances SET created_at=now()-interval '800 days' WHERE learner_id=$1",
+        [child],
+      );
+      const answered = await answeredAt(pool, child);
+      const purged = await purgeInactiveLearners(pool);
+      assert.equal(purged.expiredLearners, 1);
+      assert.doesNotMatch(await everyTime(pool), new RegExp(stamp(answered)));
+      assert.ok(hoursAgo(await lastAt(pool, "a")) < 0.1);
+      await pass(pool, 91);
+      await purgeExpiredPrivacyRecords(pool);
+      assert.equal(await lastAt(pool, "a"), null);
+    }),
+);
+
+test(
+  "a family deletes its data while the child's tutor, in the study, deletes the account: both finish, as before the rule",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      await member(pool, "t", 60, researchConsent.version, "educator");
+      const own = await learner(pool, "t");
+      await answer(pool, own, 1, "1 day");
+      const { learnerId } = await approved(pool, "t", "f");
+      await answer(pool, learnerId, 1, "1 day");
+      // Holds the family's deletion in the middle of its work.
+      const gate = await pool.connect();
+      const settle = (work: Promise<unknown>) =>
+        work.then(
+          () => "ok",
+          (error: { code?: string; message: string }) =>
+            error.code ?? error.message,
+        );
+      try {
+        await gate.query("BEGIN");
+        await gate.query(
+          "SELECT 1 FROM amp_instances WHERE learner_id=$1 FOR UPDATE",
+          [learnerId],
+        );
+        const family = settle(
+          new FamilyRepository(pool, false).deleteLearning(account("f")),
+        );
+        await new Promise((done) => setTimeout(done, 500));
+        const tutor = settle(
+          deleteAccount(pool, {
+            accountId: account("t"),
+            via: "self",
+            commit: true,
+          }),
+        );
+        await new Promise((done) => setTimeout(done, 1000));
+        await gate.query("ROLLBACK");
+        assert.deepEqual([await family, await tutor], ["ok", "ok"]);
+      } finally {
+        gate.release();
+      }
+    }),
+);
+
+test(
+  "a tutor removes another family's child from the class the day after the child practiced: the place counts from the removal, and lapses no sooner than 30 days after it",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      await member(pool, "t", 60, researchConsent.version, "educator");
+      const { approvalId, learnerId } = await approved(pool, "t", "f");
+      await answer(pool, learnerId, 1, "1 day");
+      assert.equal(await due(pool, "t"), "active");
+      await removeApproval(pool, account("t"), approvalId);
+      // The child's answers are the family's and stay; the class's link to
+      // them is gone, and the roster says when.
+      assert.equal(await answers(pool, learnerId), 2);
+      assert.ok(hoursAgo(await lastAt(pool, "t")) < 0.1);
+      assert.equal(await due(pool, "t"), "active");
+      let days = 0;
+      let lapsed = 0;
+      const said: string[] = [];
+      for (; days < 45 && !lapsed; days++) {
+        const result = await run(pool);
+        lapsed = result.lapsed;
+        said.push(...result.mail.map((mail) => nobody(mail) ?? mail.subject));
+        if (!lapsed) await pass(pool, 1);
+      }
+      assert.equal(lapsed, 1);
+      assert.ok(days - 1 >= 30, `lapsed ${days - 1} days after the removal`);
+      // Told on the sixteenth day after the removal, since its day. No
+      // class of others now: the words are about the account.
+      assert.equal(said[0], since("on your account", Date.now() - 16 * DAY));
+    }),
+);
+
+test(
+  "a school's only admin deletes the account, and a family's first parent does: a co-teacher's and a second parent's places count from that day, by a line that holds an account and a time",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      const schools = new SchoolRepository(pool);
+      // A school with one admin and a second teacher, who is in the study.
+      await signup(pool, "admin");
+      const school = await classroom(pool, "admin");
+      await pool.query("UPDATE amp_orgs SET solo=false WHERE id=$1", [
+        school.orgId,
+      ]);
+      await schools.addStaff({
+        orgId: school.orgId,
+        role: "admin",
+        givenName: "Al",
+        accountId: account("admin"),
+      });
+      await member(pool, "b", 60, researchConsent.version, "educator");
+      await schools.addStaff({
+        orgId: school.orgId,
+        role: "teacher",
+        givenName: "Bo",
+        accountId: account("b"),
+        classId: school.classId,
+      });
+      await answer(pool, school.student.learnerId, 1, "1 day");
+      assert.equal(await due(pool, "b"), "active");
+      // A family whose second parent is in the study.
+      await signup(pool, "first");
+      const child = await learner(pool, "first");
+      await familyClass(pool, "first", false);
+      await member(pool, "second", 60);
+      const invited = await inviteSecondParent(
+        pool,
+        approvalKeys,
+        account("first"),
+        { email: "second@example.com" },
+      );
+      const [token, proof] = new URL(
+        mailedInviteUrl(approvalKeys, invited.credentialId),
+      ).hash
+        .slice(1)
+        .split(".");
+      await acceptInvite(schools, account("second"), { token, proof });
+      await answer(pool, child, 1, "1 day");
+      assert.equal(await due(pool, "second"), "active");
+      const before = await tables(pool);
+
+      for (const id of ["admin", "first"]) {
+        const done = await deleteAccount(pool, {
+          accountId: account(id),
+          via: "self",
+          commit: true,
+        });
+        assert.equal(done.committed, true);
+      }
+      assert.equal(
+        (await pool.query("SELECT 1 FROM amp_orgs WHERE id=$1", [school.orgId]))
+          .rowCount,
+        0,
+      );
+      // What the two deletions left that was not there: one line each, for
+      // the adult who lost the place with it.
+      const lines = (
+        await pool.query(
+          `SELECT account_id,action,learner_id,affected_learners,
+             (now()-occurred_at)<interval '1 minute' AS now,
+             (expires_at-occurred_at)=interval '90 days' AS ninety
+           FROM amp_privacy_events ORDER BY account_id`,
+        )
+      ).rows;
+      assert.deepEqual(
+        lines.filter(({ action }) => action === "place.removed"),
+        ["b", "second"].map((id) => ({
+          account_id: account(id),
+          action: "place.removed",
+          learner_id: null,
+          affected_learners: 0,
+          now: true,
+          ninety: true,
+        })),
+      );
+      const after = await tables(pool);
+      assert.equal(after.amp_privacy_events! - before.amp_privacy_events!, 2);
+      for (const id of ["b", "second"]) {
+        assert.ok(hoursAgo(await lastAt(pool, id)) < 0.1, id);
+        assert.equal(await due(pool, id), "active");
+      }
+      // Told sixteen days on, about the account: neither has a class now.
+      await pass(pool, 16);
+      const told = await run(pool);
+      assert.equal(told.noticed, 2);
+      for (const mail of told.mail)
+        assert.equal(
+          nobody(mail),
+          since("on your account", Date.now() - 16 * DAY),
+        );
+      // The line is the account's own: in its export, gone with it.
+      assert.match(await exported(pool, "b"), /place\.removed/);
+      await deleteAccount(pool, {
+        accountId: account("b"),
+        via: "self",
+        commit: true,
+      });
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT 1 FROM amp_privacy_events WHERE account_id=$1",
+            [account("b")],
+          )
+        ).rowCount,
+        0,
+      );
+    }),
+);
+
+test(
+  "a demo place removed records nothing, and a place whose line cannot be written is still removed",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      const schools = new SchoolRepository(pool);
+      await signup(pool, "admin");
+      const school = await classroom(pool, "admin");
+      await pool.query("UPDATE amp_orgs SET solo=false WHERE id=$1", [
+        school.orgId,
+      ]);
+      await schools.addStaff({
+        orgId: school.orgId,
+        role: "admin",
+        givenName: "Al",
+        accountId: account("admin"),
+      });
+      await member(pool, "b", 60, researchConsent.version, "educator");
+      await schools.addStaff({
+        orgId: school.orgId,
+        role: "teacher",
+        givenName: "Bo",
+        accountId: account("b"),
+        classId: school.classId,
+      });
+      // A demo place is nobody's: removed, it writes no line.
+      await signup(pool, "guide");
+      const demo = await classroom(pool, "guide");
+      await schools.addStaff({
+        orgId: demo.orgId,
+        role: "teacher",
+        givenName: "Bo",
+        accountId: account("b"),
+        classId: demo.classId,
+      });
+      await pool.query(
+        "UPDATE amp_orgs SET demo=true,demo_kind='class',demo_seen_at=now(),created_by=$2 WHERE id=$1",
+        [demo.orgId, account("guide")],
+      );
+      assert.equal(await removeDemoOrg(pool, demo.orgId), true);
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT 1 FROM amp_privacy_events WHERE action='place.removed'",
+          )
+        ).rowCount,
+        0,
+      );
+      // The log refuses the line (as a database not yet migrated would).
+      await pool.query(
+        `ALTER TABLE amp_privacy_events ADD CONSTRAINT no_place_lines CHECK(action<>'place.removed')`,
+      );
+      const logged = console.error;
+      const errors: unknown[][] = [];
+      console.error = (...line: unknown[]) => errors.push(line);
+      try {
+        const done = await deleteAccount(pool, {
+          accountId: account("admin"),
+          via: "self",
+          commit: true,
+        });
+        assert.equal(done.committed, true);
+      } finally {
+        console.error = logged;
+      }
+      assert.equal(
+        (await pool.query("SELECT 1 FROM amp_orgs WHERE id=$1", [school.orgId]))
+          .rowCount,
+        0,
+      );
+      assert.match(String(errors[0]?.[0]), /place removal not recorded/);
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT 1 FROM amp_privacy_events WHERE action='place.removed'",
+          )
+        ).rowCount,
+        0,
+      );
+    }),
+);
+
+test(
+  "practice does not vanish when the teaching ends: answers given while the account taught the class count, after it leaves the school or changes classes, and nothing after",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      const schools = new SchoolRepository(pool);
+      await member(pool, "owner", 60, researchConsent.version, "educator");
+      const school = await startSchoolClass(
+        schools,
+        account("owner"),
+        classInput(),
+      );
+      await pool.query("UPDATE amp_orgs SET solo=false WHERE id=$1", [
+        school.orgId,
+      ]);
+      const other = await schools.createClass(school.orgId, { name: "Art" });
+      const staff = async (id: string) => {
+        await member(pool, id, 60, researchConsent.version, "educator");
+        await schools.addStaff({
+          orgId: school.orgId,
+          role: "teacher",
+          givenName: id,
+          accountId: account(id),
+          classId: school.classId,
+        });
+        return (
+          await pool.query<{ id: string }>(
+            "SELECT id FROM amp_people WHERE account_id=$1",
+            [account(id)],
+          )
+        ).rows[0]!.id;
+      };
+      const leaver = await staff("leaver");
+      const mover = await staff("mover");
+      const student = await schools.provisionStudent(school.orgId, {
+        givenName: "Grace",
+        classId: school.classId,
+      });
+      await answer(pool, student.learnerId, 1, "1 hour");
+      // One teacher leaves the school and one changes classes, the ways
+      // the product ends a teaching.
+      await endStaff(schools, school.orgId, leaver, null);
+      await setStaffClasses(
+        schools,
+        school.orgId,
+        mover,
+        { classIds: [other.id] },
+        null,
+      );
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT count(*)::int AS n FROM amp_enrollments WHERE role='teacher' AND class_id=$1 AND end_on IS NOT NULL",
+            [school.classId],
+          )
+        ).rows[0].n,
+        2,
+      );
+      // Three days on, the student's answer still counts for all three.
+      await pass(pool, 3);
+      for (const id of ["owner", "leaver", "mover"]) {
+        assert.ok(
+          Math.abs(hoursAgo(await lastAt(pool, id)) - 73) < 1,
+          `${id} ${await lastAt(pool, id)}`,
+        );
+        assert.equal(await due(pool, id), "active", id);
+      }
+      assert.equal((await run(pool)).noticed, 0);
+      // An answer today, after the two stopped teaching the class, counts
+      // for the teacher who still has it, and not for them.
+      await answer(pool, student.learnerId, 1);
+      assert.ok(hoursAgo(await lastAt(pool, "owner")) < 0.1);
+      for (const id of ["leaver", "mover"])
+        assert.ok(Math.abs(hoursAgo(await lastAt(pool, id)) - 73) < 1, id);
+      // The school removes the student, and the answers go. For the
+      // teacher who has the class the removal counts, on its own day. For
+      // the two who had stopped teaching it, it counts no later than when
+      // their teaching ended: never less than the answer gave them, and
+      // never the answer's own time.
+      await removeStudent(schools, school.orgId, student.personId, null);
+      assert.ok(hoursAgo(await lastAt(pool, "owner")) < 0.1);
+      for (const id of ["leaver", "mover"]) {
+        const hours = hoursAgo(await lastAt(pool, id));
+        assert.ok(hours > 12 && hours < 60, `${id} ${hours}`);
+        assert.equal(await due(pool, id), "active", id);
+      }
+      assert.equal((await run(pool)).noticed, 0);
+      // Told once 16 days have passed since, not before: about the
+      // account, for the one who teaches no class now.
+      await pass(pool, 13);
+      assert.equal((await run(pool)).noticed, 0);
+      await pass(pool, 3);
+      const told = await run(pool);
+      assert.deepEqual(told.mail.map(({ to }) => to).sort(), [
+        "leaver@example.com",
+        "mover@example.com",
+        "owner@example.com",
+      ]);
+      const words = (to: string) =>
+        told.mail.find((mail) => mail.to === to)!.text;
+      assert.ok(
+        words("leaver@example.com").includes(
+          "Nobody on your account has practiced in AMP since",
+        ),
+      );
+      for (const to of ["mover@example.com", "owner@example.com"])
+        assert.ok(
+          words(to).includes("Nobody in your class has practiced in AMP since"),
+          to,
+        );
+    }),
+);
+
+test(
+  "an archived class, and a student who moved out of it, still count for the place",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      const schools = new SchoolRepository(pool);
+      await member(pool, "t", 60, researchConsent.version, "educator");
+      const school = await startSchoolClass(
+        schools,
+        account("t"),
+        classInput(),
+      );
+      const student = await schools.provisionStudent(school.orgId, {
+        givenName: "Ada",
+        classId: school.classId,
+      });
+      await answer(pool, student.learnerId, 1, "1 day");
+      // The student is moved to another class, the roster's own way; and
+      // the class is archived, as a roster sync archives one whose section
+      // is gone (the only thing that archives a class).
+      const other = await schools.createClass(school.orgId, { name: "Art" });
+      await setStudentClasses(
+        schools,
+        school.orgId,
+        student.personId,
+        { classIds: [other.id] },
+        null,
+      );
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT count(*)::int AS n FROM amp_enrollments WHERE role='student' AND class_id=$1 AND end_on IS NOT NULL",
+            [school.classId],
+          )
+        ).rows[0].n,
+        1,
+      );
+      await pool.query("UPDATE amp_classes SET archived_at=now() WHERE id=$1", [
+        school.classId,
+      ]);
+      assert.ok(Math.abs(hoursAgo(await lastAt(pool, "t")) - 24) < 1);
+      assert.equal(await due(pool, "t"), "active");
+    }),
+);
+
+test(
+  "a parent is not a teacher: a family made the way the product makes one is told about its account, and the report's educators are the members who joined as educators",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      await member(pool, "mom", 60);
+      const child = await learner(pool, "mom");
+      await answer(pool, child, 1, "20 days");
+      // The product gives every family a class of its own and enrolls the
+      // parent as its teacher.
+      const client = await pool.connect();
+      await client.query("BEGIN");
+      const family = (await ensureFamilyClass(client, pool, account("mom"), {
+        converting: false,
+      }))!;
+      await client.query("COMMIT");
+      client.release();
+      assert.equal(
+        (
+          await pool.query(
+            `SELECT 1 FROM amp_enrollments e JOIN amp_people p ON p.id=e.person_id
+             WHERE e.class_id=$1 AND e.role='teacher' AND p.account_id=$2`,
+            [family.classId, account("mom")],
+          )
+        ).rowCount,
+        1,
+      );
+      // An educator who has no class is still an educator, and is not told
+      // about a class.
+      await member(pool, "coach", 60, researchConsent.version, "educator");
+      const rows = await readPlaces(pool, STUDY);
+      const by = (id: string) =>
+        rows.find((row) => row.account_id === account(id))!;
+      assert.deepEqual(
+        [by("mom").educator, by("mom").in_class],
+        [false, false],
+      );
+      assert.deepEqual(
+        [by("coach").educator, by("coach").in_class],
+        [true, false],
+      );
+      const report = await placeReport(pool, STUDY);
+      assert.deepEqual([report.notice.mail, report.notice.educators], [2, 1]);
+      const told = await run(pool);
+      assert.equal(told.sent, 2);
+      const words = (mail: FollowupMail[], to: string) =>
+        mail.find((sent) => sent.to === to)!.text;
+      assert.ok(
+        words(told.mail, "mom@example.com").includes(
+          "Nobody on your account has practiced in AMP since",
+        ),
+      );
+      assert.ok(
+        words(told.mail, "coach@example.com").includes(
+          "Nobody on your account has practiced in AMP since",
+        ),
+      );
+      for (const mail of told.mail)
+        assert.doesNotMatch(mail.text, /your class/);
+      // The lapse note makes the same choice.
+      await pass(pool, 12);
+      assert.equal((await run(pool)).reminded, 2);
+      await pass(pool, 4);
+      const lapsed = await run(pool);
+      assert.equal(lapsed.lapsed, 2);
+      const notes = lapsed.mail.filter(({ subject }) =>
+        subject.includes("has lapsed"),
+      );
+      assert.equal(notes.length, 2);
+      for (const note of notes) {
+        assert.ok(
+          note.text.includes(
+            "Nobody on your account practiced in the last 30 days",
+          ),
+        );
+        assert.doesNotMatch(note.text, /your class/);
+      }
+    }),
+);
+
+test(
+  "an educator whose only class is the family's own is told about the account; taking in another family's child makes it a class",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      await member(pool, "e", 60, researchConsent.version, "educator");
+      const child = await learner(pool, "e");
+      await familyClass(pool, "e", false);
+      await answer(pool, child, 1, "20 days");
+      const row = async () =>
+        (await readPlaces(pool, STUDY, { accountId: account("e") }))[0]!;
+      assert.deepEqual(
+        [(await row()).educator, (await row()).in_class],
+        [true, false],
+      );
+      const told = await run(pool);
+      assert.equal(
+        nobody(told.mail[0]),
+        since("on your account", Date.now() - 20 * DAY),
+      );
+      assert.doesNotMatch(told.mail[0]!.text, /your class/);
+      // Another family's child approved into it: a class of others.
+      const { approvalId } = await approved(pool, "e", "f");
+      assert.equal((await row()).in_class, true);
+      // Removed again: the family's own.
+      await removeApproval(pool, account("e"), approvalId);
+      assert.equal((await row()).in_class, false);
+    }),
+);
+
+test(
+  "a second parent the first removes keeps what the children answered while she was one",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      await signup(pool, "first");
+      const child = await learner(pool, "first");
+      await familyClass(pool, "first", false);
+      await member(pool, "second", 60);
+      const invited = await inviteSecondParent(
+        pool,
+        approvalKeys,
+        account("first"),
+        { email: "second@example.com" },
+      );
+      const [token, proof] = new URL(
+        mailedInviteUrl(approvalKeys, invited.credentialId),
+      ).hash
+        .slice(1)
+        .split(".");
+      await acceptInvite(new SchoolRepository(pool), account("second"), {
+        token,
+        proof,
+      });
+      await answer(pool, child, 1, "1 hour");
+      await removeSecondParent(pool, account("first"));
+      await pass(pool, 3);
+      await answer(pool, child, 1);
+      // The answer before the removal counts; the one after does not.
+      assert.ok(Math.abs(hoursAgo(await lastAt(pool, "second")) - 73) < 1);
+      assert.equal(await due(pool, "second"), "active");
+    }),
+);
+
+/** The day a place mail says the place is held until, as it reads. */
+const named = (mail: FollowupMail) =>
+  mail.text.match(/held until ([A-Z][a-z]+ \d+)/)?.[1] ??
+  mail.subject.match(/held until ([A-Z][a-z]+ \d+)/)?.[1];
+/** The stored words of the account's queued place mail, rewritten to name
+ * the day they would name had they been written `days` earlier: what a
+ * mail kept from before a pause says once `pass` has moved everything else
+ * back. */
+async function staleWords(pool: Pool, id: string, days: number) {
+  const row = (
+    await pool.query<{ text: string }>(
+      "SELECT payload->>'text' AS text FROM amp_parent_followup_outbox WHERE user_id=$1 AND stage LIKE 'study-place-%' AND payload IS NOT NULL",
+      [id],
+    )
+  ).rows[0]!;
+  const said = row.text.match(/held until ([A-Z][a-z]+ \d+)/)![1]!;
+  const old = placeDate(dayIn(new Date(Date.now() + (14 - days) * DAY), null));
+  await pool.query(
+    "UPDATE amp_parent_followup_outbox SET payload=replace(payload::text,$2,$3)::jsonb WHERE user_id=$1 AND stage LIKE 'study-place-%'",
+    [id, said, old],
+  );
+  return old;
+}
+const ruleDay = async (pool: Pool, id: string) => {
+  const decision = decidePlace(
+    (await readPlaces(pool, STUDY, { accountId: account(id) }))[0]!,
+  );
+  assert.equal(decision.action, "held");
+  return placeDate((decision as { day: string }).day);
+};
+
+test(
+  "a mail is written when it goes: after the provider's limit and a pause, off or held, it names the notice's day, never the day it would have named before",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      // One notice meets the provider's spent day, the other its rate
+      // limit: each goes back to the queue with the words it was written
+      // with.
+      await member(pool, "quota", 60);
+      const first = await run(pool, {}, async () => ({ limited: "quota" }));
+      assert.deepEqual([first.mail.length, first.failed], [1, true]);
+      await pool.query(
+        "UPDATE amp_study_place_lane SET mail_paused_until=NULL",
+      );
+      await member(pool, "rate", 60);
+      const second = await run(pool, {}, async () => ({ limited: "rate" }));
+      assert.deepEqual(
+        second.mail.map(({ to }) => to),
+        ["rate@example.com"],
+      );
+      const queued = (
+        await pool.query(
+          "SELECT attempts,payload IS NOT NULL AS words FROM amp_parent_followup_outbox WHERE stage LIKE 'study-place-%' ORDER BY user_id",
+        )
+      ).rows;
+      // Given back as if never tried, their first words still stored.
+      assert.deepEqual(queued, [
+        { attempts: 0, words: true },
+        { attempts: 0, words: true },
+      ]);
+      // Then the rule is off, and held, for 20 days.
+      await run(pool, { on: false });
+      await runPipelineCommand(pool, {
+        action: "hold-study-places",
+        reason: "a count looks wrong",
+      });
+      await pass(pool, 20);
+      const old = [
+        await staleWords(pool, "quota", 20),
+        await staleWords(pool, "rate", 20),
+      ];
+      // The day those words name is six days gone.
+      assert.equal(
+        old[0],
+        placeDate(dayIn(new Date(Date.now() - 6 * DAY), null)),
+      );
+      await runPipelineCommand(pool, {
+        action: "release-study-places",
+        reason: "counted again",
+      });
+      const sent = await run(pool);
+      assert.equal(sent.sent, 2);
+      const today = placeDate(dayIn(new Date(Date.now() + 14 * DAY), null));
+      for (const mail of sent.mail) {
+        assert.equal(named(mail), today, mail.to);
+        assert.ok(!mail.text.includes(old[0]!), mail.to);
+      }
+      // The day each mail names is the day the rule holds the place
+      // through, and the founder's ledger holds the words that went.
+      for (const id of ["quota", "rate"]) {
+        assert.equal(await ruleDay(pool, id), today, id);
+        const ledger = (
+          await pool.query<{ body: string; status: string }>(
+            "SELECT body,status FROM amp_acquisition_messages WHERE user_id=$1 AND intent_key LIKE 'study-place-notice-%'",
+            [id],
+          )
+        ).rows;
+        assert.equal(ledger.length, 1);
+        assert.equal(ledger[0]!.status, "sent");
+        assert.ok(ledger[0]!.body.includes(`held until ${today}`), id);
+        assert.ok(!ledger[0]!.body.includes(old[0]!), id);
+      }
+    }),
+);
+
+test(
+  "a mail whose earlier try has no answer goes again only with the same words: words gone stale are not sent, and the account is told afresh",
   options,
   () =>
     withSchema(async (pool) => {
       await approveAll(pool);
       await member(pool, "a", 60);
-      const child = await learner(pool, "a");
-      await answer(pool, child, 1, "1 day");
-      // The profile is removed the next day; the answers stay.
-      await pool.query("UPDATE amp_learners SET deleted_at=now() WHERE id=$1", [
-        child,
-      ]);
-      assert.equal(await due(pool, "a"), "active");
-      assert.equal((await placeReport(pool, STUDY)).active, 1);
-      const result = await run(pool);
-      assert.deepEqual([result.noticed, result.sent], [0, 0]);
-      assert.deepEqual(await notices(pool, "a"), []);
-      // Sixteen days after that answer the account is told, and the mail
-      // names the day of it.
-      await pass(pool, 16);
-      const told = await run(pool);
-      assert.equal(told.noticed, 1);
-      assert.ok(
-        told.mail[0]!.text.includes(
-          "Nobody on your account has practiced since",
-        ),
+      // The provider gave no answer: it may or may not have taken it.
+      const keys: string[] = [];
+      const silent: Transport = async (_mail, key) => {
+        keys.push(key);
+        return null;
+      };
+      const unclear = await run(pool, {}, silent);
+      assert.deepEqual([unclear.mail.length, unclear.unclear], [1, 1]);
+      // Tried again within the day with the same words, under the same
+      // key: still no answer.
+      await pool.query(
+        "UPDATE amp_parent_followup_outbox SET available_at=now() WHERE stage LIKE 'study-place-%'",
       );
+      // What goes is the mail as it was stored at the first try, whole:
+      // markup a deploy changed in between is not sent under the old key.
+      await pool.query(
+        `UPDATE amp_parent_followup_outbox SET payload=jsonb_set(payload,'{html}',to_jsonb((payload->>'html')||'<!-- as stored -->'))
+         WHERE stage LIKE 'study-place-%'`,
+      );
+      const same = await run(pool, {}, silent);
+      assert.equal(same.unclear, 1);
+      assert.equal(same.mail[0]!.text, unclear.mail[0]!.text);
+      assert.equal(
+        same.mail[0]!.html,
+        `${unclear.mail[0]!.html}<!-- as stored -->`,
+      );
+      assert.equal(keys[0], keys[1]);
+      // By the next try the words would name another day (they were
+      // written the day before): not sent.
+      const old = await staleWords(pool, "a", 1);
+      await pool.query(
+        "UPDATE amp_parent_followup_outbox SET available_at=now() WHERE stage LIKE 'study-place-%'",
+      );
+      const stale = await run(pool);
+      assert.equal(stale.mail.length, 0);
+      assert.deepEqual(stale.stopped, { "words-changed": 1 });
+      assert.deepEqual(await stages(pool, "a"), ["notice:words-changed"]);
+      // The notice closes unsent, and the next is a notice of its own
+      // with today's words.
+      assert.equal((await run(pool)).closed, 1);
+      assert.equal((await notices(pool, "a"))[0]!.closed_reason, "unsent");
+      const fresh = await run(pool);
+      assert.deepEqual([fresh.noticed, fresh.sent], [1, 1]);
+      assert.equal(
+        named(fresh.mail[0]!),
+        placeDate(dayIn(new Date(Date.now() + 14 * DAY), null)),
+      );
+      assert.notEqual(named(fresh.mail[0]!), old);
+      assert.equal(await ruleDay(pool, "a"), named(fresh.mail[0]!));
+    }),
+);
+
+test(
+  "a lapse note whose first try has no answer still goes when its words have changed: in its current words, under a key of its own, and the record holds what went",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      await member(pool, "a", 60);
+      await run(pool);
+      await pass(pool, 12);
+      await run(pool);
+      await pass(pool, 4);
+      const keys: string[] = [];
+      const silent: Transport = async (_mail, key) => {
+        keys.push(key);
+        return null;
+      };
+      const first = await run(pool, {}, silent);
+      assert.deepEqual([first.lapsed, first.unclear], [1, 1]);
+      assert.equal((await notices(pool, "a"))[0]!.lapsed, true);
+      const again = () =>
+        pool.query(
+          "UPDATE amp_parent_followup_outbox SET available_at=now() WHERE stage LIKE 'study-place-%' AND accepted_at IS NULL",
+        );
+      // The same words go again under the same key.
+      await again();
+      const same = await run(pool, {}, silent);
+      assert.equal(same.mail[0]!.text, first.mail[0]!.text);
+      assert.equal(keys[1], keys[0]);
+      // The member changes the name on the account. The place has lapsed,
+      // so the note must still go: it does, greeting the new name.
+      await pool.query(
+        "UPDATE amp_auth_users SET name='Maria Lopez' WHERE id='a'",
+      );
+      await again();
+      const sent = await run(pool, {}, async (_mail, key) => {
+        keys.push(key);
+        return { accepted: `re_${randomUUID()}` };
+      });
+      assert.deepEqual([sent.sent, sent.stopped], [1, {}]);
+      assert.match(sent.mail[0]!.text, /Maria/);
+      assert.notEqual(sent.mail[0]!.text, first.mail[0]!.text);
+      // Words the provider has not seen go under a key it has not seen.
+      assert.notEqual(keys[2], keys[0]);
+      assert.deepEqual((await stages(pool, "a")).slice(-1), ["lapsed:sent"]);
+      const record = (
+        await pool.query<{ body: string; status: string }>(
+          `SELECT m.body,m.status FROM amp_acquisition_messages m JOIN amp_parent_followup_outbox o ON o.id=m.outbox_id
+           WHERE o.user_id='a' AND o.stage LIKE 'study-place-lapsed%'`,
+        )
+      ).rows;
+      assert.deepEqual(record, [{ body: sent.mail[0]!.text, status: "sent" }]);
+      // Once only.
+      await pass(pool, 1);
+      assert.equal((await run(pool)).sent, 0);
+    }),
+);
+
+test(
+  "a second notice run out and not yet closed: the report already counts the account as stuck, not as one to tell again",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      await member(pool, "a", 90);
+      const refuse: Transport = async (mail) =>
+        /held until/.test(mail.subject)
+          ? { stopped: "provider-422" }
+          : { accepted: `re_${randomUUID()}` };
+      for (let round = 0; round < 2; round++) {
+        await run(pool, {}, refuse);
+        await pass(pool, 12);
+        await run(pool, {}, refuse);
+        await pass(pool, 12);
+        if (round === 0) await run(pool, {}, refuse);
+      }
+      // The second notice is still open, its days over and unreminded.
+      assert.deepEqual(
+        (await notices(pool, "a")).map(({ closed_reason }) => closed_reason),
+        ["expired", null],
+      );
+      const before = await placeReport(pool, STUDY);
+      assert.deepEqual(
+        [before.toTellAgain, before.stuck, before.accountedFor],
+        [0, { "reminder-provider-422": 1 }, true],
+      );
+      // The run closes it and writes to nobody: the report says the same.
+      const closing = await run(pool, {}, refuse);
+      assert.deepEqual([closing.closed, closing.mail.length], [1, 0]);
+      const after = await placeReport(pool, STUDY);
+      assert.deepEqual(
+        [after.toTellAgain, after.stuck, after.accountedFor],
+        [0, { "reminder-provider-422": 1 }, true],
+      );
+    }),
+);
+
+test(
+  "fresh notices are bounded: a reminder the provider always refuses means two notices, then no more; the place stays and the report says why",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      await member(pool, "a", 60);
+      await member(pool, "fine", 60);
+      const sent: string[] = [];
+      let lapsed = 0;
+      let stuck = 0;
+      // Half a year, a run a day; the provider refuses every reminder to
+      // one of the two.
+      for (let day = 0; day < 180; day++) {
+        const result = await run(pool, {}, async (mail) =>
+          mail.to === "a@example.com" && /held until/.test(mail.subject)
+            ? { stopped: "provider-422" }
+            : { accepted: `re_${randomUUID()}` },
+        );
+        for (const mail of result.mail)
+          if (mail.to === "a@example.com")
+            sent.push(
+              `${day}:${/held until/.test(mail.subject) ? "reminder" : mail.subject.startsWith("Keep") ? "notice" : "lapsed"}`,
+            );
+        lapsed += result.lapsed;
+        stuck = result.stuck;
+        await pass(pool, 1);
+      }
+      // The other account lapsed as told; this one never, and after its
+      // second notice ran out nobody wrote to it again.
+      assert.equal(lapsed, 1);
+      assert.equal((await notices(pool, "fine"))[0]!.lapsed, true);
+      assert.deepEqual(
+        sent.map((entry) => entry.split(":")[1]),
+        ["notice", "reminder", "notice", "reminder"],
+      );
+      assert.deepEqual(
+        (await notices(pool, "a")).map(({ closed_reason }) => closed_reason),
+        Array(PLACE_EXPIRED_NOTICES).fill("expired"),
+      );
+      assert.equal(await holds(pool, "a"), true);
+      assert.equal(stuck, 1);
+      assert.deepEqual(
+        decidePlace(
+          (await readPlaces(pool, STUDY, { accountId: account("a") }))[0]!,
+        ),
+        { action: "stuck", reason: "reminder-provider-422" },
+      );
+      const report = await placeReport(pool, STUDY);
+      assert.deepEqual(report.stuck, { "reminder-provider-422": 1 });
+      assert.equal(report.accountedFor, true);
+      assert.deepEqual(
+        [report.notice.mail, report.toTellAgain, report.lapse],
+        [0, 0, 0],
+      );
+      // No screen names a day for it.
+      assert.equal((await studyState(pool, account("a")))?.place, undefined);
+      // Practice ends it: active now, and told again when quiet again.
+      await answer(pool, await learner(pool, "a"), 1);
+      assert.equal(await due(pool, "a"), "active");
+      assert.deepEqual((await placeReport(pool, STUDY)).stuck, {});
+      await pass(pool, 16);
+      assert.equal(await due(pool, "a"), "notice");
+    }),
+);
+
+test(
+  "the report says beforehand how many accounts the brake alone would send a second notice: 180 places due the same day, 175 lapse in their week, 5 are told again",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      const ids = Array.from({ length: 180 }, (_, i) => `m${i}`);
+      for (const id of ids) await member(pool, id, 60);
+      // Before anyone is told: a week of the brake lets 175 through.
+      const before = await placeReport(pool, STUDY);
+      assert.equal(before.notice.mail, 180);
+      assert.equal(before.lapseCap.secondNotice, 5);
+      const all = { actions: 400, mails: 400 };
+      const count = (mail: FollowupMail[], start: string) =>
+        mail.filter(({ subject }) => subject.startsWith(start)).length;
+      assert.equal(count((await run(pool, all)).mail, "Keep your place"), 180);
+      assert.equal((await placeReport(pool, STUDY)).lapseCap.secondNotice, 5);
+      await pass(pool, 12);
+      assert.equal((await run(pool, all)).reminded, 180);
+      // A run at the moment the named day is over everywhere, then one a
+      // day: 25 each, for the seven days a notice can lapse in.
+      const decision = decidePlace(
+        (await readPlaces(pool, STUDY, { accountId: account("m0") }))[0]!,
+      ) as { day: string };
+      await pass(
+        pool,
+        (dayOverEverywhere(decision.day).getTime() - Date.now()) / DAY + 0.01,
+      );
+      let lapsed = 0;
+      for (let day = 0; day < PLACE_LAPSE_WINDOW_DAYS; day++) {
+        const forecast = (await placeReport(pool, STUDY)).lapseCap;
+        assert.equal(forecast.secondNotice, 5, `day ${day}`);
+        const result = await run(pool, all);
+        assert.equal(result.lapsed, PLACE_LAPSES_PER_DAY, `day ${day}`);
+        lapsed += result.lapsed;
+        await pass(pool, 1);
+      }
+      assert.equal(lapsed, 175);
+      // The week is over: the five that never got their turn are void,
+      // and are told again with a date of their own.
+      const void_ = await run(pool, all);
+      assert.deepEqual([void_.lapsed, void_.closed], [0, 5]);
+      const again = await run(pool, all);
+      assert.equal(again.noticed, 5);
+      assert.equal(count(again.mail, "Keep your place"), 5);
+      const twice = (
+        await pool.query(
+          `SELECT count(*)::int AS n FROM (SELECT account_id FROM amp_study_place_notices
+             GROUP BY account_id HAVING count(*)>1) t`,
+        )
+      ).rows[0].n;
+      assert.equal(twice, 5);
+      assert.equal((await placeReport(pool, STUDY)).lapseCap.secondNotice, 0);
     }),
 );
 
@@ -1829,6 +3375,7 @@ test(
       for (const id of ids) await member(pool, id, 60);
       await pool.query(`UPDATE amp_auth_users SET "emailVerified"=false`);
       assert.equal((await run(pool)).noticed, ids.length);
+      for (const id of ids) await shown(pool, id);
       await pass(pool, 16);
       const before = await placeReport(pool, STUDY);
       assert.deepEqual(
@@ -1857,6 +3404,7 @@ test(
         perDay: PLACE_LAPSES_PER_DAY,
         last24h: PLACE_LAPSES_PER_DAY,
         waiting: 5,
+        secondNotice: 0,
       });
       assert.equal(after.lapse, 5);
       // Twenty-three hours on: still the same 24 hours.

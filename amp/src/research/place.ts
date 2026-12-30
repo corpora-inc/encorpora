@@ -1,6 +1,7 @@
 /** An account's side of the place rule (docs/research-join.md, "Keeping a
- * place"): what its screens say about its place (`placeStanding`), taking a
- * lapsed place back (`restorePlace`), and what leaving does to a notice
+ * place"): what its screens say about its place (`placeStanding`), that a
+ * screen showed it (`placeShown`), taking a lapsed place back
+ * (`restorePlace`), and what leaving does to a notice
  * (`closePlaceNotices`). The rule itself is `place-rule.ts`; the job that
  * tells and lapses is parent-followup/study-place/run.ts. */
 import type { Pool, PoolClient } from "pg";
@@ -20,8 +21,10 @@ type Database = Pick<Pool | PoolClient, "query">;
 
 /** What an account's screens say about its place, as calendar days where
  * the account is (`dayIn`): told and held through `held`, or lapsed on
- * `lapsed`. */
-export type PlaceStanding = { held: string } | { lapsed: string };
+ * `lapsed`. `unseen`: a notice in the app that no screen has shown yet;
+ * the day is the one it names if shown now. */
+export type PlaceStanding =
+  { held: string; unseen?: true } | { lapsed: string };
 
 /** The account's standing, or null: nothing to say. One index probe for an
  * account with no open notice, which is nearly every account; the rule is
@@ -33,7 +36,11 @@ export type PlaceStanding = { held: string } | { lapsed: string };
  * the day is not past. With the rule switched off or held
  * nothing lapses, so no screen names a day. "Lapsed" is said from the
  * moment of the lapse until the place is taken back, and not to an account
- * that has since bought access: it has nothing to take back. */
+ * that has since bought access: it has nothing to take back.
+ *
+ * An account with no confirmed address is told here alone. Its notice
+ * counts from when its card is first shown (`placeShown`), so until then
+ * the day is the one the notice names if shown now, marked `unseen`. */
 export async function placeStanding(
   db: Database,
   accountId: string,
@@ -43,11 +50,12 @@ export async function placeStanding(
     await db.query<{
       noticed_at: Date | null;
       lapsed_at: Date | null;
+      channel: "mail" | "app";
       zone: string;
       at_work: boolean;
       other_access: boolean;
     }>(
-      `SELECT n.noticed_at,n.lapsed_at,n.zone,
+      `SELECT n.noticed_at,n.lapsed_at,n.channel,n.zone,
          (NOT ${PLACE_HELD} AND EXISTS(SELECT 1 FROM amp_study_place_lane l WHERE l.study=n.study
            AND l.ran_at>now()-make_interval(hours=>$3::int))) AS at_work,
          ${OTHER_ACCESS("n.account_id")} AS other_access
@@ -63,14 +71,43 @@ export async function placeStanding(
     return notice.other_access
       ? null
       : { lapsed: dayIn(notice.lapsed_at, notice.zone) };
-  if (!notice.noticed_at || !notice.at_work) return null;
+  if (!notice.at_work) return null;
+  // A mail the provider has not taken yet says nothing here either.
+  const unseen = !notice.noticed_at;
+  if (unseen && notice.channel !== "app") return null;
   const row = (await readPlaces(db, study, { accountId }))[0];
   if (!row) return null;
-  const decision = decidePlace(row);
+  const decision = decidePlace(unseen ? { ...row, noticed_at: row.now } : row);
   return (decision.action === "held" || decision.action === "remind") &&
     dayIn(row.now, row.zone) <= decision.day
-    ? { held: decision.day }
+    ? { held: decision.day, ...(unseen ? { unseen: true as const } : {}) }
     : null;
+}
+
+/** A screen showed the signed-in account its place card. For a notice in
+ * the app that no screen had shown, this is when the account was told: its
+ * days run from now (`decidePlace`), never from when the row was made, and
+ * an account that has not seen the card is never lapsed. Asked by the card
+ * itself once it is on the screen (web StudyPlaceCard), under the account's
+ * lock; only when the card has something to say (`placeStanding`: the rule
+ * at work, the operator's hold off). Asking again changes nothing. */
+export async function placeShown(
+  families: FamilyRepository,
+  accountId: string,
+  study = JOIN_STUDY,
+) {
+  if (!accountId.startsWith("amp|"))
+    throw new JoinError(403, "join_unavailable");
+  await families.transaction(accountId, async (client) => {
+    const standing = await placeStanding(client, accountId, study);
+    if (standing && "held" in standing && standing.unseen)
+      await client.query(
+        `UPDATE amp_study_place_notices SET noticed_at=now()
+         WHERE account_id=$1 AND study=$2 AND channel='app' AND noticed_at IS NULL
+           AND closed_at IS NULL AND lapsed_at IS NULL`,
+        [accountId, study],
+      );
+  });
 }
 
 /** Closes the account's open notice: `restored` for a lapsed place taken

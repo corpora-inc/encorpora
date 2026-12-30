@@ -630,9 +630,9 @@ export function studyPlacePreviews(): {
       token: "SYNTHETIC-PREVIEW-TOKEN",
       content: {
         firstName: "Jordan",
-        educator: false,
+        inClass: false,
         classHeld: false,
-        practiced: "2027-01-12",
+        since: "2027-01-12",
         until: "2027-02-11",
         firstWords: false,
         ...content,
@@ -641,18 +641,18 @@ export function studyPlacePreviews(): {
   return [
     {
       id: "study-place-notice-family",
-      title: "Study place · notice · a family that practiced before",
+      title: "Study place · notice · a family",
       email: place("notice"),
     },
     {
-      id: "study-place-notice-never",
-      title: "Study place · notice · never practiced, no clear first name",
-      email: place("notice", { practiced: null, firstName: null }),
+      id: "study-place-notice-no-name",
+      title: "Study place · notice · no clear first name",
+      email: place("notice", { firstName: null }),
     },
     {
       id: "study-place-notice-educator",
       title: "Study place · notice · an educator with a class",
-      email: place("notice", { educator: true, classHeld: true }),
+      email: place("notice", { inClass: true, classHeld: true }),
     },
     {
       id: "study-place-notice-first-words",
@@ -673,7 +673,7 @@ export function studyPlacePreviews(): {
     {
       id: "study-place-lapsed-educator",
       title: "Study place · lapsed · an educator with a class",
-      email: place("lapsed", { educator: true, classHeld: true }),
+      email: place("lapsed", { inClass: true, classHeld: true }),
     },
   ];
 }

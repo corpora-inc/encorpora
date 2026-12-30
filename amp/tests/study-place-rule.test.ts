@@ -19,6 +19,8 @@ import {
   PLACE_NOTICE_AFTER_DAYS,
   PLACE_NOTICE_DAYS,
   PLACE_NOTICE_DAYS_FIRST_WORDS,
+  PLACE_EXPIRED_NOTICES,
+  PLACE_LAPSES_PER_DAY,
   PLACE_LAPSE_WINDOW_DAYS,
   PLACE_NOTICE_TRIES,
   PLACE_REMINDER_AHEAD_DAYS,
@@ -29,6 +31,8 @@ import {
 } from "../src/research/join-terms.js";
 import { STUDY_CLASS_GRACE_DAYS } from "../src/schools/pilot-access.js";
 import {
+  afterClose,
+  capForecast,
   dayIn,
   dayOverEverywhere,
   decidePlace,
@@ -52,6 +56,7 @@ const holder = (over: Partial<PlaceRow> = {}): PlaceRow => ({
   last_at: ago(5),
   zone: "America/New_York",
   educator: false,
+  in_class: false,
   class_held: false,
   study_only: true,
   possibly_child: false,
@@ -75,6 +80,9 @@ const holder = (over: Partial<PlaceRow> = {}): PlaceRow => ({
   notice_stopped: null,
   notice_delivery: null,
   unsent: 0,
+  expired: [],
+  expired_why: null,
+  notice_why: null,
   now: NOW,
   ...over,
 });
@@ -186,6 +194,8 @@ const reminded = {
   reminded_at: new Date(first.getTime() - 3 * DAY),
   reminder_accepted_at: new Date(first.getTime() - 3 * DAY),
 };
+/** When that notice is void: 7 days after the day it named is over. */
+const ends = new Date(over + PLACE_LAPSE_WINDOW_DAYS * DAY);
 const at = (row: PlaceRow, instant: number) =>
   decidePlace({ ...row, now: new Date(instant) });
 
@@ -194,6 +204,7 @@ test("told accounts are held, reminded 3 days ahead, and lapse only once the nam
     action: "held",
     until: first,
     day: firstDay,
+    ends,
   });
   // Inside the last 3 days: the reminder.
   assert.equal(at(toldAt(), first.getTime() - 2.5 * DAY).action, "remind");
@@ -221,6 +232,7 @@ test("told accounts are held, reminded 3 days ahead, and lapse only once the nam
     action: "lapse",
     until: first,
     day: firstDay,
+    ends,
   });
   for (const zone of ["America/Los_Angeles", "Pacific/Honolulu", "Asia/Tokyo"])
     assert.ok(dayIn(new Date(over), zone) > firstDay, zone);
@@ -264,6 +276,8 @@ test("no lapse without the reminder that was due, accepted two days ahead", () =
     action: "lapse",
     until,
     day,
+    // The window stays the first day's own, however late the reminder.
+    ends,
   });
 });
 
@@ -373,7 +387,7 @@ test("only a notice the reader could have had counts", () => {
   );
 });
 
-test("an account with no confirmed address is told in the app and lapses 44 days after its last activity", () => {
+test("an account with no confirmed address is told in the app: nothing runs until its card is shown, then the notice's days and 44 quiet days", () => {
   const unwritten = holder({ verified: false, last_at: ago(16.5) });
   assert.deepEqual(decidePlace(unwritten), {
     action: "notice",
@@ -381,17 +395,141 @@ test("an account with no confirmed address is told in the app and lapses 44 days
     days: 14,
     since: ago(16.5),
   });
-  const app = (quiet: number, days: number) =>
-    told(days, {
+  const app = (quiet: number, days: number | null, made = days ?? quiet) =>
+    told(made, {
       verified: false,
       notice_channel: "app",
       last_at: ago(quiet),
+      noticed_at: days === null ? null : ago(days),
     });
-  // Never reminded by mail, and not lapsed at 30 days of quiet, nor on
-  // day 44 itself: once that day is over everywhere.
+  // The row was made up to 134 days ago and no screen has shown the card:
+  // not told, so not held to a day, not lapsed, not void, however long.
+  for (const quiet of [17, 60, 150])
+    assert.deepEqual(decidePlace(app(quiet, null, quiet - 16)), {
+      action: "waiting",
+      stopped: "not-shown",
+    });
+  // Shown early: never reminded by mail, and not lapsed at 30 days of
+  // quiet, nor on day 44 itself: once that day is over everywhere.
   assert.equal(decidePlace(app(43, 26.5)).action, "held");
   assert.equal(decidePlace(app(44.1, 27.6)).action, "held");
   assert.equal(decidePlace(app(46, 29.5)).action, "lapse");
+  // Shown late, on day 100 of quiet: the notice's own 14 days from then.
+  assert.equal(decidePlace(app(113, 13, 97)).action, "held");
+  assert.equal(decidePlace(app(116, 16, 100)).action, "lapse");
+});
+
+test("fresh notices are bounded: after two in a row that ran out without a lapse, no more are written and the place stays", () => {
+  assert.equal(PLACE_EXPIRED_NOTICES, 2);
+  const quiet = (expired: number[], over: Partial<PlaceRow> = {}) =>
+    holder({
+      last_at: ago(120),
+      expired: expired.map(ago),
+      expired_why: expired.length ? "reminder-provider-422" : null,
+      ...over,
+    });
+  // One ran out: told again.
+  assert.equal(decidePlace(quiet([30])).action, "notice");
+  // Two ran out in this quiet period: stuck, with the reason.
+  assert.deepEqual(decidePlace(quiet([30, 60])), {
+    action: "stuck",
+    reason: "reminder-provider-422",
+  });
+  assert.deepEqual(decidePlace(quiet([30, 60], { expired_why: null })), {
+    action: "stuck",
+    reason: "not-lapsed-in-time",
+  });
+  // Not told in the app either.
+  assert.equal(
+    decidePlace(quiet([30, 60], { verified: false })).action,
+    "stuck",
+  );
+  // Practice since ends it: active, and when quiet again, a notice.
+  assert.equal(
+    decidePlace(quiet([30, 60], { last_at: ago(3) })).action,
+    "active",
+  );
+  assert.equal(
+    decidePlace(quiet([30, 60], { last_at: ago(20) })).action,
+    "notice",
+  );
+  // So does a lapsed place taken back since, and only one of the two
+  // being from this quiet period.
+  assert.equal(
+    decidePlace(quiet([30, 60], { restored_at: ago(25) })).action,
+    "notice",
+  );
+  assert.equal(decidePlace(quiet([30, 150])).action, "notice");
+});
+
+test("a notice run out and not yet closed: what the next run does once it is", () => {
+  // Its second in a row: once closed, the account is stuck, for the open
+  // notice's own reason. The report counts it as that, not as one to tell
+  // again.
+  const second = told(60, {
+    last_at: ago(120),
+    expired: [ago(90)],
+    expired_why: "reminder-window-ended",
+    notice_why: "reminder-provider-422",
+  });
+  assert.deepEqual(decidePlace(second), { action: "close", reason: "expired" });
+  assert.deepEqual(afterClose(second, "expired"), {
+    action: "stuck",
+    reason: "reminder-provider-422",
+  });
+  // Its first: told again.
+  const first = told(60, {
+    last_at: ago(120),
+    notice_why: "reminder-not-sent",
+  });
+  assert.deepEqual(decidePlace(first), { action: "close", reason: "expired" });
+  assert.equal(afterClose(first, "expired").action, "notice");
+  // A mail that could not be sent: told again, three times at most.
+  assert.equal(afterClose(first, "unsent").action, "notice");
+  assert.deepEqual(afterClose({ ...first, unsent: 2 }, "unsent"), {
+    action: "waiting",
+    stopped: "unsent",
+  });
+});
+
+test("the brake's forecast: who could not lapse inside their notice's days if 25 lapse a day", () => {
+  const at = Date.parse("2027-03-10T12:00:00Z");
+  const window = PLACE_LAPSE_WINDOW_DAYS * DAY;
+  const all = (n: number, opens = at) =>
+    Array.from({ length: n }, () => ({ opens, ends: opens + window }));
+  // A week of the brake lets 175 through: 25 at once, 25 each day after.
+  assert.equal(PLACE_LAPSES_PER_DAY * PLACE_LAPSE_WINDOW_DAYS, 175);
+  assert.equal(capForecast(all(175), [], at), 0);
+  assert.equal(capForecast(all(176), [], at), 1);
+  assert.equal(capForecast(all(260), [], at), 85);
+  // Lapses of the last day count against today's: 60 places with a day
+  // and a half to lapse in.
+  const short = Array.from({ length: 60 }, () => ({
+    opens: at,
+    ends: at + 1.5 * DAY,
+  }));
+  assert.equal(capForecast(short, [], at), 10);
+  assert.equal(
+    capForecast(short, Array<number>(25).fill(at - DAY / 2), at),
+    35,
+  );
+  assert.equal(
+    capForecast(short, Array<number>(25).fill(at - 2 * DAY), at),
+    10,
+  );
+  // Due on different days, 25 a day: nobody waits.
+  assert.equal(
+    capForecast(
+      Array.from({ length: 20 }, (_, day) => all(25, at + day * DAY)).flat(),
+      [],
+      at,
+    ),
+    0,
+  );
+  // Due in the past (the rule was off): counted from now.
+  assert.equal(capForecast(all(30, at - 3 * DAY), [], at), 0);
+  assert.equal(capForecast(all(126, at - 3 * DAY), [], at), 26);
+  assert.equal(capForecast([], [], at), 0);
 });
 
 test("who the rule leaves alone, each by its reason", () => {
@@ -445,9 +583,9 @@ const mailConfig = {
 };
 const content = (over: Partial<PlaceMailContent> = {}): PlaceMailContent => ({
   firstName: "Rosa",
-  educator: false,
+  inClass: false,
   classHeld: false,
-  practiced: "2027-01-12",
+  since: "2027-01-12",
   until: "2027-02-11",
   firstWords: false,
   ...over,
@@ -471,27 +609,24 @@ test("the notice: the approved words, the dates as calendar dates", () => {
   assert.deepEqual(paragraphs(notice.text).slice(0, 8), [
     "Hi Rosa,",
     "The AMP study has 1,000 places, and we keep them for accounts that are practicing. To keep a place, someone on the account practices at least once every 30 days. One answered problem counts.",
-    "Nobody on your account has practiced since January 12.",
+    "Nobody on your account has practiced in AMP since January 12.",
     "Your place is held until February 11. One answered problem before then keeps it: https://amp.corpora.inc/",
     "If the place lapses, free study access ends. Progress stays, sharing continues until you stop it, and you can take the place back with one click while places remain.",
     "Reply with any question. I read every reply.",
     "Skylar\nfounder",
     "Questions? Reply, or write to support@corpora.inc.",
   ]);
-  // Never practiced; an educator's class; the first members' sentence.
+  // One sentence, true whichever the day is: an answer's, a removal's or
+  // the day the account took its place. Never "yet", never when anyone
+  // practiced. An educator's class; the first members' sentence.
+  for (const inClass of [false, true]) {
+    const text = mail("notice", { inClass }).text;
+    assert.doesNotMatch(text, /practiced yet|last practiced/);
+    assert.equal(text.match(/Nobody [^.]*\./g)?.length, 1);
+  }
   assert.ok(
-    mail("notice", { practiced: null }).text.includes(
-      "\n\nNobody on your account has practiced yet.\n\n",
-    ),
-  );
-  assert.ok(
-    mail("notice", { educator: true }).text.includes(
-      "\n\nNobody in your class has practiced since January 12.\n\n",
-    ),
-  );
-  assert.ok(
-    mail("notice", { educator: true, practiced: null }).text.includes(
-      "\n\nNobody in your class has practiced yet.\n\n",
+    mail("notice", { inClass: true }).text.includes(
+      "\n\nNobody in your class has practiced in AMP since January 12.\n\n",
     ),
   );
   assert.equal(
@@ -525,14 +660,14 @@ test("the reminder and the lapse note: the approved words", () => {
     "Skylar",
   ]);
   assert.ok(
-    mail("lapsed", { educator: true }).text.includes(
+    mail("lapsed", { inClass: true }).text.includes(
       "Nobody in your class practiced in the last 30 days",
     ),
   );
 });
 
 test("where study access holds a class open, the notice and the lapse note say the class has 14 more days", () => {
-  const held = { educator: true, classHeld: true };
+  const held = { inClass: true, classHeld: true };
   const notice = paragraphs(mail("notice", held).text);
   assert.equal(
     notice[notice.indexOf("Reply with any question. I read every reply.") - 1],
@@ -547,7 +682,7 @@ test("where study access holds a class open, the notice and the lapse note say t
   // A teacher whose class study access does not hold (a tutor's group, a
   // school with a license of its own), and a family: no such sentence.
   for (const kind of ["notice", "reminder", "lapsed"] as const)
-    for (const content of [{ educator: true }, {}])
+    for (const content of [{ inClass: true }, {}])
       assert.ok(
         !mail(kind, content).text.includes("Your class can keep practicing"),
       );

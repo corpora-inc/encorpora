@@ -243,10 +243,15 @@ export const meSchema = z.discriminatedUnion("signedIn", [
         stoppedAt: z.string().nullable(),
         access: z.boolean(),
         /** The place rule's word (docs/research-join.md, "Keeping a
-         * place"): held through a day, or lapsed on one. */
+         * place"): held through a day, or lapsed on one. `unseen`: a
+         * notice in the app that no screen has shown yet; the card that
+         * shows it says so, and its days run from then. */
         place: z
           .union([
-            z.object({ held: z.string() }),
+            z.object({
+              held: z.string(),
+              unseen: z.literal(true).optional(),
+            }),
             z.object({ lapsed: z.string() }),
           ])
           .optional(),

@@ -558,13 +558,26 @@ async function keepingAPlace(page: Page, account: string, tag: string) {
         [account],
       )
     ).rows[0];
+  // This account's address is not confirmed, so its notice is the card in
+  // the app, and counts from when the card is first on its screen: made by
+  // the job, not told yet.
   check(
-    `${tag} the job told the account`,
-    told.noticed >= 1 && (await notice())?.told === true,
+    `${tag} the job made the notice, which waits to be shown`,
+    told.noticed >= 1 && (await notice())?.told === false,
     told,
   );
   await page.reload();
   await home.waitFor();
+  // The card says so once it is itself in view for a moment (it can sit
+  // below what a small screen shows first); that is when the account was
+  // told.
+  await home.scrollIntoViewIfNeeded();
+  let shown = false;
+  for (let tries = 0; tries < 50 && !shown; tries++) {
+    shown = (await notice())?.told === true;
+    if (!shown) await page.waitForTimeout(200);
+  }
+  check(`${tag} the card on the screen told the account`, shown);
   const held = await home.innerText();
   check(
     `${tag} the home says the place is held, and what keeps it`,
@@ -587,10 +600,9 @@ async function keepingAPlace(page: Page, account: string, tag: string) {
   );
   await shot(page, `${tag}-8b-place-held-privacy`);
 
-  // This account's address is not confirmed, so it was told in the app and
-  // gets no reminder: its place is held through day 44 of quiet. 29 more
-  // days, day 46, with that day over everywhere: the job lapses it. The
-  // choice to share stays in force.
+  // Told in the app on day 17 of quiet, with no reminder: its place is
+  // held through day 44 of quiet. 29 more days, day 46, with that day over
+  // everywhere: the job lapses it. The choice to share stays in force.
   await pass(29);
   const lapsed = await placeRun();
   check(

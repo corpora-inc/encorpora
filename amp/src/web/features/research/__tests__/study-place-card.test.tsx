@@ -11,7 +11,12 @@ import type { SignedInMe } from "../../../../account/contracts";
 import type { AuthSession } from "../../../auth";
 import { queryClient, sessionOptions } from "../../../lib/query";
 import { ResearchPanel } from "../../privacy/ResearchPanel";
-import { StudyPlaceCard, placeDay } from "../StudyPlaceCard";
+import {
+  SHOWN_MS,
+  SHOWN_SHARE,
+  StudyPlaceCard,
+  placeDay,
+} from "../StudyPlaceCard";
 
 /* The place rule's two banners (docs/research-join.md, "Keeping a place"):
    held after the notice, lapsed with the one button that takes the place
@@ -111,6 +116,170 @@ test("after the notice: held until the day, and what keeps it; nothing to press"
   );
   expect(screen.queryByRole("button")).toBeNull();
 });
+
+const unseen = research({ place: { held: "2027-01-28", unseen: true } });
+const visibility = (state: "visible" | "hidden") => {
+  Object.defineProperty(document, "visibilityState", {
+    configurable: true,
+    get: () => state,
+  });
+  document.dispatchEvent(new Event("visibilitychange"));
+};
+/** The browser's word on how much of an element is inside the window. */
+const watched = new Map<Element, (share: number) => void>();
+class Observer {
+  constructor(private readonly callback: IntersectionObserverCallback) {}
+  observe(target: Element) {
+    watched.set(target, (share) =>
+      this.callback(
+        [
+          {
+            target,
+            isIntersecting: share > 0,
+            intersectionRatio: share,
+          } as IntersectionObserverEntry,
+        ],
+        this as unknown as IntersectionObserver,
+      ),
+    );
+  }
+  disconnect() {
+    watched.clear();
+  }
+}
+const inView = (selector: string, share: number) => {
+  const see = watched.get(document.querySelector(selector)!);
+  if (!see) throw new Error(`${selector} is not watched`);
+  see(share);
+};
+const SHOWN = ["/research/place/shown", "refresh /me"];
+/** With the browser's own observer and clock stood in for. */
+async function watching(run: () => Promise<void>) {
+  vi.stubGlobal("IntersectionObserver", Observer);
+  vi.useFakeTimers();
+  try {
+    await run();
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    watched.clear();
+    visibility("visible");
+  }
+}
+const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+
+test("a notice no screen has shown counts as shown only once the card itself is in view, most of it, for a moment; once", () =>
+  watching(async () => {
+    server.answer = joined;
+    wrap(<StudyPlaceCard me={me(unseen)} />);
+    expect(screen.getByRole("heading").textContent).toBe(
+      "Your study place is held until January 28.",
+    );
+    // Drawn on the page, below what the window shows (a class's Today).
+    await pass(60_000);
+    expect(server.calls).toEqual([]);
+    // A sliver of it at the bottom edge.
+    inView("[data-study-place]", 0.3);
+    await pass(60_000);
+    expect(server.calls).toEqual([]);
+    // Scrolled past: in view, and gone before the moment is up.
+    inView("[data-study-place]", 0.9);
+    await pass(SHOWN_MS - 100);
+    inView("[data-study-place]", 0);
+    await pass(60_000);
+    expect(server.calls).toEqual([]);
+    // Read: most of it, held.
+    inView("[data-study-place]", SHOWN_SHARE);
+    await pass(SHOWN_MS - 1);
+    expect(server.calls).toEqual([]);
+    await pass(1);
+    expect(server.calls).toEqual(SHOWN);
+    // Once: scrolling away and back says nothing more.
+    inView("[data-study-place]", 0);
+    inView("[data-study-place]", 1);
+    await pass(60_000);
+    expect(server.calls).toEqual(SHOWN);
+  }));
+
+test("a card shown before, lapsed, or on a student's device watches nothing and says nothing", () =>
+  watching(async () => {
+    server.answer = joined;
+    for (const [value, student] of [
+      [me(held), false],
+      [me(lapsed), false],
+      [me(unseen), true],
+    ] as const) {
+      server.student = student;
+      wrap(<StudyPlaceCard me={value} />);
+      await pass(60_000);
+      expect(watched.size).toBe(0);
+      expect(server.calls).toEqual([]);
+      cleanup();
+    }
+  }));
+
+test("a card in view in a tab nobody is looking at has not been shown: its moment starts when the tab is looked at", () =>
+  watching(async () => {
+    server.answer = joined;
+    visibility("hidden");
+    wrap(<StudyPlaceCard me={me(unseen)} />);
+    inView("[data-study-place]", 1);
+    await pass(60_000);
+    expect(server.calls).toEqual([]);
+    visibility("visible");
+    await pass(SHOWN_MS - 1);
+    // Looked away again before the moment is up.
+    visibility("hidden");
+    await pass(60_000);
+    expect(server.calls).toEqual([]);
+    visibility("visible");
+    await pass(SHOWN_MS);
+    expect(server.calls).toEqual(SHOWN);
+  }));
+
+test("a failure to say so is tried again the next time the card comes into view", () =>
+  watching(async () => {
+    const { request } = await import("../../../lib/api");
+    vi.mocked(request).mockRejectedValueOnce(new Error("offline"));
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    server.answer = joined;
+    wrap(<StudyPlaceCard me={me(unseen)} />);
+    inView("[data-study-place]", 1);
+    await pass(SHOWN_MS);
+    expect(server.calls).toEqual([]);
+    expect(logged).toHaveBeenCalled();
+    logged.mockRestore();
+    inView("[data-study-place]", 0);
+    inView("[data-study-place]", 1);
+    await pass(SHOWN_MS);
+    expect(server.calls).toEqual(SHOWN);
+  }));
+
+test("a browser that cannot say what is in view never counts the card as shown", async () => {
+  vi.stubGlobal("IntersectionObserver", undefined);
+  try {
+    server.answer = joined;
+    wrap(<StudyPlaceCard me={me(unseen)} />);
+    await new Promise((done) => setTimeout(done, 20));
+    expect(server.calls).toEqual([]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test("Account, Privacy shows the same notice, and its line in view says so too", () =>
+  watching(async () => {
+    server.answer = joined;
+    wrap(<ResearchPanel research={unseen} />);
+    expect(document.body.textContent).toContain(
+      "Your study place is held until January 28.",
+    );
+    await pass(60_000);
+    expect(server.calls).toEqual([]);
+    inView("[data-research-place]", 1);
+    await pass(SHOWN_MS);
+    expect(server.calls).toEqual(SHOWN);
+  }));
 
 test("after a lapse: the day, that progress is kept, and one button that takes the place back", async () => {
   server.answer = joined;

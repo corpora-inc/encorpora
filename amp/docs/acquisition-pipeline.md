@@ -166,8 +166,10 @@ and why the others are held, in numbers only.
 ### The study's places
 
 `study-places` says what the AMP study's place rule would do if the job ran
-now: who would be told, reminded and lapsed, who is left alone and why, and
-the earliest day each place could lapse, in numbers only
+now: who would be told, reminded and lapsed, who is left alone and why, who is
+stuck for a person to look at, who is told only in the app and has not seen
+it, how many the day's cap alone would send a second notice, and the earliest
+day each place could lapse, in numbers only
 ([research-join.md](research-join.md), "The counts"). It reads and changes
 nothing, and works whether or not the job's stages name `study_lapse`.
 

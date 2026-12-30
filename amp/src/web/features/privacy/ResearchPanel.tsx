@@ -5,7 +5,11 @@ import { useSession } from "../../lib/session";
 import { Link } from "@tanstack/react-router";
 import { Button, buttonClass } from "../../ui/Button";
 import { stopSharing } from "../research/api";
-import { placeWords, useRestorePlace } from "../research/StudyPlaceCard";
+import {
+  placeWords,
+  usePlaceShown,
+  useRestorePlace,
+} from "../research/StudyPlaceCard";
 import styles from "./Privacy.module.css";
 
 const DAY = new Intl.DateTimeFormat(undefined, {
@@ -56,6 +60,10 @@ export function ResearchPanel({
   // The place rule's word, while the account shares: held through a day,
   // or lapsed on one with the way back (research/StudyPlaceCard.tsx).
   const place = research.sharing ? research.place : undefined;
+  // These words are the notice too, for an account no screen had told.
+  const shown = usePlaceShown<HTMLParagraphElement>(
+    !!place && "held" in place && place.unseen === true,
+  );
   const placeLine = !place
     ? null
     : restoring.full
@@ -71,7 +79,7 @@ export function ResearchPanel({
           : `You stopped sharing with the AMP study on ${DAY.format(new Date(research.stoppedAt ?? research.since))}. Free study access ended then.`}
       </p>
       {placeLine && (
-        <p className={styles.prose} data-research-place="">
+        <p ref={shown} className={styles.prose} data-research-place="">
           {placeLine.fact} {placeLine.more}
         </p>
       )}

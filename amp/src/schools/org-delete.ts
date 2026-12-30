@@ -85,6 +85,33 @@ export async function removeOrgTree(
     "SELECT 1 FROM amp_people WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE",
     [people],
   );
+  // The place goes whole, and with it every record that an adult other than
+  // the one removing it taught or belonged here: nothing else says so. Each
+  // such account gets one line in its privacy activity log (migration 0213):
+  // the account and this moment, nothing of the place. Read after the people
+  // are locked, so an account being deleted at the same time is not written
+  // to; in a savepoint, so nothing here can stop the removal. A demo place
+  // is nobody's.
+  if (!org.demo) {
+    try {
+      await client.query("SAVEPOINT place_removed");
+      await client.query(
+        `INSERT INTO amp_privacy_events(id,account_id,action)
+         SELECT gen_random_uuid(),account_id,'place.removed' FROM amp_people
+         WHERE id=ANY($1::uuid[]) AND account_id IS NOT NULL AND deleted_at IS NULL
+         GROUP BY account_id`,
+        [people],
+      );
+      await client.query("RELEASE SAVEPOINT place_removed");
+    } catch (error) {
+      await client
+        .query("ROLLBACK TO SAVEPOINT place_removed")
+        .catch(() => undefined);
+      console.error("[schools] place removal not recorded", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
   const sessions = await ids(
     "SELECT id FROM amp_academic_sessions WHERE org_id=ANY($1::uuid[])",
     [orgs],

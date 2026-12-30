@@ -41,15 +41,19 @@ export function placeDate(day: string) {
 
 export interface PlaceMailContent {
   firstName: string | null;
-  /** The account teaches a class, whose practice keeps the place: "in your
-   * class". */
-  educator: boolean;
+  /** The member joined the study as an educator and teaches a class of
+   * others: "in your class". Anyone else, a parent above all (who is the
+   * teacher of the family's own class in the roster): "on your account". */
+  inClass: boolean;
   /** Study access holds a class of the account open: after a lapse that
    * class has 14 more days (migration 0211), and the mail says so. */
   classHeld: boolean;
-  /** The calendar day anyone the place covers last practiced, where the
-   * reader is (`dayIn`); null when nobody has yet. */
-  practiced: string | null;
+  /** The calendar day of the account's last activity, where the reader is
+   * (`dayIn`): the newest of an answer, a removal of learning data, and
+   * the day it took its place. The mail says nobody has practiced since
+   * it, which is true whichever of the three it is. It never says when
+   * anyone practiced, and never that nobody has. */
+  since: string;
   /** The calendar day the place is held through. */
   until: string;
   /** The account joined under the first words: its 30 days start with the
@@ -65,7 +69,7 @@ const CLASS_AFTER_A_LAPSE =
   "Your class can keep practicing for 14 days after a lapse.";
 
 function notice(origin: string, content: PlaceMailContent): Composed {
-  const who = content.educator ? "in your class" : "on your account";
+  const who = content.inClass ? "in your class" : "on your account";
   return {
     subject: "Keep your place in the AMP study",
     body: [
@@ -74,9 +78,7 @@ function notice(origin: string, content: PlaceMailContent): Composed {
       ...(content.firstWords
         ? ["This is new since you joined, so your 30 days start today."]
         : []),
-      content.practiced
-        ? `Nobody ${who} has practiced since ${placeDate(content.practiced)}.`
-        : `Nobody ${who} has practiced yet.`,
+      `Nobody ${who} has practiced in AMP since ${placeDate(content.since)}.`,
       `Your place is held until ${placeDate(content.until)}. One answered problem before then keeps it: ${home(origin)}`,
       "If the place lapses, free study access ends. Progress stays, sharing continues until you stop it, and you can take the place back with one click while places remain.",
       ...(content.classHeld ? [CLASS_AFTER_A_LAPSE] : []),
@@ -100,7 +102,7 @@ function reminder(origin: string, content: PlaceMailContent): Composed {
 }
 
 function lapsed(origin: string, content: PlaceMailContent): Composed {
-  const who = content.educator ? "in your class" : "on your account";
+  const who = content.inClass ? "in your class" : "on your account";
   return {
     subject: "Your study place has lapsed",
     body: [
