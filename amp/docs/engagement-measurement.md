@@ -188,11 +188,21 @@ The persona is the first answer tapped on "What brings you to AMP?"
 Accounts from before the table existed were filled from the records they had
 already left. Milestones follow funnel analytics: kept 90 days, included in
 the family export, erased with learning data and with the account.
-For ad-attributed accounts, `learner_added` (and the first education-funds
-invoice) can also go to Google as observe-only conversions, each to its own
-configured action ([Google milestone conversions](signup-conversions.md#google-milestone-conversions)).
-The learning steps (`first_answer`, `answers_20`, `workbook_opened`, class
-answers) never do.
+Past the first run, a family's account also reaches `second_day` (its
+learners practiced on a second calendar date) and `learners_5` (five of them
+have answered), each with the time of the answer that completed it, counted
+for the 90 days after the account was made. A school's class never counts for
+either. A teacher's account reaches `class_made` when it makes its first class
+itself, at the class's creation
+([how they count](signup-conversions.md#google-milestone-conversions)).
+For ad-attributed accounts, `learner_added`, `first_answer`, `answers_20` and
+those three (and the first education-funds invoice) can also go to Google as
+conversions, each to its own configured action
+([Google milestone conversions](signup-conversions.md#google-milestone-conversions)).
+`workbook_opened` and the steps that read a school class (`class_created`,
+`student_joined`, `class_first_answer`, `class_answers_20`) never do: a
+school's student data is used for no advertising. Nor does any step of
+an account whose holder AMP knows to be under 18.
 
 The weekly funnel by persona, with step-to-step conversion, is one read-only
 `SELECT` that needs no application code (internal staff accounts excluded):

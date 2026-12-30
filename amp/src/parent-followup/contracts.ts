@@ -158,12 +158,23 @@ const stageNames = (env: NodeJS.ProcessEnv) =>
 export const weeklySwitchedOn = (env: NodeJS.ProcessEnv) =>
   stageNames(env).includes(WEEKLY_STAGE);
 
+/** The AMP study's place rule (docs/research-join.md, "Keeping a place"):
+ * its name in `AMP_PARENT_FOLLOWUP_STAGES`. Off unless the list names it:
+ * then no study account is told, mailed or lapsed. Like the weekly it is no
+ * `AutomaticStage`: it has a lane of its own in the job
+ * (study-place/run.ts), and it ends people's access, so it is named only on
+ * the founder's word. */
+export const STUDY_LAPSE_STAGE = "study_lapse";
+export const studyLapseSwitchedOn = (env: NodeJS.ProcessEnv) =>
+  stageNames(env).includes(STUDY_LAPSE_STAGE);
+
 /** The stages the follow-up job plans and sends: `AMP_PARENT_FOLLOWUP_STAGES`,
  * a comma-separated list of stage names, or `DEFAULT_STAGES` when it is unset
  * or empty. The variable adds stages; it never takes a live one away: a list
  * that leaves out any of `DEFAULT_STAGES`, or names an unknown stage, fails
  * the job rather than silently stopping mail. `weekly` in the list is AMP
- * Weekly's own switch (`weeklySwitchedOn`). (The job's own switch is
+ * Weekly's own switch (`weeklySwitchedOn`), and `study_lapse` the study's
+ * place rule's (`studyLapseSwitchedOn`). (The job's own switch is
  * `AMP_PARENT_FOLLOWUP`, mail.ts `followupConfiguration`.) */
 export function followupStages(
   env: NodeJS.ProcessEnv,
@@ -177,6 +188,7 @@ export function followupStages(
   for (const name of named)
     if (
       name !== WEEKLY_STAGE &&
+      name !== STUDY_LAPSE_STAGE &&
       !(known as readonly string[]).includes(name)
     )
       throw new Error(
@@ -211,17 +223,28 @@ export const TEMPLATE_VERSIONS = {
  * and the ledger files it under that stage's intent. The row's template
  * version tells them apart. */
 export const VARIANT_TEMPLATES = {
-  welcome_study: { stage: "welcome", version: "welcome-study-v1" },
+  welcome_study: { stage: "welcome", version: "welcome-study-v2" },
   next_day: { stage: "nudge", version: "next-day-v1" },
 } as const satisfies Partial<
   Record<StageVariant, { stage: AutomaticStage; version: string }>
 >;
 export type TemplateVariant = keyof typeof VARIANT_TEMPLATES;
+/** The place rule's three mails (study-place/mail.ts), each its own
+ * template. Their rows are queued under a stage of their own,
+ * `study-place-<kind>-<notice>` (`STUDY_PLACE_PREFIX`), one per notice. */
+export const STUDY_PLACE_TEMPLATES = {
+  notice: "study-place-notice-v1",
+  reminder: "study-place-reminder-v1",
+  lapsed: "study-place-lapsed-v1",
+} as const;
+export type StudyPlaceMailKind = keyof typeof STUDY_PLACE_TEMPLATES;
+export const STUDY_PLACE_PREFIX = "study-place-";
 /** Every version that can be approved. Marked pure so the web app, which
  * reads this module's sign-up schema, leaves it out of its bundle. */
 export const templateVersions = /* @__PURE__ */ (() => [
   ...Object.values(TEMPLATE_VERSIONS),
   ...Object.values(VARIANT_TEMPLATES).map(({ version }) => version),
+  ...Object.values(STUDY_PLACE_TEMPLATES),
 ])();
 /** The switch a queued row runs under: its stage's, or its variant's; null
  * when its template is no longer one of the stage's. */

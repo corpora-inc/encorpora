@@ -23,6 +23,8 @@ import type { DataGridColumn } from "../../ui/DataGrid";
 import { EmptyState } from "../../ui/EmptyState";
 import { Segmented } from "../../ui/Segmented";
 import { Select } from "../../ui/Select";
+import { meOptions } from "../../lib/query";
+import { StudyPlaceCard } from "../research/StudyPlaceCard";
 import { Sheet } from "../../ui/Sheet";
 import { TextField } from "../../ui/TextField";
 import { Toast } from "../../ui/Toast";
@@ -404,6 +406,9 @@ export function ClassesScreen() {
   const canAdd = org?.can?.includes("classes.create") && !year && !district;
   const invited = useInvitedTeachers(orgId, org?.can);
   const { open: adding, onOpenChange: setAdding } = useSheet("add");
+  // Already read by the shell: the account, for the study's word on its
+  // place (features/research; docs/research-join.md, "Keeping a place").
+  const me = useQuery(meOptions(session)).data;
   return (
     <OrgFrame orgId={orgId} nav="classes" title="Classes">
       <PageHead
@@ -416,6 +421,7 @@ export function ClassesScreen() {
             : undefined
         }
       />
+      {me?.signedIn && <StudyPlaceCard me={me} />}
       {years.length > 1 && (
         <div className={`${styles.toolbar} ${styles.years}`}>
           <Segmented

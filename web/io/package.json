@@ -5,11 +5,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node ../scripts/generate-book-catalog.js && node ../scripts/generate-dynawalla-games.js",
+    "prebuild": "node ../scripts/generate-book-catalog.js && node ../scripts/generate-dynawalla-games.js && node ../scripts/generate-corpan-packs.js",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "predev": "node ../scripts/generate-book-catalog.js && node ../scripts/generate-dynawalla-games.js"
+    "predev": "node ../scripts/generate-book-catalog.js && node ../scripts/generate-dynawalla-games.js && node ../scripts/generate-corpan-packs.js"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.10",

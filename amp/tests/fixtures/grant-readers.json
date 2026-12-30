@@ -151,7 +151,7 @@
   },
   {
     "path": "src/account/adult-access.ts",
-    "hash": "8513a9b67babd30ddc852c730737a2720de126543ae3af07b9c1d7c6647bfcf0",
+    "hash": "7d25d57bc9787213808750d08f8405ac1b43f00aa385994dc7da056be1da8ab7",
     "reason": "Central resolver: reads direct grants and live non-adult source grants, a teacher class pilot or its district pilot (classPilotIdsSql), and the account's study access gift (source research); replaces every adult projection before returning current access."
   },
   {
@@ -446,7 +446,7 @@
   },
   {
     "path": "src/schools/pilot-access.ts",
-    "hash": "1969d046075d049812bdb32a3e74351efd32c6c322bcc99886f166e1e0de471d",
+    "hash": "72ec5894c122872fd30cc2556026d3003684a99dbf14cfb516e9d3d4675dbd3f",
     "reason": "Class practice recheck statement reads grant start and end moments of the class's student enrollments only, per pupil; it schedules a re-read and never authorizes adult learning."
   },
   {
@@ -573,6 +573,11 @@
     "path": "scripts/verify-research-join-ui.ts",
     "hash": "2dff71ee42fd375be1fd18160c2c6e2e818ce1c98ffcc440d219812345136bf8",
     "reason": "Browser walk fixture: after stopping research sharing it checks the child's study grant rows end within minutes; a test read of stored rows, never an entitlement decision."
+  },
+  {
+    "path": "scripts/verify-research-join-ui.ts",
+    "hash": "e648a15707685f9be67a1742921965479d2ef876045f27067433551db7043f4b",
+    "reason": "Browser walk fixture: after the place rule lapses a study place, and after it is taken back, it checks the account's research gift row ended or runs again; a test read of stored rows, never an entitlement decision."
   },
   {
     "path": "src/privacy/retention.ts",

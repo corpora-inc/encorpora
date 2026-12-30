@@ -11,6 +11,10 @@ export interface TraceContext {
   seed: number;
   nowMs: number;
   experimentFlag?: string;
+  /** The minting engine's id space (e.g. "E5"). Keeps traceIds unique
+   * when several engines serve one session in the same millisecond, since
+   * traceId is the join key telemetry events carry back. */
+  domain?: string;
 }
 
 export function makeTrace(
@@ -18,8 +22,9 @@ export function makeTrace(
   selectionMode: string,
   sequence: number,
 ): DecisionTrace {
+  const prefix = context.domain !== undefined ? `${context.domain}:` : "";
   return {
-    traceId: `${context.policyVersion}:${context.nowMs}:${context.seed}:${sequence}`,
+    traceId: `${prefix}${context.policyVersion}:${context.nowMs}:${context.seed}:${sequence}`,
     timestampMs: context.nowMs,
     policyVersion: context.policyVersion,
     packVersions: context.packVersions,

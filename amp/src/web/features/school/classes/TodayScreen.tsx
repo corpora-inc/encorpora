@@ -43,6 +43,7 @@ import {
   useClassAccess,
 } from "../pilots/ClassAccess";
 import { SchoolAsk } from "../../ask/AskCard";
+import { StudyPlaceCard } from "../../research/StudyPlaceCard";
 
 const COCKPIT_WORDS: CockpitWords = {
   start: "Start class",
@@ -485,6 +486,12 @@ export function TodayScreen() {
               </div>
             )}
           </div>
+          {/* An educator in the AMP study: the word on their place, held
+              or lapsed with the way back (features/research). Their class
+              is free while the place is theirs. */}
+          {access.teaches && !live && me?.signedIn && (
+            <StudyPlaceCard me={me} />
+          )}
           {/* Its teacher, in a pilot, is asked to bring AMP to the school
               (features/ask) once most of the class has practiced and there is
               something to show it; never while they are at work, and never

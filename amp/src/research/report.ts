@@ -192,7 +192,8 @@ export function researchComponent(id: ResearchComponentId) {
 /** `/research/pilot`: applying to join the pilot study (docs/research-join.md).
  * Every term of the exchange comes from RR-3 (the pilot protocol); change it
  * there first. The study arranges no test (founder, 2026-12-15): scores come
- * from tests learners already take. The data-sharing words are `join-terms.ts`'s. */
+ * from tests learners already take. The data-sharing words are `join-terms.ts`'s.
+ * The places and the practice that keeps one are the founder's (2026-12-29). */
 export const pilotPage = {
   title: "Join the AMP pilot study",
   /** Under the title, above the application's first question. */
@@ -221,6 +222,18 @@ export const pilotPage = {
       ],
     },
   },
+  /** How a place is kept (docs/research-join.md, "Places" and "Keeping a
+   * place"; founder, 2026-12-29). The numbers are `STUDY_PLACES` and
+   * `STUDY_PRACTICE_DAYS` (join-terms.ts); tests/research-places.test.ts
+   * holds these words to them. */
+  places: {
+    heading: "Keeping your place",
+    paragraphs: [
+      "The study has 1,000 places. A place is one family, one adult learner, or one educator with their class.",
+      "To keep a place, someone on the account, or in the class, practices at least once every 30 days. One answered problem counts.",
+      "We write before a place lapses. A lapsed place can be taken back while places remain, and progress stays.",
+    ],
+  },
   form: {
     heading: "Apply to join",
     privacy:
@@ -229,6 +242,14 @@ export const pilotPage = {
     minor:
       "Under 18, a parent or guardian applies for you. Ask yours to apply here.",
     joined: "You’re in the study.",
+    /** Every place is taken: said in the card, with the way to the
+     * account's own AMP as its one action. It promises nothing about what
+     * is free there: a returning account may have used its free problems. */
+    full: {
+      heading: "All 1,000 places are taken.",
+      body: "We’ll write when a place opens.",
+      action: "Open AMP",
+    },
   },
 } as const;
 

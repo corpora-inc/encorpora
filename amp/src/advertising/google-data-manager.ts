@@ -78,15 +78,21 @@ export type GoogleSignup = z.infer<typeof signupSchema>;
 /** The later conversions of an ad-attributed account, each its own
  * conversion action (docs/signup-conversions.md#google-milestone-conversions):
  * the account holder adds a learner or starts an invoice, the account's
- * learners answer their first problem or reach 20 answers, and a study join.
- * Each says only that the step happened and when; no other learning activity
- * (workbooks, levels, answers themselves) has a name here. */
+ * learners answer their first problem or reach 20 answers, a study join,
+ * a family account's learners practice on a second day or five of them have
+ * practiced, and a teacher's account makes its first class. Each says only
+ * that the step happened and when; no other learning activity (workbooks,
+ * levels, answers themselves) has a name here, and nothing about a student
+ * in a school's class is part of any of them. */
 export const GOOGLE_MILESTONES = [
   "learner_added",
   "invoice_started",
   "first_answer",
   "answers_20",
   "study_joined",
+  "second_day",
+  "learners_5",
+  "class_made",
 ] as const;
 export type GoogleMilestone = (typeof GOOGLE_MILESTONES)[number];
 const milestoneSchema = accountEventSchema(
