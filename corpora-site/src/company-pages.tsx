@@ -29,6 +29,9 @@ export function Products({ config }: { config: SiteConfig }) {
       label: name === "Web" ? "Open in a browser" : name === "iOS" ? "App Store" : name === "Android" ? "Google Play" : name,
       href: link,
     }));
+  // The smaller apps a family or a school might use. Everything else we have
+  // built (experiments, language packs, single games, books) is listed at
+  // encorpora.io, which is where this section ends.
   const small = apps.filter((app) => !["amp", "corpan"].includes(app.id));
   const groups: { title: string; rows: Row[] }[] = [
     {
@@ -94,7 +97,14 @@ export function Products({ config }: { config: SiteConfig }) {
     },
     {
       title: "More apps",
-      rows: small.map((app) => ({ name: app.name, line: app.line, links: store(app) })),
+      rows: [
+        ...small.map((app) => ({ name: app.name, line: app.line, links: store(app) })),
+        {
+          name: "Encorpora",
+          line: "Our workshop: every experiment, language pack, game and book we have built, and the code under them.",
+          links: [{ label: "encorpora.io", href: "https://encorpora.io/" }],
+        },
+      ],
     },
   ];
   return (
