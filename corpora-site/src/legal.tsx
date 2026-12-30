@@ -623,10 +623,7 @@ export function Legal({
             with the study can be stopped at any time in Account, Privacy;
             stopping also ends free study access and does not change the
             research use described above. Records shared before then stay with the
-            researchers. Free study access also lapses when no one on the
-            account, or in an educator’s class, has practiced for 30 days. We
-            write first, and a lapse ends free access only: sharing continues
-            until it is stopped. Advertisers receive no study records; see Ad clicks,
+            researchers. Advertisers receive no study records; see Ad clicks,
             signups and purchases for what a join from a Google ad shares.
           </p>
           <h2>Children under 13 and COPPA</h2>

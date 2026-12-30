@@ -631,6 +631,7 @@ export function studyPlacePreviews(): {
       content: {
         firstName: "Jordan",
         educator: false,
+        classHeld: false,
         practiced: "2027-01-12",
         until: "2027-02-11",
         firstWords: false,
@@ -651,7 +652,7 @@ export function studyPlacePreviews(): {
     {
       id: "study-place-notice-educator",
       title: "Study place · notice · an educator with a class",
-      email: place("notice", { educator: true }),
+      email: place("notice", { educator: true, classHeld: true }),
     },
     {
       id: "study-place-notice-first-words",
@@ -672,7 +673,7 @@ export function studyPlacePreviews(): {
     {
       id: "study-place-lapsed-educator",
       title: "Study place · lapsed · an educator with a class",
-      email: place("lapsed", { educator: true }),
+      email: place("lapsed", { educator: true, classHeld: true }),
     },
   ];
 }

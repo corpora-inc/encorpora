@@ -52,3 +52,48 @@ test("the teacher's choice in Add a place is a path alone: no query string rides
   const teacher = screen.getByText("I’m a teacher").closest("a")!;
   expect(teacher.getAttribute("href")).toBe("/school/start");
 });
+
+/* A study member who never set up has `/start` as their home: the study's
+   word on their place (docs/research-join.md, "Keeping a place") is there. */
+test("a study member told their place is held reads it on the first question", () => {
+  const client = new QueryClient();
+  const session = { accountId: "amp|jo", token: "t" };
+  client.setQueryData(sessionOptions.queryKey, session);
+  const me = (place?: { held: string }) =>
+    ({
+      signedIn: true,
+      account: { id: session.accountId, email: null, emailVerified: false },
+      consent: { status: "none", method: null },
+      learners: [],
+      family: { learners: [] },
+      research: {
+        study: "rr3",
+        sharing: true,
+        since: "2026-12-13T15:00:00Z",
+        stoppedAt: null,
+        access: true,
+        ...(place ? { place } : {}),
+      },
+    }) as never;
+  client.setQueryData(meOptions(session).queryKey, me({ held: "2027-01-28" }));
+  const view = render(
+    <QueryClientProvider client={client}>
+      <Starter />
+    </QueryClientProvider>,
+  );
+  expect(
+    screen.getByRole("heading", {
+      name: "Your study place is held until January 28.",
+    }),
+  ).toBeTruthy();
+  expect(screen.getByText("I’m a parent")).toBeTruthy();
+  // Not told: the question alone.
+  view.unmount();
+  client.setQueryData(meOptions(session).queryKey, me());
+  render(
+    <QueryClientProvider client={client}>
+      <Starter />
+    </QueryClientProvider>,
+  );
+  expect(document.querySelector("[data-study-place]")).toBeNull();
+});

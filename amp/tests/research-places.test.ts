@@ -104,8 +104,11 @@ test("the words a person agrees to: the first version, one paragraph added, noth
   assert.equal(researchConsent.action, "Join the study");
 });
 
-test("a new choice may be made to the current words only", () => {
-  assert.deepEqual(ACCEPTED_CONSENT_VERSIONS, ["rr3-share-2026-12-v2"]);
+test("a new choice may be made to the current words and, for this release, the first", () => {
+  assert.deepEqual(ACCEPTED_CONSENT_VERSIONS, [
+    "rr3-share-2026-12-v2",
+    "rr3-share-2026-12-v1",
+  ]);
   // The page shows and sends the current one.
   assert.equal(ACCEPTED_CONSENT_VERSIONS[0], researchConsent.version);
 });

@@ -24,12 +24,20 @@
 import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { endStudyAccess } from "../../access-grants/repository.js";
-import { JOIN_STUDY } from "../../research/join-terms.js";
 import {
+  JOIN_STUDY,
+  PLACE_LAPSES_PER_DAY,
+  PLACE_LAPSE_WINDOW_DAYS,
+  PLACE_REMINDER_AHEAD_DAYS,
+} from "../../research/join-terms.js";
+import {
+  LAPSED_TODAY,
+  PLACE_CLASS_HELD,
   PLACE_DEFAULT_ZONE,
+  PLACE_HELD,
   PLACE_SLICES,
   PLACE_ZONE,
-  PLACE_HAS_CLASS,
+  dayOverEverywhere,
   dayIn,
   decidePlace,
   lapseAt,
@@ -39,7 +47,7 @@ import {
   readPlaces,
   type PlaceRow,
 } from "../../research/place-rule.js";
-import { PLACE_ACTIVITY, STUDY_ONLY } from "../audience.js";
+import { PLACE_ACTIVITY, STUDY_ONLY, TEACHES_A_CLASS } from "../audience.js";
 import {
   POSSIBLY_A_CHILD,
   STUDY_PLACE_PREFIX,
@@ -55,7 +63,7 @@ import {
   mailWait,
 } from "../ledger.js";
 import { clearFirstName, type FollowupMail, type MailConfig } from "../mail.js";
-import { returnRow } from "../weekly/delivery.js";
+import { nextQuotaDay, returnRow } from "../weekly/delivery.js";
 import {
   ACQUISITION_MAIL_LIVE,
   ProviderSetupError,
@@ -82,12 +90,22 @@ export const PLACE_SPACING_MS = 500;
  * later, and the account's time runs from when it does. */
 export const PLACE_NOTICE_WAIT_HOURS = 24;
 
+/** On the provider's free plan (weekly/delivery.ts `FREE_PLAN_DAILY`, 100
+ * mails a day for everything), the rule's mail goes only while less than
+ * this much of the day is used: the other half is for sign-in, consent and
+ * purchase mail, the automatic notes and the weekly, which a run sends
+ * first. Reached, the lane's mail waits for the provider's next day. A paid
+ * plan reports no daily use and has no daily limit. */
+export const PLACE_PLAN_SHARE = 50;
+
 const HOUR = 3600_000;
+const DAY = 24 * HOUR;
 
 export interface PlaceRun {
   /** `off`: the stage is not switched on. `unapproved`: a template waits
-   * for its approval. Either way nothing was read or done. */
-  state: "off" | "unapproved" | "on";
+   * for its approval. `held`: the operator's hold is on
+   * (`hold-study-places`). In each nothing was read or done. */
+  state: "off" | "unapproved" | "held" | "on";
   /** Accounts holding a place that this run read (one slice of them). */
   read: number;
   /** Told: a notice made, its mail queued or, with no confirmed address,
@@ -96,6 +114,11 @@ export interface PlaceRun {
   /** The last reminder queued. */
   reminded: number;
   lapsed: number;
+  /** Due to lapse, and waiting on the day's cap (`PLACE_LAPSES_PER_DAY`). */
+  capped: number;
+  /** The lane's mail waits for the provider's next day: the day's quota is
+   * short (`PLACE_PLAN_SHARE`) or spent. */
+  mailPaused: boolean;
   /** Told, with the mail not accepted yet: none of these can lapse. */
   waiting: number;
   /** A notice closed: the account practiced, or the rule no longer reads it. */
@@ -131,6 +154,10 @@ const bump = (counts: Record<string, number>, key: string) => {
   counts[key] = (counts[key] ?? 0) + 1;
 };
 const userOf = (accountId: string) => accountId.slice(4);
+/** The operator's hold is on: read by every run and under every lock, so
+ * it stops what a run in progress has not done yet. */
+const held = async (db: Pick<PoolClient, "query">) =>
+  (await db.query(`SELECT ${PLACE_HELD} AS held`)).rows[0].held === true;
 
 /** A notice counts from when the founder's ledger shows the provider took
  * its mail: copied to the notice here, so the rule reads one table. */
@@ -195,6 +222,7 @@ async function tell(pool: Pool, study: string, accountId: string) {
   return locked(pool, accountId, async (client) => {
     // Decided again under the lock: an answer, a plan bought or sharing
     // stopped since the run read the account means no notice.
+    if (await held(client)) return false;
     const row = (await readPlaces(client, study, { accountId }))[0];
     const decision = row && decidePlace(row);
     if (!row || decision?.action !== "notice") return false;
@@ -221,15 +249,33 @@ async function tell(pool: Pool, study: string, accountId: string) {
   });
 }
 
-/** Queues the last reminder, once, to go before the place's last day ends. */
-async function remind(pool: Pool, row: PlaceRow, until: Date) {
-  return locked(pool, row.account_id, async (client) => {
+/** Queues the last reminder, once, decided again under the lock. It may
+ * go late (other mail first): it then names a later day (`compose`), and
+ * it is not sent at all once a lapse two days after it would fall outside
+ * the notice's window. */
+async function remind(pool: Pool, study: string, accountId: string) {
+  return locked(pool, accountId, async (client) => {
+    if (await held(client)) return false;
+    const row = (await readPlaces(client, study, { accountId }))[0];
+    const decision = row && decidePlace(row);
+    if (!row || decision?.action !== "remind") return false;
     const marked = await client.query(
       "UPDATE amp_study_place_notices SET reminded_at=now() WHERE id=$1 AND closed_at IS NULL AND lapsed_at IS NULL AND reminded_at IS NULL",
       [row.notice_id],
     );
     if (!marked.rowCount) return false;
-    await queueMail(client, row.account_id, row.notice_id!, "reminder", until);
+    await queueMail(
+      client,
+      accountId,
+      row.notice_id!,
+      "reminder",
+      // Late enough to be worth sending: two days' warning, and up to two
+      // more for the day it names to end everywhere, inside the window.
+      new Date(
+        dayOverEverywhere(decision.day).getTime() +
+          (PLACE_LAPSE_WINDOW_DAYS - PLACE_REMINDER_AHEAD_DAYS - 2) * DAY,
+      ),
+    );
     return true;
   });
 }
@@ -238,7 +284,7 @@ async function remind(pool: Pool, row: PlaceRow, until: Date) {
 async function close(
   pool: Pool,
   row: PlaceRow,
-  reason: "practiced" | "exempt" | "unsent",
+  reason: "practiced" | "exempt" | "unsent" | "expired",
 ) {
   return locked(pool, row.account_id, async (client) => {
     const closed = await client.query(
@@ -267,11 +313,27 @@ async function close(
  * and the lapse note is queued. The choice to share stays in force and
  * nothing of the account's history changes. Decided again under the
  * account's lock, so an answer a moment ago, or a second run, changes
- * nothing. */
-export async function lapsePlace(pool: Pool, study: string, accountId: string) {
+ * nothing. Never while the operator's hold is on, and never past the day's
+ * cap (`PLACE_LAPSES_PER_DAY`), counted under the study's own lock so two
+ * runs at once cannot both spend the last of it: `capped`. */
+export async function lapsePlace(
+  pool: Pool,
+  study: string,
+  accountId: string,
+): Promise<boolean | "capped"> {
   return locked(pool, accountId, async (client) => {
+    if (await held(client)) return false;
     const row = (await readPlaces(client, study, { accountId }))[0];
     if (!row || decidePlace(row).action !== "lapse") return false;
+    await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+      `study-place-lapses:${study}`,
+    ]);
+    const spent = (
+      await client.query<{ n: number }>(`SELECT ${LAPSED_TODAY("$1")} AS n`, [
+        study,
+      ])
+    ).rows[0]!.n;
+    if (spent >= PLACE_LAPSES_PER_DAY) return "capped";
     const marked = await client.query(
       "UPDATE amp_study_place_notices SET lapsed_at=now() WHERE id=$1 AND closed_at IS NULL AND lapsed_at IS NULL AND noticed_at IS NOT NULL",
       [row.notice_id],
@@ -303,7 +365,8 @@ const ROW = `SELECT o.id,o.user_id,o.stage,o.payload,o.attempts,o.first_dispatch
     (SELECT max(r.restored_at) FROM amp_study_place_notices r WHERE r.account_id=n.account_id AND r.study=n.study) AS restored_at,
     ${PLACE_ACTIVITY("'amp|'||o.user_id")} AS last_at,
     COALESCE(n.zone,${PLACE_ZONE("'amp|'||o.user_id")}) AS zone,
-    ${PLACE_HAS_CLASS("'amp|'||o.user_id")} AS educator,
+    ${TEACHES_A_CLASS("'amp|'||o.user_id")} AS educator,
+    ${PLACE_CLASS_HELD("'amp|'||o.user_id")} AS class_held,
     ${STUDY_ONLY("'amp|'||o.user_id")} AS study_only,
     (SELECT count(*)::int FROM amp_acquisition_messages hm WHERE hm.user_id=o.user_id
       AND (hm.channel<>'app' OR hm.intent_key LIKE '${WEEKLY_PREFIX}%')
@@ -349,6 +412,7 @@ interface MailRow {
   last_at: Date | null;
   zone: string | null;
   educator: boolean;
+  class_held: boolean;
   study_only: boolean;
   recent_hand: number;
   now: Date;
@@ -438,12 +502,23 @@ function compose(config: MailConfig, row: MailRow): FollowupMail {
     consented_at: row.consented_at ?? row.notice_created_at!,
     restored_at: row.restored_at,
   });
-  const until = lapseAt({
+  const first = lapseAt({
     since,
     noticedAt: kind === "notice" ? row.now : (row.noticed_at ?? row.now),
     days: row.notice_days!,
     channel: "mail",
   });
+  // A reminder that goes late names a day at least two days on: the rule
+  // counts the same from when the provider takes it (`decidePlace`).
+  const until =
+    kind === "reminder"
+      ? new Date(
+          Math.max(
+            first.getTime(),
+            row.now.getTime() + PLACE_REMINDER_AHEAD_DAYS * DAY,
+          ),
+        )
+      : first;
   return placeMail(config, {
     kind,
     email: row.email!,
@@ -451,6 +526,7 @@ function compose(config: MailConfig, row: MailRow): FollowupMail {
     content: {
       firstName: clearFirstName(row.account_name),
       educator: row.educator,
+      classHeld: row.class_held,
       practiced: row.last_at ? dayIn(row.last_at, row.zone) : null,
       until: dayIn(until, row.zone),
       firstWords: row.notice_days !== null && row.notice_days > 14,
@@ -458,7 +534,13 @@ function compose(config: MailConfig, row: MailRow): FollowupMail {
   });
 }
 
-type Step = { delivery: Delivery; offered?: true; limited?: "rate" | "quota" };
+type Step = {
+  delivery: Delivery;
+  offered?: true;
+  limited?: "rate" | "quota";
+  /** How much of the provider's day is used, when it says (free plan). */
+  dailyUsed?: number;
+};
 
 /** Sends one due mail of the rule, or says why it did not go. */
 async function deliverOne(
@@ -524,21 +606,17 @@ async function deliverOne(
       return { delivery: { deferred: wait.reason } };
     }
     // The reminders' cap and their distance from a hand message
-    // (ledger.ts `MAIL_CAP`, worker.ts `recent_hand`). They stop a last
-    // reminder, as they stop any reminder. They never stop a first notice:
-    // it waits and goes later, and the account's time runs from then.
+    // (ledger.ts `MAIL_CAP`, worker.ts `recent_hand`). They never stop a
+    // first notice or a last reminder: it waits and goes later, and the
+    // account's time runs from then (a late reminder names a later day,
+    // and stops only when its own window ends).
     const crowded =
       ledger.recent >= MAIL_CAP
         ? "mail-cap"
         : row.recent_hand
           ? "recent-mail"
           : null;
-    if (crowded && kind === "reminder") {
-      await stopRow(db, row.id, crowded);
-      await db.query("COMMIT");
-      return { delivery: { stopped: crowded } };
-    }
-    if (crowded && kind === "notice") {
+    if (crowded && kind !== "lapsed") {
       await deferRow(
         db,
         row.id,
@@ -579,7 +657,13 @@ async function deliverOne(
       limited: answer.limited,
     };
   }
-  return { delivery: await settleRow(pool, job, answer), offered: true };
+  return {
+    delivery: await settleRow(pool, job, answer),
+    offered: true,
+    ...(answer && "accepted" in answer && answer.dailyUsed !== undefined
+      ? { dailyUsed: answer.dailyUsed }
+      : {}),
+  };
 }
 
 /** The place rule's part of one run of the job. Counts only, never an
@@ -606,6 +690,8 @@ export async function runStudyPlaces(
     noticed: 0,
     reminded: 0,
     lapsed: 0,
+    capped: 0,
+    mailPaused: false,
     waiting: 0,
     closed: 0,
     sent: 0,
@@ -617,10 +703,15 @@ export async function runStudyPlaces(
   };
   const approved =
     on && !Object.values(await placeTemplatesApproved(pool)).includes(false);
-  if (!approved) {
-    // Switched off, or a template unapproved: nothing is read, queued, sent
-    // or lapsed. What was queued stays as it is and goes on when the rule
-    // is on again, each mail decided again then. Only a send left without
+  const stopped = approved && (await held(pool));
+  if (!approved || stopped) {
+    // Switched off, a template unapproved, or the operator's hold: nothing
+    // is read, queued, sent or lapsed, and the screens stop saying "held
+    // until" (research/place.ts): at once when a run finds the rule off or
+    // held, and within `PLACE_RULE_FRESH_HOURS` when no run comes. What was
+    // queued stays as it is and goes on when the rule is on again, each
+    // mail decided again then; a notice whose days ran out meanwhile is
+    // void (`decidePlace`). Only a send left without
     // an answer gives up its claim on the person, so no other message to
     // them waits on a mail that will not go (ledger.ts; the weekly's off
     // does the same). A claim is taken again when the mail does go.
@@ -629,15 +720,37 @@ export async function runStudyPlaces(
        WHERE m.outbox_id=o.id AND m.status='sending' AND o.stage LIKE '${STUDY_PLACE_PREFIX}%'
          AND o.accepted_at IS NULL AND o.stopped_at IS NULL AND (o.lease_until IS NULL OR o.lease_until<=now())`,
     );
-    run.state = on ? "unapproved" : "off";
+    // Off: the lane's clock stops at once, and with it "held until".
+    if (!stopped)
+      await pool.query(
+        "UPDATE amp_study_place_lane SET ran_at=NULL WHERE study=$1 AND ran_at IS NOT NULL",
+        [study],
+      );
+    run.state = stopped ? "held" : on ? "unapproved" : "off";
     return run;
   }
+  // The lane's clock: the rule is on as of now.
+  const lane = (
+    await pool.query<{ paused: boolean }>(
+      `INSERT INTO amp_study_place_lane(study,ran_at) VALUES($1,now())
+       ON CONFLICT(study) DO UPDATE SET ran_at=now()
+       RETURNING COALESCE(mail_paused_until>now(),false) AS paused`,
+      [study],
+    )
+  ).rows[0]!;
+  run.mailPaused = lane.paused;
   await syncNoticed(pool, study);
-  const rows = await readPlaces(pool, study, { slice });
-  run.read = rows.length;
+  const read = await readPlaces(pool, study, { slice });
+  run.read = read.length;
+  // Lapses in the order their days ran out, so the day's cap is spent on
+  // the places that have waited longest.
+  const decided = read.map((row) => ({ row, decision: decidePlace(row) }));
+  const due = (entry: (typeof decided)[number]) =>
+    entry.decision.action === "lapse" ? entry.decision.until.getTime() : 0;
+  decided.sort((a, b) => due(a) - due(b));
   let left = actions;
-  for (const row of rows) {
-    const decision = decidePlace(row);
+  let capped = false;
+  for (const { row, decision } of decided) {
     const act =
       decision.action === "notice" ||
       decision.action === "remind" ||
@@ -646,6 +759,8 @@ export async function runStudyPlaces(
       (decision.action === "skip" && row.notice_id !== null);
     if (decision.action === "waiting") run.waiting++;
     if (!act) continue;
+    // The day's lapses are spent: the rest are not tried.
+    if (decision.action === "lapse" && capped) continue;
     if (left <= 0) {
       run.over++;
       continue;
@@ -655,9 +770,11 @@ export async function runStudyPlaces(
       if (decision.action === "notice") {
         if (await tell(pool, study, row.account_id)) run.noticed++;
       } else if (decision.action === "remind") {
-        if (await remind(pool, row, decision.until)) run.reminded++;
+        if (await remind(pool, study, row.account_id)) run.reminded++;
       } else if (decision.action === "lapse") {
-        if (await lapsePlace(pool, study, row.account_id)) run.lapsed++;
+        const lapsed = await lapsePlace(pool, study, row.account_id);
+        if (lapsed === "capped") capped = true;
+        else if (lapsed) run.lapsed++;
       } else if (
         await close(
           pool,
@@ -681,15 +798,46 @@ export async function runStudyPlaces(
       );
     }
   }
-  // Then the mails that are due.
+  // How many places wait on the cap, in every slice: what the job's line
+  // says. Read only on a run that met the cap.
+  if (capped)
+    run.capped = (await readPlaces(pool, study, {})).filter(
+      (row) => decidePlace(row).action === "lapse",
+    ).length;
+  // Then the mails that are due, unless the provider's day is short.
+  const pause = async (
+    severity: "WARNING" | "ERROR",
+    reason: string,
+    used?: number,
+  ) => {
+    const next = nextQuotaDay();
+    await pool.query(
+      "UPDATE amp_study_place_lane SET mail_paused_until=$2 WHERE study=$1",
+      [study, next],
+    );
+    run.mailPaused = true;
+    log(
+      JSON.stringify({
+        event: "study-place-mail-paused",
+        severity,
+        reason,
+        ...(used === undefined ? {} : { used }),
+        until: next.toISOString(),
+      }),
+    );
+  };
   try {
     // Rows that stop or wait are not offered to the provider; a run looks
     // at no more than a few times its sends of them.
     for (
       let sent = 0, looked = 0;
-      sent < mails && looked < mails * 5 && Date.now() < until;
+      !run.mailPaused &&
+      sent < mails &&
+      looked < mails * 5 &&
+      Date.now() < until;
       looked++
     ) {
+      if (await held(pool)) break;
       const step = await deliverOne(pool, config, send, live);
       if (!step) break;
       const { delivery } = step;
@@ -697,6 +845,15 @@ export async function runStudyPlaces(
       else if ("unclear" in delivery) run.unclear++;
       else if ("stopped" in delivery) bump(run.stopped, delivery.stopped);
       else bump(run.deferred, delivery.deferred);
+      if (step.limited === "quota") {
+        // The day's (or month's) mail is spent, for sign-in mail too.
+        run.failed = true;
+        await pause("ERROR", "provider-quota");
+      } else if (
+        step.dailyUsed !== undefined &&
+        step.dailyUsed >= PLACE_PLAN_SHARE
+      )
+        await pause("WARNING", "free-plan-share", step.dailyUsed);
       // The provider's limit: the rest waits for a later run.
       if (step.limited) break;
       if (step.offered) {

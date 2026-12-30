@@ -41,8 +41,12 @@ export function placeDate(day: string) {
 
 export interface PlaceMailContent {
   firstName: string | null;
-  /** The account has a class the place covers: "in your class". */
+  /** The account teaches a class, whose practice keeps the place: "in your
+   * class". */
   educator: boolean;
+  /** Study access holds a class of the account open: after a lapse that
+   * class has 14 more days (migration 0211), and the mail says so. */
+  classHeld: boolean;
   /** The calendar day anyone the place covers last practiced, where the
    * reader is (`dayIn`); null when nobody has yet. */
   practiced: string | null;
@@ -56,6 +60,9 @@ export interface PlaceMailContent {
 type Composed = { subject: string; body: EmailBlock[] };
 const REPLY = "Reply with any question. I read every reply.";
 const home = (origin: string) => new URL("/", origin).href;
+/** `STUDY_CLASS_GRACE_DAYS` (schools/pilot-access.ts): never less than this. */
+const CLASS_AFTER_A_LAPSE =
+  "Your class can keep practicing for 14 days after a lapse.";
 
 function notice(origin: string, content: PlaceMailContent): Composed {
   const who = content.educator ? "in your class" : "on your account";
@@ -72,6 +79,7 @@ function notice(origin: string, content: PlaceMailContent): Composed {
         : `Nobody ${who} has practiced yet.`,
       `Your place is held until ${placeDate(content.until)}. One answered problem before then keeps it: ${home(origin)}`,
       "If the place lapses, free study access ends. Progress stays, sharing continues until you stop it, and you can take the place back with one click while places remain.",
+      ...(content.classHeld ? [CLASS_AFTER_A_LAPSE] : []),
       REPLY,
       { lines: ["Skylar", "founder"] },
     ],
@@ -98,6 +106,9 @@ function lapsed(origin: string, content: PlaceMailContent): Composed {
     body: [
       greeting(content.firstName),
       `Nobody ${who} practiced in the last 30 days, so your place in the AMP study has lapsed and free study access has ended. Progress is kept.`,
+      ...(content.classHeld
+        ? ["Your class can keep practicing for 14 more days."]
+        : []),
       `To take the place back, sign in and choose Take your place back: ${home(origin)}`,
       REPLY,
       { lines: ["Skylar"] },

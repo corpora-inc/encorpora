@@ -171,6 +171,11 @@ the earliest day each place could lapse, in numbers only
 ([research-join.md](research-join.md), "The counts"). It reads and changes
 nothing, and works whether or not the job's stages name `study_lapse`.
 
+`hold-study-places` with a reason stops the rule at once (no notice, reminder,
+lapse or mail, in the middle of a run too), and `release-study-places` with a
+reason lets it go on; neither names an account. The report shows the hold as
+`held` ("Stopping it" in the same document).
+
 `record-event` with `hold` or `release` requires a reason and can set
 nextContactAt. A release removes only a manual hold; it cannot reverse opt-outs
 or bounces. `cancel` is available for unsent, unclaimed drafts. A claimed send

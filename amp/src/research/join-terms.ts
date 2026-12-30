@@ -49,6 +49,14 @@ export const PLACE_REMINDER_DAYS = 3;
 export const PLACE_UNWRITTEN_LAPSE_DAYS = 44;
 /** A notice whose mail could not be sent is made again at most this many times in 30 days; after that the account waits, and never lapses. */
 export const PLACE_NOTICE_TRIES = 3;
+/** A lapse happens only inside this many days after the day a mail named is over; missed (the rule was off, the job down, a mail held), the notice is void and the account gets a fresh one. */
+export const PLACE_LAPSE_WINDOW_DAYS = 7;
+/** Where a last reminder is due, no lapse until the provider accepted it at least this long before. */
+export const PLACE_REMINDER_AHEAD_DAYS = 2;
+/** At most this many places lapse in any 24 hours, across all runs; the rest wait. */
+export const PLACE_LAPSES_PER_DAY = 25;
+/** The screens say "held until" only while a run had the rule on within this many hours. */
+export const PLACE_RULE_FRESH_HOURS = 2;
 /** The words a member's choice was made to before the rule was in them. */
 export const FIRST_CONSENT_VERSION = "rr3-share-2026-12-v1";
 
@@ -138,12 +146,15 @@ export const researchConsent = {
   action: "Join the study",
 } as const;
 
-/** The versions a new choice may be made to: the words the page shows.
- * (The release that brought `rr3-share-2026-12-v2` also took the first
- * words, from a page loaded just before it; no longer.) A choice made to the
- * first words stays in force. */
+/** The versions a new choice may be made to. The page shows and sends the
+ * current one. The first words are still accepted: the current words went
+ * live hours before this release, and a page left open from before then
+ * sends the words it showed; it is not refused. The choice records the
+ * version sent. Take `rr3-share-2026-12-v1` out in the release after this
+ * one. */
 export const ACCEPTED_CONSENT_VERSIONS: readonly string[] = [
   researchConsent.version,
+  FIRST_CONSENT_VERSION,
 ];
 
 /** What `POST /api/v1/research/join` answers, for the server that sends it

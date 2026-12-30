@@ -236,6 +236,9 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   // data-sharing choices go with the account.
   amp_research_applications: "account",
   amp_research_consents: "account",
+  // The place rule's stop and its lane's clock: about no one.
+  amp_study_place_holds: "none",
+  amp_study_place_lane: "none",
   amp_study_place_notices: "account",
   // Study enrolment (migration 0156): with the account, because a learner
   // kept as a payment's tombstone doesn't cascade.

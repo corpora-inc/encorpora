@@ -29,7 +29,7 @@
  *
  * Keeping a place (journey 1, before Privacy): the place rule's own job
  * tells the quiet account, then lapses it; the home's card and Account,
- * Privacy say "held until <day>", then "lapsed on <day>" with Take my place
+ * Privacy say "held until <day>", then "lapsed on <day>" with Take your place
  * back, which gives the place back with nothing agreed again.
  *
  * The application asks one thing at a time: "I am" alone, then the
@@ -488,7 +488,8 @@ async function pass(days: number) {
     "UPDATE amp_access_gifts SET activated_at=activated_at-$1::interval WHERE source='research' AND ends_at>now()+interval '1 day'",
     "UPDATE amp_attempts SET created_at=created_at-$1::interval",
     `UPDATE amp_study_place_notices SET created_at=created_at-$1::interval,quiet_since=quiet_since-$1::interval,
-       noticed_at=noticed_at-$1::interval,lapsed_at=lapsed_at-$1::interval`,
+       noticed_at=noticed_at-$1::interval,reminded_at=reminded_at-$1::interval,lapsed_at=lapsed_at-$1::interval`,
+    "UPDATE amp_parent_followup_outbox SET accepted_at=accepted_at-$1::interval,send_by=send_by-$1::interval WHERE stage LIKE 'study-place-%'",
     "UPDATE amp_acquisition_messages SET sent_at=sent_at-$1::interval",
   ])
     await db.query(statement, [`${days} days`]);
@@ -548,7 +549,20 @@ async function keepingAPlace(page: Page, account: string, tag: string) {
   // 17 quiet days: the job tells the account.
   await pass(17);
   const told = await placeRun();
-  check(`${tag} the job told the account`, told.noticed === 1, told);
+  // (An earlier width's members are in the same database and quiet too.)
+  const notice = async () =>
+    (
+      await db.query(
+        `SELECT noticed_at IS NOT NULL AS told,lapsed_at IS NOT NULL AS lapsed
+         FROM amp_study_place_notices WHERE account_id=$1 AND closed_at IS NULL`,
+        [account],
+      )
+    ).rows[0];
+  check(
+    `${tag} the job told the account`,
+    told.noticed >= 1 && (await notice())?.told === true,
+    told,
+  );
   await page.reload();
   await home.waitFor();
   const held = await home.innerText();
@@ -573,10 +587,17 @@ async function keepingAPlace(page: Page, account: string, tag: string) {
   );
   await shot(page, `${tag}-8b-place-held-privacy`);
 
-  // 31 more: the job lapses it. The choice to share stays in force.
-  await pass(31);
+  // This account's address is not confirmed, so it was told in the app and
+  // gets no reminder: its place is held through day 44 of quiet. 29 more
+  // days, day 46, with that day over everywhere: the job lapses it. The
+  // choice to share stays in force.
+  await pass(29);
   const lapsed = await placeRun();
-  check(`${tag} the job lapsed the place`, lapsed.lapsed === 1, lapsed);
+  check(
+    `${tag} the job lapsed the place`,
+    lapsed.lapsed >= 1 && (await notice())?.lapsed === true,
+    lapsed,
+  );
   const after = await db.query(
     `SELECT (SELECT count(*)::int FROM amp_research_consents WHERE study='rr3' AND account_id=$1 AND withdrawn_at IS NULL) AS sharing,
        (SELECT count(*)::int FROM amp_access_gifts WHERE source='research' AND account_id=$1 AND ends_at>now()+interval '11 minutes') AS access`,

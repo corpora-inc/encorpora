@@ -36,14 +36,40 @@ CREATE TABLE amp_study_place_notices (
   -- Why it closed: someone practiced; the lapsed place was taken back; the
   -- account stopped sharing; the rule stopped reading the account (it
   -- bought a plan, say); its mail could not be sent, so the account is told
-  -- again with a notice of its own.
-  closed_reason text CHECK (closed_reason IN ('practiced','restored','left','exempt','unsent')),
+  -- again with a notice of its own; the days in which it could lapse passed
+  -- (the rule was off, the job down, a reminder not sent), so it is void and
+  -- the account gets a fresh notice with a fresh date.
+  closed_reason text CHECK (closed_reason IN ('practiced','restored','left','exempt','unsent','expired')),
   CHECK ((closed_at IS NULL) = (closed_reason IS NULL)),
   CHECK (lapsed_at IS NULL OR noticed_at IS NOT NULL),
   CHECK (restored_at IS NULL OR lapsed_at IS NOT NULL)
 );
 CREATE UNIQUE INDEX amp_study_place_notices_open ON amp_study_place_notices(account_id,study) WHERE closed_at IS NULL;
 CREATE INDEX amp_study_place_notices_account ON amp_study_place_notices(account_id,study,created_at);
+-- The brake counts a day's lapses (src/research/join-terms.ts PLACE_LAPSES_PER_DAY).
+CREATE INDEX amp_study_place_notices_lapsed ON amp_study_place_notices(study,lapsed_at) WHERE lapsed_at IS NOT NULL;
+
+-- The operator's stop (pipeline commands hold-study-places and
+-- release-study-places): while one is open nobody is told, reminded or
+-- lapsed, and no screen says "held until". Every run reads it.
+CREATE TABLE amp_study_place_holds (
+  id uuid PRIMARY KEY,
+  reason text NOT NULL CHECK (length(btrim(reason)) BETWEEN 1 AND 500),
+  held_at timestamptz NOT NULL DEFAULT now(),
+  released_at timestamptz,
+  release_reason text CHECK (length(btrim(release_reason)) BETWEEN 1 AND 500),
+  CHECK ((released_at IS NULL) = (release_reason IS NULL))
+);
+CREATE UNIQUE INDEX amp_study_place_hold_open ON amp_study_place_holds((released_at IS NULL)) WHERE released_at IS NULL;
+
+-- The lane's own state, one row per study: when a run last had the rule on,
+-- NULL once a run found it off (the screens say "held until" only while it
+-- is on), and until when its mail waits for the provider's next day.
+CREATE TABLE amp_study_place_lane (
+  study text PRIMARY KEY,
+  ran_at timestamptz,
+  mail_paused_until timestamptz
+);
 
 -- The rule's mails are outbox rows of their own stage, one per notice and
 -- kind, study-place-<kind>-<notice id>, so the outbox's UNIQUE(user_id,stage)

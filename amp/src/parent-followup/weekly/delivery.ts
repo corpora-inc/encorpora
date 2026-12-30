@@ -311,7 +311,7 @@ async function deliverOne(
 }
 
 /** The provider's next day: midnight UTC. */
-const nextQuotaDay = () => {
+export const nextQuotaDay = () => {
   const now = new Date();
   return new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),

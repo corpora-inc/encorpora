@@ -7,8 +7,13 @@ import type { Pool, PoolClient } from "pg";
 import { grantStudyAccess } from "../access-grants/repository.js";
 import type { FamilyRepository } from "../family/repository.js";
 import { JoinError } from "./join-error.js";
-import { JOIN_STUDY, STUDY_PLACES } from "./join-terms.js";
-import { dayIn, decidePlace, readPlaces } from "./place-rule.js";
+import { OTHER_ACCESS } from "../parent-followup/audience.js";
+import {
+  JOIN_STUDY,
+  PLACE_RULE_FRESH_HOURS,
+  STUDY_PLACES,
+} from "./join-terms.js";
+import { PLACE_HELD, dayIn, decidePlace, readPlaces } from "./place-rule.js";
 import { holdsPlace, mayTakePlace } from "./places.js";
 
 type Database = Pick<Pool | PoolClient, "query">;
@@ -20,7 +25,15 @@ export type PlaceStanding = { held: string } | { lapsed: string };
 
 /** The account's standing, or null: nothing to say. One index probe for an
  * account with no open notice, which is nearly every account; the rule is
- * read only for one that was told. */
+ * read only for one that was told.
+ *
+ * "Held until" is said only while it is true and the rule is at work: the
+ * last run had the rule on, within `PLACE_RULE_FRESH_HOURS` (a run that
+ * finds it off clears the lane's clock), the operator's hold is off, and
+ * the day is not past. With the rule switched off or held
+ * nothing lapses, so no screen names a day. "Lapsed" is said from the
+ * moment of the lapse until the place is taken back, and not to an account
+ * that has since bought access: it has nothing to take back. */
 export async function placeStanding(
   db: Database,
   accountId: string,
@@ -31,25 +44,32 @@ export async function placeStanding(
       noticed_at: Date | null;
       lapsed_at: Date | null;
       zone: string;
+      at_work: boolean;
+      other_access: boolean;
     }>(
-      `SELECT n.noticed_at,n.lapsed_at,n.zone
+      `SELECT n.noticed_at,n.lapsed_at,n.zone,
+         (NOT ${PLACE_HELD} AND EXISTS(SELECT 1 FROM amp_study_place_lane l WHERE l.study=n.study
+           AND l.ran_at>now()-make_interval(hours=>$3::int))) AS at_work,
+         ${OTHER_ACCESS("n.account_id")} AS other_access
        FROM amp_study_place_notices n WHERE n.account_id=$1 AND n.study=$2 AND n.closed_at IS NULL`,
-      [accountId, study],
+      [accountId, study, PLACE_RULE_FRESH_HOURS],
     )
   ).rows[0];
   if (!notice) return null;
   // Lapsed, from the moment it lapsed (the mail's link is opened in the
   // minutes study access still runs); taking the place back closes the
   // notice.
-  if (notice.lapsed_at) return { lapsed: dayIn(notice.lapsed_at, notice.zone) };
-  if (!notice.noticed_at) return null;
+  if (notice.lapsed_at)
+    return notice.other_access
+      ? null
+      : { lapsed: dayIn(notice.lapsed_at, notice.zone) };
+  if (!notice.noticed_at || !notice.at_work) return null;
   const row = (await readPlaces(db, study, { accountId }))[0];
   if (!row) return null;
   const decision = decidePlace(row);
-  return decision.action === "held" ||
-    decision.action === "remind" ||
-    decision.action === "lapse"
-    ? { held: dayIn(decision.until, row.zone) }
+  return (decision.action === "held" || decision.action === "remind") &&
+    dayIn(row.now, row.zone) <= decision.day
+    ? { held: decision.day }
     : null;
 }
 
