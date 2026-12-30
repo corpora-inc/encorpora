@@ -22,7 +22,7 @@ const WAYS: {
     icon: <FaCode className="text-black text-2xl mb-3" />,
     title: "The Source",
     description:
-      "Nearly everything on this page lives in one public repository, under the Business Source License 1.1: free for personal, non-commercial and non-profit educational use. Each version becomes Apache 2.0 four years after it is published.",
+      "The code for Corpán, Dynawalla, AMP, Homeschool Offline and PaKO is in one public repository, under the Business Source License 1.1: free for personal, non-commercial and non-profit educational use. Each version becomes Apache 2.0 four years after it is published. Names, logos and some art and audio are not included.",
     href: SOURCE,
     cta: "Read the code",
   },
@@ -33,7 +33,7 @@ const WAYS: {
       "A pack is a self-contained web bundle with a manifest. The SDK brings a mock host, so a pack runs in a plain browser before it runs in the app. The app reads its list of packs from a public catalog.",
     href: `${SOURCE}/blob/main/corpan/packs/PACK_DEV.md`,
     cta: "Pack guide",
-    code: "/corpan/packs/catalog-v3.json",
+    code: "encorpora.io/corpan/packs/catalog-v3.json",
   },
   {
     icon: <FaLanguage className="text-black text-2xl mb-3" />,
@@ -47,7 +47,7 @@ const WAYS: {
     icon: <FaCubes className="text-black text-2xl mb-3" />,
     title: "Write a Dynawalla Game",
     description:
-      "One contract between the app and a game, imported by both sides. A game is a directory with a manifest and an HTML entry, framed and never evaluated.",
+      "One contract between the app and a game, imported by both sides. A game is a directory with a manifest and an HTML entry, and it runs in a sandboxed frame.",
     href: `${SOURCE}/tree/main/dynawalla/packs/sdk`,
     cta: "Pack SDK",
   },
@@ -61,25 +61,25 @@ const WAYS: {
   },
   {
     icon: <FaTable className="text-black text-2xl mb-3" />,
-    title: "AMP’s Curriculum, as Data",
+    title: "AMP’s Curriculum, Counted",
     description:
-      "The objectives, problem types and lessons of a complete math curriculum, counted from the catalog itself.",
+      "How many objectives, problem types and lessons AMP has, by level and strand, counted from the catalog itself.",
     href: "https://amp.corpora.inc/schools/scope-and-sequence",
     cta: "Scope and sequence",
-    code: "/api/v1/schools/curriculum",
+    code: "amp.corpora.inc/api/v1/schools/curriculum",
   },
 ];
 
 /** What a developer can pick up and extend, each with where to start. */
 const BuildSection: FC = () => (
-  <section id="build" className="py-20 px-4 bg-gray-50 scroll-mt-14">
+  <section id="build" className="py-20 px-4 bg-gray-50 scroll-mt-24">
     <div className="max-w-5xl xl:max-w-6xl mx-auto">
       <div className="text-center mb-14">
         <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900 mb-4">
           Build on It
         </h2>
         <p className="text-gray-600 text-lg max-w-2xl mx-auto leading-relaxed">
-          The source is public, and most of it is made to be extended.
+          The source is public, and these parts are made to be extended.
         </p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -95,7 +95,7 @@ const BuildSection: FC = () => (
             <h3 className="text-lg font-bold mb-2 text-gray-900">{title}</h3>
             <p className="text-gray-600 text-base flex-1">{description}</p>
             {code && (
-              <code className="mt-4 max-w-full break-words rounded-md bg-gray-50 group-hover:bg-white px-2 py-1 text-xs text-gray-700 border border-gray-200">
+              <code className="mt-4 max-w-full [overflow-wrap:anywhere] rounded-md bg-gray-50 group-hover:bg-white px-2 py-1 text-xs text-gray-700 border border-gray-200">
                 {code}
               </code>
             )}

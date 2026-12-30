@@ -46,7 +46,7 @@ The YouTube channel features original music videos with AI-generated cinematogra
 - `web/io/data/books.json` - Book listings
 - `web/io/data/dynawalla-games.json` - **Generated.** Do not edit; run `node web/scripts/generate-dynawalla-games.js`
 - `web/data/packs.json` - Corpan pack registry (packs that run inside Corpan)
-- `web/io/data/corpan-packs.json` - **Generated.** The packs the home page shows, from `web/data/packs.json` by `node web/scripts/generate-corpan-packs.js` (same `listed` and `webListed` rule as the packs page)
+- `web/io/data/corpan-packs.json` - **Generated.** Its pictures are at `/assets/<id>-avatar.*`, which exist only after `node web/pages/build.js web/io/out` (so they are missing under `next dev` alone). The packs the home page shows, from `web/data/packs.json` by `node web/scripts/generate-corpan-packs.js` (same `listed` and `webListed` rule as the packs page)
 
 ### Infrastructure
 - Google Ads tag `AW-17513523888` must remain in `app/(site)/layout.tsx`, the root layout for every page except `/aha/`

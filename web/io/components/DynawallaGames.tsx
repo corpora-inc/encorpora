@@ -12,7 +12,7 @@ import "@/app/(site)/dynawalla/dynawalla.css";
  * `.dw-page`; only the tile wears that class, so the page stays white.
  */
 const DynawallaGames = () => (
-  <section id="games" className="py-20 px-4 bg-gray-50 scroll-mt-14">
+  <section id="games" className="py-20 px-4 bg-gray-50 scroll-mt-24">
     <div className="max-w-5xl mx-auto">
       <div className="text-center mb-14">
         <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900 mb-4">
@@ -24,14 +24,18 @@ const DynawallaGames = () => (
         </p>
       </div>
 
-      <ul className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-7 sm:gap-x-6">
+      <ul className="grid grid-cols-2 min-[360px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-7 sm:gap-x-6">
         {DYNAWALLA_GAMES.map((game) => (
           <li key={game.id}>
-            <Link href={`/dynawalla/${game.slug}/`} className="group block">
+            <Link
+              href={`/dynawalla/${game.slug}/`}
+              prefetch={false}
+              className="group block"
+            >
               <span className="dw-page block aspect-square rounded-xl overflow-hidden shadow-sm group-hover:shadow-md transition-shadow duration-300">
                 <PackArt packId={game.id} className="w-full h-full" />
               </span>
-              <span className="mt-3 block text-center text-sm font-bold tracking-wide text-gray-900">
+              <span className="mt-3 block text-center text-xs tracking-normal sm:text-sm sm:tracking-wide font-bold text-gray-900 break-words">
                 {game.name}
               </span>
             </Link>
@@ -42,7 +46,7 @@ const DynawallaGames = () => (
       <p className="mt-12 text-center">
         <Link
           href="/dynawalla/"
-          className="text-sm font-semibold text-gray-500 hover:text-black transition"
+          className="inline-block py-3 text-sm font-semibold text-gray-500 hover:text-black transition"
         >
           About Dynawalla <span className="ml-2">&rarr;</span>
         </Link>

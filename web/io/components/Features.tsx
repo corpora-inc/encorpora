@@ -11,7 +11,7 @@ const FEATURES = [
     title: "True Ownership",
     description: (
       <>
-        What you make in these apps is yours: your journals, your progress and your reading history stay with you. No lock-in.
+        In our offline apps, your journals, progress and reading history stay on your device.
       </>
     ),
   },
@@ -36,14 +36,14 @@ const FEATURES = [
   {
     icon: <FaPlug className="text-black text-2xl mb-3" />,
     title: "Minimal Permissions",
-    description: "We request the bare minimum - most apps need no special access at all. Your data always stays on your device.",
+    description: "We request the bare minimum - most apps need no special access at all. In our offline apps, your data stays on your device.",
   },
   {
     icon: <FaGithub className="text-black text-2xl mb-3" />,
     title: "Public Source",
     description: (
       <>
-        Our code and pipelines are public, under the Business Source License: free for personal and non-profit educational use, and Apache 2.0 after four years. Read it on{" "}
+        The code for most of our apps is public, under the Business Source License: free for personal and non-profit educational use, and Apache 2.0 after four years. Read it on{" "}
         <Link href="https://github.com/corpora-inc/encorpora" target="_blank" className="underline text-gray-500 hover:text-black">
           GitHub
         </Link>
@@ -56,7 +56,7 @@ const FEATURES = [
     title: "Community & Transparency",
     description: (
       <>
-        Every change is public. Improvements are driven by real user feedback.<br />
+        Changes to that code are public. Improvements are driven by real user feedback.<br />
         <span className="text-gray-500">Contact: </span>
         <Link href="mailto:hello@encorpora.io" className="underline text-gray-500 hover:text-black">
           hello@encorpora.io

@@ -27,7 +27,7 @@ const FeaturedApps = () => {
   return (
     <section
       id="apps"
-      className="mt-2 sm:mt-6 px-2 sm:px-6 lg:px-8 bg-white relative overflow-hidden scroll-mt-20"
+      className="mt-2 sm:mt-6 px-2 sm:px-6 lg:px-8 bg-white relative overflow-hidden scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto relative z-10">
         <div className="text-center mb-16">
@@ -118,7 +118,7 @@ const FeaturedApps = () => {
                       Not `uppercase`: that renders "iOS coming soon" as
                       "IOS COMING SOON". */}
                   {app.status && (
-                    <p className="mb-4 text-xs tracking-widest text-gray-400">
+                    <p className="mb-4 text-xs tracking-widest text-gray-500">
                       {app.status}
                     </p>
                   )}
@@ -195,7 +195,7 @@ const FeaturedApps = () => {
         </motion.div>
 
         {/* Corpan Packs */}
-        <div id="packs" className="mt-20 text-center scroll-mt-20">
+        <div id="packs" className="mt-20 text-center scroll-mt-24">
           <motion.h3
             className="text-2xl sm:text-3xl font-bold mb-3 tracking-tight"
             initial={{ opacity: 0, y: 20 }}
@@ -212,7 +212,8 @@ const FeaturedApps = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            Games, readers, a tutor and a radio that run inside Corpán.
+            Games, readers, a tutor and more that run inside Corpán. Packs
+            marked Preview show in the app with developer mode on.
           </motion.p>
         </div>
 
@@ -245,13 +246,21 @@ const FeaturedApps = () => {
                   <div>
                     <h4 className="text-lg font-bold">{pack.name}</h4>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs text-gray-400 uppercase tracking-wider font-medium">
+                      <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">
                         {PACK_TYPES[pack.packType] ?? "Pack"}
                       </span>
+                      {pack.channel === "preview" && (
+                        <>
+                          <span className="text-xs text-gray-300">·</span>
+                          <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">
+                            Preview
+                          </span>
+                        </>
+                      )}
                       {pack.status === "prototype" && (
                         <>
                           <span className="text-xs text-gray-300">·</span>
-                          <span className="text-xs text-gray-400 uppercase tracking-wider font-medium">
+                          <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">
                             Prototype
                           </span>
                         </>
@@ -267,7 +276,9 @@ const FeaturedApps = () => {
                   variant="outline"
                   className="w-full font-medium rounded-lg"
                 >
-                  <a href={withBasePath(pack.landingUrl)}>Try it &rarr;</a>
+                  <a href={withBasePath(pack.landingUrl)}>
+                    {pack.channel === "preview" ? "See it" : "Try it"} &rarr;
+                  </a>
                 </Button>
               </div>
             </motion.div>
@@ -277,7 +288,7 @@ const FeaturedApps = () => {
         <p className="mt-10 text-center">
           <a
             href={withBasePath("/corpan/packs/")}
-            className="text-sm font-semibold text-gray-500 hover:text-black transition"
+            className="inline-block py-3 text-sm font-semibold text-gray-500 hover:text-black transition"
           >
             All packs, with downloads <span className="ml-2">&rarr;</span>
           </a>

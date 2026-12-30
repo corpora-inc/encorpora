@@ -38,6 +38,8 @@ function main() {
       description: pack.description,
       packType: pack.packType,
       status: pack.status,
+      // "preview" packs show in the app only with developer mode on.
+      channel: pack.channel,
       landingUrl: pack.landingUrl,
       avatarUrl: `/assets/${pack.id}-avatar${path.extname(source) || ".png"}`,
     });

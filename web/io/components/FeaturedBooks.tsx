@@ -21,10 +21,15 @@ const FeaturedBooks = () => {
 
   if (!book) return null;
 
+  // A series is shown here once one of its books can be opened on the web.
+  const series = bookCatalog.series.filter((s) =>
+    s.books.some((b) => b.hasPreview),
+  );
+
   return (
     <section
       id="books"
-      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden scroll-mt-14"
+      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden scroll-mt-24"
     >
       <div className="max-w-5xl mx-auto relative z-10">
         <motion.div
@@ -48,7 +53,7 @@ const FeaturedBooks = () => {
 
           {/* Book details */}
           <div className="flex flex-col items-center md:items-start text-center md:text-left">
-            <span className="text-sm font-medium text-gray-400 uppercase tracking-widest mb-3">
+            <span className="text-sm font-medium text-gray-500 uppercase tracking-widest mb-3">
               Featured Book
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight mb-4 leading-tight">
@@ -78,22 +83,23 @@ const FeaturedBooks = () => {
             Narration Series
           </h3>
           <p className="text-gray-600 max-w-xl mx-auto text-base mb-10">
-            Concise, fact-dense titles to read on the web or listen to in
-            Corpán&apos;s readers.
+            Short books to read on the web or listen to in Corpán&apos;s
+            readers.
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {bookCatalog.series.map((s) => (
+          {series.map((s) => (
             <Link
               key={s.slug}
               href={withBasePath(`/books/${s.slug}/`)}
+              prefetch={false}
               className="group block bg-white border border-gray-100 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow duration-300"
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs uppercase tracking-wider font-medium text-gray-400">
+                <span className="text-xs uppercase tracking-wider font-medium text-gray-500">
                   {categoryLabel(s.category)}
                 </span>
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-gray-500">
                   {s.bookCount} {s.bookCount === 1 ? "book" : "books"}
                 </span>
               </div>
@@ -113,7 +119,7 @@ const FeaturedBooks = () => {
         <p className="mt-10 text-center">
           <Link
             href={withBasePath("/books/")}
-            className="text-sm font-semibold text-gray-500 hover:text-black transition"
+            className="inline-block py-3 text-sm font-semibold text-gray-500 hover:text-black transition"
           >
             All books <span className="ml-2">&rarr;</span>
           </Link>
