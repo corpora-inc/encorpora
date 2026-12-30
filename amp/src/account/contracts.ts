@@ -242,6 +242,14 @@ export const meSchema = z.discriminatedUnion("signedIn", [
         since: z.string(),
         stoppedAt: z.string().nullable(),
         access: z.boolean(),
+        /** The place rule's word (docs/research-join.md, "Keeping a
+         * place"): held through a day, or lapsed on one. */
+        place: z
+          .union([
+            z.object({ held: z.string() }),
+            z.object({ lapsed: z.string() }),
+          ])
+          .optional(),
       })
       .optional(),
     /** Research use of the account's practice records (docs/data-use.md):

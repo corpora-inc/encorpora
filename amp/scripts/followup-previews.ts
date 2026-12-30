@@ -7,7 +7,14 @@
  * writes just these for the founder's read.
  */
 import type { Email } from "../src/email/email.js";
-import type { MailPersona } from "../src/parent-followup/contracts.js";
+import type {
+  MailPersona,
+  StudyPlaceMailKind,
+} from "../src/parent-followup/contracts.js";
+import {
+  placeMail,
+  type PlaceMailContent,
+} from "../src/parent-followup/study-place/mail.js";
 import {
   followupMail,
   type MailConfig,
@@ -598,5 +605,75 @@ export function followupPreviews(): {
     ...comeBack,
     ...quietWorkbook,
     ...afterTrial,
+  ];
+}
+
+/** The AMP study's place rule (docs/research-join.md, "Keeping a place"):
+ * its three mails, each a template of its own, for each reader the words
+ * differ for. Apart from `followupPreviews`: the notice and the lapse note
+ * are notices about the account's access and carry no opt-out
+ * (src/parent-followup/study-place/mail.ts), so the optional mail's copy
+ * rules are not theirs; tests/study-place-rule.test.ts holds their own.
+ * `render-emails.ts <dir> study-place-` writes these for the founder's read. */
+export function studyPlacePreviews(): {
+  id: string;
+  title: string;
+  email: Email;
+}[] {
+  const place = (
+    kind: StudyPlaceMailKind,
+    content: Partial<PlaceMailContent> = {},
+  ) =>
+    placeMail(config, {
+      kind,
+      email: "reader@example.com",
+      token: "SYNTHETIC-PREVIEW-TOKEN",
+      content: {
+        firstName: "Jordan",
+        educator: false,
+        classHeld: false,
+        practiced: "2027-01-12",
+        until: "2027-02-11",
+        firstWords: false,
+        ...content,
+      },
+    });
+  return [
+    {
+      id: "study-place-notice-family",
+      title: "Study place · notice · a family that practiced before",
+      email: place("notice"),
+    },
+    {
+      id: "study-place-notice-never",
+      title: "Study place · notice · never practiced, no clear first name",
+      email: place("notice", { practiced: null, firstName: null }),
+    },
+    {
+      id: "study-place-notice-educator",
+      title: "Study place · notice · an educator with a class",
+      email: place("notice", { educator: true, classHeld: true }),
+    },
+    {
+      id: "study-place-notice-first-words",
+      title:
+        "Study place · notice · a member from before the rule (30 days from the notice)",
+      email: place("notice", { firstWords: true, until: "2027-02-27" }),
+    },
+    {
+      id: "study-place-reminder",
+      title: "Study place · last reminder (3 days before)",
+      email: place("reminder"),
+    },
+    {
+      id: "study-place-lapsed-family",
+      title: "Study place · lapsed · a family",
+      email: place("lapsed"),
+    },
+    {
+      id: "study-place-lapsed-educator",
+      title: "Study place · lapsed · an educator with a class",
+      email: place("lapsed", { educator: true, classHeld: true }),
+    },
   ];
 }

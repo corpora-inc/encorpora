@@ -40,6 +40,50 @@ export const LAST_ACTIVITY = (account: string) =>
   `(SELECT max(${LEARNER_LAST_STEP("al.id")}) FROM amp_learners al
     WHERE al.account_id=${account} AND al.deleted_at IS NULL AND NOT al.simulation)`;
 
+/** When anyone a study place covers last answered (SQL, an account id
+ * expression; a timestamp or NULL), read only for the place rule
+ * (research/place-rule.ts; the reminders keep `LAST_ACTIVITY`). The newest
+ * step of:
+ * - any learner of the account, a profile since removed included: a child
+ *   who practiced yesterday kept the place yesterday, whatever became of
+ *   the profile;
+ * - any student of any class the account teaches: a class of a family org
+ *   (a tutor's), of a "Just my class" school or of a school with many
+ *   teachers. The study's words say practice "in an educator's class" keeps
+ *   the place, so this is wider than the classes study access holds open
+ *   (migration 0211, solo schools only; docs/research-join.md).
+ * A demo's class is no class. A few index probes per learner and student. */
+export const PLACE_ACTIVITY = (account: string) =>
+  `GREATEST(
+    (SELECT max(${LEARNER_LAST_STEP("pl.id")}) FROM amp_learners pl
+      WHERE pl.account_id=${account} AND NOT pl.simulation),
+    (SELECT max(${LEARNER_LAST_STEP("kp.learner_id")}) FROM amp_people kt
+      JOIN amp_enrollments kte ON kte.person_id=kt.id AND kte.role='teacher'
+        AND (kte.end_on IS NULL OR kte.end_on>=current_date-1)
+      JOIN amp_classes kc ON kc.id=kte.class_id
+      JOIN amp_orgs ko ON ko.id=kc.org_id AND NOT ko.demo
+      JOIN amp_enrollments ke ON ke.class_id=kc.id AND ke.role='student'
+      JOIN amp_people kp ON kp.id=ke.person_id AND kp.learner_id IS NOT NULL
+      WHERE kt.account_id=${account} AND kt.deleted_at IS NULL))`;
+
+/** Whether the account teaches a class (SQL, an account id expression): the
+ * classes `PLACE_ACTIVITY` reads. */
+export const TEACHES_A_CLASS = (account: string) =>
+  `EXISTS(SELECT 1 FROM amp_people kt
+     JOIN amp_enrollments kte ON kte.person_id=kt.id AND kte.role='teacher'
+       AND (kte.end_on IS NULL OR kte.end_on>=current_date-1)
+     JOIN amp_classes kc ON kc.id=kte.class_id
+     JOIN amp_orgs ko ON ko.id=kc.org_id AND NOT ko.demo
+     WHERE kt.account_id=${account} AND kt.deleted_at IS NULL)`;
+
+/** Access the account bought or was given apart from the study (SQL, an
+ * account id expression): what `STUDY_ONLY` rules out. */
+export const OTHER_ACCESS = (account: string) =>
+  `(EXISTS(SELECT 1 FROM amp_commerce_orders xo WHERE xo.account_id=${account} AND xo.grant_state IS NOT NULL)
+    OR EXISTS(SELECT 1 FROM amp_payment_records xr WHERE xr.account_id=${account} AND xr.status='verified')
+    OR EXISTS(SELECT 1 FROM amp_access_gifts xg WHERE xg.account_id=${account} AND xg.source<>'research'
+      AND xg.activated_at IS NOT NULL))`;
+
 /** An education-funds invoice started for the account (SQL, an account id
  * and its address): a request made signed in, or a named invoice made out
  * to the address or claimed by the account, unless cancelled. */

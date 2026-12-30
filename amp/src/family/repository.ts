@@ -1084,6 +1084,19 @@ export class FamilyRepository {
             "SELECT jsonb_build_object('study',study,'version',version,'basis',basis,'role',role,'agreedAt',consented_at,'stoppedAt',withdrawn_at) AS value FROM amp_research_consents WHERE account_id=$1 ORDER BY consented_at,id",
           ],
         );
+      // The place rule's record (migration 0212): each notice that the
+      // study place would lapse, and what became of it.
+      if (
+        (
+          await client.query(
+            "SELECT to_regclass('amp_study_place_notices') AS relation",
+          )
+        ).rows[0]?.relation
+      )
+        datasets.push([
+          "research-place-notices",
+          "SELECT jsonb_build_object('study',study,'quietSince',quiet_since,'toldBy',channel,'timeZone',zone,'createdAt',created_at,'toldAt',noticed_at,'remindedAt',reminded_at,'lapsedAt',lapsed_at,'takenBackAt',restored_at,'closedAt',closed_at,'closedBecause',closed_reason) AS value FROM amp_study_place_notices WHERE account_id=$1 ORDER BY created_at,id",
+        ]);
       if (
         (
           await client.query(

@@ -10,7 +10,8 @@ import { advertisingOptOut } from "../advertising/permission-contracts.js";
 import { fixedWindow } from "../server/rate-limits.js";
 import { INQUIRY_MAILBOX } from "../schools/share-routes.js";
 import { acceptShownTerms, setDataUse } from "./data-use.js";
-import { JoinError, joinStudy, stopSharing } from "./join.js";
+import { JoinError, joinStudy, stopSharing, studyState } from "./join.js";
+import { restorePlace } from "./place.js";
 import { JOIN_STUDY, joinRoles, type JoinApplication } from "./join-terms.js";
 import { pilotBands, pilotPlaces, pilotSettings, pilotTests } from "./pilot.js";
 
@@ -157,6 +158,22 @@ export async function registerResearchJoinRoutes(
       async (request) => {
         const account = await options.authenticate(request);
         return stopSharing(options.families, account);
+      },
+    );
+    // Takes a lapsed place back (docs/research-join.md, "Taking a place
+    // back"): the account's study state, or that every place is taken.
+    scope.post(
+      "/api/v1/research/place/restore",
+      {
+        bodyLimit: 1024,
+        config: { rateLimit: { max: 20, timeWindow: "1 hour" } },
+      },
+      async (request) => {
+        const account = await options.authenticate(request);
+        const restored = await restorePlace(options.families, account);
+        if (restored.full)
+          return { study: JOIN_STUDY, full: true, places: restored.places };
+        return (await studyState(options.pool, account))!;
       },
     );
     // Research use of practice records (docs/data-use.md): the ask's yes or

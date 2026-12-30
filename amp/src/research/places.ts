@@ -11,7 +11,7 @@ type Database = Pick<PoolClient, "query">;
 /** Whether choice `c` (an `amp_research_consents` alias) holds a place:
  * in force, with the account's research gift running. The gift is found by
  * its unique `(source, reference)`, one probe. */
-const HOLDS = (c: string) =>
+export const HOLDS = (c: string) =>
   `(${c}.withdrawn_at IS NULL AND EXISTS(SELECT 1 FROM amp_access_gifts pg
      WHERE pg.source='research' AND pg.reference=${c}.study||':'||${c}.account_id
        AND pg.revoked_at IS NULL AND pg.ends_at>now()))`;

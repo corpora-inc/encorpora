@@ -6,6 +6,7 @@ import { dataUse } from "../../../policy/data-use";
 import { invalidateAccount, refreshMe } from "../../lib/query";
 import {
   joinAnswerSchema,
+  restoreAnswerSchema,
   studyStateSchema,
   type JoinRequest,
 } from "../../../research/join-terms";
@@ -68,6 +69,28 @@ export async function stopSharing(session: AuthSession) {
     return state;
   } catch (error) {
     throw joinFailure(error, "Sharing didn’t stop. Try again.");
+  }
+}
+
+/** Takes a lapsed study place back (src/research/place.ts): one request,
+ * nothing agreed again. `/me` is read again before this returns, so the
+ * card that asked is gone. With every place taken the answer says so
+ * (`full`) and nothing about the account changed. */
+export async function restorePlace(session: AuthSession) {
+  try {
+    const state = await request(
+      "/research/place/restore",
+      restoreAnswerSchema,
+      {
+        token: session.token,
+        body: {},
+      },
+    );
+    if ("full" in state) return state;
+    await refreshMe(session);
+    return state;
+  } catch (error) {
+    throw joinFailure(error, "That didn’t go through. Try again.");
   }
 }
 
