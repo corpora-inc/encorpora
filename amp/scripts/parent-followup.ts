@@ -10,6 +10,7 @@ import { planDue } from "../src/parent-followup/planner.js";
 import { readBack, resendLookup } from "../src/parent-followup/readback.js";
 import { runWeekly } from "../src/parent-followup/weekly/delivery.js";
 import { runStudyPlaces } from "../src/parent-followup/study-place/run.js";
+import { runFailure } from "../src/parent-followup/failure.js";
 /** The job is stopped four minutes after it starts; the weekly offers no copy
  * past three, so the last one's answer is always recorded. */
 const WEEKLY_UNTIL = Date.now() + (180 - process.uptime()) * 1000;
@@ -121,10 +122,10 @@ try {
   );
   // A setup fault (401, 403) was logged as an error by the run; fail the job.
   if (run.halted || remindersFailed) process.exitCode = 1;
-} catch {
-  console.error(
-    "Parent follow-up delivery failed. Check private delivery configuration and queue status.",
-  );
+} catch (error) {
+  // What failed, with nothing private in it (failure.ts): the class, the
+  // database or network code, the words and where in our code it was thrown.
+  console.error(JSON.stringify(runFailure(error)));
   process.exitCode = 1;
 } finally {
   await pool.end();
