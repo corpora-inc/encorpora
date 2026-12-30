@@ -7,6 +7,7 @@ import {
   ACQUISITION_INTENTS,
   DEFAULT_STAGES,
   POSSIBLY_A_CHILD,
+  STUDY_PLACE_PREFIX,
   VARIANT_TEMPLATES,
   WEEKLY_PREFIX,
   isReminder,
@@ -758,8 +759,10 @@ async function deliverOne(
       await db.query(`${ROW}
       WHERE o.accepted_at IS NULL AND o.stopped_at IS NULL AND o.available_at<=now()
         AND (o.lease_until IS NULL OR o.lease_until<=now())
-        -- The weekly has its own delivery and pace (weekly/delivery.ts).
+        -- The weekly has its own delivery and pace (weekly/delivery.ts), and
+        -- so have the place rule's mails (study-place/run.ts).
         AND o.stage NOT LIKE '${WEEKLY_PREFIX}%'
+        AND o.stage NOT LIKE '${STUDY_PLACE_PREFIX}%'
       ORDER BY o.available_at,o.id LIMIT 1 FOR UPDATE OF o SKIP LOCKED`)
     ).rows[0];
     if (!claim) {

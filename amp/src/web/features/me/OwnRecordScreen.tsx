@@ -3,6 +3,7 @@ import { RouteSheetOutlet } from "../../nav/RouteSheet";
 import { measured } from "../../../learning/level-check";
 import { Link } from "@tanstack/react-router";
 import { DataUseAsk } from "../research/DataUseAsk";
+import { StudyPlaceCard } from "../research/StudyPlaceCard";
 import { AskCard, useCheckpointAskDecision } from "../ask/AskCard";
 import { useRef, type ReactNode } from "react";
 import { strandNames } from "../../lib/curriculum-names";
@@ -212,6 +213,9 @@ export function OwnRecordScreen() {
               progress
             />
           )}
+          {/* An adult in the study who has not started is the one most
+              likely to be told about their place. */}
+          {me?.signedIn && <StudyPlaceCard me={me} />}
         </div>
       </OwnPage>
     );
@@ -290,6 +294,7 @@ export function OwnRecordScreen() {
             progress
           />
         )}
+        {me?.signedIn && <StudyPlaceCard me={me} />}
         {me?.signedIn && <DataUseAsk me={me} />}
         {shown.objectives && (
           <section className={teacher.recordSection}>

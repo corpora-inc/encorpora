@@ -27,7 +27,7 @@ A question not asked yet, or no longer asked, is folded away with its answer kep
 
 `amp_research_consents` (migration 0177): one row per choice, with the account, the study, the words' `version`, the applicant's role, `consented_at` and `withdrawn_at`. A choice is never edited; joining again after stopping is a new row, and at most one is in force per account and study. The server refuses a new choice made to a version it does not accept (`consent_version_stale`; `ACCEPTED_CONSENT_VERSIONS`, `src/research/join-terms.ts`), and a new choice records the version it was sent with: the words that person was shown. A choice already in force keeps the version it was made to and stays in force; nothing reads a version to decide whether a choice counts, and nobody is asked to agree again.
 
-The words are `rr3-share-2026-12-v2` since 2026-12-29: the first version (`rr3-share-2026-12-v1`, 2026-12-13) with one paragraph added, "Free study access lasts while someone on the account, or in an educator’s class, practices at least once every 30 days. We write before access lapses. Sharing continues until you stop it." Every other word is the same. The page shows and sends v2. For the release that brings v2 the server accepts v1 as well: the page and the server are replaced a few minutes apart, so a page loaded just before sends v1, and nobody's join fails for it. v1 comes out of the accepted list in the next release.
+The words are `rr3-share-2026-12-v2` since 2026-12-29: the first version (`rr3-share-2026-12-v1`, 2026-12-13) with one paragraph added, "Free study access lasts while someone on the account, or in an educator’s class, practices at least once every 30 days. We write before access lapses. Sharing continues until you stop it." Every other word is the same. The page shows and sends v2, and the server accepts only v2. (The release that brought v2 accepted v1 as well, from a page loaded just before it.) A choice made to v1 stays in force; the place rule gives such a member 30 days from their first notice, since the rule was not in the words they agreed to.
 
 The choice covers the account's own learners, now and later: its children and the adult's own practice, never a practice profile. A learner added while it is in force is enrolled as they are added, whatever route adds them (migration 0177's trigger on `amp_learners`). A tutor's or a school's students belong to other accounts (`school:`), so their own families decide for them.
 
@@ -39,7 +39,7 @@ The study has 1,000 places (`STUDY_PLACES`, `src/research/join-terms.ts`). The f
 
 **A place is one account:** one family, one adult learning for themselves, or one educator with their class, however many learners. An account holds a place while its choice is in force and its study access is running (`src/research/places.ts`). Stopping sharing frees the place at once; so does study access ending or being revoked.
 
-An educator's account is one place whatever it teaches. A class lives in the school model: its students are on accounts of their own (`school:`), so the educator's choice does not enrol them, and their access is the class's, not the educator's gift ([An educator's class](#an-educators-class)). Reading a class's practice as the educator's, for keeping the place, is part of the second change.
+An educator's account is one place whatever it teaches. A class lives in the school model: its students are on accounts of their own (`school:`), so the educator's choice does not enrol them, and their access is the class's, not the educator's gift ([An educator's class](#an-educators-class)). A class's practice counts as the educator's for keeping the place ([Keeping a place](#keeping-a-place)).
 
 **The cap is in the join** (`joinStudy`, `mayTakePlace`), in the transaction that makes the choice and the gift:
 
@@ -51,15 +51,98 @@ The page does not show how many places are open: it is prerendered and public an
 
 ## Keeping a place
 
-The rule (founder, 2026-12-29: a place is for an account that is using it; nobody's access is ended now; members are reminded and given time, new members are told up front, and a member's 30 days start from the first reminder):
+The rule (founder, 2026-12-29: "if you don't use it every 30 days you lose your license"; members are told first and given time, and a member from before the rule has their "30 day clock" start "from the first nag"). **It is built and it is off.** Nothing is told, mailed or lapsed until the follow-up job's `AMP_PARENT_FOLLOWUP_STAGES` names `study_lapse` and each of the three templates below has the founder's approval. Because it ends people's access, it is switched on only on the founder's word, after he has read the counts ([The counts](#the-counts)).
 
-- To keep a place, someone on the account practices at least once every 30 days (`STUDY_PRACTICE_DAYS`); for an educator, someone in their class counts too. One answered problem counts: the product's existing last activity (`LAST_ACTIVITY`, `src/parent-followup/audience.ts`).
-- We write before a place lapses: a notice at least 14 days before, and nobody lapses without a sent notice.
-- An account that joined before the release that enforces this is not ended by it: its 30 days start from its first notice.
-- A lapse ends free study access only. Learners, answers and progress stay, and so does the choice to share until the account stops it. The account then has what any account without access has.
-- A lapsed place can be taken back with one click while places remain.
+**The numbers** (one place: `src/research/join-terms.ts`, beside `STUDY_PLACES`):
 
-**What is built.** Since 2026-12-29 the rule is stated where a person joins: the study page ("Keeping your place", `pilotPage.places`), the words a person agrees to (`rr3-share-2026-12-v2`) and the study member's welcome (`welcome-study-v2`, docs/parent-signup.md). The cap above is enforced. **Nothing ends anyone's access yet:** the notice, the lapse and the way to take a place back arrive in a second change, and until it ships no place lapses. The privacy notice says a lapse ends free study access when that change ships, not before: until then it would not be true.
+|                                    |                                                                                              |
+| ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| `STUDY_PRACTICE_DAYS` 30           | a place lapses after this many days without activity                                         |
+| `PLACE_NOTICE_AFTER_DAYS` 16       | the notice goes after this many quiet days: 14 days ahead                                    |
+| `PLACE_NOTICE_DAYS` 14             | from the notice to the earliest lapse, for a choice made to `rr3-share-2026-12-v2` or later  |
+| `PLACE_NOTICE_DAYS_FIRST_WORDS` 30 | the same for a member who agreed to `rr3-share-2026-12-v1`, before the rule was in the words |
+| `PLACE_REMINDER_DAYS` 3            | the last reminder goes this long before the lapse                                            |
+| `PLACE_UNWRITTEN_LAPSE_DAYS` 44    | an account that can't be written to lapses this long after its last activity                 |
+
+**Activity** is `PLACE_ACTIVITY` (`src/parent-followup/audience.ts`): the newest of the account's own last activity (`LAST_ACTIVITY`, which the reminders use and this does not change) and the newest answer by a student in a class the place covers, the same classes study access holds open ([An educator's class](#an-educators-class)). One answered problem counts. An account that never practiced counts from the day it took its place: the day it joined, or the day it last took a lapsed place back.
+
+**The rule**, decided for one account by one pure function (`decidePlace`, `src/research/place-rule.ts`) that the job acts on and the report counts:
+
+1. **Notice.** Quiet for 16 days, the account is told. A notice is one row (`amp_study_place_notices`, below) and, for an account with a confirmed address, one mail.
+2. **A notice counts only if it was made after the last activity.** Practice after a notice closes it (`practiced`). The next quiet period needs a notice of its own.
+3. **A notice counts from when the mail provider accepted it**: `noticed_at` is copied from the founder's ledger (`amp_acquisition_messages`, `status='sent'`). **An account whose notice was not accepted never lapses**, however long it waits: a mail held back, refused, or stopped unsent leaves the account `waiting`, and the report counts those by reason. So does a mail the provider accepted and then failed to send (`delivery-failed`, read back by `readback.ts`). When the provider could not be reached for a day (`retry-window-ended`, `attempts-exhausted`), the notice closes (`unsent`) and the account is told again with a notice of its own, at most `PLACE_NOTICE_TRIES` (3) times in 30 days; after that it waits.
+4. **Lapse.** When 30 days have passed since the last activity, and the notice's days (14, or 30 for a first-words member) have passed since the notice, and the calendar day the mail named is over where the reader is. "Held until January 28" means through January 28.
+5. **Last reminder**, 3 days before, by mail.
+
+**Dates** are calendar days in the account's time zone (the family's, else its adult learner's, else its school's; US Eastern when none is known), never "in 14 days": `dayIn`. The zone is kept on the notice from when it is made, so the mails, the screens and the rule read the same day whatever the account's zone becomes.
+
+**Who the rule leaves alone** (no notice, no lapse; `placeSkip`), each counted by its reason in the report:
+
+- `not-study-only`: the account bought, or was otherwise given, access (`STUDY_ONLY`). Its place costs nothing to keep.
+- `internal`: the company's own accounts.
+- `possibly-a-child`, `student`: no mail goes to them, so they are never lapsed.
+- `undeliverable`, `suppressed`, `held`, `no-contact`, `email-changed`: a confirmed address that mail can't or mustn't reach. Never lapsed on a notice they could not get.
+- A school's account (`school:`), a demo and an account that stopped sharing hold no place and are never read.
+
+An account that leaves the rule's reach after its notice (it buys a plan, say) has the notice closed (`exempt`) and is not lapsed.
+
+**Two cases, said plainly:**
+
+- **No confirmed address.** The account gets no mail. It is told in the app alone (the card below), from the day the notice row is made, and lapses 44 days after its last activity. If it confirms an address later, the notice it has stays the app's.
+- **Stopped the optional mail.** The account still gets the first notice and the lapse note, and not the last reminder. Those two are notices about the account's access, not marketing: a message whose primary purpose is to tell the recipient of a change in their standing in an ongoing relationship is a "transactional or relationship message" (CAN-SPAM, 15 U.S.C. 7702(17)(A)(iii)), which the opt-out duty of 15 U.S.C. 7704(a)(3)-(5) does not reach. They carry no offer, say why the person gets them, keep the postal address, and have no line that would stop them.
+
+### The notice's key
+
+`amp_study_place_notices` (migration 0212): one row per account and quiet period, `account_id, study, quiet_since, channel (mail|app), notice_days, zone, created_at, noticed_at, reminded_at, lapsed_at, restored_at, closed_at, closed_reason`. A unique index holds an account to **one open row** (`closed_at IS NULL`); practice, taking the place back, stopping sharing, leaving the rule's reach or a mail that could not be sent closes it (`practiced`, `restored`, `left`, `exempt`, `unsent`), so a quiet period months later gets a new row.
+
+Each mail is a row of the follow-up outbox with a stage of its own, `study-place-<notice|reminder|lapsed>-<the notice's id>`. The outbox's `UNIQUE(user_id, stage)` therefore holds each notice to one mail of each kind, and a later notice has stages of its own. A table of its own, not a period key squeezed into an existing stage name: the rule needs the notice's dates whether or not a mail exists (the app-only case), and the planner reads one table.
+
+### The mail
+
+Three templates, each approved on its own (`approve-template`, as every automatic mail): `study-place-notice-v1`, `study-place-reminder-v1`, `study-place-lapsed-v1` (`src/parent-followup/study-place/mail.ts`). The greeting is the notes' (`Hi Rosa,`). An educator's notice says "in your class". A first-words member's notice adds "This is new since you joined, so your 30 days start today." The link is the home page, plain, as the other automatic notes link it.
+
+They go **through the follow-up worker, in a lane of their own** (`src/parent-followup/study-place/run.ts`), as the weekly does: the notes' worker never claims their rows; a send is the worker's (the address's lock, one immutable payload, one provider key per row, one record in the founder's ledger); and for the notice and the lapse note the unsubscribe check is left out, for exactly those two stages (also where an unsubscribe stops queued rows, `repository.ts` `unsubscribe`). The product's other service mail (`accountEmail`: sign-in, purchase) is sent from request handlers and has no queue, ledger or retry, so it was not the path for a mail that a lapse depends on.
+
+Other mail never cancels a first notice. Inside the 4-hour window after another message it waits; with 5 messages in 14 days, or a hand message in the last 3 days, it waits a day and asks again (`PLACE_NOTICE_WAIT_HOURS`). The account's days run from when it actually goes. The same crowding stops a last reminder for good, as it stops any reminder.
+
+### The lapse
+
+`lapsePlace`: under the account's lock, decided again, then `endStudyAccess` (the research gift ends 10 minutes on, as when sharing stops, and with it the hold on the educator's class: the class has the 14 days of [An educator's class](#an-educators-class)), the notice gets `lapsed_at`, and the lapse note is queued. The card says "lapsed" from that moment, so the note's link finds it. **The choice to share stays in force** and the learners stay enrolled: sharing continues until the account stops it. Learners, answers and progress stay. The account then has what any account without access has, and its place is free for another.
+
+### Taking a place back
+
+One click, signed in: `POST /api/v1/research/place/restore` (`restorePlace`, `src/research/place.ts`). Nothing is agreed again. Study access is granted again through the same count joining uses (`mayTakePlace`), and the notice closes (`restored`). With every place taken the answer is `{ full: true }` and the card says what the study page says. Joining again on the study page does the same. There is no link that restores without signing in.
+
+What the account sees, from `/me` (`research.place`): a card on its home (a family's Today, an adult's own record, an educator's class Today; `features/research/StudyPlaceCard.tsx`) and the same line in Account, Privacy (`ResearchPanel`):
+
+- told, not lapsed: "Your study place is held until January 28. One answered problem keeps it."
+- lapsed: "Your study place lapsed on January 29. Progress is kept." and **Take my place back**.
+
+The mails' link is the home page, so it lands on that card after sign-in.
+
+### The job
+
+The lane runs inside the follow-up job (`scripts/parent-followup.ts`), after the weekly. A run reads one of four slices of the holders (never more than about a quarter of the study's places; each account is read every few runs), acts on at most 300 accounts and sends at most 20 mails. Every step can be repeated: one open notice per account, one outbox row per notice and kind, a lapse decided again under the account's lock. Its counts are in the job's `parent-followup-delivery` line, under `places`: `read`, `noticed`, `reminded`, `lapsed`, `waiting`, `closed`, `sent`, `stopped`, `deferred`, `over`.
+
+An account is told only after it is decided again under its lock (`tell`), as a lapse is: an answer, a plan bought or sharing stopped since the run read it means no notice. A mail queued before any of those stops unsent (`placeMailStop`: `practiced`, `not-study-only`, `notice-closed`).
+
+Switched off again, nothing more is told or lapsed; mails already queued stay queued and are decided again when it is switched on. A send that was left without the provider's answer gives up its claim on the person while the rule is off, so no other mail to them waits on it.
+
+### The counts
+
+```sh
+node src/acquisition/cli.mjs study-places
+```
+
+Runs on plain node in an API pod (the bundled pipeline command). It reads and changes nothing, names no account, and works whether the rule is on or off: every account that holds a place, decided by the same function the job acts on. `notice`, `reminder` and `lapse` are what the job would do today; `skipped` and `waiting` say who it would leave alone and why; `toTellAgain` are accounts whose notice could not be sent; `ready` says whether every template is approved. `taken` is the number the study page counts against the 1,000, by its own query. `accountedFor` says every place was read once and counted once: the counts add up to `holding`, and `holding` is `taken` less any place that lapsed in the last few minutes.
+
+Read `lastDay` before switching on: if nobody practices, the last day each place is held, counted by day, for every account told and every account that would be told today. It is how many places the rule can end, and when at the earliest. On the first day nobody has been told, so `lapse` is 0 and `notice` is everyone quiet for 16 days or more; nothing can lapse before the first day in `lastDay` is over.
+
+### Not built: writing when a place opens
+
+The full card says "We’ll write when a place opens." Nothing writes yet. An account that met a full study keeps its place in the line (`amp_research_applications.waiting_since`). What it would take: when a place opens (a lapse, a stop), a mail to the longest-waiting account with a confirmed address, with a template and approval of its own; a rule for how long an opened place is kept for that account before the next is written to; and the same care about unsubscribed and unverified accounts as above.
+
+Tests: `tests/study-place-rule.test.ts` (the decision and the words), `tests/study-place.integration.ts` (over a database), `src/web/features/research/__tests__/study-place-card.test.tsx` (the two banners).
 
 ## An educator's class
 

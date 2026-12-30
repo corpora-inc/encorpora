@@ -40,6 +40,23 @@ export const LAST_ACTIVITY = (account: string) =>
   `(SELECT max(${LEARNER_LAST_STEP("al.id")}) FROM amp_learners al
     WHERE al.account_id=${account} AND al.deleted_at IS NULL AND NOT al.simulation)`;
 
+/** When anyone a study place covers last answered (SQL, an account id
+ * expression; a timestamp or NULL): the newest of the account's own
+ * `LAST_ACTIVITY` and the newest step of a student in a class of a school
+ * the account started as "Just my class", the classes its study access
+ * holds open (migration 0211 `amp_class_study_end`; docs/research-join.md,
+ * "An educator's class"). Read only for the place rule
+ * (research/place-rule.ts): the reminders keep `LAST_ACTIVITY`. A few index
+ * probes per learner and per student. */
+export const PLACE_ACTIVITY = (account: string) =>
+  `GREATEST(${LAST_ACTIVITY(account)},
+    (SELECT max(${LEARNER_LAST_STEP("kp.learner_id")}) FROM amp_school_starts ks
+      JOIN amp_orgs ko ON ko.id=ks.org_id AND ko.kind='school' AND ko.solo AND NOT ko.demo
+      JOIN amp_classes kc ON kc.org_id=ko.id
+      JOIN amp_enrollments ke ON ke.class_id=kc.id AND ke.role='student'
+      JOIN amp_people kp ON kp.id=ke.person_id AND kp.deleted_at IS NULL AND kp.learner_id IS NOT NULL
+      WHERE ks.account_id=${account} AND ks.created_school))`;
+
 /** An education-funds invoice started for the account (SQL, an account id
  * and its address): a request made signed in, or a named invoice made out
  * to the address or claimed by the account, unless cancelled. */

@@ -25,7 +25,12 @@ import {
   mayAgree,
   type JoinApplication,
 } from "./join-terms.js";
-import { mayTakePlace } from "./places.js";
+import {
+  closePlaceNotices,
+  placeStanding,
+  type PlaceStanding,
+} from "./place.js";
+import { holdsPlace, mayTakePlace } from "./places.js";
 
 type Database = Pick<Pool | PoolClient, "query">;
 
@@ -39,6 +44,10 @@ export type StudyState = {
   since: string;
   stoppedAt: string | null;
   access: boolean;
+  /** The place rule's word to the account while it shares: told that its
+   * place is held through a day, or that it lapsed on one (`place.ts`).
+   * Absent when there is nothing to say. */
+  place?: PlaceStanding;
 };
 
 export async function studyState(
@@ -60,12 +69,17 @@ export async function studyState(
     )
   ).rows[0];
   if (!row) return null;
+  const place =
+    row.withdrawn_at === null
+      ? await placeStanding(db, accountId, study)
+      : null;
   return {
     study,
     sharing: row.withdrawn_at === null,
     since: row.consented_at.toISOString(),
     stoppedAt: row.withdrawn_at?.toISOString() ?? null,
     access: row.access,
+    ...(place ? { place } : {}),
   };
 }
 
@@ -180,6 +194,11 @@ export async function joinStudy(
         consentRef: `research-consent:${consentId}`,
       });
     await grantStudyAccess(client, accountId, study);
+    // Joining again on the page takes a lapsed place back too (it was
+    // counted in above, as any account without a place). Not when an
+    // operator revoked its study access: nothing was given back.
+    if (await holdsPlace(client, accountId, study))
+      await closePlaceNotices(client, accountId, study, "restored");
     return {
       full: false,
       joined: !existing,
@@ -203,6 +222,8 @@ export async function stopSharing(
     await endConsent(client, { study, accountId });
     // Free study access is part of taking part: it ends too.
     await endStudyAccess(client, accountId, study);
+    // A notice about the place it had is over with it.
+    await closePlaceNotices(client, accountId, study, "left");
     const state = await studyState(client, accountId, study);
     if (!state) throw new JoinError(404, "not_in_study");
     return state;

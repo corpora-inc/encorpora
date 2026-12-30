@@ -31,9 +31,26 @@ export const STUDY_PLACES = 1000;
 /** A place is kept by practice: someone on the account answers at least one
  * problem in this many days (the founder, 2026-12-29: "if you don't use it
  * every 30 days you lose your license"). Stated in the words from this
- * release; nothing ends anyone's access yet (docs/research-join.md,
- * "Keeping a place"). */
+ * release that brought the cap; enforced by the place rule once its stage
+ * is switched on (docs/research-join.md, "Keeping a place"). */
 export const STUDY_PRACTICE_DAYS = 30;
+
+/* The place rule's numbers (docs/research-join.md, "Keeping a place"; read
+   by `src/research/place-rule.ts`). Days throughout. */
+/** A notice goes when an account has been quiet this long: 14 days ahead. */
+export const PLACE_NOTICE_AFTER_DAYS = 16;
+/** From a notice to the earliest lapse, for a choice made to the words that state the rule. */
+export const PLACE_NOTICE_DAYS = 14;
+/** The same for a member who joined under the first words: the founder, 2026-12-29, their "30 day clock" starts "from the first nag". */
+export const PLACE_NOTICE_DAYS_FIRST_WORDS = 30;
+/** The last reminder goes this long before the lapse date. */
+export const PLACE_REMINDER_DAYS = 3;
+/** An account that can't be written to (its address was never confirmed) lapses this long after its last activity, on the notice in the app alone. */
+export const PLACE_UNWRITTEN_LAPSE_DAYS = 44;
+/** A notice whose mail could not be sent is made again at most this many times in 30 days; after that the account waits, and never lapses. */
+export const PLACE_NOTICE_TRIES = 3;
+/** The words a member's choice was made to before the rule was in them. */
+export const FIRST_CONSENT_VERSION = "rr3-share-2026-12-v1";
 
 /** Who is applying. An adult answers for the learners on their account; a
  * learner answers only for themselves, and only as an adult. */
@@ -121,27 +138,37 @@ export const researchConsent = {
   action: "Join the study",
 } as const;
 
-/** The versions a new choice may be made to. The page shows and sends the
- * current one. The first words are accepted for this release only: the page
- * and the server are replaced a few minutes apart, so a page loaded just
- * before sends the words it showed, and a reload can meet the same page
- * again. The choice records the version sent. Take `rr3-share-2026-12-v1`
- * out in the next release. */
+/** The versions a new choice may be made to: the words the page shows.
+ * (The release that brought `rr3-share-2026-12-v2` also took the first
+ * words, from a page loaded just before it; no longer.) A choice made to the
+ * first words stays in force. */
 export const ACCEPTED_CONSENT_VERSIONS: readonly string[] = [
   researchConsent.version,
-  "rr3-share-2026-12-v1",
 ];
 
 /** What `POST /api/v1/research/join` answers, for the server that sends it
  * and the page that reads it: the account's place in the study, or, with
  * every place taken, that (src/research/join.ts `JoinOutcome`). */
+/** What the place rule says to the account (src/research/place.ts), as
+ * calendar days, `YYYY-MM-DD`: held through one, or lapsed on one. */
+export const placeStandingSchema = z.union([
+  z.object({ held: z.string() }),
+  z.object({ lapsed: z.string() }),
+]);
 export const studyStateSchema = z.object({
   study: z.string(),
   sharing: z.boolean(),
   since: z.string(),
   stoppedAt: z.string().nullable(),
   access: z.boolean(),
+  place: placeStandingSchema.optional(),
 });
+/** What `POST /api/v1/research/place/restore` answers: the account's place
+ * in the study, its own again, or that every place is taken. */
+export const restoreAnswerSchema = z.union([
+  z.object({ study: z.string(), full: z.literal(true), places: z.number() }),
+  studyStateSchema,
+]);
 export const studyFullSchema = z.object({
   study: z.string(),
   full: z.literal(true),

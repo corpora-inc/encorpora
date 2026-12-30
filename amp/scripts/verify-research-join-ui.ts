@@ -27,6 +27,11 @@
  *
  * What taking part means, under the card, says how a place is kept.
  *
+ * Keeping a place (journey 1, before Privacy): the place rule's own job
+ * tells the quiet account, then lapses it; the home's card and Account,
+ * Privacy say "held until <day>", then "lapsed on <day>" with Take my place
+ * back, which gives the place back with nothing agreed again.
+ *
  * The application asks one thing at a time: "I am" alone, then the
  * questions that answer needs opening under it, with nothing above them
  * moving, and Continue waiting faintly until every required answer is in.
@@ -49,6 +54,9 @@ import { registerParentFollowupRoutes } from "../src/parent-followup/routes";
 import { STUDY_PLACES, researchConsent } from "../src/research/join-terms";
 import { pilotPage } from "../src/research/report";
 import { registerResearchJoinRoutes } from "../src/research/join-routes";
+import { runPipelineCommand } from "../src/acquisition/pipeline";
+import { STUDY_PLACE_TEMPLATES } from "../src/parent-followup/contracts";
+import { runStudyPlaces } from "../src/parent-followup/study-place/run";
 import { registerSchoolRoutes } from "../src/schools/routes";
 import {
   accountsAuth,
@@ -127,6 +135,14 @@ await registerResearchJoinRoutes(app, {
   authenticate,
   origin,
 });
+// The place rule's three mails, read and approved, as they must be before
+// the job tells or lapses anyone.
+for (const templateVersion of Object.values(STUDY_PLACE_TEMPLATES))
+  await runPipelineCommand(db, {
+    action: "approve-template",
+    templateVersion,
+    reference: "synthetic approval for the walk",
+  });
 await app.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
   cacheDir:
@@ -465,6 +481,157 @@ async function dataUseAsk(page: Page, account: string, tag: string) {
   check(`${tag} off is recorded`, (await use())[0]?.live === false);
 }
 
+/** As if `days` had passed for the place rule: what happened moves back. */
+async function pass(days: number) {
+  for (const statement of [
+    "UPDATE amp_research_consents SET consented_at=consented_at-$1::interval",
+    "UPDATE amp_access_gifts SET activated_at=activated_at-$1::interval WHERE source='research' AND ends_at>now()+interval '1 day'",
+    "UPDATE amp_attempts SET created_at=created_at-$1::interval",
+    `UPDATE amp_study_place_notices SET created_at=created_at-$1::interval,quiet_since=quiet_since-$1::interval,
+       noticed_at=noticed_at-$1::interval,lapsed_at=lapsed_at-$1::interval`,
+    "UPDATE amp_acquisition_messages SET sent_at=sent_at-$1::interval",
+  ])
+    await db.query(statement, [`${days} days`]);
+}
+
+/** One run of the place rule's lane, as the follow-up job runs it with
+ * `study_lapse` named, with a provider that accepts and sends nothing. */
+const placeRun = () =>
+  runStudyPlaces(
+    db,
+    {
+      origin,
+      sender: "AMP <hello@example.com>",
+      postalAddress: "100 Example Street, Springfield, ST 00000",
+      apiKey: "synthetic",
+    },
+    async () => ({ accepted: `re_${randomUUID()}` }),
+    { on: true, slice: null, spacingMs: 0, log: () => {} },
+  );
+
+/**
+ * Keeping a place (docs/research-join.md): the job itself tells a quiet
+ * account and later lapses it, and the account's home and Account, Privacy
+ * say so. Told: "held until <day>", and what keeps it. Lapsed: the day,
+ * that progress is kept, and the one button; pressed, the place is back and
+ * the card is gone, with nothing agreed again.
+ */
+async function keepingAPlace(page: Page, account: string, tag: string) {
+  const home = page.locator("[data-study-place]");
+  const day =
+    /^Your study place (is held until|lapsed on) [A-Z][a-z]+ \d{1,2}\.$/;
+  await page.goto(origin);
+  await page.locator("[data-family-kids]").waitFor();
+  check(
+    `${tag} a practicing account's home says nothing`,
+    !(await home.count()),
+  );
+  // The home as it is without the card: the card adds nothing that spills,
+  // overlaps or is too small to press, and moves nothing once drawn.
+  await settle(page, 300);
+  const without = new Set((await probe(page)).overlaps);
+  const withCard = async (label: string) => {
+    await settle(page, 300);
+    const geometry = await probe(page);
+    const overlaps = geometry.overlaps.filter((pair) => !without.has(pair));
+    check(`${label} overflow`, geometry.overflow === 0, geometry.overflow);
+    check(
+      `${label} targets`,
+      geometry.smallTargets.length === 0,
+      geometry.smallTargets,
+    );
+    check(`${label} overlaps`, overlaps.length === 0, overlaps);
+    const { cls, shifts } = await shellRecord(page);
+    check(`${label} CLS`, cls <= 0.01, { cls, shifts: shifts.slice(-6) });
+  };
+
+  // 17 quiet days: the job tells the account.
+  await pass(17);
+  const told = await placeRun();
+  check(`${tag} the job told the account`, told.noticed === 1, told);
+  await page.reload();
+  await home.waitFor();
+  const held = await home.innerText();
+  check(
+    `${tag} the home says the place is held, and what keeps it`,
+    (await home.getAttribute("data-study-place")) === "held" &&
+      day.test(held.split("\n")[0]!.trim()) &&
+      held.includes("One answered problem keeps it.") &&
+      !(await home.getByRole("button").count()),
+    held,
+  );
+  await withCard(`${tag} place held`);
+  await shot(page, `${tag}-8a-place-held`, true);
+  await page.goto(`${origin}/account/privacy/research`);
+  const line = page.locator("[data-research-place]");
+  await line.waitFor();
+  check(
+    `${tag} Privacy says the same`,
+    (await line.innerText()).replace(/\s+/g, " ").trim() ===
+      held.replace(/\s+/g, " ").trim(),
+    await line.innerText(),
+  );
+  await shot(page, `${tag}-8b-place-held-privacy`);
+
+  // 31 more: the job lapses it. The choice to share stays in force.
+  await pass(31);
+  const lapsed = await placeRun();
+  check(`${tag} the job lapsed the place`, lapsed.lapsed === 1, lapsed);
+  const after = await db.query(
+    `SELECT (SELECT count(*)::int FROM amp_research_consents WHERE study='rr3' AND account_id=$1 AND withdrawn_at IS NULL) AS sharing,
+       (SELECT count(*)::int FROM amp_access_gifts WHERE source='research' AND account_id=$1 AND ends_at>now()+interval '11 minutes') AS access`,
+    [account],
+  );
+  check(
+    `${tag} lapsed: sharing in force, study access ended`,
+    after.rows[0].sharing === 1 && after.rows[0].access === 0,
+    after.rows,
+  );
+  await page.reload();
+  await line.waitFor();
+  check(
+    `${tag} Privacy says the place lapsed, and offers it back`,
+    /^Your study place lapsed on [A-Z][a-z]+ \d{1,2}\. Progress is kept\.$/.test(
+      (await line.innerText()).replace(/\s+/g, " ").trim(),
+    ) && (await page.locator("[data-research-restore]").count()) === 1,
+    await line.innerText(),
+  );
+  await shot(page, `${tag}-8c-place-lapsed-privacy`);
+  await page.goto(origin);
+  await home.waitFor();
+  const gone = await home.innerText();
+  check(
+    `${tag} the home says the place lapsed and progress is kept`,
+    (await home.getAttribute("data-study-place")) === "lapsed" &&
+      day.test(gone.split("\n")[0]!.trim()) &&
+      gone.includes("Progress is kept."),
+    gone,
+  );
+  await withCard(`${tag} place lapsed`);
+  await shot(page, `${tag}-8d-place-lapsed`, true);
+  // One click takes it back.
+  await home.getByRole("button", { name: "Take my place back" }).click();
+  await home.waitFor({ state: "detached" });
+  const back = await db.query(
+    `SELECT (SELECT count(*)::int FROM amp_access_gifts WHERE source='research' AND account_id=$1 AND revoked_at IS NULL AND ends_at>now()+interval '1 day') AS access,
+       (SELECT closed_reason FROM amp_study_place_notices WHERE account_id=$1 ORDER BY created_at DESC LIMIT 1) AS closed,
+       (SELECT count(*)::int FROM amp_research_consents WHERE study='rr3' AND account_id=$1) AS choices`,
+    [account],
+  );
+  check(
+    `${tag} the place is back, with nothing agreed again`,
+    back.rows[0].access === 1 &&
+      back.rows[0].closed === "restored" &&
+      back.rows[0].choices === 1,
+    back.rows,
+  );
+  await withCard(`${tag} place taken back`);
+  await shot(page, `${tag}-8e-place-back`);
+  await page.reload();
+  await page.locator("[data-family-kids]").waitFor();
+  check(`${tag} not said again after a reload`, !(await home.count()));
+}
+
 async function recorded(account: string, tag: string) {
   const consent = await db.query(
     "SELECT version,withdrawn_at FROM amp_research_consents WHERE study='rr3' AND account_id=$1",
@@ -581,9 +748,11 @@ try {
         .click();
       await firstProblem(page, account, tag);
 
-      // Account, Privacy: the study's panel, and stopping. The device goes
-      // back to the parent first.
+      // The device goes back to the parent.
       await returnToParent(page);
+      await keepingAPlace(page, account, tag);
+
+      // Account, Privacy: the study's panel, and stopping.
       await page.goto(`${origin}/account/privacy/research`);
       const panel = page.locator("[data-research-panel]");
       await panel.waitFor();

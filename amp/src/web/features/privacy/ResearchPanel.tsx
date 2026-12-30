@@ -5,6 +5,7 @@ import { useSession } from "../../lib/session";
 import { Link } from "@tanstack/react-router";
 import { Button, buttonClass } from "../../ui/Button";
 import { stopSharing } from "../research/api";
+import { placeWords, useRestorePlace } from "../research/StudyPlaceCard";
 import styles from "./Privacy.module.css";
 
 const DAY = new Intl.DateTimeFormat(undefined, {
@@ -21,7 +22,9 @@ const DAY = new Intl.DateTimeFormat(undefined, {
  * sharing and the free study access that comes with it; a problem already
  * open can still be answered. Agreeing again on /research/pilot restores
  * both while the study has a place free; with every place taken, that page
- * says so.
+ * says so. A place that lapsed for want of practice (docs/research-join.md,
+ * "Keeping a place") is not a stop: sharing goes on, and one button here
+ * takes the place back.
  */
 export function ResearchPanel({
   research,
@@ -32,6 +35,7 @@ export function ResearchPanel({
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const restoring = useRestorePlace();
   const stop = async () => {
     setBusy(true);
     setError("");
@@ -49,6 +53,16 @@ export function ResearchPanel({
       setBusy(false);
     }
   };
+  // The place rule's word, while the account shares: held through a day,
+  // or lapsed on one with the way back (research/StudyPlaceCard.tsx).
+  const place = research.sharing ? research.place : undefined;
+  const placeLine = !place
+    ? null
+    : restoring.full
+      ? placeWords.full
+      : "lapsed" in place
+        ? placeWords.lapsed(place.lapsed)
+        : placeWords.held(place.held);
   return (
     <div className={styles.panel} data-research-panel="">
       <p className={styles.prose} data-research-state="">
@@ -56,6 +70,28 @@ export function ResearchPanel({
           ? `You share practice records with the AMP study, since ${DAY.format(new Date(research.since))}.`
           : `You stopped sharing with the AMP study on ${DAY.format(new Date(research.stoppedAt ?? research.since))}. Free study access ended then.`}
       </p>
+      {placeLine && (
+        <p className={styles.prose} data-research-place="">
+          {placeLine.fact} {placeLine.more}
+        </p>
+      )}
+      {place && "lapsed" in place && !restoring.full && (
+        <div className={styles.actions}>
+          <Button
+            variant="primary"
+            aria-busy={restoring.busy || undefined}
+            onClick={() => void restoring.restore()}
+            data-research-restore=""
+          >
+            {placeWords.restore}
+          </Button>
+        </div>
+      )}
+      {restoring.error && (
+        <p role="alert" className={styles.error}>
+          {restoring.error}
+        </p>
+      )}
       {!research.sharing && (
         <div className={styles.actions}>
           <Link

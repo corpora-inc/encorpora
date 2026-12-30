@@ -13,6 +13,7 @@ import { rememberContinuation } from "../continue/memory";
 import { lastPracticed, quietWeekWords } from "../learners/week-words";
 import { AskCard, useCheckpointAskDecision } from "../ask/AskCard";
 import { DataUseAsk } from "../research/DataUseAsk";
+import { StudyPlaceCard } from "../research/StudyPlaceCard";
 import { LearnerRow } from "../learners/LearnerRow";
 import { SkillKey } from "../learners/SkillKey";
 import { Feed, type FeedEntry } from "../school/classes/today/Feed";
@@ -846,6 +847,12 @@ export function FamilyTodayScreen() {
       <FocusSheet dashboard={board} children={children} />
     </>
   );
+  // The study's word on the account's place: held, or lapsed with the way
+  // back (features/research; docs/research-join.md, "Keeping a place"). On
+  // every Today: an account that never added or started a child is the one
+  // most likely to be told. It leads a family's Today, since after a lapse
+  // it is why practice stopped.
+  const studyPlace = me && <StudyPlaceCard me={me} />;
   return (
     <FamilyFrame
       place={place}
@@ -860,24 +867,27 @@ export function FamilyTodayScreen() {
       {data && (
         <div className={styles.page}>
           {children.length === 0 ? (
-            place.holder ? (
-              <EmptyState
-                title="Add your kids"
-                action={
-                  <Button
-                    variant="primary"
-                    data-add-child=""
-                    onClick={adding.show}
-                  >
-                    Add your kids
-                  </Button>
-                }
-              />
-            ) : (
-              <EmptyState title="No children here yet">
-                The parent who invited you adds the children.
-              </EmptyState>
-            )
+            <>
+              {place.holder ? (
+                <EmptyState
+                  title="Add your kids"
+                  action={
+                    <Button
+                      variant="primary"
+                      data-add-child=""
+                      onClick={adding.show}
+                    >
+                      Add your kids
+                    </Button>
+                  }
+                />
+              ) : (
+                <EmptyState title="No children here yet">
+                  The parent who invited you adds the children.
+                </EmptyState>
+              )}
+              {studyPlace}
+            </>
           ) : dayZero ? (
             <FamilyHero
               single={
@@ -937,10 +947,12 @@ export function FamilyTodayScreen() {
               </div>
               {sharedLine}
               {live}
+              {studyPlace}
             </FamilyHero>
           ) : (
             <div className={dash.layout}>
               <div className={dash.main}>
+                {studyPlace}
                 <div className={dash.first}>
                   {live}
                   {data.capabilities.askInsights && (
