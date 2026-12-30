@@ -3148,14 +3148,22 @@ test(
       assert.equal((await placeReport(pool, STUDY)).lapseCap.secondNotice, 5);
       await pass(pool, 12);
       assert.equal((await run(pool, all)).reminded, 180);
-      // A run at the moment the named day is over everywhere, then one a
-      // day: 25 each, for the seven days a notice can lapse in.
+      // A run once the named day is over everywhere, then one a day: 25
+      // each, for the seven days a notice can lapse in. Whole days pass:
+      // `pass` moves what happened back and leaves the calendar where it
+      // is, so a part of a day would put the instant the mails named a day
+      // for on another calendar day, at about half the hours of the day
+      // (00:00 to 05:00, 08:38 to 12:00 and from 20:38 UTC, in winter),
+      // and that day would not be over yet. Up to a day after the named
+      // day ends, each of the seven runs is still inside its seven days.
       const decision = decidePlace(
         (await readPlaces(pool, STUDY, { accountId: account("m0") }))[0]!,
       ) as { day: string };
       await pass(
         pool,
-        (dayOverEverywhere(decision.day).getTime() - Date.now()) / DAY + 0.01,
+        Math.ceil(
+          (dayOverEverywhere(decision.day).getTime() - Date.now()) / DAY,
+        ),
       );
       let lapsed = 0;
       for (let day = 0; day < PLACE_LAPSE_WINDOW_DAYS; day++) {
