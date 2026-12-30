@@ -120,7 +120,7 @@ test("after a lapse: the day, that progress is kept, and one button that takes t
     "Your study place lapsed on January 29.",
   );
   expect(card()?.querySelector("p")?.textContent).toBe("Progress is kept.");
-  const button = screen.getByRole("button", { name: "Take my place back" });
+  const button = screen.getByRole("button", { name: "Take your place back" });
   expect(screen.getAllByRole("button")).toHaveLength(1);
   fireEvent.click(button);
   // One request, then `/me` again: the card that asked goes with it.
@@ -133,7 +133,7 @@ test("after a lapse: the day, that progress is kept, and one button that takes t
 test("with every place taken the card says what the study page says, and offers nothing more", async () => {
   server.answer = { study: "rr3", full: true, places: 1000 };
   wrap(<StudyPlaceCard me={me(lapsed)} />);
-  fireEvent.click(screen.getByRole("button", { name: "Take my place back" }));
+  fireEvent.click(screen.getByRole("button", { name: "Take your place back" }));
   await waitFor(() =>
     expect(card()?.getAttribute("data-study-place")).toBe("full"),
   );
@@ -169,7 +169,7 @@ test("Account, Privacy says the same: held, or lapsed with the button; a lapse i
   );
   expect(document.querySelector("[data-research-stop]")).not.toBeNull();
   expect(document.querySelector("[data-research-rejoin]")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Take my place back" }));
+  fireEvent.click(screen.getByRole("button", { name: "Take your place back" }));
   await waitFor(() =>
     expect(server.calls).toEqual(["/research/place/restore", "refresh /me"]),
   );

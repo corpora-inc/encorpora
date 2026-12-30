@@ -610,7 +610,7 @@ async function keepingAPlace(page: Page, account: string, tag: string) {
   await withCard(`${tag} place lapsed`);
   await shot(page, `${tag}-8d-place-lapsed`, true);
   // One click takes it back.
-  await home.getByRole("button", { name: "Take my place back" }).click();
+  await home.getByRole("button", { name: "Take your place back" }).click();
   await home.waitFor({ state: "detached" });
   const back = await db.query(
     `SELECT (SELECT count(*)::int FROM amp_access_gifts WHERE source='research' AND account_id=$1 AND revoked_at IS NULL AND ends_at>now()+interval '1 day') AS access,

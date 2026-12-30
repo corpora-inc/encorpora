@@ -417,7 +417,7 @@ test("the reminder and the lapse note: the approved words", () => {
   assert.deepEqual(paragraphs(lapsed.text).slice(0, 5), [
     "Hi Rosa,",
     "Nobody on your account practiced in the last 30 days, so your place in the AMP study has lapsed and free study access has ended. Progress is kept.",
-    "To take the place back, sign in and choose Take my place back: https://amp.corpora.inc/",
+    "To take the place back, sign in and choose Take your place back: https://amp.corpora.inc/",
     "Reply with any question. I read every reply.",
     "Skylar",
   ]);

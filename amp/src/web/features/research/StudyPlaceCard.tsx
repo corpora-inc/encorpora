@@ -30,7 +30,7 @@ export const placeWords = {
     fact: `Your study place lapsed on ${placeDay(day)}.`,
     more: "Progress is kept.",
   }),
-  restore: "Take my place back",
+  restore: "Take your place back",
   /** Every place taken: the study page's own words. */
   full: {
     fact: pilotPage.form.full.heading,

@@ -98,7 +98,7 @@ function lapsed(origin: string, content: PlaceMailContent): Composed {
     body: [
       greeting(content.firstName),
       `Nobody ${who} practiced in the last 30 days, so your place in the AMP study has lapsed and free study access has ended. Progress is kept.`,
-      `To take the place back, sign in and choose Take my place back: ${home(origin)}`,
+      `To take the place back, sign in and choose Take your place back: ${home(origin)}`,
       REPLY,
       { lines: ["Skylar"] },
     ],

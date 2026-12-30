@@ -116,7 +116,7 @@ One click, signed in: `POST /api/v1/research/place/restore` (`restorePlace`, `sr
 What the account sees, from `/me` (`research.place`): a card on its home (a family's Today, an adult's own record, an educator's class Today; `features/research/StudyPlaceCard.tsx`) and the same line in Account, Privacy (`ResearchPanel`):
 
 - told, not lapsed: "Your study place is held until January 28. One answered problem keeps it."
-- lapsed: "Your study place lapsed on January 29. Progress is kept." and **Take my place back**.
+- lapsed: "Your study place lapsed on January 29. Progress is kept." and **Take your place back**.
 
 The mails' link is the home page, so it lands on that card after sign-in.
 
