@@ -2869,6 +2869,12 @@ test(
 );
 
 /** The day a place mail says the place is held until, as it reads. */
+/** Whether `text` names the day `day` ("March 2"). Not `includes`: "March
+ * 22" holds the letters of "March 2", and a mail that names the 22nd where
+ * the old words named the 2nd is right. (That was every 8th of a month for
+ * the test below, the whole day.) */
+const namesDay = (text: string, day: string) =>
+  new RegExp(`${day}(?!\\d)`).test(text);
 const named = (mail: FollowupMail) =>
   mail.text.match(/held until ([A-Z][a-z]+ \d+)/)?.[1] ??
   mail.subject.match(/held until ([A-Z][a-z]+ \d+)/)?.[1];
@@ -2955,7 +2961,7 @@ test(
       const today = placeDate(dayIn(new Date(Date.now() + 14 * DAY), null));
       for (const mail of sent.mail) {
         assert.equal(named(mail), today, mail.to);
-        assert.ok(!mail.text.includes(old[0]!), mail.to);
+        assert.ok(!namesDay(mail.text, old[0]!), mail.to);
       }
       // The day each mail names is the day the rule holds the place
       // through, and the founder's ledger holds the words that went.
@@ -2970,7 +2976,7 @@ test(
         assert.equal(ledger.length, 1);
         assert.equal(ledger[0]!.status, "sent");
         assert.ok(ledger[0]!.body.includes(`held until ${today}`), id);
-        assert.ok(!ledger[0]!.body.includes(old[0]!), id);
+        assert.ok(!namesDay(ledger[0]!.body, old[0]!), id);
       }
     }),
 );
@@ -3809,7 +3815,7 @@ test(
       const left = `${await everyTime(pool)} ${await exported(pool, "t")} ${await exported(pool, "p")}`;
       for (const at of times) {
         assert.ok(!left.includes(stamp(at)), stamp(at));
-        assert.ok(!left.includes(placeDate(dayIn(at, null))));
+        assert.ok(!namesDay(left, placeDate(dayIn(at, null))));
         assert.ok(!left.includes(dayIn(at, null)));
       }
       assert.doesNotMatch(left, /quietSince/);
