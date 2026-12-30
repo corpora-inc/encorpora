@@ -558,11 +558,14 @@ test(
       assert.notEqual(rows[0]!.id, rows[1]!.id);
       assert.equal(rows[1]!.closed_reason, null);
       assert.deepEqual(await stages(pool, "a"), ["notice:sent", "notice:sent"]);
-      // And it lapses on the second notice's days, not the first's.
+      // And it lapses on the second notice's days, not the first's. The
+      // reminder goes a day late and so names the day two days after it;
+      // four days after it that day is over everywhere, at any hour (three
+      // days after it is not, from 05:00 to 12:00 UTC).
       await pass(pool, 13);
       const near = await run(pool);
       assert.deepEqual([near.lapsed, near.reminded], [0, 1]);
-      await pass(pool, 3);
+      await pass(pool, 4);
       assert.equal((await run(pool)).lapsed, 1);
     }),
 );
@@ -912,12 +915,13 @@ test(
       const sent = await run(pool);
       assert.equal(sent.sent, 1);
       assert.equal((await notices(pool, "a"))[0]!.noticed, true);
-      // Its 14 days run from this send: 13 days on, held and reminded; 16,
-      // lapsed.
+      // Its 14 days run from this send: 13 days on, held and reminded (a
+      // day late, so the reminder names the day two days after it); 17,
+      // with that day over everywhere at any hour, lapsed.
       await pass(pool, 13);
       const near = await run(pool);
       assert.deepEqual([near.lapsed, near.reminded], [0, 1]);
-      await pass(pool, 3);
+      await pass(pool, 4);
       assert.equal((await run(pool)).lapsed, 1);
     }),
 );
@@ -1271,11 +1275,14 @@ test(
     }),
 );
 
+/** Where the fixture school is: its educator's days are named there, an
+ * hour behind the US Eastern of an account with no zone of its own. */
+const CLASS_ZONE = "America/Chicago";
 const classInput = () => ({
   requestId: randomUUID(),
   schoolName: "Fixture School",
   className: "Math",
-  timezone: "America/Chicago",
+  timezone: CLASS_ZONE,
   signerName: "Fixture Teacher",
   agreementVersion: AGREEMENT_VERSION,
   authorized: true as const,
@@ -1322,7 +1329,7 @@ test(
       assert.equal(told.mail[0]!.to, "quiet@example.com");
       assert.ok(
         told.mail[0]!.text.includes(
-          `Nobody in your class has practiced in AMP since ${placeDate(dayIn(new Date(Date.now() - 60 * DAY), null))}.`,
+          `Nobody in your class has practiced in AMP since ${placeDate(dayIn(new Date(Date.now() - 60 * DAY), CLASS_ZONE))}.`,
         ),
       );
       assert.deepEqual(await notices(pool, "busy"), []);
@@ -1756,7 +1763,14 @@ test(
       assert.deepEqual(await claim(), ["cancelled"]);
       // The mail itself stays queued, and goes when the rule is on again.
       assert.deepEqual(await stages(pool, "a"), ["notice:queued"]);
-      await pass(pool, 0.1);
+      // The wait after a try without an answer is over (worker.ts
+      // `settleRow`). Only the mail's time moves: with the account's moved
+      // back by hours, the day its quiet time began is another one for
+      // those hours after midnight US Eastern, and a mail whose words
+      // changed since the try without an answer does not go.
+      await pool.query(
+        "UPDATE amp_parent_followup_outbox SET available_at=now() WHERE stage LIKE 'study-place-%'",
+      );
       const on = await run(pool);
       assert.deepEqual([on.sent, on.noticed], [1, 0]);
       assert.deepEqual(await claim(), ["sent"]);
@@ -1865,8 +1879,12 @@ const hoursAgo = (at: Date | null) => (Date.now() - at!.getTime()) / 3600_000;
 /** The mail's one sentence about practice. */
 const nobody = (mail?: FollowupMail) =>
   mail?.text.match(/Nobody [^.]*\./g)?.join(" ");
-const since = (who: string, at: Date | number = Date.now()) =>
-  `Nobody ${who} has practiced in AMP since ${placeDate(dayIn(new Date(at), null))}.`;
+const since = (
+  who: string,
+  at: Date | number = Date.now(),
+  zone: string | null = null,
+) =>
+  `Nobody ${who} has practiced in AMP since ${placeDate(dayIn(new Date(at), zone))}.`;
 /** Every export line of the account. */
 async function exported(pool: Pool, id: string) {
   let out = "";
@@ -2183,7 +2201,7 @@ test(
       const told = await run(pool);
       assert.equal(told.noticed, 2);
       for (const mail of told.mail)
-        assert.equal(nobody(mail), since("in your class", removed));
+        assert.equal(nobody(mail), since("in your class", removed, CLASS_ZONE));
     }),
 );
 
