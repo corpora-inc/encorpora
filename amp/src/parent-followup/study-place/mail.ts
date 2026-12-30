@@ -45,9 +45,9 @@ export interface PlaceMailContent {
    * others: "in your class". Anyone else, a parent above all (who is the
    * teacher of the family's own class in the roster): "on your account". */
   inClass: boolean;
-  /** Study access holds a class of the account open: after a lapse that
-   * class has at least 14 more days (migration 0211), and the notice says
-   * so. */
+  /** Study access holds a class of the account open, one that is not
+   * archived: after a lapse that class has at least 14 more days (migration
+   * 0211), and the notice says so. */
   classHeld: boolean;
   /** A lapse note: the calendar day such a class can still practice
    * through, counted from when study access ended; null when there is no
@@ -66,6 +66,10 @@ export interface PlaceMailContent {
 type Composed = { subject: string; body: EmailBlock[] };
 const REPLY = "Reply with any question. I read every reply.";
 const home = (origin: string) => new URL("/", origin).href;
+/** What a lapse does to what the account holds, true of every account:
+ * one that deleted its learning data has no progress for a mail to say is
+ * kept. */
+export const NOTHING_DELETED = "A lapse deletes nothing";
 /** `STUDY_CLASS_GRACE_DAYS` (schools/pilot-access.ts): never less than this. */
 const CLASS_AFTER_A_LAPSE =
   "Your class can keep practicing for 14 days after a lapse.";
@@ -86,7 +90,7 @@ function notice(origin: string, content: PlaceMailContent): Composed {
       // learner's data is gone.
       `Nobody ${who} has practiced in AMP in the last two weeks.`,
       `Your place is held until ${placeDate(content.until)}. One answered problem before then keeps it: ${home(origin)}`,
-      "If the place lapses, free study access ends. Progress stays, sharing continues until you stop it, and you can take the place back with one click while places remain.",
+      `If the place lapses, free study access ends. ${NOTHING_DELETED}, sharing continues until you stop it, and you can take the place back with one click while places remain.`,
       ...(content.classHeld ? [CLASS_AFTER_A_LAPSE] : []),
       REPLY,
       { lines: ["Skylar", "founder"] },
@@ -101,7 +105,7 @@ function reminder(origin: string, content: PlaceMailContent): Composed {
     body: [
       greeting(content.firstName),
       `One answered problem by ${until} keeps your place in the AMP study: ${home(origin)}`,
-      "After that the place lapses and free study access ends. Progress stays, and you can take the place back while places remain.",
+      `After that the place lapses and free study access ends. ${NOTHING_DELETED}, and you can take the place back while places remain.`,
       { lines: ["Skylar"] },
     ],
   };
@@ -116,13 +120,15 @@ function lapsed(origin: string, content: PlaceMailContent): Composed {
     subject: "Your study place has lapsed",
     body: [
       greeting(content.firstName),
-      `Your place in the AMP study lapsed${on}, after 30 days without practice, and free study access has ended. Progress is kept.`,
+      `Your place in the AMP study lapsed${on}, after 30 days without practice, and free study access has ended. ${NOTHING_DELETED}.`,
       ...(content.classThrough
         ? [
             `Your class can keep practicing through ${placeDate(content.classThrough)}.`,
           ]
         : []),
-      `To take the place back, sign in and choose Take your place back: ${home(origin)}`,
+      // The way back is there only while a place is free (place.ts
+      // `restorePlace`), and the note may be read weeks on.
+      `To take the place back while places remain, sign in and choose Take your place back: ${home(origin)}`,
       REPLY,
       { lines: ["Skylar"] },
     ],

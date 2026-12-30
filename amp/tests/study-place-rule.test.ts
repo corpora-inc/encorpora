@@ -619,7 +619,7 @@ test("the notice: the approved words, the dates as calendar dates", () => {
     "The AMP study has 1,000 places, and we keep them for accounts that are practicing. To keep a place, someone on the account practices at least once every 30 days. One answered problem counts.",
     "Nobody on your account has practiced in AMP in the last two weeks.",
     "Your place is held until February 11. One answered problem before then keeps it: https://amp.corpora.inc/",
-    "If the place lapses, free study access ends. Progress stays, sharing continues until you stop it, and you can take the place back with one click while places remain.",
+    "If the place lapses, free study access ends. A lapse deletes nothing, sharing continues until you stop it, and you can take the place back with one click while places remain.",
     "Reply with any question. I read every reply.",
     "Skylar\nfounder",
     "Questions? Reply, or write to support@corpora.inc.",
@@ -664,15 +664,15 @@ test("the reminder and the lapse note: the approved words", () => {
   assert.deepEqual(paragraphs(reminder.text).slice(0, 4), [
     "Hi Rosa,",
     "One answered problem by February 11 keeps your place in the AMP study: https://amp.corpora.inc/",
-    "After that the place lapses and free study access ends. Progress stays, and you can take the place back while places remain.",
+    "After that the place lapses and free study access ends. A lapse deletes nothing, and you can take the place back while places remain.",
     "Skylar",
   ]);
   const lapsed = mail("lapsed");
   assert.equal(lapsed.subject, "Your study place has lapsed");
   assert.deepEqual(paragraphs(lapsed.text).slice(0, 5), [
     "Hi Rosa,",
-    "Your place in the AMP study lapsed on February 12, after 30 days without practice, and free study access has ended. Progress is kept.",
-    "To take the place back, sign in and choose Take your place back: https://amp.corpora.inc/",
+    "Your place in the AMP study lapsed on February 12, after 30 days without practice, and free study access has ended. A lapse deletes nothing.",
+    "To take the place back while places remain, sign in and choose Take your place back: https://amp.corpora.inc/",
     "Reply with any question. I read every reply.",
     "Skylar",
   ]);
@@ -697,9 +697,9 @@ test("where study access holds a class open, the notice says the class has 14 da
       mail("lapsed", { ...held, classThrough: "2027-02-25" }).text,
     ).slice(1, 4),
     [
-      "Your place in the AMP study lapsed on February 12, after 30 days without practice, and free study access has ended. Progress is kept.",
+      "Your place in the AMP study lapsed on February 12, after 30 days without practice, and free study access has ended. A lapse deletes nothing.",
       "Your class can keep practicing through February 25.",
-      "To take the place back, sign in and choose Take your place back: https://amp.corpora.inc/",
+      "To take the place back while places remain, sign in and choose Take your place back: https://amp.corpora.inc/",
     ],
   );
   // That day past (the note went late), or not known: no such sentence.
@@ -747,7 +747,7 @@ test("the notice and the lapse note are notices about access: an address, a reas
 test("three templates, each approved on its own; the rule's switch is a stage name the job accepts", () => {
   assert.deepEqual(STUDY_PLACE_TEMPLATES, {
     notice: "study-place-notice-v2",
-    reminder: "study-place-reminder-v1",
+    reminder: "study-place-reminder-v2",
     lapsed: "study-place-lapsed-v2",
   });
   for (const version of Object.values(STUDY_PLACE_TEMPLATES))
@@ -792,5 +792,49 @@ test("a notice closed by a removal says so; the report can tell practice from a 
       }),
     ),
     { action: "close", reason: "practiced" },
+  );
+});
+
+test("a notice nobody was told of closes once the account is not quiet, though nothing is newer than the notice; one that was told stands", () => {
+  // Made 3 days ago on 20 quiet days; its mail still waits. Then an
+  // answer of 5 days ago reaches the account (a student moved into the
+  // class): older than the notice, and inside the last 16 days.
+  const waiting = { noticed_at: null, last_at: ago(5) };
+  assert.deepEqual(decidePlace(told(3, waiting)), {
+    action: "close",
+    reason: "practiced",
+  });
+  // A removal that old, with no answer inside the 16 days: not practice.
+  assert.deepEqual(
+    decidePlace(told(3, { ...waiting, practiced_at: ago(40) })),
+    {
+      action: "close",
+      reason: "removed",
+    },
+  );
+  // Stopped unsent, or a notice in the app no screen has shown: the same.
+  for (const over of [
+    { notice_stopped: "practiced" },
+    { notice_channel: "app" as const },
+  ])
+    assert.deepEqual(decidePlace(told(3, { ...waiting, ...over })), {
+      action: "close",
+      reason: "practiced",
+    });
+  // Quiet for 16 days or more, the notice waits for its mail as before.
+  assert.deepEqual(
+    decidePlace(told(3, { noticed_at: null, last_at: ago(16) })),
+    {
+      action: "waiting",
+      stopped: null,
+    },
+  );
+  // A notice that was told is not closed by it: the place is held 30 days
+  // from that answer, 25 days on, where the notice alone gave 11 more.
+  const stands = decidePlace(told(3, { last_at: ago(5) }));
+  assert.equal(stands.action, "held");
+  assert.equal(
+    stands.action === "held" && stands.until.getTime(),
+    ago(5).getTime() + 30 * DAY,
   );
 });

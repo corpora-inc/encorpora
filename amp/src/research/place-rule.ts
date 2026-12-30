@@ -133,9 +133,11 @@ export type PlaceDecision =
    * data was removed, or the place was taken, inside them. */
   | { action: "active" }
   /** Its notice no longer counts and closes: someone practiced since it
-   * was made; learning data was removed since, which counts on its own
-   * day (`removed`); its mail could not be sent (`unsent`); or the days in which
-   * it could lapse passed (`expired`). After the last two the account is
+   * was made, or the account is not quiet after all and nobody has been
+   * told yet (practice from before the notice reached it); learning data
+   * was removed, which counts on its own day (`removed`); its mail could
+   * not be sent (`unsent`); or the days in which it could lapse passed
+   * (`expired`). After the last two the account is
    * told again by a later run, with a notice, a mail and a date of its own. */
   | { action: "close"; reason: "practiced" | "removed" | "unsent" | "expired" }
   | { action: "notice"; channel: "mail" | "app"; days: number; since: Date }
@@ -275,17 +277,27 @@ export function decidePlace(row: PlaceRow): PlaceDecision {
     // A notice counts only if made after the last activity: practice after
     // it starts a new quiet period, which needs a new notice.
     const made = row.notice_created_at!.getTime();
-    if (made <= since.getTime()) {
-      // Which it was: an answer, or a removal with no answer since.
+    /** Which it was, from `from` on: an answer, or a removal with no
+     * answer since. */
+    const activity = (from: number): PlaceDecision => {
       const answered =
-        row.practiced_at !== null && row.practiced_at.getTime() >= made;
-      const removed = row.last_at !== null && row.last_at.getTime() >= made;
+        row.practiced_at !== null && row.practiced_at.getTime() >= from;
+      const removed = row.last_at !== null && row.last_at.getTime() >= from;
       return {
         action: "close",
         reason: !answered && removed ? "removed" : "practiced",
       };
-    }
+    };
+    if (made <= since.getTime()) return activity(made);
     if (!row.noticed_at) {
+      // Nobody has been told yet, and the account is no longer quiet,
+      // though nothing happened since the notice was made: someone who
+      // practiced before it has come to the account or the class since (a
+      // student moved into the class, a trial's answers taken in at sign
+      // in). The notice's one sentence about practice would be false, so
+      // it closes, as for practice, and its mail never goes.
+      const from = now - PLACE_NOTICE_AFTER_DAYS * DAY;
+      if (since.getTime() > from) return activity(from);
       // A notice in the app counts from when its card is first shown to
       // the signed-in account (place.ts `placeShown`): until then nobody
       // was told, and nothing runs.
@@ -414,10 +426,13 @@ export const PLACE_ZONE = (account: string) =>
       WHERE zs.account_id=${account} AND zs.created_school ORDER BY zs.created_at LIMIT 1))`;
 
 /** SQL, an account id expression: whether study access holds a class of
- * the account open, a "Just my class" school it started (migration 0211).
- * When the place lapses that class has 14 more days. */
+ * the account open, a class of a "Just my class" school it started
+ * (migration 0211) that is not archived. When the place lapses that class
+ * has 14 more days. An archived class has no students practicing, so a
+ * mail says nothing of it. */
 export const PLACE_CLASS_HELD = (account: string) =>
   `EXISTS(SELECT 1 FROM amp_school_starts es JOIN amp_orgs eo ON eo.id=es.org_id AND eo.kind='school' AND eo.solo AND NOT eo.demo
+     JOIN amp_classes ec ON ec.org_id=eo.id AND ec.archived_at IS NULL
      WHERE es.account_id=${account} AND es.created_school)`;
 
 /** SQL, an `amp_research_consents` alias: why the account's newest notice
@@ -639,15 +654,22 @@ export interface PlaceReport {
    * which it could lapse passed): it would close today and a later run
    * tells them again, with a fresh date. */
   toTellAgain: number;
-  /** Practiced since their notice: the notice would close. */
+  /** Practiced since their notice, or practice from before it reached the
+   * account while nobody had been told yet: the notice would close. */
   practicedSinceNotice: number;
   /** Learning data was removed since their notice, with no answer since:
    * the notice would close, as for practice. */
   removedSinceNotice: number;
-  /** Lapsed, not taken back, and the lapse note stopped unsent, by why:
-   * these accounts were not told their place lapsed. For a person to look
-   * at. (A note the provider gave no answer for is tried again for as
-   * long as it takes; it stops only for a reason of the reader's.) */
+  /** Lapsed, not taken back, with no other access since, and not told
+   * that the place lapsed, by why. Told is: the lapse note went and the
+   * provider did not then fail it or have it bounce; or, for an account
+   * with no confirmed address, the card that named the day, which it saw
+   * before it could lapse. Everyone else is here: `queued` (the note is
+   * still to go: the minutes after a lapse, the rule off or held, the
+   * provider's day spent, no answer yet from the provider, which is tried
+   * once a day for as long as it takes), `not-queued` (no note was made),
+   * the reason the note stopped unsent, `delivery-failed` or
+   * `delivery-bounced`. A count that stays is for a person to look at. */
   lapsedUntold: Record<string, number>;
   /** Left alone, by reason: never told, never lapsed. */
   skipped: Record<string, number>;
@@ -728,10 +750,14 @@ export async function placeReport(
     lapsedUntold: Object.fromEntries(
       (
         await db.query<{ why: string; n: number }>(
-          `SELECT o.stopped_reason AS why,count(*)::int AS n FROM amp_study_place_notices n
-           JOIN amp_parent_followup_outbox o ON o.user_id=substr(n.account_id,5) AND o.stage=${LAPSED_STAGE("n")}
-           WHERE n.study=$1 AND n.closed_at IS NULL AND n.lapsed_at IS NOT NULL
-             AND o.stopped_at IS NOT NULL AND o.accepted_at IS NULL
+          `SELECT CASE WHEN o.id IS NULL THEN 'not-queued'
+               WHEN o.accepted_at IS NOT NULL THEN 'delivery-'||o.delivery_status
+               WHEN o.stopped_at IS NOT NULL THEN COALESCE(o.stopped_reason,'stopped')
+               ELSE 'queued' END AS why,count(*)::int AS n
+           FROM amp_study_place_notices n
+           LEFT JOIN amp_parent_followup_outbox o ON o.user_id=substr(n.account_id,5) AND o.stage=${LAPSED_STAGE("n")}
+           WHERE n.study=$1 AND n.closed_at IS NULL AND n.lapsed_at IS NOT NULL AND n.channel='mail'
+             AND (o.accepted_at IS NULL OR o.delivery_status IN ('failed','bounced'))
              AND NOT ${OTHER_ACCESS("n.account_id")}
            GROUP BY 1 ORDER BY 1`,
           [study],

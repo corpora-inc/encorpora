@@ -384,14 +384,16 @@ test("Account, Privacy shows the same notice, and its line in view says so too",
     expect(server.calls).toEqual(SHOWN);
   }));
 
-test("after a lapse: the day, that progress is kept, and one button that takes the place back", async () => {
+test("after a lapse: the day, that a lapse deletes nothing, and one button that takes the place back", async () => {
   server.answer = joined;
   wrap(<StudyPlaceCard me={me(lapsed)} />);
   expect(card()?.getAttribute("data-study-place")).toBe("lapsed");
   expect(screen.getByRole("heading").textContent).toBe(
     "Your study place lapsed on January 29.",
   );
-  expect(card()?.querySelector("p")?.textContent).toBe("Progress is kept.");
+  expect(card()?.querySelector("p")?.textContent).toBe(
+    "A lapse deletes nothing.",
+  );
   const button = screen.getByRole("button", { name: "Take your place back" });
   expect(screen.getAllByRole("button")).toHaveLength(1);
   fireEvent.click(button);
@@ -433,7 +435,7 @@ test("Account, Privacy says the same: held, or lapsed with the button; a lapse i
   server.answer = joined;
   wrap(<ResearchPanel research={lapsed} />);
   expect(line()).toBe(
-    "Your study place lapsed on January 29. Progress is kept.",
+    "Your study place lapsed on January 29. A lapse deletes nothing.",
   );
   // Still sharing: the panel says so, and Stop sharing is still there.
   expect(document.querySelector("[data-research-state]")?.textContent).toMatch(

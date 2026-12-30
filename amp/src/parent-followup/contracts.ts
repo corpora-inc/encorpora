@@ -232,12 +232,13 @@ export type TemplateVariant = keyof typeof VARIANT_TEMPLATES;
 /** The place rule's three mails (study-place/mail.ts), each its own
  * template. Their rows are queued under a stage of their own,
  * `study-place-<kind>-<notice>` (`STUDY_PLACE_PREFIX`), one per notice.
- * A version names its words: the notice and the lapse note were reworded
- * (no day of a last answer; a lapse note true whenever it goes), so they
- * are `v2` and an approval of the earlier words does not cover them. */
+ * A version names its words: all three were reworded (no day of a last
+ * answer; a lapse note true whenever it goes; what a lapse does said in
+ * words true of an account that deleted its learning data), so they are
+ * `v2` and an approval of the earlier words does not cover them. */
 export const STUDY_PLACE_TEMPLATES = {
   notice: "study-place-notice-v2",
-  reminder: "study-place-reminder-v1",
+  reminder: "study-place-reminder-v2",
   lapsed: "study-place-lapsed-v2",
 } as const;
 export type StudyPlaceMailKind = keyof typeof STUDY_PLACE_TEMPLATES;

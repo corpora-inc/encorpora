@@ -29,6 +29,7 @@ import {
   JOIN_STUDY,
   PLACE_LAPSES_PER_DAY,
   PLACE_LAPSE_WINDOW_DAYS,
+  PLACE_NOTICE_AFTER_DAYS,
   PLACE_REMINDER_AHEAD_DAYS,
 } from "../../research/join-terms.js";
 import {
@@ -471,6 +472,7 @@ export function placeMailStop(
     | "lapsed_at"
     | "closed_at"
     | "consented_at"
+    | "restored_at"
     | "study_only"
     | "other_access"
     | "last_at"
@@ -494,6 +496,22 @@ export function placeMailStop(
     // notice was made: the rule no longer reads it (`placeSkip`).
     if (!row.study_only) return "not-study-only";
     if (row.last_at && row.last_at > row.notice_created_at!) return "practiced";
+    // The notice says nobody has practiced in the last two weeks. That
+    // stops being so without anything newer than the notice when someone
+    // who practiced before it comes to the account or the class (a student
+    // moved in, a trial's answers taken in): the notice closes
+    // (`decidePlace`), and its mail does not go.
+    if (
+      kind === "notice" &&
+      row.now.getTime() -
+        quietSince({
+          last_at: row.last_at,
+          consented_at: row.consented_at,
+          restored_at: row.restored_at,
+        }).getTime() <
+        PLACE_NOTICE_AFTER_DAYS * DAY
+    )
+      return "practiced";
   }
   // A lapse note says the place can be taken back. An account that has
   // since bought or been given other access has nothing to take back, and
@@ -513,13 +531,17 @@ export function placeMailStop(
     if (row.unsubscribed) return "unsubscribed";
     if (row.send_by <= row.now) return "window-ended";
   }
-  if (row.attempts >= 8) return "attempts-exhausted";
   // A try with no answer is repeated under its key for a day, while the
-  // provider remembers the key; after that a notice or a reminder stops
-  // and the account is told afresh. A lapse note has no later notice to
-  // replace it: the place has lapsed and the account must be told, so it
-  // goes again. A day on, the provider takes it as a new message; if the
-  // first did arrive, the account reads the same true note twice.
+  // provider remembers the key, eight times at most; after that a notice
+  // or a reminder stops and the account is told afresh. A lapse note has
+  // no later notice to replace it: the place has lapsed and the account
+  // must be told. So it is never given up for want of an answer: after
+  // its eight tries it goes once a day (`deliverStep`) until the provider
+  // takes it, the place is taken back, or the account has other access. A
+  // day on, the provider takes it as a new message; if an earlier one did
+  // arrive, the account reads the same true note twice.
+  if (kind !== "lapsed" && row.attempts >= LAPSE_NOTE_QUICK_TRIES)
+    return "attempts-exhausted";
   if (
     kind !== "lapsed" &&
     row.first_dispatch_at &&
@@ -528,6 +550,10 @@ export function placeMailStop(
     return "retry-window-ended";
   return null;
 }
+
+/** Tries of one mail a few minutes apart (worker.ts `settleRow`): every
+ * mail's limit, and a lapse note's before it goes once a day. */
+const LAPSE_NOTE_QUICK_TRIES = 8;
 
 /** The last calendar day that is over everywhere on earth before an
  * instant: what a mail may say something runs "through". */
@@ -610,6 +636,9 @@ const lapseNoteKey = (id: string, mail: FollowupMail) =>
 
 type Step = {
   delivery: Delivery;
+  /** Why the last look before the send refused the mail, where it did
+   * (the row itself says `preferences-changed`, worker.ts `abandonRow`). */
+  refused?: string;
   offered?: true;
   limited?: "rate" | "quota";
   /** How much of the provider's day is used, when it says (free plan). */
@@ -765,8 +794,21 @@ async function deliverStep(
       [job.id, job.lease],
     )
   ).rows[0];
-  if (!fresh || placeMailStop({ ...fresh, attempts: fresh.attempts - 1 }, live))
+  if (!fresh) {
+    // The claim ran out before the send (a slow run), or another run has
+    // the row. A lapse note stops only for a reason: it goes back, and a
+    // later run sends it.
+    if (kind === "lapsed") {
+      await returnRow(pool, job);
+      return { delivery: { deferred: "claim-ended" } };
+    }
     return { delivery: await abandonRow(pool, job) };
+  }
+  const refused = placeMailStop(
+    { ...fresh, attempts: fresh.attempts - 1 },
+    live,
+  );
+  if (refused) return { delivery: await abandonRow(pool, job), refused };
   // Only the words of this moment leave: no place mail names a day other
   // than its notice's. A mail written the minute before midnight where its
   // reader is, or before an answer came in, goes back and is written again.
@@ -787,8 +829,26 @@ async function deliverStep(
       limited: answer.limited,
     };
   }
+  let delivery: Delivery | undefined;
+  try {
+    delivery = await settleRow(pool, job, answer);
+  } finally {
+    // A lapse note with no answer, or one the provider could not be asked
+    // for (its setup at fault, which throws): after its quick tries it
+    // waits a day, not five minutes, and goes on being tried.
+    if (
+      kind === "lapsed" &&
+      fresh.attempts >= LAPSE_NOTE_QUICK_TRIES &&
+      (!delivery || "unclear" in delivery)
+    )
+      await pool.query(
+        `UPDATE amp_parent_followup_outbox SET available_at=now()+interval '1 day'
+         WHERE id=$1 AND lease_id=$2 AND accepted_at IS NULL AND stopped_at IS NULL AND lease_until IS NULL`,
+        [job.id, job.lease],
+      );
+  }
   return {
-    delivery: await settleRow(pool, job, answer),
+    delivery,
     offered: true,
     ...(answer && "accepted" in answer && answer.dailyUsed !== undefined
       ? { dailyUsed: answer.dailyUsed }
@@ -979,18 +1039,18 @@ export async function runStudyPlaces(
         bump(run.stopped, delivery.stopped);
         // A lapse note that will not go: an account lost its place and was
         // not told, unless it took the place back or got other access
-        // meanwhile (`LAPSE_NOTE_NOT_DUE`). The report counts these
+        // meanwhile (`LAPSE_NOTE_NOT_DUE`), also between the claim and the
+        // send, where the row says only that something changed and the
+        // last look says what (`refused`). The report counts these
         // (`lapsedUntold`); the job fails once so it shows.
-        if (
-          step.kind === "lapsed" &&
-          !LAPSE_NOTE_NOT_DUE.includes(delivery.stopped)
-        ) {
+        const why = step.refused ?? delivery.stopped;
+        if (step.kind === "lapsed" && !LAPSE_NOTE_NOT_DUE.includes(why)) {
           run.failed = true;
           log(
             JSON.stringify({
               event: "study-place-lapse-note-unsent",
               severity: "ERROR",
-              reason: delivery.stopped,
+              reason: why,
             }),
           );
         }

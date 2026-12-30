@@ -3,7 +3,9 @@
  * a school class, tutors with another family's child, accounts with no
  * confirmed address), about 125 days a seed. Each day some practice, some
  * remove a learner (a student, an approved child, a child's learning
- * data), some see their card; the rule is off some days; the provider
+ * data), some see their card, and to some comes practice of days before
+ * (a trial practiced on signed out, taken in at sign in); the rule is off
+ * some days; the provider
  * runs out of its day, limits its rate, gives no answer, or refuses.
  *
  * After every mail that arrives and every lapse, what the rule did is held
@@ -51,6 +53,8 @@ import { STUDY_CLASS_GRACE_DAYS } from "../src/schools/pilot-access.js";
 import { startSchoolClass } from "../src/schools/pilots.js";
 import { SchoolRepository } from "../src/schools/repository.js";
 import { removeStudent } from "../src/schools/roster.js";
+import { absorbLiveTrial } from "../src/server/absorb-trial.js";
+import { PostgresRepository } from "../src/server/repository.js";
 import {
   answer,
   approveAll,
@@ -89,6 +93,9 @@ interface Told {
   at: number;
   /** When the day it named is over everywhere, in the simulation's time. */
   until: number;
+  /** The day it named, where and when (noon UTC of that calendar day). */
+  zone: string;
+  named: number;
   /** The provider gave no answer, and the mail arrived all the same. */
   maybe: boolean;
 }
@@ -146,7 +153,10 @@ async function approved(pool: Pool, tutor: string, family: string) {
   return { approval: link.id, id: child.learnerId };
 }
 
-/** As if `days` had passed: everything that happened moves back. */
+/** As if `days` had passed: everything that happened moves back, by that
+ * many times 24 hours. Where the clocks changed in between, an instant
+ * moved back is an hour off on the wall where its reader is, so the
+ * calendar day it falls on can be another one (`clockChanged`). */
 async function pass(pool: Pool, days: number) {
   const by = [`${days} days`];
   for (const statement of [
@@ -169,6 +179,46 @@ async function pass(pool: Pool, days: number) {
     await pool.query(statement, by);
 }
 
+/** Minutes `zone` is ahead of UTC at an instant. */
+function offset(zone: string, at: number) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: zone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+    })
+      .formatToParts(new Date(at))
+      .map(({ type, value }) => [type, Number(value)]),
+  );
+  return Math.round(
+    (Date.UTC(
+      parts.year!,
+      parts.month! - 1,
+      parts.day!,
+      parts.hour!,
+      parts.minute!,
+    ) -
+      at) /
+      MINUTE,
+  );
+}
+/** Whether `pass` carried a mail's day across a change of the clocks where
+ * its reader is: the zone is not as far from UTC on the day the mail named
+ * as on that day moved back by the time passed since. Only then is the
+ * day the rule reads, from instants moved back, possibly not the day the
+ * mail named less the days passed: the helper's doing, which no account
+ * meets, since real time does not move back. */
+const clockChanged = (mail: Told, now: number) =>
+  [-DAY, 0, DAY].some(
+    (near) =>
+      offset(mail.zone, mail.named + near) !==
+      offset(mail.zone, mail.named + near - (now - mail.at)),
+  );
+
 /** "January 28" as the calendar day nearest `near`. */
 function dayNamed(words: string, near: number) {
   const year = new Date(near).getUTCFullYear();
@@ -189,6 +239,11 @@ async function simulate(pool: Pool, start: number) {
     return seed / 2147483648;
   };
   const families = new FamilyRepository(pool, false);
+  /** For trials, the product's way (it makes its own pool). */
+  const trials = new PostgresRepository(
+    (pool as unknown as { options: { connectionString: string } }).options
+      .connectionString,
+  );
   const members: Member[] = [];
   for (let i = 0; i < 28; i++) {
     const kind = KINDS[i % KINDS.length]!;
@@ -249,7 +304,7 @@ async function simulate(pool: Pool, start: number) {
   }
   const by = new Map(members.map((made) => [made.id, made]));
   const bad: string[] = [];
-  const seen = { mails: 0, lapses: 0, removals: 0, notes: 0 };
+  const seen = { mails: 0, lapses: 0, removals: 0, notes: 0, absorbed: 0 };
   let clock = 0;
   const openNotice = async (id: string) =>
     (
@@ -286,6 +341,24 @@ async function simulate(pool: Pool, start: number) {
         one.removed = now;
       } else if (x < 0.05 && !one.learners.length && one.kind === "parent")
         one.learners.push({ id: await learner(pool, one.id) });
+      else if (x < 0.065 && one.kind === "parent" && !one.lapsedAt) {
+        // Practice of up to 12 days ago reaches the account today: a
+        // trial practiced on signed out, taken in at sign in. It may be
+        // older than a notice whose mail still waits.
+        const days = 1 + Math.floor(rnd() * 12);
+        const trial = await trials.createTrial(2016, account(one.id));
+        await answer(pool, trial.learnerId, 1, `${days} days`);
+        const client = await pool.connect();
+        try {
+          if (await absorbLiveTrial(client, account(one.id))) {
+            one.learners.push({ id: trial.learnerId });
+            one.practiced = Math.max(one.practiced, now - days * DAY);
+            seen.absorbed++;
+          }
+        } finally {
+          client.release();
+        }
+      }
       if (one.kind === "app" && rnd() < 0.05) {
         const before = await openNotice(one.id);
         await placeShown(families, account(one.id));
@@ -385,6 +458,8 @@ async function simulate(pool: Pool, start: number) {
             : "reminder",
           at: now,
           until: simulated(dayOverEverywhere(day).getTime()),
+          zone: notice.zone,
+          named: Date.parse(`${day}T12:00:00Z`),
           maybe: out === null,
         });
       }
@@ -425,8 +500,10 @@ async function simulate(pool: Pool, start: number) {
           )
         )
           bad.push(`${where}: lapsed with no notice 14 days before`);
+        // Held through the day a mail named; where `pass` moved that day
+        // across a change of the clocks, through the day before it.
         for (const mail of told)
-          if (mail.until > now + MINUTE)
+          if (mail.until > now + MINUTE + (clockChanged(mail, now) ? DAY : 0))
             bad.push(
               `${where}: lapsed though a ${mail.kind} (${mail.maybe ? "maybe " : ""}delivered) holds it ${((mail.until - now) / DAY).toFixed(2)} days more`,
             );
@@ -455,6 +532,7 @@ async function simulate(pool: Pool, start: number) {
     )
   ).rows[0]!.n;
   if (givenUp) bad.push(`${givenUp} lapse notes given up after a day`);
+  await trials.close();
   return { bad, days: clock / DAY, ...seen };
 }
 
@@ -462,7 +540,7 @@ test(
   "months of random practice, removals, zones, outages and provider failures: no mail says anything untrue and no place lapses that should not",
   { ...options, concurrency: 4 },
   async (t) => {
-    const totals = { mails: 0, lapses: 0, removals: 0, notes: 0 };
+    const totals = { mails: 0, lapses: 0, removals: 0, notes: 0, absorbed: 0 };
     await Promise.all(
       SEEDS.map((seed) =>
         t.test(`seed ${seed}`, () =>
@@ -477,8 +555,8 @@ test(
         ),
       ),
     );
-    // The seeds together exercise every part: mails, lapses, removals and
-    // lapse notes all happened.
+    // The seeds together exercise every part: mails, lapses, removals,
+    // lapse notes and practice taken in from before all happened.
     if (SEEDS.length >= 12)
       for (const [what, count] of Object.entries(totals))
         assert.ok(count > 20, `${what}: ${count}`);

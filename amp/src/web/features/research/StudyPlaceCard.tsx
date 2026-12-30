@@ -28,7 +28,8 @@ export const placeWords = {
   }),
   lapsed: (day: string) => ({
     fact: `Your study place lapsed on ${placeDay(day)}.`,
-    more: "Progress is kept.",
+    // True of an account that deleted its learning data too.
+    more: "A lapse deletes nothing.",
   }),
   restore: "Take your place back",
   /** Every place taken: the study page's own words. */
@@ -180,7 +181,7 @@ export function usePlaceShown<E extends Element>(unseen: boolean) {
 /**
  * The place rule's word on an adult's home (docs/research-join.md, "Keeping
  * a place"): after the notice, that the place is held and what keeps it;
- * after a lapse, that it lapsed, that progress is kept, and the one button
+ * after a lapse, that it lapsed, that a lapse deletes nothing, and the one button
  * that takes it back. The mails' link lands here. A card in the page's own
  * flow, decided from `/me`, never where a child is signed in. With every
  * place taken, the card says what the study page says. Shown, it says so

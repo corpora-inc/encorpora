@@ -56,7 +56,9 @@ export const LEARNER_LAST_STEP_BEFORE = (learner: string, before: string) =>
  * zone the date was written in). A roster import can write an end that is
  * already past (schools/source-evidence.ts): the account taught the class
  * in AMP until the import ran, so it counts until then (`end_recorded_at`,
- * migration 0214). */
+ * migration 0214). A row from before that migration reads the migration's
+ * own time there, since its end was written no later: more time than is
+ * due, never less. A row with none was ended by the product, on the day. */
 export const TAUGHT_UNTIL = (enrollment: string) =>
   `CASE WHEN ${enrollment}.end_on IS NULL THEN 'infinity'::timestamptz
     ELSE GREATEST((${enrollment}.end_on+2)::timestamptz,${enrollment}.end_recorded_at) END`;
