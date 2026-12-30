@@ -555,7 +555,7 @@ function viewPlan(): string {
   return `
   <div class="card">
     <h2>Your plan</h2>
-    <p class="hint">Merged from ${Object.keys(plan.cellsUsed).length} transfer cell(s): ${esc(Object.keys(plan.cellsUsed).join(", "))}. Every claim carries its evidence grade.</p>
+    <p class="hint">This screen is the engine&rsquo;s reasoning, shown so it can be audited. A learner never reads these statements; they get the exercises the statements produce, with instructions in their own language. Merged from ${Object.keys(plan.cellsUsed).length} transfer cell(s): ${esc(Object.keys(plan.cellsUsed).join(", "))}. Every claim carries its evidence grade.</p>
     ${pace}
     <h3>Working for you</h3><ul class="list">${act("exploit") || "<li class='hint'>none for this profile</li>"}</ul>
     <h3>Working against you</h3><ul class="list">${act("contrast") || "<li class='hint'>none for this profile</li>"}</ul>
