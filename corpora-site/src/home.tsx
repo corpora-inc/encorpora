@@ -2,6 +2,7 @@ import React from "./react.js";
 import type { SiteConfig } from "./config.js";
 import { commandCopy, commandPath } from "./command.js";
 import { figures } from "./figures.js";
+import { partnerEmail } from "./page-copy.js";
 import { lessonFilms } from "../../amp/src/content/lesson-films.js";
 import arcade from "../../amp/src/public-arcade/games.json";
 
@@ -260,11 +261,9 @@ export function Home({ config }: { config: SiteConfig }) {
             Bring us a body of knowledge. We want to hear from schools,
             agencies, researchers and funders.
           </p>
-          {config.supportEmail && (
-            <p className="home-after">
-              <a className="home-link" href={`mailto:${config.supportEmail}`}>{config.supportEmail}</a>
-            </p>
-          )}
+          <p className="home-after">
+            <a className="home-link" href={`mailto:${partnerEmail}`}>{partnerEmail}</a>
+          </p>
         </div>
       </section>
     </>
