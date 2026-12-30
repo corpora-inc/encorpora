@@ -16,8 +16,16 @@ The site tone is **understated and elegant**. "Pure Learning" is the tagline. Av
 - **Homeschool Offline**: A private homeschool **journal/calendar** app. Track school days, add notes and photos, manage multiple students. 100% offline, no cloud. It is NOT a curriculum or K-12 content platform. Check `/homeschool-offline/` for the actual app code.
 - **Hanzipan**: A Corpan pack (not a standalone app). Mandarin character studio.
 - **Juice Squeeze**: A Corpan pack (not a standalone app). Phrase-building game. A prototype (`status` in `web/data/packs.json`).
-- **Yijing**: I Ching oracle app. iOS + Android. Not featured on homepage.
-- **PaKO A1**: Korean/English flashcard app. iOS + Android. Not featured on homepage.
+- **Yijing**: I Ching oracle app. iOS + Android.
+- **PaKO A1**: Korean/English flashcard app. iOS + Android. Its source is `panko/pako/` in this repository.
+
+### What the home page is for
+The founder, 2026-12-29: encorpora.io is "a collection of wild and crazy things that Corpora has built", "en corpora" as in "on/in corpora", with "encore" in it: "crowd pleasers and cool anything can go on encorpora.io". "Experiments on our zany encorpora.io can graduate to full-blown products on corpora.inc." Each product can stand as its own brand. On the look: "I kinda liked the plain style of that site", "we grow it rather than shrink it", "link to AMP, Command, etc", "take out the folksy 'call me' at the bottom".
+
+- The home page shows every app in `data/apps.json`, every pack the packs page lists, every Dynawalla game, the narration series, what a developer can build on, and the products at corpora.inc. Each list is read from that product's own registry, so add to the registry, not to the page.
+- A new section goes in the existing style: a centered heading, a line under it, cards.
+- The code is under the Business Source License 1.1. Say "public source", never "open source".
+- No phone number and no consulting pitch. People who want to work with the company go to `corpora.inc/#work-with-us`.
 
 ### Logos
 Each app has its own logo. Do NOT reuse the Corpan logo for other apps.
@@ -38,6 +46,7 @@ The YouTube channel features original music videos with AI-generated cinematogra
 - `web/io/data/books.json` - Book listings
 - `web/io/data/dynawalla-games.json` - **Generated.** Do not edit; run `node web/scripts/generate-dynawalla-games.js`
 - `web/data/packs.json` - Corpan pack registry (packs that run inside Corpan)
+- `web/io/data/corpan-packs.json` - **Generated.** The packs the home page shows, from `web/data/packs.json` by `node web/scripts/generate-corpan-packs.js` (same `listed` and `webListed` rule as the packs page)
 
 ### Infrastructure
 - Google Ads tag `AW-17513523888` must remain in `app/(site)/layout.tsx`, the root layout for every page except `/aha/`

@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   FaEnvelope,
   FaGithub,
-  FaPhone,
   FaYoutube,
 } from "react-icons/fa";
 import { SiGitconnected } from "react-icons/si";
@@ -20,6 +19,7 @@ interface FooterLink {
 const Footer: FC = () => {
   const logoSrc = withBasePath("/logo-og.webp");
   const quickLinks: FooterLink[] = [
+    { label: "Corpora Inc", href: "https://corpora.inc/" },
     { label: "Books", href: "/books", internal: true },
     { label: "Corpán", href: "/corpan/", internal: true },
     { label: "Dynawalla", href: "/dynawalla/", internal: true },
@@ -67,8 +67,8 @@ const Footer: FC = () => {
             </div>
 
             <p className="text-gray-600 mb-6 text-sm leading-relaxed">
-              Transforming education through innovative learning resources and
-              personalized experiences.
+              Encorpora is the workshop of Corpora Inc: apps, language packs,
+              math games, books and the code under them.
             </p>
 
             <div className="flex space-x-4">
@@ -136,15 +136,6 @@ const Footer: FC = () => {
                   className="text-gray-800 hover:text-black transition-colors"
                 >
                   team@encorpora.io
-                </a>
-              </div>
-              <div className="flex items-center gap-3">
-                <FaPhone className="text-black" />
-                <a
-                  href="tel:+17703765331"
-                  className="text-gray-800 hover:text-black transition-colors"
-                >
-                  770-376-5331
                 </a>
               </div>
             </div>

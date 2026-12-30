@@ -11,7 +11,7 @@ const FEATURES = [
     title: "True Ownership",
     description: (
       <>
-        Buy a book or app once - it&apos;s yours for life, with free updates. No subscriptions, no lock-in, no DRM.
+        What you make in these apps is yours: your journals, your progress and your reading history stay with you. No lock-in.
       </>
     ),
   },
@@ -31,7 +31,7 @@ const FEATURES = [
   {
     icon: <FaCloud className="text-black text-2xl mb-3" />,
     title: "Offline-First",
-    description: "Use all our apps and books anywhere - even with no connection. We only require network access when absolutely necessary.",
+    description: "Use most of our apps and books anywhere - even with no connection. We only require network access when absolutely necessary.",
   },
   {
     icon: <FaPlug className="text-black text-2xl mb-3" />,
@@ -40,11 +40,11 @@ const FEATURES = [
   },
   {
     icon: <FaGithub className="text-black text-2xl mb-3" />,
-    title: "Open Source Everything",
+    title: "Public Source",
     description: (
       <>
-        All our code and pipelines are public and open. Build, fork, or contribute on{" "}
-        <Link href="https://github.com/orgs/corpora-inc/repositories" target="_blank" className="underline text-gray-500 hover:text-black">
+        Our code and pipelines are public, under the Business Source License: free for personal and non-profit educational use, and Apache 2.0 after four years. Read it on{" "}
+        <Link href="https://github.com/corpora-inc/encorpora" target="_blank" className="underline text-gray-500 hover:text-black">
           GitHub
         </Link>
         .
@@ -74,7 +74,7 @@ const Features: FC = () => (
           Open, Honest, and Built to Last
         </h2>
         <p className="text-gray-600 text-lg max-w-2xl mx-auto leading-relaxed">
-          Buy it once, own it for life - no subscriptions, no ads, and no tricks. Offline-first. Open source. Built for real trust and real results.
+          No ads and no tricks. Offline-first. Public source. Built for real trust and real results.
         </p>
       </div>
       <motion.div

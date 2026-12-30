@@ -8,19 +8,25 @@ import FeaturedApps from "@/components/FeaturedApp";
 import FeaturedBooks from "@/components/FeaturedBooks";
 import YouTubeSection from "@/components/YouTubeSection";
 import Features from "@/components/Features";
-import ContactSection from "@/components/Contact";
+import DynawallaGames from "@/components/DynawallaGames";
+import BuildSection from "@/components/BuildSection";
+import FromCorpora from "@/components/FromCorpora";
+import SiteHeader from "@/components/SiteHeader";
 
 const HomePage: FC = () => {
   return (
     <>
+      <SiteHeader />
       <Hero />
       <AboutSection />
       <WhySection />
       <FeaturedApps />
+      <DynawallaGames />
       <FeaturedBooks />
       <YouTubeSection />
       <Features />
-      <ContactSection />
+      <BuildSection />
+      <FromCorpora />
     </>
   );
 };

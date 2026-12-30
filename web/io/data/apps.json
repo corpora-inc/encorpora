@@ -2,7 +2,7 @@
   {
     "id": "dynawalla",
     "title": "Dynawalla",
-    "description": "Twenty-five arcade games in which the mathematics is the mechanic, not a gate in front of the fun. Every game adapts to the player. No ads, no tracking, no account.",
+    "description": "Arcade games in which the mathematics is the mechanic, not a gate in front of the fun. Every game adapts to the player. No ads, no tracking, no account.",
     "icon": "/logos/dynawalla-logo.webp",
     "featured": true,
     "status": "iOS coming soon",
@@ -70,6 +70,6 @@
       { "name": "iOS", "link": "https://apps.apple.com/app/pako-a1/id6745461113", "iconKey": "appStore" },
       { "name": "Android", "link": "https://play.google.com/store/apps/details?id=com.pako.app", "iconKey": "googlePlay" }
     ],
-    "github": "https://github.com/corpora-inc/pako"
+    "github": "https://github.com/corpora-inc/encorpora/tree/main/panko/pako"
   }
 ]
