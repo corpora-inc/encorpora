@@ -29,6 +29,11 @@ export function shownWords(seconds: number, display: Display): string {
   return `${n.toLocaleString("en-US")} ${n === 1 ? unit : `${unit}s`}`;
 }
 
+/** How far the market is: "300 points more open the market", "1 point more
+ * opens the market". */
+export const wordsToOpen = (seconds: number, display: Display): string =>
+  `${shownWords(seconds, display)} more ${shownAmount(seconds, display) === 1 ? "opens" : "open"} the market`;
+
 /** What a right answer paid, as the badge flashes it: "+60", "+1 min". */
 export function shownGain(seconds: number, display: Display): string {
   if (display.unit !== "minutes") return `+${shownAmount(seconds, display)}`;
@@ -36,6 +41,16 @@ export function shownGain(seconds: number, display: Display): string {
     ? `+${seconds / SECONDS_PER_MINUTE} min`
     : `+${Math.max(0, Math.round(seconds))} s`;
 }
+
+/** For an adult's screens only (a family's Today and Games page, a class's
+ * report): what a learner has toward the market's entry minimum, as time,
+ * "3 of 10 min". A learner's own screens say the bank in its display unit
+ * (`shownWords`), never as minutes of anything. */
+export const savedWords = (seconds: number, entrySeconds: number): string => {
+  const minutes = Math.floor(Math.max(0, seconds) / SECONDS_PER_MINUTE);
+  const goal = Math.round(entrySeconds / SECONDS_PER_MINUTE);
+  return goal > 0 ? `${minutes} of ${goal} min` : `${minutes} min`;
+};
 
 /** A count of real time, for a countdown: `9:05`, `1:00:00`. */
 export function clockText(seconds: number): string {

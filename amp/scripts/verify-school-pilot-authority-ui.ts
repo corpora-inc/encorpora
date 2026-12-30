@@ -63,6 +63,8 @@ const vite = await createServer({
     ? { cacheDir: process.env.AMP_VITE_CACHE_DIR }
     : {}),
   server: {
+    // Edits elsewhere in the tree never reload a page mid-check.
+    hmr: false,
     host: "127.0.0.1",
     port,
     strictPort: true,

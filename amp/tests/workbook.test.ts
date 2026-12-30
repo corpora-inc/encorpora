@@ -24,6 +24,7 @@ import {
   workbookCode,
   workbookMinutes,
   workbookProblems,
+  workbookSections,
   type WorkbookChoices,
   type WorkbookMinutes,
   type WorkbookSpec,
@@ -31,11 +32,19 @@ import {
 import {
   cardTrimRanks,
   cardWords,
+  sectionCopy,
   sentences,
   workbookHtml,
 } from "../src/workbook/render";
 import { sampleLearners, simulateLearner } from "../src/workbook/synthetic";
 import { workbookChoicesSchema } from "../src/workbook/contracts";
+import { computeWorkbook } from "../src/workbook/compute";
+import { typeLesson } from "../src/workbook/type-lesson";
+import { problemLesson } from "../src/content/problem-lessons";
+import { examplePartsTexts } from "../src/content/example-parts";
+import { PrintMathProse, PrintMathText } from "../src/content/PrintMathText";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { printableSkills } from "../src/workbook/routes";
 
 const now = Date.parse("2026-10-31T13:00:00Z");
@@ -55,6 +64,7 @@ const compose = (
     history?: WorkbookSpec[];
     choices?: Partial<WorkbookChoices>;
     focusSkill?: string;
+    focusTemplate?: string;
   } = {},
 ) => {
   const { frontier, evidence, attempts } = learners.get(id)!;
@@ -354,6 +364,181 @@ test("a focus skill leans a workbook on it, and an unusable one changes nothing"
   const practice = focused.sections.find((s) => s.kind === "practice")!.items;
   assert.ok(practice.filter((item) => item.skillId === skill).length >= 2);
   assert.notEqual(workbookCode(focused), workbookCode(plain));
+});
+
+test("a group sheet teaches everyone the same idea: its skill's main lesson", () => {
+  const ideas = [...learners.keys()].flatMap((id) =>
+    [1, 2].map(
+      (number) =>
+        compose(id, { focusSkill: "decimal-algorithms", number }).sections.find(
+          (section) => section.kind === "lesson",
+        )!.lessonId,
+    ),
+  );
+  assert.deepEqual([...new Set(ideas)], ["multidigit-decimal-operations"]);
+});
+
+test("a group sheet teaches the lesson Today names, on every copy", () => {
+  // The second has no lesson in the publications: its own is the only one.
+  for (const [focusSkill, focusTemplate, title] of [
+    [
+      "decimal-algorithms",
+      "staar-decimal-operations",
+      "Decimal operations in money and measurement stories",
+    ],
+    ["fraction-addition", "fraction-distance-gap", "Measure a fractional gap"],
+  ] as const)
+    for (const id of learners.keys()) {
+      const spec = compose(id, { focusSkill, focusTemplate });
+      const taught = workbookSections(spec).find((s) => s.kind === "lesson")!;
+      assert.equal(taught.lessonTemplateId, focusTemplate);
+      assert.ok(taught.items.every((i) => i.templateId === focusTemplate));
+      assert.equal(spec.focusTemplate, focusTemplate);
+      const { html } = computeWorkbook;
+      assert.ok(html({ spec }).includes(`${title}</h3>`), title);
+    }
+  // A problem type of another skill is not this group's lesson.
+  assert.deepEqual(
+    compose("third-grade", {
+      focusSkill: "decimal-algorithms",
+      focusTemplate: "fraction-distance-gap",
+    }),
+    compose("third-grade", { focusSkill: "decimal-algorithms" }),
+  );
+});
+
+test("a multi-part type's printed lesson keeps its sentence, blanks and options", () => {
+  // Every printable type whose lesson has parts: a sentence with blanks, a
+  // table to classify, labeled slots, cards to place.
+  const multipart = templates
+    .filter(printable)
+    .map((t) => ({ t, parts: problemLesson(t.id, "library").example.parts }))
+    .filter(({ parts }) => parts);
+  assert.ok(multipart.length > 100);
+  for (const { t, parts } of multipart)
+    assert.deepEqual(typeLesson(t.id).workedExample.parts, parts, t.id);
+  const printed = (text: string) =>
+    renderToStaticMarkup(
+      createElement(
+        PrintMathProse.Provider,
+        { value: true },
+        createElement(PrintMathText, { text }),
+      ),
+    );
+  for (const id of [
+    "inline-linear-features", // a sentence, each blank its own options
+    "proportional-match-table", // a table, one set of options
+    "booth-equation-slots", // an equation filled from cards
+    "label-expression-parts", // labeled slots
+  ]) {
+    const { t, parts } = multipart.find((m) => m.t.id === id)!;
+    const spec = compose("third-grade", {
+      focusSkill: t.skillId,
+      focusTemplate: id,
+    });
+    const html = computeWorkbook.html({ spec });
+    // The card, and the whole example the answer key prints when the card
+    // had to leave some of it out.
+    for (const [where, from, to] of [
+      [
+        "card",
+        'class="wb-example wb-example--parts"',
+        'class="wb-example-steps"',
+      ],
+      ["key", 'class="wb-key-example', 'class="wb-key-steps"'],
+    ] as const) {
+      const start = html.indexOf(from);
+      // A blank's label prints with a capital.
+      const shown = html.slice(start, html.indexOf(to, start)).toLowerCase();
+      for (const text of examplePartsTexts(parts))
+        for (const line of text.split("\n").filter((l) => l.trim()))
+          assert.ok(
+            shown.includes(printed(line).toLowerCase()),
+            `${id} ${where}: ${line}`,
+          );
+      parts!.blanks.forEach((_, i) =>
+        assert.ok(shown.includes(`(${i + 1})`), `${id} ${where}: blank ${i}`),
+      );
+    }
+  }
+});
+
+test("a multi-part question printed about a picture keeps that picture on its card", () => {
+  // Its lesson on screen plays the finished plot; the question is to read the
+  // rulers.
+  const { figure } = typeLesson("measure-fraction-plot").workedExample;
+  assert.ok(
+    figure?.kind === "scene" &&
+      figure.scene.elements.some((element) => element.type === "ruler"),
+  );
+  const html = computeWorkbook.html({
+    spec: compose("third-grade", {
+      focusSkill: "fraction-line-plots",
+      focusTemplate: "measure-fraction-plot",
+    }),
+  });
+  // Nothing marks it as content the card may leave out.
+  assert.ok(html.includes('<div class="wb-example-figure">'));
+});
+
+/** What a server from before `lessonTemplateId` prints for a stored workbook:
+ * its sections, their problems by number and the lesson card, as `workbookHtml`
+ * on main read them on December 28, 2026. Old and new servers run side by
+ * side during a release, over the same stored workbooks. */
+const olderReader = (spec: WorkbookSpec) => {
+  const lessonById = new Map(lessons.map((l) => [l.id, l]));
+  const lessonSection = spec.sections.find((s) => s.kind === "lesson");
+  const lesson = lessonSection?.lessonId
+    ? lessonById.get(lessonSection.lessonId)
+    : undefined;
+  let n = 0;
+  return spec.sections.map((section) => ({
+    kind: section.kind,
+    heading: sectionCopy[section.kind],
+    card: section.kind === "lesson" ? (lesson ?? null) : undefined,
+    problems: section.items.map((item) => ({ n: ++n, seed: item.seed })),
+  }));
+};
+
+test("a group sheet saved by this server prints whole on the one before it", () => {
+  const authored = new Set(lessons.flatMap((l) => l.templateIds));
+  for (const [focusSkill, focusTemplate] of [
+    ["decimal-algorithms", "staar-decimal-operations"],
+    ["fraction-addition", "fraction-distance-gap"],
+    ["linear-models", "inline-linear-features"],
+  ] as const)
+    for (const id of learners.keys()) {
+      // As it is stored, and read back.
+      const spec: WorkbookSpec = JSON.parse(
+        JSON.stringify(compose(id, { focusSkill, focusTemplate })),
+      );
+      const older = olderReader(spec);
+      // "Read the card, then try these." never stands over no card.
+      for (const { kind, card } of older)
+        if (kind === "lesson")
+          assert.ok(card?.templateIds.includes(focusTemplate), focusTemplate);
+      assert.equal(
+        older.some((s) => s.kind === "lesson"),
+        authored.has(focusTemplate),
+      );
+      // No kind twice: it finds a section's minutes by its kind.
+      assert.equal(new Set(older.map((s) => s.kind)).size, older.length);
+      // This server teaches the type's own lesson from the same record, and
+      // a problem has one number on both: results are entered by number.
+      const now = workbookSections(spec);
+      const taught = now.find((s) => s.kind === "lesson")!;
+      assert.equal(taught.lessonTemplateId, focusTemplate);
+      assert.ok(taught.items.every((i) => i.templateId === focusTemplate));
+      assert.deepEqual(
+        now.flatMap((s) => s.items.map((i) => i.seed)),
+        older.flatMap((s) => s.problems.map((p) => p.seed)),
+      );
+      assert.ok(
+        computeWorkbook
+          .html({ spec })
+          .includes(`${typeLesson(focusTemplate).title}</h3>`),
+      );
+    }
 });
 
 test("the challenge comes from the curated pool, which is printable", () => {

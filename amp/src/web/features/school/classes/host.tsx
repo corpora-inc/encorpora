@@ -3,7 +3,12 @@ import type { ReactNode } from "react";
 import type { HostScope } from "./host-scope";
 import { ClassFrame } from "./ClassFrame";
 import { classUrl } from "./teacher-shared";
-export { keptPerson, offersWholeClass, wholeClass } from "./host-scope";
+export {
+  keptPerson,
+  offersWholeClass,
+  peopleShown,
+  wholeClass,
+} from "./host-scope";
 
 /**
  * Where a class's record screens (grades, report cards, workbooks, cards) are
@@ -78,6 +83,9 @@ export type ClassHost = HostScope & {
   /** A person's own page in this host (a family's child page), when it
    * has one: their record opens there, never as a class's student layer. */
   record?: (person: string) => string | null;
+  /** The grades page's own report cards, for a host with no report-card
+   * screen (a family downloads them right there); null while there are none. */
+  reportCards?: ReactNode;
 };
 
 const STUDENT_WORDS: ClassHost["words"] = {

@@ -1076,7 +1076,7 @@ async function journeys(browser: Browser, engine: string) {
         );
         await noOverflow(page, "the plan after sign-up");
         await page.screenshot({ path: `${shots}/journey-continue.png` });
-        await page.getByRole("button", { name: "Continue to Stripe" }).click();
+        await page.getByRole("button", { name: "Continue to payment" }).click();
         await page
           .getByRole("heading", { name: "Stripe Checkout fixture" })
           .waitFor();

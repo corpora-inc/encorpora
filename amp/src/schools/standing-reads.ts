@@ -18,6 +18,7 @@ import {
   seedOf,
   type Normal,
 } from "./standing-math.js";
+import { hasWorkedSql } from "./evidence.js";
 import { curveOf, round, standingNormal } from "./standing-curve.js";
 import { levelSdSql } from "./student-sd.js";
 import { PERSON_NAME } from "./term-grades.js";
@@ -29,6 +30,8 @@ import { PERSON_NAME } from "./term-grades.js";
  * guess and its wide sd; one who has never opened practice at the age-expected
  * grade with the typical national spread for their grade. A new school is a
  * flat, wide curve that narrows as answers come in.
+ * What the screens say is `known`, the same over only the students whose
+ * level is found.
  */
 type Database = Pick<PoolClient, "query">;
 
@@ -40,6 +43,8 @@ export type StandingRow = {
   level: number | null;
   sd: number | null;
   answered: number;
+  /** An answer or practice time is on record (`hasWorkedSql`). */
+  started: boolean;
   birthYear: number | null;
   classes: string[];
 };
@@ -56,6 +61,7 @@ async function standingRows(
      SELECT r.id,r.org_id AS org,r.grade_level AS grade,l.birth_year AS "birthYear",
        latest.overall_level::float8 AS level,latest.sd,
        COALESCE(latest.overall_answered,0)::int AS answered,
+       ${hasWorkedSql("r.learner_id")} AS started,
        ARRAY(SELECT e.class_id::text FROM amp_enrollments e JOIN amp_orgs eo ON eo.id=r.org_id
          WHERE e.person_id=r.id AND e.role='student'
            AND e.begin_on<=(now() AT TIME ZONE eo.timezone)::date
@@ -69,6 +75,8 @@ async function standingRows(
   );
   return rows;
 }
+
+const neverWorked = (row: StandingRow) => row.answered === 0 && !row.started;
 
 const gradesOf = (rows: readonly { grade: number | null }[]) =>
   [
@@ -117,33 +125,39 @@ export async function readOrgStanding(
   const curveFor = (
     members: readonly { row: StandingRow; normal: Normal }[],
     seed: string,
-  ) =>
-    curveOf(
+    everyone: readonly StandingRow[],
+  ) => ({
+    ...curveOf(
       members.map((entry) => entry.normal),
       members.map((entry) => entry.row.grade),
-      members.filter((entry) => entry.row.answered < PLACEMENT_ATTEMPTS).length,
+      members.map((entry) => entry.row.answered >= PLACEMENT_ATTEMPTS),
       grid,
       seed,
-    );
+      members.filter((entry) => neverWorked(entry.row)).length,
+    ),
+    ungraded: everyone.length - members.length,
+  });
+  const all = groups.map((group) => {
+    const members = onAxis.filter((entry) => group.has(entry.row));
+    return {
+      id: group.id,
+      name: group.name,
+      kind: group.kind,
+      grades: gradesOf(members.map((entry) => entry.row)),
+      curve: curveFor(members, group.id, rows.filter(group.has)),
+    };
+  });
   return {
     org: { id: org.id, name: org.name, kind: org.kind },
     settleAt: PLACEMENT_ATTEMPTS,
     grid,
-    all: curveFor(onAxis, org.id),
+    all: curveFor(onAxis, org.id, rows),
     grades: gradesOf(rows),
-    groups: groups
-      .map((group) => {
-        const members = onAxis.filter((entry) => group.has(entry.row));
-        return {
-          id: group.id,
-          name: group.name,
-          kind: group.kind,
-          grades: gradesOf(members.map((entry) => entry.row)),
-          curve: curveFor(members, group.id),
-        };
-      })
-      // An empty group has no curve to show.
-      .filter((group) => group.curve.n > 0),
+    // An empty group has no curve to show.
+    groups: all.filter((group) => group.curve.n > 0),
+    ungradedGroups: all.filter(
+      (group) => group.curve.n === 0 && group.curve.ungraded > 0,
+    ),
   };
 }
 
@@ -166,6 +180,7 @@ export async function readClassStanding(
     `SELECT p.id,${PERSON_NAME} AS name,p.grade_level AS grade,l.birth_year AS "birthYear",
        latest.overall_level::float8 AS level,latest.sd,
        COALESCE(latest.overall_answered,0)::int AS answered,
+       ${hasWorkedSql("p.learner_id")} AS started,
        growth.mu AS "growthMu",growth.sd AS "growthSd"
      FROM amp_enrollments e JOIN amp_classes c ON c.id=e.class_id JOIN amp_orgs o ON o.id=c.org_id
      JOIN amp_people p ON p.id=e.person_id AND p.deleted_at IS NULL AND p.learner_id IS NOT NULL
@@ -232,14 +247,17 @@ export async function readClassStanding(
     settleAt: PLACEMENT_ATTEMPTS,
     grid,
     grades,
-    curve: curveOf(
-      students.map((entry) => entry.normal),
-      students.map((entry) => entry.row.grade),
-      students.filter((entry) => entry.row.answered < PLACEMENT_ATTEMPTS)
-        .length,
-      grid,
-      classId,
-    ),
+    curve: {
+      ...curveOf(
+        students.map((entry) => entry.normal),
+        students.map((entry) => entry.row.grade),
+        students.map((entry) => entry.row.answered >= PLACEMENT_ATTEMPTS),
+        grid,
+        classId,
+        students.filter((entry) => neverWorked(entry.row)).length,
+      ),
+      ungraded: rows.length - students.length,
+    },
     growth: growth && {
       median: round(growth.median, 2),
       low: round(growth.low, 2),
@@ -254,6 +272,7 @@ export async function readClassStanding(
         mu: round(normal.mu),
         sd: round(normal.sd),
         answered: row.answered,
+        started: !neverWorked(row),
         growth: gain && { mu: round(gain.mu, 2), sd: round(gain.sd, 2) },
       }))
       .sort((a, b) => a.mu - b.mu || a.name.localeCompare(b.name, "en")),

@@ -3,6 +3,10 @@
 .section {
   max-width: var(--page-standard);
 }
+/* Opened from "Set limits": its title clears the bar over the page. */
+.section [id="own-rewards"] {
+  scroll-margin-top: calc(var(--shell-bar, 56px) + var(--space-5));
+}
 .controls {
   display: grid;
   min-width: 0;
@@ -46,6 +50,12 @@
 
 /* The arcade's games: each a picture and a name (one target, what the game
    is) with its switch at the row's end. */
+.shelf {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
 .games {
   display: grid;
   gap: var(--space-1);
@@ -53,6 +63,20 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+@container (min-width: 600px) {
+  .games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+}
+/* The pictures take the whole width, their words over them. */
+section.gamesRow {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.gamesRow p {
+  min-height: 0;
 }
 .game {
   display: flex;
@@ -169,6 +193,7 @@ button.about:focus-visible {
   min-width: 0;
 }
 .periods {
+  margin-top: var(--space-3);
   max-width: 360px;
 }
 .reportBody {
@@ -229,6 +254,35 @@ button.about:focus-visible {
   font-variant-numeric: var(--numeric);
   line-height: 1.4;
 }
+/* A family's children on their Games page: who, what they have to play, and
+   under it what they did in the period chosen. */
+.kids {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.kid:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+.kid > strong {
+  font-size: var(--text-heading-3);
+}
+.kidTime {
+  font-weight: 600;
+  font-variant-numeric: var(--numeric);
+}
+.kid > .cardLine {
+  grid-column: 1 / -1;
+}
 .skeleton {
   display: grid;
   gap: var(--space-3);
@@ -245,4 +299,14 @@ button.about:focus-visible {
   .skeletonRow {
     height: 84px;
   }
+}
+/* The report's row starts at the line that ends the controls. */
+.report {
+  margin-top: calc(-1 * var(--space-4) - 1px);
+}
+/* Under a class's switch: the school's word on it, one line's height whatever
+   it says. */
+.fromSchool {
+  grid-column: 1 / -1;
+  margin-top: calc(-1 * var(--space-5));
 }

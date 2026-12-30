@@ -9,12 +9,14 @@ import {
   trackSessionStart,
   visitorId,
   visitorKey,
+  onAnalyticsScopeChanging,
   setAnalyticsSession,
   captureAnalyticsTracker,
   trackClientError,
   countExternalRuntimeError,
   initializeAnalyticsContext,
 } from "../analytics";
+import { changeSession, forgetRetiredSessions } from "../session-generation";
 import { eventBatchSchema } from "../../../analytics/events";
 
 const beacon = vi.fn((_url: string, _body: RequestInit) =>
@@ -345,6 +347,43 @@ test("stale request completions cannot label a different account", async () => {
       .flatMap((b) => b.events)
       .filter((e) => e.event === "map_view"),
   ).toEqual([]);
+});
+test("a device back from a child: nothing measured on theirs is sent, kept, or the parent's", async () => {
+  const warned = vi.spyOn(console, "warn");
+  const parent = { accountId: "amp|parent", token: "parent-token" };
+  const child = { accountId: "school:child", token: "st_child" };
+  changeSession(undefined, parent.token);
+  setAnalyticsSession(parent);
+  flush();
+  await settle();
+  // Handed over: the child's sign-in is the device's, then shows.
+  sessionStorage.setItem("amp.student", JSON.stringify(child));
+  changeSession(parent.token, child.token);
+  setAnalyticsSession(child);
+  const stop = onAnalyticsScopeChanging(() => track("plan_view"));
+  track("map_view");
+  await settle();
+  beacon.mockClear();
+  // Taken back: the sign-in goes first, the session a moment later.
+  sessionStorage.removeItem("amp.student");
+  track("map_view");
+  flush();
+  changeSession(child.token, parent.token);
+  setAnalyticsSession(parent);
+  stop();
+  await settle();
+  flush();
+  await settle();
+  const batches = await sentBatches();
+  expect(batches.map((batch) => batch.accountScope)).toEqual(["amp|parent"]);
+  expect(batches[0]!.events.map((event) => event.event)).toEqual([
+    "account_session",
+    "page_view",
+  ]);
+  expect(
+    warned.mock.calls.filter(([first]) => /not sent/.test(String(first))),
+  ).toEqual([]);
+  forgetRetiredSessions();
 });
 test("unload dispatches new events even while a prior request is pending", async () => {
   let complete!: (r: Response) => void;

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { earnsPoint } from "../../../learning/points";
-import { useSessionOrNull } from "../../lib/session";
+import { useShownSessionOrNull } from "../../lib/session";
 import { queryClient } from "../../lib/query";
 import { nativeRuntime } from "../../native-runtime";
 import { useAddressedIdentity } from "../spaces/useAddressed";
@@ -23,7 +23,9 @@ type Answer = {
  * native app, which has no practice-state route).
  */
 export function usePracticeScope(): PracticeScope | null {
-  const session = useSessionOrNull();
+  // The screen on view's: practice that is leaving (Back to a parent's
+  // screen, the device taken back on the way) stays its learner's.
+  const session = useShownSessionOrNull();
   const learnerId = useAddressedIdentity()?.id;
   if (nativeRuntime || !session || !learnerId) return null;
   return { identity: session.accountId, learnerId, token: session.token };

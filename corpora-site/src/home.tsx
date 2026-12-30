@@ -1,32 +1,21 @@
 import React from "./react.js";
 import type { SiteConfig } from "./config.js";
 import { commandCopy, commandPath } from "./command.js";
-import { product } from "./product.js";
+import { figures } from "./figures.js";
+import { partnerEmail } from "./page-copy.js";
 import { lessonFilms } from "../../amp/src/content/lesson-films.js";
 import arcade from "../../amp/src/public-arcade/games.json";
 
 /** The company's home. One idea: a corpus is a body of knowledge, and Corpora
  * builds any of them into whatever teaches it. Each band below is one proof,
- * in that product's own colours, with a way straight into the product. The
- * counts come from the products' own sources at build time. */
+ * in that product's own colours, with a way straight into the product. Every
+ * count is a floor (figures.ts), and nothing that grows is counted exactly. */
 
-const count = (value: number) => value.toLocaleString("en-US");
-const small = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-/** A count that opens a sentence: a word up to twelve, figures after. */
-export const spoken = (value: number) => {
-  const word = small[value];
-  return word ? word[0]!.toUpperCase() + word.slice(1) : count(value);
-};
-
-export const homeFigures = {
-  skills: product.skillsWithProblems,
-  problemTypes: product.summary.templatesPresent,
-  films: new Set(Object.values(lessonFilms).map((film) => film.id)).size,
-  games: arcade.games.length,
-};
+/** Whole rows of games, however many AMP has today; the rest are one link away. */
+const gamesShown = arcade.games.slice(0, Math.min(12, arcade.games.length - (arcade.games.length % 4)));
 
 /** Four films, one from each stretch of school. Each is a page on AMP under
- * the kind of problem it teaches, and the build fails if AMP drops one. */
+ * the problem type it teaches, and the build fails if AMP drops one. */
 const films = [
   { id: "number-line-hops", title: "Adding with number-line hops" },
   { id: "line-slope", title: "Slope through two points" },
@@ -36,9 +25,6 @@ const films = [
 for (const film of films)
   if (!(film.id in lessonFilms)) throw new Error(`The home page shows a film AMP no longer has: ${film.id}`);
 
-/** What Corpora Command has built from public manuals; its own page says the same. */
-export const commandFigures = { chapters: 151, items: "30,000+" };
-
 export const homeDescription =
   "Corpora builds bodies of knowledge into ways of learning them: AMP, a complete math curriculum; games and films; and Corpora Command, which trains people from an organization’s own manuals.";
 
@@ -46,14 +32,14 @@ const more = [
   {
     name: "Corpán",
     what: "Languages",
-    line: "Fifty-one languages with 10,000 phrases in each, and ten ways to learn: a reader that flies a book past you in 3D, a turntable, a tutor that runs on your phone.",
+    line: `More than ${figures.languages} languages and more than ${figures.phrases} phrases, with a reader that flies a book past you in 3D, a turntable, and a tutor that runs on your phone.`,
     href: "/corpan/",
     picture: "/home/more/corpan.webp",
   },
   {
     name: "Atlas",
     what: "World history",
-    line: "Eight centuries on a globe you can turn: 1,373 linked articles, a timeline, a map of moving borders and 707 exam questions.",
+    line: `Eight centuries on a globe you can turn: more than ${figures.atlasArticles} linked articles, a timeline, a map of moving borders and more than ${figures.atlasQuestions} exam questions.`,
     href: "https://ap-world-history-modern.corpora.inc/",
     picture: "/home/more/atlas.webp",
   },
@@ -68,7 +54,6 @@ const more = [
 
 export function Home({ config }: { config: SiteConfig }) {
   const amp = config.appUrl?.replace(/\/$/, "");
-  const figures = homeFigures;
   return (
     <>
       <section className="home-open">
@@ -79,27 +64,27 @@ export function Home({ config }: { config: SiteConfig }) {
           <p className="home-lead">
             A corpus is a body of knowledge. All of school math is one. So is a
             language, and so are the manuals a trade runs on. Corpora turns
-            each one into lessons, practice, games, films, tutors and books.
+            them into lessons, practice, games, films, tutors and books.
           </p>
           <div className="home-index">
             <div>
               <h2>Bodies of knowledge</h2>
               <ul>
-                <li><a href="#amp">School math, K to 12 <span>{count(figures.skills)} skills</span></a></li>
-                <li><a href="#more">Fifty-one languages <span>10,000 phrases each</span></a></li>
-                <li><a href="/corpan/">Chinese characters <span>3,344</span></a></li>
-                <li><a href="#more">World history <span>1,373 articles</span></a></li>
+                <li><a href="#amp">School math, K to 12 <span>more than {figures.skills} skills</span></a></li>
+                <li><a href="#more">Languages <span>more than {figures.languages}</span></a></li>
+                <li><a href="/corpan/">Chinese characters <span>more than {figures.characters}</span></a></li>
+                <li><a href="#more">World history <span>more than {figures.atlasArticles} articles</span></a></li>
                 {config.command && <li><a href="#command">Your manuals <span>any of them</span></a></li>}
               </ul>
             </div>
             <div>
               <h2>Ways of learning</h2>
               <ul>
-                <li><a href="#amp">Adaptive practice <span>{count(figures.problemTypes)} kinds of problem</span></a></li>
-                <li><a href="#films">Lesson films <span>{count(figures.films)}</span></a></li>
-                <li><a href="#play">Games <span>{spoken(figures.games).toLowerCase()}, in 2D and 3D</span></a></li>
+                <li><a href="#amp">Adaptive practice <span>more than {figures.problemTypes} problem types</span></a></li>
+                <li><a href="#films">Lesson films <span>more than {figures.films}</span></a></li>
+                <li><a href="#play">Games <span>in 2D and 3D</span></a></li>
                 <li><a href={config.command ? "#command" : "/corpan/"}>Tutors <span>by text or by voice</span></a></li>
-                <li><a href="/workbooks/">Print <span>workbooks and books</span></a></li>
+                <li><a href="/workbooks/">Print <span>infinite workbooks, and books</span></a></li>
               </ul>
             </div>
           </div>
@@ -115,13 +100,13 @@ export function Home({ config }: { config: SiteConfig }) {
                 AMP is a complete K–12 math curriculum, from counting to
                 precalculus. It finds a learner’s level in every area of math
                 and chooses every next problem from what the learner just did.
-                Every kind of problem has a lesson, and AMP makes infinite,
+                Every problem type has a lesson, and AMP makes infinite,
                 personalized workbooks.
               </p>
               <dl className="home-figures">
-                <div><dt>{count(figures.skills)}</dt><dd>skills</dd></div>
-                <div><dt>{count(figures.problemTypes)}</dt><dd>kinds of problem</dd></div>
-                <div><dt>{count(figures.films)}</dt><dd>lesson films</dd></div>
+                <div><dt><small>more than</small> {figures.skills}</dt><dd>skills</dd></div>
+                <div><dt><small>more than</small> {figures.problemTypes}</dt><dd>problem types</dd></div>
+                <div><dt><small>more than</small> {figures.films}</dt><dd>lesson films</dd></div>
               </dl>
               <div className="home-actions">
                 {amp && <a className="home-button" href={amp}>Try AMP free</a>}
@@ -142,7 +127,7 @@ export function Home({ config }: { config: SiteConfig }) {
                 alt="The first page of a printed AMP workbook"
                 width="680"
                 height="880"
-                loading="lazy"
+                decoding="async" fetchPriority="low"
               />
             </div>
           </div>
@@ -152,14 +137,14 @@ export function Home({ config }: { config: SiteConfig }) {
               {films.map((film) => (
                 <li key={film.id}>
                   <a href={amp ? `${amp}/films/${film.id}` : "/amp/"}>
-                    <img src={`/home/films/${film.id}.webp`} alt="" width="640" height="360" loading="lazy" />
+                    <img src={`/home/films/${film.id}.webp`} alt="" width="640" height="360" decoding="async" fetchPriority="low" />
                     <span><strong>{film.title}</strong> Watch</span>
                   </a>
                 </li>
               ))}
             </ul>
             <p className="home-after">
-              {amp && <a className="home-link" href={`${amp}/films`}>All {count(figures.films)} films</a>}
+              {amp && <a className="home-link" href={`${amp}/films`}>All the films</a>}
               <a className="home-link" href="/workbooks/">Free workbooks to print</a>
             </p>
           </div>
@@ -169,18 +154,17 @@ export function Home({ config }: { config: SiteConfig }) {
       <section className="home-band home-play" id="play" aria-labelledby="play-heading">
         <div className="home-band-in">
           <div className="home-head">
-            <h2 id="play-heading">{spoken(figures.games)} games.</h2>
+            <h2 id="play-heading">Games, in 2D and 3D.</h2>
             <p>
-              Games in two and three dimensions that run in any browser. Right
-              answers in AMP earn time in them, and anyone can play free for
-              ten minutes a day, with no account.
+              They run in any browser. Right answers in AMP earn time in
+              them, and anyone can play free every day, with no account.
             </p>
           </div>
           <ul className="home-tiles" aria-label="Games">
-            {arcade.games.map((game) => (
+            {gamesShown.map((game) => (
               <li key={game.id}>
                 <a href={amp ? `${amp}/games/${game.id}` : "/amp/"}>
-                  <img src={`/home/games/${game.image.file}`} alt="" width={game.image.width} height={game.image.height} loading="lazy" />
+                  <img src={`/home/games/${game.image.file}`} alt="" width={game.image.width} height={game.image.height} decoding="async" fetchPriority="low" />
                   <span><strong>{game.title}</strong> Play</span>
                 </a>
               </li>
@@ -208,8 +192,8 @@ export function Home({ config }: { config: SiteConfig }) {
                   cites its source.
                 </p>
                 <dl className="home-figures">
-                  <div><dt>{commandFigures.chapters}</dt><dd>chapters built</dd></div>
-                  <div><dt>{commandFigures.items}</dt><dd>knowledge items</dd></div>
+                  <div><dt><small>more than</small> {figures.commandChapters}</dt><dd>chapters built</dd></div>
+                  <div><dt><small>more than</small> {figures.commandItems}</dt><dd>knowledge items</dd></div>
                 </dl>
                 <p className="home-note">
                   Built so far from public manuals of the Navy, the Army, the
@@ -226,7 +210,7 @@ export function Home({ config }: { config: SiteConfig }) {
                   alt="A module in Corpora Command built from an aviation maintenance handbook: its chapters drawn as a map, each with the number of ideas in it"
                   width="1800"
                   height="851"
-                  loading="lazy"
+                  decoding="async" fetchPriority="low"
                 />
                 <img
                   className="home-shot-card"
@@ -234,7 +218,7 @@ export function Home({ config }: { config: SiteConfig }) {
                   alt="On the job in Corpora Command: the question “What are the signs of heat stroke?”, found in two manuals, with the Army’s Casualty Care passage and its chapter and page"
                   width="780"
                   height="850"
-                  loading="lazy"
+                  decoding="async" fetchPriority="low"
                 />
               </div>
             </div>
@@ -248,7 +232,7 @@ export function Home({ config }: { config: SiteConfig }) {
           {more.map((item) => (
             <li key={item.name}>
               <a href={item.href}>
-                <img src={item.picture} alt="" width="960" height="720" loading="lazy" />
+                <img src={item.picture} alt="" width="960" height="720" decoding="async" fetchPriority="low" />
                 <span className="home-card-what">{item.what}</span>
                 <h3>{item.name}</h3>
                 <span>{item.line}</span>
@@ -266,12 +250,10 @@ export function Home({ config }: { config: SiteConfig }) {
             What helps people learn, and what makes them want to? Every study
             is registered before it starts and published whatever the result.
           </p>
-          {amp && (
-            <p className="home-after">
-              <a className="home-link" href={`${amp}/research`}>Read the research</a>
-              <a className="home-link" href={`${amp}/research/pilot`}>Join the pilot study</a>
-            </p>
-          )}
+          <p className="home-after">
+            <a className="home-link" href="/research/">How we study it</a>
+            {amp && <a className="home-link" href={`${amp}/research/pilot`}>Join the pilot study</a>}
+          </p>
         </div>
         <div id="work-with-us">
           <h2>Work with us</h2>
@@ -279,11 +261,9 @@ export function Home({ config }: { config: SiteConfig }) {
             Bring us a body of knowledge. We want to hear from schools,
             agencies, researchers and funders.
           </p>
-          {config.supportEmail && (
-            <p className="home-after">
-              <a className="home-link" href={`mailto:${config.supportEmail}`}>{config.supportEmail}</a>
-            </p>
-          )}
+          <p className="home-after">
+            <a className="home-link" href={`mailto:${partnerEmail}`}>{partnerEmail}</a>
+          </p>
         </div>
       </section>
     </>

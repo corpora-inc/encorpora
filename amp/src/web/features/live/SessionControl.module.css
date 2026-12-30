@@ -8,6 +8,13 @@
   box-sizing: border-box;
   height: 56px;
   min-width: 0;
+  /* A page may end its header's line with it. */
+  justify-content: var(--live-control-at, flex-start);
+}
+/* One quiet link among others: as wide as its words. */
+.bar[data-quiet] {
+  container-type: normal;
+  height: 44px;
 }
 .quiet {
   margin: 0;
@@ -18,33 +25,21 @@
   flex: none;
   min-height: 48px;
 }
-.lengthWide {
-  display: none;
-  flex: 0 1 440px;
-  min-width: 0;
-}
-.lengthNarrow {
-  display: flex;
-  flex: none;
+.bar .lengthSelect {
+  flex: 0 1 9rem;
+  min-width: 7.5rem;
+  min-height: 48px;
 }
 .startShort {
   display: none;
 }
-/* The narrowest phone: Start and the length stepper side by side. */
-@container live-control (max-width: 330px) {
+/* The narrowest phone: Start and its length side by side. */
+@container live-control (max-width: 250px) {
   .startFull {
     display: none;
   }
   .startShort {
     display: inline;
-  }
-}
-@container live-control (min-width: 600px) {
-  .lengthWide {
-    display: block;
-  }
-  .lengthNarrow {
-    display: none;
   }
 }
 

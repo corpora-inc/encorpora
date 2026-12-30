@@ -10,7 +10,6 @@ import {
 import { fillIn } from "./answer";
 import {
   gapGroups,
-  gradesMoved,
   groupsAskedFor,
   levelGroups,
   practiceEnds,
@@ -25,7 +24,7 @@ import {
   FEW,
   inOrder,
   latestSkills,
-  levelChange,
+  levelMove,
   minutes,
   number,
   order,
@@ -242,6 +241,7 @@ export function classSheet(
       .filter((_, i) => whole.has(people[i]!.label))
       .flatMap((student) => latestSkills(student, working, strong)),
   ]);
+  const byArea = areasAskedAbout(conversation, students);
   students.forEach((student, i) => {
     const person = i + 1;
     const who = people[i]!.label;
@@ -252,7 +252,7 @@ export function classSheet(
     if (!shown.has(who)) return;
     studentRows(rows, person, student);
     if (whole.has(who))
-      moreRows(rows, person, student, listed, asking, missing, today);
+      moreRows(rows, person, student, listed, asking, missing, today, byArea);
   });
   return {
     targets: rows.targets,
@@ -265,6 +265,24 @@ export function classSheet(
       actions: rows.actions,
     },
   };
+}
+
+/** Whether any question here is about levels, or about parts of math. */
+function areasAskedAbout(
+  { question, earlier }: Conversation,
+  students: readonly StudentRecords[],
+) {
+  const asked = [question, ...earlier.map((turn) => turn.question)]
+    .join(" ")
+    .toLowerCase();
+  return (
+    /\b(?:levels?|grades?|areas?|strands?|parts?|topics?|subjects?|strong\w*|weak\w*|ahead|behind)\b/.test(
+      asked,
+    ) ||
+    students.some(({ areas }) =>
+      areas.some(({ title }) => asked.includes(title.toLowerCase())),
+    )
+  );
 }
 
 type Group = (
@@ -344,16 +362,16 @@ function studentRows(rows: SheetRows, person: number, student: StudentRecords) {
     month.problems > 0 && month.problems < FEW,
   );
   if (level && gradeShown) {
-    const change = levelChange(level.level, before);
+    const move = levelMove(level, before);
     add(
       4,
       "likely level",
       `has a likely level of ${gradeName(level.level)}${
-        change === null
+        !move || move.early
           ? ""
-          : change
-            ? ` (${gradesMoved(change)} in 28 days)`
-            : " (the same as 28 days ago)"
+          : move.way
+            ? ` (${move.words} in 28 days)`
+            : " (about the same as 28 days ago)"
       }`,
       level.answered < FEW,
     );
@@ -379,6 +397,7 @@ function moreRows(
   about: ReadonlySet<string>,
   gaps: Gaps,
   today: string,
+  byArea: boolean,
 ) {
   const add = (row: number, what: string, value: string, thin = false) =>
     rows.fact(person, row, what, value, thin);
@@ -403,8 +422,18 @@ function moreRows(
         `could be anywhere from ${low} to ${high}`,
         level.answered < FEW,
       );
+    // Said where it is asked about, never beside every level.
+    const move = levelMove(level, student.before);
+    if (move?.early)
+      add(
+        9,
+        "level change, 28 days",
+        `has a level that is ${move.words} in 28 days`,
+      );
+    // Eleven levels in a row answered "How is Ana doing?": each part of math
+    // only where the conversation is about levels or parts.
     areas.forEach((area, at) => {
-      if (area.level !== null)
+      if (area.level !== null && byArea)
         add(
           60 + at,
           area.title,
@@ -633,8 +662,10 @@ function classRows(
   });
   // The largest change first.
   const moved = (way: 1 | -1) => {
-    const by = (s: StudentRecords) =>
-      (levelChange(s.level!.level, s.before) ?? 0) * way;
+    const by = (s: StudentRecords) => {
+      const move = levelMove(s.level!, s.before);
+      return move?.way === way ? move.by : 0;
+    };
     return placed.filter((s) => by(s) > 0).sort((a, b) => by(b) - by(a));
   };
   group(61, "level up in 28 days, the most first", moved(1), [

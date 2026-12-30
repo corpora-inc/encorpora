@@ -557,6 +557,28 @@ a.workRow:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: -3px;
 }
+/* The narrowest phones: how it went takes a line of its own, so the skill
+   beside the date keeps the row and never wraps to a word a line. */
+@media (max-width: 359.98px) {
+  .workRow {
+    grid-template-areas:
+      "when skill skill"
+      "when result result"
+      "when prompt prompt"
+      "when answer answer";
+  }
+  a.workRow {
+    grid-template-areas:
+      "when skill skill chevron"
+      "when result result chevron"
+      "when prompt prompt chevron"
+      "when answer answer chevron";
+  }
+  .workRow .workResult {
+    justify-self: start;
+    margin-block: 2px;
+  }
+}
 .problems .when {
   grid-area: when;
   display: grid;
@@ -597,6 +619,7 @@ a.workRow:focus-visible {
 }
 .answered {
   grid-area: answer;
+  display: grid;
   color: var(--color-muted-text);
 }
 .workResult {
@@ -676,6 +699,13 @@ a.workRow:focus-visible {
   gap: var(--space-2);
   margin-inline-start: auto;
 }
+/* A tablet: two whole rows, each ending at the table's edge. The final
+   grades and the way to accept them, then what is done with a term. */
+@media (min-width: 641px) and (max-width: 1099px) {
+  .toolbar .count {
+    margin-inline-end: auto;
+  }
+}
 .lockedTarget {
   color: var(--color-muted-text);
   font-size: var(--text-table);
@@ -753,8 +783,13 @@ label.columnPick {
 }
 
 /* The time report: one hue, darker for more */
+/* The period shares its row with Export down to a phone: it gives up width
+   (to 200 px) before Export takes a row of its own. At a fixed 300 px
+   Export dropped under it on a phone, and near 600 px the two stacked
+   beside the dates. */
 .period {
-  flex: 0 1 300px;
+  flex: 1 1 200px;
+  max-width: 300px;
   min-width: 0;
 }
 .timeFacts {
@@ -940,6 +975,25 @@ label.columnPick {
 .recordSingle {
   display: grid;
   gap: var(--space-6);
+}
+/* This week in a line or two, above everything else in the record. */
+.recordNow {
+  display: grid;
+  font-variant-numeric: var(--numeric);
+}
+.recordMissing {
+  display: grid;
+  justify-items: start;
+}
+.recordMissing > span {
+  margin-top: var(--space-2);
+  color: var(--color-muted-text);
+}
+.recordMissing a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  font-weight: 600;
 }
 .recordSection {
   display: grid;

@@ -1,4 +1,4 @@
-import { shownWords, type Display } from "./units";
+import { shownWords, wordsToOpen, type Display } from "./units";
 
 /**
  * What practice's badge offers (docs/rewards.md, "What a child sees"), read
@@ -89,9 +89,9 @@ export function entranceLabel(entrance: Entrance, entrySeconds = 0): string {
         ? `${bank}. That’s today’s market time`
         : `${bank}. The market is closed right now`;
     case "progress":
-      return `${bank}. ${shownWords(
+      return `${bank}. ${wordsToOpen(
         Math.max(0, entrySeconds - entrance.balance),
         entrance.display,
-      )} more open the market`;
+      )}`;
   }
 }

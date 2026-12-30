@@ -109,10 +109,8 @@ export function familyRoutes(root: AnyRoute) {
       path,
       component: screen(name),
     });
-  /** A child's page paints whole: its record (levels, and whether there
-   * is anything to report yet), its workbooks and its report card's term
-   * arrive with it, once the family's own projection says this reader may
-   * read them. Its overlays (a workbook day, results) load the same. */
+  /** A child's page paints whole (family-live-loaders.ts `childLoader`). Its
+   * overlays (a workbook day, results) load the same. */
   const childLoader = async ({
     context,
     params,
@@ -125,42 +123,20 @@ export function familyRoutes(root: AnyRoute) {
       family: string;
       learner: string;
     };
-    const data = await queryClient
-      .ensureQueryData(familyOptions(session, id))
-      .catch(orNull("The family"));
-    const child = data?.children.find((entry) => entry.id === learner);
-    if (!child) return;
-    // Its workbooks and report card arrive with it too, so no part
-    // lands late and pushes the page down.
-    const me = child.capabilities.readGrades
-      ? await queryClient
-          .ensureQueryData(meOptions(session))
-          .catch(orNull("Your account"))
-      : null;
-    const own = ownClassOf(me?.signedIn ? me : null, id, data);
-    const [{ workbookHistoryOptions }, { gradebookOptions }] =
-      await Promise.all([
-        import("../features/workbooks/api"),
-        import("../features/school/classes/teacher-api"),
-      ]);
+    // With the bar's menu under their name (family-place-menu.ts).
     await Promise.all([
-      child.capabilities.readProgress
-        ? preload(childProgressOptions(session, id, learner))
-        : null,
-      child.capabilities.readWorkbooks
-        ? preload(workbookHistoryOptions(session, learner))
-        : null,
-      own
-        ? preload(
-            gradebookOptions(
-              session,
-              { org: own.org, class: own.id },
-              undefined,
-            ),
-          )
-        : null,
+      import("./family-live-loaders").then((loaders) =>
+        loaders.childLoader(session, id, learner),
+      ),
+      placeMenu(),
     ]);
   };
+  /** The menu under a child's name in the bar: there before their screens
+   * paint. A failed load leaves the plain name. */
+  const placeMenu = () =>
+    import("./family-place-menu").catch((error: unknown) =>
+      logAhead("The bar's menu did not load", error, "error"),
+    );
 
   /** A child's learning screen at the child's own address
    * (`kids/<learner>/pathways`): the shared screen, for that child. The
@@ -186,9 +162,12 @@ export function familyRoutes(root: AnyRoute) {
           family: string;
           learner: string;
         };
-        const data = await queryClient
-          .ensureQueryData(familyOptions(session, id))
-          .catch(orNull("The family"));
+        const [data] = await Promise.all([
+          queryClient
+            .ensureQueryData(familyOptions(session, id))
+            .catch(orNull("The family")),
+          placeMenu(),
+        ]);
         const child = data?.children.find((entry) => entry.id === learner);
         if (!child?.capabilities.readProgress) return;
         const view = await import("../lib/learning-view");

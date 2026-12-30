@@ -16,7 +16,9 @@ import {
   shortName,
   startDraft,
   todayIn,
+  yearAfter,
   yearLines,
+  yearOf,
   type Saved,
 } from "../model";
 
@@ -228,4 +230,23 @@ test("today is the place's own calendar day", () => {
   const late = new Date("2026-11-17T03:00:00Z");
   expect(todayIn("America/Los_Angeles", late)).toBe("2026-11-16");
   expect(todayIn("Europe/Berlin", late)).toBe("2026-11-17");
+});
+
+test("next year, set up ahead of time, is never shown as this one", () => {
+  const next = {
+    ...year,
+    id: "00000000-0000-4000-8000-000000000002",
+    name: "2027–28",
+    startsOn: "2027-07-07",
+    endsOn: "2028-07-05",
+  };
+  // As the calendar lists them: the latest first.
+  const both = [next, year];
+  expect(yearOf(both, "2026-12-28")).toBe(year);
+  expect(yearAfter(both, year)).toBe(next);
+  // Between the two, the one coming; after both, the last that ran.
+  expect(yearOf(both, "2027-07-03")).toBe(next);
+  expect(yearOf(both, "2029-01-01")).toBe(next);
+  expect(yearAfter(both, next)).toBeUndefined();
+  expect(yearOf([], "2026-12-28")).toBeUndefined();
 });

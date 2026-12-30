@@ -53,9 +53,7 @@ export function progressLines(
   const { independent, answered } = progress;
   if (independent > 0 && independent * 2 >= answered)
     lines.push(
-      reader.kind === "child"
-        ? `${who} got ${independent} right without help.`
-        : `${who} got ${independent} of the last ${answered} right without help.`,
+      `${who} got ${independent} of the last ${answered} right without help.`,
     );
   if (progress.practiced.length)
     lines.push(

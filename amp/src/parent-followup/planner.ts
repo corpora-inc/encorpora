@@ -446,6 +446,36 @@ export async function planReminders(
   };
 }
 
+/** Versions a change of words replaced, each under the stage its rows are
+ * queued as. `carryForward` moves their queued rows on. Delete an entry once
+ * no such row can exist, a week after the release that carried it:
+ * `first_result` and `come_back` came with the closing line (first-result-v3,
+ * come-back-v2: the old words and one new line; #3303, 2026-12-29);
+ * `welcome`, the study member's welcome, with how a place is kept
+ * (welcome-study-v2: the old words and two new sentences). */
+const CARRIED_FORWARD = [
+  ["first_result", "first-result-v2", TEMPLATE_VERSIONS.first_result],
+  ["come_back", "come-back-v1", TEMPLATE_VERSIONS.come_back],
+  ["welcome", "welcome-study-v1", VARIANT_TEMPLATES.welcome_study.version],
+] as const;
+
+/** A row nothing was composed or dispatched for takes the version that
+ * replaced its own; left under the old one it would stop `retired`, and one
+ * row per account and stage means the note would never go. A leased row
+ * keeps its version: its words are stored in `payload`. */
+const carryForward = (pool: Pool) =>
+  pool.query(
+    `UPDATE amp_parent_followup_outbox o SET template_version=moved.to_version
+     FROM unnest($1::text[],$2::text[],$3::text[]) AS moved(stage,from_version,to_version)
+     WHERE o.stage=moved.stage AND o.template_version=moved.from_version
+       AND o.payload IS NULL AND o.attempts=0 AND o.accepted_at IS NULL AND o.stopped_at IS NULL`,
+    [
+      CARRIED_FORWARD.map(([stage]) => stage),
+      CARRIED_FORWARD.map(([, from]) => from),
+      CARRIED_FORWARD.map(([, , to]) => to),
+    ],
+  );
+
 /**
  * The job's planning (scripts/parent-followup.ts): every switched-on
  * stage's due rows. The reminders are planned last and apart: a failure
@@ -466,6 +496,8 @@ export async function planDue(
     reminders?: typeof planReminders;
   } = {},
 ) {
+  // Before anything is queued or, after this returns, delivered.
+  await carryForward(pool);
   const planned = await planFollowups(pool, { stages });
   try {
     return {

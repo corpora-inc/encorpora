@@ -11,7 +11,10 @@ import { practiceCatalog } from "../src/family/dashboard.js";
 /* A family's records as the model sees them (docs/ai-help.md). Made up. */
 const activity = (problems: number, independent: number) => ({
   problems,
+  correct: independent + (problems ? 3 : 0),
   independent,
+  helped: problems ? 3 : 0,
+  paper: { right: 0, marked: 0 },
   activeMinutes: problems,
   daysActive: problems ? 2 : 0,
 });
@@ -27,7 +30,7 @@ const child = (
   month: activity(90, 60),
   daily: [{ day: "2026-12-14", problems: 30, minutes: 22 }],
   level: { level: 4.2, low: 3.4, high: 5, answered: 120 },
-  before: 3.9,
+  before: { level: 3.1, low: 2.6, high: 3.6 },
   areas: [{ title: "Number", level: 4 }],
   evidence: [
     {
@@ -69,9 +72,15 @@ test("the sheet names no child, and every figure is AMP's", () => {
     fact("Student 1", "right without help this week")!.value,
     "21 of 30",
   );
+  // With help too: what Today counts as right.
+  assert.equal(
+    fact("Student 1", "right with help this week")!.value,
+    "3 of 30",
+  );
+  assert.equal(fact("Student 1", "right in all this week")!.value, "24 of 30");
   assert.equal(
     fact("Student 1", "level change in 28 days")!.value,
-    "up 0.3 of a grade",
+    "up about a grade",
   );
   const state = (id: string) => {
     const skill = sheet.skills.find((s) => s.title === id)!;
@@ -82,13 +91,16 @@ test("the sheet names no child, and every figure is AMP's", () => {
   assert.equal(new Set(sheet.facts.map((f) => f.id)).size, sheet.facts.length);
 });
 
-test("no grade is named where the parent hides grades", () => {
+test("a parent asking reads the level, whatever the child's own screens show", () => {
   const { sheet } = familySheet(
     "2026-12-15",
     [child("Ava", { gradeShown: false })],
     none,
   );
-  assert.ok(!sheet.facts.some((f) => /level/i.test(f.what)));
+  assert.equal(
+    sheet.facts.find((f) => f.what === "likely level")?.value,
+    "Grade 4",
+  );
 });
 
 test("an id means the same thing when the records have moved on", () => {
@@ -150,10 +162,37 @@ test("a question brings in the skills it names, by code or by words", () => {
   );
 });
 
+test("what a child keeps missing is on the sheet, by that name, before their latest skills", () => {
+  const miss = { correct: false, assisted: false };
+  const evidence = practiceCatalog.slice(0, 14).map((skill, i) => ({
+    ...child("Ava").evidence[1]!,
+    skillId: skill.id,
+    recent: i === 9 ? [miss, miss, miss] : [miss],
+    lastPracticed: `2026-12-${String(24 - i).padStart(2, "0")}T10:00:00Z`,
+  }));
+  const { sheet } = familySheet(
+    "2026-12-25",
+    [
+      child("Ava", { evidence }),
+      ...["Ben", "Cy", "Di"].map((name) => child(name)),
+    ],
+    none,
+  );
+  const stuck = sheet.skills.find(
+    (skill) => skill.title === practiceCatalog[9]!.title,
+  );
+  assert.ok(stuck, "it is on the sheet though nine skills are later");
+  const states = sheet.facts.filter((f) => f.value.startsWith("Keeps missing"));
+  assert.deepEqual(
+    states.map((f) => f.what),
+    [`${stuck.id} state`],
+  );
+});
+
 test("without an AI answer, the week in AMP's words", () => {
   assert.equal(
     weekInWords([child("Ava"), child("Will", { week: activity(0, 0) })]),
-    "Ava: 30 problems on 2 days this week, 30 minutes in all. 21 of 30 right without help.\nWill: no practice yet this week.",
+    "Ava: 30 problems on 2 days this week, 30 minutes in all. 24 of 30 right, 21 without help.\nWill: no practice yet this week.",
   );
 });
 
@@ -186,6 +225,76 @@ test("paper marked right by hand is not right without help", () => {
   const values = sheet.facts.map((f) => f.value);
   assert.ok(values.includes("1 of the last 5"));
   assert.ok(!values.includes("5 of the last 5"));
+});
+
+test("work marked from paper is never said to be done with help", () => {
+  // Six problems on paper, five marked right: nobody helped.
+  const week = {
+    ...activity(6, 0),
+    correct: 5,
+    helped: 0,
+    paper: { right: 5, marked: 6 },
+  };
+  const marked = { correct: true, assisted: false, evidenceWeight: 0.5 };
+  const pip = child("Pip", {
+    week,
+    month: week,
+    evidence: [
+      {
+        ...child("Pip").evidence[1]!,
+        recent: [marked, marked, { ...marked, correct: false }],
+      },
+    ],
+  });
+  const { sheet } = familySheet("2026-12-15", [pip], none);
+  const value = (what: string) =>
+    sheet.facts.find((f) => f.what === what)?.value;
+  // A parent is never told "0 of 6": there is no such count to cite.
+  assert.equal(value("right with help this week"), "none");
+  assert.equal(value("right without help this week"), "none");
+  assert.equal(
+    value(`${sheet.skills[0]!.id} latest answers right without help`),
+    "none",
+  );
+  assert.ok(!sheet.facts.some((f) => /^0 of /.test(f.value)));
+  assert.equal(value("right in all this week"), "5 of 6");
+  assert.equal(value("right on paper, marked by hand, this week"), "5 of 6");
+  const { id } = sheet.skills[0]!;
+  assert.equal(
+    value(`${id} latest answers marked right from paper`),
+    "2 of the last 3",
+  );
+  assert.equal(
+    weekInWords([pip]),
+    "Pip: 6 problems on 2 days this week, 6 minutes in all. 5 of 6 right, 0 without help, 5 marked from paper.",
+  );
+  // Paper has no clock: no minutes stand beside its problems, and a week of
+  // nothing else is not "0 minutes".
+  const onPaper = { ...week, activeMinutes: 0 };
+  const paperOnly = child("Pip", {
+    week: onPaper,
+    month: onPaper,
+    daily: [{ day: "2026-12-14", problems: 6, minutes: 0 }],
+  });
+  const said = familySheet("2026-12-15", [paperOnly], none).sheet.facts;
+  assert.equal(
+    said.find((f) => f.what === "time this week")?.value,
+    "not timed, work on paper",
+  );
+  assert.equal(
+    said.find((f) => f.what === "practice on Monday")?.value,
+    "6 problems",
+  );
+  assert.equal(
+    weekInWords([paperOnly]),
+    "Pip: 6 problems on 2 days this week, not timed, work on paper. 5 of 6 right, 0 without help, 5 marked from paper.",
+  );
+  // With no paper there is no line about it.
+  assert.ok(
+    !familySheet("2026-12-15", [child("Ava")], none).sheet.facts.some((f) =>
+      /paper/.test(f.what),
+    ),
+  );
 });
 
 test("what a question costs is bounded, whatever is sent and however many children", () => {
@@ -264,10 +373,14 @@ test("a family's facts keep their ids", () => {
       "f10001 time this week",
       "f10002 problems this week",
       "f10003 right without help this week",
+      "f10004 right with help this week",
+      "f10005 right in all this week",
       "f10010 days practiced in the last 28 days",
       "f10011 time in the last 28 days",
       "f10012 problems in the last 28 days",
       "f10013 right without help in the last 28 days",
+      "f10014 right with help in the last 28 days",
+      "f10015 right in all in the last 28 days",
       "f10020 practice on Monday",
       "f10030 likely level",
       "f10031 level could be anywhere in",

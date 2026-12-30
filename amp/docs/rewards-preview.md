@@ -1,6 +1,6 @@
 # Try the rewards loop locally
 
-Rewards are off unless `AMP_REWARDS` says otherwise ([rewards.md](rewards.md)). This runs the design preview (`scripts/design-preview.sh`: the real API in accounts mode, Vite, and the seeded personas) with rewards offered to every class (`AMP_REWARDS=all`), and turned on for one family, so a person can bank time in practice, open the market, and go back, on a laptop or a phone. Every other class and family stays exactly as it is without rewards until an adult turns them on.
+Rewards are off unless `AMP_REWARDS` says otherwise ([rewards.md](rewards.md)). This runs the design preview (`scripts/design-preview.sh`: the real API in accounts mode, Vite, and the seeded personas) with rewards offered to every class (`AMP_REWARDS=all`), where a family's own children start with them on, so a person can bank time in practice, open the market, and go back, on a laptop or a phone. A school's class stays exactly as it is without rewards until its teacher turns them on.
 
 Everything below runs from `amp/` in a checkout that has the rewards work. Ports are the preview's own (4700 web, 4701 API, 4702 render). 4310 is never used.
 
@@ -21,11 +21,11 @@ scripts/design-preview.sh start      # or: restart, if it was already running
 
 Open <http://127.0.0.1:4700/dev/personas>. `AMP_REWARDS` is read when the API starts: after changing it, run `scripts/design-preview.sh restart`. To offer rewards to one family or class only, list its org or class id instead of `all` (`AMP_REWARDS=<id>,<id>`); everywhere else then has no rewards controls at all.
 
-## 2. Turn rewards on for one family
+## 2. A family, and a class
 
-Offered is not on: every class starts with rewards off. Sign in as **Jonah Pell** (Homeschool family). Settings → Rewards → turn it on; the switch saves at once. Then open Wren's practice.
+A family starts with rewards on. Sign in as **Jonah Pell** (Homeschool family) and open Wren's practice. Settings → Rewards turns them off and on; the switch saves at once.
 
-A class works the same way: sign in as **Owen Sato** (Teacher, class pilot), open the class's Settings → Rewards and turn it on; then, in another browser or a private window, sign in as **A student** (Class student) and practice.
+A school's class starts with rewards off: sign in as **Owen Sato** (Teacher, class pilot), open the class's Settings → Rewards and turn it on; then, in another browser or a private window, sign in as **A student** (Class student) and practice.
 
 With rewards on, practice shows the learner's avatar and bank at the end of the bar. Each right answer adds a minute (60 points). Ten minutes in the bank open the market (the default entry minimum). The class's schedule and daily limit apply too.
 

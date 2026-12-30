@@ -18,7 +18,7 @@ import { testManifest, writeTestShelf } from "./fixtures/arcade-shelf.js";
    starts with rewards on as its sign-up said. */
 
 test(
-  "the public arcade counts totals only, and an account from its ask starts with rewards on",
+  "the public arcade counts totals only, and an account from its ask starts on as every family does",
   { skip: !process.env.AMP_TEST_DATABASE_URL },
   async (t) => {
     const url = process.env.AMP_TEST_DATABASE_URL!;
@@ -199,10 +199,22 @@ test(
         )
       ).rows[0]!;
     };
-    assert.equal((await family("pitch-arcade")).enabled, true);
-    assert.equal((await family("pitch-try")).enabled, null, "anyone else's family starts with rewards off");
+    // Starts are on (migration 0207): its family starts on as every family
+    // does, and nothing is stored for it.
+    assert.equal((await family("pitch-arcade")).enabled, null);
+    assert.equal((await family("pitch-try")).enabled, null);
+    // With starts turned off again (the way back, docs/rewards-switch-on.md),
+    // an "on" is stored for a family from the public games, and for no other.
+    await db.query("UPDATE amp_rewards_start SET enabled=false");
+    try {
+      assert.equal((await family("pitch-arcade")).enabled, true);
+      assert.equal((await family("pitch-try")).enabled, null, "anyone else's family starts with rewards off");
+    } finally {
+      await db.query("UPDATE amp_rewards_start SET enabled=true");
+    }
+    // Two accounts came from the arcade's ask: one with starts on, one off.
     const after = await publicArcadeReport(db, { days: 1 });
-    assert.equal(after.accounts, 1);
+    assert.equal(after.accounts, 2);
     assert.equal(after.practised, 0);
 
     // ─── Signed-out play writes nothing about a learner ──────────────────────

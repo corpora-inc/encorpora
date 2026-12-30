@@ -6,12 +6,27 @@
 export type HostScope = {
   /** Which of the class's people this host shows (by roster person). */
   keep?: (person: string) => boolean;
+  /** Those people in the host's own order (a family's children as its Today
+   * lists them); by name without. */
+  order?: readonly string[];
   /** The class also holds people this host doesn't show (a family's class
    * with other families' children in it). Whatever acts on the whole class
    * (an export, closing a term, the curve) belongs to the class's own
    * screens then, never to this host's. */
   shared?: boolean;
 };
+
+/** The people of a class this host shows, in its order. */
+export function peopleShown<T extends { id: string }>(
+  host: HostScope,
+  people: readonly T[],
+): T[] {
+  const { keep, order } = host;
+  const shown = people.filter((person) => !keep || keep(person.id));
+  return order
+    ? shown.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+    : shown;
+}
 
 /** A person a host may open, or undefined: someone it doesn't show never opens
  * here, whatever the address says. */

@@ -16,6 +16,8 @@
  *   scroll, and at 390 × 844 the first state's primary action is on screen
  *   without scrolling, on both tabs;
  * - loading and a failed save, as they look;
+ * - the teacher is asked to bring AMP to the school once the class has
+ *   practiced, never before;
  * - once, the card path's handoff to (the preview's) Stripe checkout.
  *
  *   AMP_TEST_DATABASE_URL=postgres://…/amp_test npx tsx scripts/verify-plans-ui.ts \
@@ -150,6 +152,18 @@ await schools.provisionStudent(school.id, {
   birthYear: 2016,
   classId: klass.id,
 });
+/** The class's one student has practiced today, or never. */
+const practiced = async (yes: boolean) => {
+  const learners = `SELECT p.learner_id FROM amp_enrollments e JOIN amp_people p ON p.id=e.person_id
+    WHERE e.class_id=$1 AND e.role='student'`;
+  await db.query(
+    yes
+      ? `INSERT INTO amp_active_days(learner_id,day,surface,active_ms)
+         SELECT learner_id,current_date,'practice',600000 FROM (${learners}) s ON CONFLICT DO NOTHING`
+      : `DELETE FROM amp_active_days WHERE learner_id IN (${learners})`,
+    [klass.id],
+  );
+};
 const pilot = await app.inject({
   method: "POST",
   url: `/api/v1/school/classes/${klass.id}/pilot/activate`,
@@ -488,11 +502,11 @@ try {
           (await shiftSince(page)) < 0.01,
         );
         const toStripe = sheet(page).getByRole("button", {
-          name: /Continue to Stripe|Resume checkout/,
+          name: /Continue to payment|Resume checkout/,
         });
         if (phone)
           check(
-            `${at} Card's Continue to Stripe is on screen without scrolling`,
+            `${at} Card's Continue to payment is on screen without scrolling`,
             await onScreen(page, toStripe),
           );
         await shot(page, "card-tab-from-ask-card", width, theme);
@@ -863,11 +877,13 @@ try {
         // the card path to the Stripe handoff.
         if (theme === THEMES.at(-1) && width === WIDTHS.at(-1)) {
           await sheet(page)
-            .getByRole("button", { name: /Continue to Stripe|Resume checkout/ })
+            .getByRole("button", {
+              name: /Continue to payment|Resume checkout/,
+            })
             .click();
           await page.waitForURL(/\/__checkout\?id=/);
           check(
-            `${at} Continue to Stripe hands off to checkout`,
+            `${at} Continue to payment hands off to checkout`,
             (await page.title()) === "Test checkout",
           );
         }
@@ -908,10 +924,10 @@ try {
             (await target(change(page, "program"))),
         );
         check(
-          `${at} ESA parent: the instant-access line under the steps`,
-          /Create the\s+invoice[\s\S]*Start\s+right away[\s\S]*Your program\s+pays/.test(
-            await funds(page).locator("[data-pay-instant]").innerText(),
-          ),
+          `${at} ESA parent: at Plan, one line says access starts with the invoice`,
+          /Full access starts as soon as you create the invoice\. Arizona ESA pays it after\./.test(
+            await funds(page).locator("[data-pay-plan-starts]").innerText(),
+          ) && (await funds(page).locator("[data-pay-instant]").count()) === 0,
         );
         if (phone)
           check(
@@ -1093,8 +1109,8 @@ try {
         const at_ = await opened(page, `${at} adult`);
         await themed(page, theme);
         check(
-          `${at} adult: over her account`,
-          /^\/account\/pay\//.test(at_),
+          `${at} adult: over her own page, where she was`,
+          /^\/me\/pay\//.test(at_),
           at_,
         );
         check(
@@ -1106,11 +1122,11 @@ try {
         );
         if (phone)
           check(
-            `${at} adult: Continue to Stripe on screen without scrolling`,
+            `${at} adult: Continue to payment on screen without scrolling`,
             await onScreen(
               page,
               sheet(page).getByRole("button", {
-                name: /Continue to Stripe|Resume checkout/,
+                name: /Continue to payment|Resume checkout/,
               }),
             ),
           );
@@ -1124,10 +1140,20 @@ try {
         const s = await signedIn(teacher.email, width, theme);
         context = s.context;
         const { page } = s;
+        await practiced(false);
         await page.goto(
           `${origin}/school/${school.id}/classes/${klass.id}/today`,
         );
         const schoolCard = page.locator('[data-ask="school"]');
+        // Nothing to show a school before the class has practiced.
+        await page.locator("main h1").first().waitFor();
+        await settled(page);
+        check(
+          `${at} teacher: no school card before the class has practiced`,
+          (await schoolCard.count()) === 0,
+        );
+        await practiced(true);
+        await page.reload();
         await schoolCard.waitFor();
         check(
           `${at} teacher: the school card, to the two doors on /schools`,

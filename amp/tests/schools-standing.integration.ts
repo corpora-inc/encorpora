@@ -94,6 +94,17 @@ test(
       // Nobody is left out, and nobody is "at grade level" on a guess.
       assert.equal(first.all.n, 12);
       assert.equal(first.all.settling, 12);
+      assert.equal(first.all.notStarted, 12);
+      // Time on a problem and no level yet is a start, not "not started".
+      await db.query(
+        `INSERT INTO amp_active_days(learner_id,day,surface,skill_id,active_ms)
+         VALUES($1,current_date,'practice','',1440000)`,
+        [students[0]!.learnerId],
+      );
+      const begun = await readOrgStanding(db, org.id);
+      assert.deepEqual([begun.all.settling, begun.all.notStarted], [12, 11]);
+      const beside = await readClassStanding(db, klass.id);
+      assert.equal(beside.students.filter((row) => row.started).length, 1);
       assert.ok(first.all.sd! >= 1.9, `sd ${first.all.sd}`);
       assert.ok(first.all.within < 0.4 * 12, `within ${first.all.within}`);
       // A flat curve on an honest axis: it reaches past ±5 grades.
@@ -104,6 +115,47 @@ test(
       assert.ok(band.high - band.low > 1, `${band.low} to ${band.high}`);
       assert.equal(first.groups.length, 1);
       assert.equal(first.groups[0]!.curve.n, 12);
+      // A student with no grade on file is counted as that, never dropped.
+      const ungrade = (grade: number | null) =>
+        db.query("UPDATE amp_people SET grade_level=$2 WHERE id=$1", [
+          students[11]!.personId,
+          grade,
+        ]);
+      await ungrade(null);
+      const without = await readOrgStanding(db, org.id);
+      assert.deepEqual([without.all.n, without.all.ungraded], [11, 1]);
+      assert.equal(without.groups[0]!.curve.ungraded, 1);
+      assert.equal((await readClassStanding(db, klass.id)).curve.ungraded, 1);
+      // A class with no grades at all is beside the groups, never among them:
+      // an open page would give it a row that counts no one.
+      const ungraded = students.map((student) => student.personId);
+      const allGrades = (grade: number | null) =>
+        db.query("UPDATE amp_people SET grade_level=$2 WHERE id=ANY($1)", [
+          ungraded,
+          grade,
+        ]);
+      await allGrades(null);
+      const none = await readOrgStanding(db, org.id);
+      assert.deepEqual(none.groups, []);
+      assert.equal(none.ungradedGroups![0]!.curve.ungraded, 12);
+      await allGrades(5);
+
+      // Two have a level: they alone are counted, the rest never at a guess.
+      for (const student of students.slice(0, 2))
+        await level(student.learnerId, -16, 8, 0.2, 25);
+      const two = await readOrgStanding(db, org.id);
+      assert.deepEqual([two.all.n, two.all.settling], [12, 10]);
+      const known = two.all.known!;
+      assert.equal(known.n, 2);
+      assert.ok(Math.abs(known.ahead - 2) < 0.02, `ahead ${known.ahead}`);
+      assert.ok(known.behind + known.within < 0.02);
+      // The older fields hold everyone still, as an open page reads them.
+      const { behind, within, ahead } = two.all;
+      assert.ok(Math.abs(behind + within + ahead - 12) < 0.02);
+      await db.query(
+        "DELETE FROM amp_level_days WHERE learner_id=ANY($1::text[]) AND day=$2",
+        [students.slice(0, 2).map((s) => s.learnerId), day(-16)],
+      );
 
       // Weeks later, every student has a placed estimate.
       for (const [index, student] of students.entries()) {
@@ -245,7 +297,9 @@ test(
         view.groups.map((group) => group.curve.n).sort((a, b) => b - a),
         [251, ...Array(39).fill(250)],
       );
-      console.log(`10,001 students read and drawn in ${Math.round(elapsed)} ms`);
+      console.log(
+        `10,001 students read and drawn in ${Math.round(elapsed)} ms`,
+      );
       assert.ok(elapsed < 3000, `${Math.round(elapsed)} ms`);
     } finally {
       await db.end();

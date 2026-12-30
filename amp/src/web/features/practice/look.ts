@@ -36,6 +36,7 @@ type Dress = typeof import("./celebration/dress");
 let dress: Dress | null = null;
 export const loadDress = () =>
   import("./celebration/dress").then((module) => (dress = module));
+export const dressReady = () => dress !== null;
 const LOOK_ATTRIBUTE = { attributes: true, attributeFilter: ["data-look"] };
 /** The look on screen now (what `<html>` paints), live: the one thing a
  * celebration asks before it plays, so nothing plays in Calm. */

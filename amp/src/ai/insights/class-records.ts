@@ -1,13 +1,7 @@
 import type { Pool } from "pg";
-import { levelAndRange } from "../../learning/level-check";
 import { aiMayReadRecords } from "../../schools/ai-records";
 import { SchoolError } from "../../schools/contracts";
-import {
-  levels,
-  perDay,
-  totals,
-  type LevelEstimate,
-} from "../../schools/evidence";
+import { levels, perDay, totals } from "../../schools/evidence";
 import { practiced } from "../../schools/practice-rules";
 import {
   namedRoster,
@@ -17,7 +11,13 @@ import {
 import { classContext, courseBand } from "../../schools/term-grades";
 import { weekStart, type RecentOutcome } from "../../schools/today";
 import type { ClassRecords, StudentRecords } from "./class-sheet";
-import { resetSince, shiftDay, skillRecords } from "./records";
+import {
+  beforeReset,
+  levelOf,
+  resetSince,
+  shiftDay,
+  skillRecords,
+} from "./records";
 
 const byPerson = <T extends { personId: string }>(rows: readonly T[]) =>
   new Map(rows.map((row) => [row.personId, row]));
@@ -88,9 +88,7 @@ export async function classRecords(
         };
       }),
       level: stored ? levelOf(stored.overall) : null,
-      before: reset.has(learnerId)
-        ? null
-        : (before.get(id)?.overall.level ?? null),
+      before: beforeReset(reset.has(learnerId), before.get(id)?.overall),
       areas: Object.entries(stored?.strands ?? {})
         .filter(([, estimate]) => estimate.answered > 0)
         .map(([strand, estimate]) => ({
@@ -122,12 +120,6 @@ export async function classRecords(
       ).length,
     },
   };
-}
-
-/** The level as the teacher's screens show it, with its range. */
-function levelOf(stored: LevelEstimate) {
-  const { level, low = level, high = level } = levelAndRange(stored);
-  return { level, low, high, answered: stored.answered };
 }
 
 /** What the school's records call a student who goes by another name, so

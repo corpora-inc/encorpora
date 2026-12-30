@@ -108,6 +108,8 @@ const vite = await createServer({
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,
+    // Edits elsewhere in the tree never reload a page mid-check.
+    hmr: false,
     proxy: { "/api": `http://127.0.0.1:${apiPort}` },
   },
 });

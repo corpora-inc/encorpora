@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type { ReportCardsResponse } from "../../../../schools/teacher-contracts";
+import { shownGrades } from "../../../../learning/level-check";
+import { rangeInWords } from "../../../../learning/range-words";
 import { Button } from "../../../ui/Button";
-import { Page } from "../../../ui/Page";
 import { PageHeader } from "../../../ui/PageHeader";
 import { PrintButton } from "../../../ui/PrintButton";
 import { downloadPdf, paperFormat } from "../../../lib/pdf-download";
@@ -13,13 +14,6 @@ import { gradebookOptions, reportCardsOptions } from "./teacher-api";
 import { keptPerson, useClassHost, wholeClass, type ClassHost } from "./host";
 import { dayRange, number, useClassView, uuidOr } from "./teacher-shared";
 import styles from "./ReportCard.module.css";
-
-const gradeWords = (level: number) =>
-  level < 1
-    ? "Kindergarten"
-    : level < 9
-      ? `Grade ${level.toFixed(1)}`
-      : `Level ${level.toFixed(1)}`;
 
 function Card({
   data,
@@ -103,15 +97,15 @@ function Card({
           <dd>
             {student.levelFrom === null || student.levelTo === null
               ? "Not enough work yet"
-              : `${gradeWords(student.levelFrom)} to ${student.levelTo.toFixed(1)}`}
+              : rangeInWords(shownGrades([student.levelFrom, student.levelTo]))}
           </dd>
         </div>
       </dl>
       <p className={styles.note}>
         Skills shown this term are new ones near the working level, counted as
         the grade counts them, not every skill ever earned. Final grades are
-        decided by {host.decider}. AMP measures growth and time
-        on task, and its evidence is available from {host.decider} on request.
+        decided by {host.decider}. AMP measures growth and time on task, and its
+        evidence is available from {host.decider} on request.
       </p>
       {print && <div className={styles.cardPrint}>{print}</div>}
     </article>
@@ -123,9 +117,11 @@ function Card({
 export function ReportCardScreen() {
   const host = useClassHost();
   return (
-    <Page className={styles.page} data-dense>
-      <ReportCards host={host} />
-    </Page>
+    <host.Frame loading={false} tab="gradebook">
+      <div className={styles.page}>
+        <ReportCards host={host} />
+      </div>
+    </host.Frame>
   );
 }
 

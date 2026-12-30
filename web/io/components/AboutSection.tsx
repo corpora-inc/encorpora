@@ -21,6 +21,18 @@ export const AboutSection: FC = () => (
       <p className="text-base text-gray-500 mt-5">
         Built for people who value their time. Designed for results.
       </p>
+
+      <p className="text-base text-gray-500 mt-5">
+        Encorpora is the workshop of Corpora Inc. Anything good can land here,
+        and what grows up moves to{" "}
+        <a
+          href="https://corpora.inc/"
+          className="underline hover:text-black underline-offset-4"
+        >
+          corpora.inc
+        </a>
+        .
+      </p>
     </div>
   </section>
 );

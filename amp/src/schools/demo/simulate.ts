@@ -15,7 +15,13 @@ import {
   responseCapabilities,
   type PublicProblem,
 } from "../../math/contracts.js";
-import { generateProblem, templates, type GeneratedProblem } from "../../math/engine.js";
+import {
+  generateProblem,
+  gradeAnswer,
+  isValidResponse,
+  templates,
+  type GeneratedProblem,
+} from "../../math/engine.js";
 import { projectSkillEvidence } from "../../server/evidence.js";
 import {
   advanceLearnerFrontier,
@@ -30,7 +36,12 @@ import {
   type LevelAnswer,
 } from "./engine-levels.js";
 import { hash, wrongResponse } from "./personas.js";
-import { doseTruth, personaTruth, type LearnerTruth, type Sitting } from "./truth.js";
+import {
+  doseTruth,
+  personaTruth,
+  type LearnerTruth,
+  type Sitting,
+} from "./truth.js";
 import type { Persona } from "./personas.js";
 import {
   ANSWERED_AT,
@@ -75,36 +86,104 @@ function drawn(templateId: string, seed: string): GeneratedProblem | null {
   }
 }
 
-/** A wrong answer in the shape the problem asked for. Choice and numeric
- * items use the shared distractor; anything else moves one part. */
+/** A wrong answer in the shape the problem asked for: one choice swapped,
+ * one part moved, or a number one off. */
 export function plausibleWrong(problem: GeneratedProblem): string {
+  const { response } = problem.public;
+  if (response.kind === "multi-select") {
+    // The last one chosen, swapped for the first one not chosen.
+    const chosen = JSON.parse(problem.answer) as string[];
+    const other = response.options.find(({ id }) => !chosen.includes(id));
+    if (other) return JSON.stringify([...chosen.slice(0, -1), other.id].sort());
+  }
+  if (response.kind === "figure-choice")
+    return response.options.find(({ id }) => id !== problem.answer)!.id;
   const basic = wrongResponse(problem as never);
   if (basic !== "99999" && basic !== "99998") return basic;
   const answer = problem.answer;
   if (answer.startsWith("[") || answer.startsWith("{")) {
     try {
-      return JSON.stringify(nudge(JSON.parse(answer)));
+      const right: unknown = JSON.parse(answer);
+      const moved = nudge(right);
+      const tries = [
+        moved,
+        nudge(right, -1),
+        // Nothing in it moves by one (a statement, a piece's place): the
+        // last two trade places, or the last piece is left out.
+        ...(Array.isArray(right)
+          ? [
+              [...right.slice(0, -2), right.at(-1), right.at(-2)],
+              [...right.slice(0, -1), right.at(-1).slice?.(0, -1)],
+            ]
+          : [
+              Object.fromEntries(
+                Object.entries(right as object).map(([key, part]) => [
+                  key,
+                  Array.isArray(part) ? part.slice(0, -1) : part,
+                ]),
+              ),
+            ]),
+        // The last thing dropped in, changed for each other one on offer.
+        ...(response.kind === "structured-work" && response.mode !== "order"
+          ? otherPicks(right as string[][], response.banks)
+          : []),
+        // Close enough to be right (a line of fit): further off, or by a grid of twos.
+        ...[3, 5, 9, -2].map((by) => nudge(right, by)),
+      ].map((value) => JSON.stringify(value));
+      return (
+        tries.find(
+          (wrong) =>
+            isValidResponse(problem.public, wrong) &&
+            !gradeAnswer(problem, wrong),
+        ) ?? tries[0]!
+      );
     } catch {
       return basic;
     }
   }
   return basic;
 }
-function nudge(value: unknown): unknown {
-  if (typeof value === "number" && Number.isFinite(value)) return value + 1;
+function otherPicks(
+  rows: readonly (readonly string[])[],
+  banks: readonly { options: readonly { id: string }[] }[],
+): string[][][] {
+  const last = <T>(items: readonly T[], test: (item: T) => unknown) => {
+    for (let at = items.length - 1; at >= 0; at--)
+      if (test(items[at]!)) return at;
+    return -1;
+  };
+  const row = last(rows, (cells) => cells.some(Boolean));
+  const cell = row < 0 ? -1 : last(rows[row]!, Boolean);
+  return banks
+    .flatMap(({ options }) => options)
+    .filter(({ id }) => id !== rows[row]?.[cell])
+    .map(({ id }) =>
+      rows.map((cells, r) =>
+        cells.map((value, c) => (r === row && c === cell ? id : value)),
+      ),
+    );
+}
+function nudge(value: unknown, by = 1): unknown {
+  if (typeof value === "number" && Number.isFinite(value)) return value + by;
   if (typeof value === "string" && /^-?\d+(\.\d+)?$/.test(value)) {
     const places = value.split(".")[1]?.length ?? 0;
-    return (Number(value) + 10 ** -places).toFixed(places);
+    return (Number(value) + by * 10 ** -places).toFixed(places);
   }
+  const fraction =
+    typeof value === "string" ? /^(-?\d+)\/(\d+)$/.exec(value) : null;
+  if (fraction) return `${Number(fraction[1]) + by}/${fraction[2]}`;
+  // An expression or a line's equation: its last number, one more.
+  if (typeof value === "string")
+    return value.replace(/\d+$|\d+(?=\D*$)/, (last) => `${Number(last) + by}`);
   if (Array.isArray(value) && value.length) {
     const copy = [...value];
-    copy[copy.length - 1] = nudge(copy[copy.length - 1]);
+    copy[copy.length - 1] = nudge(copy[copy.length - 1], by);
     return copy;
   }
   if (value && typeof value === "object") {
     const copy = { ...(value as Record<string, unknown>) };
     const key = Object.keys(copy).at(-1);
-    if (key) copy[key] = nudge(copy[key]);
+    if (key) copy[key] = nudge(copy[key], by);
     return copy;
   }
   return value;

@@ -116,21 +116,23 @@ try {
   const shown = Number(/(\d+) of/.exec(await count.innerText())![1]);
   if (shown !== earned)
     fail(`child page says ${earned} earned, Pathways ${shown}`);
+  // A parent reads the child's map: the band is marked "Where <name> is"
+  // (to the learner themselves it says "Where you are").
   const here = page.locator("[data-here] strong").filter({
     has: page.locator(
-      "xpath=following-sibling::*[contains(., 'Where you are')]",
+      "xpath=following-sibling::*[starts-with(normalize-space(.), 'Where ')]",
     ),
   });
   const band = (await here.count())
     ? await here.first().innerText()
     : await page
-        .locator("li", { hasText: "Where you are" })
+        .locator("li", { hasText: /Where \S.* is|Where you are/ })
         .locator("strong")
         .first()
         .innerText();
   const plainBest = best === "K" ? "Kindergarten" : best;
   if (band !== plainBest)
-    fail(`child page says ${best}, Pathways' "Where you are" sits on ${band}`);
+    fail(`child page says ${best}, Pathways' "Where … is" sits on ${band}`);
 
   // #18: Today's card for the child says what the child page says.
   await page.goto(`${origin}/family/${family}`);

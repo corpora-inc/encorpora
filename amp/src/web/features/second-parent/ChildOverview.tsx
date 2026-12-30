@@ -9,6 +9,7 @@ import { AppError } from "../../lib/AppError";
 import { learnerFrontierOptions } from "../../lib/learning-view";
 import { Toast } from "../../ui/Toast";
 import { useFinishSignIn } from "../school/join/api";
+import { handingOver } from "../../lib/hand-over";
 import type { secondParentChild } from "./api";
 
 const failures: Record<string, string> = {
@@ -37,12 +38,15 @@ export function ChildOverview({
   const handOver = async () => {
     setBusy(true);
     try {
-      const grant = await request(
-        `/family/learners/${encodeURIComponent(child.id)}/practice-here`,
-        studentGrantResource,
-        { token: session.token, body: {} },
-      );
-      await finish(grant, true, `/${child.classPath}`, undefined, child.id);
+      const opened = await handingOver(async (turn) => {
+        const grant = await request(
+          `/family/learners/${encodeURIComponent(child.id)}/practice-here`,
+          studentGrantResource,
+          { token: session.token, body: {}, signal: turn.signal },
+        );
+        await finish(grant, turn, `/${child.classPath}`, undefined, child.id);
+      });
+      if (!opened) setBusy(false);
     } catch (failure) {
       console.error("Practice on this device didn’t start", failure);
       setError(

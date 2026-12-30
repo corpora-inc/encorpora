@@ -132,6 +132,21 @@ test("a screen that may show math starts its fonts at once, a quiet one before i
   expect(faces[0]!.load).toHaveBeenCalledTimes(1);
 });
 
+test("the fonts are asked for once: a preload link only while there is no face to load", async () => {
+  const links = () =>
+    [...document.head.querySelectorAll("link")].filter(
+      (link) => link.rel === "preload",
+    ).length;
+  faces = [face("KaTeX_Main")];
+  const fonts = await fresh();
+  fonts.startMathFontsFor("/school/1");
+  expect(faces[0]!.load).toHaveBeenCalledTimes(1);
+  expect(links()).toBe(0);
+  faces = [];
+  (await fresh()).startMathFontsFor("/school/1");
+  expect(links()).toBe(3);
+});
+
 test("only the way in and the public pages count as showing no math", async () => {
   const fonts = await fresh();
   for (const path of ["/sign-in", "/sign-up", "/schools", "/schools/", "/research/pilot", "/versus"])

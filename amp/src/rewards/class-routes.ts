@@ -2,6 +2,8 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { actorPerson, can, type SchoolTarget } from "../schools/authz.js";
 import { SchoolError } from "../schools/contracts.js";
+import { gamesAt } from "../schools/classroom-settings.js";
+import { recordEvent } from "../schools/events.js";
 import { rangeSchema } from "../schools/evidence.js";
 import { practiceSurfaceSql } from "../learning/practice-time.js";
 import { activeToday } from "../schools/principal.js";
@@ -14,6 +16,7 @@ import {
   type RewardClass,
   type RewardGames,
   type RewardStudent,
+  WITH_SCHOOL,
 } from "./class-contracts.js";
 import {
   gameOnInClass,
@@ -33,19 +36,22 @@ import {
 } from "./variables.js";
 import {
   applyRewardSettings,
-  DEFAULT_REWARD_SETTINGS,
+  REWARDS_BROUGHT_IN_KEY,
   REWARDS_LEFT_OFF_KEY,
   REWARDS_START,
-  settingsInForce,
+  settingsShown,
+  switchToStore,
   type RewardSettings,
-  type SettingsRow,
+  type StoredSettings,
 } from "./settings.js";
+import { REWARDS_START_ON_SQL } from "./start-switch.js";
 
 const CLASS = "/api/v1/school/classes/:class/rewards";
 const classParam = ({ params }: { params: Record<string, string> }) =>
   ({ kind: "class", classId: params.class! }) as const;
 type ClassTarget = Extract<SchoolTarget, { kind: "class" }>;
 type Db = Pick<Pool, "query">;
+const followSchema = z.strictObject({ enabled: z.null() });
 
 /** Rewards open to this class (`AMP_REWARDS`), or a 404: a class they aren't
  * open to has no rewards to change or report on. */
@@ -56,27 +62,35 @@ function requireAvailable(services: SchoolServices, target: SchoolTarget) {
   return klass;
 }
 
-/** Who the class's adults left off rewards (`REWARDS_LEFT_OFF_KEY`). */
-async function leftOffIn(db: Db, classId: string): Promise<Set<string>> {
-  const list = (
+const listed = (list: unknown) =>
+  new Set(Array.isArray(list) ? (list as string[]) : []);
+/** Who the class's adults left off rewards (`REWARDS_LEFT_OFF_KEY`), and who
+ * they brought in from another family (`REWARDS_BROUGHT_IN_KEY`). */
+async function namedIn(db: Db, classId: string) {
+  const row = (
     await db.query(
-      `SELECT "values"->$2::text AS list FROM amp_scope_settings WHERE scope_kind='class' AND scope_id=$1`,
-      [classId, REWARDS_LEFT_OFF_KEY],
+      `SELECT "values"->$2::text AS left_off,"values"->$3::text AS brought_in
+       FROM amp_scope_settings WHERE scope_kind='class' AND scope_id=$1`,
+      [classId, REWARDS_LEFT_OFF_KEY, REWARDS_BROUGHT_IN_KEY],
     )
-  ).rows[0]?.list as unknown;
-  return new Set(Array.isArray(list) ? (list as string[]) : []);
+  ).rows[0] as { left_off: unknown; brought_in: unknown } | undefined;
+  return {
+    leftOff: listed(row?.left_off),
+    broughtIn: listed(row?.brought_in),
+  };
 }
 
 type RosterRow = RewardStudent & {
   learnerId: string;
-  /** The family's own account holds them: a family's start is theirs
-   * (`RewardStore.load`). False for everyone in a school's class. */
-  held: boolean;
+  /** A family's start is theirs (`RewardStore.load`): the family's own
+   * account holds them, or its adult brought them in by name. False for
+   * everyone in a school's class. */
+  starts: boolean;
 };
 /** The class's students today who practice (they have a learner), named as
  * the class's other lists name them, in name order. */
 async function rewardRoster(db: Db, classId: string): Promise<RosterRow[]> {
-  const left = await leftOffIn(db, classId);
+  const { leftOff, broughtIn } = await namedIn(db, classId);
   const rows = (
     await db.query(
       `SELECT p.id,p.learner_id AS "learnerId",${STUDENT_LABEL} AS name,
@@ -89,8 +103,12 @@ async function rewardRoster(db: Db, classId: string): Promise<RosterRow[]> {
        ORDER BY lower(${STUDENT_NAME}),p.id`,
       [classId],
     )
-  ).rows as Omit<RosterRow, "leftOff">[];
-  return rows.map((row) => ({ ...row, leftOff: left.has(row.id) }));
+  ).rows as (Omit<RosterRow, "leftOff" | "starts"> & { held: boolean })[];
+  return rows.map(({ held, ...row }) => ({
+    ...row,
+    starts: held || broughtIn.has(row.id),
+    leftOff: leftOff.has(row.id),
+  }));
 }
 
 /**
@@ -99,39 +117,78 @@ async function rewardRoster(db: Db, classId: string): Promise<RosterRow[]> {
  * class starts. A family that starts on starts its own children only
  * (`RewardsStart`), so an unchosen class that holds both says it in the words
  * the screen has: the switch is on, and each child from another family is
- * left off. `starts`: that is how it stands, with nothing stored yet. A class
- * with none of the family's own children starts off, as a school's does.
+ * left off. `starts`: that is how it stands, its switch unchosen. A class
+ * with none of the family's own children starts off.
+ *
+ * A school's class reads its switch with its school's and its district's
+ * (`gamesAt`): `school` is what they say, where any does.
+ *
+ * `starting`: whether any of that holds yet (start-switch.ts). Until it does,
+ * a class has its own stored switch, or is off.
  */
-async function classRewards(db: Db, services: SchoolServices, classId: string) {
+async function classRewards(
+  db: Db,
+  services: SchoolServices,
+  target: ClassTarget,
+) {
+  const { classId } = target;
   const row = (
     await db.query(
-      "SELECT enabled,market_opens,market_days,practice_answers,dials FROM amp_reward_class_settings WHERE class_id=$1",
+      `SELECT a.starting,s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials
+       FROM (SELECT ${REWARDS_START_ON_SQL} AS starting) a
+       LEFT JOIN amp_reward_class_settings s ON s.class_id=$1`,
       [classId],
     )
-  ).rows[0] as SettingsRow | undefined;
+  ).rows[0] as StoredSettings & { starting: boolean };
   const roster = await rewardRoster(db, classId);
-  const { family } = services.rewardsStart ?? REWARDS_START;
-  const starts = !row && family && roster.some((student) => student.held);
+  if (!row.starting)
+    return {
+      row,
+      settings: settingsShown(row, false),
+      school: undefined,
+      starts: false,
+      roster,
+    };
+  const { family, school } = services.rewardsStart ?? REWARDS_START;
+  const inFamily =
+    (await db.query("SELECT kind FROM amp_orgs WHERE id=$1", [target.orgId]))
+      .rows[0]?.kind === "family";
+  const games = await gamesAt(db, target, row.enabled ?? null);
+  const above = games.inherited;
+  const by = above.lockedBy ?? above.setBy;
+  const starts =
+    row.enabled == null && family && roster.some((student) => student.starts);
   return {
-    settings: settingsInForce(row, starts) ?? { ...DEFAULT_REWARD_SETTINGS },
+    row,
+    settings: settingsShown(
+      { ...row, enabled: games.on },
+      starts || (school && !inFamily),
+    ),
+    school: by
+      ? {
+          on: above.on ?? school,
+          name: by.name,
+          locked: above.lockedBy !== null,
+          own: row.enabled != null,
+        }
+      : undefined,
     starts,
     roster: starts
       ? roster.map((student) => ({
           ...student,
-          leftOff: student.leftOff || !student.held,
+          leftOff: student.leftOff || !student.starts,
         }))
       : roster,
   };
 }
 
-const idsLeftOff = (roster: readonly RewardStudent[]) =>
-  roster.filter((student) => student.leftOff).map((student) => student.id);
-
-/** Stores a class's controls. The caller holds the class's row. */
+/** Stores a class's controls, its switch as `chosen` (null: unchosen still).
+ * The caller holds the class's row. */
 const saveSettings = (
   client: Db,
   classId: string,
   next: RewardSettings,
+  chosen: boolean | null,
   by: string | null,
 ) =>
   client.query(
@@ -142,7 +199,7 @@ const saveSettings = (
        dials=EXCLUDED.dials,updated_by=EXCLUDED.updated_by,updated_at=now()`,
     [
       classId,
-      next.enabled,
+      chosen,
       next.marketOpens,
       next.marketDays,
       next.practiceAnswers,
@@ -151,11 +208,14 @@ const saveSettings = (
     ],
   );
 
-/** Leaves these students off the class's rewards, and brings these back. */
-async function changeLeftOff(
+/** Puts one student on a class's list (`REWARDS_LEFT_OFF_KEY`,
+ * `REWARDS_BROUGHT_IN_KEY`), or takes them off it. */
+async function changeNamed(
   client: Db,
   classId: string,
-  change: { off?: readonly string[]; back?: readonly string[] },
+  key: string,
+  student: string,
+  on: boolean,
 ) {
   await client.query(
     `INSERT INTO amp_scope_settings(scope_kind,scope_id) VALUES('class',$1)
@@ -168,15 +228,13 @@ async function changeLeftOff(
       [classId],
     )
   ).rows[0].values as Record<string, unknown>;
-  const listed = current[REWARDS_LEFT_OFF_KEY];
-  const before = new Set(Array.isArray(listed) ? (listed as string[]) : []);
-  const list = new Set([...before, ...(change.off ?? [])]);
-  for (const id of change.back ?? []) list.delete(id);
-  if (list.size === before.size && [...list].every((id) => before.has(id)))
-    return;
+  const list = listed(current[key]);
+  if (list.has(student) === on) return;
+  if (on) list.add(student);
+  else list.delete(student);
   const values = { ...current };
-  if (list.size) values[REWARDS_LEFT_OFF_KEY] = [...list].sort();
-  else delete values[REWARDS_LEFT_OFF_KEY];
+  if (list.size) values[key] = [...list].sort();
+  else delete values[key];
   await client.query(
     `UPDATE amp_scope_settings SET "values"=$2,updated_at=now() WHERE scope_kind='class' AND scope_id=$1`,
     [classId, JSON.stringify(values)],
@@ -259,13 +317,16 @@ export async function dialDefaults(
 export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
   /** Not open to this class: only that, so its adults' screens show nothing
    * of rewards. Open: the controls, whether this reader may change them, and
-   * the students with who was left off. */
+   * the students with who was left off. What the class's school says goes only
+   * to a page that asks (`WITH_SCHOOL`): one loaded before it existed refuses
+   * an answer with a field it doesn't know. */
   define({
     method: "GET",
     url: CLASS,
     action: "settings.read",
     target: classParam,
     handler: async ({
+      request,
       actor,
       target,
       pool,
@@ -274,15 +335,18 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
       const klass = target as ClassTarget;
       if (!rewardsAvailableFor(services.rewards, klass))
         return { available: false };
-      const { settings, roster } = await classRewards(
+      const { settings, school, roster } = await classRewards(
         pool,
         services,
-        klass.classId,
+        klass,
       );
       return {
         available: true,
         canEdit: can(actor, "settings.write", target),
         settings,
+        ...(school && WITH_SCHOOL in (request.query as object)
+          ? { school }
+          : {}),
         dialDefaults: await dialDefaults(pool, "", [klass.classId]),
         students: roster.map(({ id, name, leftOff }) => ({
           id,
@@ -292,7 +356,9 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
       };
     },
   });
-  /** One tap turns rewards on or off; the other controls change alone. */
+  /** One tap turns rewards on or off; the other controls change alone. The
+   * switch is refused while a place above holds it, and `{enabled: null}`
+   * gives the class's own choice up and follows the school's. */
   define({
     method: "POST",
     url: CLASS,
@@ -301,26 +367,53 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
     bodyLimit: 1024,
     handler: async ({ request, actor, target, repository, services }) =>
       repository.transaction(async (client) => {
-        requireAvailable(services, target);
+        const klass = requireAvailable(services, target);
         await client.query("SELECT 1 FROM amp_classes WHERE id=$1 FOR UPDATE", [
           target.classId,
         ]);
-        const before = await classRewards(client, services, target.classId);
-        const next = applyRewardSettings(before.settings, request.body);
-        // Saving a limit stores the switch as it stood, for each child as it
-        // stood: the other families' children stay left off. A word about
-        // the switch itself is about the whole class.
-        const word = request.body as Partial<RewardSettings>;
-        if (before.starts && word.enabled === undefined)
-          await changeLeftOff(client, target.classId, {
-            off: idsLeftOff(before.roster),
-          });
+        const before = await classRewards(client, services, klass);
+        const body = (request.body ?? {}) as { enabled?: unknown };
+        if (before.school?.locked && body.enabled !== undefined)
+          throw new SchoolError(409, "setting_locked");
+        const follow =
+          before.school !== undefined && followSchema.safeParse(body).success;
+        const next = follow
+          ? { ...before.settings, enabled: before.school!.on }
+          : applyRewardSettings(before.settings, body);
+        // A word about the switch is about the whole class. A limit says
+        // nothing of it: each child, one who joins later too, stays as they
+        // start. (Where nothing starts on yet, it stores the switch as it
+        // stood, as the release before did.)
         await saveSettings(
           client,
           target.classId,
           next,
+          follow
+            ? null
+            : before.row.starting
+              ? switchToStore(before.row, body)
+              : next.enabled,
           actorPerson(actor, target),
         );
+        // The school's log says who turned games on or off, and when.
+        const was = before.settings;
+        const switched = was.enabled !== next.enabled;
+        if (switched || JSON.stringify(was) !== JSON.stringify(next))
+          await recordEvent(client, {
+            orgId: target.orgId,
+            actorPersonId: actorPerson(actor, target),
+            action: switched ? "games.switched" : "games.limits",
+            targetKind: "class",
+            targetId: target.classId,
+            ...(switched
+              ? {
+                  detail: {
+                    before: { on: was.enabled },
+                    after: { on: next.enabled },
+                  },
+                }
+              : {}),
+          });
         return { settings: next };
       }),
   });
@@ -343,29 +436,35 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
         await client.query("SELECT 1 FROM amp_classes WHERE id=$1 FOR UPDATE", [
           klass.classId,
         ]);
-        const before = await classRewards(client, services, klass.classId);
+        const before = await classRewards(client, services, klass);
         const member = before.roster.find((row) => row.id === student);
         if (!member) throw new SchoolError(404, "not_found");
-        // A child from another family brought in where nothing was stored:
-        // the switch is on for them by this adult's word, so it is stored,
-        // and the class's other such children stay left off.
-        if (before.starts && !member.held && !leftOff) {
-          await saveSettings(
+        await changeNamed(
+          client,
+          klass.classId,
+          REWARDS_LEFT_OFF_KEY,
+          student,
+          leftOff,
+        );
+        // A child from another family brought in while the switch is
+        // unchosen: this adult's word is about that child, and no other.
+        if (before.starts && !member.starts && !leftOff)
+          await changeNamed(
             client,
             klass.classId,
-            before.settings,
-            actorPerson(actor, target),
+            REWARDS_BROUGHT_IN_KEY,
+            student,
+            true,
           );
-          await changeLeftOff(client, klass.classId, {
-            off: idsLeftOff(before.roster),
-            back: [student],
+        if (member.leftOff !== leftOff)
+          await recordEvent(client, {
+            orgId: klass.orgId,
+            actorPersonId: actorPerson(actor, target),
+            action: "games.student",
+            targetKind: "person",
+            targetId: student,
+            detail: { after: { leftOff, classId: klass.classId } },
           });
-        } else
-          await changeLeftOff(
-            client,
-            klass.classId,
-            leftOff ? { off: [student] } : { back: [student] },
-          );
         return { id: student, leftOff };
       });
     },
@@ -404,18 +503,29 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
     action: "settings.write",
     target: classParam,
     bodyLimit: 256,
-    handler: async ({ request, actor, target, pool, services }) => {
-      const { classId } = requireAvailable(services, target);
-      const { id } = shelfGame(request.params);
+    handler: async ({ request, actor, target, repository, services }) => {
+      const { classId, orgId } = requireAvailable(services, target);
+      const { id, manifest } = shelfGame(request.params);
       const { on } = rewardGameWriteSchema.parse(request.body);
-      await pool.query(
-        `INSERT INTO amp_reward_game_choices(class_id,game_id,allowed,updated_by) VALUES($1,$2,$3,$4)
-         ON CONFLICT(class_id,game_id) WHERE person_id IS NULL
-         DO UPDATE SET allowed=EXCLUDED.allowed,updated_by=EXCLUDED.updated_by,updated_at=clock_timestamp()
-         WHERE amp_reward_game_choices.allowed<>EXCLUDED.allowed`,
-        [classId, id, on, actorPerson(actor, target)],
-      );
-      return { id, on };
+      return repository.transaction(async (client) => {
+        const { rowCount } = await client.query(
+          `INSERT INTO amp_reward_game_choices(class_id,game_id,allowed,updated_by) VALUES($1,$2,$3,$4)
+           ON CONFLICT(class_id,game_id) WHERE person_id IS NULL
+           DO UPDATE SET allowed=EXCLUDED.allowed,updated_by=EXCLUDED.updated_by,updated_at=clock_timestamp()
+           WHERE amp_reward_game_choices.allowed<>EXCLUDED.allowed`,
+          [classId, id, on, actorPerson(actor, target)],
+        );
+        if (rowCount)
+          await recordEvent(client, {
+            orgId,
+            actorPersonId: actorPerson(actor, target),
+            action: "games.game",
+            targetKind: "class",
+            targetId: classId,
+            detail: { after: { on, game: manifest.title } },
+          });
+        return { id, on };
+      });
     },
   });
   /** Leaves one student off one game, or brings them back to what the class
@@ -426,28 +536,41 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
     action: "settings.write",
     target: classParam,
     bodyLimit: 256,
-    handler: async ({ request, actor, target, pool, services }) => {
-      const { classId } = requireAvailable(services, target);
-      const { id } = shelfGame(request.params);
+    handler: async ({ request, actor, target, repository, services }) => {
+      const { classId, orgId } = requireAvailable(services, target);
+      const { id, manifest } = shelfGame(request.params);
       const { student } = z.object({ student: z.uuid() }).parse(request.params);
       const { leftOff } = rewardLeaveOffSchema.parse(request.body);
-      if (
-        !(await rewardRoster(pool, classId)).some((row) => row.id === student)
-      )
-        throw new SchoolError(404, "not_found");
-      await pool.query(
-        leftOff
-          ? `INSERT INTO amp_reward_game_choices(class_id,person_id,game_id,allowed,updated_by) VALUES($1,$2,$3,false,$4)
-             ON CONFLICT(person_id,class_id,game_id) WHERE person_id IS NOT NULL DO NOTHING`
-          : `DELETE FROM amp_reward_game_choices WHERE class_id=$1 AND person_id=$2 AND game_id=$3`,
-        [
-          classId,
-          student,
-          id,
-          ...(leftOff ? [actorPerson(actor, target)] : []),
-        ],
-      );
-      return { id, student, leftOff };
+      return repository.transaction(async (client) => {
+        if (
+          !(await rewardRoster(client, classId)).some(
+            (row) => row.id === student,
+          )
+        )
+          throw new SchoolError(404, "not_found");
+        const { rowCount } = await client.query(
+          leftOff
+            ? `INSERT INTO amp_reward_game_choices(class_id,person_id,game_id,allowed,updated_by) VALUES($1,$2,$3,false,$4)
+               ON CONFLICT(person_id,class_id,game_id) WHERE person_id IS NOT NULL DO NOTHING`
+            : `DELETE FROM amp_reward_game_choices WHERE class_id=$1 AND person_id=$2 AND game_id=$3`,
+          [
+            classId,
+            student,
+            id,
+            ...(leftOff ? [actorPerson(actor, target)] : []),
+          ],
+        );
+        if (rowCount)
+          await recordEvent(client, {
+            orgId,
+            actorPersonId: actorPerson(actor, target),
+            action: "games.student",
+            targetKind: "person",
+            targetId: student,
+            detail: { after: { leftOff, classId, game: manifest.title } },
+          });
+        return { id, student, leftOff };
+      });
     },
   });
   /** Per student over `from`–`to` (their own days): seconds earned and
@@ -464,7 +587,7 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
       const { settings, roster } = await classRewards(
         pool,
         services,
-        (target as ClassTarget).classId,
+        target as ClassTarget,
       );
       const rows = (
         await pool.query(
@@ -473,7 +596,7 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
              GREATEST(COALESCE(b.ledger,0)-COALESCE(o.charged,0),0)::int AS balance,
              COALESCE(v.seconds,0)::float8 AS market_seconds,
              COALESCE(v.game_seconds,0)::float8 AS game_seconds,
-             COALESCE(a.ms,0)::float8 AS practice_ms
+             COALESCE(a.ms,0)::float8 AS practice_ms,p.answered
            FROM unnest($1::uuid[],$2::text[]) AS r(person_id,learner_id)
            -- Earned, and bought, on the learner's day the ledger row was
            -- written (its stored day, read from its index).
@@ -493,6 +616,9 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
            LEFT JOIN LATERAL (SELECT sum(active_ms) AS ms FROM amp_active_days
              WHERE learner_id=r.learner_id AND ${practiceSurfaceSql("surface")}
                AND day BETWEEN $3::date AND $4::date) a ON true
+           LEFT JOIN LATERAL (SELECT EXISTS(SELECT 1 FROM amp_attempts WHERE learner_id=r.learner_id
+               AND created_at>=($3::date::timestamp AT TIME ZONE amp_learner_zone(r.learner_id))
+               AND created_at<(($4::date+1)::timestamp AT TIME ZONE amp_learner_zone(r.learner_id))) AS answered) p ON true
            ORDER BY r.person_id`,
           [
             roster.map((m) => m.id),
@@ -514,7 +640,10 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
         students: roster.map((member) => {
           const row = byPerson.get(member.id)!;
           const market = minutes(row.market_seconds);
-          const practice = minutes(row.practice_ms / MS_PER_SECOND);
+          // Any answer is practice: too little to measure reads as the
+          // least there is ("under 1 min"), never as none.
+          const measured = minutes(row.practice_ms / MS_PER_SECOND);
+          const practice = measured || (row.answered ? 1 / tenths : 0);
           return {
             personId: row.person_id,
             name: member.name,
@@ -526,11 +655,13 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
             gameMinutes: minutes(row.game_seconds),
             practiceMinutes: practice,
             /** The market's share of the time: market over market plus
-             * practice, to a thousandth. Null before either. */
+             * practice, both as measured, to a thousandth. Null before
+             * either. The least practice said above is not in it: a share
+             * is of time that was measured, as it always was. */
             rewardShare:
-              market + practice > 0
+              market + measured > 0
                 ? Math.round(
-                    (market / (market + practice)) * REPORT_SHARE_STEPS,
+                    (market / (market + measured)) * REPORT_SHARE_STEPS,
                   ) / REPORT_SHARE_STEPS
                 : null,
           };

@@ -13,7 +13,8 @@
  *    moment the session shows live until Stop is tapped, nothing on the page
  *    moves: no layout-shift entry without input, and the bar, the totals,
  *    the requests strip, every child's row and each child's block below hold
- *    their boxes. Starting never moves the date or the bar. Stop asks
+ *    their boxes. At rest nothing of a session is above the children;
+ *    starting never moves the date. Stop asks
  *    first, then opens the family's report, Today the current tab; a
  *    child's row opens the child's page; the report prints.
  * 3. The second parent opens Today with the session running (started by the
@@ -31,12 +32,12 @@
  *    frame, the live session holds and then the report shows. Never Today
  *    at rest or the "ended" bar on the way, and the children's list never
  *    jumps.
- * 7. Each child's block: "Last 20 problems" is one line of one height for
- *    every child whatever their counts (one line of text from 768 px), with
- *    no skill named on the page; it opens a sheet over Today listing every
- *    skill, each opening the skill, and Back closes it to Today. A child's
- *    name keeps its place under the pointer, its highlight whole on every
- *    side. Nothing scrolls sideways.
+ * 7. Each child's block names at most two skills they are on, each whole on
+ *    a line of its own, 44 px or taller, that starts its practice. "Recent
+ *    skills" opens a sheet over Today listing every skill behind their last
+ *    problems, each opening the skill, and Back closes it to Today. A
+ *    child's name keeps its place under the pointer, its highlight whole on
+ *    every side. Nothing scrolls sideways.
  *
  * By itself (as CI runs it, `npm run test:family-live-ui`) it starts its own
  * stack on a fresh schema of AMP_TEST_DATABASE_URL (scripts/persona-stack.ts)
@@ -759,7 +760,7 @@ async function openToday(
   await page
     .goto(origin + path, { waitUntil: "networkidle" })
     .catch(() => undefined);
-  await page.waitForSelector(options.ready ?? "[data-family-live]");
+  await page.waitForSelector(options.ready ?? "[data-family-kids]");
   return { context, page };
 }
 
@@ -778,15 +779,20 @@ async function liveRun(
     `/family/${who.family}`,
     width,
   );
-  await page.waitForSelector('[data-family-live="rest"]');
+  // At rest nothing of a session is above the children: the way to start one
+  // is with what is for all the kids. A family in its first problems isn't
+  // offered it yet; a session begun elsewhere still shows.
+  const offered = tag === "three";
+  if (offered) await page.waitForSelector("[data-family-start]");
   await page.waitForTimeout(600);
+  if (await page.locator("[data-family-live]").count())
+    fail(`${tag} ${width}px: a session's bar shows at rest`);
   await shot(page, `${tag}-rest-${width}`);
   const above = await boxes(page);
   // What needs the parent today is above the children (#2824, docs/design/
-  // ia.md "Above the children"): the session's control, then "For today",
-  // then the children, with nothing else between. On a phone at rest the
-  // first of them to act on is above the fold: the feed's first entry, or
-  // with an empty feed the first child.
+  // ia.md): "For today", then the children, with nothing else between. On a
+  // phone at rest the first of them to act on is above the fold: the feed's
+  // first entry, or with an empty feed the first child.
   const top = await page.evaluate(() => {
     const at = (selector: string) => {
       const element = document.querySelector(selector);
@@ -797,7 +803,6 @@ async function liveRun(
       return element ? Math.round(element.getBoundingClientRect().bottom) : -1;
     };
     return {
-      control: at("[data-live-control]"),
       entry: at("[data-feed]"),
       feedEnd: bottom("section[aria-labelledby='family-feed']"),
       kids: at("section[aria-labelledby='family-kids']"),
@@ -809,8 +814,6 @@ async function liveRun(
     `${tag} ${width}px: the first to act on starts at ${first}px (${top.entry >= 0 ? "For today" : "the first child"}); the first child at ${top.child}px`,
   );
   if (top.child < 0) fail(`${tag} ${width}px: no child's block`);
-  if (top.control < 0 || (top.entry >= 0 && top.entry < top.control))
-    fail(`${tag} ${width}px: the session's control is not first`);
   if (top.entry >= 0 && !(top.feedEnd <= top.kids && top.kids < top.child))
     fail(
       `${tag} ${width}px: "For today" (ending ${top.feedEnd}px) is not right above the children (${top.kids}px)`,
@@ -822,24 +825,33 @@ async function liveRun(
   if (width <= 390 && (first < 0 || first > height(width) - 120))
     fail(`${tag} ${width}px: the first to act on is pushed to ${first}px`);
   simulate(slug, 6);
-  await page.getByRole("button", { name: "Start live session" }).click();
-  const about = page.getByRole("dialog", { name: "Live session" });
-  await about.waitFor();
-  await page.waitForTimeout(400);
-  compareBoxes(`${tag} ${width}px, asking`, above, await boxes(page));
-  await noSideways(page, `${tag} ${width}px, asking`);
-  if (shots)
-    await page.screenshot({ path: `${shots}/${tag}-about-${width}.png` });
-  await about.getByRole("button", { name: "Start", exact: true }).click();
+  if (offered) {
+    await page.getByRole("button", { name: "Start live session" }).click();
+    const about = page.getByRole("dialog", { name: "Live session" });
+    await about.waitFor();
+    await page.waitForTimeout(400);
+    compareBoxes(`${tag} ${width}px, asking`, above, await boxes(page));
+    await noSideways(page, `${tag} ${width}px, asking`);
+    if (shots)
+      await page.screenshot({ path: `${shots}/${tag}-about-${width}.png` });
+    await about.getByRole("button", { name: "Start", exact: true }).click();
+  } else
+    await call(
+      who.token,
+      "POST",
+      `/school/classes/${who.classId}/sessions`,
+      {},
+    );
   await page.waitForSelector('[data-cockpit="live"] [data-live-roster]');
   await page.waitForTimeout(1500);
   const started = await boxes(page);
-  for (const name of ["header", "control"])
-    if (
-      above[name]?.y !== started[name]?.y ||
-      above[name]?.x !== started[name]?.x
-    )
-      fail(`${tag} ${width}px: starting moved ${name}`);
+  if (
+    above.header?.y !== started.header?.y ||
+    above.header?.x !== started.header?.x
+  )
+    fail(`${tag} ${width}px: starting moved the date`);
+  if (await page.locator("[data-family-start]").count())
+    fail(`${tag} ${width}px: Start is still offered while a session runs`);
   await shot(page, `${tag}-started-${width}`);
   const from = await now(page);
   let before = await boxes(page);
@@ -985,7 +997,7 @@ async function lateCockpit(
     width,
   );
   const said = listen(page);
-  await page.waitForSelector('[data-family-live="rest"]');
+  await page.waitForSelector("[data-family-start]");
   await page.waitForTimeout(600);
   const loaded = await page.evaluate(() =>
     performance
@@ -1004,12 +1016,11 @@ async function lateCockpit(
   });
   await page.waitForTimeout(1500);
   const started = await boxes(page);
-  for (const name of ["header", "control"])
-    if (
-      above[name]?.y !== started[name]?.y ||
-      above[name]?.x !== started[name]?.x
-    )
-      fail(`late ${width}px: the session arriving moved ${name}`);
+  if (
+    above.header?.y !== started.header?.y ||
+    above.header?.x !== started.header?.x
+  )
+    fail(`late ${width}px: the session arriving moved the date`);
   for (const line of said) fail(`late ${width}px: the console said: ${line}`);
   console.log(
     `late ${width}px: started elsewhere, the cockpit arrived; console errors: ${said.length}`,
@@ -1049,81 +1060,63 @@ async function childBlocks(
   const blocks = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("[data-child]")].flatMap(
       (block) => {
-        const line = block.querySelector<HTMLElement>("[data-focus-line]");
-        if (!line) return [];
-        const box = line.getBoundingClientRect();
-        const inset = parseFloat(getComputedStyle(line).paddingRight);
-        const reasons = [
-          ...line.querySelectorAll<HTMLElement>("span > [data-focus]"),
-        ].filter((reason) => reason.dataset.focus !== "chosen");
-        const boxes = reasons.map((reason) => reason.getBoundingClientRect());
-        const label = line.querySelector("span")!.getBoundingClientRect();
+        const lines = [
+          ...block.querySelectorAll<HTMLElement>(
+            "[data-focus-mix] [data-practice-skill]",
+          ),
+        ];
+        if (!lines.length) return [];
         return [
           {
             child: block.dataset.child!,
-            height: Math.round(box.height * 10) / 10,
-            words: line.innerText.replace(/\s+/g, " ").trim(),
-            // By their middles: the label is set a little smaller.
-            rows: new Set(
-              [label, ...boxes].map(
-                (part) => Math.round((part.top + part.bottom) / 4) * 2,
-              ),
-            ).size,
-            past: boxes.some((reason) => reason.right > box.right - inset + 1),
-            overlap: boxes.some((reason, index) =>
-              boxes
-                .slice(index + 1)
-                .some(
-                  (next) =>
-                    Math.abs(next.top - reason.top) < 2 &&
-                    next.left < reason.right,
-                ),
-            ),
-            named: block.querySelectorAll("a[data-entity=skill]").length,
-            // Blocks made of the same parts are the same height.
-            parts: [
-              block.querySelectorAll("[data-learner-row] ~ p").length,
-              block.querySelectorAll("li").length,
-              Math.round(
-                block
-                  .querySelector("[data-focus-mix]")!
-                  .nextElementSibling?.getBoundingClientRect().height ?? 0,
-              ),
-            ].join("/"),
-            block: Math.round(block.getBoundingClientRect().height * 10) / 10,
+            lines: lines.map((line) => {
+              const box = line.getBoundingClientRect();
+              const words = [...line.querySelectorAll<HTMLElement>("span")];
+              const [reason, skill] = words.map((part) =>
+                part.getBoundingClientRect(),
+              );
+              return {
+                skill: line.dataset.practiceSkill!,
+                title: words[1]!.innerText.trim(),
+                height: Math.round(box.height * 10) / 10,
+                // The skill's name whole, beside its reason, in the line.
+                whole:
+                  words.every(
+                    (part) => part.scrollWidth <= part.clientWidth + 1,
+                  ) &&
+                  reason!.right <= skill!.left + 1 &&
+                  skill!.right <= box.right,
+              };
+            }),
           },
         ];
       },
     ),
   );
   if (blocks.length === 0) fail(`${where}: no child has a line`);
-  const heights = [...new Set(blocks.map((block) => block.height))];
   console.log(
-    `${where}: ${blocks.length} lines ${heights.join("/")}px tall on ${[...new Set(blocks.map((block) => block.rows))].join("/")} row(s): ${blocks.map((block) => `“${block.words}”`).join(" ")}`,
+    `${where}: ${blocks.map((block) => block.lines.map((line) => `“${line.title}” ${line.height}px`).join(", ")).join(" | ")}`,
   );
-  if (heights.length > 1)
-    fail(`${where}: the lines are ${heights.join(" and ")}px tall`);
   for (const block of blocks) {
-    if (width >= 768 && (block.rows !== 1 || block.height !== 44))
-      fail(
-        `${where}: “${block.words}” is ${block.height}px on ${block.rows} rows, not one 44 px line`,
-      );
-    if (block.past || block.overlap)
-      fail(`${where}: “${block.words}” runs past its line or over itself`);
-    if (block.named > 0)
-      fail(`${where}: ${block.named} skills are still named on the page`);
-  }
-  const byParts = new Map<string, Set<number>>();
-  for (const block of blocks)
-    byParts.set(
-      block.parts,
-      (byParts.get(block.parts) ?? new Set()).add(block.block),
+    if (block.lines.length > 2)
+      fail(`${where}: ${block.lines.length} skills named, not two at most`);
+    if (
+      new Set(block.lines.map((line) => line.skill)).size !== block.lines.length
+    )
+      fail(`${where}: one skill is named twice in a child's block`);
+    // What it names is what the dashboard says they are on.
+    const known = (mixes.get(block.child) ?? []).flatMap((entry) =>
+      entry.skills.map((skill) => skill.title),
     );
-  for (const [parts, tall] of byParts)
-    if (tall.size > 1)
-      fail(
-        `${where}: blocks of the same parts (${parts}) are ${[...tall].join(" and ")}px tall`,
-      );
+    for (const line of block.lines) {
+      if (line.height < 44)
+        fail(`${where}: “${line.title}” is ${line.height}px tall, under 44`);
+      if (!line.whole)
+        fail(`${where}: “${line.title}” is cut or runs over its line`);
+      if (!known.includes(line.title))
+        fail(`${where}: “${line.title}” is not one of their last skills`);
+    }
+  }
   await noSideways(page, where);
   if (shots && (width === 390 || width === 1280))
     await page.screenshot({ path: `${shots}/blocks-${width}.png` });
@@ -1184,7 +1177,7 @@ async function childBlocks(
   if (!hovered.whole) fail(`${where}: the name's highlight is cut at an edge`);
   await page.mouse.move(0, 0);
 
-  // The line opens the sheet: every skill, each a link; Back closes it.
+  // Recent skills opens the sheet: every skill, each a link; Back closes it.
   const first = blocks[0]!;
   const said = listen(page);
   const address = page.url();
@@ -1271,7 +1264,7 @@ async function endedAndStills(
           dark,
         },
       );
-      await first.page.waitForSelector("[data-family-live]");
+      await first.page.waitForSelector("[data-family-start]");
       await first.page.waitForTimeout(500);
       await shot(first.page, `still-rest-${suffix}`);
       await first.context.close();
@@ -1350,7 +1343,7 @@ async function run(browser: Browser) {
   if (flag("blocks-only")) {
     for (const width of WIDTHS)
       await childBlocks(browser, threeState, three, width);
-    return "Each child's block holds one line, and its sheet opens.";
+    return "Each child's block names what they are on, and its sheet opens.";
   }
   if (flag("stills-only")) {
     await endedAndStills(browser, threeState, three, "family");
@@ -1364,7 +1357,7 @@ async function run(browser: Browser) {
       threeState,
       `/family/${three.family}`,
       "Today at rest",
-      "[data-family-live], [data-family-hero]",
+      "[data-family-kids], [data-family-hero]",
     );
   }
   for (const width of WIDTHS) {

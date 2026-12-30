@@ -114,8 +114,10 @@ test("nationwide guides render without inflating state counts, including a natio
       assert.ok(html.includes(`/esa/national-savings/`));
       assert.ok(!html.includes("2 states"));
       assert.ok(!html.includes("0 states"));
-      assert.equal(html.includes("1 state"), funding.length === 2);
-      assert.ok(html.includes(`${funding.length} parent guides`));
+      assert.ok(!/\d+ states?\b/.test(html), "the states are not counted");
+      assert.equal(html.includes("</strong> by state"), funding.length === 2);
+      assert.ok(html.includes("Parent guides"));
+      assert.ok(!html.includes(`${funding.length} parent guides`), "the guides are not counted");
       const page = await readFile(
         join(dir, "esa/national-savings/index.html"),
         "utf8",

@@ -145,6 +145,7 @@ function LearnerCheckout() {
         <Button
           variant="primary"
           aria-busy={busy || undefined}
+          aria-label={busy ? "Opening secure checkout…" : undefined}
           disabled={busy}
           onClick={() => {
             track("checkout_start", { interval: offer.interval });
@@ -160,7 +161,7 @@ function LearnerCheckout() {
             opened(session.accountId, { learnerId: learner.id, kind: "learner", base });
           }}
         >
-          {busy ? "Opening secure checkout…" : resume ? "Resume checkout" : "Continue to Stripe"}
+          {resume ? "Resume checkout" : "Continue to payment"}
         </Button>
         <p className={styles.fine}>Stripe handles payment. You’ll come back here right after.</p>
       </div>
@@ -264,6 +265,7 @@ function EnrollmentCheckout() {
         <Button
           variant="primary"
           aria-busy={busy || undefined}
+          aria-label={busy ? "Opening secure checkout…" : undefined}
           disabled={busy}
           onClick={() => {
             if (resume) {
@@ -293,7 +295,7 @@ function EnrollmentCheckout() {
             );
           }}
         >
-          {busy ? "Opening secure checkout…" : resume ? "Resume checkout" : "Continue to Stripe"}
+          {resume ? "Resume checkout" : "Continue to payment"}
         </Button>
         <p className={styles.fine}>Stripe handles payment. You’ll come back here right after.</p>
       </div>

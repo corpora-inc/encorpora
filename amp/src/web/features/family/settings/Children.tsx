@@ -1,27 +1,28 @@
+import { Fragment } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { buttonClass } from "../../../ui/Button";
-import { ColumnList, ColumnRow, type Column } from "../../../ui/ColumnList";
 import { PageSection } from "../../../ui/PageSection";
+import { RowButton, RowList } from "../../../ui/RowList";
 import { sheetOf, useSheet, useSheetNav } from "../../../nav/sheet";
 import { PayLink } from "../../pay/link";
 import { AddChildrenSheet } from "../AddChildren";
 import { AddAction } from "../TutoringGroup";
 import type { FamilyChild } from "../api";
-import { accessUntil } from "../access";
+import { accessUntil, sharedAccessOf } from "../access";
 import { ChildSettingsSheet } from "../Child";
 import type { FamilyPlace } from "../FamilyFrame";
 import styles from "../Family.module.css";
-import people from "../../school/classes/people/People.module.css";
 
 /** The sheet a child's row opens (nav/sheet.ts). */
 export const childSheet = (learner: string) => `child:${learner}`;
 
 /** A child's line under their name: born, and their access or free
- * problems left. */
-export function childMeta(child: FamilyChild): string {
+ * problems left. Access every child shares is Plan's to say, once. */
+export function childMeta(child: FamilyChild, shared = false): string {
   const born = child.birthYear
     ? `Born ${child.birthYear}`
     : "Birth year not set";
+  if (shared) return born;
   if (child.access.hasAccess) {
     const until = accessUntil(child);
     return until ? `${born} · Active through ${until}` : `${born} · Active`;
@@ -30,14 +31,8 @@ export function childMeta(child: FamilyChild): string {
   return `${born} · ${left} free ${left === 1 ? "problem" : "problems"} left`;
 }
 
-const COLUMNS: Column[] = [
-  { key: "name", track: "minmax(0, 1fr)", part: "title" },
-  { key: "meta", track: "minmax(0, 1.4fr)" },
-  { key: "action", track: "auto", part: "action" },
-];
-
 /**
- * Settings › Children (the IA v2 spec, §3.1): a row a child, each opening
+ * Settings › Children (the IA v2 spec, §3.1): a row a child, the whole of it opening
  * that child's settings in a sheet over Settings (founder, 2026-11-16), and
  * for the parent who buys, Continue with AMP beside a child whose free
  * problems are used, opening Pay over Settings. Adding a child is a sheet
@@ -46,6 +41,7 @@ const COLUMNS: Column[] = [
 export function ChildrenSection({ place }: { place: FamilyPlace }) {
   const { data } = place;
   const children = data?.children ?? [];
+  const shared = sharedAccessOf(children);
   const sheets = useSheetNav();
   const open = useRouterState({
     select: (state) => sheetOf(state.location.state),
@@ -60,33 +56,20 @@ export function ChildrenSection({ place }: { place: FamilyPlace }) {
       data-settings-children=""
     >
       {children.length ? (
-        <ColumnList label="Children" columns={COLUMNS} data-settings-kids="">
+        <RowList label="Children">
           {children.map((child) => (
-            <ColumnRow
-              key={child.id}
-              data-settings-child={child.id}
-              cells={{
-                name: (
-                  <button
-                    type="button"
-                    className={styles.kidName}
-                    aria-label={`${child.name}’s settings`}
-                    data-child-settings-open={child.id}
-                    onClick={() => sheets.show(childSheet(child.id))}
-                  >
-                    {child.name}
-                    <svg viewBox="0 0 12 12" aria-hidden="true">
-                      <path d="m4.5 2.5 3.5 3.5-3.5 3.5" />
-                    </svg>
-                  </button>
-                ),
-                meta: (
-                  <span className={styles.footnote}>{childMeta(child)}</span>
-                ),
-                action:
-                  child.capabilities.continuePurchase &&
-                  !child.access.hasAccess &&
-                  child.access.freeAllowance.problems.remaining === 0 ? (
+            <Fragment key={child.id}>
+              <RowButton
+                title={child.name}
+                meta={childMeta(child, !!shared)}
+                data-settings-child={child.id}
+                data-child-settings-open={child.id}
+                onClick={() => sheets.show(childSheet(child.id))}
+              />
+              {child.capabilities.continuePurchase &&
+                !child.access.hasAccess &&
+                child.access.freeAllowance.problems.remaining === 0 && (
+                  <li className={styles.rowPay}>
                     <PayLink
                       learnerId={child.id}
                       className={buttonClass("primary")}
@@ -94,16 +77,16 @@ export function ChildrenSection({ place }: { place: FamilyPlace }) {
                     >
                       Continue with AMP
                     </PayLink>
-                  ) : undefined,
-              }}
-            />
+                  </li>
+                )}
+            </Fragment>
           ))}
-        </ColumnList>
+        </RowList>
       ) : (
         <p className={styles.footnote}>No children yet.</p>
       )}
       {add && (
-        <div className={people.actions}>
+        <div>
           <AddAction onClick={adding.show}>Add a child</AddAction>
         </div>
       )}

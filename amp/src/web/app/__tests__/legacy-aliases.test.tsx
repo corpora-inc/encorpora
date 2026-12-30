@@ -68,7 +68,19 @@ const state = vi.hoisted(() => ({
   hub: "",
   consent: false,
   parent: false,
+  /** Where a school opens for this person, when not on its overview. */
+  opens: undefined as string | undefined,
 }));
+// The school's own guard decides where it opens (tests/school-landing.test.ts).
+vi.mock("../school-guards", async (original) => {
+  const { elsewhere } = await import("../sign-in-gate");
+  return {
+    ...(await original<typeof import("../school-guards")>()),
+    orgIndex: async () => {
+      if (state.opens) elsewhere(state.opens);
+    },
+  };
+});
 vi.mock("../../features/spaces/settings-hub", () => ({
   loadSettingsHub: async (_session: unknown, overlay?: string) =>
     overlay ? `${state.hub}/${overlay}` : state.hub,
@@ -212,6 +224,8 @@ type Example = {
   me?: object;
   /** This tab's storage as the row finds it. */
   session?: Record<string, string>;
+  /** Where the school opens for them, when not on its overview. */
+  opens?: string;
   /** Progress's kept view for the adult's own learner, afterwards. */
   progress?: Record<string, unknown>;
 };
@@ -647,6 +661,18 @@ const EXAMPLES: Example[] = [
     world: "adult",
     lands: `/school/${SCHOOL}/settings#student-experience`,
   },
+  {
+    from: `/school/${SCHOOL}/schools`,
+    world: "adult",
+    lands: `/school/${SCHOOL}`,
+  },
+  // A teacher of one class: that class, never by way of the school.
+  {
+    from: `/school/${SCHOOL}/schools`,
+    world: "adult",
+    opens: `${CLASS_AT}/today`,
+    lands: `${CLASS_AT}/today`,
+  },
 
   {
     from: "/family/learners",
@@ -773,6 +799,7 @@ const shape = (href: string) => {
 /** The row an example's address is handled by, in its world. */
 async function rowOf(example: Example): Promise<LegacyAlias | undefined> {
   enter(example.world, example.consent, example.me, example.session);
+  state.opens = example.opens;
   try {
     return (await aliasTarget(at(example.from)))?.alias;
   } catch {
@@ -808,6 +835,7 @@ test("every row has an example that reaches it", async () => {
 for (const example of EXAMPLES)
   test(`${example.world}: ${example.from} is one hop to ${example.lands}`, async () => {
     enter(example.world, example.consent, example.me, example.session);
+    state.opens = example.opens;
     const { router, hops } = routerAt(example.from);
     await router.load();
     const { pathname, searchStr, hash } = router.state.location;

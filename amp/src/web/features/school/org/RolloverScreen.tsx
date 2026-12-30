@@ -24,12 +24,19 @@ import { Loading } from "../../../ui/Loading";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { Segmented } from "../../../ui/Segmented";
 import { Select } from "../../../ui/Select";
-import { currentSession, refreshSchool } from "../api";
+import {
+  calendarOptions,
+  currentSession,
+  orgOptions,
+  refreshSchool,
+} from "../api";
+import { useInvitedTeachers, type InvitedTeachers } from "../invited-teachers";
 import { number } from "../classes/teacher-shared";
 import { FlowSteps } from "../../../ui/FlowSteps";
 import { OrgFrame } from "../OrgFrame";
 import { FormNote, gradeLabel, PageHead } from "../parts";
 import { orgPath } from "../paths";
+import { todayIn, yearAfter, yearOf } from "../../school-year/model";
 import { YearRibbon } from "../YearRibbon";
 import { applyRollover, rolloverOptions, rolloverPlanOptions } from "./org-api";
 import styles from "./Org.module.css";
@@ -124,9 +131,9 @@ function DatesStep({
         />
       </div>
       <div className={styles.fieldGroup}>
-        <span className={styles.groupLabel}>Terms</span>
+        <span className={styles.groupLabel}>Grading periods</span>
         <Segmented
-          label="Terms"
+          label="Grading periods"
           compact
           value={draft.division ?? "none"}
           onChange={(value) =>
@@ -135,7 +142,7 @@ function DatesStep({
             })
           }
           options={[
-            { value: "none", label: "None" },
+            { value: "none", label: "Full year" },
             { value: "semester", label: divisionLabels.semester.plural },
             { value: "trimester", label: divisionLabels.trimester.plural },
             { value: "quarter", label: divisionLabels.quarter.plural },
@@ -156,10 +163,12 @@ function DatesStep({
 function ClassesStep({
   draft,
   options,
+  invited,
   onChange,
 }: {
   draft: Draft;
   options: RolloverOptions;
+  invited: InvitedTeachers;
   onChange: (patch: Partial<Draft>) => void;
 }) {
   const many = options.schools.length > 1;
@@ -223,7 +232,10 @@ function ClassesStep({
                 <span>
                   {[
                     many ? klass.school : "",
-                    klass.teachers.join(", ") || "No teacher",
+                    klass.teachers.join(", ") ||
+                      (invited.get(klass.id)?.length
+                        ? `${invited.get(klass.id)!.join(", ")}, invited`
+                        : "No teacher"),
                     `${number(klass.students)} ${klass.students === 1 ? "student" : "students"}`,
                   ]
                     .filter(Boolean)
@@ -328,6 +340,16 @@ function Summary({ result, done }: { result: RolloverResult; done: boolean }) {
     : result.graduates.slice(0, GRADUATES_FIRST);
   return (
     <dl className={styles.summary}>
+      {/* The one thing to stop for, before what will happen. */}
+      {!done && result.yearRunning && (
+        <div>
+          <dt>This year isn’t over yet</dt>
+          <dd>
+            Grades move up and graduating students lose access as soon as you
+            confirm. It’s usually best to do this after the last day of school.
+          </dd>
+        </div>
+      )}
       <div>
         <dt>{result.year.name}</dt>
         <dd>
@@ -338,7 +360,11 @@ function Summary({ result, done }: { result: RolloverResult; done: boolean }) {
       <div>
         <dt>
           {number(result.classes)} {result.classes === 1 ? "class" : "classes"}{" "}
-          carry over
+          {done
+            ? "carried over"
+            : result.classes === 1
+              ? "carries over"
+              : "carry over"}
         </dt>
         <dd>
           Each with a new join code, keeping {number(result.teachers)}{" "}
@@ -351,7 +377,8 @@ function Summary({ result, done }: { result: RolloverResult; done: boolean }) {
       <div>
         <dt>
           {number(result.advanced)}{" "}
-          {result.advanced === 1 ? "student moves" : "students move"} up a grade
+          {result.advanced === 1 ? "student" : "students"}{" "}
+          {done ? "moved" : result.advanced === 1 ? "moves" : "move"} up a grade
         </dt>
         <dd>
           {result.advancing
@@ -365,7 +392,8 @@ function Summary({ result, done }: { result: RolloverResult; done: boolean }) {
       <div>
         <dt>
           {number(result.graduated)}{" "}
-          {result.graduated === 1 ? "student finishes" : "students finish"}
+          {result.graduated === 1 ? "student" : "students"}{" "}
+          {done ? "finished" : result.graduated === 1 ? "finishes" : "finish"}
         </dt>
         <dd>
           {result.graduated === 0 ? (
@@ -392,15 +420,6 @@ function Summary({ result, done }: { result: RolloverResult; done: boolean }) {
           )}
         </dd>
       </div>
-      {!done && result.yearRunning && (
-        <div>
-          <dt>This year isn’t over yet</dt>
-          <dd>
-            Grades move up and graduating students lose access as soon as you
-            confirm. It’s usually best to do this after the last day of school.
-          </dd>
-        </div>
-      )}
       {!done && result.openClasses > 0 && (
         <div>
           <dt>
@@ -466,11 +485,21 @@ export function RolloverScreen() {
   const orgId = params.org;
   const navigate = useNavigate();
   const session = currentSession();
-  const options = useQuery(rolloverOptions(session, orgId));
+  const org = useQuery(orgOptions(session, orgId)).data;
+  const can = org?.can;
+  const offered = !org || can?.includes("year.rollover") === true;
+  const options = useQuery({
+    ...rolloverOptions(session, orgId),
+    enabled: offered && !!org,
+  });
+  const sessions = useQuery(calendarOptions(session, orgId)).data ?? [];
+  const invited = useInvitedTeachers(orgId, can);
   const [draft, setDraft] = useState<Draft | null>(() => readDraft(orgId));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<RolloverResult | null>(null);
+  // The year it carried over from, kept for the link back to it.
+  const [last, setLast] = useState<RolloverOptions["current"] | null>(null);
   useLoggedError(error);
   const data = options.data;
   const step: StepId = isStep(params.step) ? params.step : "dates";
@@ -499,6 +528,7 @@ export function RolloverScreen() {
         toInput(current, data),
       );
       saveDraft(orgId, null);
+      setLast(data.current);
       await refreshSchool(session);
       setResult(applied);
     } catch (failure) {
@@ -513,6 +543,7 @@ export function RolloverScreen() {
       setBusy(false);
     }
   };
+  const next = yearAfter(sessions, yearOf(sessions, todayIn(org?.timezone)));
   const named = current ? yearName(current.startsOn, current.endsOn) : "";
   return (
     <OrgFrame
@@ -525,21 +556,47 @@ export function RolloverScreen() {
       ]}
     >
       <PageHead
+        own
         title={
-          result ? `${result.year.name} is ready` : "Start the new school year"
+          result
+            ? `${result.year.name} is ready`
+            : next
+              ? "New school year"
+              : "Start the new school year"
         }
         detail={
           result
             ? result.alreadyDone
               ? "This year was already set up, so nothing changed."
-              : "History stays: last year’s classes and grades are a click away."
-            : data?.current
+              : "Last year’s classes, grades and report cards stay under Classes."
+            : data?.current && !next
               ? `Carrying over from ${data.current.name}`
               : " "
         }
       />
-      {options.isPending ? (
+      {offered && options.isPending ? (
         <LoadingScreen overlay />
+      ) : !offered ? (
+        <EmptyState
+          title={
+            org.demo
+              ? "The demo stays in this year"
+              : "An admin starts the new year"
+          }
+          action={
+            <Link
+              to="/$"
+              params={{ _splat: orgPath(orgId, "calendar") }}
+              className={buttonClass("primary")}
+            >
+              See this year’s calendar
+            </Link>
+          }
+        >
+          {org.demo
+            ? "In a school of your own, this is where next year’s dates are set and its classes carry over."
+            : "It isn’t offered to your account. Whoever manages the school’s calendar can do it."}
+        </EmptyState>
       ) : !data || !current ? (
         <EmptyState
           title="This didn’t load"
@@ -550,6 +607,23 @@ export function RolloverScreen() {
           }
         >
           Check your connection, then try again.
+        </EmptyState>
+      ) : next && !result ? (
+        // Done already: starting it again would change nothing.
+        <EmptyState
+          title={`${next.name} is set up`}
+          action={
+            <ViewLink
+              to={orgPath(orgId, "classes")}
+              view={{ year: next.id }}
+              className={buttonClass("primary")}
+            >
+              See {next.name} classes
+            </ViewLink>
+          }
+        >
+          It runs {formatDay(next.startsOn)} to {formatDay(next.endsOn)}. Its
+          classes are ready, and this year goes on until then.
         </EmptyState>
       ) : result ? (
         <div className={styles.wizard}>
@@ -562,13 +636,15 @@ export function RolloverScreen() {
             >
               See {result.year.name} classes
             </ViewLink>
-            <Link
-              to="/$"
-              params={{ _splat: orgPath(orgId, "calendar") }}
-              className={buttonClass("secondary")}
-            >
-              Open the calendar
-            </Link>
+            {last && (
+              <ViewLink
+                to={orgPath(orgId, "classes")}
+                view={{ year: last.id }}
+                className={buttonClass("secondary")}
+              >
+                See {last.name} classes
+              </ViewLink>
+            )}
           </div>
         </div>
       ) : (
@@ -581,7 +657,12 @@ export function RolloverScreen() {
           />
           {step === "dates" && <DatesStep draft={current} onChange={change} />}
           {step === "classes" && (
-            <ClassesStep draft={current} options={data} onChange={change} />
+            <ClassesStep
+              draft={current}
+              options={data}
+              invited={invited}
+              onChange={change}
+            />
           )}
           {step === "grades" && (
             <GradesStep draft={current} options={data} onChange={change} />

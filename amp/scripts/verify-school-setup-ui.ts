@@ -603,16 +603,26 @@ async function journey(
   await page.goto(`${origin}/school/${orgId}/staff`);
   await heading(page, "Staff");
   const inviteEmail = `teacher-${randomUUID().slice(0, 8)}@alder.example`;
+  await page.getByRole("button", { name: "Invite someone" }).click();
   await page.getByLabel("Email").fill(inviteEmail);
   await page.getByRole("radio", { name: "Teacher" }).click();
   await page.getByRole("button", { name: "Send invitation" }).click();
   await page.getByText(`Invitation sent to ${inviteEmail}.`).waitFor();
-  check(
-    `${label} a pending invite has its copy link`,
-    (await page.getByRole("button", { name: "Copy invite link" }).count()) >= 1,
-  );
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "detached" });
   await pause(page);
   await shot(page, "staff", width, theme);
+  // Who is invited opens from their row, with the link to send by hand.
+  await page.getByText(inviteEmail).first().click();
+  check(
+    `${label} a pending invite has its copy link`,
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Copy invite link" })
+      .isVisible(),
+  );
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "detached" });
   const invitation = [...mail]
     .reverse()
     .find((entry) => entry.to === inviteEmail);
@@ -741,26 +751,16 @@ async function loneTeacher(
     .waitFor();
   await pause(page);
   await shot(page, "class-landing", width, theme);
-  // Adding one more, from the class's settings.
-  await page.goto(page.url().replace(/\/today$/, "/settings"));
-  // The screen's one h1 is what it is; the class is named in the bar.
-  await page.getByRole("heading", { name: "Settings", level: 1 }).waitFor();
+  // Adding one more, from the class's roster.
+  await page.goto(page.url().replace(/\/today$/, "/roster"));
+  await heading(page, "Students");
   await page.getByText("Noor Haddad").waitFor();
   await pause(page);
-  await page.getByRole("button", { name: "Add student" }).click();
-  const addSheet = page.getByRole("dialog");
-  await addSheet.getByLabel("First name").fill("Mei");
-  await addSheet.getByLabel("Last name").fill("Tran");
-  await addSheet.getByRole("button", { name: "Add student" }).click();
-  await addSheet.getByText("Mei is in this class.").waitFor();
-  check(
-    "adding keeps the address as it was",
-    /\/settings$/.test(new URL(page.url()).pathname) &&
-      !new URL(page.url()).search,
-    page.url(),
-  );
-  await addSheet.getByRole("button", { name: "Close" }).click();
-  await addSheet.waitFor({ state: "detached" });
+  await page.getByRole("link", { name: "Add students" }).click();
+  await page.getByLabel("Names, one on each line").fill("Mei Tran");
+  await page.getByRole("button", { name: "Add these names" }).click();
+  await page.getByRole("button", { name: "Add 1 student" }).click();
+  await page.waitForURL(/\/roster$/);
   await page.getByText("Mei Tran").waitFor();
   if (width >= 1024) {
     const nav = await page
@@ -878,9 +878,7 @@ async function teacherWhoIsAParent(browser: Browser, width: number) {
   // An admin of a whole school opens on its overview.
   await page.getByRole("link", { name: /Birch Road School/ }).click();
   await page.waitForURL(/\/school\/[0-9a-f-]{36}$/);
-  await page
-    .getByText(/students practiced this week|Add your students/)
-    .waitFor();
+  await page.getByRole("heading", { name: "Bring in your classes" }).waitFor();
   await context.close();
 }
 
@@ -1020,7 +1018,7 @@ async function sweep(
     ],
     ["students", `/school/${orgId}/students`, "Students"],
     ["staff", `/school/${orgId}/staff`, "Staff"],
-    ["help", `/school/${orgId}/sign-in-help`, "Sign-in help for IT"],
+    ["help", `/school/${orgId}/sign-in-help`, "Sign-in help"],
     ["calendar", `/school/${orgId}/calendar`, "Calendar"],
     ["license", `/school/${orgId}/license`, "License"],
     ["import", `/school/${orgId}/import`, "Import a roster"],
@@ -1119,6 +1117,7 @@ async function sweep(
       await page.goto(`${origin}/school/${orgId}/staff`);
       await heading(page, "Staff");
       await page.route("**/staff/invites", (route) => route.abort());
+      await page.getByRole("button", { name: "Invite someone" }).click();
       const send = page.getByRole("button", { name: "Send invitation" });
       await page.getByLabel("Email").fill("failed@alder.example");
       const sendBox = await placed(send);

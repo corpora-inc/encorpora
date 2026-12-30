@@ -2,6 +2,8 @@ import type { FastifyBaseLogger } from "fastify";
 import { schoolPilotAccess, schoolAllowance } from "./pilot-access.js";
 import type { Pool } from "pg";
 import { skills } from "../curriculum/catalog.js";
+import { templates } from "../math/engine.js";
+import { printable } from "../workbook/compose.js";
 import { ApiError, type Repository } from "../server/repository.js";
 import { resultLabel } from "../workbook/result-labels.js";
 import {
@@ -102,14 +104,14 @@ async function recentSets(
   if (!people.length) return [];
   return (
     await pool.query(
-      `SELECT w.workbook_date::text AS date,w.number,w.minutes,w.spec->>'focusSkill' AS focus,count(*)::int AS students, array_agg(p.id) AS "studentIds",
+      `SELECT w.workbook_date::text AS date,w.number,w.minutes,w.spec->>'focusSkill' AS focus,w.spec->>'focusTemplate' AS lesson,count(*)::int AS students, array_agg(p.id) AS "studentIds",
          count(*) FILTER (WHERE EXISTS(SELECT 1 FROM amp_attempts a
            WHERE a.learner_id=w.learner_id AND a.request_id LIKE 'paper:'||w.id||':%'))::int AS marked
        FROM amp_workbooks w JOIN amp_people p ON p.learner_id=w.learner_id
        WHERE p.id=ANY($1::uuid[]) AND (
          ($3::date IS NOT NULL AND w.workbook_date=$3::date)
          OR ($3::date IS NULL AND w.workbook_date>=$2::date-60))
-       GROUP BY w.workbook_date,w.number,w.minutes,w.spec->>'focusSkill'
+       GROUP BY w.workbook_date,w.number,w.minutes,w.spec->>'focusSkill',w.spec->>'focusTemplate'
        ORDER BY w.workbook_date DESC,w.number DESC,w.minutes
        LIMIT $4`,
       [people, today, date ?? null, RECENT_SETS],
@@ -122,7 +124,7 @@ export async function stackView(
   klass: { classId: string; orgId: string },
   canPrint: boolean,
   renderer: WorkbookRenderer | null | undefined,
-  skill?: string,
+  { skill, lesson }: { skill?: string; lesson?: string } = {},
 ): Promise<StackView> {
   const dates = await stackDates(pool, klass.orgId);
   const name = (
@@ -170,7 +172,20 @@ export async function stackView(
       const found = skill
         ? skills.find((node) => node.id === skill)
         : undefined;
-      return found ? { id: found.id, title: found.title } : null;
+      if (!found) return null;
+      const taught = lesson
+        ? templates.find(
+            (type) =>
+              type.id === lesson &&
+              type.skillId === found.id &&
+              printable(type),
+          )
+        : undefined;
+      return {
+        id: found.id,
+        title: found.title,
+        ...(taught ? { lesson: { id: taught.id, title: taught.title } } : {}),
+      };
     })(),
   };
 }
@@ -321,6 +336,7 @@ export async function makeStudentWorkbook(
     paper: WorkbookRecord["paper"];
     number: number;
     skill?: string;
+    lesson?: string;
   },
 ) {
   const student = await studentInClass(pool, klass.classId, personId);
@@ -331,11 +347,15 @@ export async function makeStudentWorkbook(
       student.account_id,
       student.learner_id,
       async (tx) => {
-        const { skill, ...rest } = input;
+        const { skill, lesson, ...rest } = input;
         const made = await findOrMakeWorkbook(
           tx,
           student.learner_id,
-          { ...rest, ...(skill ? { focusSkill: skill } : {}) },
+          {
+            ...rest,
+            ...(skill ? { focusSkill: skill } : {}),
+            ...(lesson ? { focusTemplate: lesson } : {}),
+          },
           at,
           {
             allowed: (date) => {

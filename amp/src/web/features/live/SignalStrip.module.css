@@ -28,6 +28,9 @@
 .strip[data-empty] .label {
   display: flex;
 }
+.strip[data-resting][data-empty] > * {
+  visibility: hidden;
+}
 .count {
   display: inline-grid;
   place-items: center;
@@ -105,6 +108,14 @@
   padding-block: 0;
   padding-inline: var(--space-3);
   font-size: var(--text-table);
+}
+/* A phone's strip: "New pictures" sits on two lines, so the student's name
+   keeps its room beside it. "Got it" is short enough for one. */
+.strip:not([data-roomy]) .request .action[data-kind="forgot_picture"] {
+  width: min-content;
+  padding-inline: var(--space-2);
+  line-height: 1.15;
+  white-space: normal;
 }
 .strip .more {
   flex: none;

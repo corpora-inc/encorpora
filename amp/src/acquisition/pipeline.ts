@@ -53,11 +53,24 @@ export const weeklyHoldSchema = z
 export const weeklyReleaseSchema = z
   .object({ action: z.literal("release-weekly"), reason: text })
   .strict();
+/** The study's place rule's stop (docs/research-join.md, "Stopping it"):
+ * `hold-study-places` works at once, in the middle of a run too: nobody is
+ * told, reminded or lapsed until `release-study-places`. It names no
+ * account. A notice whose days ran out while held is void, and its account
+ * is told afresh. */
+export const placeHoldSchema = z
+  .object({ action: z.literal("hold-study-places"), reason: text })
+  .strict();
+export const placeReleaseSchema = z
+  .object({ action: z.literal("release-study-places"), reason: text })
+  .strict();
 export const pipelineCommandSchema = z.discriminatedUnion("action", [
   classificationCommandSchema,
   templateApprovalSchema,
   weeklyHoldSchema,
   weeklyReleaseSchema,
+  placeHoldSchema,
+  placeReleaseSchema,
   z
     .object({
       action: z.literal("reconcile-sent"),
@@ -279,6 +292,29 @@ async function holdWeekly(
   };
 }
 
+/** Idempotent, as the weekly's. */
+async function holdStudyPlaces(
+  pool: Pool,
+  c: z.infer<typeof placeHoldSchema> | z.infer<typeof placeReleaseSchema>,
+) {
+  const changed =
+    c.action === "hold-study-places"
+      ? await pool.query(
+          "INSERT INTO amp_study_place_holds(id,reason) VALUES($1,$2) ON CONFLICT DO NOTHING",
+          [randomUUID(), c.reason],
+        )
+      : await pool.query(
+          "UPDATE amp_study_place_holds SET released_at=now(),release_reason=$1 WHERE released_at IS NULL",
+          [c.reason],
+        );
+  return {
+    replay: !changed.rowCount,
+    result: {
+      studyPlaces: c.action === "hold-study-places" ? "held" : "released",
+    },
+  };
+}
+
 /** One message at a time (parent-followup/ledger.ts), read under the
  * address's lock: refuses with "Held:" when the person had a message inside
  * the window or has one still unresolved. */
@@ -311,6 +347,8 @@ export async function runPipelineCommand(pool: Pool, input: unknown) {
   if (c.action === "approve-template") return approveTemplate(pool, c);
   if (c.action === "hold-weekly" || c.action === "release-weekly")
     return holdWeekly(pool, c);
+  if (c.action === "hold-study-places" || c.action === "release-study-places")
+    return holdStudyPlaces(pool, c);
   const db = await pool.connect();
   try {
     await db.query("BEGIN");

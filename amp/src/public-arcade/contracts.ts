@@ -19,8 +19,8 @@ export type PublicShelf = {
     entry: string;
   }[];
   /** Whether an account made now earns play with right answers: rewards are
-   * offered to every family (`AMP_REWARDS=all`). The pages promise it only
-   * when it is so. */
+   * offered to every family (`AMP_REWARDS=all`) and start on
+   * (rewards/settings.ts). The pages promise it only when it is so. */
   earns: boolean;
 };
 

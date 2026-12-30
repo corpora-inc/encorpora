@@ -1,6 +1,8 @@
 import { useEffect, useReducer, useState } from "react";
 import { createPortal } from "react-dom";
-import { useSessionOrNull } from "../../lib/session";
+import { useQuery } from "@tanstack/react-query";
+import { meOptions } from "../../lib/query";
+import { forSession, useSessionOrNull } from "../../lib/session";
 import { useShellDrawerActions } from "../../lib/shell-slots";
 import { handIsUp, useHand } from "./hand";
 import styles from "./RaiseHand.module.css";
@@ -46,7 +48,9 @@ const icon = (
  * and a new problem's hand asks the server nothing. Nothing here counts or
  * judges how often a child asks. Every student sign-in has it: a class's
  * student, a family's child on their own device, and a child on a device
- * their parent handed them (the parent answers that hand). An adult's
+ * their parent handed them. In a family the hand is there only while a
+ * session the parent started runs, and the menu never has it: with none
+ * running there is no class, and nobody watching for one. An adult's
  * sign-in (a parent's or teacher's own practice): no button.
  */
 export function RaiseHand({ problem }: { problem?: string }) {
@@ -63,6 +67,9 @@ function Hand({ problem }: { problem?: string }) {
   if (arrived.problem !== problem) setArrived({ problem, live: inSession });
   const atEnd = arrived.problem === problem ? arrived.live : inSession;
   const { raise, lower } = useHand();
+  // Practice holds the child's `/me` before it opens (join/api.ts).
+  const me = useQuery(forSession(useSessionOrNull(), meOptions)).data;
+  const family = !!(me?.signedIn && me.school?.family);
   const menu = useShellDrawerActions();
   // Whether the hand is one of the open menu's rows: settled as the menu
   // opens, for as long as it is open (an open menu's rows never move). A
@@ -71,7 +78,7 @@ function Hand({ problem }: { problem?: string }) {
   // the next time the menu opens.
   const [opened, setOpened] = useState({ menu, row: !inSession });
   if (opened.menu !== menu) setOpened({ menu, row: !inSession });
-  const row = opened.menu === menu ? opened.row : !inSession;
+  const row = !family && (opened.menu === menu ? opened.row : !inSession);
   const up = handIsUp(signals);
   const toggle = () => (up ? lower() : raise());
   const [, tick] = useReducer((n: number) => n + 1, 0);

@@ -7,6 +7,7 @@ import {
   chooseAxes,
   defineAxis,
   surfaceStream,
+  wordingSince,
   type Random,
 } from "./variation/axes";
 
@@ -104,7 +105,13 @@ const drawn = (
   scene: scene(...elements).build({ title, width, maxHeight }),
 });
 
-const nounAt = (s: Random) => NOUNS[s(0, NOUNS.length - 1)]!;
+/** What the picture draws, by its own name. Until version 4 the words named
+ * cups, dogs or buttons over a picture of dots. The draw is made either way, so
+ * every number after it is the one the seed always gave. */
+const nounAt = (s: Random, drawnAs: "dot" | "square" | "counter"): string => {
+  const named = NOUNS[s(0, NOUNS.length - 1)]!;
+  return wordingSince(4) ? drawnAs : named;
+};
 
 function legacy(r: Random): Built {
   const n = r(1, 10);
@@ -131,7 +138,7 @@ function oneMore(templateId: string, seed: string, leaves: boolean): Built {
     templateId,
     `${seed}:${leaves ? "leaves" : "arrives"}`,
   );
-  const noun = nounAt(s);
+  const noun = nounAt(s, "counter");
   const n = leaves
     ? s(2, 20)
     : s(1, 5) === 1
@@ -215,7 +222,7 @@ function oneMore(templateId: string, seed: string, leaves: boolean): Built {
 
 function miscount(templateId: string, seed: string): Built {
   const s = surfaceStream(templateId, `${seed}:miscount`);
-  const noun = nounAt(s);
+  const noun = nounAt(s, "dot");
   const n = s(6, 10);
   const right = s(1, 4) === 1;
   const many = plural(noun);
@@ -293,8 +300,11 @@ function arrangement(
   layout: "line" | "array" | "circle" | "scatter",
 ): Built {
   const s = surfaceStream(templateId, `${seed}:${layout}`);
-  const noun = nounAt(s);
-  const many = plural(noun);
+  let noun = nounAt(
+    s,
+    layout === "circle" || layout === "scatter" ? "counter" : "dot",
+  );
+  let many = plural(noun);
   let rows = 1;
   let columns = 1;
   let elements: Element[];
@@ -310,13 +320,18 @@ function arrangement(
     const pair = s(1, 8) === 1 ? [4, 5] : pairs[s(0, pairs.length - 1)]!;
     rows = pair[0]!;
     columns = pair[1]!;
+    const shape = s(0, 1) === 0 ? "dot" : "square";
+    if (wordingSince(4)) {
+      noun = shape;
+      many = plural(noun);
+    }
     elements = [
       {
         type: "array",
         id: "grid",
         rows,
         columns,
-        shape: s(0, 1) === 0 ? "dot" : "square",
+        shape,
       },
     ];
     title = `A rectangular array of ${many}`;

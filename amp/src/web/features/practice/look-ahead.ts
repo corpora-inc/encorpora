@@ -10,6 +10,8 @@
  * memory now only covers a screen opened without it.
  * Small on purpose: this is all of Colorful the app's first code carries.
  */
+import type { PracticeState } from "../../../learning/practice-settings";
+import type { PracticeScope } from "./practice-settings";
 import { qk } from "../../lib/keys";
 import { queryClient } from "../../lib/query-client";
 import { logAhead } from "../../lib/ahead";
@@ -106,6 +108,12 @@ export function clearAhead() {
 
 /** Reads under way, per learner: two screens asking share one. */
 const reading = new Map<string, Promise<void>>();
+/** Set once look-first.ts is here: whether everything the learner's first
+ * frame wears is in hand (the look's host, Colorful's dress, the points
+ * badge), as it stands now. Settings in the cache alone never say so: a
+ * hand-over and the menu put them there too, with none of the rest. */
+let inHand: ((scope: PracticeScope, state: PracticeState) => boolean) | null =
+  null;
 
 /**
  * The learner's look, read before their first screen paints (the frame's
@@ -117,22 +125,22 @@ const reading = new Map<string, Promise<void>>();
  * inside the app must land within the frame it was asked in (closing a book
  * puts the focus back on its button on the next frame, and a chunk import
  * here, even one already loaded, landed the screen a frame too late for it).
+ * Rewards turned on since, or a cache let go, are brought again.
  */
-export function lookFirst(
-  scope: { identity: string; learnerId: string; token?: string } | null,
-): Promise<void> {
+export function lookFirst(scope: PracticeScope | null): Promise<void> {
   if (!scope?.learnerId) return Promise.resolve();
-  if (
-    queryClient.getQueryData(
-      qk.practiceSettings(scope.identity, scope.learnerId),
-    ) !== undefined
-  )
-    return Promise.resolve();
   const key = `${scope.identity}:${scope.learnerId}`;
+  const known = queryClient.getQueryData<PracticeState>(
+    qk.practiceSettings(scope.identity, scope.learnerId),
+  );
+  if (known !== undefined && inHand?.(scope, known)) return Promise.resolve();
   let pending = reading.get(key);
   if (!pending) {
     pending = import("./look-first")
-      .then(({ lookBeforePaint }) => lookBeforePaint(scope))
+      .then((first) => {
+        inHand = first.lookInHand;
+        return first.lookBeforePaint(scope);
+      })
       .catch((error: unknown) =>
         logAhead("The look didn’t load ahead; the screen reads it", error),
       )

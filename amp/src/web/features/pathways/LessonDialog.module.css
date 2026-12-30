@@ -46,31 +46,21 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
-/* One row: the page's Try first (primary), then the film (secondary). */
+/* The page's Try first (primary), then the film's card (FilmCard.tsx), each
+   on a line of its own. */
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
 }
 .actions > * {
   margin: 0;
 }
-.actions :global(.lesson-film-meta) {
-  display: inline;
-  color: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  font-variant-numeric: var(--numeric);
+.actions > :global(.film-card) {
+  inline-size: 100%;
 }
-.actions :global(.lesson-film-glyph) {
-  margin-right: var(--space-2);
-  font-size: 0.8em;
-}
-/* A phone: the same two, stacked, each the full width. */
+/* A phone: Try is the full width. */
 @media (max-width: 640px) {
-  .actions {
-    flex-direction: column;
-  }
   .actions.actions > * {
     width: 100%;
   }

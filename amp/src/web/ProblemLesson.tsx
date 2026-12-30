@@ -13,7 +13,7 @@ import { dataWalkthrough } from "../math/scene/data-walkthroughs";
 import { LessonVideo } from "./LessonVideo";
 import { GlossaryBlock, GlossaryProvider } from "./ui/Glossary";
 import { KeyWords } from "./ui/KeyWords";
-import { FilmLink } from "./features/films/FilmLink";
+import { FilmCard } from "./features/films/FilmCard";
 import {
   LessonAnswer,
   LessonPart,
@@ -156,7 +156,9 @@ export function ProblemLesson({
     <GlossaryProvider payload={lesson}>
       <LessonSheet>
         {film && lesson.film && (
-          <FilmLink
+          <FilmCard
+            own
+            className="lesson-film-link"
             templateId={lesson.templateId}
             film={lesson.film}
             onOpen={onWatchFilm}

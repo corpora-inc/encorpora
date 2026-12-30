@@ -299,6 +299,10 @@ test(
       };
     };
     const before = await counted();
+    // What is counted is counted for a school day. One that ends between the
+    // two reads changes it with no teacher involved (CI met this at midnight
+    // in New York, to the second).
+    const beforeOn = schoolDay();
     const studentsBefore = (await map(rivera)).students;
     const strandsBefore = (await map(rivera)).strands;
 
@@ -595,10 +599,12 @@ test(
 
     await t.test(
       "never counted: grades, medians, Today, time, rosters, seats and exports",
-      async () => {
+      async (sub) => {
         // The teachers' lines are on, and they worked far more than anyone.
         assert.equal((await map(rivera)).teachers.length, 2);
         const after = await counted();
+        if (schoolDay() !== beforeOn)
+          return sub.skip("the school's day ended between the two reads");
         assert.deepEqual(after.gradebook, before.gradebook);
         assert.deepEqual(after.today, before.today);
         assert.deepEqual(after.time, before.time);

@@ -17,6 +17,12 @@ export const programShortName = (program: { id?: string; name: string }) =>
 export const waitForProgram = (program: string) =>
   `${program} can take a few days to pay. Full access starts when it does.`;
 
+/** Under Continue at the plan: when practice starts and who pays. */
+export const planStepNote = (program: string, startsNow: boolean) =>
+  startsNow
+    ? `Full access starts as soon as you create the invoice. ${program} pays it after.`
+    : waitForProgram(program);
+
 /** Under Create invoice: what creating it does. `who` is the learner's name,
  * or null for the adult's own practice. */
 export function createInvoiceNote({

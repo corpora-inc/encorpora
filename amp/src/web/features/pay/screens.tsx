@@ -55,6 +55,11 @@ import styles from "./Pay.module.css";
 const hasFull = (learner: PayLearner) =>
   `${whoName(learner)} ${learner.adult ? "have" : "has"} full access`;
 
+/** The subtitle under a title that says "… has full access": nothing, for
+ * it names them already. */
+const unlessNamed = (learner: PayLearner) =>
+  learner.hasAccess ? "" : forWhom(learner);
+
 /** The overlay: its title, then its body once the account and learner are
  * known (the sheet is its full height from the start, so nothing moves). */
 function PayOverlay({
@@ -330,6 +335,7 @@ export function PayCardDoneScreen() {
       title={({ learner }) =>
         learner.hasAccess ? hasFull(learner) : "Confirming your payment"
       }
+      description={unlessNamed}
       screen="card-done"
     >
       {() => <CardDoneBody />}
@@ -364,6 +370,9 @@ export function PayInvoiceScreen() {
         invoiceGivesAccess(record, learner)
           ? `${hasFull(learner)} now`
           : "Your invoice is ready"
+      }
+      description={(learner) =>
+        invoiceGivesAccess(record, learner) ? "" : forWhom(learner)
       }
       screen="invoice"
     >

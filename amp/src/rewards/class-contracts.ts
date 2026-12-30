@@ -15,6 +15,11 @@ const rewardStudent = z.strictObject({
 });
 export type RewardStudent = z.infer<typeof rewardStudent>;
 
+/** The query a page adds to that read to be told what the class's school
+ * says (`school`). Without it the answer is as it was before there was one: a
+ * page loaded then refuses a field it doesn't know. */
+export const WITH_SCHOOL = "school";
+
 /**
  * `GET /school/classes/:class/rewards`: a class's reward controls, or only
  * that rewards aren't open to it (`AMP_REWARDS`), in which case its adults
@@ -27,6 +32,18 @@ export const rewardClassResource = z.discriminatedUnion("available", [
     /** This reader may change them (a teacher, the family's holder). */
     canEdit: z.boolean(),
     settings: classSettings,
+    /** Where a school or district above the class has a word about the
+     * switch: what it says, who says it, whether it is locked there, and
+     * whether the class chose for itself. Absent while none has, and for a
+     * reader that did not ask (`WITH_SCHOOL`). */
+    school: z
+      .strictObject({
+        on: z.boolean(),
+        name: z.string(),
+        locked: z.boolean(),
+        own: z.boolean(),
+      })
+      .optional(),
     /** What each dial is when its adults haven't chosen: the class's
      * policy's value, else the default (variables.ts). */
     dialDefaults: z.record(z.string(), z.unknown()),

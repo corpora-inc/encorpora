@@ -32,6 +32,22 @@ const tab = (
   phone = false,
 ): TabItem => ({ id, label, path, ...(phone ? { phone: true } : {}) });
 
+/** One tab over several views, those this person may open: it leads to the
+ * first, holds the rest as its row of views, and is gone with none. */
+const group = (
+  id: string,
+  label: string,
+  views: readonly TabItem[],
+): TabItem[] =>
+  views.length
+    ? [
+        {
+          ...tab(id, label, views[0]!.path, true),
+          ...(views.length > 1 ? { views } : {}),
+        },
+      ]
+    : [];
+
 /** A class this size or smaller, in a family, has no Grades tab: each
  * child's grade is a line on the Map, and report cards are their own tab. */
 export const SMALL_CLASS = 6;
@@ -82,28 +98,36 @@ export function familyPlaceTabs(family: string): TabItem[] {
   ];
 }
 
-/** A school's class: a teacher's day-to-day on a phone. A past year keeps
- * its grades and time. */
+/** A school's class: Today, its students, its settings. Every view of the
+ * same students (where they are, their grades, their time, their paper, how
+ * they sign in) is under Students, one row of views, never tabs of their
+ * own. A past year keeps its grades and time. */
 export function classroomTabs(
   org: string,
   classId: string,
   { past = false, can }: { past?: boolean; can?: readonly string[] } = {},
 ): TabItem[] {
   const at = (leaf: string) => `school/${org}/classes/${classId}/${leaf}`;
-  const items = [
-    tab("today", "Today", at("today"), true),
-    tab("map", "Map", at("map"), true),
-    tab("gradebook", "Grades", at("gradebook"), true),
-    tab("roster", "Students", at("roster"), true),
+  const students = [
+    tab("map", "Levels", at("map")),
+    tab("gradebook", "Grades", at("gradebook")),
     tab("time", "Time", at("time")),
     tab("workbooks", "Workbooks", at("workbooks")),
-    tab("settings", "Settings", at("settings")),
+    tab("roster", "Roster", at("roster")),
+  ]
+    .filter((item) => !past || item.id === "gradebook" || item.id === "time")
+    .filter(allowed(can));
+  const own = past
+    ? []
+    : [
+        tab("today", "Today", at("today"), true),
+        tab("settings", "Settings", at("settings"), true),
+      ].filter(allowed(can));
+  return [
+    ...own.filter((item) => item.id === "today"),
+    ...group("students", "Students", students),
+    ...own.filter((item) => item.id === "settings"),
   ];
-  return (
-    past
-      ? items.filter((item) => item.id === "gradebook" || item.id === "time")
-      : items
-  ).filter(allowed(can));
 }
 
 /** A class's Today, its home. */
@@ -133,10 +157,13 @@ export const openedAt = ({
         ? `school/${id}/classes`
         : `school/${id}`;
 
-/** A school, network or district: exactly what its API says this person may
- * read. Where the school doesn't open on its overview for them (`lone`,
- * schools/opening.ts), it has none of the overview's weight; a one-class
- * school's (`solo`) year is its class's Settings, so it has no Calendar. */
+/** A school, network or district: how it is doing, its classes, its staff
+ * and its settings, with exactly the views its API says this person may
+ * read. What is set once a year or read when asked for (the license, the
+ * calendar, privacy, integrations) is a view of Settings. Where the
+ * school doesn't open on its overview for them (`lone`, schools/opening.ts),
+ * it has none of the overview's weight; a one-class school's (`solo`) year is
+ * its class's Settings, so it has no Calendar. */
 export function schoolTabs(
   org: Pick<OrgResource, "id" | "kind" | "can" | "solo">,
   { lone = false }: { lone?: boolean } = {},
@@ -144,25 +171,68 @@ export function schoolTabs(
   const can = new Set<string>(org.can ?? []);
   const at = (leaf: string) =>
     leaf === "overview" ? `school/${org.id}` : `school/${org.id}/${leaf}`;
-  const district = org.kind === "district" || org.kind === "network";
-  return (
-    [
-      ["overview", "Overview", "overview.read", true, !lone],
-      ["schools", "Schools", "overview.read", false, district && !lone],
-      ["classes", "Classes", "classes.read", true, true],
-      // A one-class school keeps its staff for whoever may read them: the
-      // co-teacher to invite, the aide to add.
-      ["staff", "Staff", "staff.read", true, true],
-      ["license", "License", "license.read", true, true],
-      ["calendar", "Calendar", "calendar.read", false, !org.solo],
-      ["privacy", "Privacy", "privacy.read", false, true],
-      ["activity", "Activity", "activity.read", false, !lone],
-      ["settings", "Settings", "settings.read", false, true],
-      ["integrations", "Integrations", "integrations.read", false, true],
-    ] as const
-  )
-    .filter(([, , permission, , shown]) => shown && can.has(permission))
-    .map(([id, label, , phone]) => tab(id, label, at(id), phone));
+  type View = readonly [
+    id: string,
+    label: string,
+    permission: string,
+    shown?: boolean,
+  ];
+  const views = (rows: readonly View[]) =>
+    rows
+      .filter(([, , permission, shown = true]) => shown && can.has(permission))
+      .map(([id, label]) => tab(id, label, at(id), true));
+  return [
+    // How it is doing: the answer, then the term's practice and where
+    // students stand, each a view of the same school.
+    ...group(
+      "overview",
+      "Overview",
+      views([
+        ["overview", "Summary", "overview.read", !lone],
+        ["practice", "Practice", "overview.read", !lone],
+        ["standing", "Levels", "overview.read", !lone],
+      ]),
+    ),
+    ...group(
+      "classes",
+      "Classes",
+      can.has("classes.read")
+        ? views([
+            ["classes", "All classes", "classes.read"],
+            ["students", "Students", "students.read", org.kind !== "family"],
+            [
+              "import",
+              "Import students",
+              "roster.import",
+              org.kind === "school",
+            ],
+          ])
+        : [],
+    ),
+    // A one-class school keeps its staff for whoever may read them: the
+    // co-teacher to invite, the aide to add.
+    ...group(
+      "staff",
+      "Staff",
+      views([
+        ["staff", "All staff", "staff.read"],
+        ["sign-in-help", "Sign-in help", "staff.read"],
+        // Who did what: a view of the people here, not a setting.
+        ["activity", "Activity", "activity.read", !lone],
+      ]),
+    ),
+    ...group(
+      "settings",
+      "Settings",
+      views([
+        ["settings", "General", "settings.read"],
+        ["license", "License", "license.read"],
+        ["calendar", "Calendar", "calendar.read", !org.solo],
+        ["privacy", "Privacy", "privacy.read"],
+        ["integrations", "Integrations", "integrations.read"],
+      ]),
+    ),
+  ];
 }
 
 /** A family's child's record, at the child's own addresses: their page

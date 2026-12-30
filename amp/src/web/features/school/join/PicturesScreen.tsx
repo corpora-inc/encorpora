@@ -22,6 +22,7 @@ import {
 import { JoinProblem } from "./ClassScreen";
 import { JoinFrame } from "./JoinFrame";
 import { useForgotPicture } from "./forgot";
+import { rememberClass } from "./last-class";
 import { Picture, pictureNames } from "./pictures";
 import styles from "./Join.module.css";
 import { logAhead } from "../../../lib/ahead";
@@ -88,14 +89,16 @@ export function PicturesScreen() {
     setMessage("");
     setCanRetry(false);
     try {
-      await finish(
-        await signInWithPictures({
-          code,
-          personId: params.person,
-          pictures,
-          set: firstTime,
-        }),
-      );
+      const grant = await signInWithPictures({
+        code,
+        personId: params.person,
+        pictures,
+        set: firstTime,
+      });
+      // A shared tablet goes round the class: the next child starts here.
+      if (grant.mode === "shared" && roster.data)
+        rememberClass({ code, name: roster.data.class.name });
+      await finish(grant);
       forgot.done();
     } catch (error) {
       const failure = error as JoinError;
@@ -188,7 +191,7 @@ export function PicturesScreen() {
     ? `Your ${adult} has been asked.`
     : stop
       ? stop.message
-      : confirming
+      : confirming || (firstTime && busy)
         ? "Remember these 3"
         : firstTime
           ? "Pick 3 pictures you’ll remember"

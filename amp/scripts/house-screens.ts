@@ -139,8 +139,9 @@ export function houseScreens({
       name: "child-page",
       path: "/overview",
       // The page, with its practice-time chart drawn (the run puts a week
-      // of practice on record first, verify-house-ui.ts): the chart's box
-      // holds a loading line until its days arrive (ChildActivity.tsx).
+      // of practice and a level on record first, lib/house-family.ts): the
+      // chart's box holds a loading line until its days arrive
+      // (ChildActivity.tsx).
       ready: '[data-child-page] [role=group][aria-label$="practice time"]',
       overlays: [
         // The menu, open. It was left out while a finger that began a
@@ -187,7 +188,7 @@ export function houseScreens({
       name: "class-settings",
       path: classroom,
       ready:
-        'main:has([aria-label="Students left off standings"]) [role=group][aria-label="Left off rewards"]',
+        'main:has([aria-label="Students left off standings"]) [role=group][aria-label="Left off games"]',
       overlays: [
         {
           name: "a game's settings",

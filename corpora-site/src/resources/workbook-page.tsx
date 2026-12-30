@@ -103,7 +103,7 @@ export function WorkbookPage({
         </p>
         <div className="actions">
           <a className="button" href={appEntry(config)}>
-            Make a workbook for my learner ↗
+            Make a workbook for my learner
           </a>
           <a href="/personalized-workbooks/">See personalized workbooks</a>
         </div>

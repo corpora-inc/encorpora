@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
+import { filmPosterUrl } from "../../../content/film-posters";
 import { lessonFilms } from "../../../content/lesson-films";
 import type { LessonIndex } from "../../../content/lesson-index-build";
-import { buttonClass } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
 import { useLayerBack } from "../../ui/LayerControls";
-import { FilmLink } from "../films/FilmLink";
+import { FilmCard } from "../films/FilmCard";
 import { LessonBoundary } from "./LessonRecovery";
 // In this chunk, not one of its own: the lesson's wait is drawn in the same
 // frame as the head, never a moment later.
@@ -22,8 +22,8 @@ const lessonIndex = index as unknown as LessonIndex;
  * again, and closing returns to that screen (lib/return-to.ts).
  *
  * Everything is in its final place on the first frame: the problem type's
- * title (this chunk's index), then one row of what to do with it (the page's
- * Try, then its film, from the film catalogue), then the lesson, or its wait
+ * title (this chunk's index), then what to do with it (the page's Try, then
+ * its film as a card, from the film catalogue), then the lesson, or its wait
  * where the lesson will be.
  */
 export default function LessonDialog({
@@ -106,10 +106,14 @@ function LessonHead({
         <div className={styles.actions}>
           {action}
           {film && (
-            <FilmLink
+            <FilmCard
+              own
+              className="lesson-film-button"
               templateId={lesson}
-              film={film}
-              button={buttonClass("secondary", "lesson-film-button")}
+              film={{
+                duration: film.duration,
+                poster: filmPosterUrl(film.id) ?? null,
+              }}
             />
           )}
         </div>

@@ -360,6 +360,34 @@ nav button {
 .practice-tools button {
   min-height: 44px;
 }
+/* Listen (features/practice/Listen.tsx): a child who can't read finds the
+   speaker. */
+[data-listen] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* It has no word to give it a width: a full target wherever the row's word
+   buttons share or shrink (the phone's row, the feedback sheet's five). */
+.practice-tools button[data-listen],
+.shell.immersive .practice-tools button[data-listen],
+.shell.immersive
+  .feedback
+  .practice-tools:has(> :nth-child(1))
+  button[data-listen] {
+  flex: none;
+  min-width: 44px;
+}
+[data-listen] svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .math-keypad {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
