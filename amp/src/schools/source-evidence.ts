@@ -89,8 +89,18 @@ export async function applySourceEvidence(
           if (conflict)
             throw new SchoolError(409, "source_membership_conflict");
         }
+        // An enrollment's end may be a date already past. When the end
+        // changes, the row says when it was written: until then the person
+        // was in the class in AMP (migration 0214; the study's place rule
+        // counts a teacher's class until then, parent-followup/audience.ts
+        // `TAUGHT_UNTIL`).
+        const recorded =
+          table === "amp_enrollments"
+            ? `,end_recorded_at=CASE WHEN $3::date IS NULL THEN NULL
+                 WHEN end_on IS DISTINCT FROM $3::date THEN now() ELSE end_recorded_at END`
+            : "";
         await db.query(
-          `UPDATE ${table} SET begin_on=COALESCE($2::date,begin_on),end_on=$3 WHERE id=$1`,
+          `UPDATE ${table} SET begin_on=COALESCE($2::date,begin_on),end_on=$3::date${recorded} WHERE id=$1`,
           [owned, period.startsOn ?? null, period.endsOn ?? null],
         );
         return owned;

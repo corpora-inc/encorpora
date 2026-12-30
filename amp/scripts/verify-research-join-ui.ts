@@ -487,7 +487,7 @@ async function pass(days: number) {
     "UPDATE amp_research_consents SET consented_at=consented_at-$1::interval",
     "UPDATE amp_access_gifts SET activated_at=activated_at-$1::interval WHERE source='research' AND ends_at>now()+interval '1 day'",
     "UPDATE amp_attempts SET created_at=created_at-$1::interval",
-    `UPDATE amp_study_place_notices SET created_at=created_at-$1::interval,quiet_since=quiet_since-$1::interval,
+    `UPDATE amp_study_place_notices SET created_at=created_at-$1::interval,
        noticed_at=noticed_at-$1::interval,reminded_at=reminded_at-$1::interval,lapsed_at=lapsed_at-$1::interval`,
     "UPDATE amp_parent_followup_outbox SET accepted_at=accepted_at-$1::interval,send_by=send_by-$1::interval WHERE stage LIKE 'study-place-%'",
     "UPDATE amp_acquisition_messages SET sent_at=sent_at-$1::interval",

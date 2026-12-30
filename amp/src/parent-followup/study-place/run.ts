@@ -48,7 +48,13 @@ import {
   readPlaces,
   type PlaceRow,
 } from "../../research/place-rule.js";
-import { PLACE_ACTIVITY, STUDY_ONLY, TEACHES_OTHERS } from "../audience.js";
+import { STUDY_CLASS_GRACE_DAYS } from "../../schools/pilot-access.js";
+import {
+  OTHER_ACCESS,
+  PLACE_ACTIVITY,
+  STUDY_ONLY,
+  TEACHES_OTHERS,
+} from "../audience.js";
 import {
   POSSIBLY_A_CHILD,
   STUDY_PLACE_PREFIX,
@@ -236,14 +242,15 @@ async function tell(pool: Pool, study: string, accountId: string) {
     if (!row || decision?.action !== "notice") return false;
     const id = randomUUID();
     const made = await client.query(
-      `INSERT INTO amp_study_place_notices(id,account_id,study,quiet_since,channel,notice_days,zone)
-       VALUES($1,$2,$3,$4,$5,$6,$7)
+      // Since when the account has been quiet is not kept: it can be an
+      // answer's own time, and the row outlives the answer (migration 0214).
+      `INSERT INTO amp_study_place_notices(id,account_id,study,channel,notice_days,zone)
+       VALUES($1,$2,$3,$4,$5,$6)
        ON CONFLICT(account_id,study) WHERE closed_at IS NULL DO NOTHING`,
       [
         id,
         accountId,
         study,
-        decision.since,
         decision.channel,
         decision.days,
         // The zone its days are named in, from now on (migration 0212).
@@ -292,7 +299,7 @@ async function remind(pool: Pool, study: string, accountId: string) {
 async function close(
   pool: Pool,
   row: PlaceRow,
-  reason: "practiced" | "exempt" | "unsent" | "expired",
+  reason: "practiced" | "removed" | "exempt" | "unsent" | "expired",
 ) {
   return locked(pool, row.account_id, async (client) => {
     const closed = await client.query(
@@ -378,6 +385,9 @@ const ROW = `SELECT o.id,o.user_id,o.stage,o.payload,o.attempts,o.first_dispatch
       AND ${TEACHES_OTHERS("'amp|'||o.user_id")}) IS TRUE AS in_class,
     ${PLACE_CLASS_HELD("'amp|'||o.user_id")} AS class_held,
     ${STUDY_ONLY("'amp|'||o.user_id")} AS study_only,
+    ${OTHER_ACCESS("'amp|'||o.user_id")} AS other_access,
+    (SELECT max(LEAST(sg.ends_at,sg.revoked_at)) FROM amp_access_gifts sg WHERE sg.account_id='amp|'||o.user_id
+      AND sg.source='research' AND sg.activated_at IS NOT NULL) AS study_ended_at,
     (SELECT count(*)::int FROM amp_acquisition_messages hm WHERE hm.user_id=o.user_id
       AND (hm.channel<>'app' OR hm.intent_key LIKE '${WEEKLY_PREFIX}%')
       AND hm.status='sent' AND hm.sent_at>now()-interval '3 days') AS recent_hand,
@@ -424,6 +434,11 @@ interface MailRow {
   in_class: boolean;
   class_held: boolean;
   study_only: boolean;
+  /** Access bought or given apart from the study (`OTHER_ACCESS`). */
+  other_access: boolean;
+  /** When its study access ends or ended (a running one, far ahead): what
+   * the hold on its class is counted from (`amp_class_study_end`). */
+  study_ended_at: Date | null;
   recent_hand: number;
   now: Date;
 }
@@ -457,6 +472,7 @@ export function placeMailStop(
     | "closed_at"
     | "consented_at"
     | "study_only"
+    | "other_access"
     | "last_at"
     | "send_by"
     | "attempts"
@@ -479,6 +495,10 @@ export function placeMailStop(
     if (!row.study_only) return "not-study-only";
     if (row.last_at && row.last_at > row.notice_created_at!) return "practiced";
   }
+  // A lapse note says the place can be taken back. An account that has
+  // since bought or been given other access has nothing to take back, and
+  // its screens show no such button (research/place.ts `placeStanding`).
+  else if (row.other_access) return "other-access";
   if (row.email === null || row.unsubscribe_token === null || !row.has_contact)
     return "no-contact";
   if (row.email !== row.current_email) return "email-changed";
@@ -494,7 +514,14 @@ export function placeMailStop(
     if (row.send_by <= row.now) return "window-ended";
   }
   if (row.attempts >= 8) return "attempts-exhausted";
+  // A try with no answer is repeated under its key for a day, while the
+  // provider remembers the key; after that a notice or a reminder stops
+  // and the account is told afresh. A lapse note has no later notice to
+  // replace it: the place has lapsed and the account must be told, so it
+  // goes again. A day on, the provider takes it as a new message; if the
+  // first did arrive, the account reads the same true note twice.
   if (
+    kind !== "lapsed" &&
     row.first_dispatch_at &&
     row.now.getTime() - row.first_dispatch_at.getTime() >= 23 * HOUR - 15_000
   )
@@ -502,10 +529,19 @@ export function placeMailStop(
   return null;
 }
 
+/** The last calendar day that is over everywhere on earth before an
+ * instant: what a mail may say something runs "through". */
+const lastWholeDayBefore = (at: Date) =>
+  new Date(at.getTime() - 36 * HOUR).toISOString().slice(0, 10);
+
 /** The words of one mail, from the row as of now. The day the place is
  * held through is counted from this send for the notice (its time runs
  * from when it goes), and from the notice's own for the reminder. Always a
- * day ahead: 14 or 30 days on for a notice, two or more for a reminder. */
+ * day ahead: 14 or 30 days on for a notice, two or more for a reminder.
+ * A lapse note says what is true whenever it goes: the day the place
+ * lapsed, and, where study access held a class open, the day that class
+ * can practice through, left out once that day is past. No mail says when
+ * anyone last practiced. */
 function compose(config: MailConfig, row: MailRow): FollowupMail {
   const kind = kindOf(row.stage);
   const since = quietSince({
@@ -530,6 +566,14 @@ function compose(config: MailConfig, row: MailRow): FollowupMail {
           ),
         )
       : first;
+  // After a lapse the class has at least `STUDY_CLASS_GRACE_DAYS` from
+  // when study access ended (migration 0211 `amp_class_pilot_until`).
+  const classThrough =
+    kind === "lapsed" && row.class_held && row.study_ended_at
+      ? lastWholeDayBefore(
+          new Date(row.study_ended_at.getTime() + STUDY_CLASS_GRACE_DAYS * DAY),
+        )
+      : null;
   return placeMail(config, {
     kind,
     email: row.email!,
@@ -538,8 +582,12 @@ function compose(config: MailConfig, row: MailRow): FollowupMail {
       firstName: clearFirstName(row.account_name),
       inClass: row.in_class,
       classHeld: row.class_held,
-      since: dayIn(since, row.zone),
+      classThrough:
+        classThrough && classThrough >= dayIn(row.now, row.zone)
+          ? classThrough
+          : null,
       until: dayIn(until, row.zone),
+      lapsedOn: row.lapsed_at ? dayIn(row.lapsed_at, row.zone) : null,
       firstWords: row.notice_days !== null && row.notice_days > 14,
     },
   });
@@ -549,9 +597,9 @@ function compose(config: MailConfig, row: MailRow): FollowupMail {
 const sameWords = (a: FollowupMail, b: FollowupMail) =>
   a.to === b.to && a.subject === b.subject && a.text === b.text;
 
-/** The provider key of a lapse note: the row's and its words' together. The
- * note names no day, so when its words change while an earlier try has no
- * answer (the member's name, the class), the new words still go: under a key
+/** The provider key of a lapse note: the row's and its words' together.
+ * When its words change while an earlier try has no answer (the member's
+ * name, the class's day gone by), the new words still go: under a key
  * of their own, where the row's would refuse them as a second message. The
  * same mail has the same key however often it is tried. */
 const lapseNoteKey = (id: string, mail: FollowupMail) =>
@@ -568,12 +616,30 @@ type Step = {
   dailyUsed?: number;
 };
 
-/** Sends one due mail of the rule, or says why it did not go. */
+/** Why a lapse note stops without anyone being left untold: the place was
+ * taken back or the account left (the notice closed, or is gone with the
+ * account), or it has other access now and nothing to take back. */
+const LAPSE_NOTE_NOT_DUE = ["notice-closed", "notice-gone", "other-access"];
+
+/** Sends one due mail of the rule, or says why it did not go, and which
+ * of the three it was. */
 async function deliverOne(
   pool: Pool,
   config: MailConfig,
   send: Transport,
   live: boolean,
+): Promise<(Step & { kind?: StudyPlaceMailKind }) | null> {
+  const seen: { kind?: StudyPlaceMailKind } = {};
+  const step = await deliverStep(pool, config, send, live, seen);
+  return step && { ...step, kind: seen.kind };
+}
+
+async function deliverStep(
+  pool: Pool,
+  config: MailConfig,
+  send: Transport,
+  live: boolean,
+  seen: { kind?: StudyPlaceMailKind },
 ): Promise<Step | null> {
   const db = await pool.connect();
   let job: LeasedRow;
@@ -600,6 +666,7 @@ async function deliverOne(
     const row = (await db.query<MailRow>(`${ROW} WHERE o.id=$1`, [claim.id]))
       .rows[0]!;
     kind = kindOf(row.stage);
+    seen.kind = kind;
     const reason = placeMailStop(row, live);
     if (reason) {
       await stopRow(db, row.id, reason);
@@ -908,8 +975,26 @@ export async function runStudyPlaces(
       const { delivery } = step;
       if ("sent" in delivery) run.sent++;
       else if ("unclear" in delivery) run.unclear++;
-      else if ("stopped" in delivery) bump(run.stopped, delivery.stopped);
-      else bump(run.deferred, delivery.deferred);
+      else if ("stopped" in delivery) {
+        bump(run.stopped, delivery.stopped);
+        // A lapse note that will not go: an account lost its place and was
+        // not told, unless it took the place back or got other access
+        // meanwhile (`LAPSE_NOTE_NOT_DUE`). The report counts these
+        // (`lapsedUntold`); the job fails once so it shows.
+        if (
+          step.kind === "lapsed" &&
+          !LAPSE_NOTE_NOT_DUE.includes(delivery.stopped)
+        ) {
+          run.failed = true;
+          log(
+            JSON.stringify({
+              event: "study-place-lapse-note-unsent",
+              severity: "ERROR",
+              reason: delivery.stopped,
+            }),
+          );
+        }
+      } else bump(run.deferred, delivery.deferred);
       if (step.limited === "quota") {
         // The day's (or month's) mail is spent, for sign-in mail too.
         run.failed = true;

@@ -53,9 +53,13 @@ export const LEARNER_LAST_STEP_BEFORE = (learner: string, before: string) =>
 /** Until when a teacher's enrollment (SQL, an `amp_enrollments` alias)
  * counts its class's practice for the teacher: always, while it runs; once
  * ended, through the day after its last day (a day's grace for the time
- * zone the date was written in). */
+ * zone the date was written in). A roster import can write an end that is
+ * already past (schools/source-evidence.ts): the account taught the class
+ * in AMP until the import ran, so it counts until then (`end_recorded_at`,
+ * migration 0214). */
 export const TAUGHT_UNTIL = (enrollment: string) =>
-  `COALESCE((${enrollment}.end_on+2)::timestamptz,'infinity'::timestamptz)`;
+  `CASE WHEN ${enrollment}.end_on IS NULL THEN 'infinity'::timestamptz
+    ELSE GREATEST((${enrollment}.end_on+2)::timestamptz,${enrollment}.end_recorded_at) END`;
 
 /** A removal of learning data, as the product already records one for the
  * account it was done on (`amp_privacy_events`, kept 90 days;
@@ -70,11 +74,23 @@ export const PLACE_REMOVALS = [
   "place.removed",
 ] as const;
 
-/** The last activity a study place counts (SQL, an account id expression;
- * a timestamp or NULL), read only for the place rule
- * (research/place-rule.ts; the reminders keep `LAST_ACTIVITY`). The newest
- * of:
- * - any learner of the account's newest step;
+/** The classes an account teaches or taught, with their students (SQL
+ * joins after `FROM amp_people kt`, an account id expression): `kte` the
+ * teacher's enrollment, `kp` a student's person row. A demo's class is no
+ * class. */
+const TAUGHT_STUDENTS = (account: string) =>
+  `JOIN amp_enrollments kte ON kte.person_id=kt.id AND kte.role='teacher'
+      JOIN amp_classes kc ON kc.id=kte.class_id
+      JOIN amp_orgs ko ON ko.id=kc.org_id AND NOT ko.demo
+      JOIN amp_enrollments ke ON ke.class_id=kc.id AND ke.role='student'
+      JOIN amp_people kp ON kp.id=ke.person_id
+      WHERE kt.account_id=${account}`;
+
+/** When anyone a study place covers last answered (SQL, an account id
+ * expression; a timestamp or NULL). The newest of:
+ * - any learner of the account's newest step. A practice profile's count:
+ *   the product calls that practicing, and the mail says one answered
+ *   problem keeps the place;
  * - any student's newest step in any class the account teaches or taught,
  *   while it taught it: a class of a family org (a tutor's), of a "Just my
  *   class" school or of a school with many teachers. The study's words say
@@ -82,39 +98,45 @@ export const PLACE_REMOVALS = [
  *   than the classes study access holds open (migration 0211, solo schools
  *   only; docs/research-join.md). An answer given while the account taught
  *   the class counts whenever the teaching later ended (leaving a school,
- *   changing classes): what ended is only what counts from then on;
- * - **a removal, on its own day.** Removing a learner deletes the answers
- *   or cuts the class's link to them, so what was practiced before it can
- *   no longer be read. Nothing of an answer is kept for the rule. It reads
- *   what the product already records of the removal itself: for the
- *   account it was done on, the privacy event (`PLACE_REMOVALS`); for an
- *   account that taught the learner, the roster's tombstone, the time the
- *   student's person row was scrubbed (`amp_people.deleted_at`, set by the
- *   roster's own trigger whichever path removed the learner: a school's
- *   Remove student or whole deletion, a tutor removing another family's
- *   child, a parent deleting the child's data or the account, the
- *   retention job). For a class the account no longer teaches it counts
- *   no later than when that teaching ended: what a later removal erased
- *   was answered before then. Counting the removal itself as activity
- *   only ever gives more time, never less, and says nothing of when
- *   anyone answered.
- * A demo's class is no class. A few index probes per learner and student. */
-export const PLACE_ACTIVITY = (account: string) =>
+ *   changing classes): what ended is only what counts from then on.
+ * A few index probes per learner and student. */
+export const PLACE_PRACTICE = (account: string) =>
   `GREATEST(
     (SELECT max(${LEARNER_LAST_STEP("pl.id")}) FROM amp_learners pl
-      WHERE pl.account_id=${account} AND NOT pl.simulation),
+      WHERE pl.account_id=${account}),
+    (SELECT max(${LEARNER_LAST_STEP_BEFORE("kp.learner_id", TAUGHT_UNTIL("kte"))})
+      FROM amp_people kt ${TAUGHT_STUDENTS(account)}))`;
+
+/** The newest removal of learning data that touched the account (SQL, an
+ * account id expression; a timestamp or NULL), on its own time. Removing a
+ * learner deletes the answers or cuts the class's link to them, so what
+ * was practiced before it can no longer be read. Nothing of an answer is
+ * kept for the rule. It reads what the product already records of the
+ * removal itself: for the account it was done on, the privacy event
+ * (`PLACE_REMOVALS`); for an account that taught the learner, the roster's
+ * tombstone, the time the student's person row was scrubbed
+ * (`amp_people.deleted_at`, set by the roster's own trigger whichever path
+ * removed the learner: a school's Remove student or whole deletion, a
+ * tutor removing another family's child, a parent deleting the child's
+ * data or the account, the retention job). For a class the account no
+ * longer teaches it counts no later than when that teaching ended: what a
+ * later removal erased was answered before then. */
+export const PLACE_REMOVAL = (account: string) =>
+  `GREATEST(
     (SELECT max(pe.occurred_at) FROM amp_privacy_events pe
       WHERE pe.account_id=${account} AND pe.action IN (${PLACE_REMOVALS.map((action) => `'${action}'`).join(",")})),
-    (SELECT max(GREATEST(
-        ${LEARNER_LAST_STEP_BEFORE("kp.learner_id", TAUGHT_UNTIL("kte"))},
-        CASE WHEN kp.deleted_at IS NOT NULL THEN LEAST(kp.deleted_at,${TAUGHT_UNTIL("kte")}) END))
-      FROM amp_people kt
-      JOIN amp_enrollments kte ON kte.person_id=kt.id AND kte.role='teacher'
-      JOIN amp_classes kc ON kc.id=kte.class_id
-      JOIN amp_orgs ko ON ko.id=kc.org_id AND NOT ko.demo
-      JOIN amp_enrollments ke ON ke.class_id=kc.id AND ke.role='student'
-      JOIN amp_people kp ON kp.id=ke.person_id
-      WHERE kt.account_id=${account}))`;
+    (SELECT max(LEAST(kp.deleted_at,${TAUGHT_UNTIL("kte")}))
+      FROM amp_people kt ${TAUGHT_STUDENTS(account)} AND kp.deleted_at IS NOT NULL))`;
+
+/** The last activity a study place counts (SQL, an account id expression;
+ * a timestamp or NULL), read only for the place rule
+ * (research/place-rule.ts; the reminders keep `LAST_ACTIVITY`): the newest
+ * answer (`PLACE_PRACTICE`), or a removal on its own day when that is
+ * newer (`PLACE_REMOVAL`). Counting the removal itself as activity only
+ * ever gives more time, never less, and says nothing of when anyone
+ * answered. */
+export const PLACE_ACTIVITY = (account: string) =>
+  `GREATEST(${PLACE_PRACTICE(account)},${PLACE_REMOVAL(account)})`;
 
 /** Whether the account teaches a class of others now (SQL, an account id
  * expression): a class that is not its own family's, or its family's class

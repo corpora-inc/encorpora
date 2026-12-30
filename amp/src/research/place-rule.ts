@@ -8,7 +8,9 @@
  * report runs on plain node in a pod near its memory limit. */
 import type { Pool, PoolClient } from "pg";
 import {
+  OTHER_ACCESS,
   PLACE_ACTIVITY,
+  PLACE_PRACTICE,
   STUDY_ONLY,
   TEACHES_OTHERS,
 } from "../parent-followup/audience.js";
@@ -48,6 +50,10 @@ export interface PlaceRow {
   /** `PLACE_ACTIVITY`: the newest step of anyone the place covers, or a
    * removal of learning data, on its own day, when that is newer. */
   last_at: Date | null;
+  /** `PLACE_PRACTICE`: the newest step alone. Older than `last_at`, or
+   * NULL beside one, when the last activity was a removal. The rule
+   * decides on `last_at`; the report says which it was. */
+  practiced_at: Date | null;
   /** The zone its days are named in: its open notice's own, kept from when
    * the notice was made, else the account's when the product knows one
    * (`PLACE_ZONE`). */
@@ -123,13 +129,15 @@ export type PlaceSkip =
 
 export type PlaceDecision =
   | { action: "skip"; reason: PlaceSkip }
-  /** Practiced inside `PLACE_NOTICE_AFTER_DAYS`. */
+  /** Not quiet for `PLACE_NOTICE_AFTER_DAYS`: someone practiced, learning
+   * data was removed, or the place was taken, inside them. */
   | { action: "active" }
   /** Its notice no longer counts and closes: someone practiced since it
-   * was made; its mail could not be sent (`unsent`); or the days in which
+   * was made; learning data was removed since, which counts on its own
+   * day (`removed`); its mail could not be sent (`unsent`); or the days in which
    * it could lapse passed (`expired`). After the last two the account is
    * told again by a later run, with a notice, a mail and a date of its own. */
-  | { action: "close"; reason: "practiced" | "unsent" | "expired" }
+  | { action: "close"; reason: "practiced" | "removed" | "unsent" | "expired" }
   | { action: "notice"; channel: "mail" | "app"; days: number; since: Date }
   /** No notice of its counts: the mail has not been accepted yet (queued,
    * or held back by another message), stopped unsent for `stopped`, was
@@ -266,8 +274,17 @@ export function decidePlace(row: PlaceRow): PlaceDecision {
   if (row.notice_id) {
     // A notice counts only if made after the last activity: practice after
     // it starts a new quiet period, which needs a new notice.
-    if (row.notice_created_at!.getTime() <= since.getTime())
-      return { action: "close", reason: "practiced" };
+    const made = row.notice_created_at!.getTime();
+    if (made <= since.getTime()) {
+      // Which it was: an answer, or a removal with no answer since.
+      const answered =
+        row.practiced_at !== null && row.practiced_at.getTime() >= made;
+      const removed = row.last_at !== null && row.last_at.getTime() >= made;
+      return {
+        action: "close",
+        reason: !answered && removed ? "removed" : "practiced",
+      };
+    }
     if (!row.noticed_at) {
       // A notice in the app counts from when its card is first shown to
       // the signed-in account (place.ts `placeShown`): until then nobody
@@ -384,6 +401,8 @@ export const placeMailStage = (
 /** SQL: the same, for notice row `n`. */
 const NOTICE_STAGE = (n: string) =>
   `'study-place-notice-'||replace(${n}.id::text,'-','')`;
+const LAPSED_STAGE = (n: string) =>
+  `'study-place-lapsed-'||replace(${n}.id::text,'-','')`;
 
 /** SQL, an account id expression: the account's time zone, or NULL. The
  * family's, else its adult learner's, else its school's. */
@@ -464,6 +483,7 @@ export async function readPlaces(
          (SELECT max(r.restored_at) FROM amp_study_place_notices r
            WHERE r.account_id=c.account_id AND r.study=c.study) AS restored_at,
          ${PLACE_ACTIVITY("c.account_id")} AS last_at,
+         ${PLACE_PRACTICE("c.account_id")} AS practiced_at,
          COALESCE(n.zone,${PLACE_ZONE("c.account_id")}) AS zone,
          c.role='educator' AS educator,
          (c.role='educator' AND ${TEACHES_OTHERS("c.account_id")}) AS in_class,
@@ -556,8 +576,15 @@ export interface PlaceReport {
   /** Accounts that hold a place now and that the rule reads: `taken`, less
    * a place that lapsed in the last few minutes, whose access is ending. */
   holding: number;
-  /** Practiced within the last `PLACE_NOTICE_AFTER_DAYS` days: nothing. */
+  /** Someone practiced, or the place was taken (joined, or taken back),
+   * within the last `PLACE_NOTICE_AFTER_DAYS` days: nothing. */
   active: number;
+  /** Not quiet only because learning data was removed in the last
+   * `PLACE_NOTICE_AFTER_DAYS` days, which counts as activity on its own
+   * day: nobody practiced in that time, and the place was not just taken.
+   * A place can be kept this way without practice, by removing again and
+   * again; this is how many are. Not in `active`. */
+  heldByRemoval: number;
   /** Would get the first notice today: by mail, or only in the app (no
    * confirmed address). Of those, `firstWords` joined before the rule was
    * in the words (30 days from the notice, not 14), `neverPracticed` have
@@ -614,6 +641,14 @@ export interface PlaceReport {
   toTellAgain: number;
   /** Practiced since their notice: the notice would close. */
   practicedSinceNotice: number;
+  /** Learning data was removed since their notice, with no answer since:
+   * the notice would close, as for practice. */
+  removedSinceNotice: number;
+  /** Lapsed, not taken back, and the lapse note stopped unsent, by why:
+   * these accounts were not told their place lapsed. For a person to look
+   * at. (A note the provider gave no answer for is tried again for as
+   * long as it takes; it stops only for a reason of the reader's.) */
+  lapsedUntold: Record<string, number>;
   /** Left alone, by reason: never told, never lapsed. */
   skipped: Record<string, number>;
   /** If nobody practices: the last day each place is held, counted by
@@ -673,6 +708,7 @@ export async function placeReport(
     taken: 0,
     holding: rows.length,
     active: 0,
+    heldByRemoval: 0,
     notice: { mail: 0, app: 0, firstWords: 0, neverPracticed: 0, educators: 0 },
     reminder: 0,
     lapse: 0,
@@ -688,6 +724,20 @@ export async function placeReport(
     stuck: {},
     toTellAgain: 0,
     practicedSinceNotice: 0,
+    removedSinceNotice: 0,
+    lapsedUntold: Object.fromEntries(
+      (
+        await db.query<{ why: string; n: number }>(
+          `SELECT o.stopped_reason AS why,count(*)::int AS n FROM amp_study_place_notices n
+           JOIN amp_parent_followup_outbox o ON o.user_id=substr(n.account_id,5) AND o.stage=${LAPSED_STAGE("n")}
+           WHERE n.study=$1 AND n.closed_at IS NULL AND n.lapsed_at IS NOT NULL
+             AND o.stopped_at IS NOT NULL AND o.accepted_at IS NULL
+             AND NOT ${OTHER_ACCESS("n.account_id")}
+           GROUP BY 1 ORDER BY 1`,
+          [study],
+        )
+      ).rows.map(({ why, n }) => [why, n]),
+    ),
     skipped: {},
     lastDay: {},
     lapsed: (
@@ -707,9 +757,17 @@ export async function placeReport(
   for (const row of rows) {
     const decision = decidePlace(row);
     if (decision.action === "skip") bump(report.skipped, decision.reason);
-    else if (decision.action === "active") report.active++;
-    else if (decision.action === "close") {
+    else if (decision.action === "active") {
+      // Active on answers and the day the place was taken alone, or only
+      // because of a removal.
+      if (
+        decidePlace({ ...row, last_at: row.practiced_at }).action === "active"
+      )
+        report.active++;
+      else report.heldByRemoval++;
+    } else if (decision.action === "close") {
       if (decision.reason === "practiced") report.practicedSinceNotice++;
+      else if (decision.reason === "removed") report.removedSinceNotice++;
       else {
         // The run closes the notice; what it does next is what counts.
         const next = afterClose(row, decision.reason);
@@ -722,7 +780,7 @@ export async function placeReport(
       report.notice[decision.channel]++;
       if (decision.days === PLACE_NOTICE_DAYS_FIRST_WORDS)
         report.notice.firstWords++;
-      if (!row.last_at) report.notice.neverPracticed++;
+      if (!row.practiced_at) report.notice.neverPracticed++;
       if (row.educator) report.notice.educators++;
       // A notice in the app has no day until its card is shown.
       if (decision.channel === "mail") {
@@ -801,12 +859,14 @@ export async function placeReport(
   );
   report.accountedFor =
     report.active +
+      report.heldByRemoval +
       report.notice.mail +
       report.notice.app +
       report.reminder +
       report.lapse +
       report.told +
       report.practicedSinceNotice +
+      report.removedSinceNotice +
       report.toTellAgain +
       sum(report.waiting) +
       sum(report.stuck) +

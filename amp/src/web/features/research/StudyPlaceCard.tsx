@@ -71,14 +71,54 @@ export function useRestorePlace() {
 export const SHOWN_SHARE = 0.6;
 export const SHOWN_MS = 1000;
 
+/** Where in an element's box, as shares of its width and height, the page
+ * is asked what is on top: the middle first, then toward each corner. */
+const LOOKS = [
+  [0.5, 0.5],
+  [0.25, 0.25],
+  [0.75, 0.25],
+  [0.25, 0.75],
+  [0.75, 0.75],
+] as const;
+
+/** Whether the element can be read where it is in the window: at its
+ * middle, and at most of `LOOKS` (the same share as `SHOWN_SHARE`), inside
+ * the part of its box the window shows, the topmost thing on the page is
+ * the element or inside it. An overlay open over the page (the pay sheet
+ * over an adult's home, features/pay/hosts.tsx), a dialog or a scrim covers
+ * it; a bar fixed to an edge of the window over a strip of it does not.
+ * Anything that takes the page out of reach (`inert`, `aria-hidden`)
+ * covers it too. A browser that cannot say what is on top never says
+ * uncovered. */
+export function uncovered(node: Element): boolean {
+  if (typeof document.elementFromPoint !== "function") return false;
+  if (node.closest('[inert],[aria-hidden="true"]')) return false;
+  const box = node.getBoundingClientRect();
+  const left = Math.max(box.left, 0);
+  const top = Math.max(box.top, 0);
+  const width = Math.min(box.right, window.innerWidth) - left;
+  const height = Math.min(box.bottom, window.innerHeight) - top;
+  if (width < 1 || height < 1) return false;
+  const clear = LOOKS.map(([x, y]) => {
+    const onTop = document.elementFromPoint(left + width * x, top + height * y);
+    return !!onTop && node.contains(onTop);
+  });
+  return (
+    clear[0]! &&
+    clear.filter(Boolean).length >= Math.ceil(LOOKS.length * SHOWN_SHARE)
+  );
+}
+
 /** Tells the server the place's words were shown, once: for an account with
  * no confirmed address they are the only notice, and its days run from when
  * they were seen (src/research/place.ts `placeShown`). Seen means the
  * element the returned ref is on is itself inside the window of a tab that
- * is being looked at, most of it, for a moment: drawn on a page is not
- * enough, since on a class's Today the card sits under the class. A browser
- * that cannot say so never counts, and a failure is tried again the next
- * time the words come into view; until one succeeds the place can't lapse. */
+ * is being looked at, most of it, with nothing over it, for a moment: drawn
+ * on a page is not enough, since on a class's Today the card sits under the
+ * class, and an overlay can be open over an adult's home (`uncovered`). A
+ * browser that cannot say so never counts, and a failure is tried again the
+ * next time the words come into view; until one succeeds the place can't
+ * lapse. */
 export function usePlaceShown<E extends Element>(unseen: boolean) {
   const session = useSession();
   const current = useRef(session);
@@ -96,8 +136,16 @@ export function usePlaceShown<E extends Element>(unseen: boolean) {
         return;
       }
       if (told || timer !== undefined) return;
+      // The moment counts only when nothing covers the words at its start
+      // and at its end. Covered, they are looked at again a moment later:
+      // nothing else says when an overlay closes.
+      const clear = uncovered(node);
       timer = setTimeout(() => {
         timer = undefined;
+        if (!clear || !uncovered(node)) {
+          settle();
+          return;
+        }
         told = true;
         // Nothing here is the person's to do or to read: the failure is
         // logged, and the words say so again the next time they are seen.

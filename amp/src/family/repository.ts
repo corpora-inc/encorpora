@@ -1095,7 +1095,7 @@ export class FamilyRepository {
       )
         datasets.push([
           "research-place-notices",
-          "SELECT jsonb_build_object('study',study,'quietSince',quiet_since,'toldBy',channel,'timeZone',zone,'createdAt',created_at,'toldAt',noticed_at,'remindedAt',reminded_at,'lapsedAt',lapsed_at,'takenBackAt',restored_at,'closedAt',closed_at,'closedBecause',closed_reason) AS value FROM amp_study_place_notices WHERE account_id=$1 ORDER BY created_at,id",
+          "SELECT jsonb_build_object('study',study,'toldBy',channel,'timeZone',zone,'createdAt',created_at,'toldAt',noticed_at,'remindedAt',reminded_at,'lapsedAt',lapsed_at,'takenBackAt',restored_at,'closedAt',closed_at,'closedBecause',closed_reason) AS value FROM amp_study_place_notices WHERE account_id=$1 ORDER BY created_at,id",
         ]);
       if (
         (

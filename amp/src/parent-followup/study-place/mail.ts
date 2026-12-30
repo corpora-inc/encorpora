@@ -46,16 +46,18 @@ export interface PlaceMailContent {
    * teacher of the family's own class in the roster): "on your account". */
   inClass: boolean;
   /** Study access holds a class of the account open: after a lapse that
-   * class has 14 more days (migration 0211), and the mail says so. */
+   * class has at least 14 more days (migration 0211), and the notice says
+   * so. */
   classHeld: boolean;
-  /** The calendar day of the account's last activity, where the reader is
-   * (`dayIn`): the newest of an answer, a removal of learning data, and
-   * the day it took its place. The mail says nobody has practiced since
-   * it, which is true whichever of the three it is. It never says when
-   * anyone practiced, and never that nobody has. */
-  since: string;
+  /** A lapse note: the calendar day such a class can still practice
+   * through, counted from when study access ended; null when there is no
+   * such class or that day is past. */
+  classThrough: string | null;
   /** The calendar day the place is held through. */
   until: string;
+  /** A lapse note: the calendar day the place lapsed, where the reader
+   * is. */
+  lapsedOn: string | null;
   /** The account joined under the first words: its 30 days start with the
    * notice. */
   firstWords: boolean;
@@ -78,7 +80,11 @@ function notice(origin: string, content: PlaceMailContent): Composed {
       ...(content.firstWords
         ? ["This is new since you joined, so your 30 days start today."]
         : []),
-      `Nobody ${who} has practiced in AMP since ${placeDate(content.since)}.`,
+      // True whenever a notice goes: it goes after 16 quiet days, and is
+      // not sent once anyone has practiced. It names no day: the day of
+      // the last answer is the learner's, and a mail is kept after the
+      // learner's data is gone.
+      `Nobody ${who} has practiced in AMP in the last two weeks.`,
       `Your place is held until ${placeDate(content.until)}. One answered problem before then keeps it: ${home(origin)}`,
       "If the place lapses, free study access ends. Progress stays, sharing continues until you stop it, and you can take the place back with one click while places remain.",
       ...(content.classHeld ? [CLASS_AFTER_A_LAPSE] : []),
@@ -101,15 +107,20 @@ function reminder(origin: string, content: PlaceMailContent): Composed {
   };
 }
 
+/** True whenever it goes, however late: it says when the place lapsed and
+ * why, not what has happened since, and the day a class can practice
+ * through is the class's own. */
 function lapsed(origin: string, content: PlaceMailContent): Composed {
-  const who = content.inClass ? "in your class" : "on your account";
+  const on = content.lapsedOn ? ` on ${placeDate(content.lapsedOn)}` : "";
   return {
     subject: "Your study place has lapsed",
     body: [
       greeting(content.firstName),
-      `Nobody ${who} practiced in the last 30 days, so your place in the AMP study has lapsed and free study access has ended. Progress is kept.`,
-      ...(content.classHeld
-        ? ["Your class can keep practicing for 14 more days."]
+      `Your place in the AMP study lapsed${on}, after 30 days without practice, and free study access has ended. Progress is kept.`,
+      ...(content.classThrough
+        ? [
+            `Your class can keep practicing through ${placeDate(content.classThrough)}.`,
+          ]
         : []),
       `To take the place back, sign in and choose Take your place back: ${home(origin)}`,
       REPLY,

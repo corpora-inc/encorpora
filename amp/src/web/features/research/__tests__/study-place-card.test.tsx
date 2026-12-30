@@ -153,15 +153,51 @@ const inView = (selector: string, share: number) => {
   see(share);
 };
 const SHOWN = ["/research/place/shown", "refresh /me"];
-/** With the browser's own observer and clock stood in for. */
+/** What the page says is on top at a point: what covers the words (an
+ * overlay's scrim), or else the watched element's first child, as when
+ * nothing is over it. `false`: a browser that cannot say. */
+const page = {
+  cover: null as Element | null,
+  /** Which part of the window the cover is over: all of it, unless given. */
+  over: (_x: number, _y: number): boolean => true,
+  looks: true,
+};
+/** With the browser's own observer, clock, layout and hit test stood in
+ * for: every element is a 300 by 100 box inside the window. */
 async function watching(run: () => Promise<void>) {
   vi.stubGlobal("IntersectionObserver", Observer);
+  const box = vi
+    .spyOn(Element.prototype, "getBoundingClientRect")
+    .mockReturnValue(new DOMRect(10, 10, 300, 100));
+  const had = Object.getOwnPropertyDescriptor(document, "elementFromPoint");
+  Object.defineProperty(document, "elementFromPoint", {
+    configurable: true,
+    get: () =>
+      page.looks
+        ? (x: number, y: number) => {
+            const [target] = [...watched.keys()];
+            return (
+              (page.over(x, y) ? page.cover : null) ??
+              target?.firstElementChild ??
+              target ??
+              null
+            );
+          }
+        : undefined,
+  });
   vi.useFakeTimers();
   try {
     await run();
   } finally {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    box.mockRestore();
+    if (had) Object.defineProperty(document, "elementFromPoint", had);
+    else
+      delete (document as unknown as Record<string, unknown>).elementFromPoint;
+    page.cover = null;
+    page.over = () => true;
+    page.looks = true;
     watched.clear();
     visibility("visible");
   }
@@ -199,6 +235,73 @@ test("a notice no screen has shown counts as shown only once the card itself is 
     inView("[data-study-place]", 1);
     await pass(60_000);
     expect(server.calls).toEqual(SHOWN);
+  }));
+
+test("a card under an overlay has not been shown: nothing may cover it at the start of its moment or at its end", () =>
+  watching(async () => {
+    server.answer = joined;
+    wrap(<StudyPlaceCard me={me(unseen)} />);
+    // The pay overlay is open over the home: its scrim is on top wherever
+    // the card is, and the card is all inside the window.
+    const scrim = document.body.appendChild(document.createElement("div"));
+    page.cover = scrim;
+    inView("[data-study-place]", 1);
+    await pass(60_000);
+    expect(server.calls).toEqual([]);
+    // The overlay closes; one opens again before the moment is up.
+    page.cover = null;
+    await pass(SHOWN_MS);
+    await pass(SHOWN_MS - 100);
+    page.cover = scrim;
+    await pass(60_000);
+    expect(server.calls).toEqual([]);
+    // Closed, and the card left alone for a whole moment: shown. Nothing
+    // says when an overlay closes, so the card is looked at again within
+    // a moment, and its own moment runs from there.
+    page.cover = null;
+    await pass(2 * SHOWN_MS);
+    expect(server.calls).toEqual(SHOWN);
+    scrim.remove();
+  }));
+
+test("a bar over a strip of the card does not hide it; a sheet over its middle does", () =>
+  watching(async () => {
+    server.answer = joined;
+    wrap(<StudyPlaceCard me={me(unseen)} />);
+    const bar = document.body.appendChild(document.createElement("div"));
+    page.cover = bar;
+    // The card's box is 10 to 110 down the window. A sheet over everything
+    // below 50 covers its middle.
+    page.over = (_x, y) => y >= 50;
+    inView("[data-study-place]", 1);
+    await pass(60_000);
+    expect(server.calls).toEqual([]);
+    // A bar fixed to the bottom, over the card's last third: most of the
+    // card, and its middle, can be read.
+    page.over = (_x, y) => y >= 80;
+    await pass(2 * SHOWN_MS);
+    expect(server.calls).toEqual(SHOWN);
+    bar.remove();
+  }));
+
+test("a page taken out of reach behind a dialog, or a browser that cannot say what is on top, never counts the card as shown", () =>
+  watching(async () => {
+    server.answer = joined;
+    wrap(
+      <div aria-hidden="true">
+        <StudyPlaceCard me={me(unseen)} />
+      </div>,
+    );
+    inView("[data-study-place]", 1);
+    await pass(60_000);
+    expect(server.calls).toEqual([]);
+    cleanup();
+    watched.clear();
+    page.looks = false;
+    wrap(<StudyPlaceCard me={me(unseen)} />);
+    inView("[data-study-place]", 1);
+    await pass(60_000);
+    expect(server.calls).toEqual([]);
   }));
 
 test("a card shown before, lapsed, or on a student's device watches nothing and says nothing", () =>
