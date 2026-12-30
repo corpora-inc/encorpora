@@ -130,3 +130,58 @@ test("a class the AMP study holds has no date, on the class and on the school", 
     until: held.graceEndsAt,
   });
 });
+
+test("a study educator's screens show no countdown and ask for nothing", async () => {
+  const { accessView, pilotLeft, pilotTerms } = await import("../presentation");
+  const { accessFeedEntry, pilotEndingEntry } = await import("../ClassAccess");
+  const place = { org: "org", classId: "class" } as never;
+  // The pilot's first day, its last week, its grace and long after: every
+  // day reads the same while the educator is in the study.
+  const days: [PilotState, Date][] = [
+    [{ ...active, study: true }, new Date("2026-12-28T12:00:00Z")],
+    [{ ...active, study: true }, new Date("2027-01-25T12:00:00Z")],
+    [
+      {
+        ...active,
+        status: "grace",
+        graceEndsAt: "2100-01-15T00:00:00Z",
+        study: true,
+      },
+      new Date("2027-02-05T12:00:00Z"),
+    ],
+    [
+      {
+        ...active,
+        status: "grace",
+        graceEndsAt: "2100-01-15T00:00:00Z",
+        study: true,
+      },
+      new Date("2028-09-01T12:00:00Z"),
+    ],
+  ];
+  for (const [pilot, now] of days) {
+    const view = accessView(pilot, true, now);
+    // Under the class's name: no days left, no pilot, no grace, no date.
+    expect(pilotLeft(view, now)).toBe("Free in the AMP study");
+    // Today's list: nothing about practice ending, and no Request seats.
+    expect(accessFeedEntry(view, place, pilot, true)).toBeNull();
+    expect(pilotEndingEntry(view, pilot.graceEndsAt, true, now)).toBeNull();
+    // The class's settings: no date, no seats.
+    expect(pilotTerms(view, pilot.graceEndsAt)).not.toMatch(
+      /\d|seats|pilot|until|ends/,
+    );
+  }
+  // The same days for a teacher outside the study: the countdown and the ask.
+  const outside = accessView(active, true, new Date("2027-01-25T12:00:00Z"));
+  expect(pilotLeft(outside, new Date("2027-01-25T12:00:00Z"))).toBe(
+    "Free pilot · 2 days left",
+  );
+  expect(
+    pilotEndingEntry(
+      outside,
+      active.graceEndsAt,
+      true,
+      new Date("2027-01-25T12:00:00Z"),
+    )?.title,
+  ).toMatch(/^The free pilot ends/);
+});
