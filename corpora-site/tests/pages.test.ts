@@ -17,6 +17,7 @@ import { title } from "../src/pages.js";
 import { dataUse, effectiveLabel } from "../../amp/src/policy/data-use.js";
 import { report, researchPage } from "../../amp/src/research/report.js";
 import { collaborators } from "../src/research.js";
+import { partnerEmail } from "../src/page-copy.js";
 test("pages encode configured content and keep scripts first-party", () => {
   const config = configSchema.parse({
     operator: {
@@ -74,6 +75,10 @@ test("the home page and navigation show every product", () => {
   // The header names the two largest products and the page that lists the rest.
   for (const path of ["/amp/", "/command/", "/apps/"])
     assert.ok(header.includes(`href="${path}"`), path);
+  // "Work with us" reaches the founder, not the support queue.
+  const close = main.split('id="work-with-us"')[1]!;
+  assert.ok(close.includes(`href="mailto:${partnerEmail}"`));
+  assert.ok(!close.includes("support@example.test"));
 });
 
 test("the research page repeats AMP's published studies and names nobody who has not agreed", () => {
